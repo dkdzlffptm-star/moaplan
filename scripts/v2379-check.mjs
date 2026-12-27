@@ -266,7 +266,7 @@ try {
   });
   record(
     "②-3 390px — 1탭 펼침에 상세 안내 12px(4km 기준 문구) 함께 열림(v23.80 ②)",
-    Boolean(nd) && nd?.fs === 12 && /도보 4km.h 추정 · 구간 탭 시 길찾기/.test(nd?.text ?? ''),
+    Boolean(nd) && nd?.fs === 12 && /^구간 탭 시 길찾기$/.test(nd?.text ?? ''),
     nd ? `fs=${nd.fs}` : '없음',
   );
 

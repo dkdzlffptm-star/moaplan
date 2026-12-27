@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.147', BUILD_TAG);
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(BUILD_TAG === 'v23.148', BUILD_TAG);
+  ok(pkg.version === '0.8.148', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -91,7 +91,7 @@ check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 �
   ok(/장소 추가/.test(tl) && /지도 핀/.test(tl) && /N빵 정산/.test(tl), '흐름 세 단계 문구가 사라졌다');
   const hs = code('src/components/HomeScreen.tsx');
   /* v23.80 ③ — 0 상태 힌트 대비를 ink-mute → ink-soft 로 한 단계 더 올렸다. */
-  ok(/gap-y-0\.5 text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② 클러스터 규칙)');
+  ok(/gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② · v23.148 ③ 클러스터 nowrap)');
   /* 지도 메타 안내·빈 일정 흐름에 11px 이하가 남지 않았는지 */
   ok(!/text-\[11px\][^"`]*data-testid="map-note-detail"/.test(rm), "'자세히' 본문에 11px 이 남았다");
   ok(!/text-\[11px\][^"`]*data-testid="empty-flow"/.test(tl), 'empty-flow 에 11px 이 남았다');
@@ -107,7 +107,7 @@ check("④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌
   ok(zeroAt > 0, 'plan-card-poll-zero 가 없다');
   const top = hs.slice(zeroAt - 1700, zeroAt + 1400);
   ok(/shownPolls === 0 && \(/.test(top) && /shownGuests === 0 && \(/.test(top), '0 상태 힌트 조건이 아니다(v23.84 ② 항목별 조건)');
-  ok(/ml-auto flex min-w-0 flex-wrap items-center justify-end/.test(top), '0 상태 힌트가 상단 줄 오른쪽 정렬이 아니다');
+  ok(/ml-auto flex shrink-0 items-center gap-x-1\.5 whitespace-nowrap/.test(top), '0 상태 힌트가 상단 줄 오른쪽 정렬(nowrap · v23.148 ③)이 아니다');
   ok(/data-testid="plan-card-poll-zero"/.test(top) && /data-testid="plan-card-people-zero"/.test(top), '0 상태 힌트 testid 가 없다');
   ok(/tr\('투표 전', 'No vote'\)/.test(top) && /tr\('초대 전', 'No crew'\)/.test(top), '0 상태 문구가 없다');
   ok(/title=\{tr\('아직 장소 투표가 없어요/.test(top) && /title=\{tr\('아직 초대한 일행이 없어요/.test(top), '0 상태 툴팁 안내가 없다');

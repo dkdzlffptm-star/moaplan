@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.147', BUILD_TAG);
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(BUILD_TAG === 'v23.148', BUILD_TAG);
+  ok(pkg.version === '0.8.148', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -92,7 +92,7 @@ check("③ 홈 카드 통일 — 두 카드 같은 INVITE_PILL_CLASS('일행 초
   const heroTopEnd = heroBlock.indexOf('mt-2.5 flex items-center gap-2.5');
   const heroTop = heroBlock.slice(0, heroTopEnd);
   ok(/data-testid="hero-poll-badge"/.test(heroTop) && /data-testid="hero-people-badge"/.test(heroTop), '히어로 협업 상태가 상단 줄에 없다');
-  ok(/ml-auto flex min-w-0 flex-wrap items-center justify-end/.test(heroTop), '히어로 협업 상태가 상단 줄 오른쪽 정렬이 아니다');
+  ok(/ml-auto flex shrink-0 items-center gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(heroTop), '히어로 협업 상태가 상단 줄 오른쪽 정렬(v23.148 ③ nowrap)이 아니다');
   const heroBottom = heroBlock.slice(heroTopEnd);
   ok(!/hero-poll-badge|hero-people-badge/.test(heroBottom), '히어로 아래 상자에 협업 상태가 남았다');
   ok(/items-center gap-0\.5 font-medium \$\{heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'\}/.test(hs), '히어로 투표 상태 색 규칙이 바뀌었다');
@@ -101,7 +101,7 @@ check("③ 홈 카드 통일 — 두 카드 같은 INVITE_PILL_CLASS('일행 초
   const pollZeroAt = hs.indexOf('data-testid="plan-card-poll-zero"');
   ok(pollZeroAt > 0, 'plan-card-poll-zero 가 없다');
   const cluster = hs.slice(hs.indexOf('plan-card-poll-badge') - 300, pollZeroAt + 600);
-  ok(/ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1\.5 gap-y-0\.5 text-\[12px\]/.test(cluster), '목록 카드 협업 상태 클러스터가 아니다');
+  ok(/ml-auto flex shrink-0 items-center gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(cluster), '목록 카드 협업 상태 클러스터가 아니다(v23.148 ③ nowrap)');
   ok(/font-semibold text-brand-700/.test(cluster) && /font-medium[\s\S]{0,60}text-ink-soft/.test(cluster), '활성/0 상태 색 구분이 없다');
   ok(!/plan-card-poll-badge/.test(hs.slice(hs.indexOf('data-testid="plan-card-poll-zero"') + 600, hs.indexOf('plan-example-badge'))), '활성 배지가 메타 줄에 남았다');
   return 'INVITE_PILL_CLASS×2 · EXAMPLE_BADGE_CLASS×2 · 협업 상태 상단 줄 오른쪽 · 히어로 아래 상자=항목 수+예시';

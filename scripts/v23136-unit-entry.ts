@@ -57,7 +57,7 @@ check('② 03c 지도 펼침 수직 밀도 추가 다이어트 — map-note py-0
   ok(/className="mt-0\.5 rounded-lg bg-\[#F7F8FA\] px-2\.5 py-0\.5 text-\[12px\] leading-\[17px\] text-ink-soft"\s*\n?\s*data-testid="map-badge-detail"/.test(rm), '근거 상자 위 여백이 mt-0.5 가 아니다');
   ok(/rounded-\[14px\] bg-\[#F4F9FF\] px-1 pb-0 pt-0 ring-1 ring-inset ring-\[#E3EDFB\]" data-testid="map-directions-dock"/.test(rm), '도크 위아래 여백이 0 이 아니다');
   ok(/className="mt-0 flex items-center gap-1 leading-none" data-testid="map-directions-apps"/.test(rm), '앱 링크 줄 위 여백이 mt-0 이 아니다');
-  ok(/data-testid="map-note-default-line"/.test(rm) && /도보 4km\/h 추정/.test(rm) && /data-testid="map-meta-toggle"/.test(rm), '문구·근거 계약이 사라졌다');
+  ok(/data-testid="map-note-default-line"/.test(rm) && /data-testid="map-note-estimate"/.test(rm) && /시속 4km 기준 어림값/.test(rm) && /data-testid="map-meta-toggle"/.test(rm), '문구·근거 계약이 사라졌다(v23.148 ① map-note-estimate)');
   ok((rm.match(/data-testid="map-badge-(source|eta|place|transit)"/g) ?? []).length === 4, '배지 4개 계약이 바뀌었다');
   ok(/data-testid="map-external-directions"/.test(rm) && /data-testid="route-map-seg"/.test(rm), '외부 길찾기·구간 칩이 사라졌다');
   return 'map-note py-0.5 · 배지 mb-0.5 · 근거 mt-0.5 · 도크 py 0 · 앱 줄 mt-0 · 배지 4/근거/도크/구간 유지';
@@ -87,8 +87,8 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.147$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(/^v23\.148$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.148', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23136"/.test(scripts) && /"verify:v23136:unit"/.test(scripts) && /"v23136-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23136-live-shots.mjs'), 'v23136-live-shots 스크립트 파일이 없다');

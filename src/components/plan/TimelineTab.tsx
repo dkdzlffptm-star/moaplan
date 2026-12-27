@@ -763,8 +763,9 @@ export function TimelineTab({
        * 배너를 닫으면 요약 카드는 그대로 돌아온다.
         * v23.102 교차검증 [중] — 예산을 쓰거나 편집 중이면(그 카드의 예산 칩·편집 버튼이 필요) 숨기지 않는다.
        */}
+      {/* v23.148 ② — 요약 카드 세로 여백 다이어트(8→6px): 타임라인 본문에 4px 더 내준다. 32px 버튼(새로 예산·편집) 높이는 그대로. */}
       {(local.length > 0 || budget > 0 || editing) && !(landmarkFollowUp && budget === 0 && !editing) && (
-      <div className="rounded-box border border-hairline bg-white px-3 py-2" data-testid="timeline-summary">
+      <div className="rounded-box border border-hairline bg-white px-3 py-1.5" data-testid="timeline-summary">
         <div className="flex items-baseline justify-between gap-2 text-[12px] text-ink-mute">
           <span className="min-w-0 truncate">
             <strong className="font-bold text-ink">

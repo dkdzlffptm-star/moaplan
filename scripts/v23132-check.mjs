@@ -128,8 +128,8 @@ try {
       /* 기본 접힘: 추정 칩 + 출처 배지 + 안내 토글 한 줄 */
       const closed = await readMap(p);
       record(
-        `①-${w} 접힘 유지 — 기본 접힘(aria-expanded=false) · '이동시간은 추정' 칩(map-fallback-estimate) + 출처 배지(map-source-badge) 한 줄 · block h ≤ 32 · 넘침 0`,
-        closed.open === 'false' && Boolean(closed.estimate) && Boolean(closed.source) && (closed.block?.h ?? 999) <= 32 && (closed.scrollW ?? 999) <= w,
+        `①-${w} 접힘 유지(v23.148 ①) — 기본 접힘(aria-expanded=false) · '지도 안내' 토글 + 출처 배지(map-source-badge) 한 줄 · 추정 헤더 칩 0 · block h ≤ 32 · 넘침 0`,
+        closed.open === 'false' && closed.estimate === null && Boolean(closed.source) && (closed.block?.h ?? 999) <= 32 && (closed.scrollW ?? 999) <= w,
         `open=${closed.open} estimate=${closed.estimate ? closed.estimate.w + '×' + closed.estimate.h : '없음'} source=${closed.source ? closed.source.w + '×' + closed.source.h : '없음'} block h=${closed.block?.h} scrollW=${closed.scrollW}`,
       );
       await p.getByTestId('map-meta-toggle').first().click().catch(() => undefined);
@@ -152,7 +152,7 @@ try {
       const afterDrag = await readMap(p);
       record(
         `②-${w} 지도 조작(잠금 해제) → 자동 접힘(v23.132 ① 닫힘 우선화) — 배지 근거(map-badge-detail) 열림 상태에서 '지도 조작' 탭 → 안내 접힘(aria-expanded=false) · 배지 근거 0 · 추정 칩·출처 배지 복귀 · 안내 높이 …`,
-        Boolean(withDetail.detail) && afterDrag.open === 'false' && afterDrag.metaBody === null && afterDrag.detail === null && Boolean(afterDrag.estimate) && Boolean(afterDrag.source) && afterDrag.drag === '이동 잠금' &&
+        Boolean(withDetail.detail) && afterDrag.open === 'false' && afterDrag.metaBody === null && afterDrag.detail === null && afterDrag.estimate === null && Boolean(afterDrag.source) && afterDrag.drag === '이동 잠금' &&
           Boolean(withDetail.note && afterDrag.note) && afterDrag.note.h < withDetail.note.h && (withDetail.note.h - afterDrag.note.h) >= 50,
         `detail h=${withDetail.detail?.h} note h=${withDetail.note?.h} → 접힘 note h=${afterDrag.note?.h}(${afterDrag.note && withDetail.note ? withDetail.note.h - afterDrag.note.h : '?'}px↓) · open=${afterDrag.open} drag=${afterDrag.drag} estimate=${Boolean(afterDrag.estimate)} source=${Boolean(afterDrag.source)}`,
       );
@@ -172,7 +172,7 @@ try {
     const afterImm = await readMap(p);
     record(
       '②-390 크게 보기 → 자동 접힘 — 펼친 안내에서 크게 보기 탭 → aria-expanded=false · 안내 본문 0 · immersive=true · 추정 칩 복귀',
-      beforeImm.open === 'true' && afterImm.open === 'false' && afterImm.metaBody === null && afterImm.imm === 'true' && Boolean(afterImm.estimate),
+      beforeImm.open === 'true' && afterImm.open === 'false' && afterImm.metaBody === null && afterImm.imm === 'true' && afterImm.estimate === null,
       `before open=${beforeImm.open} → after open=${afterImm.open} imm=${afterImm.imm} estimate=${Boolean(afterImm.estimate)} note h=${afterImm.note?.h}`,
     );
     await shot(p, '03-map-autoclose-immersive-390');
@@ -194,7 +194,7 @@ try {
     const afterPin = await readMap(p);
     record(
       '②-390 핀 탭 → 자동 접힘 — 펼친 안내에서 번호 핀 탭 → aria-expanded=false · 안내 본문 0 · 핀 팝업(leaflet-popup) 열림 · 추정 칩 복귀',
-      pinClicked && beforePin.open === 'true' && afterPin.open === 'false' && afterPin.metaBody === null && afterPin.popup === true && Boolean(afterPin.estimate),
+      pinClicked && beforePin.open === 'true' && afterPin.open === 'false' && afterPin.metaBody === null && afterPin.popup === true && afterPin.estimate === null,
       `pinClicked=${pinClicked} before open=${beforePin.open} → after open=${afterPin.open} popup=${afterPin.popup} estimate=${Boolean(afterPin.estimate)} note h=${afterPin.note?.h}`,
     );
     await shot(p, '04-map-autoclose-pin-390');

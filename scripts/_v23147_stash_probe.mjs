@@ -1,5 +1,5 @@
 /**
- * v23.147 라이브 보관함 빈 상태 캡처 (새 게스트 1명 · 끝나면 delete_my_account 204)
+ * v23.148 라이브 보관함 빈 상태 캡처 (새 게스트 1명 · 끝나면 delete_my_account 204)
  *   node scripts/_v23147_stash_probe.mjs
  */
 import { chromium } from 'playwright';

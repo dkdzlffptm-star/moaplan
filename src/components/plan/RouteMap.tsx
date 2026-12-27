@@ -545,19 +545,12 @@ export function RouteMap({
         {metaOpen ? trText('안내 접기', 'Hide guide') : trText('지도 안내', 'Map guide')}
         <ChevronDown size={11} className={`transition-transform ${metaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
-      {fallbackNoticeActive && !metaOpen && (
-        /* v23.124 ③ — Claude Haiku·GPT: OSM 폴백 안내 옆에 '이동시간은 추정' 한계를 바로 붙인다.
-           폴백 상자 안(map-meta-head 가운데)에 두어 접힌 상태에서도 390·360 모두 같은 한 줄(h ≤ 32)에 읽힌다.
-           v23.132 ① — 펼침(metaOpen)에서는 배지 줄의 '이동시간 · 추정'(map-badge-eta)이 같은 말을 하므로 거둔다
-           (v23.109 ② 폴백에서 헤더 출처 배지를 거둔 것과 같은 문법). */
-        <span
-          className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-white px-1.5 py-0 text-[12px] font-bold leading-4 text-ink-soft ring-1 ring-[#DCE9FF]"
-          data-testid="map-fallback-estimate"
-          title={trText('직선거리와 도보 시속 4km로 계산한 어림값이에요 — 실제 시간은 지도 앱 길찾기로 확인해요', 'Estimated from straight-line distance at 4 km/h walking — check real times in a map app')}
-        >
-          {trText('이동시간은 추정', 'Walk time is estimated')}
-        </span>
-      )}
+      {/*
+       * v23.148 ① — 지도 카드 하단에 겹쳐 있던 추정 문구 3중 반복('이동시간은 추정' 헤더 칩 · '도보 4km/h 추정' 도크 줄 ·
+       * 구간 칩 안 '4km/h 추정' 배지)을 접이식 '지도 안내' 한 곳으로 모았다(외부 평가 Gemini 1순위).
+       * 접힌 상태의 폴백 헤더에는 토글('지도 안내')과 출처 배지('지도 · OSM')만 남기고,
+       * 추정 근거는 펼친 안내 본문(map-note-estimate · map-badge-eta)이 맡는다.
+       */}
       {/*
        * v23.88 ② — 접힌 기본 상태에서도 지금 그려진 지도 자료의 출처를 배지로 늘 보이게(Claude:
        * "OSM 폴백 중임을 작은 라벨로 밝히고, 출처 배지를 상시 표시"). 토글 라벨은 '지도 안내'로 짧게 두고
@@ -954,12 +947,21 @@ export function RouteMap({
                  * (도보 추정 + 외부 지도 길찾기 · 지도 앱으로). 파란 도크에는 행동만 남고, 설명 글은 근거 곁에 선다.
                  * 문구·testid·배지 4개·도크·구간 칩 계약은 그대로다(안내 문구는 근거 상자가 열리면 예전처럼 거둔다). */}
                 {!badgeDetail && (
-                  <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
-                    {trText(
-                      '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
-                      'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
-                    )}
-                  </p>
+                  <>
+                    <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
+                      {trText(
+                        '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
+                        'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
+                      )}
+                    </p>
+                    {/* v23.148 ① — 추정 근거는 접이식 '지도 안내' 안 이 한 줄에만 둔다(헤더 칩·도크 줄·구간 칩 배지의 3중 반복을 통합). */}
+                    <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-estimate">
+                      {trText(
+                        '도보 이동시간은 직선거리 · 시속 4km 기준 어림값이에요',
+                        'Walk times are estimated from straight-line distance at 4 km/h',
+                      )}
+                    </p>
+                  </>
                 )}
                 {/*
                  * v23.53 ② — 근거 박스가 열렸을 때는 기본 안내 줄을 거둔다(문장 중복 방지).
@@ -985,10 +987,9 @@ export function RouteMap({
                  */}
                 <div className="mt-0 flex items-center gap-x-1">
                   <div className="min-w-0 flex-1">
+                    {/* v23.148 ① — '도보 4km/h 추정' 문구는 접이식 '지도 안내'(map-note-estimate)로 옮겼다. 도크에는 행동 힌트만 남긴다. */}
                     <p id="map-note-detail" className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-detail" role="note">
-                      {trText('도보 4km/h 추정', 'Walk: est. at 4 km/h')}
-                      <span aria-hidden="true"> · </span>
-                      <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={trText('구간 탭 시 외부 지도 길찾기 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · transit and driving not estimated')}>
+                      <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={trText('구간 탭 시 외부 지도 길찾기 · 직선거리·도보 4km/h 어림값 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · straight-line estimate at 4 km/h walking · transit and driving not estimated')}>
                         {trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
                       </span>
                     </p>
@@ -1121,10 +1122,8 @@ export function RouteMap({
               <span>
                 {seg.from}→{seg.to} {routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)}
               </span>
-              <span className="rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-[1px] text-[12px] font-bold leading-none text-brand-700">
-                {/* v23.101 ④ — '추정'만으로는 기준이 안 보여 '4km/h 추정' 으로 의미를 분명히 한다. */}
-                {trText('4km/h 추정', 'est. 4 km/h')}
-              </span>
+              {/* v23.148 ① — 구간마다 붙던 점선 '4km/h 추정' 배지를 걷었다(칩마다 반복 → 지도 안내 한 곳으로 통합).
+                  추정 근거는 칩의 title·aria 와 '지도 안내'의 map-note-estimate 가 그대로 말한다. */}
               <CornerUpRight size={10} aria-hidden />
             </a>
             ))}

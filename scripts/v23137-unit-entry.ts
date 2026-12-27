@@ -58,7 +58,7 @@ check('② 03c 펼침 정보 묶기 — 안내 한 줄을 길찾기 도크 → �
   ok(bodyAt > 0 && footAt > bodyAt, 'map-meta-body / map-note-footnotes 가 없다');
   const bodyBlock = rm.slice(bodyAt, footAt);
   const footBlock = rm.slice(footAt, footAt + 4000);
-  ok(/\{!badgeDetail && \(\s*<p className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(bodyBlock), '안내 한 줄이 근거 묶음(map-meta-body) 안에 !badgeDetail 조건으로 없다');
+  ok(/\{!badgeDetail && \(\s*<>\s*<p className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(bodyBlock), '안내 한 줄이 근거 묶음(map-meta-body) 안에 !badgeDetail 조건으로 없다(v23.148 ① 분할 <> 반영)');
   ok(bodyBlock.indexOf('data-testid="map-badge-detail"') < bodyBlock.indexOf('data-testid="map-note-default-line"'), '안내 한 줄이 배지·근거 상자 뒤에 있지 않다');
   ok(!/data-testid="map-note-default-line"/.test(footBlock), '안내 한 줄이 아직 길찾기 도크 안에 있다');
   ok(/data-testid="map-note-detail"/.test(footBlock) && /data-testid="map-external-directions"/.test(footBlock) && /data-testid="map-directions-apps"/.test(footBlock), '도크에 추정·외부 길찾기·앱 링크가 남아 있지 않다');
@@ -105,8 +105,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.147$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(/^v23\.148$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.148', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23137"/.test(scripts) && /"verify:v23137:unit"/.test(scripts) && /"v23137-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23137-live-shots.mjs'), 'v23137-live-shots 스크립트 파일이 없다');

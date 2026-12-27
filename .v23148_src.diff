@@ -1,0 +1,225 @@
+diff --git a/package.json b/package.json
+index 2b8aa84..1915085 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.147",
++  "version": "0.8.148",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -421,7 +421,10 @@
+     "v23146-live-shots": "node scripts/v23146-live-shots.mjs",
+     "verify:v23147:unit": "node_modules/.bin/esbuild scripts/v23147-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23147-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23147-unit.mjs qa-results/v23147-unit.json",
+     "verify:v23147": "node scripts/v23147-check.mjs",
+-    "v23147-live-shots": "node scripts/v23147-live-shots.mjs"
++    "v23147-live-shots": "node scripts/v23147-live-shots.mjs",
++    "verify:v23148": "node scripts/v23148-check.mjs",
++    "v23148-live-shots": "node scripts/v23148-live-shots.mjs",
++    "verify:v23148:unit": "node_modules/.bin/esbuild scripts/v23148-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23148-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23148-unit.mjs qa-results/v23148-unit.json"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 06141b5..1153b24 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.147';
++const VERSION = 'moaplan-v23.148';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/HomeScreen.tsx b/src/components/HomeScreen.tsx
+index b751002..f18632d 100644
+--- a/src/components/HomeScreen.tsx
++++ b/src/components/HomeScreen.tsx
+@@ -154,7 +154,9 @@ function PlanCard({
+           )}
+         </div>
+         <div className="min-w-0 flex-1">
+-          <div className="flex items-center gap-1.5 max-[380px]:gap-1">
++          {/* v23.148 ③ — 배지가 몰릴 때(공유받음 + 투표·일행) 협업 상태가 좁은 칸에 갇혀 '투표 1 / 일행 2' 로 쪼개지던 것:
++              상단 줄을 flex-wrap 으로 열고 오른쪽 협업 상태를 shrink-0·줄바꿈 없음으로 묶어 통째로 다음 줄에 내린다. */}
++          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 max-[380px]:gap-x-1">
+             <DdayBadge plan={plan} />
+             <span
+               className={`chip ${
+@@ -175,7 +177,7 @@ function PlanCard({
+               v23.107 ③ — 360px 에서 오사카 카드의 '투표 0'·'일행 0' 이 2줄로 갈라지던 것: ≤380px 에서만
+               칩 사이 간격을 gap-1(4px)·gap-x-1 로 좁혀 한 줄에 유지한다(390px 이상은 그대로).
+             */}
+-            <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px] max-[380px]:gap-x-1">
++            <span className="ml-auto flex shrink-0 items-center gap-x-1.5 whitespace-nowrap text-[12px] max-[380px]:gap-x-1">
+               {shownPolls > 0 && (
+                 <span
+                   className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-brand-700"
+@@ -1129,7 +1131,7 @@ export function HomeScreen({
+             className="hero-card press block w-full text-left"
+             data-testid="home-hero"
+           >
+-            <span className="flex items-center gap-1.5">
++            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+               <DdayBadge plan={hero} />
+               <span
+                 className={`chip ${hero.kind === 'travel' ? 'bg-[#EEF0FF] text-[#4B45C6]' : 'bg-subtle text-ink-soft'}`}
+@@ -1145,7 +1147,7 @@ export function HomeScreen({
+                * v23.84 ② — 협업 상태(투표·일행)를 목록 카드와 같은 자리(상단 줄 오른쪽)로 올린다.
+                * 0 이면 흐린 ink-soft, 있으면 브랜드 강조 — 두 카드가 같은 규칙을 쓴다.
+                */}
+-              <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px]">
++              <span className="ml-auto flex shrink-0 items-center gap-x-1.5 whitespace-nowrap text-[12px]">
+                 <span
+                   className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroShownPolls > 0 ? 'text-brand-700' : 'rounded-full border border-dashed border-[#C9D2DC] bg-white/80 px-1 text-[12px] leading-4 text-ink-soft'}`}
+                   data-testid="hero-poll-badge"
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index 0287640..f40e929 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -2288,6 +2288,7 @@ export function PlanScreen({
+ 
+   return (
+     <div className="app-shell relative">
++      {/* v23.148 ② — 상세 상단 여백 다이어트(무료 범위): 헤더는 그대로(상단 완료 토스트 자리 계약), 아래 Day 탭·요약 카드·본문 여백을 조인다. */}
+       <header className="safe-top sticky top-0 z-[600] border-b border-[#EEF1F5]/70 bg-surface/95 px-2 pb-2 backdrop-blur-md">
+         <div className="flex items-center gap-0.5">
+           <button type="button" onClick={onBack} className="icon-btn" aria-label={tr('뒤로', 'Back')}>
+@@ -2578,8 +2579,9 @@ export function PlanScreen({
+         </div>
+       )}
+ 
++      {/* v23.148 ② — Day 탭 줄 위아래 여백 다이어트(8/4 → 6/2px). 탭 터치 높이 44px 계약은 그대로. */}
+       {subTab === 'timeline' && (
+-      <div className="flex items-center gap-1 px-4 pb-1 pt-2">
++      <div className="flex items-center gap-1 px-4 pb-0.5 pt-1.5">
+         <div className="relative flex min-w-0 flex-1 items-center">
+         <div
+           ref={dayStripRef}
+@@ -2692,7 +2694,7 @@ export function PlanScreen({
+        */}
+ 
+       {/* v23.118 ② — 하단 탭바(약 67px) 위로 마지막 카드·하단 액션 바가 숨 쉴 수 있게 아래 여백을 92→100px 로 소폭 늘렸다(지도 안내 접힘 상태 하단 바 여백). */}
+-      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+100px)] pt-1.5">
++      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+100px)] pt-1">
+         {/*
+          * v23.65 ① — 게스트가 **처음 하나를 담은 순간**부터 보이는 한 줄 상주 안내.
+          * 모달을 하나 더 띄우지 않는다(v23.49 의 자동 1회 안내는 그대로) — 대신 일정을 보는 동안
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index d377cc5..20aea3e 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -545,19 +545,12 @@ export function RouteMap({
+         {metaOpen ? trText('안내 접기', 'Hide guide') : trText('지도 안내', 'Map guide')}
+         <ChevronDown size={11} className={`transition-transform ${metaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+       </button>
+-      {fallbackNoticeActive && !metaOpen && (
+-        /* v23.124 ③ — Claude Haiku·GPT: OSM 폴백 안내 옆에 '이동시간은 추정' 한계를 바로 붙인다.
+-           폴백 상자 안(map-meta-head 가운데)에 두어 접힌 상태에서도 390·360 모두 같은 한 줄(h ≤ 32)에 읽힌다.
+-           v23.132 ① — 펼침(metaOpen)에서는 배지 줄의 '이동시간 · 추정'(map-badge-eta)이 같은 말을 하므로 거둔다
+-           (v23.109 ② 폴백에서 헤더 출처 배지를 거둔 것과 같은 문법). */
+-        <span
+-          className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-white px-1.5 py-0 text-[12px] font-bold leading-4 text-ink-soft ring-1 ring-[#DCE9FF]"
+-          data-testid="map-fallback-estimate"
+-          title={trText('직선거리와 도보 시속 4km로 계산한 어림값이에요 — 실제 시간은 지도 앱 길찾기로 확인해요', 'Estimated from straight-line distance at 4 km/h walking — check real times in a map app')}
+-        >
+-          {trText('이동시간은 추정', 'Walk time is estimated')}
+-        </span>
+-      )}
++      {/*
++       * v23.148 ① — 지도 카드 하단에 겹쳐 있던 추정 문구 3중 반복('이동시간은 추정' 헤더 칩 · '도보 4km/h 추정' 도크 줄 ·
++       * 구간 칩 안 '4km/h 추정' 배지)을 접이식 '지도 안내' 한 곳으로 모았다(외부 평가 Gemini 1순위).
++       * 접힌 상태의 폴백 헤더에는 토글('지도 안내')과 출처 배지('지도 · OSM')만 남기고,
++       * 추정 근거는 펼친 안내 본문(map-note-estimate · map-badge-eta)이 맡는다.
++       */}
+       {/*
+        * v23.88 ② — 접힌 기본 상태에서도 지금 그려진 지도 자료의 출처를 배지로 늘 보이게(Claude:
+        * "OSM 폴백 중임을 작은 라벨로 밝히고, 출처 배지를 상시 표시"). 토글 라벨은 '지도 안내'로 짧게 두고
+@@ -954,12 +947,21 @@ export function RouteMap({
+                  * (도보 추정 + 외부 지도 길찾기 · 지도 앱으로). 파란 도크에는 행동만 남고, 설명 글은 근거 곁에 선다.
+                  * 문구·testid·배지 4개·도크·구간 칩 계약은 그대로다(안내 문구는 근거 상자가 열리면 예전처럼 거둔다). */}
+                 {!badgeDetail && (
+-                  <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
+-                    {trText(
+-                      '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
+-                      'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
+-                    )}
+-                  </p>
++                  <>
++                    <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
++                      {trText(
++                        '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
++                        'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
++                      )}
++                    </p>
++                    {/* v23.148 ① — 추정 근거는 접이식 '지도 안내' 안 이 한 줄에만 둔다(헤더 칩·도크 줄·구간 칩 배지의 3중 반복을 통합). */}
++                    <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-estimate">
++                      {trText(
++                        '도보 이동시간은 직선거리 · 시속 4km 기준 어림값이에요',
++                        'Walk times are estimated from straight-line distance at 4 km/h',
++                      )}
++                    </p>
++                  </>
+                 )}
+                 {/*
+                  * v23.53 ② — 근거 박스가 열렸을 때는 기본 안내 줄을 거둔다(문장 중복 방지).
+@@ -985,10 +987,9 @@ export function RouteMap({
+                  */}
+                 <div className="mt-0 flex items-center gap-x-1">
+                   <div className="min-w-0 flex-1">
++                    {/* v23.148 ① — '도보 4km/h 추정' 문구는 접이식 '지도 안내'(map-note-estimate)로 옮겼다. 도크에는 행동 힌트만 남긴다. */}
+                     <p id="map-note-detail" className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-detail" role="note">
+-                      {trText('도보 4km/h 추정', 'Walk: est. at 4 km/h')}
+-                      <span aria-hidden="true"> · </span>
+-                      <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={trText('구간 탭 시 외부 지도 길찾기 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · transit and driving not estimated')}>
++                      <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={trText('구간 탭 시 외부 지도 길찾기 · 직선거리·도보 4km/h 어림값 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · straight-line estimate at 4 km/h walking · transit and driving not estimated')}>
+                         {trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
+                       </span>
+                     </p>
+@@ -1121,10 +1122,8 @@ export function RouteMap({
+               <span>
+                 {seg.from}→{seg.to} {routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)}
+               </span>
+-              <span className="rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-[1px] text-[12px] font-bold leading-none text-brand-700">
+-                {/* v23.101 ④ — '추정'만으로는 기준이 안 보여 '4km/h 추정' 으로 의미를 분명히 한다. */}
+-                {trText('4km/h 추정', 'est. 4 km/h')}
+-              </span>
++              {/* v23.148 ① — 구간마다 붙던 점선 '4km/h 추정' 배지를 걷었다(칩마다 반복 → 지도 안내 한 곳으로 통합).
++                  추정 근거는 칩의 title·aria 와 '지도 안내'의 map-note-estimate 가 그대로 말한다. */}
+               <CornerUpRight size={10} aria-hidden />
+             </a>
+             ))}
+diff --git a/src/components/plan/TimelineTab.tsx b/src/components/plan/TimelineTab.tsx
+index 81e8946..5a56da9 100644
+--- a/src/components/plan/TimelineTab.tsx
++++ b/src/components/plan/TimelineTab.tsx
+@@ -763,8 +763,9 @@ export function TimelineTab({
+        * 배너를 닫으면 요약 카드는 그대로 돌아온다.
+         * v23.102 교차검증 [중] — 예산을 쓰거나 편집 중이면(그 카드의 예산 칩·편집 버튼이 필요) 숨기지 않는다.
+        */}
++      {/* v23.148 ② — 요약 카드 세로 여백 다이어트(8→6px): 타임라인 본문에 4px 더 내준다. 32px 버튼(새로 예산·편집) 높이는 그대로. */}
+       {(local.length > 0 || budget > 0 || editing) && !(landmarkFollowUp && budget === 0 && !editing) && (
+-      <div className="rounded-box border border-hairline bg-white px-3 py-2" data-testid="timeline-summary">
++      <div className="rounded-box border border-hairline bg-white px-3 py-1.5" data-testid="timeline-summary">
+         <div className="flex items-baseline justify-between gap-2 text-[12px] text-ink-mute">
+           <span className="min-w-0 truncate">
+             <strong className="font-bold text-ink">
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index d51df5e..0c5a908 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.147';
+-export const BUILD_TAG = 'v23.147';
++export const APP_VERSION = '0.8.148';
++export const BUILD_TAG = 'v23.148';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

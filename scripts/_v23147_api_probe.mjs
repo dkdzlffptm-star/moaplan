@@ -1,5 +1,5 @@
 /**
- * v23.147 외부 API 상태 프로브 — 라이브(Vercel)에서 구글맵 데모 키·Open-Meteo 상태를 확인한다.
+ * v23.148 외부 API 상태 프로브 — 라이브(Vercel)에서 구글맵 데모 키·Open-Meteo 상태를 확인한다.
  *   node scripts/_v23147_api_probe.mjs
  */
 import { chromium } from 'playwright';

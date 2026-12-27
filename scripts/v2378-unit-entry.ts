@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.147', BUILD_TAG);
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(BUILD_TAG === 'v23.148', BUILD_TAG);
+  ok(pkg.version === '0.8.148', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -78,7 +78,7 @@ check('② 빈 일정 화면 정보 밀도 정리 — Day 탭 안내 줄 제거 
 /* ③ */
 check('③ 접근성 대비 — 홈 0 상태 힌트 ink-soft(#4E5968, 약 7:1) · 11.5px 유지 · 색 아닌 문구(투표 전/초대 전)로도 구분', () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/gap-y-0\.5 text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '카드 0 상태 힌트 컨테이너가 12px ink-soft 가 아니다(v23.84 ② 클러스터 규칙)');
+  ok(/gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '카드 0 상태 힌트 컨테이너가 12px ink-soft 가 아니다(v23.84 ② · v23.148 ③)');
   ok(!/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-mute/.test(hs), '카드 0 힌트에 ink-mute 가 남았다');
   ok(/heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 투표 0 배지가 ink-soft 가 아니다');
   ok(/heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 일행 0 배지가 ink-soft 가 아니다(v23.84 ② 활성=brand-700)');

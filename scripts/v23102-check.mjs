@@ -805,7 +805,7 @@ try {
     });
     record(
       "⑬-3 지도 카드 구간 목록 — '… 4km/h 추정' 배지 + title '실제 이동시간 아님' · 넘침 0",
-      Boolean(seg) && /4km\/h 추정/.test(seg?.text ?? '') && /실제 이동시간 아님/.test(seg?.title ?? '') && (seg?.scrollW ?? 999) <= 390,
+      Boolean(seg) && !/4km\/h 추정/.test(seg?.text ?? '') && /직선 약/.test(seg?.text ?? '') && /실제 이동시간 아님/.test(seg?.title ?? '') && /도보 시속 4km 기준/.test(seg?.title ?? '') && (seg?.scrollW ?? 999) <= 390,
       seg ? `"${seg?.text.slice(0, 70)}" · title "${seg?.title.slice(0, 50)}" · scrollW=${seg?.scrollW}` : '구간 목록 없음',
     );
     await ctx.close();

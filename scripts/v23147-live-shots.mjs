@@ -1,5 +1,5 @@
 /**
- * v23.147 라이브 검사(v23.147 회차 — 마이 백업 카드 주 강조 상태별 정리 · 구간 칩 4km/h 추정 첫 구간만 · 공동 보관함 빈 상태 마감) (Vercel 390×844 · 360×800) — 배포본이 0.8.147 (v23.147) 인지 실측하고, 평가용 화면을 촬영한다. (v23.134~ 이하 전체 계약 유지)
+ * v23.148 라이브 검사(v23.148 회차 — 마이 백업 카드 주 강조 상태별 정리 · 구간 칩 4km/h 추정 첫 구간만 · 공동 보관함 빈 상태 마감) (Vercel 390×844 · 360×800) — 배포본이 0.8.148 (v23.148) 인지 실측하고, 평가용 화면을 촬영한다. (v23.134~ 이하 전체 계약 유지)
  *   v23.134 — ① 07-second-plan-nudge 토스트 1줄 + 하단 칩 줄 바로 위 앵커(anchorAbove) → AI 코스 버튼·칩 겹침 0 ② 06b 복원 완료 배너 임시 .json 정리 팁 한 줄 ③ 해외 장소 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' ④ 360 대역 상단 제목 15px 한 줄 ⑤ 지도 출처 배지 '지도 · 구글/카카오' 한글화 한 줄 여유
  *   v23.126 — ① 05·05i 게스트 시트 색상 다이어트(중립 회색 틴트 · 옛 노랑/초록/파랑 틴트 0 · 포인트 CTA·카카오) ② 05h 상단 '지도 보기' 제거 → [다음 장소 추가] 브랜드 주 버튼 ③ 06a 보관 기간 노트 ink(15.3:1) ④ '구글맵 대체' 탭 aria-disabled·title·대비 실측(5.01:1 · 5.46:1) ⑤ 페이월 CTA '결제 없이 30일 체험 켜기' ⑥ 날씨 정상 카드 캡처(서울 · Open-Meteo 실측)
  *   ① 번들·SW 버전(Vercel · Pages) · 구글맵 데모 키 한도 실측(콘솔·data-map-active)
@@ -2875,14 +2875,14 @@ try {
     Boolean(backupGuestLineLive) && backupGuestLineLive?.text === '게스트 일정: 백업 저장 → 로그인 → 여기서 복원' && backupGuestLineLive?.fs === 12 && backupGuestLineLive?.weight === '600' && /rgb\(22, 85, 186\)/.test(backupGuestLineLive?.color ?? '') && backupGuestLineLive?.inCard === true && backupGuestLineLive?.afterH2 === true && (backupGuestLineLive?.right ?? 9999) <= 390 && (backupGuestLineLive?.scrollW ?? 999) <= 390,
     backupGuestLineLive ? `"${backupGuestLineLive.text}" ${backupGuestLineLive.fs}px w${backupGuestLineLive.weight} ${backupGuestLineLive.color} h=${backupGuestLineLive.h} @${backupGuestLineLive.l}~${backupGuestLineLive.right} inCard=${backupGuestLineLive.inCard} afterH2=${backupGuestLineLive.afterH2} · scrollW=${backupGuestLineLive.scrollW}` : 'me-backup-guest-line 없음',
   );
-  /* v23.147 ① — 게스트(백업 전) 마이 백업·복원 카드 주 강조: '백업 파일 저장'이 브랜드 채움 · '복원'은 보조 */
+  /* v23.148 ① — 게스트(백업 전) 마이 백업·복원 카드 주 강조: '백업 파일 저장'이 브랜드 채움 · '복원'은 보조 */
   const backupEmphLive = await p.evaluate(() => {
     const grid = document.querySelector('[data-testid="me-backup-card"] [data-backup-primary]');
     const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const cs = getComputedStyle(el); return { bg: cs.backgroundColor, color: cs.color, h: Math.round(el.getBoundingClientRect().height) }; };
     return { primary: grid?.getAttribute('data-backup-primary') ?? null, exp: one('me-backup-export'), res: one('me-restore-file'), scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "⑧-0e 라이브 06a-me-top 게스트(백업 전) 주 강조(v23.147 ①) — '백업 파일 저장'이 브랜드 채움(rgb(23,95,214) · 흰 글자) · '백업 파일에서 복원'은 brand-50 보조 · data-backup-primary=save · 44px · 넘침 0",
+    "⑧-0e 라이브 06a-me-top 게스트(백업 전) 주 강조(v23.148 ①) — '백업 파일 저장'이 브랜드 채움(rgb(23,95,214) · 흰 글자) · '백업 파일에서 복원'은 brand-50 보조 · data-backup-primary=save · 44px · 넘침 0",
     Boolean(backupEmphLive.exp && backupEmphLive.res) && backupEmphLive.primary === 'save' && backupEmphLive.exp?.bg === 'rgb(23, 95, 214)' && /255, 255, 255/.test(backupEmphLive.exp?.color ?? '') && backupEmphLive.res?.bg === 'rgb(238, 245, 255)' && (backupEmphLive.exp?.h ?? 0) >= 44 && (backupEmphLive.res?.h ?? 0) >= 44 && backupEmphLive.scrollW <= 390,
     backupEmphLive.exp ? `primary=${backupEmphLive.primary} · 저장 bg=${backupEmphLive.exp.bg} color=${backupEmphLive.exp.color} h=${backupEmphLive.exp.h} · 복원 bg=${backupEmphLive.res?.bg} h=${backupEmphLive.res?.h} · scrollW=${backupEmphLive.scrollW}` : '백업 카드 없음',
   );
@@ -4113,7 +4113,7 @@ try {
       Boolean(domNote390) && domNote390.text === '장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정' && domNote390.fs === 12 && domNote390.color === 'rgb(87, 99, 114)' && domNote390.lines === 1 && domNote390.h <= 18 && domNote390.cards >= 3 && domNote390.srcCards === 0 && (domNote390.summaryBottom ?? 9999) <= domNote390.top && domNote390.scrollW <= 390,
       domNote390 ? `note "${domNote390.text}" h=${domNote390.h} lines=${domNote390.lines} fs=${domNote390.fs} color=${domNote390.color} · cards=${domNote390.cards} srcCards=${domNote390.srcCards} firstCardH=${domNote390.firstCardH} · top=${domNote390.top} ≥ summaryBottom=${domNote390.summaryBottom} · scrollW=${domNote390.scrollW}` : 'timeline-data-note 없음',
     );
-    /* v23.147 ② — 성수동 타임라인: '4km/h 추정' 점선 배지는 좌표 있는 첫 구간에만 1개(반복 배지 정리) */
+    /* v23.148 ② — 성수동 타임라인: '4km/h 추정' 점선 배지는 좌표 있는 첫 구간에만 1개(반복 배지 정리) */
     const readEstGaps = () => wp.evaluate(() => {
       const ests = [...document.querySelectorAll('[data-testid="route-gap-estimate"]')];
       const kms = [...document.querySelectorAll('[data-testid="route-gap-km"]')];
@@ -4143,7 +4143,7 @@ try {
       `390 "${d390?.text}" fs=${d390?.fs} · 360 "${d360?.text}" fs=${d360?.fs} · title "${d390?.title}" · scrollW ${d390?.scrollW}/${d360?.scrollW}`,
     );
     rec(
-      "⑰-e 라이브 성수동 타임라인 구간 배지(v23.147 ②) — '4km/h 추정' 점선 배지는 좌표 있는 첫 구간에만 1개 · 두 번째 구간 링크에는 배지 0(거리 칩 '직선 약 …' + 길찾기 링크·title/aria 추정 근거 유지) · 390/360 · 넘침 0",
+      "⑰-e 라이브 성수동 타임라인 구간 배지(v23.148 ②) — '4km/h 추정' 점선 배지는 좌표 있는 첫 구간에만 1개 · 두 번째 구간 링크에는 배지 0(거리 칩 '직선 약 …' + 길찾기 링크·title/aria 추정 근거 유지) · 390/360 · 넘침 0",
       est390.estCount === 1 && est390.estText === '4km/h 추정' && est390.estFs === 12 && est390.estInFirstLink === true && est390.kmCount >= 2 && est390.linkCount >= 2 && est390.secondHasEst === false && /직선 약/.test(est390.secondKm) && /실제 이동시간 아님/.test(est390.secondTitle) && /추정/.test(est390.secondAria) && est390.scrollW <= 390 && est360.estCount === 1 && est360.secondHasEst === false && est360.scrollW <= 360,
       `390 est×${est390.estCount} "${est390.estText}" fs=${est390.estFs} inFirstLink=${est390.estInFirstLink} · km×${est390.kmCount} · link×${est390.linkCount} · second est=${est390.secondHasEst} km="${est390.secondKm}" title「${est390.secondTitle.slice(0, 20)}…」 · 360 est×${est360.estCount} second=${est360.secondHasEst} · scrollW ${est390.scrollW}/${est360.scrollW}`,
     );
@@ -4211,7 +4211,7 @@ try {
       Boolean(osm360) && osm360.line === 'OSM · 구글맵에서 확인' && osm360.h <= 18 && osm360.fs === 12 && (osm360.scrollW ?? 999) <= 360,
       osm360 ? `"${osm360.line}" h=${osm360.h} fs=${osm360.fs} right=${osm360.right} scrollW=${osm360.scrollW}` : '360 측정 없음',
     );
-    /* v23.147 ① — 라이브 마이 백업 카드: 게스트(백업 전) 저장 주 강조 → 백업 파일 저장 뒤 복원 주 강조 */
+    /* v23.148 ① — 라이브 마이 백업 카드: 게스트(백업 전) 저장 주 강조 → 백업 파일 저장 뒤 복원 주 강조 */
     await wp.setViewportSize({ width: 390, height: 844 });
     await wp.waitForTimeout(400);
     await wp.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
@@ -4232,7 +4232,7 @@ try {
     const beAfter = await readBackupEmphLive();
     await shot(wp, '06a-me-top-restore-primary-v23147-390');
     rec(
-      "⑰-f 라이브 마이 백업 카드 주 강조 상태 전환(v23.147 ①) — 백업 전: 저장 브랜드 채움(rgb(23,95,214))·복원 보조(data-backup-primary=save) → 백업 파일 저장 뒤: 복원 브랜드 채움·저장 보조(restore) · 다운로드 moaplan-backup-YYYY-MM-DD.json · 넘침 0",
+      "⑰-f 라이브 마이 백업 카드 주 강조 상태 전환(v23.148 ①) — 백업 전: 저장 브랜드 채움(rgb(23,95,214))·복원 보조(data-backup-primary=save) → 백업 파일 저장 뒤: 복원 브랜드 채움·저장 보조(restore) · 다운로드 moaplan-backup-YYYY-MM-DD.json · 넘침 0",
       Boolean(beBefore.exp && beBefore.res && beAfter.exp && beAfter.res) && beBefore.primary === 'save' && beBefore.exp?.bg === 'rgb(23, 95, 214)' && beBefore.res?.bg === 'rgb(238, 245, 255)' && beAfter.primary === 'restore' && beAfter.res?.bg === 'rgb(23, 95, 214)' && beAfter.exp?.bg === 'rgb(238, 245, 255)' && /^moaplan-backup-\d{4}-\d{2}-\d{2}\.json$/.test(bdl ? bdl.suggestedFilename() : '') && beBefore.scrollW <= 390 && beAfter.scrollW <= 390,
       `before=${beBefore.primary} 저장=${beBefore.exp?.bg} 복원=${beBefore.res?.bg} → after=${beAfter.primary} 저장=${beAfter.exp?.bg} 복원=${beAfter.res?.bg} · download=${bdl ? bdl.suggestedFilename() : 'none'} · scrollW=${beAfter.scrollW}`,
     );
@@ -4279,6 +4279,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.147 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.148 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;

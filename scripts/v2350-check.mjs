@@ -163,6 +163,7 @@ try {
     const note = [
       [...document.querySelectorAll('p')].map((el) => el.textContent ?? '').find((t) => t.includes('번호 핀을 누르면')) ?? '',
       document.querySelector('[data-testid="map-note-detail"]')?.textContent ?? '',
+      document.querySelector('[data-testid="map-note-estimate"]')?.textContent ?? '',
     ].join(' ');
     const seg = document.querySelector('[data-testid="route-map-seg"]');
     return {
@@ -178,7 +179,7 @@ try {
   });
   console.log('gap:', JSON.stringify(gap));
   record('③ 구간 칩 툴팁 — 실제와 다를 수 있어요', /실제와 다를 수 있어요/.test(gap.title) && /도보 시속 4km/.test(gap.title), gap.title || '칩 없음');
-  record("③-1 지도 안내 줄('자세히' 포함)에 한계 고지", /도보 4km.h 추정 · 구간 탭 시 길찾기/.test(gap.note), gap.note ? `${gap.note.slice(0, 60)}…` : '지도 안내 없음');
+  record("③-1 지도 안내 줄('지도 안내' 펼침 포함)에 한계 고지(v23.148 ①)", /시속 4km 기준 어림값/.test(gap.note) && /구간 탭 시 길찾기/.test(gap.note), gap.note ? `${gap.note.slice(0, 60)}…` : '지도 안내 없음');
   record('③-2 지도 구간 칩 툴팁도 같은 말', gap.segTitle === '' || /실제와 다를 수 있음/.test(gap.segTitle), gap.segTitle || '구간 목록 없음');
   record('③-3 지도 안내 줄이 390px에서 넘치지 않는다', gap.overflow <= 1 && gap.noteH < 120, `overflow=${gap.overflow}px · 높이 ${gap.noteH}px`);
   await shot(p, '04-gap-notice');

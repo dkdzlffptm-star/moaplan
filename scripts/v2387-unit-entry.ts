@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.147', BUILD_TAG);
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(BUILD_TAG === 'v23.148', BUILD_TAG);
+  ok(pkg.version === '0.8.148', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -139,7 +139,7 @@ check('⑤ 지도 안내 펼침 각주 톤·밀도 통일 — 기본 줄·4km/h 
   ok(/className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line"/.test(metaBlock), '기본 줄이 근거 묶음에 12px ink-mute 로 없다(v23.143 ①)');
   ok(/data-testid="map-note-default-line"/.test(metaBlock) && /data-testid="map-note-detail"/.test(block), '기본 줄(근거 묶음)·4km/h 줄(도크)이 각자 자리에 없다');
   ok(/번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(metaBlock), '기본 줄 문구가 사라졌다');
-  ok(/도보 4km\/h 추정/.test(block), '4km/h 어림값 문구가 사라졌다');
+  ok(/data-testid="map-note-estimate"/.test(metaBlock) && /시속 4km 기준 어림값/.test(metaBlock), '4km/h 어림값 문구(map-note-estimate · v23.148 ①)가 사라졌다');
   ok(!/rounded-lg bg-\[#F7F8FA\] px-2 py-0\.5 text-\[13px\]/.test(rm), '옛 13px 회색 상자 상세 줄이 남았다');
   /* 배지 근거 4종·한계 줄 계약 유지 */
   ok(/영업시간·평점은 담기지 않아요/.test(rm) && /도보 시속 4km/.test(rm) && /대중교통 경로는 계산하지 않아요/.test(rm), '배지 근거 사실이 사라졌다');

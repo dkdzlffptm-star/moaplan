@@ -362,7 +362,7 @@ try {
   }
 
 
-  /* ⑨ 지도 폴백 한계 근접 배치 — 폴백 상자 안 '이동시간은 추정' 칩 (v23.126 ③) */
+  /* ⑨ 지도 폴백 상자(v23.148 ① — 헤더 추정 칩을 지도 안내로 통합) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -387,15 +387,15 @@ try {
           active: document.querySelector('[data-map-scope]')?.getAttribute('data-map-active') ?? null,
           est: one('map-fallback-estimate'), block: one('map-fallback-block'), toggle: one('map-meta-toggle'), source: one('map-source-badge'),
           inBlock: Boolean(block && block.querySelector('[data-testid="map-fallback-estimate"]')),
+          children: block ? block.children.length : 0,
           scrollW: document.documentElement.scrollWidth,
         };
       });
       record(
-        `⑨-${w} 지도 폴백 한계 근접 배치(v23.126 ③) — 폴백 상자 안 '이동시간은 추정' 칩(12px bold ink-soft · whitespace-nowrap · 잘림 0)이 지도 안내 토글·출처 배지와 같은 줄 · 상자 h ≤ 32 · 넘침 0`,
-        E.active === 'basic' && Boolean(E.est && E.block && E.toggle && E.source) && E.inBlock === true && E.est?.text === '이동시간은 추정' && E.est?.fs === 12 && E.est?.weight === '700' && /78, 89, 104/.test(E.est?.color ?? '') &&
-          E.est?.ws === 'nowrap' && (E.est?.sw ?? 999) <= (E.est?.cw ?? 0) + 1 && (E.block?.h ?? 999) <= 32 && (E.est?.r ?? 9999) <= w && (E.scrollW ?? 999) <= w &&
-          Math.abs(((E.est?.t ?? 0) + (E.est?.b ?? 0)) / 2 - ((E.toggle?.t ?? 0) + (E.toggle?.b ?? 0)) / 2) <= 2 && (E.est?.t ?? 0) >= (E.toggle?.r ?? 0) - 1 && (E.est?.r ?? 9999) <= (E.source?.l ?? 0) + 1,
-        E.est ? `active=${E.active} · est "${E.est.text}" ${E.est.fs}px w${E.est.weight} ${E.est.color} ${E.est.w}×${E.est.h} @${E.est.l}~${E.est.r} ws=${E.est.ws} sw/cw=${E.est.sw}/${E.est.cw} inBlock=${E.inBlock} · block h=${E.block?.h} w=${E.block?.w} · toggle r=${E.toggle?.r} · source l=${E.source?.l} · scrollW=${E.scrollW}` : `map-fallback-estimate 없음(active=${E.active})`,
+        `⑨-${w} 지도 폴백 상자(v23.148 ①) — '이동시간은 추정' 헤더 칩(map-fallback-estimate) 0 · 폴백 상자 안 '지도 안내' 토글 + '지도 · OSM' 출처 배지만 한 줄(같은 줄·가운데) · 상자 h ≤ 32 · 넘침 0`,
+        E.active === 'basic' && E.est === null && E.inBlock === false && Boolean(E.block && E.toggle && E.source) && E.block?.h <= 32 && E.source?.r <= w && (E.scrollW ?? 999) <= w &&
+          Math.abs(((E.source?.t ?? 0) + (E.source?.b ?? 0)) / 2 - ((E.toggle?.t ?? 0) + (E.toggle?.b ?? 0)) / 2) <= 2 && (E.source?.t ?? 0) >= (E.toggle?.r ?? 0) - 1,
+        `active=${E.active} · est=${E.est ? '있음' : '없음'} · toggle "${E.toggle?.text}" r=${E.toggle?.r} · source "${E.source?.text}" l=${E.source?.l} · block h=${E.block?.h} w=${E.block?.w} · scrollW=${E.scrollW}`,
       );
       if (w === 390) await shot(p, '06-map-fallback-estimate-390');
       if (w === 360) await shot(p, '06b-map-fallback-estimate-360');

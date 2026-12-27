@@ -182,9 +182,9 @@ try {
       const open = await read();
       const oneRow = open.badges.length === 4 && open.badges.every((t) => Math.abs(t - open.badges[0]) <= 8);
       record(
-        `②-${w} 03c 펼침 정보 묶기 — 안내 한 줄이 근거 묶음(map-meta-body) 안 · 도크 안 0 · 도크 h 64 · 배지 4개${w === 390 ? ' 한 줄' : ''} · map-note ≤ ${w === 390 ? 145 : 170}px · 넘침 0`,
+        `②-${w} 03c 펼침 정보 묶기 — 안내 한 줄이 근거 묶음(map-meta-body) 안 · 도크 안 0 · 도크 h 64 · 배지 4개${w === 390 ? ' 한 줄' : ''} · map-note ≤ ${w === 390 ? 165 : 190}px · 넘침 0`,
         open.open === 'true' && open.inBody === true && open.inFoot === false && open.lineInBodyBox === true && open.lineText === '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀' && open.dockHasLine === false && open.dock?.h === 64 &&
-          open.note?.h > closed.note?.h && open.note?.h - closed.note?.h >= 20 && open.note?.h <= (w === 390 ? 145 : 170) && open.badges.length === 4 && (w === 360 || oneRow) && (open.scrollW ?? 999) <= w,
+          open.note?.h > closed.note?.h && open.note?.h - closed.note?.h >= 20 && open.note?.h <= (w === 390 ? 165 : 190) && open.badges.length === 4 && (w === 360 || oneRow) && (open.scrollW ?? 999) <= w,
         `note ${closed.note?.h}→${open.note?.h}px · body h=${open.body?.h} · inBody=${open.inBody} inFoot=${open.inFoot} lineInBodyBox=${open.lineInBodyBox} · dock h=${open.dock?.h} dockHasLine=${open.dockHasLine} · badges=${open.badges.length} oneRow=${oneRow} · scrollW=${open.scrollW}`,
       );
       await shot(p, `03c-map-regroup-${w}`);

@@ -1,11 +1,11 @@
 /**
- * v23.147 화면 검증 (데모, 390×844 · 360×800) — 새벽 집중 + 디자인·UI 개편 15탄(무료·웹).
+ * v23.148 화면 검증 (데모, 390×844 · 360×800) — 새벽 집중 + 디자인·UI 개편 15탄(무료·웹).
  *   ① 마이 백업·복원 카드 주 강조 상태별 정리 — 게스트(백업 전)엔 '백업 파일 저장'이 브랜드 채움(주 강조) · '복원'은 보조 ·
  *      저장 뒤·로그인 계정엔 '복원'이 브랜드 채움 · data-backup-primary=save|restore · 390/360 · ≥44px
  *   ② 구간 칩 '4km/h 추정' 점선 배지 — 좌표 있는 첫 구간에만(route-gap-estimate ×1) · 나머지 구간은 거리·도보 칩과 길찾기 링크만
  *   ③ 빈 상태 마감 — 공동 보관함 새 보드 0건(data-empty-scope=board) · 지역 필터 0건(전용 문구 + '전체 장소 보기' → 전체 복귀) ·
  *      보관함 지도 빈 상자(stash-map-empty) 12px · 정산 리포트 지출 0건 12px
- *   ④ 버전 0.8.147 (v23.147) · pageerror 0
+ *   ④ 버전 0.8.148 (v23.148) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23147
  */
@@ -369,5 +369,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.147 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.148 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

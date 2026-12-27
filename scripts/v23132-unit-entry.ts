@@ -56,21 +56,19 @@ check("① 03c 지도 안내 닫힘 우선화 — closeGuide(metaOpen·badgeDeta
 });
 
 /* ② */
-check("② 03c 펼침에서 '이동시간은 추정' 헤더 칩 거둠 — fallbackNoticeActive && !metaOpen 일 때만 · 접힘에서는 그대로(12px bold ink-soft · nowrap · title 근거)", () => {
+check("② 03c 펼침·접힘 모두 '이동시간은 추정' 헤더 칩 0(v23.148 ① 통합) — 추정 근거는 지도 안내 안 map-note-estimate · 배지 '이동시간 · 추정' 유지 · 헤더 출처 배지 펼침 숨김 계약 유지", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  const at = rm.indexOf('data-testid="map-fallback-estimate"');
-  ok(at > 0, 'map-fallback-estimate 칩이 없다');
-  const block = rm.slice(at - 900, at + 700);
-  ok(block.includes('{fallbackNoticeActive && !metaOpen && ('), 'estimate 칩이 metaOpen 에서 거둬지지 않는다');
-  ok(/whitespace-nowrap/.test(block) && /shrink-0/.test(block), '한 줄 고정(whitespace-nowrap · shrink-0)이 없다');
-  ok(/text-\[12px\] font-bold/.test(block) && /text-ink-soft/.test(block), '칩 글꼴(12px bold ink-soft)이 바뀌었다');
-  ok(/title=\{trText\('직선거리와 도보 시속 4km로 계산한 어림값이에요/.test(block), '칩 title(어림값 근거)이 없다');
-  /* 펼침의 배지 줄에 같은 뜻의 '이동시간 · 추정' 배지가 있어 중복을 없앤 것 — 배지는 그대로 */
+  ok(!/data-testid="map-fallback-estimate"/.test(rm), 'map-fallback-estimate 칩이 남았다(v23.148 ①)');
+  const estAt = rm.indexOf('data-testid="map-note-estimate"');
+  const bodyAt = rm.indexOf('id="map-meta-body"');
+  ok(estAt > 0 && bodyAt > 0 && estAt > bodyAt, '추정 근거(map-note-estimate)가 지도 안내 본문 안에 없다');
+  ok(/시속 4km 기준 어림값/.test(rm.slice(estAt - 300, estAt + 400)), '추정 근거 문구가 다르다');
+  /* 펼침의 배지 줄에 같은 뜻의 '이동시간 · 추정' 배지가 있다 — 배지는 그대로 */
   const bAt = rm.indexOf('data-testid="map-badge-eta"');
   ok(bAt > 0 && /이동시간 · 추정/.test(rm.slice(bAt - 700, bAt + 200)), "펼침 배지 '이동시간 · 추정'이 없다");
   /* 헤더 출처 배지의 펼침 숨김(v23.109 ②) 계약은 그대로 */
   ok(/\{!metaOpen && \(\s*<span[\s\S]{0,400}data-testid="map-source-badge"/.test(rm), '헤더 출처 배지의 펼침 숨김 계약이 바뀌었다');
-  return "펼침: 헤더 칩 0(배지 '이동시간 · 추정'이 담당) · 접힘: 칩 유지 · 출처 배지 계약 유지";
+  return "펼침·접힘 모두 헤더 추정 칩 0(v23.148 ①) · 지도 안내 안 map-note-estimate + 배지 '이동시간 · 추정' 이 담당 · 출처 배지 계약 유지";
 });
 
 /* ③ */
@@ -118,11 +116,11 @@ check('④ v23.132 라이브·1x 등록 — v23132-live 경로 · _mk-v23132-1x 
 check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.147' && BUILD_TAG === 'v23.147', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.148' && BUILD_TAG === 'v23.148', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(pkg.version === '0.8.148', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

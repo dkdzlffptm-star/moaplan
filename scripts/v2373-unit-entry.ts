@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.147', BUILD_TAG);
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(BUILD_TAG === 'v23.148', BUILD_TAG);
+  ok(pkg.version === '0.8.148', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -75,7 +75,7 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
   /* v23.80 ② — 상세 안내(map-note-detail)는 메타 펼침 본문 안에 함께 있다(별도 '자세히' 단계 없음). */
   ok(body.includes('data-testid="map-note-detail"') && !/noteDetail/.test(rm), "'자세히' 내용(map-note-detail)이 펼침 본문에 없다");
   ok(!/\{!badgeDetail && \(\s*<p className="mt-0\.5 text-\[12px\]/.test(rm), '한계 줄이 배지 근거 상태에 종속돼 있다');
-  ok(/도보 4km\/h 추정/.test(rm), "'자세히' 안 4km 기준 문구가 사라졌다");
+  ok(/data-testid="map-note-estimate"/.test(rm) && /도보 이동시간은 직선거리 · 시속 4km 기준 어림값이에요/.test(rm), "'자세히' 안 4km 기준 문구(map-note-estimate)가 사라졌다(v23.148 통합)");
   return "기본 접힘 토글 '지도 안내 · 출처(OSM)' + 한계 줄 11px · 펼치면 배지 4개 + 기본 줄 · '자세히' 유지";
 });
 

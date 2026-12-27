@@ -242,7 +242,7 @@ try {
     const noteOpen = await readMap();
     record(
       "② 1탭 펼침에 map-note-detail(4km 기준 문구)이 함께 열린다(v23.80 ②)",
-      Boolean(noteOpen.detail) && /도보 4km.h 추정 · 구간 탭 시 길찾기/.test(noteOpen.detail?.text ?? '') && noteOpen.more === null && noteOpen.scrollW <= 390,
+      Boolean(noteOpen.detail) && /^구간 탭 시 길찾기$/.test(noteOpen.detail?.text ?? '') && noteOpen.more === null && noteOpen.scrollW <= 390,
       noteOpen.detail ? `detail h=${noteOpen.detail.h} · "${noteOpen.detail.text.slice(0, 50)}"` : '없음',
     );
     /* 다시 접기 — 배지·근거 사라지고 토글 한 줄 */

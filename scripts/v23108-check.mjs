@@ -242,7 +242,7 @@ try {
         M.active === 'basic' && Boolean(M.block && M.notice && M.toggle && M.source && M.ext && M.detail && M.limit) && (M.block?.h ?? 999) <= 56 && centered && inBlock &&
           (M.notice?.w ?? 99) <= 1 && /기본 지도로 보는 중/.test(M.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(M.notice?.title ?? '') &&
           (M.toggle?.text ?? '') === '지도 안내' && (M.toggle?.h ?? 99) <= 30 && /^지도 · (OSM|Google|Kakao)$/.test(M.source?.text ?? '') && (M.source?.r ?? 9999) <= w && (M.toggle?.r ?? 9999) <= (M.source?.l ?? 0) + 1 &&
-          M.link === null && (M.ext?.h ?? 0) === 36 && /외부 지도 길찾기/.test(M.ext?.text ?? '') && M.ext?.r <= w && /도보 4km\/h 추정 · 구간 탭 시 길찾기/.test(M.detail?.text ?? '') &&
+          M.link === null && (M.ext?.h ?? 0) === 36 && /외부 지도 길찾기/.test(M.ext?.text ?? '') && M.ext?.r <= w && /^구간 탭 시 길찾기$/.test(M.detail?.text ?? '') &&
           M.body === false && (M.note?.h ?? 999) <= (w === 390 ? 125 : 135) && M.scrollW <= w,
         M.block ? `active=${M.active} · 상자 ${M.block.w}×${M.block.h}@${M.block.t} · 고지 "${M.notice?.text}" fs=${M.notice?.fs} r=${M.notice?.r} · 토글 "${M.toggle?.text}" h=${M.toggle?.h} l=${M.toggle?.l} · 배지 "${M.source?.text}" l=${M.source?.l} r=${M.source?.r} · 파란 링크=${M.link ? '있음' : '없음'} · 길찾기 ${M.ext?.w}×${M.ext?.h} · map-note h=${M.note?.h} · scrollW=${M.scrollW}` : `폴백 상자 없음(active=${M.active})`,
       );

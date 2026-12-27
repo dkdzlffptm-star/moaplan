@@ -164,8 +164,8 @@ try {
       const open = await read();
       const oneRow = open.badges.length === 4 && open.badges.every((t) => Math.abs(t - open.badges[0]) <= 8);
       record(
-        `②-${w} 03c 지도 펼침 추가 다이어트 — 접힘 map-note ≤ 115px · 펼침 ≤ ${w === 390 ? 145 : 170}px · 증가 ≥ 20px · 배지 4개${w === 390 ? ' 한 줄' : ''} · 도크 유지 · 넘침 0`,
-        closed.note?.h > 0 && closed.note?.h <= 115 && open.open === 'true' && open.note?.h > closed.note?.h && open.note?.h - closed.note?.h >= 20 && open.note?.h <= (w === 390 ? 145 : 170) && open.badges.length === 4 && (w === 360 || oneRow) && Boolean(open.dock && open.ext && open.apps) && (open.scrollW ?? 999) <= w,
+        `②-${w} 03c 지도 펼침 추가 다이어트 — 접힘 map-note ≤ 115px · 펼침 ≤ ${w === 390 ? 165 : 190}px · 증가 ≥ 20px · 배지 4개${w === 390 ? ' 한 줄' : ''} · 도크 유지 · 넘침 0`,
+        closed.note?.h > 0 && closed.note?.h <= 115 && open.open === 'true' && open.note?.h > closed.note?.h && open.note?.h - closed.note?.h >= 20 && open.note?.h <= (w === 390 ? 165 : 190) && open.badges.length === 4 && (w === 360 || oneRow) && Boolean(open.dock && open.ext && open.apps) && (open.scrollW ?? 999) <= w,
         `note ${closed.note?.h} → ${open.note?.h}px (증가 ${(open.note?.h ?? 0) - (closed.note?.h ?? 0)}) · badges=${open.badges.length} oneRow=${oneRow} · dock h=${open.dock?.h} ext h=${open.ext?.h} apps h=${open.apps?.h} · scrollW=${open.scrollW}`,
       );
       await shot(p, `03c-map-open-${w}`);

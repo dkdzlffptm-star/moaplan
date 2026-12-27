@@ -141,7 +141,7 @@ try {
       aria: first.getAttribute('aria-label') ?? '',
       text: (first.textContent ?? '').replace(/\s+/g, ' ').trim(),
       allLinks: list.every((el) => /^https:\/\//.test(el.getAttribute('href') ?? '')),
-      allEst: list.every((el) => /추정|est\./.test(el.textContent ?? '')),
+      allEst: list.every((el) => /추정|est\.|Estimated/.test(el.getAttribute('aria-label') ?? '')), /* v23.148 ① — 점선 배지 대신 aria 추정 근거 */
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
       /* 교차검증 반영: 칩이 여러 줄로 접힐 때 위아래 누르는 띠(±6px)가 겹치지 않는지 */
       rowGap: (() => {
@@ -162,7 +162,7 @@ try {
   record('③ 지도 카드 구간 칩이 2개 이상', (seg?.n ?? 0) >= 2, `n=${seg?.n}`);
   record('③ 줄바꿈된 구간 칩의 누르는 띠가 겹치지 않는다(줄 간격 ≥ 12px)', seg?.rowGap === null || seg?.rowGap >= 12, `줄 간격 ${seg?.rowGap}px · 칩 높이 ${seg?.h}px`);
   record('③ 모든 구간 칩이 외부 지도 링크', seg?.allLinks === true, (seg?.href ?? '').slice(0, 90));
-  record("③ 모든 구간 칩에 '추정' 표시", seg?.allEst === true, seg?.text ?? '없음');
+  record("③ 모든 구간 칩에 '추정' 표시(v23.148 ① aria 근거 · 점선 배지 0)", seg?.allEst === true && !/4km\/h 추정/.test(seg?.text ?? ''), seg?.text ?? '없음');
   record('③ 구간 칩 설명이 추정·길찾기를 말한다', /추정/.test(seg?.aria ?? '') && /길찾기/.test(seg?.aria ?? ''), (seg?.aria ?? '').slice(0, 70));
   record('③ 390px 가로 넘침 없음', seg?.overflow === false, String(seg?.overflow));
   const seg0 = p.getByTestId('route-map-seg').first();

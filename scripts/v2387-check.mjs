@@ -414,6 +414,7 @@ try {
       footnotes: box('map-note-footnotes'),
       line: box('map-note-default-line'),
       detail: box('map-note-detail'),
+      est: box('map-note-estimate'),
       badges: [...document.querySelectorAll('[data-testid="map-badges"] button')].map((b) => ({ id: b.getAttribute('data-testid'), top: Math.round(b.getBoundingClientRect().top), fs: parseFloat(getComputedStyle(b).fontSize) })),
       noteH: nr ? Math.round(nr.height) : null,
       segGap: sr && nr ? Math.round(sr.top - nr.bottom) : null,
@@ -430,7 +431,7 @@ try {
       mapTone.line?.color === mapTone.detail?.color && /78, 89, 104/.test(mapTone.detail?.color ?? '') &&
       mapTone.detail?.bg === 'rgba(0, 0, 0, 0)' && mapTone.detail?.radius === 0 &&
       /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(mapTone.line?.text ?? '') &&
-      /도보 4km\/h 추정 · 구간 탭 시 길찾기/.test(mapTone.detail?.text ?? '') &&
+      /^구간 탭 시 길찾기$/.test(mapTone.detail?.text ?? '') && mapTone.est?.fs === 12 && /시속 4km 기준 어림값/.test(mapTone.est?.text ?? '') &&
       mapTone.badges.length === 4 && mapTone.badges.every((b) => Math.abs(b.top - mapTone.badges[0].top) <= 8 && b.fs === 12) &&
       mapTone.limit?.fs === 12 && /구간 탭 시 길찾기/.test(mapTone.limit?.text ?? '') &&
       (mapTone.noteH ?? 999) <= 210 && (mapTone.segGap ?? 999) <= 10 && (mapTone.segGap ?? -1) >= 0 &&

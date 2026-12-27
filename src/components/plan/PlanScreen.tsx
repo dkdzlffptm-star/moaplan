@@ -2288,6 +2288,7 @@ export function PlanScreen({
 
   return (
     <div className="app-shell relative">
+      {/* v23.148 ② — 상세 상단 여백 다이어트(무료 범위): 헤더는 그대로(상단 완료 토스트 자리 계약), 아래 Day 탭·요약 카드·본문 여백을 조인다. */}
       <header className="safe-top sticky top-0 z-[600] border-b border-[#EEF1F5]/70 bg-surface/95 px-2 pb-2 backdrop-blur-md">
         <div className="flex items-center gap-0.5">
           <button type="button" onClick={onBack} className="icon-btn" aria-label={tr('뒤로', 'Back')}>
@@ -2578,8 +2579,9 @@ export function PlanScreen({
         </div>
       )}
 
+      {/* v23.148 ② — Day 탭 줄 위아래 여백 다이어트(8/4 → 6/2px). 탭 터치 높이 44px 계약은 그대로. */}
       {subTab === 'timeline' && (
-      <div className="flex items-center gap-1 px-4 pb-1 pt-2">
+      <div className="flex items-center gap-1 px-4 pb-0.5 pt-1.5">
         <div className="relative flex min-w-0 flex-1 items-center">
         <div
           ref={dayStripRef}
@@ -2692,7 +2694,7 @@ export function PlanScreen({
        */}
 
       {/* v23.118 ② — 하단 탭바(약 67px) 위로 마지막 카드·하단 액션 바가 숨 쉴 수 있게 아래 여백을 92→100px 로 소폭 늘렸다(지도 안내 접힘 상태 하단 바 여백). */}
-      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+100px)] pt-1.5">
+      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+100px)] pt-1">
         {/*
          * v23.65 ① — 게스트가 **처음 하나를 담은 순간**부터 보이는 한 줄 상주 안내.
          * 모달을 하나 더 띄우지 않는다(v23.49 의 자동 1회 안내는 그대로) — 대신 일정을 보는 동안

@@ -224,10 +224,10 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.147 \(v23\.147\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.148 \(v23\.148\)/.test(body?.innerText ?? ''),
       };
     });
-    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.147 (v23.147)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
+    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.148 (v23.148)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
   }
 
   /* ③ 중요 고지 13px — 마이 게스트 경고 본문 */
@@ -424,7 +424,9 @@ try {
       await p.waitForTimeout(400);
       detail = await p.evaluate(() => {
         const el = document.querySelector('[data-testid="map-note-detail"]');
-        return el ? { fs: parseFloat(getComputedStyle(el).fontSize), text: (el.innerText ?? '').replace(/\s+/g, ' ').trim() } : null;
+        const e = document.querySelector('[data-testid="map-note-estimate"]');
+        if (!el) return null;
+        return { fs: parseFloat(getComputedStyle(el).fontSize), text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), est: e ? { fs: parseFloat(getComputedStyle(e).fontSize), text: (e.innerText ?? '').replace(/\s+/g, ' ').trim() } : null };
       });
       mapOpen = await p.evaluate(() => {
         const note = document.querySelector('[data-testid="map-note"]');
@@ -441,7 +443,7 @@ try {
     }
     record(
       '⑤ 지도 한계 줄(map-transit-limit) 13px · 상세 안내(map-note-detail) 13px · 넘침 0',
-      Boolean(map.limit) && map.limit.fs === 12 && /구간 탭 시 길찾기/.test(map.limit?.text ?? '') && Boolean(detail) && detail.fs === 12 && /4km\/h 추정 · 구간 탭 시 길찾기/.test(detail?.text ?? '') && map.scrollW <= 390,
+      Boolean(map.limit) && map.limit.fs === 12 && /구간 탭 시 길찾기/.test(map.limit?.text ?? '') && Boolean(detail) && detail.fs === 12 && /^구간 탭 시 길찾기$/.test(detail?.text ?? '') && detail.est === null && map.scrollW <= 390, /* v23.148 ①: 출처 배지 근거가 열린 동안 map-note-estimate 는 숨김 */
       `한계 fs=${map.limit?.fs} h=${map.limit?.h} "${(map.limit?.text ?? '').slice(0, 30)}" · 상세 fs=${detail?.fs} "${(detail?.text ?? '').slice(0, 30)}"`,
     );
     record(

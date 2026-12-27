@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.147', BUILD_TAG);
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(BUILD_TAG === 'v23.148', BUILD_TAG);
+  ok(pkg.version === '0.8.148', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -84,7 +84,7 @@ check('③ 지도 안내 — 출처 배지 상시(map-source-badge) · 4km/h 각
   const beforeFoot = rm.slice(rm.indexOf('id="map-meta-body"'), footAt);
   ok(/\)\}\s*<div className="mt-0">\s*<div className="[^"]*" data-testid="map-directions-dock">\s*<div className="space-y-0 text-\[12px\] leading-snug text-ink-soft"$/.test(beforeFoot.trim()), '각주 묶음이 메타 펼침({metaOpen && (...)} ) 밖으로 나오지 않았다');
   const footBlock = rm.slice(footAt - 100, footAt + 2800);
-  ok(/data-testid="map-note-detail" role="note"/.test(footBlock) && /도보 4km\/h 추정/.test(footBlock), '4km/h 각주가 묶음 안에 없다');
+  ok(/data-testid="map-note-detail" role="note"/.test(footBlock) && /구간 탭 시 길찾기/.test(footBlock), '구간 탭 힌트(map-note-detail)가 묶음 안에 없다');
   ok(/data-testid="map-external-directions"/.test(footBlock) && /href=\{googleRoute\}/.test(footBlock) && /target="_blank"/.test(footBlock), '외부 지도 길찾기 링크가 4km/h 각주 옆에 고정되어 있지 않다');
   ok(/data-testid="map-transit-limit"/.test(footBlock) && /구간 탭 시 외부 지도 길찾기/.test(footBlock), '대중교통 미계산 한 줄이 묶음 안에 없다');
   const detailPos = footBlock.indexOf('data-testid="map-note-detail"');
@@ -92,7 +92,8 @@ check('③ 지도 안내 — 출처 배지 상시(map-source-badge) · 4km/h 각
   const limitPos = footBlock.indexOf('data-testid="map-transit-limit"');
   ok(detailPos < limitPos && limitPos < extPos, '4km/h 각주(안에 구간 탭 안내) → 외부 길찾기 순서가 아니다(v23.94 ① 한 줄 통합)');
   const metaBlock3 = rm.slice(rm.indexOf('id="map-meta-body"'), footAt);
-  ok(/data-testid="map-note-default-line"/.test(metaBlock3) && /\{!badgeDetail && \(/.test(metaBlock3), '기본 줄이 펼침 근거 묶음에(근거 상자 열림 시 감춤) 없다(v23.143 ①)');
+  ok(/data-testid="map-note-default-line"/.test(metaBlock3) && /\{!badgeDetail && \(\s*<>\s*<p/.test(metaBlock3), '기본 줄이 펼침 근거 묶음에(근거 상자 열림 시 감춤) 없다(v23.143 ①)');
+  ok(/data-testid="map-note-estimate"/.test(metaBlock3) && /시속 4km 기준 어림값/.test(metaBlock3), '4km 어림값 안내(map-note-estimate · v23.148 ①)가 펼침 근거 묶음 안에 없다');
   return '지도 안내 토글 + 지도 · OSM 배지 상시 · 4km/h 각주 + 외부 지도 길찾기 + 대중교통 미계산 한 묶음';
 });
 

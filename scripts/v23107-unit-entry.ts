@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.147', BUILD_TAG);
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(BUILD_TAG === 'v23.148', BUILD_TAG);
+  ok(pkg.version === '0.8.148', pkg.version);
   for (const name of ['verify:v23107:unit', 'verify:v23107', 'v23107-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -85,8 +85,8 @@ check('③ 모달 backdrop 딤 대비 강화 — v23.110 ②: Modal 70% + blur 4
 /* ④ */
 check('④ 00-home 360×800 오사카 카드 배지 정렬 — ≤380px 에서만 gap-1 · gap-x-1, 390px 기본 간격(gap-1.5 · gap-x-1.5 · gap-x-2) 불변', () => {
   const h = code('src/components/HomeScreen.tsx');
-  ok(h.includes('className="flex items-center gap-1.5 max-[380px]:gap-1"'), 'PlanCard 상단 줄 380px 간격이 없다');
-  ok(h.includes('gap-x-1.5 gap-y-0.5 text-[12px] max-[380px]:gap-x-1"'), '협업 상태 묶음 380px 간격이 없다');
+  ok(h.includes('className="flex flex-wrap items-center gap-x-1.5 gap-y-1 max-[380px]:gap-x-1"'), 'PlanCard 상단 줄 380px 간격(v23.148 ③ wrap)이 없다');
+  ok(h.includes('gap-x-1.5 whitespace-nowrap text-[12px] max-[380px]:gap-x-1"'), '협업 상태 묶음 380px 간격이 없다');
   ok(h.includes('gap-x-2 gap-y-1 pr-[48px] text-[12px] font-medium leading-4 text-ink-mute max-[380px]:gap-x-1"'), '메타 줄 380px 간격이 없다');
   const heroTop = h.slice(h.indexOf('data-testid="home-hero"'), h.indexOf('data-testid="home-hero"') + 1800);
   ok(!/max-\[380px\]/.test(heroTop), '히어로 카드에는 380px 변형이 붙으면 안 된다(회귀 방지)');

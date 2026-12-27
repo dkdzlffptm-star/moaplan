@@ -154,7 +154,9 @@ function PlanCard({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 max-[380px]:gap-1">
+          {/* v23.148 ③ — 배지가 몰릴 때(공유받음 + 투표·일행) 협업 상태가 좁은 칸에 갇혀 '투표 1 / 일행 2' 로 쪼개지던 것:
+              상단 줄을 flex-wrap 으로 열고 오른쪽 협업 상태를 shrink-0·줄바꿈 없음으로 묶어 통째로 다음 줄에 내린다. */}
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 max-[380px]:gap-x-1">
             <DdayBadge plan={plan} />
             <span
               className={`chip ${
@@ -175,7 +177,7 @@ function PlanCard({
               v23.107 ③ — 360px 에서 오사카 카드의 '투표 0'·'일행 0' 이 2줄로 갈라지던 것: ≤380px 에서만
               칩 사이 간격을 gap-1(4px)·gap-x-1 로 좁혀 한 줄에 유지한다(390px 이상은 그대로).
             */}
-            <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px] max-[380px]:gap-x-1">
+            <span className="ml-auto flex shrink-0 items-center gap-x-1.5 whitespace-nowrap text-[12px] max-[380px]:gap-x-1">
               {shownPolls > 0 && (
                 <span
                   className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-brand-700"
@@ -1129,7 +1131,7 @@ export function HomeScreen({
             className="hero-card press block w-full text-left"
             data-testid="home-hero"
           >
-            <span className="flex items-center gap-1.5">
+            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
               <DdayBadge plan={hero} />
               <span
                 className={`chip ${hero.kind === 'travel' ? 'bg-[#EEF0FF] text-[#4B45C6]' : 'bg-subtle text-ink-soft'}`}
@@ -1145,7 +1147,7 @@ export function HomeScreen({
                * v23.84 ② — 협업 상태(투표·일행)를 목록 카드와 같은 자리(상단 줄 오른쪽)로 올린다.
                * 0 이면 흐린 ink-soft, 있으면 브랜드 강조 — 두 카드가 같은 규칙을 쓴다.
                */}
-              <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px]">
+              <span className="ml-auto flex shrink-0 items-center gap-x-1.5 whitespace-nowrap text-[12px]">
                 <span
                   className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroShownPolls > 0 ? 'text-brand-700' : 'rounded-full border border-dashed border-[#C9D2DC] bg-white/80 px-1 text-[12px] leading-4 text-ink-soft'}`}
                   data-testid="hero-poll-badge"

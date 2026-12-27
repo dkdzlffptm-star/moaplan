@@ -299,7 +299,7 @@ try {
     });
     record(
       "⑤ '자세히' 본문 12px · 4km 기준 문구 유지",
-      Boolean(detail) && detail?.fs === 12 && /도보 4km.h 추정 · 구간 탭 시 길찾기/.test(detail?.text ?? ''),
+      Boolean(detail) && detail?.fs === 12 && /^구간 탭 시 길찾기$/.test(detail?.text ?? ''),
       detail ? `fs=${detail.fs} · "${detail.text.slice(0, 40)}"` : '없음',
     );
     await ctx2.close().catch(() => undefined);

@@ -126,7 +126,8 @@ check('⑥ 지도 카드 구간 목록도 외부 지도 길찾기 링크', () =>
   const anchor = map.slice(anchorStart, map.indexOf('</a>', at) + 4);
   ok(/href=\{directionsUrl\(/.test(anchor), '구간 칩이 directionsUrl 링크가 아니다');
   ok(/fromItem/.test(anchor) && /toItem/.test(anchor), '앞뒤 장소 좌표를 넘기지 않는다');
-  ok(/추정/.test(anchor) && /est\./.test(anchor), "'추정/est.' 태그가 없다");
+  /* v23.148 ① — 구간 칩의 점선 '4km/h 추정' 배지는 접이식 '지도 안내'로 통합. 링크의 aria·title 에 추정 근거가 남는다. */
+  ok(/추정/.test(anchor) && /도보 시속 4km 기준/.test(anchor), "'추정' 근거(aria·title)가 링크 안에 없다");
   ok(/CornerUpRight/.test(anchor), '길찾기 표시(↗)가 없다');
   ok(/fromItem: a\.item/.test(map) && /toItem: b\.item/.test(map), 'segments 에 장소가 담기지 않는다');
   return '지도 카드 구간 1→2 … 칩이 길찾기 링크(추정 태그 포함)';

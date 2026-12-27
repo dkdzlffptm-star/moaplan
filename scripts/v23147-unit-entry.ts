@@ -1,12 +1,12 @@
 /**
- * v23.147 단위 검증 — 새벽 집중 테스트 + 디자인·UI 개편 15탄 (직전 v23.146 3자 평가 후보 반영 · 무료·웹 범위).
+ * v23.148 단위 검증 — 새벽 집중 테스트 + 디자인·UI 개편 15탄 (직전 v23.146 3자 평가 후보 반영 · 무료·웹 범위).
  *   ① 마이 백업·복원 카드 주 강조 상태별 정리 — 게스트(백업 전)에는 '백업 파일 저장'이 주 강조(브랜드 채움),
  *      백업 파일을 받은 뒤·로그인 계정에서는 '복원'이 주 강조. data-backup-primary=save|restore · 44px·복원 포커스 링 유지.
  *   ② 구간 칩 '4km/h 추정' 점선 배지 반복 정리 — 좌표 있는 첫 구간(firstEstGapIndex)에만 배지, 나머지 구간은
  *      거리·도보 시간 칩(route-gap-km)과 길찾기 링크(route-go · title/aria 추정 근거)만 유지.
  *   ③ 빈 상태 마감 — 공동 보관함: 지역 필터에 장소가 없을 때 전용 문구 + '전체 장소 보기' 버튼(12px) ·
  *      보관함 지도 빈 상자 문구·버튼 12px · 정산 리포트 지출 0건 12px ink-mute.
- *   ④ 버전·서비스 워커 표기 일치(0.8.147 / v23.147) · 검사 3종 등록
+ *   ④ 버전·서비스 워커 표기 일치(0.8.148 / v23.148) · 검사 3종 등록
  *
  *   npm run verify:v23147:unit
  */
@@ -69,8 +69,9 @@ check("② 구간 칩 '4km/h 추정' 반복 배지 정리 — firstEstGapIndex(�
   ok(tl.includes("data-testid=\"route-go\"") && /실제 이동시간 아님 · 직선거리로 계산한 추정값이에요/.test(tl), '길찾기 링크·title 추정 근거가 사라졌다');
   ok(/const gapEstimate = km !== null \? tr\(`추정/.test(tl), 'aria 의 추정 표기가 사라졌다');
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(rm.includes("trText('4km/h 추정', 'est. 4 km/h')"), '지도 카드 구간 칩의 4km/h 추정 표시가 바뀌었다(이번 회차 범위 밖)');
-  return 'firstEstGapIndex(메모·항공 제외 · realCoordsOf) 첫 구간에만 배지 · route-gap-km/route-go/title/aria 유지 · RouteMap 구간 칩 그대로';
+  /* v23.148 ① — 지도 카드 구간 칩의 점선 '4km/h 추정' 배지는 접이식 '지도 안내'(map-note-estimate)로 통합됐다. */
+  ok(rm.includes('data-testid="map-note-estimate"') && /실제 이동시간 아님 · 직선거리 추정\(도보 시속 4km 기준\)/.test(rm), '지도 카드 구간 추정 근거(안내·title)가 바뀌었다(v23.148 통합 반영)');
+  return 'firstEstGapIndex(메모·항공 제외 · realCoordsOf) 첫 구간에만 배지 · route-gap-km/route-go/title/aria 유지 · RouteMap 구간 칩 배지는 map-note-estimate 로 통합(v23.148)';
 });
 
 /* ③ */
@@ -94,21 +95,21 @@ check('③ 빈 상태 마감 — 공동 보관함 지역 필터 0건 전용 문�
 });
 
 /* ④ */
-check('④ 버전·서비스 워커 표기 일치 · 0.8.147 (v23.147) · 검사 3종 등록 · v23147 스크립트 등록', () => {
+check('④ 버전·서비스 워커 표기 일치 · 0.8.148 (v23.148) · 검사 3종 등록 · v23147 스크립트 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.147', BUILD_TAG);
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(BUILD_TAG === 'v23.148', BUILD_TAG);
+  ok(pkg.version === '0.8.148', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23147:unit') && scripts.includes('verify:v23147') && scripts.includes('v23147-live-shots'), 'v23147 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23147:unit'].includes('v23147-unit-entry.ts'), 'unit 엔트리가 다르다');
-  return `0.8.147 (v23.147) · sw ${SW_CACHE_VERSION} · verify:v23147:unit / verify:v23147 / v23147-live-shots 등록`;
+  return `0.8.148 (v23.148) · sw ${SW_CACHE_VERSION} · verify:v23147:unit / verify:v23147 / v23147-live-shots 등록`;
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.147 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.148 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

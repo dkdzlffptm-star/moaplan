@@ -135,6 +135,7 @@ try {
     const mapNote = [
       [...document.querySelectorAll('p')].map((el) => el.textContent ?? '').find((t) => t.includes('번호 핀을 누르면')) ?? '',
       document.querySelector('[data-testid="map-note-detail"]')?.textContent ?? '',
+      document.querySelector('[data-testid="map-note-estimate"]')?.textContent ?? '',
     ].join(' ');
     const seg = document.querySelector('[data-testid="route-map-seg"]');
     return {
@@ -152,7 +153,7 @@ try {
   );
   record(
     "④-1 지도 안내 줄('자세히' 포함)에 같은 근거",
-    /도보 4km.h 추정 · 구간 탭 시 길찾기/.test(gapInfo.mapNote),
+    /시속 4km 기준 어림값/.test(gapInfo.mapNote) && /구간 탭 시 길찾기/.test(gapInfo.mapNote),
     gapInfo.mapNote || '지도 안내 없음',
   );
   record(

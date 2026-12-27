@@ -166,7 +166,7 @@ try {
       };
       const chips = [...document.querySelectorAll('[data-testid="map-note-overlap"], [data-testid="map-note-missing"], [data-testid="map-note-offmap"]')].map((c) => ({ id: c.getAttribute('data-testid'), fs: parseFloat(getComputedStyle(c).fontSize), right: Math.round(c.getBoundingClientRect().right) }));
       const badges = [...document.querySelectorAll('[data-testid="map-badges"] button')].map((b) => ({ top: Math.round(b.getBoundingClientRect().top), fs: parseFloat(getComputedStyle(b).fontSize) }));
-      return { note: one('map-note'), line: one('map-note-default-line'), detail: one('map-note-detail'), limit: one('map-transit-limit'), badges, chips, more: Boolean(document.querySelector('[data-testid="map-note-more"]')), scrollW: document.documentElement.scrollWidth };
+      return { note: one('map-note'), line: one('map-note-default-line'), detail: one('map-note-detail'), est: one('map-note-estimate'), limit: one('map-transit-limit'), badges, chips, more: Boolean(document.querySelector('[data-testid="map-note-more"]')), scrollW: document.documentElement.scrollWidth };
     });
     const oneRow = open.badges.length === 4 && Math.abs(open.badges[0].top - open.badges[3].top) <= 8;
     const rowOk = w === 390 ? oneRow : open.badges.length === 4;
@@ -180,7 +180,8 @@ try {
       (w === 390 ? totalTextPx <= 56 : totalTextPx <= 82) &&
       open.line?.fs === 12 && open.detail?.fs === 12 &&
       /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(open.line?.text ?? '') &&
-      /도보 4km\/h 추정 · 구간 탭 시 길찾기/.test(open.detail?.text ?? '') &&
+      /^구간 탭 시 길찾기$/.test(open.detail?.text ?? '') &&
+      Boolean(open.est) && open.est?.fs === 12 && /시속 4km 기준 어림값/.test(open.est?.text ?? '') && (open.est?.h ?? 0) <= 44 &&
       !/번호 핀을 누르면 장소 정보가 열려요/.test(open.detail?.text ?? '') &&
       !/영업시간·평점/.test(open.detail?.text ?? '') &&
       !/지도 출처/.test(open.detail?.text ?? '') &&

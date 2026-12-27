@@ -100,23 +100,18 @@ check("② 게스트 이관 안내 3단계 행동 순서 정렬 — 로그인 �
 });
 
 /* ③ */
-check("③ 지도 폴백 한계 근접 배치 — 폴백 상자 안(map-meta-head) '이동시간은 추정' 칩(map-fallback-estimate) · fallbackNoticeActive 일 때만 · 12px bold ink-soft · whitespace-nowrap · 폴백 힌트 한 줄 문구 불변", () => {
+check("③ 지도 폴백 상자(v23.148 ① — 헤더 추정 칩을 지도 안내로 통합) — map-fallback-estimate 0 · 폴백 상자 안 토글 + 출처 배지만 · 추정 근거는 map-meta-body 안 map-note-estimate · 폴백 힌트 한 줄 문구 불변", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  const at = rm.indexOf('data-testid="map-fallback-estimate"');
-  ok(at > 0, 'map-fallback-estimate 칩이 없다');
-  const block = rm.slice(at - 900, at + 700);
-  ok(block.includes('{fallbackNoticeActive && !metaOpen && ('), 'fallbackNoticeActive && !metaOpen 일 때만 보이지 않는다(v23.132 ①: 펼침에서는 배지가 같은 말을 한다)');
-  ok(rm.indexOf('data-testid="map-meta-toggle"') < at && at < rm.indexOf('data-testid="map-source-badge"'), '칩이 지도 안내 토글과 출처 배지 사이(map-meta-head 안)에 있지 않다');
-  ok(block.includes("trText('이동시간은 추정', 'Walk time is estimated')"), '칩 문구가 다르다');
-  ok(/whitespace-nowrap/.test(block) && /shrink-0/.test(block), '한 줄 고정(whitespace-nowrap · shrink-0)이 없다');
-  ok(/text-\[12px\] font-bold/.test(block) && /text-ink-soft/.test(block), '칩 글꼴(12px bold ink-soft)이 다르다');
-  ok(/title=\{trText\('직선거리와 도보 시속 4km로 계산한 어림값이에요/.test(block), '칩 title(어림값 근거)이 없다');
+  ok(!/data-testid="map-fallback-estimate"/.test(rm), 'map-fallback-estimate 칩이 남았다(v23.148 ① 통합)');
+  const headAt = rm.indexOf('data-testid="map-meta-head"');
+  const estAt = rm.indexOf('data-testid="map-note-estimate"');
+  const bodyAt = rm.indexOf('id="map-meta-body"');
+  ok(headAt > 0 && estAt > 0 && bodyAt > 0 && estAt > bodyAt, '추정 근거(map-note-estimate)가 지도 안내 본문 안에 없다');
+  ok(headAt < rm.indexOf('data-testid="map-meta-toggle"') && rm.indexOf('data-testid="map-meta-toggle"') < rm.indexOf('data-testid="map-source-badge"'), '헤더가 map-meta-head → 토글 → 출처 배지 순이 아니다');
+  ok(rm.includes("'도보 이동시간은 직선거리 · 시속 4km 기준 어림값이에요'"), '추정 근거 문구가 다르다');
   ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', '폴백 힌트 문구가 바뀌었다');
   ok(MAP_TEXT.switchFallbackHintKakao.ko === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', '카카오 폴백 힌트 문구가 바뀌었다');
-  const live = read('scripts/v23124-live-shots.mjs');
-  ok(live.includes('map-fallback-estimate') && live.includes('②d 라이브 지도 폴백 한계 근접 배치'), 'v23124 라이브 검사에 폴백 한계 칩 실측이 없다');
-  ok(live.includes('liveCard.estInBlock') && live.includes('(liveCard.block?.h ?? 999) <= 32'), 'v23124 라이브 검사가 상자 높이(≤32)/안쪽 배치를 확인하지 않는다');
-  return "'이동시간은 추정' 12px bold ink-soft · map-meta-head 가운데(토글↔출처 배지) · fallbackNoticeActive 전용 · 폴백 힌트 문구 불변";
+  return "폴백 헤더: '지도 안내' 토글 + '지도 · OSM' 출처 배지만(추정 칩 0 · v23.148 ①) · 추정 근거는 지도 안내 안 map-note-estimate · 폴백 힌트 문구 불변";
 });
 
 /* ④ */
@@ -182,11 +177,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23124-live-shots(로그인 캡처 �
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.147' && BUILD_TAG === 'v23.147', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.148' && BUILD_TAG === 'v23.148', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(pkg.version === '0.8.148', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.147', BUILD_TAG);
-  ok(pkg.version === '0.8.147', pkg.version);
+  ok(BUILD_TAG === 'v23.148', BUILD_TAG);
+  ok(pkg.version === '0.8.148', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -150,10 +150,12 @@ check('④ 지도 펼침 아코디언 축약 — 기본 줄 + 상세 안내 2줄
   const lineBlock = body.slice(body.lastIndexOf('<p', lineAt), body.indexOf('</p>', lineAt));
   const detailBlock = body.slice(body.lastIndexOf('<p', detailAt), body.indexOf('</p>', detailAt));
   ok(/번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(lineBlock), '기본 줄 문구가 아니다');
-  ok(/도보 4km\/h 추정/.test(detailBlock), '상세 안내가 한 줄 어림값 문구가 아니다');
+  const estAt = body.indexOf('data-testid="map-note-estimate"');
+  const estBlock = estAt > 0 ? body.slice(body.lastIndexOf('<p', estAt), body.indexOf('</p>', estAt)) : '';
+  ok(/시속 4km 기준 어림값/.test(estBlock), '상세 안내가 한 줄 어림값 문구(map-note-estimate)가 아니다(v23.148 ①)');
   /* 중복 문장 제거: 번호 핀 안내·거리 어림값은 본문에서 한 번씩만 */
   ok((body.match(/번호 핀을 누르면 장소 정보/g) ?? []).length === 1, '번호 핀 안내가 본문에서 반복된다');
-  ok((body.match(/4km\/h 추정/g) ?? []).length === 1, '4km/h 추정 안내가 본문에서 반복된다');
+  ok((body.match(/시속 4km 기준/g) ?? []).length === 1, '4km 추정 안내가 본문에서 반복된다');
   ok((body.match(/지도 출처|OpenStreetMap/g) ?? []).length === 0, '상세 안내에 출처 문장이 중복된다(배지·Leaflet 표기로 충분)');
   ok(!/MAP_TEXT\.fallbackWhy/.test(body), '폴백 이유가 상세 안내에 중복된다(폴백 배지 title·aria 가 말한다)');
   ok(/OpenStreetMap\(오픈스트리트맵\)/.test(rm), '출처 전체 이름이 배지 근거에서 사라졌다');
@@ -167,7 +169,7 @@ check('④ 지도 펼침 아코디언 축약 — 기본 줄 + 상세 안내 2줄
 /* ⑤ */
 check('⑤ 남은 12px 미만 정리 — 홈 0 상태 힌트 12px · 정산 틴트 줄 12px · 지도 칩 12px', () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/gap-y-0\.5 text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② 클러스터 규칙)');
+  ok(/gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② · v23.148 ③)');
   ok(!/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트에 11.5px 가 남았다');
   ok(/tr\('투표 전', 'No vote'\)/.test(hs) && /tr\('초대 전', 'No crew'\)/.test(hs), '0 상태 문구(투표 전·초대 전)가 없다');
   const sp = code('src/components/plan/SplitTab.tsx');

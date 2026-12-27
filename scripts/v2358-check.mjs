@@ -198,6 +198,7 @@ try {
       return {
         note: box('[data-testid="map-note"]'),
         line: box('[data-testid="map-note-default-line"]'),
+        est: box('[data-testid="map-note-estimate"]'),
         toggle: r ? { w: Math.round(r.width), h: Math.round(r.height), expanded: toggle.getAttribute('aria-expanded') } : null,
         more: more ? Boolean(more) : null,
         detail: box('[data-testid="map-note-detail"]'),
@@ -212,20 +213,20 @@ try {
   const lineMax = 30;
   record(
     "③ 지도 카드 하단 — 1탭 펼침에 기본 줄과 상세 안내(4km·OSM)가 함께 열리고 '자세히' 별도 버튼은 없다(v23.80 ②)",
-    Boolean(noteClosed.toggle) && noteClosed.toggle?.expanded === 'true' && Boolean(noteClosed.line) && Boolean(noteClosed.detail) && /도보 4km.h 추정 · 구간 탭 시 길찾기/.test(noteClosed.detail?.text ?? '') && noteClosed.more === null,
+    Boolean(noteClosed.toggle) && noteClosed.toggle?.expanded === 'true' && Boolean(noteClosed.line) && Boolean(noteClosed.detail) && /^구간 탭 시 길찾기$/.test(noteClosed.detail?.text ?? '') && Boolean(noteClosed.est) && /시속 4km 기준 어림값/.test(noteClosed.est?.text ?? '') && noteClosed.more === null,
     `toggle=${noteClosed.toggle?.w}×${noteClosed.toggle?.h} expanded=${noteClosed.toggle?.expanded} · line=${noteClosed.line ? '있음' : '숨김'} · detail=${noteClosed.detail ? '있음' : '숨김'} · 자세히버튼=${noteClosed.more}`,
   );
   await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
   await p.waitForTimeout(400);
   const noteCollapsed = await readNote();
-  record('③ 접으면 기본 줄은 사라지고 4km/h 각주·외부 길찾기는 상시 보인다(v23.88 ②)', Boolean(noteCollapsed.detail) && !noteCollapsed.line && /도보 4km.h 추정 · 구간 탭 시 길찾기/.test(noteCollapsed.note?.text ?? '') && (noteCollapsed.toggle?.h ?? 99) <= 30, noteCollapsed.note?.text?.slice(0, 90) ?? '없음');
+  record('③ 접으면 기본 줄·추정 안내는 사라지고 도크 힌트·외부 길찾기는 상시 보인다(v23.148 ①)', Boolean(noteCollapsed.detail) && !noteCollapsed.line && !noteCollapsed.est && /구간 탭 시 길찾기/.test(noteCollapsed.note?.text ?? '') && !/4km/.test(noteCollapsed.note?.text ?? '') && (noteCollapsed.toggle?.h ?? 99) <= 30, noteCollapsed.note?.text?.slice(0, 90) ?? '없음');
   await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
   await p.waitForTimeout(400);
   await shot(p, '03-map-note-collapsed');
   const noteOpen = await readNote();
   record(
     "③ 토글 1탭으로 기본 줄과 4km 상세 안내가 함께 열린다(v23.80 ②)",
-    Boolean(noteOpen.detail) && /도보 4km.h 추정 · 구간 탭 시 길찾기/.test(noteOpen.detail?.text ?? '') && noteOpen.toggle?.expanded === 'true' && noteOpen.scrollW <= 390,
+    Boolean(noteOpen.detail) && Boolean(noteOpen.est) && /시속 4km 기준 어림값/.test(noteOpen.est?.text ?? '') && noteOpen.toggle?.expanded === 'true' && noteOpen.scrollW <= 390,
     `detail h=${noteOpen.detail?.h} · ${noteOpen.detail?.text?.slice(0, 70)}`,
   );
   await shot(p, '04-map-note-open');
