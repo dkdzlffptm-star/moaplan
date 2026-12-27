@@ -1177,7 +1177,7 @@ try {
   await shot(p, '03c-map-badges-open');
   /* v23.142 ② — 구간 칩 가로 스크롤 발견성 라이브: 첫 방문 힌트 '옆으로 넘겨 보기' + 오른쪽 페이드 → 누르면 넘김·기록 → 끝에서 페이드 숨김 */
   const segsHintLive = await p.evaluate(() => {
-    const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) }; };
+    const box = (sel) => { const el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!el) return null; const r = el.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) }; };
     const segs = document.querySelector('[data-testid="route-map-segments"]');
     const fade = document.querySelector('[data-testid="route-map-segments-fade"]');
     const hint = document.querySelector('[data-testid="route-map-segments-hint"]');
@@ -1185,14 +1185,15 @@ try {
     return {
       segs: segs ? { ...box(segs), sl: Math.round(segs.scrollLeft), sw: segs.scrollWidth, cw: segs.clientWidth, more: segs.getAttribute('data-seg-more') } : null,
       fade: fade ? { visible: fade.getAttribute('data-visible'), opacity: getComputedStyle(fade).opacity, pe: getComputedStyle(fade).pointerEvents } : null,
-      hint: hint ? { ...box(hint), text: (hint.innerText ?? '').replace(/\s+/g, ' ').trim() } : null,
+      hint: hint ? { ...box(hint), text: (hint.innerText ?? '').replace(/\s+/g, ' ').trim(), aria: hint.getAttribute('aria-label') ?? '' } : null,
+      badgeR: (() => { const b = document.querySelector('[data-testid="route-map-seg"] span.border-dashed'); return b ? Math.round(b.getBoundingClientRect().right) : null; })(),
       cardH: card ? Math.round(card.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth,
     };
   });
   rec(
-    "②f 라이브 구간 칩 발견성(v23.142 ② · 첫 방문) — 행 45px · 첫 방문 힌트 '옆으로 넘겨 보기'가 행 안(오른끝 ≤ 390) · 오른쪽 페이드 data-visible=true·opacity 1·pointer-events none · 카드 ≤ 620 · 넘침 0",
-    Boolean(segsHintLive.segs) && segsHintLive.segs.h === 45 && Boolean(segsHintLive.hint) && segsHintLive.hint.text === '옆으로 넘겨 보기' && segsHintLive.hint.r <= 390 && segsHintLive.hint.h <= 45 && segsHintLive.fade?.visible === 'true' && Number(segsHintLive.fade?.opacity) === 1 && segsHintLive.fade?.pe === 'none' && (segsHintLive.cardH ?? 9999) <= 620 && segsHintLive.scrollW <= 390,
-    `segs h=${segsHintLive.segs?.h} sl=${segsHintLive.segs?.sl} sw/cw=${segsHintLive.segs?.sw}/${segsHintLive.segs?.cw} more=${segsHintLive.segs?.more} · hint ${JSON.stringify(segsHintLive.hint && { l: segsHintLive.hint.l, r: segsHintLive.hint.r, h: segsHintLive.hint.h, text: segsHintLive.hint.text })} · fade ${segsHintLive.fade?.visible}/op ${segsHintLive.fade?.opacity}/${segsHintLive.fade?.pe} · card ${segsHintLive.cardH} · scrollW=${segsHintLive.scrollW}`,
+    "②f 라이브 구간 칩 발견성(v23.142 ② · 첫 방문) — 행 45px · 짧은 힌트 '옆으로'(≤90px · aria '옆으로 넘겨 보기')가 첫 칩 4km/h 배지를 가리지 않음(hint.l ≥ 배지 r) · 행 안(오른끝 ≤ 390) · 오른쪽 페이드 data-visible=true·opacity 1·pointer-events none · 카드 ≤ 680 · 넘침 0",
+    Boolean(segsHintLive.segs) && segsHintLive.segs.h === 45 && Boolean(segsHintLive.hint) && (segsHintLive.hint.text === '옆으로' || segsHintLive.hint.text === '') && /옆으로 넘겨 보기/.test(segsHintLive.hint.aria ?? '') && segsHintLive.hint.r <= 390 && segsHintLive.hint.h <= 45 && segsHintLive.hint.w <= 90 && segsHintLive.hint.l >= (segsHintLive.badgeR ?? 0) - 1 && segsHintLive.fade?.visible === 'true' && Number(segsHintLive.fade?.opacity) === 1 && segsHintLive.fade?.pe === 'none' && (segsHintLive.cardH ?? 9999) <= 680 && segsHintLive.scrollW <= 390,
+    `segs h=${segsHintLive.segs?.h} sl=${segsHintLive.segs?.sl} sw/cw=${segsHintLive.segs?.sw}/${segsHintLive.segs?.cw} more=${segsHintLive.segs?.more} · hint ${JSON.stringify(segsHintLive.hint && { l: segsHintLive.hint.l, r: segsHintLive.hint.r, w: segsHintLive.hint.w, h: segsHintLive.hint.h, text: segsHintLive.hint.text })} badgeR=${segsHintLive.badgeR} · fade ${segsHintLive.fade?.visible}/op ${segsHintLive.fade?.opacity}/${segsHintLive.fade?.pe} · card ${segsHintLive.cardH} · scrollW=${segsHintLive.scrollW}`,
   );
   let hintTapped = false;
   if (await p.getByTestId('route-map-segments-hint').count()) {
@@ -1207,8 +1208,8 @@ try {
   });
   await shot(p, '03-map-segs-after-tap');
   rec(
-    "②g 라이브 힌트 누르면 넘김 — scrollLeft > 100 · 힌트 사라짐 · moaplan.routeSegHint.v1 = done · 페이드 유지",
-    hintTapped && afterTapLive.sl != null && afterTapLive.sl > 100 && afterTapLive.hint === false && afterTapLive.stored === 'done' && afterTapLive.fade === 'true',
+    "②g 라이브 힌트 누르면 넘김 — scrollLeft > 100 · 힌트 사라짐 · moaplan.routeSegHint.v1 = done · 페이드는 '더 남았을 때만'(fade === more)",
+    hintTapped && afterTapLive.sl != null && afterTapLive.sl > 100 && afterTapLive.hint === false && afterTapLive.stored === 'done' && afterTapLive.fade === afterTapLive.more,
     `tapped=${hintTapped} · scrollLeft=${afterTapLive.sl} · hint=${afterTapLive.hint} · stored=${afterTapLive.stored} · fade=${afterTapLive.fade} · more=${afterTapLive.more}`,
   );
   await p.evaluate(() => { const s = document.querySelector('[data-testid="route-map-segments"]'); if (s) s.scrollLeft = 9999; });
@@ -1778,8 +1779,15 @@ try {
       const rcs = row ? getComputedStyle(row) : null;
       const links = [...document.querySelectorAll('[data-testid="home-footer-row"] > *')].map((el) => box(el)).filter(Boolean).sort((a, b) => a.l - b.l);
       const center = links.length ? Math.round((links[0].l + links[links.length - 1].r) / 2) : null;
-      return { fab, pwa, ft, center, links, ovPwa: ov(fab, pwa), ovFt: ov(fab, ft), pr: rcs?.paddingRight ?? null, jc: rcs?.justifyContent ?? null, near: row?.getAttribute('data-footer-near-fab') ?? null, scrollY: Math.round(window.scrollY), scrollW: document.documentElement.scrollWidth, endedOpen: document.querySelector('[data-testid="home-ended-toggle"]')?.getAttribute('aria-expanded') ?? null };
+      return { fab, pwa, ft, center, links, ovPwa: ov(fab, pwa), ovFt: ov(fab, ft), pr: rcs?.paddingRight ?? null, jc: rcs?.justifyContent ?? null, near: row?.getAttribute('data-footer-near-fab') ?? null, scrollY: Math.round(window.scrollY), scrollW: document.documentElement.scrollWidth, endedOpen: document.querySelector('[data-testid="home-ended-toggle"]')?.getAttribute('aria-expanded') ?? null, exampleOpen: document.querySelector('[data-testid="home-example-group"]')?.getAttribute('data-open') ?? null };
     });
+    /* v23.142 — 날짜 의존 보정: 서버 UTC 날짜로 시작 예시의 다음 토요일을 잡기 때문에, KST 아침·일요일엔 성수동 예시가 '다가오는 일정'이 돼
+       '종료된 일정' 섹션이 없다(그래서 ⑯ 의 ended=false/누락). 그때는 '예시 일정 N개 더 보기'를 펼쳐 같은 조건(긴 목록에서 링크 줄이 FAB 띠를 지난다)을 만든다. */
+    let expandedKind = 'ended';
+    if (!(await p.getByTestId('home-ended-toggle').count())) {
+      const exT = p.getByTestId('home-example-toggle').first();
+      if (await exT.count()) { await exT.click().catch(() => undefined); await p.waitForTimeout(700); expandedKind = 'examples'; }
+    }
     for (const [w, h] of [[390, 844], [360, 800]]) {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(450);
@@ -1830,7 +1838,7 @@ try {
       const bot = await readFabRow();
       if (w === 390) await shot(p, '04c-home-ended-fab-390');
       else await shot(p, '04c-home-ended-fab-360');
-      const topOk = Boolean(top.fab && top.pwa && top.ft && top.links?.length === 2) && top.endedOpen === 'true' && top.ovPwa === 0 && top.ovFt === 0 && bot.ovPwa === 0 && bot.ovFt === 0 && mid.ovPwa === 0 && mid.ovFt === 0 &&
+      const topOk = Boolean(top.fab && top.pwa && top.ft && top.links?.length === 2) && (top.endedOpen === 'true' || (expandedKind === 'examples' && top.exampleOpen === '1')) && top.ovPwa === 0 && top.ovFt === 0 && bot.ovPwa === 0 && bot.ovFt === 0 && mid.ovPwa === 0 && mid.ovFt === 0 &&
         mid.near === 'true' && mid.pr === '104px' && (mid.pwa?.r ?? 999) <= (mid.fab?.l ?? 0) && (mid.ft?.r ?? 999) <= (mid.fab?.l ?? 0) && mid.ovPwa === 0 && mid.ovFt === 0 &&
         sweep.maxOv === 0 && sweep.nearCount > 0 && sweep.farCount > 0 && sweep.nearWhenFar === null &&
         (w === 390
@@ -1841,7 +1849,7 @@ try {
       rec(
         `⑯-${w} 라이브 04b 홈 '종료된 일정' 펼침 — '+ 새 일정' FAB ↔ 하단 링크 줄(백업 내보내기·홈 화면에 추가) 겹침 0(맨 위·스크롤 ${sweep.samples}지점 전 구간 최대 ${sweep.maxOv}px·스크롤 끝) · v23.142 ②: FAB 띠를 지날 때만 pr 104px(중간 near=${mid.near} ${mid.pr} · pwa.r ${mid.pwa?.r} ≤ fab.l ${mid.fab?.l}) · 390 FAB 띠 밖은 가운데 정렬(중심 ${top.center}/${bot.center} · pr ${top.pr}/${bot.pr}) / 360 좌측 정렬 · 넘침 0`,
         topOk,
-        `ended=${top.endedOpen} · 맨위 near=${top.near} pr=${top.pr} jc=${top.jc} center=${top.center} 링크 ${top.links?.map((x) => `${x.l}~${x.r}@${x.t}`).join(' ')} · 중간 row·fab ${mid.near} pr=${mid.pr} pwa.r ${mid.pwa?.r} ft.r ${mid.ft?.r} ≤ fab.l ${mid.fab?.l} · 끝(scrollY ${bot.scrollY}) near=${bot.near} pr=${bot.pr} jc=${bot.jc} center=${bot.center} 겹침 ${bot.ovPwa}/${bot.ovFt} · sweep maxOv=${sweep.maxOv} near/far=${sweep.nearCount}/${sweep.farCount} nearWhenFar=${JSON.stringify(sweep.nearWhenFar)} · scrollW=${top.scrollW}`,
+        `expanded=${expandedKind} ended=${top.endedOpen} example=${top.exampleOpen} · 맨위 near=${top.near} pr=${top.pr} jc=${top.jc} center=${top.center} 링크 ${top.links?.map((x) => `${x.l}~${x.r}@${x.t}`).join(' ')} · 중간 row·fab ${mid.near} pr=${mid.pr} pwa.r ${mid.pwa?.r} ft.r ${mid.ft?.r} ≤ fab.l ${mid.fab?.l} · 끝(scrollY ${bot.scrollY}) near=${bot.near} pr=${bot.pr} jc=${bot.jc} center=${bot.center} 겹침 ${bot.ovPwa}/${bot.ovFt} · sweep maxOv=${sweep.maxOv} near/far=${sweep.nearCount}/${sweep.farCount} nearWhenFar=${JSON.stringify(sweep.nearWhenFar)} · scrollW=${top.scrollW}`,
       );
     }
     await p.setViewportSize({ width: 390, height: 844 });

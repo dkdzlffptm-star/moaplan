@@ -1146,8 +1146,12 @@ export function RouteMap({
               className="absolute right-1.5 top-1/2 inline-flex min-h-[28px] -translate-y-1/2 items-center gap-0.5 rounded-full bg-white pl-2 pr-1.5 text-[12px] font-bold leading-none text-brand-700 shadow-[0_2px_8px_rgba(17,24,39,0.12)] ring-1 ring-[#DCE9FF] after:absolute after:-bottom-[8px] after:-top-[8px] after:inset-x-0 after:content-[''] dark:bg-[#242C37] dark:text-brand-200 dark:ring-white/20"
               data-testid="route-map-segments-hint"
               aria-label={trText('구간 더 보기 — 옆으로 넘겨 보기', 'More legs — swipe sideways')}
+              title={trText('옆으로 넘겨 보기', 'Swipe sideways for more legs')}
             >
-              {trText('옆으로 넘겨 보기', 'Swipe')}
+              {/* v23.142 ② 보정 — 긴 문구('옆으로 넘겨 보기' 104px)는 첫 칩의 '4km/h 추정' 배지를 가려 내용을 잘랐다.
+                  짧은 '옆으로'(≈64px)로 줄여 첫 칩 내용은 다 보이고 배지 오른끝·화살표 부근만 페이드 위에 얹는다. */}
+              {/* 360px 처럼 좁은 폭에서는 글자를 감추고 화살표만 — 첫 칩 배지(4km/h 추정)를 가리지 않게. */}
+              <span className="hidden min-[380px]:inline">{trText('옆으로', 'Swipe')}</span>
               <ChevronRight size={12} aria-hidden="true" />
             </button>
           )}

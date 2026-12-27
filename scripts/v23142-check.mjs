@@ -144,7 +144,8 @@ const mapMeasure = (p) => p.evaluate(() => {
     segs: segs ? { ...box(segs), sw: segs.scrollWidth, cw: segs.clientWidth, sl: Math.round(segs.scrollLeft), more: segs.getAttribute('data-seg-more') } : null,
     chips: [...document.querySelectorAll('[data-testid="route-map-seg"]')].map((el) => { const r = el.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height) }; }),
     fade: fade ? { ...box(fade), opacity: fcs?.opacity, visible: fade.getAttribute('data-visible'), pe: fcs?.pointerEvents } : null,
-    hint: hint ? { ...box(hint), text: (hint.innerText ?? '').replace(/\s+/g, ' ').trim(), color: getComputedStyle(hint).color } : null,
+    hint: hint ? { ...box(hint), text: (hint.innerText ?? '').replace(/\s+/g, ' ').trim(), aria: hint.getAttribute('aria-label') ?? '', color: getComputedStyle(hint).color } : null,
+    badgeR: (() => { const b = document.querySelector('[data-testid="route-map-seg"] span.border-dashed'); return b ? Math.round(b.getBoundingClientRect().right) : null; })(),
     handle: handle ? { attr: handle.getAttribute('data-map-height'), vmin: handle.getAttribute('aria-valuemin'), vmax: handle.getAttribute('aria-valuemax'), vnow: handle.getAttribute('aria-valuenow') } : null,
     mapH: mapEl ? Math.round(mapEl.getBoundingClientRect().height) : null,
     imm: immBtn ? { w: box(immBtn).w, h: box(immBtn).h, bg: getComputedStyle(immBtn).backgroundColor, color: getComputedStyle(immBtn).color, border: getComputedStyle(immBtn).borderColor, pressed: immBtn.getAttribute('aria-pressed') } : null,
@@ -211,11 +212,11 @@ try {
     await shot(p, `03-map-segs-hint-${w}`);
     const firstOk = Boolean(first.segs && first.fade && first.hint) && first.segs.h === 45 && (first.segs.h ?? 99) >= 38 && first.segs.sw > first.segs.cw && first.segs.more === 'true' &&
       first.fade.visible === 'true' && Number(first.fade.opacity) === 1 && first.fade.pe === 'none' && /gradient/.test((await p.evaluate(() => getComputedStyle(document.querySelector('[data-testid="route-map-segments-fade"]')).backgroundImage))) &&
-      first.hint.text === '옆으로 넘겨 보기' && first.hint.r <= w && first.hint.l >= 0 && first.hint.h <= 45 && first.chips[0].l >= 0 && first.chips[0].r <= w && first.chips[1].r > w && (first.cardH ?? 9999) <= 620 && first.scrollW <= w;
+      (w === 390 ? first.hint.text === '옆으로' : first.hint.text === '') && /옆으로 넘겨 보기/.test(first.hint.aria ?? '') && first.hint.r <= w && first.hint.l >= 0 && first.hint.h <= 45 && first.hint.w <= 90 && first.hint.l >= (first.badgeR ?? 0) - 1 && first.chips[0].l >= 0 && first.chips[0].r <= w && first.chips[1].r > w && (first.cardH ?? 9999) <= 620 && first.scrollW <= w;
     record(
-      `②-a-${w} 구간 칩 발견성(v23.142 ② · 첫 방문) — 행 45px 유지 · 오른쪽 페이드 data-visible=true opacity 1 pointer-events none · 힌트 '옆으로 넘겨 보기'(행 안 · 오른끝 안) · 첫 칩 뷰포트 안·다음 칩 살짝 걸침 · 카드 ≤ 620 · 넘침 0`,
+      `②-a-${w} 구간 칩 발견성(v23.142 ② · 첫 방문) — 행 45px 유지 · 오른쪽 페이드 data-visible=true opacity 1 pointer-events none · 짧은 힌트 '옆으로'(390 · ≤90px · 360 은 화살표만 · aria '옆으로 넘겨 보기')가 첫 칩의 4km/h 배지를 가리지 않는다(hint.l ≥ 배지 r) · 첫 칩 뷰포트 안·다음 칩 살짝 걸침 · 카드 ≤ 620 · 넘침 0`,
       firstOk,
-      `segs h=${first.segs?.h} sw/cw=${first.segs?.sw}/${first.segs?.cw} more=${first.segs?.more} · fade ${first.fade?.visible}/op ${first.fade?.opacity}/${first.fade?.pe} · hint ${JSON.stringify(first.hint && { l: first.hint.l, r: first.hint.r, h: first.hint.h, text: first.hint.text })} · chips ${first.chips.length} first ${first.chips[0]?.l}~${first.chips[0]?.r} secondR=${first.chips[1]?.r} · card ${first.cardH} · scrollW=${first.scrollW}`,
+      `segs h=${first.segs?.h} sw/cw=${first.segs?.sw}/${first.segs?.cw} more=${first.segs?.more} · fade ${first.fade?.visible}/op ${first.fade?.opacity}/${first.fade?.pe} · hint ${JSON.stringify(first.hint && { l: first.hint.l, r: first.hint.r, w: first.hint.w, h: first.hint.h, text: first.hint.text })} badgeR=${first.badgeR} · chips ${first.chips.length} first ${first.chips[0]?.l}~${first.chips[0]?.r} secondR=${first.chips[1]?.r} · card ${first.cardH} · scrollW=${first.scrollW}`,
     );
     /* 누르면 넘겨 주고 기기에 남긴다 */
     await p.getByTestId('route-map-segments-hint').click().catch(() => undefined);
