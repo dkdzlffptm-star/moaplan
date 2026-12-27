@@ -960,8 +960,8 @@ try {
   );
   /* v23.142 ② — 03c 지도 펼침 수직 밀도 추가 다이어트: map-note 여백·배지↔근거 간격·도크 여백·앱 링크 줄 위 여백 축소 */
   rec(
-    '②b-6 라이브 03c 지도 펼침 추가 다이어트(v23.142 ②) — 접힘 map-note ≤ 115px · 펼침 ≤ 145px · 펼침 증가 20~60px · 배지 4개 한 줄 · 넘침 0',
-    metaOpen.body && metaOneRow && metaClosed.noteH <= 115 && metaOpen.noteH > metaClosed.noteH && metaOpen.noteH - metaClosed.noteH >= 20 && metaOpen.noteH <= 145 && metaOpen.scrollW <= 390,
+    '②b-6 라이브 03c 지도 펼침 추가 다이어트(v23.142 ② · v23.148 ① ≤165px) — 접힘 map-note ≤ 115px · 펼침 ≤ 165px · 펼침 증가 20~60px · 배지 4개 한 줄 · 넘침 0',
+    metaOpen.body && metaOneRow && metaClosed.noteH <= 115 && metaOpen.noteH > metaClosed.noteH && metaOpen.noteH - metaClosed.noteH >= 20 && metaOpen.noteH <= 165 && metaOpen.scrollW <= 390, /* v23.148 ① map-note-estimate 한 줄(+16px) */
     `map-note ${metaClosed.noteH} → ${metaOpen.noteH}px (증가 ${metaOpen.noteH - metaClosed.noteH}px) · 배지 4개 한 줄=${metaOneRow} · scrollW=${metaOpen.scrollW}`,
   );
   /* v23.142 ② — 03c 펼침 정보 묶기: 안내 한 줄이 근거 묶음(map-meta-body) 안으로, 파란 도크에는 추정·길찾기만 */
@@ -976,8 +976,8 @@ try {
       return { inBody, inFoot, lineText: (line?.innerText ?? '').replace(/\s+/g, ' ').trim(), lineInBody: Boolean(rb && rl && rl.top >= rb.top - 1 && rl.bottom <= rb.bottom + 1), dockHasLine: /번호 핀을 누르면/.test(dock?.innerText ?? ''), dockH: rk ? Math.round(rk.height) : null, bodyH: rb ? Math.round(rb.height) : null, scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      '②b-7 라이브 03c 펼침 정보 묶기(v23.142 ②) — 안내 한 줄이 근거 묶음(map-meta-body) 안(배지·근거 아래) · 도크 안 0(파란 도크에는 도보 추정·길찾기만 · h 64) · map-note 펼침 ≤ 145px · 넘침 0',
-      grouping.inBody && !grouping.inFoot && grouping.lineInBody && grouping.lineText === '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀' && grouping.dockHasLine === false && grouping.dockH === 64 && metaOpen.noteH <= 145 && grouping.scrollW <= 390,
+      '②b-7 라이브 03c 펼침 정보 묶기(v23.142 ②) — 안내 한 줄이 근거 묶음(map-meta-body) 안(배지·근거 아래) · 도크 안 0(파란 도크에는 도보 추정·길찾기만 · h 64) · map-note 펼침 ≤ 165px(v23.148 ①) · 넘침 0',
+      grouping.inBody && !grouping.inFoot && grouping.lineInBody && grouping.lineText === '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀' && grouping.dockHasLine === false && grouping.dockH === 64 && metaOpen.noteH <= 165 && grouping.scrollW <= 390,
       `inBody=${grouping.inBody} inFoot=${grouping.inFoot} lineInBody=${grouping.lineInBody} dockHasLine=${grouping.dockHasLine} dockH=${grouping.dockH} bodyH=${grouping.bodyH} noteH=${metaOpen.noteH} · scrollW=${grouping.scrollW}`,
     );
   }

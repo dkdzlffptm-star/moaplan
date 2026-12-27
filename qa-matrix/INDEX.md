@@ -854,6 +854,27 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.148 (0.8.148) — 2026-12-28 05:30 정기 회차 · **디자인·UI 개편 16탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-27 18:32 UTC(12-28 03:32 KST) 정기 회차 `runs/20261227T183241Z` · handoff `🎨-모아플랜-디자인-ui-개편-16탄-v23-148` · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" · 12-25 12:26 목표 9.5·1시간 주기 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.147(0.8.147) 3자 가중 8.28 · 단순 8.40 · Gemini 9.0 / GPT-6 Luna 8.3 / Haiku 5.5 7.9 · 목표 9.5까지 −1.22 |
+| ① 지도 카드 추정 문구 3중 반복 통합 | **RouteMap.tsx** `map-fallback-estimate` 헤더 칩 제거 · 도크 `map-note-detail` '도보 4km/h 추정' 앞머리 제거→'구간 탭 시 길찾기' · 도크 힌트 title 확장 · `route-map-seg` 점선 '4km/h 추정' 배지 제거(title/aria 근거 유지) · '지도 안내' 안 `map-note-estimate` "도보 이동시간은 직선거리 · 시속 4km 기준 어림값이에요" 12px ink-soft · '이동시간 · 추정' 배지·근거 상자 유지 · 실측 헤더 칩 0·도크 4km 0·칩 점선 0·칩 304/267/270/270→226/189/192/192px·펼침 map-note 134→150px(390)/172px(360) |
+| ② 상세 화면 상단 여백 다이어트 | **PlanScreen.tsx** Day 탭 줄 pb-0.5 pt-1.5 · main pt-1 · **TimelineTab.tsx** timeline-summary py-1.5 · 헤더 101px 유지(2px 줄였다가 상단 토스트 1px 겹침으로 되돌림) · 안내 줄 바닥 269→259px(390·31.9%→30.7%) · 285→275px(360) · 요약 카드 50→46 · Day 탭 44px 유지 |
+| ③ 홈 카드 상단 배지 줄바꿈 | **HomeScreen.tsx** 목록·히어로 상단 줄 flex-wrap + 협업 상태 묶음 shrink-0·whitespace-nowrap · 스트레스 카드(공유받음+투표 1+일행 2) 협업 상태 38px 2줄→18px 통째 다음 줄 · overflow 0 · 일반 카드 불변 · 카드 +21px |
+| ④ 게스트 경고 일관성 | 7곳(홈 칩·홈 백업 띠·일정 상단 띠·마이 경고 카드·로그인 화면·공유 시트·저장 시트) 동일 문구 확인 — 변경 없음(단위 ④ 근거) |
+| ⑥ 외부 API | 구글맵 데모 키 **일일 한도 소진 지속**(05:00 KST 프로브 `Maps Demo Key limit reached` · map-active=basic · OSM 폴백) · **Open-Meteo HTTP 200 정상** |
+| 구계약 갱신 | 버전 0.8.148/v23.148 · SW moaplan-v23.148 · 103+20파일 버전 가드 일괄 갱신 · 신규 `v23148-unit-entry.ts`(5) · `v23148-check.mjs`(12) · `v23148-live-shots.mjs`(⑰-g·⑰-g2·⑰-h 추가) · 화면 계약 다수 148 기준 갱신(v2348/49/50/58/73/75/79/80/81/82/84/85/87/88/89/90/94~98/101~103/108/124/132/136/137) |
+| 검증 | typecheck · build:demo · verify:directions **26/26** · 단위 **115종 실패 0**(신규 verify:v23148:unit 5/5) · 화면 회귀 **113종 113/113**(신규 verify:v23148 12/12 · conc 3) · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · 라이브 **207건 전부 통과**(A 180 + B 27 · 신규 ⑰-g/⑰-g2/⑰-h) · directions:live 17/17 · invite 47/47 |
+| 분할 누적 | 단위 **15라운드 10차(최종) 3,137/3,137 → 15라운드 22,437/22,437 전량 완주**(785×4 · seed 0x15ba · `scripts/_pick-round15b10-unit.mjs`) · A10 실서버 **24라운드 2차 180/180**(c1 91(196s)·c2 89(145s) · rls 125·limit 29·rpc 26 · `scripts/_pick-round24b2.mjs` · 24r 360/1,004) |
+| 교차검증 | Gemini 코드 리뷰(`.v23148_gemini_review_raw.md` · gemini-3.8-flash 503×4 → gemini-3.5-flash-lite 80.3s · 6,434 tokens · diff 225줄) **LGTM**(결함 0) |
+| 외부 평가 | Gemini Pro 이미지 **20장 전부** **9.0**(9.1/9.3/9.2/8.6/8.4/9.0 · 0.00 · 1차 9.1/9.3/9.0/8.5/8.4/8.9 → 2차 UI/UX +0.2·실용 +0.1·종합 +0.1) · GPT-6 Luna **8.3**(8.2/8.8/8.4/8.5/7.1/8.3 · 0.00) · Haiku 5.5 **8.1**(7.8/8.6/7.4/8.9/6.8/8.1 · +0.2) → **공식 가중 8.28→8.36 (+0.08)** · 단순 8.40→8.47 (+0.07) · 목표 9.5까지 **−1.14** |
+| 배포 | 소스 `d481a61` → Vercel `assets/index-B2zXFP9v.js`(CSS `index-ByDmCPQH.css`) · gh-pages `assets/index-C2HNfj7K.js`(CSS `index-BYinFdOE.css`) · 둘 다 0.8.148 (v23.148) · SW `moaplan-v23.148` |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 24r2 게스트 204 · 라이브 207건 게스트 204 · directions:live·invite 게스트 204 |
+| 다음 후보 | v23.149: ① (Gemini·Haiku) 상세 상단 5단 스택 구조 재설계 1단계(헤더 101px 계약 유지) ② (Gemini) 페이월 모달 텍스트 과밀 다이어트 ③ (Gemini) 평가 세트에 홈 카드 스트레스 상태 캡처 추가 ④ (GPT) '외부 지도 길찾기' 클릭 익명 카운트 검토 ⑤ (Haiku) 첫 일정 저장 직후 3단계 안내 카드 통합 검토 ⑥ 단위 16라운드 새 표본 + A10 24r3 180건 ⑦ 구글맵 키·Open-Meteo |
+| 산출물 | `qa-results/external_ai_evaluation_v23148.md` · `.v23148_eval_prompt_b1/b2/text.md` · `.v23148_eval_fact.md` · `.v23148_eval_gemini_img.md`/`_gpt_text.md`/`_haiku_text.md` · `.v23148_gemini_review_raw.md` · `.v23148_src.diff` · `qa-results/v23148-live-1x/`(62장) · `qa-results/v23148-live/raw/`(73장) · `scripts/v23148-{unit-entry.ts,check.mjs,live-shots.mjs}` · `scripts/_pick-round15b10-unit.mjs` · `scripts/_pick-round24b2.mjs` · `scripts/_mk-v23148-1x.mjs` |
+
 ## v23.147 (0.8.147) — 2026-12-28 03:30 새벽 집중 회차 · **디자인·UI 개편 15탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
