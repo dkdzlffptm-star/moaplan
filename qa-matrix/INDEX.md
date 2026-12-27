@@ -854,6 +854,27 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.144 (0.8.144) — 2026-12-27 18:40 정기 회차 · **디자인·UI 개편 12탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-27 15:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261227T063241Z` · handoff `🎨-모아플랜-디자인-ui-개편-12탄-v23-144`) · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" · 12-25 12:26 목표 9.5·1시간 주기 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.143(0.8.143) 3자 가중 8.04 · 단순 8.20 · Gemini 9.0 / GPT-6 Luna 8.4 / Haiku 5.5 7.2 · 목표 9.5까지 −1.46 |
+| ① 게스트 시트 4중→2곳 압축 | **GuestSaveSheet.tsx** 진행 알약(guest-sheet-progress)·지금 할 일 줄(guest-sheet-next-step) 제거 · 단계 칩 한 줄(guest-sheet-steps)이 `role="status"`·`data-step={nextStep}` · `nextStep = backupConfirmed ? 2 : 1` · 주 버튼 '백업 파일로 저장하러 가기'→**'백업 파일 저장'** · 시트 **423→376px**(390·360 동일) · 안전 카드 121→99 · 1/2×2(칩·버튼 배지) · 스크롤 0 |
+| ② 페이월 중첩 박스 구조 통합 | **ProModal.tsx** 예시 2열을 경계 카드(pro-compare-glance) 안 평평한 2열(57px · 유료 칸 `border-l pl-2`) · 해금 격자 회색 배경·흰 알약 제거 → 평평한 `h-6 px-1` 행 24px ×5 · 기준 줄 `border-t` · 초록 띠 `bg-[#F4F9F6]` 제거 · CTA 고지 상자(`rounded-[14px] bg-[#F6F8FB] ring`) → `mt-1.5 px-2 text-center` 평평한 두 줄 · 법적 고지 12문장 유지 · 대화상자 **592→588px**(390)/604(360) · 카드 박스 4개 · 스크롤 0 |
+| ③ 홈 정보 층위 부분 채택 | **HomeScreen.tsx** `planDateLine`(같은 날짜 → `formatShort` · 여행 → `formatRange`)로 목록 카드·히어로 날짜 줄 '· 당일' 중복 꼬리 제거('1.2 (토) · 성수동') · `home-head` pt-2→pt-1.5 · 필터 mt-2→mt-1.5 · 흐름 안내·제목·목적 줄 유지 |
+| ④ OSM 해외 장소 대체 정보 | **PlaceDetailSheet.tsx** `overseas && hasCoords` 장소에 `OpenStreetMap 원본에서 보기` 외부 링크(`place-detail-osm-source` · openstreetmap.org 좌표 핀 · target=_blank rel=noreferrer · min-h-[32px]) |
+| ⑥ 외부 API | **구글맵 데모 키 회복**(실지도 렌더) · `google.com/sorry` 해제 → directions 26/26·live 17/17 · Open-Meteo HTTP 200 정상 · 폴백 계약 검사(v23132-check·라이브)에 구글 스크립트 차단 추가(결정적 폴백) |
+| 구계약 갱신 | 버전 리터럴(0.8.144/v23.144) · 게스트 시트(진행 알약·다음 할 일·버튼 라벨·nextStep·13→12px·순서·요약) · 페이월(예시 카드 안·평평한 칸·border-t·배경 투명·상자 0·57px) · 홈(pt-1.5·mt-1.5·날짜 줄) · 라이브 셋(구글 차단 + ONLY_MAIN/SKIP_MAIN 분할 + ⑤f 무스케일) |
+| 검증 | typecheck · build:demo · verify:directions **26/26** · 단위 **111종 실패 0**(신규 verify:v23144:unit 6/6) · 화면 회귀 **109종 109/109**(신규 verify:v23144 7/7 · conc 3) · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · 라이브 **178건 통과**(165 본 흐름 + 13 꼬리) · directions:live 17/17 · invite 47/47 |
+| 분할 누적 | 단위 **15라운드 6차 1,900/1,900**(seed 0x15b6 · 475×4 · 15r1~5 10,600 제외 잔여 11,837 · 15r 누적 **12,500/23,441**) · A10 실서버 **23라운드 3차 180/180**(seed 0x23b3 · rls 126·limit 28·rpc 26 · c1 90(171s)·c2 90(160s) · 23r 540/1,004) |
+| 교차검증 | Gemini 코드 리뷰(`.v23144_gemini_review_raw.md` · 3.8-flash 타임아웃 → 3.5-flash-lite 3.9s) — **[중]2 [하]1**: nextStep dataMode 조건 제거 → 의도된 변경(칩·data-step 같은 기준) · lat/lng undefined → 오탐(hasCoords typeof 가드) · planDateLine 문자열 정규화 → 오탐(ISO 날짜 전용) |
+| 외부 평가 | Gemini Pro 이미지 20장 **8.9**(8.9/9.3/9.3/8.5/8.3/8.9 · −0.1 · 1차 8.8/9.3/9.2/8.5/8.3/8.8 → 2차 교차) · GPT-6 Luna **8.7**(8.7/9.0/8.8/8.8/8.0/8.7 · +0.3) · Haiku 5.5 **7.5**(7.5/8.0/7.5/8.0/6.5/7.5 · +0.3) → **공식 가중 8.04→8.26 (+0.22)** · 단순 8.20→**8.37 (+0.17)** · 목표 9.5까지 **−1.24** |
+| 배포 | main `9e94955` → Vercel `assets/index-xaSLE-vy.js`(CSS `index-B7El59lV.css`) · gh-pages `assets/index-XYgTW_rx.js`(CSS `index-K8cr8UyX.css`) · 둘 다 0.8.144 (v23.144) · SW `moaplan-v23.144` |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 23r3 게스트 204×3 · 라이브 178건 게스트 204 · directions:live·invite 게스트 204 → `verify:accounts --sweep` |
+| 다음 후보 | v23.145: ① (3자 공통 1순위) 게스트 이관 마찰 축소(무료 범위) ② (Gemini) 상세 헤더 '· 당일' 표기 불일치 통일 ③ (Gemini·GPT) 홈 상단 6층·지도 주변 컨트롤 정보량 재검토 ④ (3자) 해외 장소 무료 대체 출처 확대 ⑤ 단위 15r7 1,900(seed 0x15b7) + A10 23r4 180 |
+| 산출물 | `qa-results/external_ai_evaluation_v23144.md` · `.v23144_eval_prompt_b1/b2/text(_short).md` · `.v23144_eval_fact.md` · `.v23144_eval_gemini_img.md`/`_gpt_text.md`/`_haiku_text.md` · `.v23144_gemini_review_raw.md` · `.v23144_src.diff` · `qa-results/v23144/` · `qa-results/v23144-live/raw/`(67장) · `qa-results/v23144-live-1x/`(56장) · `scripts/v23144-*.{ts,mjs}` · `scripts/_mk-v23144-1x.mjs` · `scripts/_pick-round15b6-unit.mjs` · `scripts/_pick-round23b3.mjs` |
+
 ## v23.143 (0.8.143) — 2026-12-27 14:40 정기 회차 · **디자인·UI 개편 11탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
