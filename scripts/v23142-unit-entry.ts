@@ -98,7 +98,8 @@ check("② 구간 칩 가로 스크롤 발견성(RouteMap) — 오른쪽 페이�
   ok(/data-testid="route-map-segments-fade"/.test(wrap) && /data-visible=\{segMore \? 'true' : 'false'\}/.test(wrap) && /pointer-events-none absolute inset-y-0 right-0 w-9/.test(wrap) && /bg-gradient-to-l from-white/.test(wrap), '오른쪽 페이드 마스크가 아니다');
   ok(/data-testid="route-map-segments-hint"/.test(wrap) && /옆으로 넘겨 보기/.test(wrap) && /onClick=\{scrollSegsNext\}/.test(wrap), '첫 방문 힌트 칩이 없다');
   ok(/segMore && segHint && \(/.test(wrap), '힌트 표시 조건(더 넘길 것 + 첫 방문)이 아니다');
-  ok(/absolute right-1\.5 top-1\/2/.test(wrap) && /min-h-\[28px\]/.test(wrap) && /after:-bottom-\[8px\] after:-top-\[8px\]/.test(wrap), '힌트가 행 안(45px)에 절대 배치되지 않았다');
+  /* v23.142 ② 보정 — 글자 힌트(58px)도 라이브 첫 칩 배지(오른끝 314)와 5px 겹쳐, 페이드(36px) 안에 드는 화살표 버튼(32×28)으로 줄였다. */
+  ok(/absolute right-1 top-1\/2/.test(wrap) && /inline-flex h-7 w-8/.test(wrap) && /ChevronRight size=\{16\}/.test(wrap) && /after:-bottom-\[8px\] after:-top-\[8px\]/.test(wrap) && !/\{trText\('옆으로'/.test(wrap), '화살표 힌트가 페이드 안(32×28)에 절대 배치되지 않았다');
   ok(/aria-label=\{trText\('구간별 거리와 길찾기 — 옆으로 넘겨 보기'/.test(wrap), '구간 줄 안내 이름이 바뀌었다');
   return "페이드(w-9 · from-white · pointer-events-none · segMore 일 때 opacity 100) + 힌트('옆으로 넘겨 보기' 104px · min-h 28 · after ±8px) · 누르면 scrollBy 70% · scrollLeft>base+16 에서 done · 행 클래스 그대로(45px)";
 });

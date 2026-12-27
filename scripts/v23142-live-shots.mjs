@@ -1191,8 +1191,8 @@ try {
     };
   });
   rec(
-    "②f 라이브 구간 칩 발견성(v23.142 ② · 첫 방문) — 행 45px · 짧은 힌트 '옆으로'(≤90px · aria '옆으로 넘겨 보기')가 첫 칩 4km/h 배지를 가리지 않음(hint.l ≥ 배지 r) · 행 안(오른끝 ≤ 390) · 오른쪽 페이드 data-visible=true·opacity 1·pointer-events none · 카드 ≤ 680 · 넘침 0",
-    Boolean(segsHintLive.segs) && segsHintLive.segs.h === 45 && Boolean(segsHintLive.hint) && (segsHintLive.hint.text === '옆으로' || segsHintLive.hint.text === '') && /옆으로 넘겨 보기/.test(segsHintLive.hint.aria ?? '') && segsHintLive.hint.r <= 390 && segsHintLive.hint.h <= 45 && segsHintLive.hint.w <= 90 && segsHintLive.hint.l >= (segsHintLive.badgeR ?? 0) - 1 && segsHintLive.fade?.visible === 'true' && Number(segsHintLive.fade?.opacity) === 1 && segsHintLive.fade?.pe === 'none' && (segsHintLive.cardH ?? 9999) <= 680 && segsHintLive.scrollW <= 390,
+    "②f 라이브 구간 칩 발견성(v23.142 ② · 첫 방문) — 행 45px · 화살표 힌트(32×28 · ≤40px · aria '옆으로 넘겨 보기')가 페이드 안에서 첫 칩 4km/h 배지를 가리지 않음(hint.l ≥ 배지 r) · 행 안(오른끝 ≤ 390) · 오른쪽 페이드 data-visible=true·opacity 1·pointer-events none · 카드 ≤ 680 · 넘침 0",
+    Boolean(segsHintLive.segs) && segsHintLive.segs.h === 45 && Boolean(segsHintLive.hint) && segsHintLive.hint.text === '' && /옆으로 넘겨 보기/.test(segsHintLive.hint.aria ?? '') && segsHintLive.hint.r <= 390 && segsHintLive.hint.h <= 45 && segsHintLive.hint.w <= 40 && segsHintLive.hint.l >= (segsHintLive.badgeR ?? 0) - 1 && segsHintLive.fade?.visible === 'true' && Number(segsHintLive.fade?.opacity) === 1 && segsHintLive.fade?.pe === 'none' && (segsHintLive.cardH ?? 9999) <= 680 && segsHintLive.scrollW <= 390,
     `segs h=${segsHintLive.segs?.h} sl=${segsHintLive.segs?.sl} sw/cw=${segsHintLive.segs?.sw}/${segsHintLive.segs?.cw} more=${segsHintLive.segs?.more} · hint ${JSON.stringify(segsHintLive.hint && { l: segsHintLive.hint.l, r: segsHintLive.hint.r, w: segsHintLive.hint.w, h: segsHintLive.hint.h, text: segsHintLive.hint.text })} badgeR=${segsHintLive.badgeR} · fade ${segsHintLive.fade?.visible}/op ${segsHintLive.fade?.opacity}/${segsHintLive.fade?.pe} · card ${segsHintLive.cardH} · scrollW=${segsHintLive.scrollW}`,
   );
   let hintTapped = false;
