@@ -854,6 +854,27 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.142 (0.8.142) — 2026-12-27 10:55 정기 회차 · **디자인·UI 개편 10탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-26 22:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261226T223241Z` · handoff `🎨-모아플랜-디자인-ui-개편-10탄-v23-142`) · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" · 12-25 12:26 목표 9.5·1시간 주기 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.141(0.8.141) 3자 가중 7.98 · 단순 8.17 · Gemini 9.1 / GPT-6 Luna 8.3 / Haiku 5.5 7.1 · 목표 9.5까지 −1.52 |
+| ① 저대비 캡션 토큰 | **tailwind.config.js·index.css** `ink.mute` #8B95A1(3.04:1)→**#576372**(6.12:1·canvas 5.65) · `ink.faint` #B0B8C1(2.01:1)→**#5F6B7A**(5.43:1·canvas 5.01·최저 4.62) · 다크 faint #8b96a4(5.33) · placeholder #8792a1(5.07) · mp-popup #576372 · offlinePack 4곳 · NewPlanSheet /80 제거 · 위계 16.9>6.57>5.65>5.01 유지 · 사용처 **604줄/66파일** 목록(info 552·icon 28·decor 20·ph 4) · 자동 감사 저대비 **182→90(−92)** · 토큰 색 저대비 **92→0** · 남은 90=브랜드 강조색(3.2~3.5:1) |
+| ② 구간 칩 발견성 | **RouteMap.tsx** relative 래퍼(route-map-segments-wrap) · 오른쪽 페이드 36px(`data-visible`=segMore · opacity 100/0 · pointer-events none) · 첫 방문 화살표 힌트 32×28(`route-map-segments-hint` · 페이드 안 337~369 ≥ 첫 칩 배지 오른끝 314 · aria-label/title '옆으로 넘겨 보기' · 누르면 70% 넘김 · localStorage `moaplan.routeSegHint.v1` done · scrollLeft>baseScroll+16) · 행 45px·카드 595·넘침 0 · 라이브 보정 2회(104px 글자 → 58px → 32px 화살표) |
+| ③ 지도 높이·크게 보기 | **MapResizeHandle.tsx** `mapHeightLimit(140/640/화면×0.82)` 로드·update·드래그·키보드·저장 통일(로드 640 vs 드래그 692 불일치 해소) — 실측 저장 200→200·420→420·9999→640·50→140·abc→300·드래그 300→640·↓유지 640·↑616·리셋 300 · **RouteMap.tsx** '크게' 라벨 #1655BA rgb(22,85,186) 6.9:1 · 버튼 테두리 rgb(185,214,255)·켜짐 bg rgb(27,107,232)·mapH 300→523 |
+| ④ 게스트 전환 안내 | **중복 점검 → 코드 추가 없음(기록)** — 기존 5곳(home-flow-guide·SuperappTour·login-guest-backup-note·GuestRestorePrompt·06b)+home-guest-import·복원 시트·guest-warn-login-note·guest-logout-guard·GuestSaveSheet·PlanScreen 띠 |
+| ⑥ 외부 API | 구글맵 데모 키 **일일 한도 소진 지속**(OSM 폴백) · Open-Meteo **HTTP 200 정상**(서울 새 일정 실제 날씨 카드) |
+| 구계약 갱신 | 버전 리터럴(0.8.142/v23.142 · 128파일 474치환 · v2384/85 check `0\.8\.142` regex) · v2331-unit A11Y-1 새 토큰(≥4.5) · 59 live-shots 리터럴 139,149,161→87,99,114 · v2367-unit window 3000→4200 · v23140-unit 원복 · v2382-unit 힌트 12px |
+| 검증 | build:demo · typecheck · verify:directions **26/26** · 단위 **109종 실패 0**(신규 verify:v23142:unit 5/5) · 화면 회귀 **106종 106/106**(신규 verify:v23142 14/14 · conc 2 · 리뷰·힌트 보정 뒤 영향 13종 재실행) · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · 라이브 **171/171**(신규 ②d·②e·②f/②g/②h · ⑯ 날짜 의존 examples 보정) · directions:live 17/17 · invite 47/47 |
+| 분할 누적 | 단위 **15라운드 4차 1,900/1,900**(seed 0x15b4 · 475×4 · 15b1~15b3 6,800 제외 풀 15,637 · 앱 결함 0 · 15r 누적 8,700/22,437) · A10 실서버 **23라운드 1차 180/180**(새 라운드 · seed 0x23b1 · rls 125·limit 29·rpc 26 · c1 91(197s)·c2 89(135s) · 게스트 204×3 → 23r 180/1,004) |
+| 교차검증 | Gemini 코드 리뷰(`.v23142_gemini_review_raw.md` · gemini-3.8-flash 503 → gemini-3.5-flash-lite 3.9s) — **[중]1 반영**(scroll 마다 dismissSegHint → segHintRef 가드) · LGTM |
+| 외부 평가 | Gemini Pro 이미지 20장 **9.0**(9.2/9.3/9.1/8.9/8.7/9.0 · −0.1) · GPT-6 Luna **8.4**(8.2/8.8/8.7/8.5/7.6/8.4 · +0.1) · Haiku 5.5 **8.2**(7.8/8.4/8.6/8.3/7.2/8.2 · **+1.1**) → **공식 가중 7.98→8.44 (+0.46)** · 단순 8.17→**8.53 (+0.36)** · **목표 9.5까지 −1.06** |
+| 배포 | main `c69d1c4` + 보정 `7f3813c`·`01d3dc5` → Vercel `assets/index-Cc0csOvi.js`(CSS `index-o8mqx2u-.css`) · gh-pages `assets/index-Ch0LqgVa.js`(CSS `index-BJFR6hWS.css`) · 둘 다 0.8.142 (v23.142) · SW `moaplan-v23.142` |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 23r1 게스트 204×3 · 라이브 4회·directions:live·invite 게스트 204 → `verify:accounts --sweep` |
+| 다음 후보 | v23.143: ① (3자 공통 1순위) 브랜드 강조색 저대비 90건 정비(#3186FF on #EEF5FF 3.2 · 흰 글씨 3.5 → 4.5:1 · 90→0 목표) ② (Gemini·GPT) 페이월·게스트 시트 중첩 박스 밀도 ③ (GPT·Haiku) 홈 첫 화면 정보 층위 ④ 단위 15r5 1,900(seed 0x15b5) + A10 23r2 180 ⑤ 구글맵 데모 키 회복·Open-Meteo 확인 |
+| 산출물 | `qa-results/external_ai_evaluation_v23142.md` · `.v23142_eval_prompt_b1/b2/text.md` · `.v23142_eval_fact.md` · `.v23142_eval_gemini_img.md`/`_gpt_text.md`/`_haiku_text.md` · `.v23142_gemini_review_raw.md` · `.v23142_src.diff` · `qa-results/v23142/` · `qa-results/v23142-live/raw` + `v23142-live-1x/`(56컷) · `qa-results/_v23142_color_inventory.md` · `_v23141_a11y_before_v23142/`→`_after_v23142/audit.json` · `_v23142_probe_after/probe.json` · `round15b4-c1..4.json` · `a10-r23b1-c1/c2.json` · `scripts/v23142-*` · `scripts/_pick-round15b4-unit.mjs` · `_pick-round23b1.mjs` · `_mk-v23142-1x.mjs` |
+
 ## v23.141 (0.8.141) — 2026-12-27 06:55 정기 회차 · **디자인·UI 개편 9탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
