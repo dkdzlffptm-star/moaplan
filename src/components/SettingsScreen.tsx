@@ -162,6 +162,12 @@ export function SettingsScreen({
    */
   const restoreGuideVisible = !user.is_guest && !restoreNotice && ((loginRestoreHint && !lastBackupAt) || (guestTransition && Boolean(lastBackupAt)));
   const backupGuestLine = !restoreGuideVisible;
+  /*
+   * v23.147 ① (Gemini) — 게스트가 아직 백업 파일을 받지 않은 상태(게스트 · 백업 전)에는 해야 할 일이
+   * '백업 파일 저장'인데도 주 강조(브랜드 채움)가 '복원'에 걸려 있었다. 게스트 · 백업 전에는 저장 버튼을
+   * 주 강조로, 백업 파일을 받은 뒤나 로그인 계정에서는 복원 버튼을 주 강조로 둔다.
+   */
+  const backupSavePrimary = user.is_guest && !lastBackupAt;
 
   useEffect(() => {
     setInstallable(canPromptInstall());
@@ -887,12 +893,16 @@ export function SettingsScreen({
                */}
             </>
           )}
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <div className="mt-2.5 grid grid-cols-2 gap-2" data-backup-primary={backupSavePrimary ? 'save' : 'restore'}>
             <button
               type="button"
               disabled={backupBusy === 'export'}
               onClick={() => void exportBackup()}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand-50 px-2 text-[13px] font-bold text-brand ring-1 ring-brand-200 active:bg-white disabled:opacity-60"
+              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold disabled:opacity-60 ${
+                backupSavePrimary
+                  ? 'bg-brand text-white active:opacity-90'
+                  : 'bg-brand-50 text-brand ring-1 ring-brand-200 active:bg-white'
+              }`}
               data-testid="me-backup-export"
             >
               <Download size={15} />
@@ -905,7 +915,11 @@ export function SettingsScreen({
                 setRestoreFocus(false);
                 backupRef.current?.click();
               }}
-              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand px-2 text-[13px] font-bold text-white active:opacity-90 disabled:opacity-60 ${restoreFocus ? 'ring-2 ring-brand ring-offset-2' : ''}`}
+              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold disabled:opacity-60 ${
+                backupSavePrimary
+                  ? 'bg-brand-50 text-brand ring-1 ring-brand-200 active:bg-white'
+                  : 'bg-brand text-white active:opacity-90'
+              } ${restoreFocus ? 'ring-2 ring-brand ring-offset-2' : ''}`}
               data-testid="me-restore-file"
               data-restore-focus={restoreFocus ? '1' : undefined}
             >

@@ -272,7 +272,7 @@ export function SettlementReportSheet({
             <span className="text-[10.5px] font-semibold text-ink-mute">{tr(`${report.expenses.length}건`, `${report.expenses.length} items`)}</span>
           </div>
           <div className="mt-1.5 max-h-56 space-y-1 overflow-y-auto">
-            {report.expenses.length === 0 && <p className="py-3 text-center text-[11.5px] text-ink-faint">{tr('기록된 지출이 없어요.', 'No expenses yet.')}</p>}
+            {report.expenses.length === 0 && <p className="py-3 text-center text-[12px] text-ink-mute" data-testid="report-expenses-empty">{tr('기록된 지출이 없어요.', 'No expenses yet.')}</p>}
             {report.expenses.map((e) => (
               <div key={e.no} className="flex items-center gap-2 rounded-lg bg-[#FBFCFD] px-2 py-1.5">
                 <span className="w-4 shrink-0 text-[9.5px] text-ink-faint">{e.no}</span>

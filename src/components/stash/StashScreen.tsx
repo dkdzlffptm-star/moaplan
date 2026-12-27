@@ -595,15 +595,15 @@ export function StashScreen({
                   overseas={anyOverseas(boardPins)}
                 />
               ) : (
-                <div className="px-4 py-8 text-center">
+                <div className="px-4 py-8 text-center" data-testid="stash-map-empty">
                   <p className="text-[12px] font-semibold text-ink">{tr('아직 지도에 찍은 장소가 없어요', 'No places on the map yet')}</p>
-                  <p className="mt-0.5 text-[10.5px] text-ink-mute">
-                    {tr('지도를 탭해 핀을 찍으면 보관함 카드로 바로 저장돼요.', 'Tap the map to drop a pin and save it here.')}
+                  <p className="mt-0.5 text-[12px] text-ink-mute">
+                    {tr('‘지도에서 첫 장소 찍기’를 누르면 지도가 열려요. 지도를 탭해 핀을 찍으면 보관함에 바로 저장돼요.', 'Tap “Drop the first pin” to open the map — tap the map to save a place right here.')}
                   </p>
                   <button
                     type="button"
                     onClick={() => setMapOpen(true)}
-                    className="mt-2.5 inline-flex items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[11.5px] font-bold text-brand"
+                    className="mt-2.5 inline-flex items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[12px] font-bold text-brand"
                   >
                     <MapPin size={12} /> {tr('지도에서 첫 장소 찍기', 'Drop the first pin')}
                   </button>
@@ -691,12 +691,28 @@ export function StashScreen({
         {loading && [0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-white" />)}
 
         {!loading && filtered.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/70 px-5 py-10 text-center">
-            <span className="text-[28px]">📌</span>
-            <p className="mt-2 text-[13px] font-bold text-ink">{tr('아직 담은 장소가 없어요', 'No places saved yet')}</p>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
-              {tr('위의 ‘장소 담기’에서 이름을 검색하거나 ‘지도에서 담기’로 핀을 찍으면 바로 담겨요.', 'Search a name in “Add place”, or drop a pin with “Add on map”.')}
+          <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/70 px-5 py-10 text-center" data-testid="stash-empty" data-empty-scope={region === '전체' ? 'board' : 'region'}>
+            <span className="text-[28px]">{region === '전체' ? '📌' : '🔎'}</span>
+            <p className="mt-2 text-[13px] font-bold text-ink">
+              {region === '전체'
+                ? tr('아직 담은 장소가 없어요', 'No places saved yet')
+                : tr(`‘${regionDisplayLabel(region)}’에 담은 장소가 없어요`, `No places in “${regionDisplayLabel(region)}”`)}
             </p>
+            <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
+              {region === '전체'
+                ? tr('위의 ‘장소 담기’에서 이름을 검색하거나 ‘지도에서 담기’로 핀을 찍으면 바로 담겨요.', 'Search a name in “Add place”, or drop a pin with “Add on map”.')
+                : tr('다른 지역을 고르거나 전체 장소를 보세요.', 'Pick another region or view all places.')}
+            </p>
+            {region !== '전체' && (
+              <button
+                type="button"
+                onClick={() => setRegion('전체')}
+                className="mt-2.5 inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[12px] font-bold text-brand"
+                data-testid="stash-empty-all"
+              >
+                {tr('전체 장소 보기', 'View all places')}
+              </button>
+            )}
           </div>
         )}
 

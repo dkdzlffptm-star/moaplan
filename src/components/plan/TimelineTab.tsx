@@ -688,6 +688,24 @@ export function TimelineTab({
         .filter(({ item }) => (tbdOnly ? !hasTime(item) : true)),
     [local, tbdOnly],
   );
+  /*
+   * v23.147 ② (Gemini) — 맨 위 timeline-data-note('거리는 직선거리 추정')와 겹치는 점선 '4km/h 추정' 배지를
+   * 구간마다 되풀이하지 않는다. 좌표 있는 첫 구간에만 배지를 달고, 나머지 구간은 거리·도보 시간 칩과
+   * 길찾기 링크(누르는 띠·title·aria 의 추정 근거)만 둔다.
+   */
+  const firstEstGapIndex = useMemo(() => {
+    for (const { item, index } of rows) {
+      const next = local[index + 1];
+      if (!next) continue;
+      if (isSimpleMemo(item) || isSimpleMemo(next)) continue;
+      if (item.flight_id && item.flight_id === next.flight_id) continue;
+      const a = realCoordsOf(item);
+      const b = realCoordsOf(next);
+      if (a && b) return index;
+    }
+    return -1;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, local]);
   const budgetLeft = budget > 0 ? budget - spent : 0;
   /** v23.87 ③ — 방금 추천 랜드마크로 담긴 첫 장소 번호(보통 1). */
   const firstPlaceNo = placeNumbers.values().next().value ?? 1;
@@ -1285,9 +1303,10 @@ export function TimelineTab({
                                     {routeGapLabel(km, item.title, next.title)}
                                   </span>
                                 )}
-                                {km !== null && (
+                                {km !== null && index === firstEstGapIndex && (
                                   <span
-                                    /* v23.101 ④ — 9px '추정' 대신 12px '4km/h 추정' 으로: 숫자가 어떤 기준의 어림값인지 한눈에 읽히게. */
+                                    /* v23.101 ④ — 9px '추정' 대신 12px '4km/h 추정' 으로: 숫자가 어떤 기준의 어림값인지 한눈에 읽히게.
+                                       v23.147 ② — 상단 통합 안내와 겹치는 반복 배지는 좌표 있는 첫 구간에만 남긴다. */
                                     className="rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-1 text-[12px] font-bold leading-none text-brand-700"
                                     data-testid="route-gap-estimate"
                                   >

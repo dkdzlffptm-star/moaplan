@@ -105,8 +105,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.146$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.146', pkg.version);
+  ok(/^v23\.147$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.147', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23137"/.test(scripts) && /"verify:v23137:unit"/.test(scripts) && /"v23137-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23137-live-shots.mjs'), 'v23137-live-shots 스크립트 파일이 없다');

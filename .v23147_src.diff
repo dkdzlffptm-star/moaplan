@@ -1,0 +1,214 @@
+diff --git a/package.json b/package.json
+index 36b2911..2b8aa84 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.146",
++  "version": "0.8.147",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -418,7 +418,10 @@
+     "v23145-live-shots": "node scripts/v23145-live-shots.mjs",
+     "verify:v23146:unit": "node_modules/.bin/esbuild scripts/v23146-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23146-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23146-unit.mjs qa-results/v23146-unit.json",
+     "verify:v23146": "node scripts/v23146-check.mjs",
+-    "v23146-live-shots": "node scripts/v23146-live-shots.mjs"
++    "v23146-live-shots": "node scripts/v23146-live-shots.mjs",
++    "verify:v23147:unit": "node_modules/.bin/esbuild scripts/v23147-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23147-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23147-unit.mjs qa-results/v23147-unit.json",
++    "verify:v23147": "node scripts/v23147-check.mjs",
++    "v23147-live-shots": "node scripts/v23147-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index cc3cad3..06141b5 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.146';
++const VERSION = 'moaplan-v23.147';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index 7b7a080..bc26dd6 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -162,6 +162,12 @@ export function SettingsScreen({
+    */
+   const restoreGuideVisible = !user.is_guest && !restoreNotice && ((loginRestoreHint && !lastBackupAt) || (guestTransition && Boolean(lastBackupAt)));
+   const backupGuestLine = !restoreGuideVisible;
++  /*
++   * v23.147 ① (Gemini) — 게스트가 아직 백업 파일을 받지 않은 상태(게스트 · 백업 전)에는 해야 할 일이
++   * '백업 파일 저장'인데도 주 강조(브랜드 채움)가 '복원'에 걸려 있었다. 게스트 · 백업 전에는 저장 버튼을
++   * 주 강조로, 백업 파일을 받은 뒤나 로그인 계정에서는 복원 버튼을 주 강조로 둔다.
++   */
++  const backupSavePrimary = user.is_guest && !lastBackupAt;
+ 
+   useEffect(() => {
+     setInstallable(canPromptInstall());
+@@ -887,12 +893,16 @@ export function SettingsScreen({
+                */}
+             </>
+           )}
+-          <div className="mt-2.5 grid grid-cols-2 gap-2">
++          <div className="mt-2.5 grid grid-cols-2 gap-2" data-backup-primary={backupSavePrimary ? 'save' : 'restore'}>
+             <button
+               type="button"
+               disabled={backupBusy === 'export'}
+               onClick={() => void exportBackup()}
+-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand-50 px-2 text-[13px] font-bold text-brand ring-1 ring-brand-200 active:bg-white disabled:opacity-60"
++              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold disabled:opacity-60 ${
++                backupSavePrimary
++                  ? 'bg-brand text-white active:opacity-90'
++                  : 'bg-brand-50 text-brand ring-1 ring-brand-200 active:bg-white'
++              }`}
+               data-testid="me-backup-export"
+             >
+               <Download size={15} />
+@@ -905,7 +915,11 @@ export function SettingsScreen({
+                 setRestoreFocus(false);
+                 backupRef.current?.click();
+               }}
+-              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand px-2 text-[13px] font-bold text-white active:opacity-90 disabled:opacity-60 ${restoreFocus ? 'ring-2 ring-brand ring-offset-2' : ''}`}
++              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold disabled:opacity-60 ${
++                backupSavePrimary
++                  ? 'bg-brand-50 text-brand ring-1 ring-brand-200 active:bg-white'
++                  : 'bg-brand text-white active:opacity-90'
++              } ${restoreFocus ? 'ring-2 ring-brand ring-offset-2' : ''}`}
+               data-testid="me-restore-file"
+               data-restore-focus={restoreFocus ? '1' : undefined}
+             >
+diff --git a/src/components/plan/SettlementReportSheet.tsx b/src/components/plan/SettlementReportSheet.tsx
+index 1b095e5..afc64ab 100644
+--- a/src/components/plan/SettlementReportSheet.tsx
++++ b/src/components/plan/SettlementReportSheet.tsx
+@@ -272,7 +272,7 @@ export function SettlementReportSheet({
+             <span className="text-[10.5px] font-semibold text-ink-mute">{tr(`${report.expenses.length}건`, `${report.expenses.length} items`)}</span>
+           </div>
+           <div className="mt-1.5 max-h-56 space-y-1 overflow-y-auto">
+-            {report.expenses.length === 0 && <p className="py-3 text-center text-[11.5px] text-ink-faint">{tr('기록된 지출이 없어요.', 'No expenses yet.')}</p>}
++            {report.expenses.length === 0 && <p className="py-3 text-center text-[12px] text-ink-mute" data-testid="report-expenses-empty">{tr('기록된 지출이 없어요.', 'No expenses yet.')}</p>}
+             {report.expenses.map((e) => (
+               <div key={e.no} className="flex items-center gap-2 rounded-lg bg-[#FBFCFD] px-2 py-1.5">
+                 <span className="w-4 shrink-0 text-[9.5px] text-ink-faint">{e.no}</span>
+diff --git a/src/components/plan/TimelineTab.tsx b/src/components/plan/TimelineTab.tsx
+index a521641..81e8946 100644
+--- a/src/components/plan/TimelineTab.tsx
++++ b/src/components/plan/TimelineTab.tsx
+@@ -688,6 +688,24 @@ export function TimelineTab({
+         .filter(({ item }) => (tbdOnly ? !hasTime(item) : true)),
+     [local, tbdOnly],
+   );
++  /*
++   * v23.147 ② (Gemini) — 맨 위 timeline-data-note('거리는 직선거리 추정')와 겹치는 점선 '4km/h 추정' 배지를
++   * 구간마다 되풀이하지 않는다. 좌표 있는 첫 구간에만 배지를 달고, 나머지 구간은 거리·도보 시간 칩과
++   * 길찾기 링크(누르는 띠·title·aria 의 추정 근거)만 둔다.
++   */
++  const firstEstGapIndex = useMemo(() => {
++    for (const { item, index } of rows) {
++      const next = local[index + 1];
++      if (!next) continue;
++      if (isSimpleMemo(item) || isSimpleMemo(next)) continue;
++      if (item.flight_id && item.flight_id === next.flight_id) continue;
++      const a = realCoordsOf(item);
++      const b = realCoordsOf(next);
++      if (a && b) return index;
++    }
++    return -1;
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [rows, local]);
+   const budgetLeft = budget > 0 ? budget - spent : 0;
+   /** v23.87 ③ — 방금 추천 랜드마크로 담긴 첫 장소 번호(보통 1). */
+   const firstPlaceNo = placeNumbers.values().next().value ?? 1;
+@@ -1285,9 +1303,10 @@ export function TimelineTab({
+                                     {routeGapLabel(km, item.title, next.title)}
+                                   </span>
+                                 )}
+-                                {km !== null && (
++                                {km !== null && index === firstEstGapIndex && (
+                                   <span
+-                                    /* v23.101 ④ — 9px '추정' 대신 12px '4km/h 추정' 으로: 숫자가 어떤 기준의 어림값인지 한눈에 읽히게. */
++                                    /* v23.101 ④ — 9px '추정' 대신 12px '4km/h 추정' 으로: 숫자가 어떤 기준의 어림값인지 한눈에 읽히게.
++                                       v23.147 ② — 상단 통합 안내와 겹치는 반복 배지는 좌표 있는 첫 구간에만 남긴다. */
+                                     className="rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-1 text-[12px] font-bold leading-none text-brand-700"
+                                     data-testid="route-gap-estimate"
+                                   >
+diff --git a/src/components/stash/StashScreen.tsx b/src/components/stash/StashScreen.tsx
+index 7491c01..132d1ec 100644
+--- a/src/components/stash/StashScreen.tsx
++++ b/src/components/stash/StashScreen.tsx
+@@ -595,15 +595,15 @@ export function StashScreen({
+                   overseas={anyOverseas(boardPins)}
+                 />
+               ) : (
+-                <div className="px-4 py-8 text-center">
++                <div className="px-4 py-8 text-center" data-testid="stash-map-empty">
+                   <p className="text-[12px] font-semibold text-ink">{tr('아직 지도에 찍은 장소가 없어요', 'No places on the map yet')}</p>
+-                  <p className="mt-0.5 text-[10.5px] text-ink-mute">
+-                    {tr('지도를 탭해 핀을 찍으면 보관함 카드로 바로 저장돼요.', 'Tap the map to drop a pin and save it here.')}
++                  <p className="mt-0.5 text-[12px] text-ink-mute">
++                    {tr('‘지도에서 첫 장소 찍기’를 누르면 지도가 열려요. 지도를 탭해 핀을 찍으면 보관함에 바로 저장돼요.', 'Tap “Drop the first pin” to open the map — tap the map to save a place right here.')}
+                   </p>
+                   <button
+                     type="button"
+                     onClick={() => setMapOpen(true)}
+-                    className="mt-2.5 inline-flex items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[11.5px] font-bold text-brand"
++                    className="mt-2.5 inline-flex items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[12px] font-bold text-brand"
+                   >
+                     <MapPin size={12} /> {tr('지도에서 첫 장소 찍기', 'Drop the first pin')}
+                   </button>
+@@ -691,12 +691,28 @@ export function StashScreen({
+         {loading && [0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-white" />)}
+ 
+         {!loading && filtered.length === 0 && (
+-          <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/70 px-5 py-10 text-center">
+-            <span className="text-[28px]">📌</span>
+-            <p className="mt-2 text-[13px] font-bold text-ink">{tr('아직 담은 장소가 없어요', 'No places saved yet')}</p>
+-            <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
+-              {tr('위의 ‘장소 담기’에서 이름을 검색하거나 ‘지도에서 담기’로 핀을 찍으면 바로 담겨요.', 'Search a name in “Add place”, or drop a pin with “Add on map”.')}
++          <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/70 px-5 py-10 text-center" data-testid="stash-empty" data-empty-scope={region === '전체' ? 'board' : 'region'}>
++            <span className="text-[28px]">{region === '전체' ? '📌' : '🔎'}</span>
++            <p className="mt-2 text-[13px] font-bold text-ink">
++              {region === '전체'
++                ? tr('아직 담은 장소가 없어요', 'No places saved yet')
++                : tr(`‘${regionDisplayLabel(region)}’에 담은 장소가 없어요`, `No places in “${regionDisplayLabel(region)}”`)}
+             </p>
++            <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
++              {region === '전체'
++                ? tr('위의 ‘장소 담기’에서 이름을 검색하거나 ‘지도에서 담기’로 핀을 찍으면 바로 담겨요.', 'Search a name in “Add place”, or drop a pin with “Add on map”.')
++                : tr('다른 지역을 고르거나 전체 장소를 보세요.', 'Pick another region or view all places.')}
++            </p>
++            {region !== '전체' && (
++              <button
++                type="button"
++                onClick={() => setRegion('전체')}
++                className="mt-2.5 inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[12px] font-bold text-brand"
++                data-testid="stash-empty-all"
++              >
++                {tr('전체 장소 보기', 'View all places')}
++              </button>
++            )}
+           </div>
+         )}
+ 
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index b7b663f..d51df5e 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.146';
+-export const BUILD_TAG = 'v23.146';
++export const APP_VERSION = '0.8.147';
++export const BUILD_TAG = 'v23.147';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

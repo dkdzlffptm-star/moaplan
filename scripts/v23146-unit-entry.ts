@@ -118,19 +118,19 @@ check('③ 장소 검색 오프라인/연결 실패 구분 — lib/netStatus(mar
 });
 
 /* ④ */
-check('④ 버전·서비스 워커 표기 일치 · 0.8.146 (v23.146) · 검사 3종 등록 · v23146 스크립트 등록', () => {
+check('④ 버전·서비스 워커 표기 일치 · 0.8.147 (v23.147) · 검사 3종 등록 · v23146 스크립트 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.146', BUILD_TAG);
-  ok(pkg.version === '0.8.146', pkg.version);
+  ok(BUILD_TAG === 'v23.147', BUILD_TAG);
+  ok(pkg.version === '0.8.147', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23146:unit') && scripts.includes('verify:v23146') && scripts.includes('v23146-live-shots'), 'v23146 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23146:unit'].includes('v23146-unit-entry.ts'), 'unit 엔트리가 다르다');
-  return `0.8.146 (v23.146) · sw ${SW_CACHE_VERSION} · verify:v23146:unit / verify:v23146 / v23146-live-shots 등록`;
+  return `0.8.147 (v23.147) · sw ${SW_CACHE_VERSION} · verify:v23146:unit / verify:v23146 / v23146-live-shots 등록`;
 });
 
 const failed = results.filter((r) => !r.ok);
