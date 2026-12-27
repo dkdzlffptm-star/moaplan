@@ -16,7 +16,7 @@ import { useSubmitLock } from '../../hooks/useSubmitLock';
 import { PlaceThumb } from '../place/PlaceThumb';
 import { PlacePhotoViewer } from '../place/PlacePhotoViewer';
 import type { PlacePhoto } from '../../lib/placePhoto';
-import { isShortMapLink, mapAppUrl } from '../../lib/mapLinks';
+import { isShortMapLink, mapAppUrl, osmSourceUrl } from '../../lib/mapLinks';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
 import { resolvePlaceSearchContext } from '../../lib/placeSearchContext';
 import { suggestLandmarks } from '../../lib/landmarkSuggest';
@@ -1762,7 +1762,23 @@ export function PlaceSheet({
             <p className="mt-1.5 text-[12px] leading-snug text-ink-soft" data-testid="place-data-source">
               {overseas ? (
                 <>
-                  {tr('OSM · 평점 없음 · ', 'from OSM · no ratings · ')}
+                  {/* v23.145 ④ — 출처 글자 'OSM' 이 무료 원본 지도 링크(타임라인 카드 출처 줄과 같은 규칙). */}
+                  {tr('', 'from ')}
+                  {typeof coords?.lat === 'number' && typeof coords?.lng === 'number' ? (
+                    <a
+                      href={osmSourceUrl(coords.lat, coords.lng)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-bold text-brand underline decoration-brand/40 underline-offset-2"
+                      data-testid="place-data-source-osm"
+                      aria-label={tr(`${title.trim() || '장소'} OpenStreetMap 원본에서 보기`, 'Open on OpenStreetMap')}
+                    >
+                      OSM
+                    </a>
+                  ) : (
+                    'OSM'
+                  )}
+                  {tr(' · 평점 없음 · ', ' · no ratings · ')}
                   <a
                     href={mapAppUrl('google', {
                       title: title.trim(),

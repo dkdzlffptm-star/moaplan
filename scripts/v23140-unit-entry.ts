@@ -72,7 +72,8 @@ check('② 날짜 전환에 견고한 라이브 검증(v23140-live-shots) — 12
 /* ③ */
 check("③ 해외 장소 빈 정보 문구 일관 — 타임라인 카드 'OSM · 평점 없음 · 구글맵에서 확인(링크) · 직선거리 추정' · 장소 상세 '영업시간·평점은 장소 정보에 없어요 — 메모에 적어 두면…' + 지도 앱 행(네이버/구글) · 검색 결과 '영업시간·평점은 담기지 않아요' — 이미 충족(코드 변경 없음)", () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(tl.includes("tr('OSM · 평점 없음 · ', 'from OSM · no ratings · ')"), '해외 카드 출처 문구가 없다');
+  /* v23.145 ④ — 'OSM' 글자가 무료 원본 지도 링크(item-data-source-osm)로 바뀌었다(문구는 같은 'from OSM · no ratings · '). */
+  ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("tr(' · 평점 없음 · ', ' · no ratings · ')") && tl.includes("tr('', 'from ')"), '해외 카드 출처 문구가 없다');
   ok(tl.includes('data-testid="item-data-source-google"') && tl.includes("tr('구글맵에서 확인', 'check Google Maps')"), '구글맵에서 확인 링크가 없다');
   ok(tl.includes("tr(' · 직선거리 추정', ' · straight-line')"), '직선거리 추정 꼬리말이 없다');
   const pd = code('src/components/place/PlaceDetailSheet.tsx');
@@ -119,8 +120,8 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.144$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(/^v23\.145$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.145', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23140:unit') && scripts.includes('verify:v23140') && scripts.includes('v23140-live-shots'), 'v23140 검사 스크립트 등록이 없다');
   ok(scripts.includes('verify:v23140:unit') && pkg.scripts['verify:v23140:unit'].includes('v23140-unit-entry.ts'), 'unit 엔트리가 다르다');

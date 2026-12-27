@@ -104,7 +104,7 @@ import { db, dataMode } from '../../services/db';
 import { isStarterPlan } from '../../lib/starter';
 import { supabase } from '../../services/supabaseClient';
 import { normalizePlan } from '../../services/supabaseBackend';
-import { addDays, dayCount, formatRange, formatShort, isISODate } from '../../lib/date';
+import { addDays, dayCount, formatShort, isISODate, planDateLine } from '../../lib/date';
 import { fetchForecast, forecastForDate, type ForecastInfo } from '../../lib/weather';
 import { holidayLabelOn, holidayShortOn } from '../../data/krHolidays';
 import { useLocalClock } from '../../hooks/useLocalClock';
@@ -2299,8 +2299,9 @@ export function PlanScreen({
             <h1 className="line-clamp-2 break-keep text-[16px] font-extrabold leading-tight tracking-tight text-ink max-[380px]:text-[15px]">
               {plan.title}
             </h1>
-            <p className="tnum truncate text-[11px] text-ink-mute">
-              {formatRange(plan.start_date, plan.end_date)}
+            {/* v23.145 ① — 상세 헤더 날짜 줄도 홈과 같은 planDateLine 규칙(당일이면 '· 당일' 꼬리 없이 날짜만). */}
+            <p className="tnum truncate text-[11px] text-ink-mute" data-testid="plan-header-date">
+              {planDateLine(plan)}
               {isGroup && (
                 <span className="ml-1 font-bold text-brand" data-testid="plan-group-count">
                   · {rosterPeople.length}명

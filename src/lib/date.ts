@@ -119,6 +119,19 @@ export function formatRange(start: string, end: string): string {
   return `${base} · ${t('plan.nights', { nights, days: nights + 1 })}`;
 }
 
+/**
+ * v23.145 ① — 일정 날짜 줄의 공용 규칙(홈 v23.144 → 전 화면 통일).
+ *
+ * 하루짜리(당일) 일정은 같은 화면의 칩이 이미 '모임·당일' 이라고 말하므로 날짜 줄에서 '· 당일' 꼬리를
+ * 걷고 날짜만 보여 준다(1.2 (토)). 여행(kind='travel')은 칩이 '여행'이라 하루짜리라도 '· 당일'이
+ * 기간 정보를 대신 지고, 기간 일정은 '1.17 (일) ~ 1.19 (화) · 2박 3일' 그대로다.
+ * 홈 카드·히어로가 쓰던 규칙을 상세 헤더(03)·공유·보관함·가져오기·리포트까지 같은 함수로 맞춘다.
+ */
+export function planDateLine(plan: { kind?: string | null; start_date: string; end_date: string }): string {
+  if (plan.kind !== 'travel' && plan.start_date === plan.end_date) return formatShort(plan.start_date);
+  return formatRange(plan.start_date, plan.end_date);
+}
+
 export function nightLabel(start: string, end: string): string {
   const nights = Math.max(0, diffDays(start, end));
   if (nights === 0) return t('plan.sameDay');

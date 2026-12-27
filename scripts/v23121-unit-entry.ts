@@ -126,7 +126,9 @@ check("⑤ 게스트 이전 절차 한 화면 진행 상태 — guest-sheet-prog
   ok(g.includes("'복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'"), '완료 조건 한 줄이 없다(v23.126 ① — 복원 안내에 합침)');
   ok(g.includes("'복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'"), '기존 단계 안내가 바뀌었다');
   const r = code('src/components/GuestRestorePrompt.tsx');
-  ok(r.includes('data-testid="guest-restore-progress"') && r.includes("tr('계정으로 옮기기 2/2 — 복원', 'Move to account 2/2 — restore')"), '복원 안내 시트 진행 알약이 없다');
+  /* v23.145 ② — GuestSaveSheet(v23.144 ①)와 같은 압축: 제목 아래 '계정으로 옮기기 2/2 — 복원' 알약을 걷고 단계 칩 한 줄이 role=status·data-step=2 를 맡는다. */
+  ok(!r.includes('guest-restore-progress') && !r.includes('Move to account 2/2 — restore'), '복원 안내 시트 진행 알약이 남았다');
+  ok(/data-testid="guest-restore-steps"\s*role="status"|role="status"\s*data-testid="guest-restore-steps"/.test(r) || /data-testid="guest-restore-steps"[\s\S]{0,120}role="status"[\s\S]{0,60}data-step="2"/.test(r), '단계 칩 줄이 role=status·data-step=2 를 싣지 않는다');
   ok(!/자동으로 옮|자동 이관/.test(g + r), '자동 이관을 약속하는 문구가 생겼다');
   return '05 진행 알약 1/2·2/2 + 완료 조건 · 06b 진행 알약 2/2 — 복원 · 자동 이관 표현 0';
 });
@@ -148,11 +150,11 @@ check('⑥ 회귀 캡처 보강 3컷 등록 — 360 페이월 2열 카드 노출
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.144' && BUILD_TAG === 'v23.144', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(pkg.version === '0.8.145', pkg.version);
   for (const name of ['verify:v23121:unit', 'verify:v23121', 'v23121-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

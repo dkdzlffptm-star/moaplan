@@ -111,7 +111,8 @@ check('④ 게스트 수동 이관 단계별 안내 — 경로 두 줄 앞 그�
   ok(!gs.includes('자동으로 옮') && !gs.includes('자동 이관'), '자동 이관을 약속하는 문구가 생겼다');
   const gr = code('src/components/GuestRestorePrompt.tsx');
   ok(gr.includes('data-testid="guest-restore-howto"'), '복원 단계 안내(guest-restore-howto)가 없다');
-  ok(gr.includes("마이 맨 위의 '백업 파일에서 복원' 버튼을 누르면 파일 선택 창이 열려요."), '단계 1 문구가 다르다');
+  /* v23.145 ② — 버튼 하나로 파일 선택 창이 바로 열리므로, 단계 1 은 창이 막혔을 때의 길을 알려 준다. */
+  ok(gr.includes("파일 선택 창이 안 열리면 마이 맨 위의 '백업 파일에서 복원' 버튼을 누르면 열려요."), '단계 1 문구가 다르다');
   ok(gr.includes('위 백업 파일(moaplan-backup-날짜.json)을 고르면 이 계정으로 불러와요.'), '단계 2 문구가 다르다');
   ok((gr.match(/<li className="flex items-start gap-1\.5">/g) ?? []).length === 2, 'howto 항목이 2개가 아니다');
   const howtoAt = gr.indexOf('data-testid="guest-restore-howto"');
@@ -160,11 +161,11 @@ check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchF
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.144' && BUILD_TAG === 'v23.144', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(pkg.version === '0.8.145', pkg.version);
   for (const name of ['verify:v23119:unit', 'verify:v23119', 'v23119-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

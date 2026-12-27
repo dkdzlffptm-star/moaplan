@@ -15,7 +15,7 @@ import { MapPickerSheet } from '../map/MapPickerSheet';
 import { StashAddSheet } from './StashAddSheet';
 import { anyOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { findDestination, destinationCenter } from '../../data/destinations';
-import { addDays, formatRange, todayISO } from '../../lib/date';
+import { addDays, todayISO, planDateLine } from '../../lib/date';
 import type { CreatePlanInput } from '../../services/types';
 import { categoryLabel, getLang, useTranslate } from '../../lib/i18n';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
@@ -803,7 +803,7 @@ export function StashScreen({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-bold text-ink">{plan.title}</span>
                 <span className="mt-0.5 block truncate text-[10.5px] text-ink-mute">
-                  {formatRange(plan.start_date, plan.end_date)}
+                  {planDateLine(plan)}
                   {count !== undefined && (
                     <span className={empty ? 'ml-1 text-ink-faint' : 'ml-1 text-brand'}>
                       · {tr(`장소 ${count}곳`, `${count} places`)}

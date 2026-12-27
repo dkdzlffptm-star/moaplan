@@ -50,7 +50,7 @@ import type { Voter } from '../../lib/polls';
 import { won, wonCompact } from '../../lib/format';
 import { hasTime } from '../../lib/itemOrder';
 import { haversineKm, isClosedOnDay, realCoordsOf, routeGapLabel, weekdayKo } from '../../lib/geo';
-import { directionsUrl, mapAppUrl } from '../../lib/mapLinks';
+import { directionsUrl, mapAppUrl, osmSourceUrl } from '../../lib/mapLinks';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import type { LandmarkSuggestion } from '../../lib/landmarkSuggest';
@@ -394,7 +394,19 @@ function SortableItem({
           <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-soft" data-testid="item-data-source" title={abroadTarget ? tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정', 'Place data · from OSM · no ratings · check Google Maps · straight-line estimate') : tr('장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정', 'Place data · name and coordinates only · no ratings or hours · straight-line estimate')}>
             {abroadTarget ? (
               <>
-                {tr('OSM · 평점 없음 · ', 'from OSM · no ratings · ')}
+                {/* v23.145 ④ — 출처 글자 'OSM' 자체가 무료 원본 지도 링크다(문구·폭 그대로 · 좌표 핀으로 열림). */}
+                {tr('', 'from ')}
+                <a
+                  href={osmSourceUrl(cardCoords[0], cardCoords[1])}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="relative font-bold text-brand underline decoration-brand/40 underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-2 after:content-['']"
+                  data-testid="item-data-source-osm"
+                  aria-label={tr(`${item.title} OpenStreetMap 원본에서 보기`, `Open ${item.title} on OpenStreetMap`)}
+                >
+                  OSM
+                </a>
+                {tr(' · 평점 없음 · ', ' · no ratings · ')}
                 <a
                   href={mapAppUrl('google', { title: item.title, address: item.address, lat: cardCoords[0], lng: cardCoords[1] })}
                   target="_blank"

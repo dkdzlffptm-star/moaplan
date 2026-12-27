@@ -90,10 +90,12 @@ check('② 페이월(05·05b) 중첩 박스 구조 통합 — 예시 2열이 경
 /* ③ */
 check("③ 홈 첫 화면 정보 층위 부분 채택 — 같은 날짜 '· 당일' 중복 축약(planDateLine) · 상단 여백 pt-1.5 · 필터 mt-1.5 · 흐름 안내·히어로 계약 유지", () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/function planDateLine\(plan: Plan\): string \{/.test(hs), 'planDateLine 헬퍼가 없다');
-  ok(/if \(plan\.kind !== 'travel' && plan\.start_date === plan\.end_date\) return formatShort\(plan\.start_date\);/.test(hs), '같은 날짜(당일) 일정 날짜 축약 조건이 아니다');
+  /* v23.145 ① — 규칙은 lib/date 공용 헬퍼로 옮겨졌다(홈 카드·히어로는 같은 함수를 import 해 쓴다). */
+  const dt = code('src/lib/date.ts');
+  ok(/export function planDateLine\(plan: \{ kind\?: string \| null; start_date: string; end_date: string \}\): string \{/.test(dt), 'lib/date planDateLine 헬퍼가 없다');
+  ok(/if \(plan\.kind !== 'travel' && plan\.start_date === plan\.end_date\) return formatShort\(plan\.start_date\);/.test(dt), '같은 날짜(당일) 일정 날짜 축약 조건이 아니다');
   ok(/\{planDateLine\(plan\)\}/.test(hs) && /\{planDateLine\(hero\)\}/.test(hs), '목록 카드·히어로가 planDateLine 을 쓰지 않는다');
-  ok(/import \{ formatDay, formatRange, formatShort, dday, todayISO \} from '\.\.\/lib\/date';/.test(hs), 'formatShort import 가 없다');
+  ok(/import \{ formatDay, dday, todayISO, planDateLine \} from '\.\.\/lib\/date';/.test(hs), 'planDateLine import 가 없다');
   ok(/<section className="pt-1\.5" data-testid="home-head">/.test(hs), '홈 헤더 섹션 위 여백이 pt-1.5 가 아니다');
   ok(/mt-1\.5 transform-gpu border-b border-\[#EEF1F5\] bg-surface px-4 py-1\.5/.test(hs), '필터 바 위 여백이 mt-1.5 가 아니다');
   ok(/home-flow-guide/.test(hs) && /home-date-row/.test(hs) && /home-purpose/.test(hs) && /data-testid="home-hero"/.test(hs), '첫 화면 핵심 층(날짜·제목·흐름·히어로)이 사라졌다');
@@ -104,7 +106,10 @@ check("③ 홈 첫 화면 정보 층위 부분 채택 — 같은 날짜 '· 당�
 check('④ OSM 해외 장소 대체 정보 — 장소 상세에 OpenStreetMap 원본 링크(place-detail-osm-source · openstreetmap.org 좌표 핀 · 새 창 · 32px)', () => {
   const pd = code('src/components/place/PlaceDetailSheet.tsx');
   ok(/data-testid=\{`\$\{testIdPrefix\}-osm-source`\}/.test(pd), 'OSM 원본 링크가 없다');
-  ok(/https:\/\/www\.openstreetmap\.org\/\?mlat=\$\{place\?\.lat\}&mlon=\$\{place\?\.lng\}#map=17\//.test(pd), 'OSM 좌표 핀 URL 이 아니다');
+  /* v23.145 ④ — 주소는 lib/mapLinks osmSourceUrl 헬퍼로 모았다(카드 출처 줄과 같은 주소). */
+  ok(/href=\{osmSourceUrl\(Number\(place\.lat\), Number\(place\.lng\)\)\}/.test(pd), 'OSM 원본 링크가 osmSourceUrl 헬퍼를 쓰지 않는다');
+  const ml = code('src/lib/mapLinks.ts');
+  ok(/export function osmSourceUrl\(lat: number, lng: number\): string \{/.test(ml) && ml.includes('https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}'), 'osmSourceUrl 좌표 핀 URL 이 아니다');
   ok(/target="_blank"/.test(pd) && /rel="noreferrer"/.test(pd), '새 창·noreferrer 가 없다');
   ok(/\{overseas && hasCoords && \(/.test(pd), '해외 좌표가 있을 때만 보이는 조건이 아니다');
   ok(/OpenStreetMap 원본에서 보기/.test(pd) && /min-h-\[32px\]/.test(pd), '링크 문구·터치 높이(32px)가 아니다');
@@ -113,19 +118,19 @@ check('④ OSM 해외 장소 대체 정보 — 장소 상세에 OpenStreetMap �
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.144 (v23.144) · 검사 3종 등록 · v23144 스크립트 등록', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.145 (v23.145) · 검사 3종 등록 · v23144 스크립트 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.144$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(/^v23\.145$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.145', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23144:unit') && scripts.includes('verify:v23144') && scripts.includes('v23144-live-shots'), 'v23144 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23144:unit'].includes('v23144-unit-entry.ts'), 'unit 엔트리가 다르다');
-  return `0.8.144 (v23.144) · sw ${SW_CACHE_VERSION} · verify:v23144:unit / verify:v23144 / v23144-live-shots 등록`;
+  return `0.8.145 (v23.145) · sw ${SW_CACHE_VERSION} · verify:v23144:unit / verify:v23144 / v23144-live-shots 등록`;
 });
 
 const failed = results.filter((r) => !r.ok);

@@ -105,11 +105,11 @@ check('⑤ v23.127 라이브·1x 등록 — v23127-live 경로 · _mk-v23127-1x(
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.127 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.144' && BUILD_TAG === 'v23.144', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(pkg.version === '0.8.145', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 
@@ -165,7 +165,8 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 /* ⑧ */
 check('⑧ Haiku 제안(로그인 직후 백업 복원 유도 버튼) 미추가 — 기존 단일 복원 버튼(me-restore-file)×1 · 3단계 체크리스트 · 복원 뒤 확인 줄과 중복 회피', () => {
   const st = code('src/components/SettingsScreen.tsx');
-  ok((st.match(/data-testid="me-restore-file"\s*\n\s*>/g) ?? []).length === 1 && (st.match(/data-testid="me-restore-file"/g) ?? []).length === 2, '복원 버튼(me-restore-file)이 1곳(버튼)이 아니다');
+  /* v23.145 ② — 버튼에 data-restore-focus 속성이 붙어 testid 줄 다음이 '>' 가 아니다(여전히 버튼 1곳 · 나머지 1곳은 focusRestore querySelector). */
+  ok((st.match(/\n\s*data-testid="me-restore-file"\n/g) ?? []).length === 1 && (st.match(/data-testid="me-restore-file"/g) ?? []).length === 2, '복원 버튼(me-restore-file)이 1곳(버튼)이 아니다');
   ok(st.includes('data-testid="me-login-restore-steps"') && st.includes('data-testid="me-login-restore-check"'), '로그인 직후 3단계 체크리스트·확인 줄이 사라졌다');
   ok(st.includes('data-testid="me-guest-restore-hint"') && st.includes('data-testid="me-backup-guest-line"'), '게스트 복원 안내 줄이 사라졌다');
   ok(!/data-testid="me-restore-cta"|data-testid="login-restore-cta"/.test(st), '새 중복 복원 CTA 가 생겼다');

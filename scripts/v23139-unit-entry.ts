@@ -98,7 +98,7 @@ check('③ 첫 사용 흐름 안내 + 게스트 수동 이전 1줄 — 기존 �
   ok(/data-testid="login-guest-backup-note"/.test(login) && /게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원/.test(login), '로그인 화면 게스트 수동 이전 1줄이 없다');
   ok(existsSync('src/components/GuestRestorePrompt.tsx'), 'GuestRestorePrompt 가 없다');
   const prompt = code('src/components/GuestRestorePrompt.tsx');
-  ok(/data-testid="guest-restore-prompt"/.test(prompt) && /계정으로 옮기기 2\/2 — 복원/.test(prompt), '로그인 직후 복원 안내 시트가 바뀌었다');
+  ok(/data-testid="guest-restore-prompt"/.test(prompt) && /data-testid="guest-restore-steps"/.test(prompt) && /2\/2 복원 남음/.test(prompt), '로그인 직후 복원 안내 시트가 바뀌었다');
   const settings = code('src/components/SettingsScreen.tsx');
   ok(/data-testid="me-guest-restore-hint"/.test(settings) && /게스트 때 백업해 두었다면 — 백업 저장 → 로그인 → 여기서 '백업 파일에서 복원'으로 불러와요\./.test(settings), '마이(06b) 게스트 복원 안내가 없다');
   ok(/data-testid="me-backup-guest-line"/.test(settings) && /게스트 일정: 백업 저장 → 로그인 → 여기서 복원/.test(settings), '마이(06b) 게스트 백업 경로 한 줄이 없다');
@@ -128,8 +128,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.144$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(/^v23\.145$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.145', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23139"/.test(scripts) && /"verify:v23139:unit"/.test(scripts) && /"v23139-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23139-check.mjs') && existsSync('scripts/v23139-live-shots.mjs') && existsSync('scripts/v23139-unit-entry.ts'), 'v23139 검사 파일이 없다');

@@ -49,14 +49,9 @@ export function GuestRestorePrompt({
             <h2 className="mt-2 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
               {tr('백업 파일이 있어요 — 이 계정에 불러올까요?', 'Your backup file is here — bring it into this account?')}
             </h2>
-            {/* v23.121 ⑥ — 같은 '계정으로 옮기기' 2단계 중 지금 2/2(복원) 차례임을 제목 아래 알약으로 보여 준다. */}
-            <p
-              className="mt-1 inline-flex items-center gap-1 rounded-full bg-white px-2 py-[2px] text-[12px] font-extrabold leading-4 text-brand-700 ring-1 ring-[#B9D6FF]"
-              data-testid="guest-restore-progress"
-              data-step="2"
-            >
-              {tr('계정으로 옮기기 2/2 — 복원', 'Move to account 2/2 — restore')}
-            </p>
+            {/* v23.145 ② — v23.144 ①(GuestSaveSheet 4중→2곳)의 연장: 제목 아래 '계정으로 옮기기 2/2 — 복원' 알약을 걷었다.
+                바로 아래 단계 칩 한 줄(1/2 백업 저장 완료 → 2/2 복원 남음)이 같은 말을 하고 있어 '2/2' 가 두 번 보였다.
+                지금 단계는 단계 칩이 role=status·data-step 으로 맡는다. */}
           </div>
           <button
             type="button"
@@ -82,6 +77,8 @@ export function GuestRestorePrompt({
         <p
           className="mt-2 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-5 text-brand-700"
           data-testid="guest-restore-steps"
+          role="status"
+          data-step="2"
         >
           <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F7EF] px-2 py-[1px] text-[#0B6B4F] ring-1 ring-[#BFE3D2]">
             <CheckCircle2 size={12} /> {tr('1/2 백업 저장 완료', '1/2 Backup saved')}
@@ -123,8 +120,8 @@ export function GuestRestorePrompt({
 
         <p className="mt-1.5 px-1 text-[13px] font-semibold leading-snug text-[#7A5A12]" data-testid="guest-restore-note">
           {tr(
-            "누르면 마이 맨 위 '백업 파일에서 복원'으로 가요.",
-            "Tap to jump to 'Restore from backup file' at the top of My.",
+            "누르면 마이 맨 위로 이동해 파일 선택 창이 열려요.",
+            "Tap to jump to the top of My — the file picker opens right away.",
           )}
         </p>
 
@@ -140,8 +137,9 @@ export function GuestRestorePrompt({
             </span>
             <span className="min-w-0 break-keep">
               {tr(
-                "마이 맨 위의 '백업 파일에서 복원' 버튼을 누르면 파일 선택 창이 열려요.",
-                "Tap the 'Restore from backup' button at the top of My to open the file picker.",
+                /* v23.145 ② — 버튼 하나로 마이 이동과 파일 선택 창 열기까지 이어지므로, 이 단계는 창이 막혔을 때의 길을 알려 준다. */
+                "파일 선택 창이 안 열리면 마이 맨 위의 '백업 파일에서 복원' 버튼을 누르면 열려요.",
+                "If the file picker does not open, tap 'Restore from backup' at the top of My.",
               )}
             </span>
           </li>

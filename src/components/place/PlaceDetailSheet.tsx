@@ -8,6 +8,7 @@ import { PlaceFullMap } from '../map/PlaceFullMap';
 import { placePhotoKey } from '../../lib/placePhoto';
 import { regionFromAddress } from '../../lib/region';
 import { isKoreaPoint } from '../../lib/mapScope';
+import { osmSourceUrl } from '../../lib/mapLinks';
 import { categoryLabel, useTranslate } from '../../lib/i18n';
 import { CATEGORY_META, type ItemCategory } from '../../types';
 
@@ -242,7 +243,7 @@ export function PlaceDetailSheet({
               {/* v23.144 ④ — 해외(OSM 기반) 장소는 평점·영업시간이 없으니, 이 정보가 나온 OpenStreetMap 원본을 바로 열 수 있게 한다. */}
               {overseas && hasCoords && (
                 <a
-                  href={`https://www.openstreetmap.org/?mlat=${place?.lat}&mlon=${place?.lng}#map=17/${place?.lat}/${place?.lng}`}
+                  href={osmSourceUrl(Number(place.lat), Number(place.lng))}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex min-h-[32px] items-center gap-1 text-[12px] font-bold text-brand underline decoration-brand/40 underline-offset-2"

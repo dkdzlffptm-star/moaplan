@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(BUILD_TAG === 'v23.145', BUILD_TAG);
+  ok(pkg.version === '0.8.145', pkg.version);
   for (const name of ['verify:v23105:unit', 'verify:v23105', 'v23105-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -86,8 +86,8 @@ check("④ 타임라인 출처 줄 1줄 축약 — 'OSM · 평점 없음 · 구�
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/data-testid="item-data-source"/.test(tl), 'item-data-source 가 없다');
   const tlAt = tl.indexOf('data-testid="item-data-source"');
-  const tlBlock = tl.slice(tlAt - 900, tlAt + 700);
-  ok(/OSM · 평점 없음 · /.test(tlBlock) && /구글맵에서 확인/.test(tlBlock) && /직선거리 추정/.test(tlBlock), '해외 문구가 다르다');
+  const tlBlock = tl.slice(tlAt - 900, tlAt + 1400);
+  ok(tlBlock.includes('data-testid="item-data-source-osm"') && /tr\(' · 평점 없음 · ', ' · no ratings · '\)/.test(tlBlock) && /구글맵에서 확인/.test(tlBlock) && /직선거리 추정/.test(tlBlock), '해외 문구가 다르다');
   ok(/이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(tlBlock), '국내 문구가 다르다');
   ok(!/장소 정보 · OpenStreetMap 기반/.test(tl), '긴 출처 문구가 남았다');
   ok(/className="mt-0\.5 truncate text-\[12px\] leading-snug text-ink-soft" data-testid="item-data-source"/.test(tl), 'item-data-source 가 12px 한 줄(truncate) 클래스가 아니다');
@@ -95,8 +95,8 @@ check("④ 타임라인 출처 줄 1줄 축약 — 'OSM · 평점 없음 · 구�
   const pl = code('src/components/plan/PlaceSheet.tsx');
   ok(/data-testid="place-data-source"/.test(pl), 'place-data-source 가 없다');
   const plAt = pl.indexOf('data-testid="place-data-source"');
-  const plBlock = pl.slice(plAt - 300, plAt + 1400);
-  ok(/OSM · 평점 없음 · /.test(plBlock) && /구글맵에서 확인/.test(plBlock) && /직선거리 추정/.test(plBlock) && /이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock), '장소 상세 출처 문구가 다르다');
+  const plBlock = pl.slice(plAt - 300, plAt + 1900);
+  ok(plBlock.includes('data-testid="place-data-source-osm"') && /tr\(' · 평점 없음 · ', ' · no ratings · '\)/.test(plBlock) && /구글맵에서 확인/.test(plBlock) && /직선거리 추정/.test(plBlock) && /이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock), '장소 상세 출처 문구가 다르다');
   ok(/mt-1\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="place-data-source"/.test(pl), 'place-data-source 가 12px 가 아니다');
   ok(!/장소 정보 · OpenStreetMap 기반/.test(pl), '장소 상세에 긴 출처 문구가 남았다');
   const chk = read('scripts/v23105-check.mjs');

@@ -185,7 +185,11 @@ export function SettingsScreen({
   /**
    * v23.54 ② — 홈의 '게스트 일정 가져오기'로 들어오면 고급을 펼친 뒤
    * '백업 파일에서 복원' 줄을 화면 가운데로 당겨 준다(어디를 눌러야 하는지 찾지 않게).
+   * v23.145 ② — 한 탭 더 줄인다: 들어오자마자(방금 탭한 활성 상태가 살아 있는 동안) 숨은 파일 입력을 열어
+   * 파일 선택 창이 바로 뜨게 한다. 브라우저가 막으면(iOS Safari 등) 아무 일도 없고, 잠깐 강조된
+   * '백업 파일에서 복원' 버튼(data-restore-focus="1")을 누르면 창이 열린다.
    */
+  const [restoreFocus, setRestoreFocus] = useState(false);
   useEffect(() => {
     let focusRestore = false;
     try {
@@ -195,10 +199,16 @@ export function SettingsScreen({
       focusRestore = false;
     }
     if (!focusRestore) return;
+    setRestoreFocus(true);
     const timer = window.setTimeout(() => {
       document.querySelector('[data-testid="me-restore-file"]')?.scrollIntoView({ block: 'center' });
+      backupRef.current?.click();
     }, 350);
-    return () => window.clearTimeout(timer);
+    const clear = window.setTimeout(() => setRestoreFocus(false), 4000);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(clear);
+    };
   }, []);
   const [linking, setLinking] = useState(false);
   /** v23.50 ③ — 마이에서 저장·백업 안내 시트를 다시 여는 상태(자동 1회 유도를 놓친 게스트용). */
@@ -891,9 +901,13 @@ export function SettingsScreen({
             <button
               type="button"
               disabled={backupBusy === 'restore'}
-              onClick={() => backupRef.current?.click()}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand px-2 text-[13px] font-bold text-white active:opacity-90 disabled:opacity-60"
+              onClick={() => {
+                setRestoreFocus(false);
+                backupRef.current?.click();
+              }}
+              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand px-2 text-[13px] font-bold text-white active:opacity-90 disabled:opacity-60 ${restoreFocus ? 'ring-2 ring-brand ring-offset-2' : ''}`}
               data-testid="me-restore-file"
+              data-restore-focus={restoreFocus ? '1' : undefined}
             >
               <Upload size={15} />
               {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
@@ -905,6 +919,7 @@ export function SettingsScreen({
             accept="application/json,.json"
             className="hidden"
             onChange={(e) => {
+              setRestoreFocus(false);
               void restoreBackup(e.target.files?.[0]);
               e.target.value = '';
             }}

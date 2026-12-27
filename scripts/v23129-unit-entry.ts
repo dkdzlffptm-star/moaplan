@@ -47,10 +47,10 @@ check("① 상단 토스트 동안 '위치 공유' 말풍선(live-hint) 잠시 �
 /* ② */
 check("② 해외 장소 출처 줄 — text-ink-soft(#4E5968) + '구글맵에서 확인' 구글맵 검색 딥링크(카드 item-data-source 는 버튼 밖 · 상세 place-data-source) · 문구·12px·truncate 유지", () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(tl.includes("import { directionsUrl, mapAppUrl } from '../../lib/mapLinks';"), 'TimelineTab mapAppUrl import 가 없다');
+  ok(tl.includes("import { directionsUrl, mapAppUrl, osmSourceUrl } from '../../lib/mapLinks';"), 'TimelineTab mapAppUrl·osmSourceUrl import 가 없다');
   ok(/className="mt-0\.5 truncate text-\[12px\] leading-snug text-ink-soft" data-testid="item-data-source"/.test(tl), 'item-data-source 클래스(ink-soft)가 다르다');
   ok(!/text-ink-mute" data-testid="item-data-source"/.test(tl), '옛 ink-mute 가 남았다');
-  ok(tl.includes("'OSM · 평점 없음 · '") && tl.includes("'구글맵에서 확인'") && tl.includes("' · 직선거리 추정'"), '해외 문구 조각이 다르다');
+  ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("' · 평점 없음 · ', ' · no ratings · '") && tl.includes("'구글맵에서 확인'") && tl.includes("' · 직선거리 추정'"), '해외 문구 조각이 다르다');
   ok(tl.includes("data-testid=\"item-data-source-google\"") && /href=\{mapAppUrl\('google', \{ title: item\.title, address: item\.address, lat: cardCoords\[0\], lng: cardCoords\[1\] \}\)\}/.test(tl), '카드 구글맵 딥링크가 다르다');
   ok(/target="_blank"/.test(tl) && /rel="noreferrer"/.test(tl), '새 탭·noreferrer 가 없다');
   ok(tl.includes("'이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정'"), '국내 문구가 바뀌었다');
@@ -61,9 +61,9 @@ check("② 해외 장소 출처 줄 — text-ink-soft(#4E5968) + '구글맵에�
   const lastClose = before.lastIndexOf('</button>');
   ok(lastClose > lastOpen, 'item-data-source 가 아직 <button> 안에 있다(링크 중첩)');
   const pl = code('src/components/plan/PlaceSheet.tsx');
-  ok(pl.includes("import { isShortMapLink, mapAppUrl } from '../../lib/mapLinks';"), 'PlaceSheet mapAppUrl import 가 없다');
+  ok(pl.includes("import { isShortMapLink, mapAppUrl, osmSourceUrl } from '../../lib/mapLinks';"), 'PlaceSheet mapAppUrl·osmSourceUrl import 가 없다');
   ok(/mt-1\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="place-data-source"/.test(pl), 'place-data-source 클래스(ink-soft)가 다르다');
-  ok(pl.includes("'OSM · 평점 없음 · '") && pl.includes("'구글맵에서 확인'") && pl.includes("' · 직선거리 추정'"), '장소 상세 해외 문구 조각이 다르다');
+  ok(pl.includes('data-testid="place-data-source-osm"') && pl.includes("' · 평점 없음 · ', ' · no ratings · '") && pl.includes("'구글맵에서 확인'") && pl.includes("' · 직선거리 추정'"), '장소 상세 해외 문구 조각이 다르다');
   ok(pl.includes('data-testid="place-data-source-google"') && /mapAppUrl\('google', \{/.test(pl), '장소 상세 구글맵 딥링크가 없다');
   ok(pl.includes("'이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정'"), '장소 상세 국내 문구가 바뀌었다');
   return '카드(버튼 밖)·상세 ink-soft · 구글맵 검색 딥링크(item-data-source-google · place-data-source-google) · 문구·12px 불변';
@@ -156,11 +156,11 @@ check('⑥ v23.132 라이브·1x 등록 — v23129-live 경로 · _mk-v23129-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.144' && BUILD_TAG === 'v23.144', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(pkg.version === '0.8.145', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

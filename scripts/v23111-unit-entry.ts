@@ -120,7 +120,8 @@ check("④ 게스트 백업 안내 행동 동사 중심 통일 — GuestRestoreP
   const gr = code('src/components/GuestRestorePrompt.tsx');
   const home = code('src/components/HomeScreen.tsx');
   ok(gr.includes('게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요.'), '복원 안내 본문이 새 문구가 아니다');
-  ok(gr.includes("누르면 마이 맨 위 '백업 파일에서 복원'으로 가요."), '복원 안내 노트가 새 문구가 아니다');
+  /* v23.145 ② — 노트는 '마이로 이동해 파일 선택 창이 열려요'로 바뀌었다(경로 이름 '백업 파일에서 복원'은 howto 1 에 남는다). */
+  ok(gr.includes('누르면 마이 맨 위로 이동해 파일 선택 창이 열려요.'), '복원 안내 노트가 새 문구가 아니다');
   ok(!gr.includes('게스트 때 받은 백업 파일을 이 계정으로 옮겨요'), '옛 복원 안내 본문이 남았다(v23.126 ⑤ 다이어트)');
   ok(!gr.includes("자동으로 넘어오지 않아요 — '복원하러 가기'를"), '옛 복원 안내 노트가 남았다(v23.126 ⑤ 다이어트)');
   ok(home.includes("\"백업 파일을 이 계정으로 옮겨요 — 마이 › '백업 파일에서 복원'을 누르면 새 일정으로 불러와요.\""), '홈 가져오기 본문이 새 문구가 아니다');
@@ -142,8 +143,8 @@ check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(BUILD_TAG === 'v23.145', BUILD_TAG);
+  ok(pkg.version === '0.8.145', pkg.version);
   for (const name of ['verify:v23111:unit', 'verify:v23111', 'v23111-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

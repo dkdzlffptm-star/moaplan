@@ -34,7 +34,7 @@ import { db, dataMode } from '../services/db';
 import { supabase, supabaseEnabled } from '../services/supabaseClient';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { navigate } from '../lib/router';
-import { formatDay, formatRange, formatShort, dday, todayISO } from '../lib/date';
+import { formatDay, dday, todayISO, planDateLine } from '../lib/date';
 import { planDestinationLabel, planTimezone } from '../lib/timezone';
 import { splitPlansByEnd } from '../lib/planGroups';
 import { isStarterPlan } from '../lib/starter';
@@ -67,14 +67,9 @@ const INVITE_PILL_CLASS =
   "absolute bottom-3 right-3 flex min-h-[34px] items-center gap-1 rounded-full border border-brand-200/70 bg-white px-3 text-[12px] font-bold text-brand-700 shadow-[0_2px_8px_rgba(49,134,255,0.14)] after:absolute after:-bottom-[5px] after:-top-[5px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50";
 
 /**
- * v23.144 ③ — 홈 카드 날짜 줄의 '당일' 중복 축약: 같은 카드 상단 칩이 이미 '모임·당일' 이라고 말하므로,
- * 하루짜리(당일) 일정은 날짜 줄에서 '· 당일' 꼬리를 걷고 날짜만 보여 준다(1.2 (토)).
- * 기간 일정은 그대로 '1.17 (일) ~ 1.19 (화) · 2박 3일' — 기간·박 수는 칩이 대신 말해 주지 않는다.
+ * v23.144 ③ → v23.145 ①: 홈 카드·히어로가 쓰던 날짜 줄 규칙(당일이면 '· 당일' 꼬리 없이 날짜만)을
+ * 공용 헬퍼 lib/date `planDateLine` 으로 옮겨 상세 헤더·공유·보관함·리포트까지 같은 규칙을 쓴다.
  */
-function planDateLine(plan: Plan): string {
-  if (plan.kind !== 'travel' && plan.start_date === plan.end_date) return formatShort(plan.start_date);
-  return formatRange(plan.start_date, plan.end_date);
-}
 
 const EXAMPLE_BADGE_CLASS =
   'shrink-0 rounded-full bg-white px-1.5 py-[1px] text-[12px] font-bold text-ink-soft ring-1 ring-[#DDE1E6]';
@@ -963,7 +958,7 @@ export function HomeScreen({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14.5px] font-extrabold text-ink">{invite.title}</p>
-                    <p className="mt-0.5 truncate text-[12px] text-ink-mute">{formatRange(invite.start_date, invite.end_date)}</p>
+                    <p className="mt-0.5 truncate text-[12px] text-ink-mute">{planDateLine(invite)}</p>
                     <p className="mt-1 truncate text-[12px] font-semibold text-brand">
                       {invite.inviter_name}
                       {/* 닉네임만 보여 준다 — @아이디는 내부 식별자라 화면에 노출하지 않는다(v23.25). */}

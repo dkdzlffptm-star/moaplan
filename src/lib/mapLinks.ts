@@ -403,3 +403,12 @@ export function parseMapLinkClient(input: string): MapLinkInfo {
           : 'no_data',
   };
 }
+
+/**
+ * v23.145 ④ — 해외(OSM 기반) 장소의 무료 원본 지도 링크(좌표 핀 · 지도 확대 17).
+ * 장소 상세 시트(place-detail-osm-source) · 타임라인 카드 출처 줄(OSM 글자) · 장소 시트 출처 줄이 같은 주소를 쓴다.
+ * 구글맵/카카오 등 유료 키 없이도 평점·영업시간을 포함한 원본을 열 수 있는 무료 출처다.
+ */
+export function osmSourceUrl(lat: number, lng: number): string {
+  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
+}

@@ -11,7 +11,7 @@ import { getRate } from './exchangeRates';
 import { settleExpenses, type Transfer } from './settlement';
 import { transferKey } from './group';
 import { getLang } from './i18n';
-import { formatRange, localISODate } from './date';
+import { localISODate, planDateLine } from './date';
 
 export interface ReportCurrency {
   code: string;
@@ -146,7 +146,7 @@ export function buildSettlementReport({
   return {
     title: plan.title,
     destination: plan.destination || '',
-    period: formatRange(plan.start_date, plan.end_date),
+    period: planDateLine(plan),
     generatedAt: new Date().toISOString(),
     account,
     totalKrw: settlement.total,

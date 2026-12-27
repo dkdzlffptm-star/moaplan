@@ -132,7 +132,8 @@ check("⑤ 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·�
   const g = code('src/components/GuestRestorePrompt.tsx');
   ok(g.includes("'게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요.'"), '축약 본문이 없다');
   ok(g.includes("'복원 뒤 확인: 홈에 새 일정이 보이면 완료예요. 안 보이면 한 번 더 눌러요.'"), '축약 확인 줄이 없다');
-  ok(g.includes("\"누르면 마이 맨 위 '백업 파일에서 복원'으로 가요.\""), '축약 노트가 없다');
+  /* v23.145 02 — '복원하러 가기'가 마이로 이동해 파일 선택 창을 바로 연다. */
+  ok(g.includes("\"누르면 마이 맨 위로 이동해 파일 선택 창이 열려요.\""), '축약 노트가 없다');
   ok(!g.includes('게스트 때 받은 백업 파일을 이 계정으로 옮겨요'), '옛 긴 본문이 남았다');
   ok(!g.includes('홈 일정 목록에 새 일정이 보이면 완료예요. 안 보이면 같은 자리에서'), '옛 긴 확인 줄이 남았다');
   ok(/data-testid="guest-restore-body"/.test(g) && /data-testid="guest-restore-check"/.test(g) && /data-testid="guest-restore-note"/.test(g) && /data-testid="guest-restore-steps"/.test(g) && /data-testid="guest-restore-file"/.test(g), '시트 요소(testid)가 사라졌다');
@@ -149,11 +150,11 @@ check("⑤ 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·�
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.144' && BUILD_TAG === 'v23.144', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(pkg.version === '0.8.145', pkg.version);
   for (const name of ['verify:v23114:unit', 'verify:v23114', 'v23114-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

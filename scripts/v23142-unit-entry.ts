@@ -133,7 +133,7 @@ check('④ 게스트 전환 안내 점검 — 기존 장치(5곳 + 마이·홈·
   const login = code('src/components/LoginScreen.tsx');
   ok(/data-testid="login-guest-backup-note"/.test(login) && /게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원/.test(login), '로그인 화면 게스트 백업 안내가 없다');
   const prompt = code('src/components/GuestRestorePrompt.tsx');
-  ok(/data-testid="guest-restore-prompt"/.test(prompt) && /계정으로 옮기기 2\/2 — 복원/.test(prompt), '로그인 직후 복원 안내 시트가 없다');
+  ok(/data-testid="guest-restore-prompt"/.test(prompt) && /data-testid="guest-restore-steps"/.test(prompt) && /2\/2 복원 남음/.test(prompt), '로그인 직후 복원 안내 시트가 없다');
   const settings = code('src/components/SettingsScreen.tsx');
   ok(/data-testid="me-guest-restore-hint"/.test(settings) && /data-testid="me-backup-guest-line"/.test(settings) && /data-testid="guest-warn-login-note"/.test(settings), '마이 06b 게스트 전환 안내가 없다');
   ok(/data-testid="guest-logout-guard"/.test(settings), '게스트 로그아웃 확인 모달이 없다');
@@ -152,8 +152,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.144$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(/^v23\.145$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.145', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23142:unit') && scripts.includes('verify:v23142') && scripts.includes('v23142-live-shots'), 'v23142 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23142:unit'].includes('v23142-unit-entry.ts'), 'unit 엔트리가 다르다');

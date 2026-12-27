@@ -73,12 +73,13 @@ check("② 06b 복원 완료 배너 — 임시 .json 정리 팁 한 줄(restore-
 /* ③ */
 check("③ 해외 장소 평점 없음 안내 — item-data-source·place-data-source 해외 문구 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' · 국내 문구 불변 · 360(248px) 1줄", () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(tl.includes("'OSM · 평점 없음 · '") && tl.includes("'구글맵에서 확인'") && tl.includes("' · 직선거리 추정'"), '타임라인 해외 문구가 다르다');
+  /* v23.145 ④ — 'OSM' 은 원본 지도 링크(item-data-source-osm)로 감싸여 문구가 둘로 나뉜다. */
+  ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("' · 평점 없음 · ', ' · no ratings · '") && tl.includes("'구글맵에서 확인'") && tl.includes("' · 직선거리 추정'"), '타임라인 해외 문구가 다르다');
   ok(tl.includes("'이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정'"), '국내 문구가 바뀌었다');
   ok(tl.includes("tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'"), 'title 전체 문구가 다르다');
   ok(!tl.includes("'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정'"), '옛 해외 문구가 남았다');
   const pl = code('src/components/plan/PlaceSheet.tsx');
-  ok(pl.includes("'OSM · 평점 없음 · '") && pl.includes("'구글맵에서 확인'") && pl.includes("' · 직선거리 추정'"), '장소 상세 해외 문구가 다르다');
+  ok(pl.includes('data-testid="place-data-source-osm"') && pl.includes("' · 평점 없음 · ', ' · no ratings · '") && pl.includes("'구글맵에서 확인'") && pl.includes("' · 직선거리 추정'"), '장소 상세 해외 문구가 다르다');
   ok(pl.includes("'이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정'"), '장소 상세 국내 문구가 바뀌었다');
   ok(/mt-0\.5 truncate text-\[12px\] leading-snug text-ink-soft" data-testid="item-data-source"/.test(tl), 'item-data-source 12px 한 줄 클래스가 다르다');
   return "카드·상세 해외 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' · 국내 불변 · 12px truncate 유지";
@@ -142,11 +143,11 @@ check('⑦ v23.132 라이브·1x 등록 — v23128-live 경로 · _mk-v23128-1x 
 check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.132 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.144' && BUILD_TAG === 'v23.144', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.144', pkg.version);
+  ok(pkg.version === '0.8.145', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

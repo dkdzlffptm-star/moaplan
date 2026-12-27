@@ -20,7 +20,7 @@ import { Sheet } from './ui/Sheet';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
 import { CATEGORY_META, GUEST_STATUS_META, type AppUser, type Plan, type PlanItem } from '../types';
-import { addDays, dayCount, formatRange, formatShort } from '../lib/date';
+import { addDays, dayCount, formatShort, planDateLine } from '../lib/date';
 import { copyText, errorMessage, won } from '../lib/format';
 import { navigate, sharePayloadCode, shareUrl } from '../lib/router';
 import { decodeShareSnapshot } from '../lib/sharePayload';
@@ -381,7 +381,7 @@ export function ShareScreen({
                 <Sparkles size={11} /> {plan.kind === 'travel' ? t('share.travel') : t('share.daily')}
               </div>
               <h1 className="mt-1 text-[19px] font-extrabold leading-snug tracking-tight">{maskSecretText(plan.title)}</h1>
-              <p className="mt-1 text-[11.5px] text-white/90">{formatRange(plan.start_date, plan.end_date)}</p>
+              <p className="mt-1 text-[11.5px] text-white/90">{planDateLine(plan)}</p>
               {overseasPlan && (
                 <p className="mt-1 flex flex-wrap items-center gap-1 text-[10.5px] font-semibold text-white/85" data-testid="share-local-time">
                   <Clock size={10} className="shrink-0" />
@@ -704,7 +704,7 @@ export function ShareScreen({
         <section className="print-area hidden print:block" data-testid="share-print-area">
           <h1 className="text-[20px] font-extrabold text-ink">{maskSecretText(plan.title)}</h1>
           <p className="mt-1 text-[12px] text-ink-mute">
-            {formatRange(plan.start_date, plan.end_date)}
+            {planDateLine(plan)}
             {plan.destination ? ` · ${planDestinationLabel(plan)}` : ''}
             {' · '}
             {tr(`장소 ${items.length}곳`, `${items.length} places`)}
@@ -796,7 +796,7 @@ export function ShareScreen({
       >
         <div className="rounded-2xl bg-[#F7F8FA] p-4 pb-3">
           <p className="text-[13.5px] font-bold text-ink">{maskSecretText(plan.title)}</p>
-          <p className="mt-1 text-[11.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
+          <p className="mt-1 text-[11.5px] text-ink-mute">{planDateLine(plan)}</p>
           <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-mute">
             <span>{tr(`장소 ${items.length}개`, `${items.length} places`)}</span>
             <span>{tr(`체크리스트 ${plan.checklist?.length ?? 0}개`, `${plan.checklist?.length ?? 0} checklist items`)}</span>

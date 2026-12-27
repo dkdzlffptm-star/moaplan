@@ -1,5 +1,5 @@
 import type { Plan, PlanPhoto } from '../types';
-import { formatRange } from './date';
+import { planDateLine } from './date';
 
 /** data:image/...;base64,.... → 바이트 */
 export function dataUrlToBytes(dataUrl: string): Uint8Array {
@@ -139,7 +139,7 @@ export function downloadAlbumZip(plan: Plan, photos: PlanPhoto[]): void {
   }));
   const lines = [
     `모아플랜 포토북 · ${plan.title}`,
-    `${formatRange(plan.start_date, plan.end_date)}${plan.destination ? ` · ${plan.destination}` : ''}`,
+    `${planDateLine(plan)}${plan.destination ? ` · ${plan.destination}` : ''}`,
     '',
     ...photos.map(
       (p, idx) => `${idx + 1}. [Day ${p.day_index}] ${p.place_name} — ${p.caption || p.place_name} (${p.uploader})`,
@@ -207,7 +207,7 @@ export function printAlbum(plan: Plan, photos: PlanPhoto[]): boolean {
     figcaption span { color: #6b7280; }
     footer { margin-top: 18px; text-align: center; color: #9ca3af; font-size: 10px; }
   </style></head><body>
-  <header><h1>${escapeHtml(plan.title)}</h1><p class="meta">${escapeHtml(formatRange(plan.start_date, plan.end_date))}${plan.destination ? ` · ${escapeHtml(plan.destination)}` : ''} · 사진 ${photos.length}장</p></header>
+  <header><h1>${escapeHtml(plan.title)}</h1><p class="meta">${escapeHtml(planDateLine(plan))}${plan.destination ? ` · ${escapeHtml(plan.destination)}` : ''} · 사진 ${photos.length}장</p></header>
   <div class="grid">${cards}</div>
   <footer>모아플랜으로 만든 추억 앨범</footer>
   <script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 400); });</script>
