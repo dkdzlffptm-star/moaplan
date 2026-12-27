@@ -854,6 +854,27 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.147 (0.8.147) — 2026-12-28 03:30 새벽 집중 회차 · **디자인·UI 개편 15탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-28 01:13 파생 handoff `🌙-모아플랜-새벽-집중-테스트-개편-15탄-v23-147`(origin 정기 회차 `runs/20261227T133240Z`) · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" · 12-25 12:26 목표 9.5·1시간 주기 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 · **새벽 집중 기준: 단위 3,000+ · A10 24r1 180 · 복수 여정 실사용 탐색** |
+| 기준선 | v23.146(0.8.146) 3자 가중 8.20 · 단순 8.33 · Gemini 9.0 / GPT-6 Luna 8.7 / Haiku 5.5 7.3 · 목표 9.5까지 −1.30 |
+| ① 마이 백업·복원 카드 주 강조 상태별 정리 | **SettingsScreen.tsx** `backupSavePrimary = user.is_guest && !lastBackupAt` · `data-backup-primary` save/restore · 게스트(백업 전) '백업 파일 저장' 주 강조(rgb(23,95,214)·흰 글자 5.76:1) / 복원 보조(brand-50 #EEF5FF) · 백업 저장 뒤·로그인 계정은 복원 주 강조 · 44px·restoreFocus ring 유지 · 실측 백업 전 save → 다운로드 뒤 restore 전환(390/360) |
+| ② 구간 칩 '4km/h 추정' 반복 배지 정리 | **TimelineTab.tsx** `firstEstGapIndex` useMemo(rows 순회 · local[index+1] · !isSimpleMemo · flight_id 제외 · realCoordsOf 둘 다) · `route-gap-estimate`('4km/h 추정' 12px) 좌표 있는 첫 구간 1개만 · 두 번째 구간은 '직선 약 910m · 도심 도보 약 14~17분' 칩 + 화살표 링크만 · title/aria 추정 근거 유지 · RouteMap `route-map-seg` 칩은 변경 없음(계약) · 실측 est×1·km×2/4·scrollW 390/360 |
+| ③ 빈 상태 잔여 화면 마감 | **StashScreen.tsx** `stash-empty` `data-empty-scope` board/region · 지역 필터 0건 '‘제주’에 담은 장소가 없어요' + '다른 지역을 고르거나 전체 장소를 보세요.' 12px + `stash-empty-all` 36px → 전체 3건 복귀 · 지도 빈 상자 `stash-map-empty` 12px 문구 · **SettlementReportSheet.tsx** `report-expenses-empty` 0건 12px ink-mute · 넘침 0 |
+| ④ 지도 카드 제약 안내 밀도 | **변경 없음(보류 기록)** — 구글맵 데모 키 일일 한도 소진 지속으로 신규 실지도 캡처 없음 → 실지도 기준 재검토는 키 회복 시 |
+| ⑥ 외부 API | 구글맵 데모 키 **일일 한도 소진 지속**(02:20 KST 프로브 `Maps Demo Key limit reached` · map-active=basic · OSM 폴백) · **Open-Meteo HTTP 200 정상** |
+| 구계약 갱신 | 버전 0.8.147/v23.147 · SW moaplan-v23.147 · 95개 스크립트 버전 가드 일괄 갱신 · 신규 `v23147-unit-entry.ts`(4) · `v23147-check.mjs`(12) · `v23147-live-shots.mjs`(⑧-0e·⑰-e·⑰-f 추가) |
+| 검증 | typecheck · build:demo · verify:directions **26/26** · 단위 **114종 실패 0**(신규 verify:v23147:unit 4/4) · 화면 회귀 **112종 112/112**(신규 verify:v23147 12/12 · conc 3) · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · 라이브 **195 실행/고유 184건 전부 통과**(A 174 + B 21 · ⑰ 블록 9건 공통) · directions:live 17/17 · invite 47/47 |
+| 분할 누적 | 단위 **15라운드 9차 3,000/3,000**(750×4 · seed 0x15b9 · 15r 누적 19,300/22,437 · 잔여 3,137 · `scripts/_pick-round15b9-unit.mjs`) · A10 실서버 **24라운드 1차 180/180**(c1 91(183s)·c2 89(155s) · rls 125·limit 29·rpc 26 · `scripts/_pick-round24b1.mjs` · 24r 180/1,004) |
+| 교차검증 | Gemini 코드 리뷰(`.v23147_gemini_review_raw.md` · gemini-3.8-flash 218.9s · 8,165 tokens) **LGTM**(결함 0) |
+| 외부 평가 | Gemini Pro 이미지 **20장 전부** **9.0**(9.1/9.3/9.2/8.6/8.8/9.0 · 0.00 · 1차 9.1/9.3/9.1/8.6/8.8/9.0 → 2차 UI/UX +0.1) · GPT-6 Luna **8.3**(8.2/8.7/8.4/8.1/7.4/8.3 · −0.4) · Haiku 5.5 **7.9**(7.5/8.3/7.4/8.6/7.0/7.9 · +0.6) → **공식 가중 8.20→8.28 (+0.08)** · 단순 8.33→8.40 (+0.07) · 목표 9.5까지 **−1.22** |
+| 배포 | 소스 `8ab13d6` → Vercel `assets/index-_phBeg0X.js`(CSS `index-Bb1YpXTB.css`) · gh-pages `assets/index-ZEWYHBSP.js`(CSS `index-yHWgToVZ.css`) · 둘 다 0.8.147 (v23.147) · SW `moaplan-v23.147` |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 24r1 게스트 204 · 라이브 184건 게스트 204 · directions:live·invite 게스트 204 · 프로브 게스트 4 sweep → 7 |
+| 다음 후보 | v23.148: ① (Gemini) 지도 카드 하단 추정 문구 3중 반복 → 접이식 '지도 안내' 한 곳으로 ② (Gemini) 상세 화면 상단 밀도 완화(타임라인 본문 영역 확보) ③ (Gemini) 홈 카드 상단 배지 우선순위 정리 ④ (Haiku·GPT) 게스트 데이터 경고 강화 ⑤ (Haiku·GPT) '첫 일정 만들기' 5인 사용성 체크리스트 ⑥ 단위 15r10 3,000+(잔여 3,137 전량) + A10 24r2 180 ⑦ 구글맵 키·Open-Meteo |
+| 산출물 | `qa-results/external_ai_evaluation_v23147.md` · `.v23147_eval_prompt_b1/b2/text.md` · `.v23147_eval_fact.md` · `.v23147_eval_gemini_img.md`/`_gpt_text.md`/`_haiku_text.md` · `.v23147_gemini_review_raw.md` · `.v23147_src.diff` · `qa-results/v23147-live-1x/`(61장) · `qa-results/v23147-live/raw/`(73장) · `scripts/v23147-{unit-entry.ts,check.mjs,live-shots.mjs}` · `scripts/_pick-round15b9-unit.mjs` · `scripts/_pick-round24b1.mjs` · `scripts/_mk-v23147-1x.mjs` |
+
 ## v23.146 (0.8.146) — 2026-12-28 01:45 정기 회차 · **디자인·UI 개편 14탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
