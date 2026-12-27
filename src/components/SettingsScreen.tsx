@@ -745,8 +745,9 @@ export function SettingsScreen({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <h2 className="truncate text-[18px] font-extrabold tracking-[-0.02em] text-white">{user.name}</h2>
+                {/* v23.143 — 흰 20% 반투명 칩은 헤더 밝은 끝(#175FD6) 위에서 흰 글씨 3.93:1 → 흰 10%(4.77:1 ≥ AA)로 낮춰 합성 대비를 맞춘다. */}
                 {user.is_guest ? (
-                  <span className="chip bg-white/20 text-white">{t('me.guest')}</span>
+                  <span className="chip bg-white/10 text-white">{t('me.guest')}</span>
                 ) : (
                   <ShieldCheck size={14} className="text-white/90" />
                 )}

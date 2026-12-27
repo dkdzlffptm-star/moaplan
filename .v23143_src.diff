@@ -260,7 +260,7 @@ index 2ccbeb6..911fcd0 100644
            </span>
          )}
 diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
-index 81d0e33..8b51a9a 100644
+index 81d0e33..1812860 100644
 --- a/src/components/SettingsScreen.tsx
 +++ b/src/components/SettingsScreen.tsx
 @@ -661,7 +661,7 @@ export function SettingsScreen({
@@ -272,7 +272,7 @@ index 81d0e33..8b51a9a 100644
                  data-testid="guest-warn-backup"
                  data-emphasis="primary"
                >
-@@ -736,7 +736,9 @@ export function SettingsScreen({
+@@ -736,15 +736,18 @@ export function SettingsScreen({
          )}
  
          <section className="card overflow-hidden" data-testid="me-profile-card">
@@ -283,7 +283,17 @@ index 81d0e33..8b51a9a 100644
              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/20 text-[22px] font-extrabold text-white ring-2 ring-white/40">
                {user.name.slice(0, 1) || '나'}
              </div>
-@@ -755,13 +757,13 @@ export function SettingsScreen({
+             <div className="min-w-0 flex-1">
+               <div className="flex items-center gap-1.5">
+                 <h2 className="truncate text-[18px] font-extrabold tracking-[-0.02em] text-white">{user.name}</h2>
++                {/* v23.143 — 흰 20% 반투명 칩은 헤더 밝은 끝(#175FD6) 위에서 흰 글씨 3.93:1 → 흰 10%(4.77:1 ≥ AA)로 낮춰 합성 대비를 맞춘다. */}
+                 {user.is_guest ? (
+-                  <span className="chip bg-white/20 text-white">{t('me.guest')}</span>
++                  <span className="chip bg-white/10 text-white">{t('me.guest')}</span>
+                 ) : (
+                   <ShieldCheck size={14} className="text-white/90" />
+                 )}
+@@ -755,13 +758,13 @@ export function SettingsScreen({
                  </p>
                ) : null}
                {/* 카카오는 비즈 앱 전까지 이메일을 받지 않는다 — '이메일 없이 둘러보는 중'은 게스트에게만 맞는 말이다(v23.34). */}
@@ -299,7 +309,7 @@ index 81d0e33..8b51a9a 100644
                )}
              </div>
            </div>
-@@ -944,7 +946,7 @@ export function SettingsScreen({
+@@ -944,7 +947,7 @@ export function SettingsScreen({
          <button
            type="button"
            onClick={() => setProOpen(true)}
@@ -308,7 +318,7 @@ index 81d0e33..8b51a9a 100644
          >
            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
              <Crown size={19} className="text-[#FFD76B]" />
-@@ -1540,7 +1542,7 @@ export function SettingsScreen({
+@@ -1540,7 +1543,7 @@ export function SettingsScreen({
          {otherBackup && (
            <div data-testid="restore-other-backup">
              <div className="flex items-center gap-2">
@@ -317,7 +327,7 @@ index 81d0e33..8b51a9a 100644
                  <AlertTriangle size={20} />
                </span>
                <h2 className="text-[17px] font-bold text-ink">{tr('다른 사람의 백업 파일이에요', "This backup belongs to someone else")}</h2>
-@@ -1644,7 +1646,7 @@ export function SettingsScreen({
+@@ -1644,7 +1647,7 @@ export function SettingsScreen({
          {step === 1 ? (
            <div>
              <div className="flex items-center gap-2">
@@ -326,7 +336,7 @@ index 81d0e33..8b51a9a 100644
                  <AlertTriangle size={20} />
                </span>
                <h2 className="text-[17px] font-bold text-ink">{tr('회원 탈퇴 전 확인해 주세요', 'Please read before deleting your account')}</h2>
-@@ -1658,7 +1660,7 @@ export function SettingsScreen({
+@@ -1658,7 +1661,7 @@ export function SettingsScreen({
              <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[#EEF1F5] p-3">
                <input
                  type="checkbox"
@@ -335,7 +345,7 @@ index 81d0e33..8b51a9a 100644
                  checked={agreed}
                  onChange={(e) => setAgreed(e.target.checked)}
                />
-@@ -1674,7 +1676,7 @@ export function SettingsScreen({
+@@ -1674,7 +1677,7 @@ export function SettingsScreen({
                  type="button"
                  disabled={!agreed}
                  onClick={() => setStep(2)}
@@ -344,7 +354,7 @@ index 81d0e33..8b51a9a 100644
                >
                  {tr('계속', 'Continue')}
                </button>
-@@ -1685,7 +1687,7 @@ export function SettingsScreen({
+@@ -1685,7 +1688,7 @@ export function SettingsScreen({
              <h2 className="text-[17px] font-bold text-ink">{tr('마지막 확인이에요', 'One last check')}</h2>
              <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">
                {tr('계정을 영구 삭제하려면 아래에', 'To delete your account for good, type')}{' '}
@@ -353,7 +363,7 @@ index 81d0e33..8b51a9a 100644
                {tr('를 입력해 주세요.', 'below.')}
              </p>
              <input
-@@ -1703,7 +1705,7 @@ export function SettingsScreen({
+@@ -1703,7 +1706,7 @@ export function SettingsScreen({
                  type="button"
                  disabled={confirmText.trim() !== '탈퇴' || deleting}
                  onClick={doDelete}
@@ -362,7 +372,7 @@ index 81d0e33..8b51a9a 100644
                >
                  <Trash2 size={15} /> {deleting ? '삭제 중…' : '계정 영구 삭제'}
                </button>
-@@ -1744,8 +1746,8 @@ function MenuRow({
+@@ -1744,8 +1747,8 @@ function MenuRow({
  }) {
    return (
      <button type="button" onClick={onClick} data-testid={testId} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F7F8FA]">

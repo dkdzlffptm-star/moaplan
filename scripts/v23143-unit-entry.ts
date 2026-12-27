@@ -92,6 +92,11 @@ check('①-b 그라데이션 위 흰 글씨 AA — 마이 헤더(from #175FD6 vi
   ok(gradOk(['#175FD6', '#1450A8']), '공유 히어로 끝색 대비 미달');
   const photo = code('src/components/plan/PhotobookTab.tsx');
   ok(/bg-emerald-700 bg-gradient-to-br from-emerald-700 to-teal-700/.test(photo), '포토북 그라데이션이 emerald-700/teal-700 이 아니다');
+  /* v23.143 보정 — 흰 반투명 칩(마이 헤더 '게스트')이 헤더 밝은 끝(#175FD6) 위에서 흰 글씨 20% → 3.93:1 미달이던 것을 10% → 4.77:1 로 내렸다. */
+  ok(/className="chip bg-white\/10 text-white"/.test(me) && !/className="chip bg-white\/20 text-white"/.test(me), '마이 헤더 게스트 칩이 bg-white/10 이 아니다');
+  const chipBg = [23, 95, 214].map((v) => Math.round(255 * 0.1 + v * 0.9));
+  const chipHex = `#${chipBg.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+  ok(contrast(chipHex, '#FFFFFF') >= 4.5, `게스트 칩 흰 글씨 대비 미달 ${contrast(chipHex, '#FFFFFF').toFixed(2)}`);
   /* 흰 알파: 흰 90% on #175FD6 4.98:1 · 85% 4.62:1 (75% 3.95 · 60% 3.36 미달) */
   const overWhite = (a: number) => {
     const c = [23, 95, 214].map((v) => Math.round(255 * a + v * (1 - a)));

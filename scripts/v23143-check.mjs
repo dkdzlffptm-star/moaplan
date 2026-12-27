@@ -123,14 +123,19 @@ const auditPage = (p) => p.evaluate(() => {
     const cs = getComputedStyle(el);
     const fs = parseFloat(cs.fontSize); const fw = parseInt(cs.fontWeight, 10) || 400;
     const fgRaw = parse(cs.color); if (!fgRaw) continue;
-    let bg = { r: 255, g: 255, b: 255, a: 1 };
+    /* v23.143 — 반투명 배경(토스트 bg/95 등)을 올바르게 합성: 위에서 아래로 층을 모아 불투명 바탕 위에 차례로 덮는다. */
+    const layers = [];
+    let base = null;
     let node = el;
     while (node && node !== document.documentElement) {
       const s = getComputedStyle(node);
       const c = parse(s.backgroundColor);
-      if (c && c.a > 0) { bg = c.a >= 0.999 ? c : over(c, bg); if (c.a >= 0.999) break; }
+      if (c && c.a > 0) { if (c.a >= 0.999) { base = c; break; } layers.push(c); }
       node = node.parentElement;
     }
+    if (!base) { const bb = parse(getComputedStyle(document.body).backgroundColor); base = bb && bb.a >= 0.999 ? bb : { r: 255, g: 255, b: 255, a: 1 }; }
+    let bg = base;
+    for (let li = layers.length - 1; li >= 0; li -= 1) bg = over(layers[li], bg);
     const fg = fgRaw.a >= 0.999 ? fgRaw : over(fgRaw, bg);
     const ratio = contrast(fg, bg);
     const large = fs >= 24 || (fs >= 18.66 && fw >= 700);

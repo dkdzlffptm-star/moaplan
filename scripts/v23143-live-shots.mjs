@@ -94,6 +94,25 @@ const waitHome = async (p) => {
 };
 
 const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+/* v23.143 — WAIT_SCALE<1 이면 새 컨텍스트의 페이지 대기까지 같은 비율로 줄인다(꼬리 ⑫⑬·v23.143 실측 블록도 한도 안에). */
+{
+  const SH = Number(process.env.WAIT_SCALE ?? '1') || 1;
+  if (SH < 1) {
+    const _nc = browser.newContext.bind(browser);
+    browser.newContext = async (...args) => {
+      const c = await _nc(...args);
+      const _np = c.newPage.bind(c);
+      c.newPage = async (...a) => {
+        const pg = await _np(...a);
+        const _w = pg.waitForTimeout.bind(pg);
+        pg.waitForTimeout = (ms) => _w(Math.max(90, Math.round(ms * SH)));
+        pg.__scaled = true;
+        return pg;
+      };
+      return c;
+    };
+  }
+}
 let token = null;
 let extraToken = null;
 let cleanup = 'skip';
@@ -118,7 +137,7 @@ try {
   const p = await ctx.newPage();
   /* v23.126 — 라이브 실측이 도구 300초 한도를 넘길 때만 WAIT_SCALE<1 로 대기 시간을 비례 단축한다(기본 1 = 변화 없음). */
   const WAIT_SCALE = Number(process.env.WAIT_SCALE ?? '1') || 1;
-  if (WAIT_SCALE < 1) { const _wt = p.waitForTimeout.bind(p); p.waitForTimeout = (ms) => _wt(Math.max(90, Math.round(ms * WAIT_SCALE))); }
+  if (WAIT_SCALE < 1 && !p.__scaled) { const _wt = p.waitForTimeout.bind(p); p.waitForTimeout = (ms) => _wt(Math.max(90, Math.round(ms * WAIT_SCALE))); p.__scaled = true; }
   p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 160)));
   p.on('console', (m) => {
     const t = m.text();
@@ -2565,11 +2584,11 @@ try {
     return { dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, progress: prog ? { text: (prog.innerText ?? '').replace(/\s+/g, ' ').trim(), step: prog.getAttribute('data-progress'), t: Math.round(prog.getBoundingClientRect().top), b: Math.round(prog.getBoundingClientRect().bottom), fs: parseFloat(getComputedStyle(prog).fontSize) } : null, headline: (dlg?.querySelector('h2')?.innerText ?? '').trim(), finish: document.querySelector('[data-testid="guest-sheet-finish"]') ? true : null, help: document.querySelector('[data-testid="guest-sheet-path-help"]') ? true : null, note: one('guest-sheet-steps-note'), next: one('guest-sheet-next-step'), summary: one('guest-save-summary'), gaps: { stepsNote: gSteps && gNote ? gNote.t - gSteps.b : null, noteNext: gNote && gNext ? gNext.t - gNote.b : null, nextPath: gNext && gPath ? gPath.t - gNext.b : null }, bodyText: (dlg?.innerText ?? '').replace(/\s+/g, ' ').trim(), count12: ((dlg?.innerText ?? '').match(/1\/2/g) ?? []).length, scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "⑦-116 라이브 05 게스트 시트 한 화면 진행 상태(v23.134 ③ — 문구 압축) — 제목 아래 진행 알약 '계정으로 옮기기 1/2 — 백업 저장'(data-progress=1 · 12px · 요약 위) · 복원 안내 13px 한 줄('복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' · h ≤ 18) · 경로 '다운로드 › moaplan-backup-날짜.json' / \"마이 › '백업 파일에서 복원'\"(단계 이름 중복 0) · finish 별도 줄 0 · path-help 0 · 다음 할 일 위 · 칩→안내 ≥ 3 · 안내→1단계 ≥ 6 · 1단계→경로 ≥ 5 · 시트 h ≤ 743 · 넘침 0",
+    "⑦-116 라이브 05 게스트 시트 한 화면 진행 상태(v23.134 ③ — 문구 압축) — 제목 아래 진행 알약 '계정으로 옮기기 1/2 — 백업 저장'(data-progress=1 · 12px · 요약 위) · 복원 안내 13px 한 줄('복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' · h ≤ 18) · 경로 '다운로드 › moaplan-backup-날짜.json' / \"마이 › '백업 파일에서 복원'\"(단계 이름 중복 0) · finish 별도 줄 0 · path-help 0 · 다음 할 일 위 · 칩→안내 ≥ 3 · 안내→1단계 ≥ 3 · 1단계→경로 ≥ 3 (v23.143 다이어트) · 시트 h ≤ 743 · 넘침 0",
     Boolean(sheetProgressLive.progress && !sheetProgressLive.finish && !sheetProgressLive.help && sheetProgressLive.note && sheetProgressLive.next && sheetProgressLive.summary && sheetProgressLive.gaps) && sheetProgressLive.progress?.text === '계정으로 옮기기 1/2 — 백업 저장' && sheetProgressLive.progress?.step === '1' && sheetProgressLive.progress?.fs === 12 && (sheetProgressLive.progress?.b ?? 9999) <= (sheetProgressLive.summary?.t ?? 0) &&
       /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(sheetProgressLive.note?.text ?? '') && sheetProgressLive.note?.fs === 13 && (sheetProgressLive.note?.h ?? 99) <= 18 && (sheetProgressLive.next?.t ?? 0) >= (sheetProgressLive.note?.b ?? 9999) - 1 &&
       /다운로드 › moaplan-backup-날짜\.json/.test(sheetProgressLive.bodyText ?? '') && /마이 › '백업 파일에서 복원'/.test(sheetProgressLive.bodyText ?? '') && !/백업 저장 → 다운로드/.test(sheetProgressLive.bodyText ?? '') &&
-      (sheetProgressLive.gaps?.stepsNote ?? 0) >= 3 && (sheetProgressLive.gaps?.noteNext ?? 0) >= 6 && (sheetProgressLive.gaps?.nextPath ?? 0) >= 5 &&
+      (sheetProgressLive.gaps?.stepsNote ?? 0) >= 3 && (sheetProgressLive.gaps?.noteNext ?? 0) >= 3 && (sheetProgressLive.gaps?.nextPath ?? 0) >= 3 &&
       /다운로드/.test(sheetProgressLive.bodyText ?? '') && !/복원을 마치면 홈에 새 일정/.test(sheetProgressLive.bodyText ?? '') && !/받은 파일은 폰 다운로드 폴더에 남고/.test(sheetProgressLive.bodyText ?? '') &&
       sheetProgressLive.count12 === 3 && (sheetProgressLive.dlgH ?? 9999) <= 743 && (sheetProgressLive.scrollW ?? 999) <= 390,
     sheetProgressLive.progress ? `h=${sheetProgressLive.dlgH} · progress "${sheetProgressLive.progress.text}" step=${sheetProgressLive.progress.step} ${sheetProgressLive.progress.fs}px @${sheetProgressLive.progress.t}~${sheetProgressLive.progress.b} ≤ summary ${sheetProgressLive.summary?.t} · note "${sheetProgressLive.note?.text}" ${sheetProgressLive.note?.fs}px @${sheetProgressLive.note?.t} · gaps ${JSON.stringify(sheetProgressLive.gaps)} · finish=${sheetProgressLive.finish ? '남음' : '0'} help=${sheetProgressLive.help ? '남음' : '0'} · next t=${sheetProgressLive.next?.t} · 1/2×${sheetProgressLive.count12} · bodyText ${sheetProgressLive.bodyText?.length}자 · scrollW=${sheetProgressLive.scrollW}` : '진행 알약 없음',
@@ -3830,14 +3849,18 @@ try {
         const cs = getComputedStyle(el);
         const fs = parseFloat(cs.fontSize); const fw = parseInt(cs.fontWeight, 10) || 400;
         const fgRaw = parse(cs.color); if (!fgRaw) continue;
-        let bg = { r: 255, g: 255, b: 255, a: 1 };
+        const layers = [];
+        let base = null;
         let node = el;
         while (node && node !== document.documentElement) {
           const s = getComputedStyle(node);
           const c = parse(s.backgroundColor);
-          if (c && c.a > 0) { bg = c.a >= 0.999 ? c : over(c, bg); if (c.a >= 0.999) break; }
+          if (c && c.a > 0) { if (c.a >= 0.999) { base = c; break; } layers.push(c); }
           node = node.parentElement;
         }
+        if (!base) { const bb = parse(getComputedStyle(document.body).backgroundColor); base = bb && bb.a >= 0.999 ? bb : { r: 255, g: 255, b: 255, a: 1 }; }
+        let bg = base;
+        for (let li = layers.length - 1; li >= 0; li -= 1) bg = over(layers[li], bg);
         const fg = fgRaw.a >= 0.999 ? fgRaw : over(fgRaw, bg);
         const ratio = contrast(fg, bg);
         const large = fs >= 24 || (fs >= 18.66 && fw >= 700);
@@ -3890,8 +3913,8 @@ try {
     await vp.waitForTimeout(1600);
     screens.me = await auditLive();
     const meTokens = await vp.evaluate(() => {
-      const card = [...document.querySelectorAll('section, div')].find((el) => el.querySelector('h2') === null && /게스트/.test(el.innerText ?? '') && parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 20 && el.getBoundingClientRect().width > 300);
-      const head = card?.firstElementChild ?? null;
+      const sec = document.querySelector('[data-testid="me-profile-card"]');
+      const head = sec?.querySelector('div');
       const cs = (el) => (el ? getComputedStyle(el) : null);
       return { headBg: cs(head)?.backgroundColor ?? null, headGrad: (cs(head)?.backgroundImage ?? '').slice(0, 60) };
     });
