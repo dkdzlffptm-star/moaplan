@@ -56,7 +56,10 @@ check('①-b 한계 문구는 타임라인 맨 위 1곳(timeline-data-note) — 
   const noteAt = tl.indexOf('data-testid="timeline-data-note"');
   ok(noteAt > 0, 'timeline-data-note 가 없다');
   const noteBlock = tl.slice(Math.max(0, noteAt - 400), noteAt + 1500);
-  ok(/coordKinds\.total > 0 && !\(landmarkFollowUp && budget === 0 && !editing\)/.test(noteBlock.slice(0, 400)), '좌표 있는 장소가 있을 때만 보이는 조건·랜드마크 후속 안내 중 숨김이 아니다');
+  /* v23.149 ① — 안내 줄이 요약 카드 안 접이식 ⓘ(dataNoteOpen)로 옮겨졌다. 요약 카드 자체가 랜드마크 후속 안내·빈 날 조건으로 숨는다. */
+  const sumGuard = tl.slice(Math.max(0, tl.indexOf('data-testid="timeline-summary"') - 400), tl.indexOf('data-testid="timeline-summary"'));
+  ok(/!\(landmarkFollowUp && budget === 0 && !editing\)/.test(sumGuard), '랜드마크 후속 안내 중 요약 카드 숨김 조건이 없다');
+  ok(/dataNoteOpen && coordKinds\.total > 0 && !landmarkFollowUp && !miniChipShown && \(/.test(noteBlock.slice(0, 400)), '좌표 있는 장소가 있을 때만·펼침·토글 표시 조건으로 보이는 안내가 아니다');
   ok(/text-\[12px\] leading-snug text-ink-mute/.test(noteBlock) && /<Info size=\{12\}/.test(noteBlock), '12px ink-mute · Info 아이콘이 아니다');
   ok(tl.includes("'장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정'"), '국내 안내 문구가 없다');
   ok(tl.includes("'해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정'"), '해외 안내 문구가 없다');
@@ -125,8 +128,8 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.148 (v23.148) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.148', BUILD_TAG);
-  ok(pkg.version === '0.8.148', pkg.version);
+  ok(BUILD_TAG === 'v23.149', BUILD_TAG);
+  ok(pkg.version === '0.8.149', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23146:unit') && scripts.includes('verify:v23146') && scripts.includes('v23146-live-shots'), 'v23146 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23146:unit'].includes('v23146-unit-entry.ts'), 'unit 엔트리가 다르다');

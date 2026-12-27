@@ -448,21 +448,16 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       <details className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5" data-testid="pro-terms-accordion">
         <summary className="cursor-pointer list-none text-[12px] font-bold text-ink-soft">
           <span className="inline-flex items-center gap-1">
-            {tr('자세한 이용 안내 (가격·결제·환불·체험 조건)', 'Details (price, billing, refunds, trial)')}
+            {tr('자세한 이용 안내 (가격·결제·환불)', 'Details (price, billing, refunds)')}
             <span className="text-ink-mute transition-transform group-open:rotate-180">▾</span>
           </span>
         </summary>
-        <div className="mb-0.5 mt-1 flex flex-wrap items-center gap-1" data-testid="pro-terms-chips">
-          <span className="rounded-full bg-[#EEF4FF] px-1.5 py-[1px] text-[12px] font-bold leading-4 text-brand-700">
-            {tr('30일 체험', '30-day trial')}
-          </span>
-          <span className="rounded-full bg-[#EEF4FF] px-1.5 py-[1px] text-[12px] font-bold leading-4 text-brand-700">
-            {tr('자동 갱신 없음', 'Never auto-renews')}
-          </span>
-          <span className="rounded-full bg-[#EEF4FF] px-1.5 py-[1px] text-[12px] font-bold leading-4 text-brand-700">
-            {tr('환불 7일', '7-day withdrawal')}
-          </span>
-        </div>
+        {/*
+         * v23.149 ② — 05b 페이월 텍스트 과밀 다이어트: 펼침 맨 위의 요약 칩 행(30일 체험 · 자동 갱신 없음 · 환불 7일)이
+         * 바로 아래 12개 불릿의 같은 세 사실을 두 번 말하던 중복을 걷는다(행 24px + 여백 · 약관 아코디언 429→407px).
+         * 세 사실은 불릿에 그대로 남고(12문장·사실 불변), 칩 행이 사라진 자리만큼 첫 묶음이 위로 올라온다.
+         * 요약 라벨도 '자세한 이용 안내 (가격·결제·환불)'로 줄여 본문과 겹치는 '체험 조건' 꼬리를 덜었다.
+         */}
         {/*
          * v23.87 ① — 불릿 7줄이 길게 이어져 펼치면 스크롤 피로가 남았다(3자 공통 지적 · Gemini 제안).
          * 같은 사실을 하나도 줄이지 않고 '가격·자동 갱신 없음 / 환불·플랫폼 / 데이터·복원' 3묶음으로 묶는다.
@@ -481,7 +476,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         {/* v23.131 ③ — Gemini Pro(05b-paywall-example·360): 아코디언 본문 12px 보조 글자가 연해 읽기 힘들다.
             본문을 한 단계 진하게(text-ink-soft #4E5968 → text-ink #191F28 · 흰 배경 대비 7.1 → 16:1) 올린다.
             묶음 제목은 그대로 extrabold ink 라 무게로 위계를 가른다(12px/18px·불릿 사실·높이 계약 불변). */}
-        <div className="mt-1 space-y-0.5 text-[12px] leading-[17px] text-ink" data-testid="pro-terms-groups">
+        <div className="mb-0.5 mt-0.5 space-y-0.5 text-[12px] leading-[17px] text-ink" data-testid="pro-terms-groups">
           <div data-testid="pro-terms-group-now" className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]">
             <p className="flex items-center gap-1.5 font-extrabold leading-[17px] text-ink">
               <span aria-hidden className="h-3 w-[3px] shrink-0 rounded-full bg-brand" />

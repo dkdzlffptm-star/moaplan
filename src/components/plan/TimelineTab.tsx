@@ -562,6 +562,7 @@ export function TimelineTab({
   landmarkSuggestions = [],
   onAddLandmark,
   landmarkFollowUp = null,
+  miniChipShown = false,
   onReorder,
   budget = 0,
   spent = 0,
@@ -599,6 +600,8 @@ export function TimelineTab({
   onAddLandmark?: (landmark: LandmarkSuggestion) => void;
   /** v23.87 ③ — 추천 랜드마크 1탭 추가 직후 타임라인 위 다음 행동 안내(지도 보기 · 다음 장소 추가) */
   landmarkFollowUp?: { title: string } | null;
+  /** v23.149 ① — 일정 상단에 '이 기기에만 저장' 미니 칩(44px 누름 영역)이 떠 있는 동안 요약 카드의 ⓘ 토글을 비켜 준다. */
+  miniChipShown?: boolean;
   onReorder: (orderedIds: string[]) => void;
   /** 목표 예산(원) — 0이면 미설정. 설정 시 요약 바에 '남은 예산' 칩을 보여 준다. */
   budget?: number;
@@ -632,6 +635,14 @@ export function TimelineTab({
    * 기본은 칩 한 줄로 접고, 꺾쇠를 누를 때만 펼친다(화면당 40px 회수).
    */
   const [budgetOpen, setBudgetOpen] = useState(false);
+  /**
+   * v23.149 ① — 상세 화면 상단 5단 스택 완화 1단계.
+   * 요약 카드 밖에서 한 줄(17px + 12px 간격)을 차지하던 '장소 데이터 안내'(timeline-data-note)를
+   * 카드 안 접이식 ⓘ 로 흡수한다 — 기본은 접힘(헤더·Day 탭·게스트 띠·요약 카드 4단),
+   * ⓘ 를 누르면 카드 안 구분선 아래에 같은 문구·Info 아이콘·12px ink-mute 그대로 펼쳐진다.
+   * 접힌 펼침 상태를 따로 저장하지 않고 방문 중에만 유지한다(budgetOpen 과 같은 방식).
+   */
+  const [dataNoteOpen, setDataNoteOpen] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -766,19 +777,48 @@ export function TimelineTab({
       {/* v23.148 ② — 요약 카드 세로 여백 다이어트(8→6px): 타임라인 본문에 4px 더 내준다. 32px 버튼(새로 예산·편집) 높이는 그대로. */}
       {(local.length > 0 || budget > 0 || editing) && !(landmarkFollowUp && budget === 0 && !editing) && (
       <div className="rounded-box border border-hairline bg-white px-3 py-1.5" data-testid="timeline-summary">
-        <div className="flex items-baseline justify-between gap-2 text-[12px] text-ink-mute">
-          <span className="min-w-0 truncate">
-            <strong className="font-bold text-ink">
-              {tr(`장소 ${placeCount}곳`, placeCount === 1 ? '1 place' : `${placeCount} places`)}
-              {simpleMemos > 0
-                ? tr(` · 메모 ${simpleMemos}개`, simpleMemos === 1 ? ' · 1 note' : ` · ${simpleMemos} notes`)
-                : ''}
-            </strong>
-            {actions.offlineSavedAt && (
-              <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0B6E3B]">
-                {tr('오프라인 저장됨', 'Offline saved')}
-              </span>
+        <div className="flex items-center justify-between gap-2 text-[12px] text-ink-mute">
+          <span className="flex min-w-0 items-center gap-0.5">
+            {/* v23.149 ① — 장소 데이터 안내를 카드 안 접이식 ⓘ 로: 보이는 원 24px · 손가락 영역 after 32px.
+                랜드마크 후속 안내 중에는 바로 위 '이 기기에만 저장' 미니 칩의 44px 누름 영역(아래 18px)이 닿지 않게
+                토글을 잠시 숨긴다(안내를 닫으면 돌아온다 · v2391 ②-2 겹침 0). */}
+            {coordKinds.total > 0 && !landmarkFollowUp && !miniChipShown && (
+              <button
+                type="button"
+                onClick={() => setDataNoteOpen((v) => !v)}
+                aria-expanded={dataNoteOpen}
+                aria-controls={dataNoteOpen ? 'timeline-data-note' : undefined}
+                aria-label={
+                  dataNoteOpen
+                    ? tr('장소 정보 안내 접기', 'Hide the place data note')
+                    : tr('장소 정보 안내 보기', 'Show the place data note')
+                }
+                title={
+                  dataNoteOpen
+                    ? tr('장소 정보 안내 접기', 'Hide the place data note')
+                    : tr('장소 정보 안내 보기 (이름·좌표·평점·영업시간·거리 기준)', 'Show the place data note')
+                }
+                data-testid="timeline-data-note-toggle"
+                className={`relative -ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full after:absolute after:-inset-1 after:content-[''] active:bg-[#F2F4F6] ${
+                  dataNoteOpen ? 'text-brand' : 'text-ink-faint'
+                }`}
+              >
+                <Info size={13} aria-hidden="true" />
+              </button>
             )}
+            <span className="min-w-0 truncate">
+              <strong className="font-bold text-ink">
+                {tr(`장소 ${placeCount}곳`, placeCount === 1 ? '1 place' : `${placeCount} places`)}
+                {simpleMemos > 0
+                  ? tr(` · 메모 ${simpleMemos}개`, simpleMemos === 1 ? ' · 1 note' : ` · ${simpleMemos} notes`)
+                  : ''}
+              </strong>
+              {actions.offlineSavedAt && (
+                <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0B6E3B]">
+                  {tr('오프라인 저장됨', 'Offline saved')}
+                </span>
+              )}
+            </span>
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
             {placeCount > 0 && (
@@ -853,34 +893,39 @@ export function TimelineTab({
             )}
           </p>
         )}
-      </div>
-      )}
-
-      {/* v23.146 ① — 장소 카드마다 반복하던 방어 문구를 맨 위 한 곳으로: 이 날 좌표 있는 장소가 있을 때만 한 줄.
-          랜드마크 후속 안내 중에는 summary 와 같은 이유로 잠시 숨긴다(첫 장소·지도 카드가 첫 화면 안에 오도록 — v23.102 ④-b). */}
-      {coordKinds.total > 0 && !(landmarkFollowUp && budget === 0 && !editing) && (
-        <p
-          className="-mt-2 flex items-start gap-1 px-1 text-[12px] leading-snug text-ink-mute"
-          data-testid="timeline-data-note"
-        >
-          <Info size={12} className="mt-[2px] shrink-0 text-ink-faint" aria-hidden="true" />
-          <span className="min-w-0 break-keep">
-            {coordKinds.abroad > 0 && coordKinds.domestic > 0
-              ? tr(
-                  '국내는 이름·좌표만 저장 · 해외는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정',
-                  'Domestic: name and coordinates only · abroad: from OpenStreetMap · no ratings or hours · straight-line estimate',
-                )
-              : coordKinds.abroad > 0
+        {/*
+         * v23.146 ① — 장소 카드마다 반복하던 방어 문구를 맨 위 한 곳으로 모은다(이 날 좌표 있는 장소가 있을 때만).
+         * v23.149 ① — 그 한 곳을 카드 밖 별도 줄 → 카드 안 접이식 ⓘ 본문으로 옮긴다(기본 접힘).
+         * 같은 문구·Info 아이콘·12px ink-mute·leading-snug 그대로, 카드 안 얇은 구분선 아래에 펼쳐진다.
+         * 랜드마크 후속 안내·미니 칩 중에는 토글을 숨기므로(gemini 교차검증 [중]) 안내 본문도 함께 숨겨
+         * '열려 있는데 닫을 버튼이 없는' 고립을 막는다(예산이 있어 요약 카드가 남는 경우 포함).
+         */}
+        {dataNoteOpen && coordKinds.total > 0 && !landmarkFollowUp && !miniChipShown && (
+          <p
+            id="timeline-data-note"
+            className="mt-1 flex items-start gap-1 border-t border-hairline px-0.5 pt-1 text-[12px] leading-snug text-ink-mute"
+            data-testid="timeline-data-note"
+          >
+            <Info size={12} className="mt-[2px] shrink-0 text-ink-faint" aria-hidden="true" />
+            <span className="min-w-0 break-keep">
+              {coordKinds.abroad > 0 && coordKinds.domestic > 0
                 ? tr(
-                    '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정',
-                    'Abroad places come from OSM · no ratings or hours · straight-line estimate',
+                    '국내는 이름·좌표만 저장 · 해외는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정',
+                    'Domestic: name and coordinates only · abroad: from OpenStreetMap · no ratings or hours · straight-line estimate',
                   )
-                : tr(
-                    '장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정',
-                    'Place data is name and coordinates only · no ratings or hours · straight-line estimate',
-                  )}
-          </span>
-        </p>
+                : coordKinds.abroad > 0
+                  ? tr(
+                      '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정',
+                      'Abroad places come from OSM · no ratings or hours · straight-line estimate',
+                    )
+                  : tr(
+                      '장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정',
+                      'Place data is name and coordinates only · no ratings or hours · straight-line estimate',
+                    )}
+            </span>
+          </p>
+        )}
+      </div>
       )}
 
       {editing && (

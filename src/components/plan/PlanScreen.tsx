@@ -2755,6 +2755,9 @@ export function PlanScreen({
           </div>
         )}
         {/*
+         * v23.149 ① — 이 미니 칩이 떠 있는 동안에는 요약 카드의 ⓘ 데이터 안내 토글을 잠시 숨긴다(TimelineTab).
+         * 칩의 44px 누름 영역(아래로 18px 확장)이 바로 아래 카드 왼쪽의 24px 토글 윗변과 5px 겹치던 것을,
+         * 누름 영역은 그대로 두고 토글만 비켜 준다(안내를 닫으면 토글이 돌아온다).
          * v23.90 ③ — 랜드마크 후속 안내 중에도 '이 기기에만 저장' 상태를 잃지 않게 미니 칩 하나를 남긴다.
          * v23.89 에서 겹침을 줄이려 띠를 통째로 숨겼더니, 정작 첫 장소를 담은 직후(가장 필요한 순간)에
          * 저장 위치 경고가 사라지는 역설이 생겼다(Claude Haiku 5.5). 두 층으로 쌓지 않고 20px 알약 하나만 둔다.
@@ -2811,6 +2814,7 @@ export function PlanScreen({
             landmarkSuggestions={landmarkSuggestions}
             onAddLandmark={quickAddLandmark}
             landmarkFollowUp={landmarkFollowUp && landmarkFollowUpReady ? landmarkFollowUp : null}
+            miniChipShown={guestStripShown && Boolean(landmarkFollowUp) && dayItems.length > 0}
             onReorder={reorder}
             commentCounts={commentCounts}
             dayNumber={day}

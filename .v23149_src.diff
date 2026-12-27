@@ -1,0 +1,278 @@
+diff --git a/package.json b/package.json
+index 1915085..a88f7b6 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.148",
++  "version": "0.8.149",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -424,7 +424,10 @@
+     "v23147-live-shots": "node scripts/v23147-live-shots.mjs",
+     "verify:v23148": "node scripts/v23148-check.mjs",
+     "v23148-live-shots": "node scripts/v23148-live-shots.mjs",
+-    "verify:v23148:unit": "node_modules/.bin/esbuild scripts/v23148-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23148-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23148-unit.mjs qa-results/v23148-unit.json"
++    "verify:v23148:unit": "node_modules/.bin/esbuild scripts/v23148-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23148-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23148-unit.mjs qa-results/v23148-unit.json",
++    "verify:v23149": "node scripts/v23149-check.mjs",
++    "v23149-live-shots": "node scripts/v23149-live-shots.mjs",
++    "verify:v23149:unit": "node_modules/.bin/esbuild scripts/v23149-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23149-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23149-unit.mjs qa-results/v23149-unit.json"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 1153b24..52e77bf 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.148';
++const VERSION = 'moaplan-v23.149';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 8796621..27a5ff3 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -448,21 +448,16 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+       <details className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5" data-testid="pro-terms-accordion">
+         <summary className="cursor-pointer list-none text-[12px] font-bold text-ink-soft">
+           <span className="inline-flex items-center gap-1">
+-            {tr('자세한 이용 안내 (가격·결제·환불·체험 조건)', 'Details (price, billing, refunds, trial)')}
++            {tr('자세한 이용 안내 (가격·결제·환불)', 'Details (price, billing, refunds)')}
+             <span className="text-ink-mute transition-transform group-open:rotate-180">▾</span>
+           </span>
+         </summary>
+-        <div className="mb-0.5 mt-1 flex flex-wrap items-center gap-1" data-testid="pro-terms-chips">
+-          <span className="rounded-full bg-[#EEF4FF] px-1.5 py-[1px] text-[12px] font-bold leading-4 text-brand-700">
+-            {tr('30일 체험', '30-day trial')}
+-          </span>
+-          <span className="rounded-full bg-[#EEF4FF] px-1.5 py-[1px] text-[12px] font-bold leading-4 text-brand-700">
+-            {tr('자동 갱신 없음', 'Never auto-renews')}
+-          </span>
+-          <span className="rounded-full bg-[#EEF4FF] px-1.5 py-[1px] text-[12px] font-bold leading-4 text-brand-700">
+-            {tr('환불 7일', '7-day withdrawal')}
+-          </span>
+-        </div>
++        {/*
++         * v23.149 ② — 05b 페이월 텍스트 과밀 다이어트: 펼침 맨 위의 요약 칩 행(30일 체험 · 자동 갱신 없음 · 환불 7일)이
++         * 바로 아래 12개 불릿의 같은 세 사실을 두 번 말하던 중복을 걷는다(행 24px + 여백 · 약관 아코디언 429→407px).
++         * 세 사실은 불릿에 그대로 남고(12문장·사실 불변), 칩 행이 사라진 자리만큼 첫 묶음이 위로 올라온다.
++         * 요약 라벨도 '자세한 이용 안내 (가격·결제·환불)'로 줄여 본문과 겹치는 '체험 조건' 꼬리를 덜었다.
++         */}
+         {/*
+          * v23.87 ① — 불릿 7줄이 길게 이어져 펼치면 스크롤 피로가 남았다(3자 공통 지적 · Gemini 제안).
+          * 같은 사실을 하나도 줄이지 않고 '가격·자동 갱신 없음 / 환불·플랫폼 / 데이터·복원' 3묶음으로 묶는다.
+@@ -481,7 +476,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+         {/* v23.131 ③ — Gemini Pro(05b-paywall-example·360): 아코디언 본문 12px 보조 글자가 연해 읽기 힘들다.
+             본문을 한 단계 진하게(text-ink-soft #4E5968 → text-ink #191F28 · 흰 배경 대비 7.1 → 16:1) 올린다.
+             묶음 제목은 그대로 extrabold ink 라 무게로 위계를 가른다(12px/18px·불릿 사실·높이 계약 불변). */}
+-        <div className="mt-1 space-y-0.5 text-[12px] leading-[17px] text-ink" data-testid="pro-terms-groups">
++        <div className="mb-0.5 mt-0.5 space-y-0.5 text-[12px] leading-[17px] text-ink" data-testid="pro-terms-groups">
+           <div data-testid="pro-terms-group-now" className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]">
+             <p className="flex items-center gap-1.5 font-extrabold leading-[17px] text-ink">
+               <span aria-hidden className="h-3 w-[3px] shrink-0 rounded-full bg-brand" />
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index f40e929..33ef005 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -2755,6 +2755,9 @@ export function PlanScreen({
+           </div>
+         )}
+         {/*
++         * v23.149 ① — 이 미니 칩이 떠 있는 동안에는 요약 카드의 ⓘ 데이터 안내 토글을 잠시 숨긴다(TimelineTab).
++         * 칩의 44px 누름 영역(아래로 18px 확장)이 바로 아래 카드 왼쪽의 24px 토글 윗변과 5px 겹치던 것을,
++         * 누름 영역은 그대로 두고 토글만 비켜 준다(안내를 닫으면 토글이 돌아온다).
+          * v23.90 ③ — 랜드마크 후속 안내 중에도 '이 기기에만 저장' 상태를 잃지 않게 미니 칩 하나를 남긴다.
+          * v23.89 에서 겹침을 줄이려 띠를 통째로 숨겼더니, 정작 첫 장소를 담은 직후(가장 필요한 순간)에
+          * 저장 위치 경고가 사라지는 역설이 생겼다(Claude Haiku 5.5). 두 층으로 쌓지 않고 20px 알약 하나만 둔다.
+@@ -2811,6 +2814,7 @@ export function PlanScreen({
+             landmarkSuggestions={landmarkSuggestions}
+             onAddLandmark={quickAddLandmark}
+             landmarkFollowUp={landmarkFollowUp && landmarkFollowUpReady ? landmarkFollowUp : null}
++            miniChipShown={guestStripShown && Boolean(landmarkFollowUp) && dayItems.length > 0}
+             onReorder={reorder}
+             commentCounts={commentCounts}
+             dayNumber={day}
+diff --git a/src/components/plan/TimelineTab.tsx b/src/components/plan/TimelineTab.tsx
+index 5a56da9..66b98a6 100644
+--- a/src/components/plan/TimelineTab.tsx
++++ b/src/components/plan/TimelineTab.tsx
+@@ -562,6 +562,7 @@ export function TimelineTab({
+   landmarkSuggestions = [],
+   onAddLandmark,
+   landmarkFollowUp = null,
++  miniChipShown = false,
+   onReorder,
+   budget = 0,
+   spent = 0,
+@@ -599,6 +600,8 @@ export function TimelineTab({
+   onAddLandmark?: (landmark: LandmarkSuggestion) => void;
+   /** v23.87 ③ — 추천 랜드마크 1탭 추가 직후 타임라인 위 다음 행동 안내(지도 보기 · 다음 장소 추가) */
+   landmarkFollowUp?: { title: string } | null;
++  /** v23.149 ① — 일정 상단에 '이 기기에만 저장' 미니 칩(44px 누름 영역)이 떠 있는 동안 요약 카드의 ⓘ 토글을 비켜 준다. */
++  miniChipShown?: boolean;
+   onReorder: (orderedIds: string[]) => void;
+   /** 목표 예산(원) — 0이면 미설정. 설정 시 요약 바에 '남은 예산' 칩을 보여 준다. */
+   budget?: number;
+@@ -632,6 +635,14 @@ export function TimelineTab({
+    * 기본은 칩 한 줄로 접고, 꺾쇠를 누를 때만 펼친다(화면당 40px 회수).
+    */
+   const [budgetOpen, setBudgetOpen] = useState(false);
++  /**
++   * v23.149 ① — 상세 화면 상단 5단 스택 완화 1단계.
++   * 요약 카드 밖에서 한 줄(17px + 12px 간격)을 차지하던 '장소 데이터 안내'(timeline-data-note)를
++   * 카드 안 접이식 ⓘ 로 흡수한다 — 기본은 접힘(헤더·Day 탭·게스트 띠·요약 카드 4단),
++   * ⓘ 를 누르면 카드 안 구분선 아래에 같은 문구·Info 아이콘·12px ink-mute 그대로 펼쳐진다.
++   * 접힌 펼침 상태를 따로 저장하지 않고 방문 중에만 유지한다(budgetOpen 과 같은 방식).
++   */
++  const [dataNoteOpen, setDataNoteOpen] = useState(false);
+   const sensors = useSensors(
+     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+@@ -766,19 +777,48 @@ export function TimelineTab({
+       {/* v23.148 ② — 요약 카드 세로 여백 다이어트(8→6px): 타임라인 본문에 4px 더 내준다. 32px 버튼(새로 예산·편집) 높이는 그대로. */}
+       {(local.length > 0 || budget > 0 || editing) && !(landmarkFollowUp && budget === 0 && !editing) && (
+       <div className="rounded-box border border-hairline bg-white px-3 py-1.5" data-testid="timeline-summary">
+-        <div className="flex items-baseline justify-between gap-2 text-[12px] text-ink-mute">
+-          <span className="min-w-0 truncate">
+-            <strong className="font-bold text-ink">
+-              {tr(`장소 ${placeCount}곳`, placeCount === 1 ? '1 place' : `${placeCount} places`)}
+-              {simpleMemos > 0
+-                ? tr(` · 메모 ${simpleMemos}개`, simpleMemos === 1 ? ' · 1 note' : ` · ${simpleMemos} notes`)
+-                : ''}
+-            </strong>
+-            {actions.offlineSavedAt && (
+-              <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0B6E3B]">
+-                {tr('오프라인 저장됨', 'Offline saved')}
+-              </span>
++        <div className="flex items-center justify-between gap-2 text-[12px] text-ink-mute">
++          <span className="flex min-w-0 items-center gap-0.5">
++            {/* v23.149 ① — 장소 데이터 안내를 카드 안 접이식 ⓘ 로: 보이는 원 24px · 손가락 영역 after 32px.
++                랜드마크 후속 안내 중에는 바로 위 '이 기기에만 저장' 미니 칩의 44px 누름 영역(아래 18px)이 닿지 않게
++                토글을 잠시 숨긴다(안내를 닫으면 돌아온다 · v2391 ②-2 겹침 0). */}
++            {coordKinds.total > 0 && !landmarkFollowUp && !miniChipShown && (
++              <button
++                type="button"
++                onClick={() => setDataNoteOpen((v) => !v)}
++                aria-expanded={dataNoteOpen}
++                aria-controls="timeline-data-note"
++                aria-label={
++                  dataNoteOpen
++                    ? tr('장소 정보 안내 접기', 'Hide the place data note')
++                    : tr('장소 정보 안내 보기', 'Show the place data note')
++                }
++                title={
++                  dataNoteOpen
++                    ? tr('장소 정보 안내 접기', 'Hide the place data note')
++                    : tr('장소 정보 안내 보기 (이름·좌표·평점·영업시간·거리 기준)', 'Show the place data note')
++                }
++                data-testid="timeline-data-note-toggle"
++                className={`relative -ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full after:absolute after:-inset-1 after:content-[''] active:bg-[#F2F4F6] ${
++                  dataNoteOpen ? 'text-brand' : 'text-ink-faint'
++                }`}
++              >
++                <Info size={13} aria-hidden="true" />
++              </button>
+             )}
++            <span className="min-w-0 truncate">
++              <strong className="font-bold text-ink">
++                {tr(`장소 ${placeCount}곳`, placeCount === 1 ? '1 place' : `${placeCount} places`)}
++                {simpleMemos > 0
++                  ? tr(` · 메모 ${simpleMemos}개`, simpleMemos === 1 ? ' · 1 note' : ` · ${simpleMemos} notes`)
++                  : ''}
++              </strong>
++              {actions.offlineSavedAt && (
++                <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0B6E3B]">
++                  {tr('오프라인 저장됨', 'Offline saved')}
++                </span>
++              )}
++            </span>
+           </span>
+           <span className="flex shrink-0 items-center gap-1.5">
+             {placeCount > 0 && (
+@@ -853,34 +893,38 @@ export function TimelineTab({
+             )}
+           </p>
+         )}
+-      </div>
+-      )}
+-
+-      {/* v23.146 ① — 장소 카드마다 반복하던 방어 문구를 맨 위 한 곳으로: 이 날 좌표 있는 장소가 있을 때만 한 줄.
+-          랜드마크 후속 안내 중에는 summary 와 같은 이유로 잠시 숨긴다(첫 장소·지도 카드가 첫 화면 안에 오도록 — v23.102 ④-b). */}
+-      {coordKinds.total > 0 && !(landmarkFollowUp && budget === 0 && !editing) && (
+-        <p
+-          className="-mt-2 flex items-start gap-1 px-1 text-[12px] leading-snug text-ink-mute"
+-          data-testid="timeline-data-note"
+-        >
+-          <Info size={12} className="mt-[2px] shrink-0 text-ink-faint" aria-hidden="true" />
+-          <span className="min-w-0 break-keep">
+-            {coordKinds.abroad > 0 && coordKinds.domestic > 0
+-              ? tr(
+-                  '국내는 이름·좌표만 저장 · 해외는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정',
+-                  'Domestic: name and coordinates only · abroad: from OpenStreetMap · no ratings or hours · straight-line estimate',
+-                )
+-              : coordKinds.abroad > 0
++        {/*
++         * v23.146 ① — 장소 카드마다 반복하던 방어 문구를 맨 위 한 곳으로 모은다(이 날 좌표 있는 장소가 있을 때만).
++         * v23.149 ① — 그 한 곳을 카드 밖 별도 줄 → 카드 안 접이식 ⓘ 본문으로 옮긴다(기본 접힘).
++         * 같은 문구·Info 아이콘·12px ink-mute·leading-snug 그대로, 카드 안 얇은 구분선 아래에 펼쳐진다.
++         * 랜드마크 후속 안내 중에는 summary 카드 자체를 숨기므로 이 안내도 함께 비켜 준다(v23.102 ④-b).
++         */}
++        {dataNoteOpen && coordKinds.total > 0 && (
++          <p
++            id="timeline-data-note"
++            className="mt-1 flex items-start gap-1 border-t border-hairline px-0.5 pt-1 text-[12px] leading-snug text-ink-mute"
++            data-testid="timeline-data-note"
++          >
++            <Info size={12} className="mt-[2px] shrink-0 text-ink-faint" aria-hidden="true" />
++            <span className="min-w-0 break-keep">
++              {coordKinds.abroad > 0 && coordKinds.domestic > 0
+                 ? tr(
+-                    '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정',
+-                    'Abroad places come from OSM · no ratings or hours · straight-line estimate',
++                    '국내는 이름·좌표만 저장 · 해외는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정',
++                    'Domestic: name and coordinates only · abroad: from OpenStreetMap · no ratings or hours · straight-line estimate',
+                   )
+-                : tr(
+-                    '장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정',
+-                    'Place data is name and coordinates only · no ratings or hours · straight-line estimate',
+-                  )}
+-          </span>
+-        </p>
++                : coordKinds.abroad > 0
++                  ? tr(
++                      '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정',
++                      'Abroad places come from OSM · no ratings or hours · straight-line estimate',
++                    )
++                  : tr(
++                      '장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정',
++                      'Place data is name and coordinates only · no ratings or hours · straight-line estimate',
++                    )}
++            </span>
++          </p>
++        )}
++      </div>
+       )}
+ 
+       {editing && (
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 0c5a908..556f01c 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.148';
+-export const BUILD_TAG = 'v23.148';
++export const APP_VERSION = '0.8.149';
++export const BUILD_TAG = 'v23.149';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

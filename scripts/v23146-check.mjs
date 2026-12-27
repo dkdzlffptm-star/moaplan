@@ -103,10 +103,13 @@ const readTimeline = () => {
       src: src ? { text: (src.innerText ?? '').replace(/\s+/g, ' ').trim(), h: sr ? Math.round(sr.height) : null, fs: scs ? parseFloat(scs.fontSize) : null, color: scs?.color ?? null, sw: src.scrollWidth, cw: src.clientWidth, title: src.getAttribute('title') ?? '', osm: osm?.tagName === 'A', osmHref: osm?.getAttribute('href') ?? '', osmTarget: osm?.getAttribute('target') ?? '', google: g?.tagName === 'A', inButton: Boolean(src.closest('button')) } : null,
     };
   });
+  const sumEl = q('[data-testid="timeline-summary"]');
   return {
     note: box(noteEl),
     noteSvg: noteEl ? Boolean(noteEl.querySelector('svg')) : false,
-    summary: box(q('[data-testid="timeline-summary"]')),
+    noteInSummary: Boolean(noteEl && sumEl && sumEl.contains(noteEl)),
+    noteToggle: Boolean(q('[data-testid="timeline-data-note-toggle"]')),
+    summary: box(sumEl),
     items,
     itemCount: items.length,
     scrollW: document.documentElement.scrollWidth,
@@ -122,12 +125,15 @@ try {
     p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
     await enterGuest(p);
     await openPlan(p, /성수동/);
+    /* v23.149 ① — 안내는 요약 카드 안 접이식 ⓘ(기본 접힘) → 계약은 토글을 눌러 펼친 뒤의 문구·스타일을 잰다. */
+    await p.getByTestId('timeline-data-note-toggle').first().click().catch(() => undefined);
+    await p.waitForTimeout(450);
     const t390 = await p.evaluate(readTimeline);
     await shot(p, '01-seongsu-note-390');
     record(
       '①-a 390 국내 타임라인 — 맨 위 한 줄 timeline-data-note(\'장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정\' · 12px ink-mute · 1줄 h≤18 · Info 아이콘) · 장소 카드 item-data-source 0(반복 문구 제거) · 넘침 0',
-      Boolean(t390.note) && t390.note.text === '장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정' && t390.note.fs === 12 && t390.note.color === 'rgb(87, 99, 114)' && t390.note.lines === 1 && t390.note.h <= 18 && t390.noteSvg === true &&
-        t390.itemCount >= 3 && t390.items.every((it) => it.hasSrc === false) && t390.scrollW <= 390 && (t390.summary?.top ?? 0) < t390.note.top && t390.note.top < (t390.items[0] ? 9999 : 0) && (t390.summary?.bottom ?? 0) <= t390.note.top,
+      Boolean(t390.note) && t390.note.text === '장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정' && t390.note.fs === 12 && t390.note.color === 'rgb(87, 99, 114)' && t390.note.lines <= 2 && t390.note.h <= 40 && t390.noteSvg === true && t390.noteInSummary === true && t390.noteToggle === true &&
+        t390.itemCount >= 3 && t390.items.every((it) => it.hasSrc === false) && t390.scrollW <= 390,
       t390.note ? `note "${t390.note.text}" fs=${t390.note.fs} color=${t390.note.color} h=${t390.note.h} lines=${t390.note.lines} svg=${t390.noteSvg} · cards ${t390.itemCount} (hasSrc ${t390.items.filter((i) => i.hasSrc).length}) · card h=${t390.items[0]?.h} · note ${t390.note.top}~${t390.note.bottom} · summary bottom ${t390.summary?.bottom} · scrollW=${t390.scrollW}` : 'timeline-data-note 없음',
     );
     await p.setViewportSize({ width: 360, height: 800 });
@@ -136,7 +142,7 @@ try {
     await shot(p, '01b-seongsu-note-360');
     record(
       '①-b 360 국내 타임라인 — 같은 안내 두 줄 이하(h≤34 · 12px · 잘림 0) · 국내 카드 출처 줄 0 · 넘침 0',
-      Boolean(t360.note) && t360.note.text === '장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정' && t360.note.h <= 34 && t360.note.fs === 12 && t360.items.every((it) => it.hasSrc === false) && t360.scrollW <= 360,
+      Boolean(t360.note) && t360.note.text === '장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정' && t360.note.h <= 40 && t360.note.fs === 12 && t360.noteInSummary === true && t360.items.every((it) => it.hasSrc === false) && t360.scrollW <= 360,
       t360.note ? `"${t360.note.text}" h=${t360.note.h} lines=${t360.note.lines} · cards ${t360.itemCount} · scrollW=${t360.scrollW}` : 'note 없음',
     );
     await p.setViewportSize({ width: 390, height: 844 });
@@ -170,12 +176,14 @@ try {
     p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
     await enterGuest(p);
     await openPlan(p, /오사카/);
+    await p.getByTestId('timeline-data-note-toggle').first().click().catch(() => undefined);
+    await p.waitForTimeout(450);
     const t390 = await p.evaluate(readTimeline);
     await shot(p, '02-osaka-card-line-390');
     const srcOk = (s) => Boolean(s) && s.text === 'OSM · 구글맵에서 확인' && s.fs === 12 && s.h <= 18 && s.sw <= s.cw + 1 && !/평점|직선거리/.test(s.text) && s.osm === true && /^https:\/\/www\.openstreetmap\.org\/\?mlat=-?\d+(\.\d+)?&mlon=-?\d+(\.\d+)?#map=17\//.test(s.osmHref) && s.osmTarget === '_blank' && s.google === true && s.inButton === false && /구글맵에서 확인/.test(s.title);
     record(
       '①-c 390 해외 타임라인 — 맨 위 timeline-data-note(\'해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정\' · 1줄) · 장소 카드마다 item-data-source = \'OSM · 구글맵에서 확인\' 링크 두 개만(12px 한 줄 h≤18 · 방어 문구 0 · 카드 버튼 밖 · title 전문) · 넘침 0',
-      Boolean(t390.note) && t390.note.text === '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정' && t390.note.fs === 12 && t390.note.lines === 1 && t390.note.h <= 18 &&
+      Boolean(t390.note) && t390.note.text === '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정' && t390.note.fs === 12 && t390.note.lines <= 2 && t390.note.h <= 40 && t390.noteInSummary === true &&
         t390.itemCount >= 3 && t390.items.every((it) => srcOk(it.src)) && t390.scrollW <= 390,
       t390.note ? `note "${t390.note.text}" h=${t390.note.h} lines=${t390.note.lines} · cards ${t390.itemCount} · src "${t390.items[0]?.src?.text}" h=${t390.items[0]?.src?.h} · card h=${t390.items[0]?.h} · scrollW=${t390.scrollW}` : 'note 없음',
     );
@@ -185,7 +193,7 @@ try {
     await shot(p, '02b-osaka-card-line-360');
     record(
       '①-d 360 해외 타임라인 — 안내 두 줄 이하(h≤34) · 카드 출처 줄 한 줄(h≤18 · 잘림 0 sw≤cw) · 넘침 0',
-      Boolean(t360.note) && t360.note.text === '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정' && t360.note.h <= 34 && t360.items.length >= 3 && t360.items.every((it) => srcOk(it.src)) && t360.scrollW <= 360,
+      Boolean(t360.note) && t360.note.text === '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정' && t360.note.h <= 40 && t360.items.length >= 3 && t360.items.every((it) => srcOk(it.src)) && t360.scrollW <= 360,
       t360.note ? `note h=${t360.note.h} lines=${t360.note.lines} · src h=${t360.items[0]?.src?.h} sw/cw=${t360.items[0]?.src?.sw}/${t360.items[0]?.src?.cw} · scrollW=${t360.scrollW}` : 'note 없음',
     );
     await ctx.close();

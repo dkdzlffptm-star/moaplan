@@ -30,13 +30,11 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 05b 페이월 구분 카드 다이어트 — 요약 칩 3개 한 줄 · 구분 카드 3장(#F4F7FB·12px·py-[3px]·브랜드 막대) · 12px/17px · 12사실 유지 · h ≤ 450', () => {
+check('① 05b 페이월 구분 카드 다이어트 — 요약 칩 행 0(v23.149 ②) · 구분 카드 3장(#F4F7FB·12px·py-[3px]·브랜드 막대) · 12px/17px · 12사실 유지 · h ≤ 450', () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/data-testid="pro-terms-chips"/.test(pro), '요약 칩 행(pro-terms-chips)이 없다');
-  const chipsAt = pro.indexOf('data-testid="pro-terms-chips"');
-  const chips = pro.slice(chipsAt, pro.indexOf('data-testid="pro-terms-groups"'));
-  for (const t of ["'30일 체험'", "'자동 갱신 없음'", "'환불 7일'"]) ok(chips.includes(t), `요약 칩이 빠졌다: ${t}`);
-  ok((chips.match(/rounded-full bg-\[#EEF4FF\] px-1\.5 py-\[1px\] text-\[12px\] font-bold leading-4 text-brand-700/g) ?? []).length === 3, '요약 칩 3개 스타일이 다르다');
+  /* v23.149 ② — 중복 요약 칩 행(pro-terms-chips: 30일 체험 · 자동 갱신 없음 · 환불 7일)은 바로 아래 12 불릿이 같은 세 사실을
+     두 번 말해 걷었다(약관 아코디언 429→407px). 세 사실은 불릿에 그대로 있다. */
+  ok(!/data-testid="pro-terms-chips"/.test(pro), '중복 요약 칩 행(pro-terms-chips)이 남았다(v23.149 ② 제거)');
   const start = pro.indexOf('data-testid="pro-terms-groups"');
   ok(start > 0, 'pro-terms-groups 가 없다');
   const block = pro.slice(start - 200, pro.indexOf('</details>', start));
@@ -109,8 +107,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.148$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.148', pkg.version);
+  ok(/^v23\.149$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.149', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23135"/.test(scripts) && /"verify:v23135:unit"/.test(scripts) && /"v23135-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23135-live-shots.mjs'), 'v23135-live-shots 스크립트 파일이 없다');

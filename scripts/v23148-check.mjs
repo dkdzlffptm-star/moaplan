@@ -205,7 +205,7 @@ try {
     p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
     await enterGuest(p);
     await openPlan(p, /성수동/);
-    for (const [w, h, headerMax, noteBottomMax] of [[390, 844, 101, 260], [360, 800, 101, 276]]) {
+    for (const [w, h, headerMax, noteBottomMax] of [[390, 844, 101, 231], [360, 800, 101, 231]]) {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(450);
       await p.evaluate(() => window.scrollTo(0, 0));
@@ -216,14 +216,15 @@ try {
         return {
           header: box('header'), dayTab: box('[data-testid="plan-tab-all"]'), dayTabH: tab ? Math.round(tab.getBoundingClientRect().height) : null,
           summary: box('[data-testid="timeline-summary"]'), note: box('[data-testid="timeline-data-note"]'),
+          toggle: box('[data-testid="timeline-data-note-toggle"]'),
           scrollW: document.documentElement.scrollWidth,
         };
       });
       await shot(p, `03-detail-top-density-${w}`);
       record(
-        `②-${w} 상세 상단 여백 — 헤더 101 유지 · Day 탭 줄 −4(탭 자체 44px 유지) · 요약 카드 50→46 · 안내 줄 바닥 269→259/285→275(≤${noteBottomMax}) · 넘침 0`,
-        (d.header?.h ?? 999) <= headerMax && d.dayTabH === 44 && (d.summary?.h ?? 999) <= 46 && (d.note?.b ?? 9999) <= noteBottomMax && (d.scrollW ?? 999) <= w,
-        d ? `header h=${d.header?.h} · dayTab b=${d.dayTab?.b} h=${d.dayTabH} · summary ${d.summary?.t}~${d.summary?.b} h=${d.summary?.h} · note b=${d.note?.b} · scrollW=${d.scrollW}` : '상세 상단 없음',
+        `②-${w} 상세 상단 여백 — 헤더 101 유지 · Day 탭 줄 −4(탭 자체 44px 유지) · 요약 카드 46 · v23.149 ① 접이식 ⓘ 로 카드 밖 안내 줄 0 · 요약 바닥 230(≤${noteBottomMax} · 전 257) · 넘침 0`,
+        (d.header?.h ?? 999) <= headerMax && d.dayTabH === 44 && (d.summary?.h ?? 999) <= 46 && d.note === null && (d.summary?.b ?? 9999) <= noteBottomMax && Boolean(d.toggle) && (d.scrollW ?? 999) <= w,
+        d ? `header h=${d.header?.h} · dayTab b=${d.dayTab?.b} h=${d.dayTabH} · summary ${d.summary?.t}~${d.summary?.b} h=${d.summary?.h} · note ${d.note ? '있음' : '0'} · toggle ${d.toggle ? d.toggle.w + '×' + d.toggle.h : '없음'} · scrollW=${d.scrollW}` : '상세 상단 없음',
       );
     }
     await ctx.close();
