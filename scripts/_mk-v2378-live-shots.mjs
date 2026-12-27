@@ -44,8 +44,8 @@ const gBlock = `  const emphAfter = await p.evaluate(() => {
     return { google: one('guest-sheet-link-google'), backup: one('guest-sheet-backup') };
   });
   rec(
-    '⑦-d 라이브 게스트 시트 — 백업 완료 뒤 2단계 Google 이 주 버튼(btn-primary · 브랜드 채움 rgb(49,134,255) · 흰 글자 · ≥46px · data-emphasis=primary) · 백업은 흰 테두리 보조(secondary)로 물러남 · h ≤ 743 · 스크롤 0',
-    Boolean(emphAfter.google && emphAfter.backup) && emphAfter.google?.emphasis === 'primary' && emphAfter.google?.bg === 'rgb(49, 134, 255)' && /255, 255, 255/.test(emphAfter.google?.color ?? '') && (emphAfter.google?.h ?? 0) >= 46 && emphAfter.backup?.emphasis === 'secondary' && emphAfter.backup?.bg === 'rgb(255, 255, 255)' && (emphAfter.backup?.h ?? 99) <= 44 && /백업 파일 다시 저장/.test(emphAfter.backup?.text ?? '') && Boolean(sheet2.dlg) && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (sheet2.h ?? 9999) <= 743 && sheet2.scrollW <= 390,
+    '⑦-d 라이브 게스트 시트 — 백업 완료 뒤 2단계 Google 이 주 버튼(btn-primary · 브랜드 채움 rgb(23, 95, 214) · 흰 글자 · ≥46px · data-emphasis=primary) · 백업은 흰 테두리 보조(secondary)로 물러남 · h ≤ 743 · 스크롤 0',
+    Boolean(emphAfter.google && emphAfter.backup) && emphAfter.google?.emphasis === 'primary' && emphAfter.google?.bg === 'rgb(23, 95, 214)' && /255, 255, 255/.test(emphAfter.google?.color ?? '') && (emphAfter.google?.h ?? 0) >= 46 && emphAfter.backup?.emphasis === 'secondary' && emphAfter.backup?.bg === 'rgb(255, 255, 255)' && (emphAfter.backup?.h ?? 99) <= 44 && /백업 파일 다시 저장/.test(emphAfter.backup?.text ?? '') && Boolean(sheet2.dlg) && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (sheet2.h ?? 9999) <= 743 && sheet2.scrollW <= 390,
     emphAfter.google ? \`Google "\${emphAfter.google.text.slice(0, 26)}" \${emphAfter.google.w}×\${emphAfter.google.h} bg=\${emphAfter.google.bg} color=\${emphAfter.google.color} emphasis=\${emphAfter.google.emphasis} · 백업 "\${emphAfter.backup?.text}" \${emphAfter.backup?.w}×\${emphAfter.backup?.h} bg=\${emphAfter.backup?.bg} emphasis=\${emphAfter.backup?.emphasis} · 시트 h=\${sheet2.h} scrollH=\${sheet2.scrollH}/\${sheet2.clientH}\` : 'Google 버튼 없음(데모/미노출)',
   );
   rec(

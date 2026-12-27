@@ -272,9 +272,9 @@ function SortableItem({
               );
             })()
           )}
-          {item.is_custom_place && !simpleMemo && <span className="chip bg-[#FFF6E5] text-[10px] text-[#9A6A00]">{t('timeline.customPin')}</span>}
+          {item.is_custom_place && !simpleMemo && <span className="chip bg-[#FFF6E5] text-[10px] text-[#7A5200]">{t('timeline.customPin')}</span>}
           {!timed && !simpleMemo && (
-            <span className="chip bg-[#FFF6E5] text-[10px] text-[#9A6A00]" data-testid="item-time-badge">
+            <span className="chip bg-[#FFF6E5] text-[10px] text-[#7A5200]" data-testid="item-time-badge">
               🕒 {tr('시간 미정', 'Time TBD')}
             </span>
           )}
@@ -344,7 +344,7 @@ function SortableItem({
               <button
                 type="button"
                 onClick={() => onDelete(item)}
-                className="-mr-1 ml-0.5 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border-l border-[#F2F4F6] pl-1 text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
+                className="-mr-1 ml-0.5 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border-l border-[#F2F4F6] pl-1 text-ink-faint active:bg-[#FFF1F2] active:text-[#B92F2F]"
                 aria-label={tr(`${item.title} 삭제`, `Delete ${item.title}`)}
                 data-testid="timeline-item-delete"
               >
@@ -732,7 +732,7 @@ export function TimelineTab({
                 : ''}
             </strong>
             {actions.offlineSavedAt && (
-              <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0F8A4B]">
+              <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0B6E3B]">
                 {tr('오프라인 저장됨', 'Offline saved')}
               </span>
             )}
@@ -761,7 +761,7 @@ export function TimelineTab({
                   type="button"
                   onClick={onOpenBudget}
                   className={`inline-flex min-h-[32px] shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-bold tabular-nums ${
-                    chipLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
+                    chipLeft < 0 ? 'bg-[#FFF1F2] text-[#B92F2F]' : 'bg-brand-50 text-brand'
                   }`}
                   data-testid="budget-chip"
                   aria-label={

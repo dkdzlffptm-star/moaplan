@@ -213,7 +213,7 @@ try {
         };
       });
       record(
-        `②-${w} 03c 배지·설명 간격과 핵심 제약 굵게(v23.126 ② 통일) — 배지 4개(390 한 줄 · 360 두 줄 유지) · 간격 2px(제공자 무관) · 좌우 여백 6px(390 · v23.127 ④)/4px(360) · 근거 상자 mt 2px(v23.142 ②)·py 2px·행간 17px · strong 600 '거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.' · 배지 4종 모두 strong 이 원문 안(en 포함) · innerText 원문 유지 · map-note ≤ 200 · 넘침 0`,
+        `②-${w} 03c 배지·설명 간격과 핵심 제약 굵게(v23.126 ② 통일) — 배지 4개(390 한 줄 · 360 두 줄 유지) · 간격 2px(제공자 무관) · 좌우 여백 6px(390 · v23.127 ④)/4px(360) · 근거 상자 mt 2px(v23.143 ②)·py 2px·행간 17px · strong 600 '거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.' · 배지 4종 모두 strong 이 원문 안(en 포함) · innerText 원문 유지 · map-note ≤ 200 · 넘침 0`,
         B0.n === 4 && B0.rows === (w === 390 ? 1 : 2) && B0.gap === 2 && B0.badges.every((b) => b.fs === 12 && b.padL === (w === 390 ? 6 : 4)) &&
           Boolean(B1.detail) && B1.detail?.text === 'OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.' &&
           B1.detail?.mt === '2px' && B1.detail?.py === '2px' && B1.detail?.lh === '17px' && B1.detail?.fs === 12 &&
@@ -349,7 +349,7 @@ try {
     });
     record(
       '⑤ 06b-guest-restore-prompt 단계별 안내(v23.126 ④) — guest-restore-howto 2단계(번호 1·2 원 · 12px) · "파일 선택 창이 열려요 → 위 백업 파일을 고르면 이 계정으로 불러와요" · 순서 단계→확인→파일→노트→안내→버튼 · dlg h ≤ 640 · 넘침 0',
-      Boolean(G && G.howto && G.go && G.note) && G.items.length === 2 && G.items[0].num === '1' && G.items[1].num === '2' && G.items[0].numBg === 'rgb(49, 134, 255)' &&
+      Boolean(G && G.howto && G.go && G.note) && G.items.length === 2 && G.items[0].num === '1' && G.items[1].num === '2' && G.items[0].numBg === 'rgb(23, 95, 214)' &&
         /'백업 파일에서 복원' 버튼을 누르면 파일 선택 창이 열려요\./.test(G.items[0].text ?? '') && /위 백업 파일\(moaplan-backup-날짜\.json\)을 고르면 이 계정으로 불러와요\./.test(G.items[1].text ?? '') &&
         G.howto?.fs === 12 && (G.howto?.t ?? 0) >= (G.note?.b ?? 9999) - 1 && (G.go?.t ?? 0) >= (G.howto?.b ?? 9999) - 1 &&
         (G.note?.t ?? 0) >= (G.file?.b ?? 9999) - 1 && (G.file?.t ?? 0) >= (G.check?.b ?? 9999) - 1 && (G.check?.t ?? 0) >= (G.steps?.b ?? 9999) - 1 &&

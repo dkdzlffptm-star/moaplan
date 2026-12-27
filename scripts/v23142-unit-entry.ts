@@ -1,11 +1,11 @@
 /**
- * v23.142 단위 검증 — 디자인·UI 개편 10탄 (직전 v23.141 평가 후보 반영 · 무료·웹 범위).
+ * v23.143 단위 검증 — 디자인·UI 개편 10탄 (직전 v23.141 평가 후보 반영 · 무료·웹 범위).
  *   ① 잔여 저대비 캡션 토큰 정비 — ink-mute #8B95A1(3.04:1)→#576372(6.12:1) · ink-faint #B0B8C1(2.01:1)→#5F6B7A(5.43:1)
  *      · 다크 faint #8b96a4 · placeholder #8792a1 · .mp-popup span · 오프라인 팩 HTML · /80 불투명 변형 제거
  *   ② 구간 칩 가로 스크롤 발견성 — 오른쪽 페이드(data-visible) + 첫 방문 1회 '옆으로 넘겨 보기' 힌트(누르면 70% 넘김 · 스크롤하면 기기에 남김)
  *   ③ 지도 높이 300px 절대 높이 — 로드·드래그·키보드 상한을 mapHeightLimit(=min(640, 화면 82%))으로 통일 · '크게 보기' 진입 강조(브랜드 라벨·테두리)
  *   ④ 게스트 전환 안내 — 기존 5곳(home-flow-guide · SuperappTour · login-guest-backup-note · GuestRestorePrompt · 06b) + 마이·홈·저장 시트 10곳 점검 → 중복 아닌 새 지점 없음(코드 추가 없음)
- *   ⑤ 버전·서비스 워커 표기 일치(0.8.142 / v23.142) · 검사 3종 등록
+ *   ⑤ 버전·서비스 워커 표기 일치(0.8.143 / v23.143) · 검사 3종 등록
  *
  *   npm run verify:v23142:unit
  */
@@ -98,7 +98,7 @@ check("② 구간 칩 가로 스크롤 발견성(RouteMap) — 오른쪽 페이�
   ok(/data-testid="route-map-segments-fade"/.test(wrap) && /data-visible=\{segMore \? 'true' : 'false'\}/.test(wrap) && /pointer-events-none absolute inset-y-0 right-0 w-9/.test(wrap) && /bg-gradient-to-l from-white/.test(wrap), '오른쪽 페이드 마스크가 아니다');
   ok(/data-testid="route-map-segments-hint"/.test(wrap) && /옆으로 넘겨 보기/.test(wrap) && /onClick=\{scrollSegsNext\}/.test(wrap), '첫 방문 힌트 칩이 없다');
   ok(/segMore && segHint && \(/.test(wrap), '힌트 표시 조건(더 넘길 것 + 첫 방문)이 아니다');
-  /* v23.142 ② 보정 — 글자 힌트(58px)도 라이브 첫 칩 배지(오른끝 314)와 5px 겹쳐, 페이드(36px) 안에 드는 화살표 버튼(32×28)으로 줄였다. */
+  /* v23.143 ② 보정 — 글자 힌트(58px)도 라이브 첫 칩 배지(오른끝 314)와 5px 겹쳐, 페이드(36px) 안에 드는 화살표 버튼(32×28)으로 줄였다. */
   ok(/absolute right-1 top-1\/2/.test(wrap) && /inline-flex h-7 w-8/.test(wrap) && /ChevronRight size=\{16\}/.test(wrap) && /after:-bottom-\[8px\] after:-top-\[8px\]/.test(wrap) && !/\{trText\('옆으로'/.test(wrap), '화살표 힌트가 페이드 안(32×28)에 절대 배치되지 않았다');
   ok(/aria-label=\{trText\('구간별 거리와 길찾기 — 옆으로 넘겨 보기'/.test(wrap), '구간 줄 안내 이름이 바뀌었다');
   return "페이드(w-9 · from-white · pointer-events-none · segMore 일 때 opacity 100) + 힌트('옆으로 넘겨 보기' 104px · min-h 28 · after ±8px) · 누르면 scrollBy 70% · scrollLeft>base+16 에서 done · 행 클래스 그대로(45px)";
@@ -145,21 +145,21 @@ check('④ 게스트 전환 안내 점검 — 기존 장치(5곳 + 마이·홈·
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.142 (v23.142) · 검사 3종 등록 · v23142 스크립트 등록', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사 3종 등록 · v23142 스크립트 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.142$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.142', pkg.version);
+  ok(/^v23\.143$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.143', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23142:unit') && scripts.includes('verify:v23142') && scripts.includes('v23142-live-shots'), 'v23142 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23142:unit'].includes('v23142-unit-entry.ts'), 'unit 엔트리가 다르다');
-  return `0.8.142 (v23.142) · sw ${SW_CACHE_VERSION} · verify:v23142:unit / verify:v23142 / v23142-live-shots 등록`;
+  return `0.8.143 (v23.143) · sw ${SW_CACHE_VERSION} · verify:v23142:unit / verify:v23142 / v23142-live-shots 등록`;
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.142 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.143 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

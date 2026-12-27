@@ -38,7 +38,7 @@ const TONE_BG: Record<string, string> = {
   brand: '#3186FF',
   rose: '#F04452',
   muted: '#8B95A1',
-  green: '#0F8A4B',
+  green: '#0B6E3B',
   memo: '#7C3AED',
 };
 

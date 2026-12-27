@@ -1,10 +1,10 @@
 /**
- * v23.142 단위 검증 — 디자인·UI 개편 7탄 (직전 v23.138 평가 후보 반영 · 무료·웹 범위).
+ * v23.143 단위 검증 — 디자인·UI 개편 7탄 (직전 v23.138 평가 후보 반영 · 무료·웹 범위).
  *   ① 03c 핀 팝업 하단 inset — 지도 저작권 바(Leaflet | © OpenStreetMap contributors) 위로 하단 경계를 올린다(가로 겹칠 때만 · 4px 여유 · data-mp-popup-bottom-inset)
  *   ② 05-guest-save-sheet 인지 부하 다이어트 — 헤더 워시·회색 알약·요약/자세히/안전 박스 걷기(박스 4 → CTA 1) · '자세히 보기' 맨 아래로 · 3단계 사실·경로·testid 유지
  *   ③ 첫 사용 흐름 안내 + 게스트 수동 이전 1줄 — 기존 home-flow-guide · SuperappTour · login-guest-backup-note · GuestRestorePrompt · 06b 와 중복(새 코드 없음) 확인
  *   ④ 외부 지도 길찾기 링크 출발·도착 좌표 — 카카오 link/by·네이버 directions·구글 origin/destination+waypoints 에 이미 좌표가 들어 있음(변경 없음) 확인
- *   ⑤ 버전·서비스 워커 표기 일치(0.8.142 / v23.142) · 검사 3종 등록
+ *   ⑤ 버전·서비스 워커 표기 일치(0.8.143 / v23.143) · 검사 3종 등록
  *
  *   npm run verify:v23139:unit
  */
@@ -58,7 +58,7 @@ check('② 05-guest-save-sheet 인지 부하 다이어트 — 헤더 워시·회
   ok(/className="mt-1 inline-flex items-center gap-1 rounded-full bg-white px-2 py-\[2px\] text-\[12px\] font-extrabold leading-4 text-brand-700 ring-1 ring-\[#B9D6FF\]"\s*data-testid="guest-sheet-progress"/.test(g), '진행 알약이 없다');
   ok(/className="mt-2 flex gap-2 bg-white" data-testid="guest-save-summary"/.test(g), '평평한 요약 줄이 아니다');
   ok(!/rounded-\[20px\] bg-white px-3 py-1\.5 ring-1 ring-\[#E3E8EF\]/.test(g), '경고 요약 박스(ring)가 남았다');
-  ok(/className="mt-2 border-t border-\[#EEF1F5\] pt-2" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션(구분선)이 아니다');
+  ok(/className="mt-1.5 border-t border-\[#EEF1F5\] pt-1.5" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션(구분선)이 아니다');
   ok(!/rounded-\[22px\] bg-\[#F3F8FF\]/.test(g), '안전 카드 배경 박스가 남았다');
   ok(/group mt-1\.5 border-t border-\[#F0F2F5\] pt-0\.5" data-testid="guest-sheet-more"/.test(g), '자세히 보기 평평한 줄이 아니다');
   ok(/group !mt-2"\s*data-testid="guest-sheet-login-fold"/.test(g), '로그인 접기 평평한 줄이 아니다(윗선 없음 — 자세히 보기 구분선과 중복 방지)');
@@ -121,15 +121,15 @@ check('④ 외부 지도 길찾기 링크 출발·도착 좌표 — 카카오 li
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.142 (v23.142) · 검사 3종 등록 · 기존 확인 장치 유지', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사 3종 등록 · 기존 확인 장치 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.142$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.142', pkg.version);
+  ok(/^v23\.143$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.143', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23139"/.test(scripts) && /"verify:v23139:unit"/.test(scripts) && /"v23139-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23139-check.mjs') && existsSync('scripts/v23139-live-shots.mjs') && existsSync('scripts/v23139-unit-entry.ts'), 'v23139 검사 파일이 없다');
@@ -137,5 +137,5 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.142 (v23.142) · 검사
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.142 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.143 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

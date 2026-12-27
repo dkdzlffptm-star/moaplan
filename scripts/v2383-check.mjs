@@ -163,7 +163,7 @@ try {
       `② ${w}px — 빈 일정: 요약 카드('장소 0곳') 0 · 상단 위치 공유 안내 한 줄(h ≤ 32) · 첫 장소 추가 48px · 랜드마크 3칩 · 넘침 0`,
       m.summary === null &&
         Boolean(m.hint) && /'위치 공유'를 켜면 일행 상태\(출발·도착\)가 함께 보여요\./.test(m.hint?.text ?? '') && (m.hint?.h ?? 99) <= 32 && (m.hint?.right ?? 999) <= w &&
-        Boolean(m.add) && m.add?.h >= 48 && m.add?.bg === 'rgb(49, 134, 255)' &&
+        Boolean(m.add) && m.add?.h >= 48 && m.add?.bg === 'rgb(23, 95, 214)' &&
         (m.landChips ?? []).length === 3 && (m.landChips ?? []).every((c) => c.fs === 12 && c.right <= w && Math.abs(c.top - (m.landChips?.[0]?.top ?? 0)) <= 1) &&
         m.scrollW <= w,
       `요약=${m.summary ? '있음' : '없음'} · 안내 h=${m.hint?.h} "${(m.hint?.text ?? '').slice(0, 40)}" · CTA ${m.add?.w}×${m.add?.h}@${m.add?.top} · 랜드마크 ${m.landChips?.length}칩 · quick bottom=${m.quick?.bottom} · docH=${m.docH}`,

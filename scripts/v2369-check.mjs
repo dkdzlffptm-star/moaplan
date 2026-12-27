@@ -176,7 +176,7 @@ try {
     });
     record(
       `② ${w}px — 1차 행동 하나(첫 장소 추가) · 브랜드 채움 · 흰 글자 · 48px 이상 · 전체 폭`,
-      Boolean(cta.add) && cta.add.bg === 'rgb(49, 134, 255)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && cta.add.w >= 260,
+      Boolean(cta.add) && cta.add.bg === 'rgb(23, 95, 214)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && cta.add.w >= 260,
       cta.add ? `장소 ${cta.add.w}×${cta.add.h}@${cta.add.left} · bg ${cta.add.bg} · fs ${cta.add.fs}` : '없음',
     );
     record(
@@ -186,7 +186,7 @@ try {
     );
     record(
       `② ${w}px — AI 10초 코스는 테두리 보조(흰 배경·브랜드 글자·44px 이상) · 첫 버튼 아래`,
-      Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(49, 134, 255)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.bottom && cta.ai.w >= 260,
+      Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(23, 95, 214)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.bottom && cta.ai.w >= 260,
       cta.ai ? `AI ${cta.ai.w}×${cta.ai.h}@${cta.ai.top} · bg ${cta.ai.bg} · fg ${cta.ai.color}` : '없음',
     );
     const secondary = [cta.memo, cta.map, cta.course].filter(Boolean);

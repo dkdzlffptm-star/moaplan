@@ -176,7 +176,7 @@ export function QuickFxSheet({
           </span>
           <span
             className={`shrink-0 rounded-full px-1.5 py-[1px] text-[9.5px] font-extrabold ${
-              fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF4E5] text-[#B25E00]'
+              fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF4E5] text-[#9C5F00]'
             }`}
             data-testid="quickfx-rate-source"
           >
@@ -238,11 +238,11 @@ export function QuickFxSheet({
         </div>
 
         <div className="rounded-2xl border border-brand-100 bg-brand-50/50 p-3">
-          <label htmlFor="quickfx-krw" className="text-[11px] font-bold text-[#1B6BE8]">
+          <label htmlFor="quickfx-krw" className="text-[11px] font-bold text-brand">
             {tr('한국 원화 (KRW)', 'Korean won (KRW)')}
           </label>
           <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-[17px] font-extrabold text-[#1B6BE8]">₩</span>
+            <span className="text-[17px] font-extrabold text-brand">₩</span>
             <input
               id="quickfx-krw"
               className={`min-w-0 flex-1 border-0 bg-transparent text-right font-extrabold tracking-tight text-[#0B3E8F] outline-none placeholder:text-[#B9CBE8] ${sizeFor(krw)}`}

@@ -259,7 +259,7 @@ try {
       const S = await readSteps();
       record(
         `④-${w} 게스트 시트 단계 시각 대비(백업 전 · v23.126 ⑤) — 현재 1단계(흰 배경 + 브랜드 글자 + 브랜드 링 2px) · 다음 2단계(투명 + 옅은 링 + 흐린 글자) · 막대 첫 칸 브랜드 · 스크롤 0 · h ≤ 743`,
-        Boolean(S) && S.kids.length === 2 && S.kids[0].active === 'true' && S.kids[0].bg === 'rgb(255, 255, 255)' && S.kids[0].color === 'rgb(49, 134, 255)' && /rgb\(49, 134, 255\)/.test(S.kids[0].shadow) && S.kids[1].active === 'false' && S.kids[1].bg === 'rgba(0, 0, 0, 0)' && /rgb\(213, 219, 227\)/.test(S.kids[1].shadow) && S.bar1 === 'rgb(49, 134, 255)' && S.bar2 === 'rgb(213, 219, 227)' && S.scrollH <= S.clientH + 1 && S.h <= 743 && S.scrollW <= w,
+        Boolean(S) && S.kids.length === 2 && S.kids[0].active === 'true' && S.kids[0].bg === 'rgb(255, 255, 255)' && S.kids[0].color === 'rgb(23, 95, 214)' && /rgb\(23, 95, 214\)/.test(S.kids[0].shadow) && S.kids[1].active === 'false' && S.kids[1].bg === 'rgba(0, 0, 0, 0)' && /rgb\(213, 219, 227\)/.test(S.kids[1].shadow) && S.bar1 === 'rgb(23, 95, 214)' && S.bar2 === 'rgb(213, 219, 227)' && S.scrollH <= S.clientH + 1 && S.h <= 743 && S.scrollW <= w,
         S ? `step1 active=${S.kids[0].active} bg=${S.kids[0].bg} color=${S.kids[0].color} shadow=${S.kids[0].shadow.slice(0, 44)} · step2 active=${S.kids[1].active} bg=${S.kids[1].bg} color=${S.kids[1].color} shadow=${S.kids[1].shadow.slice(0, 44)} · bar=${S.bar1}/${S.bar2} · h=${S.h} scroll=${S.scrollH}/${S.clientH} · scrollW=${S.scrollW}` : '시트 없음',
       );
       if (w === 390) await shot(p, '04-guest-steps-contrast-before-390');
@@ -283,7 +283,7 @@ try {
     const S2 = await readSteps();
     record(
       '④-b 게스트 시트 단계 시각 대비(확인 후 · v23.126 ⑤) — 완료 1단계(흰 배경 + 회색 링 + 초록 체크 아이콘) · 현재 2단계(브랜드 채움) · 막대 두 칸 모두 브랜드',
-      Boolean(S2) && S2.kids[0].active === 'false' && S2.kids[0].bg === 'rgb(255, 255, 255)' && S2.kids[0].color === 'rgb(25, 31, 40)' && S2.kids[0].check === true && S2.kids[1].active === 'true' && S2.kids[1].bg === 'rgb(49, 134, 255)' && S2.kids[1].color === 'rgb(255, 255, 255)' && S2.bar1 === 'rgb(49, 134, 255)' && String(S2.bar2).startsWith('rgba(49, 134, 255'),
+      Boolean(S2) && S2.kids[0].active === 'false' && S2.kids[0].bg === 'rgb(255, 255, 255)' && S2.kids[0].color === 'rgb(25, 31, 40)' && S2.kids[0].check === true && S2.kids[1].active === 'true' && S2.kids[1].bg === 'rgb(23, 95, 214)' && S2.kids[1].color === 'rgb(255, 255, 255)' && S2.bar1 === 'rgb(23, 95, 214)' && String(S2.bar2).startsWith('rgba(23, 95, 214'),
       S2 ? `step1 active=${S2.kids[0].active} bg=${S2.kids[0].bg} color=${S2.kids[0].color} check=${S2.kids[0].check} shadow=${S2.kids[0].shadow.slice(0, 44)} · step2 active=${S2.kids[1].active} bg=${S2.kids[1].bg} · bar=${S2.bar1}/${S2.bar2}` : '시트 없음',
     );
     if (S2) await shot(p, '04b-guest-steps-contrast-after-390');

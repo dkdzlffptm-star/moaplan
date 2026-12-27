@@ -1,0 +1,1767 @@
+diff --git a/public/sw.js b/public/sw.js
+index 4b85841..bec7360 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.142';
++const VERSION = 'moaplan-v23.143';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/AccountDeletionPage.tsx b/src/components/AccountDeletionPage.tsx
+index 3aae088..33ad227 100644
+--- a/src/components/AccountDeletionPage.tsx
++++ b/src/components/AccountDeletionPage.tsx
+@@ -50,7 +50,7 @@ export function AccountDeletionPage() {
+ 
+         <section className="mt-3 rounded-2xl bg-white p-4 shadow-card">
+           <div className="flex items-center gap-2">
+-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF6E5] text-[#9A6A00]">
++            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF6E5] text-[#7A5200]">
+               <Mail size={16} />
+             </span>
+             <h2 className="text-[14px] font-bold text-ink">방법 2. 이메일로 삭제 요청 (10일 이내 처리)</h2>
+diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
+index 6f31c01..e52a438 100644
+--- a/src/components/GuestSaveSheet.tsx
++++ b/src/components/GuestSaveSheet.tsx
+@@ -208,7 +208,8 @@ export function GuestSaveSheet({
+             <p className="flex items-center gap-1 text-[12px] font-bold leading-4 text-ink-soft">
+               <Info size={12} aria-hidden="true" /> {tr('게스트로 둘러보는 중', 'Browsing as a guest')}
+             </p>
+-            <h2 className="mt-1 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
++            {/* v23.143 ② — 제목 위 여백을 1단계 줄여 시트 높이를 다이어트(433→~423). */}
++            <h2 className="mt-0.5 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
+               {headline}
+             </h2>
+             {/* v23.121 ⑥ — GPT-6 Luna: 수동 이관이 지금 몇 단계인지 한 화면에서 먼저 보이게.
+@@ -252,7 +253,7 @@ export function GuestSaveSheet({
+         </div>
+ 
+         {/* 지금 해 두면 안전해요 — 슬림 카드: 진행 막대 · 단계 칩 · 경로 · 마지막 백업 · 확인 */}
+-        <div className="mt-2 border-t border-[#EEF1F5] pt-2" data-testid="guest-sheet-safe-card">
++        <div className="mt-1.5 border-t border-[#EEF1F5] pt-1.5" data-testid="guest-sheet-safe-card">
+           {/*
+            * v23.67 ⑤ — '백업 저장 → 로그인 → 복원' 3단계를 **한 줄**로(Claude 3순위).
+            * v23.71 ④ — 3단계를 칩 3개 대신 **진행 막대 하나 + 한 줄 상태**로 단순화한다(Claude:
+@@ -293,7 +294,7 @@ export function GuestSaveSheet({
+                     ? tr('1/2 백업 저장 완료', '1/2 Backup saved')
+                     : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
+                   : tr('1/2 백업 저장', '1/2 Save backup')}
+-                {backupConfirmed && <CheckCircle2 size={11} className="ml-0.5 inline-block align-[-1px] text-[#0F8A4B]" aria-hidden="true" />}
++                {backupConfirmed && <CheckCircle2 size={11} className="ml-0.5 inline-block align-[-1px] text-[#0B6E3B]" aria-hidden="true" />}
+               </span>
+               <span aria-hidden="true" className="text-ink-faint">→</span>
+               <span
+@@ -328,7 +329,7 @@ export function GuestSaveSheet({
+               다음 할 일은 상자 없이 브랜드 글자 한 줄로, 경로는 상자 없이 12px 두 줄로 둔다(문구·testid·role 그대로). */}
+           {/* v23.127 ② — Gemini: 진행 박스(칩·안내·1단계 소제목·경로 2줄)가 텍스트 덩어리처럼 밀집. 문구는 그대로 두고
+               단계 칩 위 2px·안내 위 2px·1단계 위 4px·경로 위 4px·경로 행간 15→18px 로 숨통을 준다(+≈14px · 시트 h ≤ 743 유지). */}
+-          <div className="mt-1.5">
++          <div className="mt-1">
+             <p
+               className="flex items-center gap-1.5 text-[13px] font-bold leading-snug text-brand-700"
+               data-testid="guest-sheet-next-step"
+@@ -345,13 +346,13 @@ export function GuestSaveSheet({
+            * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
+            * v23.81 ① — 두 줄로 늘어나던 경로를 한 줄 상자로 압축(중복 설명 제거)하고 12px 로 읽기 쉽게.
+            */}
+-          <p className="mt-1.5 text-[12px] leading-[18px] text-ink-soft" data-testid="guest-sheet-backup-path">
++          <p className="mt-1 text-[12px] leading-[18px] text-ink-soft" data-testid="guest-sheet-backup-path">
+             {/* v23.119 ④ — 처음 보는 사람도 1/2·2/2 단계와 같은 번호로 바로 따라가게: 줄 앞에 원 번호(1·2)를 그림으로 붙인다
+                 (CSS ::before — innerText 는 그대로라 기존 문구·계약 불변). */}
+             <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-brand before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['1']">
+               {tr('다운로드 › moaplan-backup-날짜.json', 'Downloads › moaplan-backup-date.json')}
+             </span>
+-            <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-[#8B95A1] before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['2']">
++            <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-[#576372] before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['2']">
+               {tr("마이 › '백업 파일에서 복원'", "My › 'Restore from backup file'")}
+             </span>
+           </p>
+diff --git a/src/components/HomeScreen.tsx b/src/components/HomeScreen.tsx
+index 937c8e0..c279358 100644
+--- a/src/components/HomeScreen.tsx
++++ b/src/components/HomeScreen.tsx
+@@ -81,7 +81,7 @@ function DdayBadge({ plan }: { plan: Plan }) {
+     info.tone === 'today'
+       ? 'bg-brand text-white'
+       : info.tone === 'ongoing'
+-        ? 'bg-[#E8F7EF] text-[#0F8A4B]'
++        ? 'bg-[#E8F7EF] text-[#0B6E3B]'
+         : info.tone === 'upcoming'
+           ? 'bg-[#EEF5FF] text-brand-700'
+           : 'bg-[#F2F4F6] text-ink-mute';
+@@ -158,7 +158,7 @@ function PlanCard({
+               {plan.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
+             </span>
+             {isShared && (
+-              <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
++              <span className="chip bg-[#FFF4E5] text-[#7A5200]" data-testid="plan-shared-badge">
+                 {t('home.sharedBadge')}
+               </span>
+             )}
+@@ -813,7 +813,7 @@ export function HomeScreen({
+                 <span className={`h-1 flex-1 rounded-full ${lastBackupConfirmed ? 'bg-brand/60' : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
+               </span>
+               <span className="min-w-0 truncate text-[12px] font-bold leading-4" data-testid="home-guest-backup-status">
+-                <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#9A6A00] dark:text-amber-300') : 'text-ink-soft'}>
++                <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#7A5200] dark:text-amber-300') : 'text-ink-soft'}>
+                   {/* v23.121 ④ — Gemini: '•• 1/2 백업 저장 전' 처럼 동작 이름이 앞서 현재 상태가 한눈에 안 읽혔다.
+                       상태를 명사로 먼저 말하고 단계(1/2)를 괄호로 붙인다 — '백업 전 (1/2)' · '백업 확인 전 (1/2)' · '백업 완료 (1/2)'.
+                       칩·가져오기 카드의 '1/2 백업 저장' 흐름 토큰은 그대로 둔다(이 띠만 상태 중심). */}
+@@ -1029,9 +1029,9 @@ export function HomeScreen({
+         {offlinePacks.length > 0 && (
+           <section className="mt-2.5 rounded-[16px] border border-[#DCE7F7] bg-[#F4F9FF] p-2.5" data-testid="home-offline-packs">
+             <div className="flex items-center gap-1.5 px-0.5">
+-              <CloudDownload size={12} className="text-[#1B6BE8]" />
+-              <span className="text-[12px] font-extrabold text-[#1B6BE8]">{tr('오프라인 저장한 일정', 'Saved offline')}</span>
+-              <span className="ml-auto text-[12px] font-bold text-[#1B6BE8]/70">{tr('인터넷 없이 열려요', 'opens without internet')}</span>
++              <CloudDownload size={12} className="text-brand" />
++              <span className="text-[12px] font-extrabold text-brand">{tr('오프라인 저장한 일정', 'Saved offline')}</span>
++              <span className="ml-auto text-[12px] font-bold text-brand/90">{tr('인터넷 없이 열려요', 'opens without internet')}</span>
+             </div>
+             <div className="mt-1.5 space-y-1">
+               {offlinePacks.slice(0, 2).map((pack) => (
+@@ -1048,7 +1048,7 @@ export function HomeScreen({
+                       {pack.startDate} ~ {pack.endDate} · {tr(`장소 ${pack.placeCount}곳`, `${pack.placeCount} places`)}
+                     </span>
+                   </span>
+-                  <span className="shrink-0 text-[12px] font-bold text-[#1B6BE8]">{tr('열기', 'Open')} ›</span>
++                  <span className="shrink-0 text-[12px] font-bold text-brand">{tr('열기', 'Open')} ›</span>
+                 </button>
+               ))}
+               {offlinePacks.length > 2 && (
+@@ -1131,7 +1131,7 @@ export function HomeScreen({
+                 {hero.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
+               </span>
+               {hero.owner_id !== user.id && (
+-                <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
++                <span className="chip bg-[#FFF4E5] text-[#7A5200]" data-testid="plan-shared-badge">
+                   {t('home.sharedBadge')}
+                 </span>
+               )}
+diff --git a/src/components/NewPlanSheet.tsx b/src/components/NewPlanSheet.tsx
+index 1a70fff..a861932 100644
+--- a/src/components/NewPlanSheet.tsx
++++ b/src/components/NewPlanSheet.tsx
+@@ -591,11 +591,11 @@ export function NewPlanSheet({
+       </div>
+       {destinationValue.length > 0 && (
+         <div
+-          className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11.5px] font-semibold text-[#1B6BE8]"
++          className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11.5px] font-semibold text-brand"
+           data-testid="newplan-dest-summary"
+         >
+           <span>{resolvedDest ? `${resolvedDest.flag} ${resolvedDest.label}` : `📍 ${destinationValue}`}</span>
+-          <span className="text-[#1B6BE8]/60">·</span>
++          <span className="text-brand/60">·</span>
+           <span>
+             {/* CHF·ISK 처럼 기호와 코드가 같은 통화는 한 번만 적는다 */}
+             {currencyMeta && currencyMeta.symbol !== currencyCode
+@@ -604,20 +604,20 @@ export function NewPlanSheet({
+           </span>
+           {resolvedDest?.airport && (
+             <>
+-              <span className="text-[#1B6BE8]/60">·</span>
++              <span className="text-brand/60">·</span>
+               <span>{tr('도착 공항', 'Arrival')} {resolvedDest.airport}</span>
+             </>
+           )}
+           {overseasDestination && (
+             <>
+-              <span className="text-[#1B6BE8]/60">·</span>
++              <span className="text-brand/60">·</span>
+               <span>{tr('기사님 화면', 'Driver view')} {driverLabel}</span>
+             </>
+           )}
+           <button
+             type="button"
+             onClick={clearDestination}
+-            className="ml-auto text-[11px] font-bold text-[#1B6BE8]/70 underline underline-offset-2"
++            className="ml-auto text-[11px] font-bold text-brand/90 underline underline-offset-2"
+             data-testid="newplan-dest-clear"
+           >
+             {tr('지우기', 'Clear')}
+@@ -919,7 +919,7 @@ export function NewPlanSheet({
+                 : tr(`주말 연휴 ${rangeHoliday.breakDays}일`, `${rangeHoliday.breakDays}-day weekend`);
+             return (
+               <p
+-                className="-mt-1 inline-flex w-fit items-center gap-1 rounded-full border border-[#FBD5D6] bg-[#FFF5F5] px-2.5 py-1 text-[11px] font-bold text-[#D93A3F]"
++                className="-mt-1 inline-flex w-fit items-center gap-1 rounded-full border border-[#FBD5D6] bg-[#FFF5F5] px-2.5 py-1 text-[11px] font-bold text-[#B92F2F]"
+                 data-testid="newplan-holiday-badge"
+               >
+                 {rangeHoliday.kind === 'holiday' ? '🎌' : '🗓'} {label}
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index abf86a2..1b99352 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -77,7 +77,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+       <div className="flex items-start justify-between">
+         <div>
+           <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
+-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2.5 py-0.5 text-[12px] font-extrabold tracking-wide text-white">
++            {/* v23.143 ① — 흰 글씨 AA: #3186FF(3.51:1)→#175FD6(5.76:1) · #7B61FF(4.20:1)→#5B46D6(6.38:1) + 고체 배경색. */}
++            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#175FD6] bg-gradient-to-r from-[#175FD6] to-[#5B46D6] px-2.5 py-0.5 text-[12px] font-extrabold tracking-wide text-white">
+               <Crown size={12} /> MOAPLAN TEAM PASS
+             </span>
+           </div>
+@@ -241,7 +242,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+        */}
+       {!pro && (
+         <div className="mt-1 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
+-          <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-[2px]" data-testid="pro-pass-free-box">
++          {/* v23.143 ② — 중점 박스 다이어트: 박스 안 안쪽 여백을 걷어 박스 수·높이를 줄인다(예시 2열 51→49 · 경계 카드 174→~163). */}
++          <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-[1px]" data-testid="pro-pass-free-box">
+             {/* v23.110 ① — '무료로 충분한 것'과 경계 카드의 '계속 무료' 줄이 같은 네 가지를 두 번 적던 중복을 합친다.
+                 무료 목록은 여기 한 곳(계속 무료 · 약속 라이브·일정 공유·기본 지도·N빵 정산)만 말한다. */}
+             <p className="text-[12px] font-extrabold leading-tight text-[#12724B]">
+@@ -254,7 +256,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+               {tr('약속 라이브·일정 공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')}
+             </p>
+           </div>
+-          <div className="rounded-lg bg-brand-50 px-1.5 py-[2px]" data-testid="pro-pass-paid-box">
++          <div className="rounded-lg bg-brand-50 px-1.5 py-[1px]" data-testid="pro-pass-paid-box">
+             <p className="text-[12px] font-extrabold leading-tight text-brand-700">
+               {/* v23.120 ① — 360px 에서 제목이 두 줄로 넘쳐 예시 카드가 66px 로 자라던 것을 한 줄(7자)로 줄인다. */}
+               {tr('마지막 날 정산', 'Last-day settlement')}
+@@ -326,7 +328,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+            * 맞추고, 정산 리포트·오프라인팩 칸은 이름 왼쪽·미리보기 알약 오른쪽으로 고정한다.
+            * 항목 문구·testid(pro-sample-report/offline)·카드 높이 예산(≤260 · CTA 위)은 그대로다.
+            */}
+-          <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-0.5" data-testid="pro-pass-unlocks">
++          <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2 py-0" data-testid="pro-pass-unlocks">
+             {/*
+              * v23.102 ④ — '패스에서 열려요' 제목 줄 오른쪽에 '무료 → 팀 패스' 범례를 같은 줄에 둔다(높이 증가 0).
+              * 아래 각 칸의 왼쪽 숫자는 회색(무료 한도), 오른쪽은 파랑(패스에서 열리는 범위)으로 나눠 색만으로
+@@ -404,7 +406,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+             모두 말하도록 칸을 채우고(정산 리포트 CSV·PDF · 오프라인팩 저장·열람), 견본 미리보기 두 버튼은
+             격자 밖 한 줄로 분리한다. 같은 사실을 두 번 적지 않는다.
+           */}
+-          <div className="flex flex-wrap items-center justify-between gap-1 border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-1" data-testid="pro-sample-previews">
++          {/* v23.143 ② — 견본 줄을 별도 띠(구분선·배경)로 나누지 않고 같은 면에 앉힌다(중점 박스 1개 덜어냄 · 37→34px). */}
++          <div className="flex flex-wrap items-center justify-between gap-1 px-2 pb-1 pt-0.5" data-testid="pro-sample-previews">
+             <span className="text-[12px] font-bold text-ink-soft">{tr('견본 먼저 보기', 'Preview samples')}</span>
+             <span className="flex items-center gap-1.5">
+               <button
+diff --git a/src/components/ProfileSetupModal.tsx b/src/components/ProfileSetupModal.tsx
+index 2ccbeb6..911fcd0 100644
+--- a/src/components/ProfileSetupModal.tsx
++++ b/src/components/ProfileSetupModal.tsx
+@@ -144,7 +144,7 @@ export function ProfileSetupModal({
+           data-testid="profile-name"
+         />
+         {nameFormatOk && (
+-          <span className="mt-1 flex items-center gap-0.5 text-[10.5px] font-semibold text-[#0F8A4B]" data-testid="profile-name-ok">
++          <span className="mt-1 flex items-center gap-0.5 text-[10.5px] font-semibold text-[#0B6E3B]" data-testid="profile-name-ok">
+             <Check size={11} strokeWidth={3} /> {tr('이 이름으로 시작할 수 있어요', 'You can use this name')}
+           </span>
+         )}
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index 81d0e33..8b51a9a 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -661,7 +661,7 @@ export function SettingsScreen({
+                 type="button"
+                 disabled={backupBusy === 'export'}
+                 onClick={() => void exportBackup()}
+-                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#3186FF] py-2 text-[13px] font-bold text-white disabled:opacity-60"
++                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-brand py-2 text-[13px] font-bold text-white disabled:opacity-60"
+                 data-testid="guest-warn-backup"
+                 data-emphasis="primary"
+               >
+@@ -736,7 +736,9 @@ export function SettingsScreen({
+         )}
+ 
+         <section className="card overflow-hidden" data-testid="me-profile-card">
+-          <div className="flex items-center gap-3 bg-gradient-to-br from-[#2F82FF] via-[#4C7BFF] to-[#6D5BFF] px-4 pb-5 pt-4">
++          {/* v23.143 ① — 그라데이션 위 흰 글씨 AA: 시작·중간 끝색을 흰 글씨 5.7:1 이상으로 내린다(#2F82FF 3.65:1 → #175FD6 5.76:1 · #4C7BFF · #6D5BFF → #2B57DE · #5B46D6 5.96~6.38:1).
++              그라데이션 컨테이너에 고체 배경(#175FD6)을 깔아 자동 대비 감사가 기준색을 읽을 수 있게 한다. */}
++          <div className="flex items-center gap-3 bg-[#175FD6] bg-gradient-to-br from-[#175FD6] via-[#2B57DE] to-[#5B46D6] px-4 pb-5 pt-4">
+             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/20 text-[22px] font-extrabold text-white ring-2 ring-white/40">
+               {user.name.slice(0, 1) || '나'}
+             </div>
+@@ -755,13 +757,13 @@ export function SettingsScreen({
+                 </p>
+               ) : null}
+               {/* 카카오는 비즈 앱 전까지 이메일을 받지 않는다 — '이메일 없이 둘러보는 중'은 게스트에게만 맞는 말이다(v23.34). */}
+-              <p className="mt-0.5 truncate text-[12px] text-white/75">
++              <p className="mt-0.5 truncate text-[12px] text-white/90">
+                 {user.email || (user.is_guest ? t('me.noEmail') : t('me.noEmailLinked'))}
+               </p>
+               {/* v23.43: 게스트는 이름·버지가 이미 '게스트'라 아래 '게스트 (둘러보기)' 줄이 같은 말을 세 번 만들었다 —
+                   계정 사용자에게만 제공자를 보여 준다. */}
+               {!user.is_guest && (
+-                <p className="mt-0.5 text-[12px] text-white/60">{PROVIDER_LABEL[user.provider][getLang()]}</p>
++                <p className="mt-0.5 text-[12px] text-white/85">{PROVIDER_LABEL[user.provider][getLang()]}</p>
+               )}
+             </div>
+           </div>
+@@ -944,7 +946,7 @@ export function SettingsScreen({
+         <button
+           type="button"
+           onClick={() => setProOpen(true)}
+-          className="press flex w-full items-center gap-3 rounded-2xl bg-gradient-to-br from-[#1F2A44] to-[#111827] p-4 text-left text-white"
++          className="press flex w-full items-center gap-3 rounded-2xl bg-[#1F2A44] bg-gradient-to-br from-[#1F2A44] to-[#111827] p-4 text-left text-white"
+         >
+           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
+             <Crown size={19} className="text-[#FFD76B]" />
+@@ -1540,7 +1542,7 @@ export function SettingsScreen({
+         {otherBackup && (
+           <div data-testid="restore-other-backup">
+             <div className="flex items-center gap-2">
+-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF3D6] text-[#B3760A]">
++              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF3D6] text-[#7A5200]">
+                 <AlertTriangle size={20} />
+               </span>
+               <h2 className="text-[17px] font-bold text-ink">{tr('다른 사람의 백업 파일이에요', "This backup belongs to someone else")}</h2>
+@@ -1644,7 +1646,7 @@ export function SettingsScreen({
+         {step === 1 ? (
+           <div>
+             <div className="flex items-center gap-2">
+-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFECEE] text-[#D14343]">
++              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFECEE] text-[#B92F2F]">
+                 <AlertTriangle size={20} />
+               </span>
+               <h2 className="text-[17px] font-bold text-ink">{tr('회원 탈퇴 전 확인해 주세요', 'Please read before deleting your account')}</h2>
+@@ -1658,7 +1660,7 @@ export function SettingsScreen({
+             <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[#EEF1F5] p-3">
+               <input
+                 type="checkbox"
+-                className="mt-0.5 h-4 w-4 accent-[#D14343]"
++                className="mt-0.5 h-4 w-4 accent-[#B92F2F]"
+                 checked={agreed}
+                 onChange={(e) => setAgreed(e.target.checked)}
+               />
+@@ -1674,7 +1676,7 @@ export function SettingsScreen({
+                 type="button"
+                 disabled={!agreed}
+                 onClick={() => setStep(2)}
+-                className="flex flex-1 items-center justify-center rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white disabled:opacity-40"
++                className="flex flex-1 items-center justify-center rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:opacity-40"
+               >
+                 {tr('계속', 'Continue')}
+               </button>
+@@ -1685,7 +1687,7 @@ export function SettingsScreen({
+             <h2 className="text-[17px] font-bold text-ink">{tr('마지막 확인이에요', 'One last check')}</h2>
+             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">
+               {tr('계정을 영구 삭제하려면 아래에', 'To delete your account for good, type')}{' '}
+-              <strong className="text-[#D14343]">{tr('탈퇴', 'DELETE')}</strong>{' '}
++              <strong className="text-[#B92F2F]">{tr('탈퇴', 'DELETE')}</strong>{' '}
+               {tr('를 입력해 주세요.', 'below.')}
+             </p>
+             <input
+@@ -1703,7 +1705,7 @@ export function SettingsScreen({
+                 type="button"
+                 disabled={confirmText.trim() !== '탈퇴' || deleting}
+                 onClick={doDelete}
+-                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white disabled:opacity-40"
++                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:opacity-40"
+               >
+                 <Trash2 size={15} /> {deleting ? '삭제 중…' : '계정 영구 삭제'}
+               </button>
+@@ -1744,8 +1746,8 @@ function MenuRow({
+ }) {
+   return (
+     <button type="button" onClick={onClick} data-testid={testId} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F7F8FA]">
+-      <span className={danger ? 'text-[#D14343]' : 'text-ink-mute'}>{icon}</span>
+-      <span className={`flex-1 text-[13.5px] font-semibold ${danger ? 'text-[#D14343]' : 'text-ink'}`}>{label}</span>
++      <span className={danger ? 'text-[#B92F2F]' : 'text-ink-mute'}>{icon}</span>
++      <span className={`flex-1 text-[13.5px] font-semibold ${danger ? 'text-[#B92F2F]' : 'text-ink'}`}>{label}</span>
+       {value && <span className={valueClassName}>{value}</span>}
+       <ChevronRight size={16} className="text-ink-faint" />
+     </button>
+diff --git a/src/components/ShareScreen.tsx b/src/components/ShareScreen.tsx
+index e82c531..bff0eb5 100644
+--- a/src/components/ShareScreen.tsx
++++ b/src/components/ShareScreen.tsx
+@@ -369,28 +369,29 @@ export function ShareScreen({
+           </div>
+         )}
+ 
+-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#3186FF] to-[#1B63DE] p-4 text-white shadow-float">
++        {/* v23.143 ① — 그라데이션 위 흰 글씨 AA: #3186FF(3.51:1)→#175FD6(5.76:1) · #1B63DE→#1450A8(7.66:1) + 고체 배경색. */}
++        <section className="relative overflow-hidden rounded-2xl bg-[#175FD6] bg-gradient-to-br from-[#175FD6] to-[#1450A8] p-4 text-white shadow-float">
+           <span className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
+           <div className="flex items-start gap-3">
+             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[28px] ring-1 ring-white/25">
+               {plan.emoji}
+             </span>
+             <div className="min-w-0 flex-1">
+-              <div className="flex items-center gap-1 text-[10.5px] font-semibold text-white/75">
++              <div className="flex items-center gap-1 text-[10.5px] font-semibold text-white/90">
+                 <Sparkles size={11} /> {plan.kind === 'travel' ? t('share.travel') : t('share.daily')}
+               </div>
+               <h1 className="mt-1 text-[19px] font-extrabold leading-snug tracking-tight">{maskSecretText(plan.title)}</h1>
+-              <p className="mt-1 text-[11.5px] text-white/80">{formatRange(plan.start_date, plan.end_date)}</p>
++              <p className="mt-1 text-[11.5px] text-white/90">{formatRange(plan.start_date, plan.end_date)}</p>
+               {overseasPlan && (
+                 <p className="mt-1 flex flex-wrap items-center gap-1 text-[10.5px] font-semibold text-white/85" data-testid="share-local-time">
+                   <Clock size={10} className="shrink-0" />
+                   <span>
+                     {cityLabel} {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
+                   </span>
+-                  <span className="text-white/60">· {offsetDiffLabel(planTz, getLang(), clock)}</span>
++                  <span className="text-white/85">· {offsetDiffLabel(planTz, getLang(), clock)}</span>
+                 </p>
+               )}
+-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-white/80">
++              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-white/90">
+                 {plan.destination && (
+                   <span className="inline-flex items-center gap-0.5">
+                     <MapPin size={10} /> {planDestinationLabel(plan)}
+@@ -471,7 +472,7 @@ export function ShareScreen({
+                 }`}
+               >
+                 Day {d}
+-                <span className={`ml-1 text-[9.5px] font-medium ${active ? 'text-white/60' : 'text-ink-faint'}`}>
++                <span className={`ml-1 text-[9.5px] font-medium ${active ? 'text-white/85' : 'text-ink-faint'}`}>
+                   {formatShort(addDays(plan.start_date, d - 1))}
+                 </span>
+               </button>
+@@ -600,7 +601,7 @@ export function ShareScreen({
+                 {tr('내가 만든 일정이에요. 참여자는 약속 라이브에 표시돼요.', 'This is your plan. Participants appear in the live status.')}
+               </p>
+             ) : isMember || joinedName ? (
+-              <p className="mt-2 flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1.5 text-[11px] font-bold text-[#0F8A4B]" data-testid="share-already-member">
++              <p className="mt-2 flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1.5 text-[11px] font-bold text-[#0B6E3B]" data-testid="share-already-member">
+                 <CheckCircle2 size={12} />{' '}
+                 {joinedName
+                   ? tr(`${joinedName}님으로 참여했어요`, `Joined as ${joinedName}`)
+@@ -616,7 +617,7 @@ export function ShareScreen({
+                   <div className="min-w-0 flex-1">
+                     <p className="truncate text-[13px] font-extrabold text-ink">{user.name}</p>
+                   </div>
+-                  <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[9.5px] font-bold text-[#0F8A4B]">
++                  <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[9.5px] font-bold text-[#0B6E3B]">
+                     {tr('내 닉네임', 'My profile')}
+                   </span>
+                 </div>
+@@ -650,7 +651,7 @@ export function ShareScreen({
+                   data-testid="share-nickname"
+                 />
+                 {nameOk === false && (
+-                  <p className="text-[10.5px] font-semibold text-[#D14343]" data-testid="share-name-taken">
++                  <p className="text-[10.5px] font-semibold text-[#B92F2F]" data-testid="share-name-taken">
+                     {tr('이미 사용 중인 닉네임이에요. 다른 닉네임을 적어 주세요.', 'That nickname is already taken. Please pick another.')}
+                   </p>
+                 )}
+diff --git a/src/components/explore/ExploreScreen.tsx b/src/components/explore/ExploreScreen.tsx
+index 5311462..705b20e 100644
+--- a/src/components/explore/ExploreScreen.tsx
++++ b/src/components/explore/ExploreScreen.tsx
+@@ -623,7 +623,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
+             >
+               <div className="mb-1.5 flex items-center justify-between gap-2">
+                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+-                  <span className={`chip ${tpl.plan.kind === 'travel' ? 'bg-brand-50 text-brand' : 'bg-[#E8F7EF] text-[#0F8A4B]'}`}>
++                  <span className={`chip ${tpl.plan.kind === 'travel' ? 'bg-brand-50 text-brand' : 'bg-[#E8F7EF] text-[#0B6E3B]'}`}>
+                     {tpl.plan.kind === 'travel' ? tr('여행', 'Travel') : tr('모임·당일', 'Meetup / day')}
+                   </span>
+                   <span className="chip bg-[#F4F0FF] text-[#6741D9]">{tr(meta.label, meta.en)}</span>
+@@ -784,7 +784,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
+         <div className="mt-3 flex gap-2">
+           <button
+             type="button"
+-            className="flex-1 rounded-xl bg-[#FFF1F2] py-2.5 text-[12.5px] font-bold text-[#D14343]"
++            className="flex-1 rounded-xl bg-[#FFF1F2] py-2.5 text-[12.5px] font-bold text-[#B92F2F]"
+             onClick={() => {
+               if (!safetyTarget) return;
+               persistSafety({ ...safety, reported: [...new Set([...safety.reported, safetyTarget.id])] });
+diff --git a/src/components/map/GoogleMapView.tsx b/src/components/map/GoogleMapView.tsx
+index dfa6269..907b116 100644
+--- a/src/components/map/GoogleMapView.tsx
++++ b/src/components/map/GoogleMapView.tsx
+@@ -64,7 +64,7 @@ const TONE_COLOR: Record<string, string> = {
+   brand: '#3186FF',
+   rose: '#F04452',
+   muted: '#8B95A1',
+-  green: '#0F8A4B',
++  green: '#0B6E3B',
+   memo: '#7C3AED',
+ };
+ 
+diff --git a/src/components/map/KakaoMapView.tsx b/src/components/map/KakaoMapView.tsx
+index 910dca1..83486b4 100644
+--- a/src/components/map/KakaoMapView.tsx
++++ b/src/components/map/KakaoMapView.tsx
+@@ -38,7 +38,7 @@ const TONE_BG: Record<string, string> = {
+   brand: '#3186FF',
+   rose: '#F04452',
+   muted: '#8B95A1',
+-  green: '#0F8A4B',
++  green: '#0B6E3B',
+   memo: '#7C3AED',
+ };
+ 
+diff --git a/src/components/plan/BulkReorderSheet.tsx b/src/components/plan/BulkReorderSheet.tsx
+index 49702ab..cd3da4c 100644
+--- a/src/components/plan/BulkReorderSheet.tsx
++++ b/src/components/plan/BulkReorderSheet.tsx
+@@ -347,7 +347,7 @@ export function BulkReorderSheet({
+                     onClose();
+                   });
+                 }}
+-                className="rounded-xl bg-[#FFECEE] px-3 py-2.5 text-[12px] font-bold text-[#D14343] disabled:opacity-40"
++                className="rounded-xl bg-[#FFECEE] px-3 py-2.5 text-[12px] font-bold text-[#B92F2F] disabled:opacity-40"
+               >
+                 {tr('지우기', 'Delete')}
+               </button>
+diff --git a/src/components/plan/ChecklistTab.tsx b/src/components/plan/ChecklistTab.tsx
+index 1ffaf08..74f14db 100644
+--- a/src/components/plan/ChecklistTab.tsx
++++ b/src/components/plan/ChecklistTab.tsx
+@@ -283,7 +283,7 @@ export function ChecklistTab({
+            * 카드 안 주황 줄은 다음 행동만 한 줄로 남긴다(Gemini Pro: 실패 피드백 중복 축소).
+            */}
+           {weatherRetryFailed && (
+-            <p className="mt-1 text-[12px] font-semibold leading-snug text-[#B25E00]" data-testid="checklist-weather-retry-result">
++            <p className="mt-1 text-[12px] font-semibold leading-snug text-[#9C5F00]" data-testid="checklist-weather-retry-result">
+               {tr('잠시 뒤 다시 시도해 주세요.', 'Please try again shortly.')}
+             </p>
+           )}
+@@ -341,10 +341,10 @@ export function ChecklistTab({
+                   >
+                     <span className="text-[16px]">{group.emoji}</span>
+                     <span className="min-w-0 flex-1">
+-                      <span className="block text-[11.5px] font-extrabold leading-tight text-[#1B6BE8]">
++                      <span className="block text-[11.5px] font-extrabold leading-tight text-brand">
+                         {tr(group.labelKo, group.labelEn)} · {tr(group.reasonKo, group.reasonEn)}
+                       </span>
+-                      <span className="mt-0.5 block truncate text-[10px] font-semibold text-[#1B6BE8]/70">
++                      <span className="mt-0.5 block truncate text-[10px] font-semibold text-brand/90">
+                         {group.items.map((item) => tr(item.ko, item.en)).join(' · ')}
+                       </span>
+                     </span>
+@@ -435,7 +435,7 @@ export function ChecklistTab({
+                 type="button"
+                 onClick={() => void addPack(overseasPack)}
+                 disabled={saving}
+-                className="mt-2 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-[12px] font-bold text-[#1B6BE8] active:bg-[#E9F2FF] disabled:opacity-50"
++                className="mt-2 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-[12px] font-bold text-brand active:bg-[#E9F2FF] disabled:opacity-50"
+                 data-testid="checklist-empty-overseas-pack"
+               >
+                 {overseasPack.emoji} {tr(`해외여행 기본팩 ${overseasPack.items.length}개 한 번에 담기`, `Add all ${overseasPack.items.length} overseas basics`)}
+@@ -503,8 +503,8 @@ export function ChecklistTab({
+             >
+               <span className="text-[16px]">{pack.emoji}</span>
+               <span className="min-w-0">
+-                <span className="block text-[12px] font-bold leading-tight text-[#1B6BE8]">{tr(pack.ko, pack.en)}</span>
+-                <span className="block text-[10px] font-semibold text-[#1B6BE8]/70">
++                <span className="block text-[12px] font-bold leading-tight text-brand">{tr(pack.ko, pack.en)}</span>
++                <span className="block text-[10px] font-semibold text-brand/90">
+                   {tr(`${pack.items.length}개`, `${pack.items.length} items`)}
+                 </span>
+               </span>
+diff --git a/src/components/plan/CourseFillSheet.tsx b/src/components/plan/CourseFillSheet.tsx
+index 705735d..425bb17 100644
+--- a/src/components/plan/CourseFillSheet.tsx
++++ b/src/components/plan/CourseFillSheet.tsx
+@@ -116,7 +116,7 @@ export function CourseFillSheet({
+           </div>
+         )}
+         {days === 1 && (
+-          <p className="rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#1B6BE8]">
++          <p className="rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-brand">
+             {tr(
+               '이 일정은 1일이에요. 여러 날 코스는 마지막 날로 모아 담아요.',
+               'This plan is a single day, so multi-day courses are merged into that day.',
+diff --git a/src/components/plan/DestinationPickerSheet.tsx b/src/components/plan/DestinationPickerSheet.tsx
+index 82d0be8..dc16297 100644
+--- a/src/components/plan/DestinationPickerSheet.tsx
++++ b/src/components/plan/DestinationPickerSheet.tsx
+@@ -183,7 +183,7 @@ export function DestinationPickerSheet({
+ 
+         {chosen && (
+           <div
+-            className="rounded-2xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 py-2.5 text-[11.5px] leading-relaxed text-[#1B6BE8]"
++            className="rounded-2xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 py-2.5 text-[11.5px] leading-relaxed text-brand"
+             data-testid="destpicker-preview"
+           >
+             <p className="flex flex-wrap items-center gap-x-1.5">
+@@ -196,12 +196,12 @@ export function DestinationPickerSheet({
+                 </span>
+               )}
+               {chosen.airport && (
+-                <span className="text-[#1B6BE8]/70">
++                <span className="text-brand/90">
+                   {tr('도착 공항', 'Arrival')} {chosen.airport}
+                 </span>
+               )}
+               {!chosen.airport && chosen.countryLevel && (
+-                <span className="text-[#1B6BE8]/70">{tr('도시를 고르면 도착 공항까지', 'Pick a city for the airport')}</span>
++                <span className="text-brand/90">{tr('도시를 고르면 도착 공항까지', 'Pick a city for the airport')}</span>
+               )}
+             </p>
+             {chosen.scope === 'overseas' && isValidTimeZone(tz) ? (
+@@ -210,11 +210,11 @@ export function DestinationPickerSheet({
+                 <span>
+                   {tr('현지', 'Local')} {localTimeHHMM(tz, clock)}
+                 </span>
+-                <span className="text-[#1B6BE8]/70">{utcOffsetLabel(tz, clock)}</span>
+-                <span className="text-[#1B6BE8]/70">· {offsetDiffLabel(tz, 'ko', clock)}</span>
++                <span className="text-brand/90">{utcOffsetLabel(tz, clock)}</span>
++                <span className="text-brand/90">· {offsetDiffLabel(tz, 'ko', clock)}</span>
+               </p>
+             ) : (
+-              <p className="mt-0.5 font-semibold text-[#1B6BE8]/80">
++              <p className="mt-0.5 font-semibold text-brand/80">
+                 {tr('국내 일정 · 카카오맵과 원화로 표시돼요.', 'Domestic plan · Kakao map and KRW.')}
+               </p>
+             )}
+diff --git a/src/components/plan/FlightCards.tsx b/src/components/plan/FlightCards.tsx
+index 90dd272..8e9fab4 100644
+--- a/src/components/plan/FlightCards.tsx
++++ b/src/components/plan/FlightCards.tsx
+@@ -485,7 +485,7 @@ export function FlightSheet({
+         </div>
+         {previewMinutes != null && (
+           <p
+-            className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F2F7FF] px-2.5 py-2 text-[10.5px] font-semibold leading-relaxed text-[#1B6BE8]"
++            className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F2F7FF] px-2.5 py-2 text-[10.5px] font-semibold leading-relaxed text-brand"
+             data-testid="flight-preview-note"
+           >
+             <span>
+@@ -625,7 +625,7 @@ export function PinnedSheet({
+               <button
+                 type="button"
+                 onClick={() => onSaved(list.filter((x) => x.id !== pi.id))}
+-                className="shrink-0 text-[11px] font-bold text-[#D14343]"
++                className="shrink-0 text-[11px] font-bold text-[#B92F2F]"
+               >
+                 {tr('삭제', 'Delete')}
+               </button>
+diff --git a/src/components/plan/GroupBoardSheet.tsx b/src/components/plan/GroupBoardSheet.tsx
+index 491f111..e4f7e24 100644
+--- a/src/components/plan/GroupBoardSheet.tsx
++++ b/src/components/plan/GroupBoardSheet.tsx
+@@ -164,8 +164,8 @@ export function GroupBoardSheet({
+               <p className="text-[9.5px] font-bold text-ink-faint">{tr('전체', 'All')}</p>
+             </div>
+             <div className="rounded-xl bg-[#E8F7EF] py-1.5">
+-              <p className="text-[15px] font-extrabold text-[#0F8A4B]">{counts.arrived}</p>
+-              <p className="text-[9.5px] font-bold text-[#0F8A4B]">{tr('도착', 'Arrived')}</p>
++              <p className="text-[15px] font-extrabold text-[#0B6E3B]">{counts.arrived}</p>
++              <p className="text-[9.5px] font-bold text-[#0B6E3B]">{tr('도착', 'Arrived')}</p>
+             </div>
+             <div className="rounded-xl bg-[#FFF1F2] py-1.5">
+               <p className="text-[15px] font-extrabold text-rose-600">{counts.missing}</p>
+@@ -218,7 +218,7 @@ export function GroupBoardSheet({
+                     <span
+                       className={`shrink-0 rounded-md px-1.5 py-0.5 text-[9.5px] font-extrabold ${
+                         person.role === 'owner'
+-                          ? 'bg-[#FFF6E5] text-[#9A6A00]'
++                          ? 'bg-[#FFF6E5] text-[#7A5200]'
+                           : person.role === 'guide'
+                             ? 'bg-[#EEEAFE] text-[#6741D9]'
+                             : 'bg-[#F2F4F6] text-ink-soft'
+@@ -235,7 +235,7 @@ export function GroupBoardSheet({
+                       disabled={!canChange(person)}
+                       className={`shrink-0 rounded-lg px-2 py-1 text-[10.5px] font-bold ${
+                         person.status === '도착완료'
+-                          ? 'bg-[#E8F7EF] text-[#0F8A4B]'
++                          ? 'bg-[#E8F7EF] text-[#0B6E3B]'
+                           : person.status === '출발함'
+                             ? 'bg-brand-50 text-brand'
+                             : 'bg-[#F7F8FA] text-ink-soft'
+@@ -313,7 +313,7 @@ export function GroupBoardSheet({
+                                 }
+                               }}
+                               className={`ml-auto flex min-h-[32px] items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+-                                kickConfirm === person.key ? 'bg-[#FFF1F2] text-[#D14343]' : 'text-ink-faint'
++                                kickConfirm === person.key ? 'bg-[#FFF1F2] text-[#B92F2F]' : 'text-ink-faint'
+                               }`}
+                               data-testid="group-kick"
+                             >
+@@ -437,7 +437,7 @@ export function GroupBoardSheet({
+                       type="button"
+                       onClick={() => onToggleCheck(notice.id, null, !mine)}
+                       className={`rounded-lg px-2 py-1 text-[10.5px] font-extrabold ${
+-                        mine ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-amber-500 text-white'
++                        mine ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-amber-500 text-white'
+                       }`}
+                       data-testid="notice-item-ack"
+                     >
+@@ -458,12 +458,12 @@ export function GroupBoardSheet({
+                   {openChecks === notice.id && (
+                     <div className="mt-1.5 space-y-1 rounded-xl bg-[#FBFCFD] p-2">
+                       {progress.missingNames.length > 0 && (
+-                        <p className="text-[10px] font-semibold text-[#9A6A00]">
++                        <p className="text-[10px] font-semibold text-[#7A5200]">
+                           {tr('미확인', 'Waiting')}: {progress.missingNames.join(', ')}
+                         </p>
+                       )}
+                       {progress.doneNames.length > 0 && (
+-                        <p className="text-[10px] font-semibold text-[#0F8A4B]">
++                        <p className="text-[10px] font-semibold text-[#0B6E3B]">
+                           {tr('확인', 'In')}: {progress.doneNames.join(', ')}
+                         </p>
+                       )}
+@@ -481,7 +481,7 @@ export function GroupBoardSheet({
+                                   type="button"
+                                   onClick={() => onToggleCheck(notice.id, person.userId, !checked)}
+                                   className={`rounded-lg px-1.5 py-1 text-[10px] font-bold ${
+-                                    checked ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
++                                    checked ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#F2F4F6] text-ink-soft'
+                                   }`}
+                                   data-testid="notice-proxy-check"
+                                 >
+diff --git a/src/components/plan/LiveBar.tsx b/src/components/plan/LiveBar.tsx
+index e13c3cd..6d40a5d 100644
+--- a/src/components/plan/LiveBar.tsx
++++ b/src/components/plan/LiveBar.tsx
+@@ -9,7 +9,7 @@ import { t, useLang, useTranslate } from '../../lib/i18n';
+ 
+ /** 3단계 상태별 칩 색 */
+ function toneOf(status: string) {
+-  if (status === '도착완료') return 'bg-[#E8F7EF] text-[#0F8A4B] border-[#BFE8D2]';
++  if (status === '도착완료') return 'bg-[#E8F7EF] text-[#0B6E3B] border-[#BFE8D2]';
+   if (status === '출발함') return 'bg-brand-50 text-brand border-brand-200';
+   return 'bg-[#F7F8FA] text-ink-mute border-[#E5E8EB]';
+ }
+@@ -170,7 +170,7 @@ export function LiveBar({
+                 setExpanded(true);
+               }}
+               className={`rounded-xl border py-1.5 text-[11px] font-extrabold ${
+-                filter === 'arrived' && expanded ? 'border-[#BFE8D2] bg-[#E8F7EF] text-[#0F8A4B]' : 'border-[#E5E8EB] bg-white text-ink-soft'
++                filter === 'arrived' && expanded ? 'border-[#BFE8D2] bg-[#E8F7EF] text-[#0B6E3B]' : 'border-[#E5E8EB] bg-white text-ink-soft'
+               }`}
+               aria-pressed={filter === 'arrived'}
+               data-testid="live-filter-arrived"
+diff --git a/src/components/plan/NoticeStrip.tsx b/src/components/plan/NoticeStrip.tsx
+index b24d45e..834bc2c 100644
+--- a/src/components/plan/NoticeStrip.tsx
++++ b/src/components/plan/NoticeStrip.tsx
+@@ -84,7 +84,7 @@ export function NoticeStrip({
+               type="button"
+               onClick={() => onToggleCheck(latest.id, null, !mineChecked)}
+               className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold ${
+-                mineChecked ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-amber-500 text-white'
++                mineChecked ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-amber-500 text-white'
+               }`}
+               data-testid="notice-ack"
+               aria-pressed={mineChecked}
+@@ -92,13 +92,13 @@ export function NoticeStrip({
+               <Check size={11} /> {mineChecked ? tr('확인함', "I'm in") : tr('확인', "I'm in")}
+             </button>
+             {progress.missingNames.length > 0 && (
+-              <span className="min-w-0 truncate text-[10px] font-semibold text-[#9A6A00]" data-testid="notice-missing">
++              <span className="min-w-0 truncate text-[10px] font-semibold text-[#7A5200]" data-testid="notice-missing">
+                 {tr('미확인', 'Waiting')} {progress.missingNames.length}: {progress.missingNames.slice(0, 4).join(', ')}
+                 {progress.missingNames.length > 4 ? '…' : ''}
+               </span>
+             )}
+             {progress.missingNames.length === 0 && progress.total > 0 && (
+-              <span className="text-[10px] font-bold text-[#0F8A4B]">{tr('전원 확인 🎉', 'All confirmed 🎉')}</span>
++              <span className="text-[10px] font-bold text-[#0B6E3B]">{tr('전원 확인 🎉', 'All confirmed 🎉')}</span>
+             )}
+             <button
+               type="button"
+diff --git a/src/components/plan/OfflinePackSheet.tsx b/src/components/plan/OfflinePackSheet.tsx
+index d3f9e6b..632cd1d 100644
+--- a/src/components/plan/OfflinePackSheet.tsx
++++ b/src/components/plan/OfflinePackSheet.tsx
+@@ -155,7 +155,7 @@ export function OfflinePackSheet({
+       <div className="space-y-3 pb-2" data-testid="offline-pack-sheet">
+         <div className="rounded-2xl border border-[#DCE7F7] bg-[#F4F9FF] p-3.5">
+           <div className="flex items-center gap-1.5">
+-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#1B6BE8] shadow-sm">
++            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-brand shadow-sm">
+               <CloudDownload size={16} />
+             </span>
+             <div className="min-w-0 flex-1">
+@@ -164,28 +164,28 @@ export function OfflinePackSheet({
+                 {trText(`약 ${formatBytes(bytesNow)} · 사진은 담지 않아요`, `About ${formatBytes(bytesNow)} · photos are not included`)}
+               </p>
+             </div>
+-            <span className="shrink-0 rounded-full bg-white px-2 py-1 text-[10px] font-extrabold text-[#1B6BE8]">
++            <span className="shrink-0 rounded-full bg-white px-2 py-1 text-[10px] font-extrabold text-brand">
+               {pro ? trText('패스 사용 중', 'Pass active') : trText('팀 패스', 'Team Pass')}
+             </span>
+           </div>
+           <ul className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px] text-ink-soft">
+             <li className="flex items-center gap-1.5">
+-              <Check size={11} className="text-[#1B6BE8]" /> {trText(`타임라인 ${items.length}개`, `${items.length} stops`)}
++              <Check size={11} className="text-brand" /> {trText(`타임라인 ${items.length}개`, `${items.length} stops`)}
+             </li>
+             <li className="flex items-center gap-1.5">
+-              <MapPin size={11} className="text-[#1B6BE8]" /> {trText(`현지어 주소·좌표`, 'Local addresses & pins')}
++              <MapPin size={11} className="text-brand" /> {trText(`현지어 주소·좌표`, 'Local addresses & pins')}
+             </li>
+             <li className="flex items-center gap-1.5">
+-              <Lock size={11} className="text-[#1B6BE8]" /> {trText(`고정 정보 ${pinCount}개`, `${pinCount} pinned items`)}
++              <Lock size={11} className="text-brand" /> {trText(`고정 정보 ${pinCount}개`, `${pinCount} pinned items`)}
+             </li>
+             <li className="flex items-center gap-1.5">
+-              <Plane size={11} className="text-[#1B6BE8]" /> {trText(`항공편 ${flightCount}개`, `${flightCount} flights`)}
++              <Plane size={11} className="text-brand" /> {trText(`항공편 ${flightCount}개`, `${flightCount} flights`)}
+             </li>
+             <li className="flex items-center gap-1.5">
+-              <FileCode2 size={11} className="text-[#1B6BE8]" /> {trText('동선 스케치', 'Route sketch')}
++              <FileCode2 size={11} className="text-brand" /> {trText('동선 스케치', 'Route sketch')}
+             </li>
+             <li className="flex items-center gap-1.5">
+-              <Ticket size={11} className="text-[#1B6BE8]" /> {trText('바우처 번호', 'Voucher codes')}
++              <Ticket size={11} className="text-brand" /> {trText('바우처 번호', 'Voucher codes')}
+             </li>
+           </ul>
+           {coordCount === 0 && (
+@@ -200,7 +200,7 @@ export function OfflinePackSheet({
+ 
+         {savedPack ? (
+           <div className="rounded-2xl border border-[#BFE8D2] bg-[#E8F7EF]/60 p-3.5" data-testid="offline-pack-saved">
+-            <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-[#0F8A4B]">
++            <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-[#0B6E3B]">
+               <Check size={13} strokeWidth={3} /> {trText('이 기기에 저장돼 있어요', 'Saved on this device')}
+             </p>
+             <p className="mt-0.5 text-[11px] text-ink-soft">
+@@ -236,7 +236,7 @@ export function OfflinePackSheet({
+                 <button
+                   type="button"
+                   onClick={doSave}
+-                  className="flex items-center gap-1 text-[11px] font-bold text-[#0F8A4B] underline underline-offset-2"
++                  className="flex items-center gap-1 text-[11px] font-bold text-[#0B6E3B] underline underline-offset-2"
+                   data-testid="offline-pack-resave"
+                 >
+                   <RefreshCw size={11} /> {trText('지금 일정으로 새로 저장', 'Refresh with current plan')}
+@@ -247,7 +247,7 @@ export function OfflinePackSheet({
+               <button
+                 type="button"
+                 onClick={doDelete}
+-                className={`ml-auto flex items-center gap-1 text-[11px] font-bold ${confirmDelete ? 'text-[#D14343]' : 'text-ink-faint'}`}
++                className={`ml-auto flex items-center gap-1 text-[11px] font-bold ${confirmDelete ? 'text-[#B92F2F]' : 'text-ink-faint'}`}
+                 data-testid="offline-pack-delete"
+               >
+                 <Trash2 size={11} /> {confirmDelete ? trText('정말 지우기', 'Really delete') : trText('지우기', 'Delete')}
+@@ -309,7 +309,7 @@ export function OfflinePackSheet({
+ 
+         <div className="rounded-xl bg-[#F7F8FA] p-2.5">
+           <p className="flex items-start gap-1.5 text-[10.5px] leading-relaxed text-ink-mute">
+-            <ShieldAlert size={12} className="mt-0.5 shrink-0 text-[#B3760A]" />
++            <ShieldAlert size={12} className="mt-0.5 shrink-0 text-[#7A5200]" />
+             {trText(
+               '사본에는 숙소 비밀번호·예약번호가 담겨요. 파일을 다른 사람에게 보내지 말고, 여행이 끝나면 지워 주세요.',
+               'The copy holds door codes and booking numbers. Do not share the file, and delete it after the trip.',
+diff --git a/src/components/plan/OfflinePackView.tsx b/src/components/plan/OfflinePackView.tsx
+index 7535ec9..3e2be98 100644
+--- a/src/components/plan/OfflinePackView.tsx
++++ b/src/components/plan/OfflinePackView.tsx
+@@ -20,7 +20,8 @@ import { copyText } from '../../lib/format';
+ import { getLang, tr } from '../../lib/i18n';
+ import { destinationCityLabel, planTimezone, utcOffsetLabel } from '../../lib/timezone';
+ 
+-const DAY_COLORS = ['#3186FF', '#F97316', '#0F8A4B', '#7C3AED', '#E8590C', '#0891B2'];
++/* v23.143 ① — Day 색 점·번호에 흰 글씨를 얹어도 AA 4.5:1 이상(흰 바탕 5.2~7.1:1). */
++const DAY_COLORS = ['#175FD6', '#C2410C', '#0B6E3B', '#6D28D9', '#B5480A', '#0E7490'];
+ 
+ function weekday(iso: string): string {
+   const d = new Date(`${iso}T00:00:00`);
+@@ -111,7 +112,7 @@ function StopRow({ stop, color }: { stop: OfflineStop; color: string }) {
+           <button
+             type="button"
+             onClick={() => void copy(stop.localAddress, tr('현지어 주소를', 'local address'))}
+-            className="mt-1 flex w-full items-start gap-1 rounded-lg bg-[#EEF5FF] px-2 py-1 text-left text-[11px] font-semibold leading-snug text-[#1B6BE8]"
++            className="mt-1 flex w-full items-start gap-1 rounded-lg bg-[#EEF5FF] px-2 py-1 text-left text-[11px] font-semibold leading-snug text-brand"
+             data-testid="offline-pack-local-address"
+           >
+             <span className="min-w-0 flex-1">{stop.localAddress}</span>
+@@ -171,15 +172,15 @@ export function OfflinePackView({
+             <ChevronLeft size={22} />
+           </button>
+           <div className="min-w-0 flex-1">
+-            <p className="flex items-center gap-1 text-[10.5px] font-extrabold tracking-wide text-[#1B6BE8]">
++            <p className="flex items-center gap-1 text-[10.5px] font-extrabold tracking-wide text-brand">
+               <CloudOff size={11} /> {preview ? tr('오프라인 팩 미리보기', 'OFFLINE PACK PREVIEW') : tr('오프라인 팩', 'OFFLINE PACK')}
+             </p>
+             <h1 className="truncate text-[16px] font-extrabold tracking-tight text-ink">{pack.title}</h1>
+           </div>
+           {preview ? (
+-            <span className="shrink-0 rounded-full bg-[#FFF3D6] px-2 py-1 text-[10px] font-extrabold text-[#B3760A]">PREVIEW</span>
++            <span className="shrink-0 rounded-full bg-[#FFF3D6] px-2 py-1 text-[10px] font-extrabold text-[#7A5200]">PREVIEW</span>
+           ) : (
+-            <span className="shrink-0 rounded-full bg-[#E8F7EF] px-2 py-1 text-[10px] font-extrabold text-[#0F8A4B]">
++            <span className="shrink-0 rounded-full bg-[#E8F7EF] px-2 py-1 text-[10px] font-extrabold text-[#0B6E3B]">
+               {tr('오프라인', 'OFFLINE')}
+             </span>
+           )}
+@@ -191,11 +192,11 @@ export function OfflinePackView({
+       </header>
+ 
+       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+96px)] pt-3">
+-        <p className="mb-2 flex items-center gap-1.5 rounded-xl bg-[#F2F7FF] px-3 py-2 text-[11px] font-bold leading-relaxed text-[#1B6BE8]" data-testid="offline-pack-timezone">
++        <p className="mb-2 flex items-center gap-1.5 rounded-xl bg-[#F2F7FF] px-3 py-2 text-[11px] font-bold leading-relaxed text-brand" data-testid="offline-pack-timezone">
+           <Clock size={12} className="shrink-0" />
+           {tr(`모든 시간은 여행지 현지 시각 기준이에요 · ${packTzLabel}`, `All times are local to the destination · ${packTzLabel}`)}
+         </p>
+-        <p className="mb-3 rounded-xl bg-[#EEF5FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#1B6BE8]" data-testid="offline-pack-banner">
++        <p className="mb-3 rounded-xl bg-[#EEF5FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-brand" data-testid="offline-pack-banner">
+           {preview
+             ? tr(
+                 '이 화면 그대로 저장돼요. 저장하면 인터넷이 끊겨도 일정·숙소 비번·동선을 열 수 있어요.',
+@@ -290,7 +291,7 @@ export function OfflinePackView({
+                 <span className="min-w-0 flex-1 text-[11.5px] text-[#7A5A12]">
+                   <b className="font-bold">{p.label}</b> · <span className="font-semibold">{p.value}</span>
+                 </span>
+-                <Copy size={10} className="mt-0.5 shrink-0 text-[#B3760A] opacity-60" />
++                <Copy size={10} className="mt-0.5 shrink-0 text-[#7A5200] opacity-60" />
+               </button>
+             ))}
+           </section>
+diff --git a/src/components/plan/PhotobookTab.tsx b/src/components/plan/PhotobookTab.tsx
+index 87fa208..de1cf70 100644
+--- a/src/components/plan/PhotobookTab.tsx
++++ b/src/components/plan/PhotobookTab.tsx
+@@ -116,7 +116,8 @@ export function PhotobookTab({
+ 
+   return (
+     <div className="space-y-3 pb-4">
+-      <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 p-4 text-white shadow-card">
++      {/* v23.143 ① — 흰 글씨 AA: emerald-600(3.7:1)·teal-600 → 700(5.5:1) + 고체 배경색. */}
++      <div className="rounded-2xl bg-emerald-700 bg-gradient-to-br from-emerald-700 to-teal-700 p-4 text-white shadow-card">
+         <div className="mb-1.5 flex items-center justify-between">
+           <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold">{tr('공용 포토북 · WebP 자동압축', 'Shared photo book · WebP auto-compress')}</span>
+           <span className="text-[11.5px] font-bold">
+@@ -295,7 +296,7 @@ export function PhotobookTab({
+                       <button
+                         type="button"
+                         onClick={() => void removePhoto(ph)}
+-                        className="flex items-center gap-0.5 text-[#D14343]"
++                        className="flex items-center gap-0.5 text-[#B92F2F]"
+                         aria-label={tr(`${ph.caption || ph.place_name} 삭제`, `Delete ${ph.caption || ph.place_name}`)}
+                       >
+                         <Trash2 size={10} /> {tr('삭제', 'Delete')}
+diff --git a/src/components/plan/PlaceSheet.tsx b/src/components/plan/PlaceSheet.tsx
+index f58f911..af9d092 100644
+--- a/src/components/plan/PlaceSheet.tsx
++++ b/src/components/plan/PlaceSheet.tsx
+@@ -902,7 +902,7 @@ export function PlaceSheet({
+                   type="button"
+                   onClick={remove}
+                   className={`flex items-center justify-center gap-1 rounded-xl px-4 text-[13px] font-semibold ${
+-                    confirmDelete ? 'bg-[#FFECEE] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-mute'
++                    confirmDelete ? 'bg-[#FFECEE] text-[#B92F2F]' : 'bg-[#F2F4F6] text-ink-mute'
+                   }`}
+                 >
+                   <Trash2 size={15} /> {confirmDelete ? tr('정말 삭제', 'Really delete') : tr('삭제', 'Delete')}
+@@ -1949,7 +1949,7 @@ export function PlaceSheet({
+         </button>
+         <button
+           type="button"
+-          className="flex-1 rounded-xl bg-[#FFF1F2] py-3 text-[13px] font-bold text-[#D14343]"
++          className="flex-1 rounded-xl bg-[#FFF1F2] py-3 text-[13px] font-bold text-[#B92F2F]"
+           onClick={() => {
+             setLeaveOpen(false);
+             onClose();
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index bcbae96..4fefa7f 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -2369,7 +2369,7 @@ export function PlanScreen({
+                 <span className="shrink-0 text-ink-faint" aria-hidden>·</span>
+                 <span
+                   className={`shrink-0 whitespace-nowrap font-bold ${
+-                    plan.is_public_template ? 'text-[#6A4DD1]' : plan.kind === 'travel' ? 'text-brand' : 'text-[#0F8A4B]'
++                    plan.is_public_template ? 'text-[#6A4DD1]' : plan.kind === 'travel' ? 'text-brand' : 'text-[#0B6E3B]'
+                   }`}
+                   data-testid="plan-owner-badge"
+                 >
+@@ -2600,7 +2600,7 @@ export function PlanScreen({
+           aria-pressed={allDays && subTab === 'timeline'}
+         >
+           <span className="text-[12.5px] font-extrabold leading-tight">{tr('전체', 'All')}</span>
+-          <span className={`tnum text-[9.5px] ${allDays && subTab === 'timeline' ? 'text-white/60' : 'text-ink-faint'}`}>
++          <span className={`tnum text-[9.5px] ${allDays && subTab === 'timeline' ? 'text-white/90' : 'text-ink-faint'}`}>
+             {tr('{n}일 한눈에', '{n} days', { n: days })}
+           </span>
+         </button>
+@@ -2640,10 +2640,10 @@ export function PlanScreen({
+                 className={`tnum text-[9.5px] ${
+                   active
+                     ? holidayShort
+-                      ? 'text-[#FFC9CC]'
+-                      : 'text-white/60'
++                      ? 'text-[#FFE1E3]'
++                      : 'text-white/90'
+                     : holidayShort
+-                      ? 'font-bold text-[#E5484D]'
++                      ? 'font-bold text-[#B92F2F]'
+                       : 'text-ink-faint'
+                 }`}
+               >
+@@ -2653,7 +2653,7 @@ export function PlanScreen({
+               {holidayShort && (
+                 <span
+                   className={`max-w-[86px] truncate text-[8.5px] font-bold leading-tight ${
+-                    active ? 'text-[#FFB3B8]' : 'text-[#E5484D]'
++                    active ? 'text-[#FFE1E3]' : 'text-[#B92F2F]'
+                   }`}
+                   data-testid={`day-holiday-${d}`}
+                 >
+@@ -3252,7 +3252,7 @@ export function PlanScreen({
+         </p>
+         <div className="mt-3 space-y-2">
+           <div className="rounded-xl bg-[#E8F7EF] p-3">
+-            <p className="text-[11.5px] font-extrabold text-[#0F8A4B]">{tr('공개되는 정보', 'Shown publicly')}</p>
++            <p className="text-[11.5px] font-extrabold text-[#0B6E3B]">{tr('공개되는 정보', 'Shown publicly')}</p>
+             <p className="mt-1 text-[11px] leading-relaxed text-[#0F6B3C]">
+               {tr(
+                 `일정 제목·날짜·지역 · 장소 ${items.length}곳(이름·시간·카테고리·주소·메모·예상 비용) · 태그`,
+@@ -3261,7 +3261,7 @@ export function PlanScreen({
+             </p>
+           </div>
+           <div className="rounded-xl bg-[#FFF1F2] p-3">
+-            <p className="text-[11.5px] font-extrabold text-[#D14343]">{tr('자동으로 빠지는 정보', 'Left out automatically')}</p>
++            <p className="text-[11.5px] font-extrabold text-[#B92F2F]">{tr('자동으로 빠지는 정보', 'Left out automatically')}</p>
+             <p className="mt-1 text-[11px] leading-relaxed text-[#A32C2C]">
+               {tr(
+                 `숙소 비밀번호 등 공용 정보 ${(plan.pinned_info ?? []).length}개 · 바우처 ${items.filter((i) => i.voucher).length}건 · 투표 ${(plan.polls ?? []).length}개 · 포토북 ${(plan.photos ?? []).length}장 · 정산 금액`,
+@@ -3389,7 +3389,7 @@ export function PlanScreen({
+                   className="flex min-w-0 flex-1 items-start gap-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
+                   data-testid="share-store-note"
+                 >
+-                  <ShieldCheck size={12} className="mt-[2px] shrink-0 text-[#9A6A00]" aria-hidden="true" />
++                  <ShieldCheck size={12} className="mt-[2px] shrink-0 text-[#7A5200]" aria-hidden="true" />
+                   <span className="min-w-0 flex-1">
+                     {guestBackupAt
+                       ? tr('1/2 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요', '1/2 backed up · sign in, then restore from My page')
+@@ -3499,8 +3499,8 @@ export function PlanScreen({
+                             state === 'self'
+                               ? 'bg-[#F2F4F6] text-ink-mute'
+                               : state === 'member'
+-                                ? 'bg-[#E8F7EF] text-[#0F8A4B]'
+-                                : 'bg-[#FFF4E5] text-[#9A6A00]'
++                                ? 'bg-[#E8F7EF] text-[#0B6E3B]'
++                                : 'bg-[#FFF4E5] text-[#7A5200]'
+                           }`}
+                         >
+                           {state === 'self' ? tr('나', 'Me') : state === 'member' ? tr('참여 중', 'Member') : tr('초대됨', 'Invited')}
+@@ -3543,7 +3543,7 @@ export function PlanScreen({
+                       {invite.name}
+                       {invite.handle ? <span className="ml-1 text-[10px] font-normal text-ink-faint">@{invite.handle}</span> : null}
+                     </span>
+-                    <span className="shrink-0 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold text-[#9A6A00]">{tr('대기', 'Pending')}</span>
++                    <span className="shrink-0 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold text-[#7A5200]">{tr('대기', 'Pending')}</span>
+                     <button
+                       type="button"
+                       onClick={() => void cancelPendingInvite(invite.id)}
+@@ -3584,7 +3584,7 @@ export function PlanScreen({
+ 
+           <div className="rounded-2xl border border-[#E5E8EB] bg-white p-3" data-testid="summary-panel">
+             <p className="flex items-center gap-1 text-[12.5px] font-extrabold text-ink">
+-              <ClipboardList size={13} className="text-[#0F8A4B]" /> {tr('카톡용 일정 요약 복사', 'Copy a KakaoTalk summary')}
++              <ClipboardList size={13} className="text-[#0B6E3B]" /> {tr('카톡용 일정 요약 복사', 'Copy a KakaoTalk summary')}
+             </p>
+             <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+               {tr(
+@@ -3625,7 +3625,7 @@ export function PlanScreen({
+             <button
+               type="button"
+               onClick={() => void copySummary()}
+-              className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl bg-[#0F8A4B] py-2.5 text-[12px] font-bold text-white active:bg-[#0C6E3C]"
++              className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl bg-[#0B6E3B] py-2.5 text-[12px] font-bold text-white active:bg-[#0C6E3C]"
+               data-testid="summary-copy"
+             >
+               <Copy size={12} /> {tr('카톡용 일정 요약 복사', 'Copy the summary text')}
+@@ -3711,7 +3711,7 @@ export function PlanScreen({
+                         if (member?.user_id) void kickMember(member.user_id, person.name);
+                         else if (person.guest) void removeGuest(person.guest.id);
+                       }}
+-                      className="relative -my-1 flex min-h-[32px] shrink-0 items-center rounded px-1.5 py-1.5 text-[10px] font-bold text-[#D14343] after:absolute after:-inset-y-[6px] after:content-[''] active:bg-[#FFF1F2]"
++                      className="relative -my-1 flex min-h-[32px] shrink-0 items-center rounded px-1.5 py-1.5 text-[10px] font-bold text-[#B92F2F] after:absolute after:-inset-y-[6px] after:content-[''] active:bg-[#FFF1F2]"
+                       aria-label={`${person.name} ${t('plan.removeMember')}`}
+                       data-testid="share-remove-member"
+                     >
+@@ -3910,14 +3910,14 @@ export function PlanScreen({
+             className="flex w-full items-center gap-3 rounded-xl border border-[#DCE7F7] bg-[#F4F9FF] p-3 text-left"
+             data-testid="more-offline-pack"
+           >
+-            <CloudDownload size={17} className="text-[#1B6BE8]" />
++            <CloudDownload size={17} className="text-brand" />
+             <span className="min-w-0 flex-1" data-testid="offline-pack-strip">
+               <span className="block text-[13.5px] font-semibold text-ink">
+                 {tr('오프라인 팩', 'Offline pack')}
+                 {savedPack ? (
+-                  <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0F8A4B]">{tr('저장됨', 'Saved')}</span>
++                  <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0B6E3B]">{tr('저장됨', 'Saved')}</span>
+                 ) : (
+-                  <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9.5px] font-bold text-[#B3760A]">{tr('팀 패스', 'Team Pass')}</span>
++                  <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9.5px] font-bold text-[#7A5200]">{tr('팀 패스', 'Team Pass')}</span>
+                 )}
+               </span>
+               <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-mute">
+@@ -4071,8 +4071,8 @@ export function PlanScreen({
+               className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#FFF1F2]"
+               data-testid="more-delete-plan"
+             >
+-              <Trash2 size={17} className="text-[#D14343]" />
+-              <span className="text-[13.5px] font-semibold text-[#D14343]">{tr('일정 삭제', 'Delete plan')}</span>
++              <Trash2 size={17} className="text-[#B92F2F]" />
++              <span className="text-[13.5px] font-semibold text-[#B92F2F]">{tr('일정 삭제', 'Delete plan')}</span>
+             </button>
+           ) : (
+             <button
+@@ -4084,8 +4084,8 @@ export function PlanScreen({
+               className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#FFF1F2]"
+               data-testid="more-leave-plan"
+             >
+-              <LogOut size={17} className="text-[#D14343]" />
+-              <span className="text-[13.5px] font-semibold text-[#D14343]">{t('plan.leave')}</span>
++              <LogOut size={17} className="text-[#B92F2F]" />
++              <span className="text-[13.5px] font-semibold text-[#B92F2F]">{t('plan.leave')}</span>
+             </button>
+           )}
+           </div>
+@@ -4107,7 +4107,7 @@ export function PlanScreen({
+ 
+       <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} label={tr('일정에서 나가기 확인', 'Leave this plan?')}>
+         <div className="flex flex-col items-center text-center">
+-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1F2] text-[#D14343]">
++          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1F2] text-[#B92F2F]">
+             <LogOut size={22} />
+           </span>
+           <h2 className="mt-3 text-[17px] font-bold text-ink">{t('plan.leaveTitle')}</h2>
+@@ -4118,7 +4118,7 @@ export function PlanScreen({
+             </button>
+             <button
+               type="button"
+-              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white"
++              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white"
+               onClick={() => void leaveThisPlan()}
+               data-testid="leave-confirm"
+             >
+@@ -4130,7 +4130,7 @@ export function PlanScreen({
+ 
+       <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} label={tr('일정 삭제 확인', 'Delete this plan?')}>
+         <div className="flex flex-col items-center text-center">
+-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFECEE] text-[#D14343]">
++          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFECEE] text-[#B92F2F]">
+             <Trash2 size={22} />
+           </span>
+           <h2 className="mt-3 text-[17px] font-bold text-ink">{tr('이 일정을 삭제할까요?', 'Delete this plan?')}</h2>
+@@ -4146,7 +4146,7 @@ export function PlanScreen({
+             </button>
+             <button
+               type="button"
+-              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white"
++              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white"
+               onClick={removePlan}
+             >
+               <Trash2 size={15} /> {tr('삭제', 'Delete')}
+@@ -4419,7 +4419,7 @@ function EditPlanSheet({
+               type="button"
+               disabled={saving}
+               onClick={() => void commit(shrink.days, 'delete')}
+-              className="w-full rounded-xl bg-[#FFF1F2] py-3 text-[13px] font-bold text-[#D14343]"
++              className="w-full rounded-xl bg-[#FFF1F2] py-3 text-[13px] font-bold text-[#B92F2F]"
+               data-testid="shrink-delete"
+             >
+               {tr('초과 일정 삭제하고 줄이기', 'Delete the extra places')}
+diff --git a/src/components/plan/PollCard.tsx b/src/components/plan/PollCard.tsx
+index bb6d7ef..d361c6d 100644
+--- a/src/components/plan/PollCard.tsx
++++ b/src/components/plan/PollCard.tsx
+@@ -194,7 +194,7 @@ export function PollCards({
+               ) : voted && !isEditing ? (
+                 <>
+                   <span
+-                    className="flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1 text-[10.5px] font-bold text-[#0F8A4B]"
++                    className="flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1 text-[10.5px] font-bold text-[#0B6E3B]"
+                     data-testid="poll-voted-state"
+                   >
+                     <Check size={11} /> {tr('투표 완료', 'Voted')} · {pickedNames.join(', ') || tr('선택', 'your pick')}
+@@ -264,7 +264,7 @@ export function PollCards({
+ 
+             <div className="mt-2 space-y-1 rounded-xl bg-[#F7F8FA] p-2" data-testid="poll-voter-summary">
+               <div className="flex items-center justify-between gap-1">
+-                <p className="text-[10px] font-bold text-[#0F8A4B]">
++                <p className="text-[10px] font-bold text-[#0B6E3B]">
+                   {tr('투표', 'Voted')} {summary.voters.length}/{participants.length}
+                 </p>
+                 {summary.nonVoters.length > 0 && (
+@@ -288,11 +288,11 @@ export function PollCards({
+               </div>
+               <div className="h-1.5 overflow-hidden rounded-full bg-[#E9EDF2]">
+                 <span
+-                  className="block h-full rounded-full bg-[#0F8A4B]"
++                  className="block h-full rounded-full bg-[#0B6E3B]"
+                   style={{ width: `${participants.length > 0 ? Math.round((summary.voters.length / participants.length) * 100) : 0}%` }}
+                 />
+               </div>
+-              <p className="text-[10px] font-bold text-[#0F8A4B]">
++              <p className="text-[10px] font-bold text-[#0B6E3B]">
+                 ✅ {tr('투표 완료', 'Voted')} {summary.voters.length}{tr('명', '')}
+                 {summary.voters.length > 0 && (
+                   <span className="ml-1 font-semibold text-ink-soft">
+@@ -301,7 +301,7 @@ export function PollCards({
+                   </span>
+                 )}
+               </p>
+-              <p className="text-[10px] font-bold text-[#9A6A00]">
++              <p className="text-[10px] font-bold text-[#7A5200]">
+                 ⏳ {tr('미투표', 'Waiting')} {summary.nonVoters.length}{tr('명', '')}
+                 {summary.nonVoters.length > 0 ? (
+                   <span className="ml-1 font-semibold text-ink-mute">
+@@ -309,7 +309,7 @@ export function PollCards({
+                     {!showVoters[poll.id] && summary.nonVoters.length > 6 ? ` 외 ${summary.nonVoters.length - 6}명` : ''}
+                   </span>
+                 ) : (
+-                  <span className="ml-1 font-semibold text-[#0F8A4B]">{tr('모두 투표했어요 🎉', 'Everyone voted 🎉')}</span>
++                  <span className="ml-1 font-semibold text-[#0B6E3B]">{tr('모두 투표했어요 🎉', 'Everyone voted 🎉')}</span>
+                 )}
+               </p>
+               {(summary.voters.length > 6 || summary.nonVoters.length > 6) && (
+diff --git a/src/components/plan/QuickFxSheet.tsx b/src/components/plan/QuickFxSheet.tsx
+index d1d9aa6..30929e1 100644
+--- a/src/components/plan/QuickFxSheet.tsx
++++ b/src/components/plan/QuickFxSheet.tsx
+@@ -176,7 +176,7 @@ export function QuickFxSheet({
+           </span>
+           <span
+             className={`shrink-0 rounded-full px-1.5 py-[1px] text-[9.5px] font-extrabold ${
+-              fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF4E5] text-[#B25E00]'
++              fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF4E5] text-[#9C5F00]'
+             }`}
+             data-testid="quickfx-rate-source"
+           >
+@@ -238,11 +238,11 @@ export function QuickFxSheet({
+         </div>
+ 
+         <div className="rounded-2xl border border-brand-100 bg-brand-50/50 p-3">
+-          <label htmlFor="quickfx-krw" className="text-[11px] font-bold text-[#1B6BE8]">
++          <label htmlFor="quickfx-krw" className="text-[11px] font-bold text-brand">
+             {tr('한국 원화 (KRW)', 'Korean won (KRW)')}
+           </label>
+           <div className="mt-1 flex items-baseline gap-1.5">
+-            <span className="text-[17px] font-extrabold text-[#1B6BE8]">₩</span>
++            <span className="text-[17px] font-extrabold text-brand">₩</span>
+             <input
+               id="quickfx-krw"
+               className={`min-w-0 flex-1 border-0 bg-transparent text-right font-extrabold tracking-tight text-[#0B3E8F] outline-none placeholder:text-[#B9CBE8] ${sizeFor(krw)}`}
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 8f505e9..d377cc5 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -911,7 +911,7 @@ export function RouteMap({
+                     type="button"
+                     aria-expanded={badgeDetail === 'transit'}
+                     onClick={() => toggleBadge('transit')}
+-                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[4px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
++                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#7A5200] after:absolute after:-bottom-[13px] after:-top-[4px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'transit' ? 'ring-1 ring-[#7A5200]/40' : ''}`}
+                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
+                     data-testid="map-badge-transit"
+                   >
+@@ -1050,7 +1050,7 @@ export function RouteMap({
+                 )}
+                 {missingCount > 0 && (
+                   <span
+-                    className="rounded-full bg-[#FFF7E8] px-2 py-0.5 text-[12px] font-bold text-[#9A6A00]"
++                    className="rounded-full bg-[#FFF7E8] px-2 py-0.5 text-[12px] font-bold text-[#7A5200]"
+                     data-testid="map-note-missing"
+                   >
+                     {trText(MAP_TEXT.missingPinChip.ko, MAP_TEXT.missingPinChip.en, { n: missingCount })}
+diff --git a/src/components/plan/SamplePreviewSheet.tsx b/src/components/plan/SamplePreviewSheet.tsx
+index ef331df..d395e19 100644
+--- a/src/components/plan/SamplePreviewSheet.tsx
++++ b/src/components/plan/SamplePreviewSheet.tsx
+@@ -166,7 +166,7 @@ export function SamplePreviewSheet({
+                   <span className="truncate font-semibold text-ink">{m.name}</span>
+                   <span className="tnum text-right text-ink-soft">{m.paid}</span>
+                   <span className="tnum text-right text-ink-soft">321,125</span>
+-                  <span className={`tnum text-right font-extrabold ${m.balance.startsWith('+') ? 'text-[#0F8A4B]' : 'text-[#D14343]'}`}>{m.balance}</span>
++                  <span className={`tnum text-right font-extrabold ${m.balance.startsWith('+') ? 'text-[#0B6E3B]' : 'text-[#B92F2F]'}`}>{m.balance}</span>
+                 </div>
+               ))}
+             </div>
+@@ -183,7 +183,7 @@ export function SamplePreviewSheet({
+             data-testid="sample-offline-page"
+           >
+             <div className="flex items-center justify-between gap-2">
+-              <p className="flex items-center gap-1 text-[10px] font-extrabold tracking-wide text-[#1B6BE8]">
++              <p className="flex items-center gap-1 text-[10px] font-extrabold tracking-wide text-brand">
+                 <CloudDownload size={12} /> MOAPLAN · {tr('오프라인 팩 (예시)', 'OFFLINE PACK (SAMPLE)')}
+               </p>
+               <span className="shrink-0 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9px] font-extrabold text-[#8A5A08]">
+@@ -195,7 +195,7 @@ export function SamplePreviewSheet({
+               {tr('약 42KB · 사진은 담지 않아요 · 인터넷 없이 이 화면 그대로 열려요', 'About 42 KB · no photos · opens like this without internet')}
+             </p>
+             <div className="mt-2 rounded-xl bg-[#F4F9FF] p-2.5">
+-              <p className="text-[10px] font-extrabold text-[#1B6BE8]">{tr('Day 1 · 3. 14 (토)', 'Day 1 · 14 Mar')}</p>
++              <p className="text-[10px] font-extrabold text-brand">{tr('Day 1 · 3. 14 (토)', 'Day 1 · 14 Mar')}</p>
+               <ul className="mt-1 space-y-1.5">
+                 {[
+                   { time: '10:00', title: tr('간사이공항 도착', 'Arrive at Kansai Airport'), sub: tr('항공편 KE123 · 터미널 1', 'Flight KE123 · Terminal 1') },
+@@ -211,7 +211,7 @@ export function SamplePreviewSheet({
+                   </li>
+                 ))}
+               </ul>
+-              <div className="mt-2 flex items-center gap-1 border-t border-[#DCE9FF] pt-1.5 text-[9.5px] font-semibold text-[#1B6BE8]">
++              <div className="mt-2 flex items-center gap-1 border-t border-[#DCE9FF] pt-1.5 text-[9.5px] font-semibold text-brand">
+                 <Lock size={10} /> {tr('고정 정보 2개 · 동선 스케치 1 → 2 → 3 · 바우처 번호', '2 pinned items · route sketch 1 → 2 → 3 · voucher codes')}
+               </div>
+             </div>
+diff --git a/src/components/plan/SettlementReportSheet.tsx b/src/components/plan/SettlementReportSheet.tsx
+index 24c1649..1b095e5 100644
+--- a/src/components/plan/SettlementReportSheet.tsx
++++ b/src/components/plan/SettlementReportSheet.tsx
+@@ -164,7 +164,7 @@ export function SettlementReportSheet({
+                 {report.destination ? ` · ${report.destination}` : ''} · {tr(`참여자 ${report.memberCount}명`, `${report.memberCount} members`)}
+               </p>
+             </div>
+-            <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-extrabold ${pro ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF3D6] text-[#B3760A]'}`}>
++            <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-extrabold ${pro ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF3D6] text-[#7A5200]'}`}>
+               {pro ? tr('패스 사용 중', 'Pass active') : tr('미리보기', 'Preview')}
+             </span>
+           </div>
+@@ -222,7 +222,7 @@ export function SettlementReportSheet({
+                   <ArrowRight size={10} className="text-ink-faint" />
+                   <span className="font-semibold text-ink">{nm(t.to_id, t.to_name)}</span>
+                   <span className="ml-auto font-extrabold text-brand">{formatMoney(t.amount)}</span>
+-                  <span className={`ml-1 rounded px-1 py-0.5 text-[9px] font-bold ${t.done ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF1F2] text-[#D14343]'}`}>
++                  <span className={`ml-1 rounded px-1 py-0.5 text-[9px] font-bold ${t.done ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF1F2] text-[#B92F2F]'}`}>
+                     {t.done ? tr('완료', 'Sent') : tr('전', 'Due')}
+                   </span>
+                 </div>
+@@ -251,7 +251,7 @@ export function SettlementReportSheet({
+                   <span className="truncate font-semibold text-ink">{nm(m.id, m.name)}</span>
+                   <span className="tnum text-right text-ink-soft">{m.paid.toLocaleString('ko-KR')}</span>
+                   <span className="tnum text-right text-ink-soft">{m.share.toLocaleString('ko-KR')}</span>
+-                  <span className={`tnum text-right font-extrabold ${m.balance < 0 ? 'text-[#D14343]' : m.balance > 0 ? 'text-[#0F8A4B]' : 'text-ink-faint'}`}>
++                  <span className={`tnum text-right font-extrabold ${m.balance < 0 ? 'text-[#B92F2F]' : m.balance > 0 ? 'text-[#0B6E3B]' : 'text-ink-faint'}`}>
+                     {m.balance > 0 ? '+' : ''}
+                     {m.balance.toLocaleString('ko-KR')}
+                   </span>
+@@ -297,7 +297,7 @@ export function SettlementReportSheet({
+ 
+         <div className="rounded-xl bg-[#F7F8FA] p-2.5">
+           <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-ink-mute">
+-            <ShieldCheck size={12} className="mt-0.5 shrink-0 text-[#0F8A4B]" />
++            <ShieldCheck size={12} className="mt-0.5 shrink-0 text-[#0B6E3B]" />
+             {tr(
+               '환율은 각 지출을 저장할 때의 값이라 지금 환율과 다를 수 있어요. 리포트에는 계좌번호(직접 저장한 경우)가 담기니 공유 대상을 확인하세요.',
+               'Rates are captured when each expense was logged. The report includes your saved account number, so check who you share it with.',
+diff --git a/src/components/plan/SplitTab.tsx b/src/components/plan/SplitTab.tsx
+index 8042d67..ef60c0f 100644
+--- a/src/components/plan/SplitTab.tsx
++++ b/src/components/plan/SplitTab.tsx
+@@ -336,7 +336,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+           </button>
+         </div>
+         <div className="mb-1.5 flex items-baseline justify-between">
+-          <span className={`text-[17px] font-extrabold ${over ? 'text-[#D14343]' : 'text-ink'}`}>{won(settlement.total)}</span>
++          <span className={`text-[17px] font-extrabold ${over ? 'text-[#B92F2F]' : 'text-ink'}`}>{won(settlement.total)}</span>
+           <span className="text-[12px] text-ink-mute">
+             {budget > 0
+               ? tr('목표 {v} ({p}%)', 'Budget {v} ({p}%)', { v: won(budget), p: usedPct })
+@@ -345,7 +345,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+         </div>
+         <div className="mb-2 h-2.5 w-full overflow-hidden rounded-full bg-[#EEF1F5]">
+           <div
+-            className={`h-full rounded-full transition-all ${over ? 'bg-[#D14343]' : 'bg-brand'}`}
++            className={`h-full rounded-full transition-all ${over ? 'bg-[#B92F2F]' : 'bg-brand'}`}
+             style={{ width: budget > 0 ? `${Math.max(2, usedPct)}%` : '0%' }}
+           />
+         </div>
+@@ -370,7 +370,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+             </div>
+           </>
+         )}
+-        {over && <p className="mt-2 text-[12px] font-semibold text-[#D14343]">{tr('예산을 {v} 초과했어요.', 'Over budget by {v}.', { v: won(settlement.total - budget) })}</p>}
++        {over && <p className="mt-2 text-[12px] font-semibold text-[#B92F2F]">{tr('예산을 {v} 초과했어요.', 'Over budget by {v}.', { v: won(settlement.total - budget) })}</p>}
+       </div>
+ 
+       {/* 지출 0건: 아래로 한참 내려야 '지출 추가'를 만날 수 있던 문제 — 예산 카드 바로 밑에 첫 지출 버튼을 둔다. */}
+@@ -444,17 +444,17 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+                   <p className="text-[12px] font-bold text-ink-faint">{tr('1인당', 'Per person')}</p>
+                 </div>
+                 <div className="rounded-xl bg-white py-1.5">
+-                  <p className="text-[13px] font-extrabold text-[#0F8A4B]">{doneCount}/{settlement.transfers.length}</p>
+-                  <p className="text-[12px] font-bold text-[#0F8A4B]">{tr('송금 완료', 'Settled')}</p>
++                  <p className="text-[13px] font-extrabold text-[#0B6E3B]">{doneCount}/{settlement.transfers.length}</p>
++                  <p className="text-[12px] font-bold text-[#0B6E3B]">{tr('송금 완료', 'Settled')}</p>
+                 </div>
+                 <div className="rounded-xl bg-white py-1.5">
+-                  <p className="text-[13px] font-extrabold text-[#D14343]">{won(pendingAmount)}</p>
+-                  <p className="text-[12px] font-bold text-[#D14343]">{tr('미정산', 'Pending')}</p>
++                  <p className="text-[13px] font-extrabold text-[#B92F2F]">{won(pendingAmount)}</p>
++                  <p className="text-[12px] font-bold text-[#B92F2F]">{tr('미정산', 'Pending')}</p>
+                 </div>
+               </div>
+               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#E9EDF2]">
+                 <span
+-                  className="block h-full rounded-full bg-[#0F8A4B]"
++                  className="block h-full rounded-full bg-[#0B6E3B]"
+                   style={{ width: `${settlement.transfers.length > 0 ? Math.round((doneCount / settlement.transfers.length) * 100) : 0}%` }}
+                 />
+               </div>
+@@ -482,7 +482,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+                     <button
+                       type="button"
+                       onClick={() => setBalanceOnly(true)}
+-                      className={`rounded-md px-2 py-0.5 text-[12px] font-bold ${balanceOnly ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-soft'}`}
++                      className={`rounded-md px-2 py-0.5 text-[12px] font-bold ${balanceOnly ? 'bg-[#FFF1F2] text-[#B92F2F]' : 'bg-[#F2F4F6] text-ink-soft'}`}
+                     >
+                       {tr('미정산 {n}', 'Pending {n}', { n: unsettledMembers.length })}
+                     </button>
+@@ -506,7 +506,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+                               {tr('냄', 'paid')} {wonCompact(settlement.paid[m.id] ?? 0)} · {tr('부담', 'share')} {wonCompact(settlement.share[m.id] ?? 0)}
+                             </p>
+                           </div>
+-                          <span className={`shrink-0 whitespace-nowrap text-[12px] font-extrabold ${balance < -0.5 ? 'text-[#D14343]' : balance > 0.5 ? 'text-[#0F8A4B]' : 'text-ink-faint'}`}>
++                          <span className={`shrink-0 whitespace-nowrap text-[12px] font-extrabold ${balance < -0.5 ? 'text-[#B92F2F]' : balance > 0.5 ? 'text-[#0B6E3B]' : 'text-ink-faint'}`}>
+                             {balance > 0.5 ? '+' : ''}{wonCompact(Math.round(balance))}
+                           </span>
+                           {idx < 0 ? null : null}
+@@ -531,7 +531,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+                   type="button"
+                   onClick={() => setPendingOnly((v) => !v)}
+                   className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-[12px] font-bold ${
+-                    pendingOnly ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-soft'
++                    pendingOnly ? 'bg-[#FFF1F2] text-[#B92F2F]' : 'bg-[#F2F4F6] text-ink-soft'
+                   }`}
+                   aria-pressed={pendingOnly}
+                   data-testid="split-pending-filter"
+@@ -546,7 +546,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+                   setAccountOpen(true);
+                 }}
+                 className={`flex min-h-[32px] items-center gap-1 rounded-lg px-2 py-1.5 text-[12px] font-semibold ${
+-                  account ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
++                  account ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#F2F4F6] text-ink-soft'
+                 }`}
+               >
+                 <CreditCard size={12} /> {account ? tr('계좌 저장됨', 'Account saved') : tr('내 계좌', 'My account')}
+@@ -589,7 +589,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+                       onClick={() => void toggleDone(t.from_id, t.to_id, t.amount)}
+                       aria-pressed={done}
+                       className={`shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[12px] font-bold inline-flex min-h-[32px] items-center ${
+-                        done ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
++                        done ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#F2F4F6] text-ink-soft'
+                       }`}
+                       data-testid="split-transfer-done"
+                     >
+@@ -671,9 +671,9 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+             <span className="flex items-center gap-1.5">
+               <span className="text-[13px] font-extrabold text-ink">{tr('다통화 정산 리포트', 'Multi-currency report')}</span>
+               {pro ? (
+-                <span className="rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[12px] font-bold text-[#0F8A4B]">{tr('패스 사용 중', 'Pass active')}</span>
++                <span className="rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[12px] font-bold text-[#0B6E3B]">{tr('패스 사용 중', 'Pass active')}</span>
+               ) : (
+-                <span className="rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[12px] font-bold text-[#B3760A]">{tr('미리보기 무료', 'Free preview')}</span>
++                <span className="rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[12px] font-bold text-[#7A5200]">{tr('미리보기 무료', 'Free preview')}</span>
+               )}
+             </span>
+             <span className="mt-0.5 block text-[12px] leading-relaxed text-ink-mute">
+@@ -915,7 +915,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+                 type="button"
+                 onClick={() => removeExpense(exp.id)}
+                 className={`-my-1 flex min-h-[30px] min-w-[30px] shrink-0 items-center justify-center rounded-md px-2 text-[12px] font-bold ${
+-                  confirmDelete === exp.id ? 'bg-[#FFECEE] text-[#D14343]' : 'text-ink-faint'
++                  confirmDelete === exp.id ? 'bg-[#FFECEE] text-[#B92F2F]' : 'text-ink-faint'
+                 }`}
+                 aria-label={tr(`${exp.title} 삭제`, `Delete ${exp.title}`)}
+               >
+@@ -1132,7 +1132,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
+             }
+           }}
+           className={`mt-3 flex w-full items-center justify-center gap-1 rounded-xl py-2.5 text-[12.5px] font-bold ${
+-            memberConfirmRemove ? 'bg-[#FFECEE] text-[#D14343]' : 'bg-[#F7F8FA] text-ink-soft'
++            memberConfirmRemove ? 'bg-[#FFECEE] text-[#B92F2F]' : 'bg-[#F7F8FA] text-ink-soft'
+           }`}
+           data-testid="split-member-remove"
+         >
+@@ -1615,7 +1615,7 @@ function AddExpenseSheet({
+                 const sum = participants.reduce((acc, id) => acc + (Math.round(Number((exact[id] ?? '').replace(/[^0-9]/g, '')) || 0)), 0);
+                 const diff = Math.round(krwValue - sum);
+                 return (
+-                  <p className={`text-[11px] font-bold ${diff === 0 ? 'text-[#0F8A4B]' : 'text-[#D14343]'}`} data-testid="exp-exact-diff">
++                  <p className={`text-[11px] font-bold ${diff === 0 ? 'text-[#0B6E3B]' : 'text-[#B92F2F]'}`} data-testid="exp-exact-diff">
+                     {diff === 0
+                       ? tr('합계가 총액과 같아요.', 'Shares match the total.')
+                       : diff > 0
+diff --git a/src/components/plan/TimelineTab.tsx b/src/components/plan/TimelineTab.tsx
+index d36cf35..919f954 100644
+--- a/src/components/plan/TimelineTab.tsx
++++ b/src/components/plan/TimelineTab.tsx
+@@ -272,9 +272,9 @@ function SortableItem({
+               );
+             })()
+           )}
+-          {item.is_custom_place && !simpleMemo && <span className="chip bg-[#FFF6E5] text-[10px] text-[#9A6A00]">{t('timeline.customPin')}</span>}
++          {item.is_custom_place && !simpleMemo && <span className="chip bg-[#FFF6E5] text-[10px] text-[#7A5200]">{t('timeline.customPin')}</span>}
+           {!timed && !simpleMemo && (
+-            <span className="chip bg-[#FFF6E5] text-[10px] text-[#9A6A00]" data-testid="item-time-badge">
++            <span className="chip bg-[#FFF6E5] text-[10px] text-[#7A5200]" data-testid="item-time-badge">
+               🕒 {tr('시간 미정', 'Time TBD')}
+             </span>
+           )}
+@@ -344,7 +344,7 @@ function SortableItem({
+               <button
+                 type="button"
+                 onClick={() => onDelete(item)}
+-                className="-mr-1 ml-0.5 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border-l border-[#F2F4F6] pl-1 text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
++                className="-mr-1 ml-0.5 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border-l border-[#F2F4F6] pl-1 text-ink-faint active:bg-[#FFF1F2] active:text-[#B92F2F]"
+                 aria-label={tr(`${item.title} 삭제`, `Delete ${item.title}`)}
+                 data-testid="timeline-item-delete"
+               >
+@@ -732,7 +732,7 @@ export function TimelineTab({
+                 : ''}
+             </strong>
+             {actions.offlineSavedAt && (
+-              <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0F8A4B]">
++              <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0B6E3B]">
+                 {tr('오프라인 저장됨', 'Offline saved')}
+               </span>
+             )}
+@@ -761,7 +761,7 @@ export function TimelineTab({
+                   type="button"
+                   onClick={onOpenBudget}
+                   className={`inline-flex min-h-[32px] shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-bold tabular-nums ${
+-                    chipLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
++                    chipLeft < 0 ? 'bg-[#FFF1F2] text-[#B92F2F]' : 'bg-brand-50 text-brand'
+                   }`}
+                   data-testid="budget-chip"
+                   aria-label={
+diff --git a/src/components/plan/TravelBar.tsx b/src/components/plan/TravelBar.tsx
+index c0cd848..1ad2092 100644
+--- a/src/components/plan/TravelBar.tsx
++++ b/src/components/plan/TravelBar.tsx
+@@ -295,7 +295,7 @@ export function TravelBar({
+               {rateBadge && (
+                 <span
+                   className={`rounded-full px-1.5 py-[1px] text-[12px] font-extrabold ${
+-                    fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF4E5] text-[#B25E00]'
++                    fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF4E5] text-[#9C5F00]'
+                   }`}
+                   data-testid="travelbar-rate-source"
+                 >
+@@ -338,7 +338,7 @@ export function TravelBar({
+               <span className="text-[12px]">{dayForecast.emoji}</span>
+               <span className="tnum whitespace-nowrap font-extrabold text-ink">{tempRange(dayForecast)}</span>
+               {(dayForecast.precip >= 20 || [51, 53, 55, 61, 63, 65, 71, 73, 75, 80, 81, 82, 95].includes(dayForecast.code)) && (
+-                <span className="tnum whitespace-nowrap text-[#1B6BE8]">{tr(`비 ${dayForecast.precip}%`, `rain ${dayForecast.precip}%`)}</span>
++                <span className="tnum whitespace-nowrap text-brand">{tr(`비 ${dayForecast.precip}%`, `rain ${dayForecast.precip}%`)}</span>
+               )}
+             </span>
+           ) : weather ? (
+@@ -380,7 +380,7 @@ export function TravelBar({
+         <div className="space-y-4 pb-2">
+           {currencyMismatch && (
+             <div
+-              className="rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] p-3 text-[12px] leading-relaxed text-[#1B6BE8]"
++              className="rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] p-3 text-[12px] leading-relaxed text-brand"
+               data-testid="travelbar-currency-mismatch"
+             >
+               <p className="font-extrabold">
+diff --git a/src/components/plan/VoucherSheet.tsx b/src/components/plan/VoucherSheet.tsx
+index a4e9c87..0035a72 100644
+--- a/src/components/plan/VoucherSheet.tsx
++++ b/src/components/plan/VoucherSheet.tsx
+@@ -152,7 +152,7 @@ export function VoucherSheet({
+                 toast.show(tr('바우처를 지웠어요.', 'Voucher deleted.'));
+                 onClose();
+               }}
+-              className="w-full rounded-xl bg-[#FFF1F2] py-2.5 text-[12.5px] font-bold text-[#D14343]"
++              className="w-full rounded-xl bg-[#FFF1F2] py-2.5 text-[12.5px] font-bold text-[#B92F2F]"
+             >
+               {tr('바우처 삭제', 'Delete voucher')}
+             </button>
+@@ -260,7 +260,7 @@ export function VoucherWalletSheet({
+                   type="button"
+                   onClick={() => onToggleUsed(item)}
+                   className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-[10.5px] font-bold ${
+-                    used ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
++                    used ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#F2F4F6] text-ink-soft'
+                   }`}
+                   aria-pressed={used}
+                 >
+diff --git a/src/components/stash/StashScreen.tsx b/src/components/stash/StashScreen.tsx
+index e32ead6..106937f 100644
+--- a/src/components/stash/StashScreen.tsx
++++ b/src/components/stash/StashScreen.tsx
+@@ -675,7 +675,7 @@ export function StashScreen({
+               <button
+                 type="button"
+                 onClick={() => void bulkDelete()}
+-                className="shrink-0 min-h-[34px] rounded-lg bg-[#FFF1F2] px-2.5 py-2 text-[11.5px] font-bold text-[#D14343]"
++                className="shrink-0 min-h-[34px] rounded-lg bg-[#FFF1F2] px-2.5 py-2 text-[11.5px] font-bold text-[#B92F2F]"
+                 data-testid="stash-bulk-delete"
+               >
+                 {tr('선택 삭제', 'Delete selected')}
+@@ -744,7 +744,7 @@ export function StashScreen({
+                         toast.show(tr('보관함에서 삭제했어요.', 'Deleted from the stash.'));
+                       }}
+                       // 아이콘은 13px 그대로, 누를 수 있는 면적만 32×32로 넓힌다(v23.22).
+-                      className="-my-1 ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
++                      className="-my-1 ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-faint active:bg-[#FFF1F2] active:text-[#B92F2F]"
+                       aria-label={tr(`${s.name} 삭제`, `Delete ${s.name}`)}
+                       data-testid="stash-delete"
+                     >
+@@ -949,7 +949,7 @@ export function StashScreen({
+           <button type="button" className="btn-ghost flex-1" onClick={() => setLeaveConfirm(false)}>
+             {tr('취소', 'Cancel')}
+           </button>
+-          <button type="button" className="flex-1 rounded-xl bg-[#D14343] py-3 text-[13.5px] font-bold text-white" onClick={() => void leaveBoard()} data-testid="stash-leave-confirm">
++          <button type="button" className="flex-1 rounded-xl bg-[#B92F2F] py-3 text-[13.5px] font-bold text-white" onClick={() => void leaveBoard()} data-testid="stash-leave-confirm">
+             {tr('나가기', 'Leave')}
+           </button>
+         </div>
+diff --git a/src/index.css b/src/index.css
+index 1f474b3..c1cf057 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -124,8 +124,9 @@
+   }
+ 
+   .btn-primary {
+-    @apply flex min-h-[48px] w-full items-center justify-center gap-2 rounded-btn bg-brand px-4 py-3 text-[16px] font-bold text-white shadow-[0_8px_20px_rgba(49,134,255,0.26)] transition-all duration-150 active:scale-[0.98] active:bg-brand-600 disabled:opacity-40;
+-    background-image: linear-gradient(180deg, #3d8eff 0%, #2a7bf5 100%);
++    @apply flex min-h-[48px] w-full items-center justify-center gap-2 rounded-btn bg-brand px-4 py-3 text-[16px] font-bold text-white shadow-[0_8px_20px_rgba(23,95,214,0.26)] transition-all duration-150 active:scale-[0.98] active:bg-brand-700 disabled:opacity-40;
++    /* v23.143 ① — 그라데이션 끝색 #3d8eff(흰 3.5:1) → #2468e4(5.03:1), 아래 끝 #175FD6(5.76:1). 흰 글씨 AA 4.5:1 확보. */
++    background-image: linear-gradient(180deg, #2468e4 0%, #175fd6 100%);
+   }
+ 
+   .btn-ghost {
+@@ -696,6 +697,13 @@ html[data-top-toast] [data-testid='live-hint'] {
+   display: none;
+ }
+ 
++/* v23.143 ① — 브랜드 기본색이 #3186FF(흰 3.51:1)에서 #175FD6(흰 5.76:1 · brand-50 5.25:1)로 내려갔다.
++   다크 테마(#1b222c · #242C37 · #16263c)에서는 #175FD6 이 2.8:1 로 어두워 글씨로 쓸 수 없어,
++   밝은 브랜드 #6FA8FF(다크 카드 6.65:1 · #242C37 5.85:1 · #16263c 6.34:1)로 올린다. 채움(bg-brand)은 그대로 둔다. */
++html.dark .text-brand {
++  color: #6fa8ff;
++}
++
+ /* v23.141 ③ — 하단 탭(내 일정·공동보관함·마이 / 일정·준비물·N빵 정산) 비활성 라벨 대비.
+    v23.140 까지 text-ink-faint(#B0B8C1)는 흰 바탕 2.01:1 · #F4F6F9 1.85:1 로 WCAG AA 4.5:1 미달이었다.
+    #5F6B7A 는 #F4F6F9 5.04:1 · 흰 바탕 5.58:1. 다크 모드는 #9aa4b0. */
+diff --git a/src/lib/offlinePack.ts b/src/lib/offlinePack.ts
+index 832b8ec..ac3c341 100644
+--- a/src/lib/offlinePack.ts
++++ b/src/lib/offlinePack.ts
+@@ -469,7 +469,7 @@ export function buildOfflinePackHtml(pack: OfflinePack): string {
+   const ko = getLang() !== 'en';
+   const L = (a: string, b: string) => (ko ? a : b);
+   const { pts, path } = sketchPoints(pack);
+-  const dayColors = ['#3186FF', '#F97316', '#0F8A4B', '#7C3AED', '#E8590C', '#0891B2'];
++  const dayColors = ['#175FD6', '#C2410C', '#0B6E3B', '#6D28D9', '#B5480A', '#0E7490'];
+ 
+   const dayBlocks = pack.days
+     .map((day) => {
+@@ -569,15 +569,15 @@ export function buildOfflinePackHtml(pack: OfflinePack): string {
+   .offline { margin: 10px 0 0; padding: 9px 11px; border-radius: 12px; background: #FFF9EC; color: #7A5A12; font-size: 11.5px; font-weight: 600; }
+   .card, .day { background: #fff; border-radius: 16px; padding: 14px; margin-top: 12px; box-shadow: 0 1px 2px rgba(17,24,39,.05); }
+   h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+-  .daytag { background: #EEF5FF; color: #1B6BE8; border-radius: 7px; padding: 2px 6px; font-size: 11px; }
++  .daytag { background: #EEF5FF; color: #175FD6; border-radius: 7px; padding: 2px 6px; font-size: 11px; }
+   .dist { margin-left: auto; color: #576372; font-weight: 600; font-size: 10.5px; }
+   ul { list-style: none; margin: 0; padding: 0; }
+   .stop { display: flex; gap: 9px; padding: 8px 0; border-top: 1px solid #F2F4F6; }
+   .stop:first-child { border-top: 0; }
+-  .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #3186FF; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
++  .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #175FD6; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+   .body { min-width: 0; }
+   .line1 { margin: 0; font-size: 13.5px; font-weight: 700; }
+-  .time { color: #3186FF; margin-right: 4px; }
++  .time { color: #175FD6; margin-right: 4px; }
+   .addr { margin: 1px 0 0; color: #6B7684; font-size: 11.5px; }
+   .addr.local { color: #1B6BE8; font-weight: 600; }
+   .meta { margin: 2px 0 0; color: #576372; font-size: 10.5px; }
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 0facd0b..adc2c21 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.142';
+-export const BUILD_TAG = 'v23.142';
++export const APP_VERSION = '0.8.143';
++export const BUILD_TAG = 'v23.143';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;
+diff --git a/src/types.ts b/src/types.ts
+index d7f2164..829dafa 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -494,11 +494,11 @@ export const CATEGORY_META: Record<
+   ItemCategory,
+   { label: string; emoji: string; badge: string; dot: string }
+ > = {
+-  food: { label: '식당', emoji: '🍜', badge: 'bg-[#FFF1E8] text-[#E8590C]', dot: '#F97316' },
++  food: { label: '식당', emoji: '🍜', badge: 'bg-[#FFF1E8] text-[#B5480A]', dot: '#F97316' },
+   cafe: { label: '카페', emoji: '☕', badge: 'bg-[#F4EDE4] text-[#8A5A2B]', dot: '#A16207' },
+   stay: { label: '숙소', emoji: '🛏️', badge: 'bg-[#EEEAFE] text-[#6741D9]', dot: '#7C3AED' },
+-  move: { label: '이동', emoji: '🚕', badge: 'bg-[#E9F2FF] text-[#1B6BE8]', dot: '#3186FF' },
+-  sight: { label: '명소', emoji: '📸', badge: 'bg-[#E8F7EF] text-[#0F8A4B]', dot: '#12B76A' },
++  move: { label: '이동', emoji: '🚕', badge: 'bg-[#E9F2FF] text-brand', dot: '#3186FF' },
++  sight: { label: '명소', emoji: '📸', badge: 'bg-[#E8F7EF] text-[#0B6E3B]', dot: '#12B76A' },
+   etc: { label: '기타', emoji: '📌', badge: 'bg-[#F2F4F6] text-[#4E5968]', dot: '#8B95A1' },
+ };
+ 
+@@ -646,7 +646,7 @@ export const GUEST_STATUS_META: Record<GuestStatus, { label: string; short: stri
+   shared: {
+     label: '공유됨 · 확인 대기',
+     short: '확인 대기',
+-    chip: 'bg-[#FFF6E5] text-[#9A6A00] border-[#F5E0AE]',
++    chip: 'bg-[#FFF6E5] text-[#7A5200] border-[#F5E0AE]',
+     dot: '#D97706',
+   },
+   confirmed: {
+@@ -664,7 +664,7 @@ export const GUEST_STATUS_META: Record<GuestStatus, { label: string; short: stri
+   arrived: {
+     label: '도착',
+     short: '도착',
+-    chip: 'bg-[#E8F7EF] text-[#0F8A4B] border-[#BFE8D2]',
++    chip: 'bg-[#E8F7EF] text-[#0B6E3B] border-[#BFE8D2]',
+     dot: '#12B76A',
+   },
+ };
+diff --git a/tailwind.config.js b/tailwind.config.js
+index fc69f02..58eba86 100644
+--- a/tailwind.config.js
++++ b/tailwind.config.js
+@@ -6,7 +6,11 @@ export default {
+     extend: {
+       colors: {
+         brand: {
+-          DEFAULT: '#3186FF',
++          /* v23.143 ① — 브랜드 강조색 저대비 90건 정비(3자 공통 1순위).
++             DEFAULT #3186FF(흰 3.51:1 · brand-50 3.20:1 · canvas 3.24:1 · 흰 글씨 on 브랜드 3.51:1) →
++             #175FD6(흰 5.76:1 · brand-50 5.25:1 · canvas 5.32:1 · subtle 5.09:1 · #E9EDF3 4.90:1) — WCAG AA 4.5:1 이상.
++             밝은 #3186FF 는 500(장식·그라데이션 전용 — 글씨에 쓰지 않는다)으로 남겨 브랜드 인상을 유지한다. */
++          DEFAULT: '#175FD6',
+           50: '#EEF5FF',
+           100: '#D9E8FF',
+           200: '#B9D6FF',
+@@ -37,16 +41,22 @@ export default {
+         elevated: { DEFAULT: '#FFFFFF', dark: '#242C37' },
+         hairline: { DEFAULT: '#E6E9EF', dark: '#28313E' },
+         strongline: { DEFAULT: '#D1D6DF', dark: '#394556' },
+-        ok: { DEFAULT: '#14A44D', dark: '#34D374', soft: '#E9F8EF', 'soft-dark': '#132E20' },
+-        warn: { DEFAULT: '#E58A00', dark: '#FBB03B', soft: '#FFF4E2', 'soft-dark': '#332510' },
+-        danger: { DEFAULT: '#F04452', dark: '#FF6470', soft: '#FFECEE', 'soft-dark': '#38181C' },
++        /* v23.143 ① — 상태 글자색 토큰(ink) 추가: 옅은 틴트 배경 위에서도 AA 4.5:1 이상.
++           ok.ink #0B6E3B(틴트 #E8F7EF 5.74:1 · #F7F8FA 5.97:1 · 흰 6.35:1) ·
++           warn.ink #7A5200(#FFF6E5 6.45:1 · #FFF3D6 6.28:1 · 흰 6.92:1) ·
++           danger.ink #B92F2F(#FFECEE 5.27:1 · #FFF1F2 5.45:1 · 흰 5.98:1).
++           이전 하드코딩 #0F8A4B(4.41/3.99) · #9A6A00(4.73/4.41) · #D14343(4.57/4.02) 는 AA 미달이었다. */
++        ok: { DEFAULT: '#14A44D', dark: '#34D374', soft: '#E9F8EF', 'soft-dark': '#132E20', ink: '#0B6E3B' },
++        warn: { DEFAULT: '#E58A00', dark: '#FBB03B', soft: '#FFF4E2', 'soft-dark': '#332510', ink: '#7A5200' },
++        danger: { DEFAULT: '#F04452', dark: '#FF6470', soft: '#FFECEE', 'soft-dark': '#38181C', ink: '#B92F2F' },
+         /* 카테고리 6종 — 이모지 대신 lucide 아이콘 + 저채도 틴트 */
+         cat: {
+-          'food-bg': '#FFF1E8', 'food-ink': '#D95B16', 'food-bg-dark': '#362015', 'food-ink-dark': '#FF965C',
++          /* v23.143 ① — 식당·명소·이동 잉크를 틴트 배경 위 AA 4.5:1 로 조정(이전 3.48/4.38/3.93:1). */
++          'food-bg': '#FFF1E8', 'food-ink': '#B5480A', 'food-bg-dark': '#362015', 'food-ink-dark': '#FF965C',
+           'cafe-bg': '#F7F1E7', 'cafe-ink': '#8C5A2B', 'cafe-bg-dark': '#2F251A', 'cafe-ink-dark': '#D8A878',
+-          'sight-bg': '#EBF3FF', 'sight-ink': '#226CE0', 'sight-bg-dark': '#172944', 'sight-ink-dark': '#6FA8FF',
++          'sight-bg': '#EBF3FF', 'sight-ink': '#1F63D0', 'sight-bg-dark': '#172944', 'sight-ink-dark': '#6FA8FF',
+           'stay-bg': '#F3EEFF', 'stay-ink': '#6E46D6', 'stay-bg-dark': '#261C40', 'stay-ink-dark': '#B194FF',
+-          'move-bg': '#E8F7F2', 'move-ink': '#0F8A65', 'move-bg-dark': '#132E26', 'move-ink-dark': '#4AD4A9',
++          'move-bg': '#E8F7F2', 'move-ink': '#0B6E52', 'move-bg-dark': '#132E26', 'move-ink-dark': '#4AD4A9',
+           'etc-bg': '#EEF1F6', 'etc-ink': '#4E5968', 'etc-bg-dark': '#1F2630', 'etc-ink-dark': '#B8C1CE',
+         },
+       },

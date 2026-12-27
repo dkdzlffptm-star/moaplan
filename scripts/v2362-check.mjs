@@ -206,7 +206,7 @@ try {
     btnBox ? `${btnBox.w}×${btnBox.h} · ${btnBox.label}` : '버튼 없음',
   );
   record(
-    '② 누르면 지도가 화면의 62%(≥480px)로 커진다 — 기본 300px(v23.142 ①) 에서 실제 조작 면적이 커진다',
+    '② 누르면 지도가 화면의 62%(≥480px)로 커진다 — 기본 300px(v23.143 ①) 에서 실제 조작 면적이 커진다',
     (before ?? 0) >= 290 && (before ?? 0) <= 310 && (after ?? 0) >= 480 && (after ?? 0) <= 560 && pressed === 'true',
     `기본 ${before}px → 몰입 ${after}px · aria-pressed=${pressed}`,
   );

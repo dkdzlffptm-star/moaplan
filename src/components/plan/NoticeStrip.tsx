@@ -84,7 +84,7 @@ export function NoticeStrip({
               type="button"
               onClick={() => onToggleCheck(latest.id, null, !mineChecked)}
               className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold ${
-                mineChecked ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-amber-500 text-white'
+                mineChecked ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-amber-500 text-white'
               }`}
               data-testid="notice-ack"
               aria-pressed={mineChecked}
@@ -92,13 +92,13 @@ export function NoticeStrip({
               <Check size={11} /> {mineChecked ? tr('확인함', "I'm in") : tr('확인', "I'm in")}
             </button>
             {progress.missingNames.length > 0 && (
-              <span className="min-w-0 truncate text-[10px] font-semibold text-[#9A6A00]" data-testid="notice-missing">
+              <span className="min-w-0 truncate text-[10px] font-semibold text-[#7A5200]" data-testid="notice-missing">
                 {tr('미확인', 'Waiting')} {progress.missingNames.length}: {progress.missingNames.slice(0, 4).join(', ')}
                 {progress.missingNames.length > 4 ? '…' : ''}
               </span>
             )}
             {progress.missingNames.length === 0 && progress.total > 0 && (
-              <span className="text-[10px] font-bold text-[#0F8A4B]">{tr('전원 확인 🎉', 'All confirmed 🎉')}</span>
+              <span className="text-[10px] font-bold text-[#0B6E3B]">{tr('전원 확인 🎉', 'All confirmed 🎉')}</span>
             )}
             <button
               type="button"

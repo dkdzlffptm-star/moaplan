@@ -1,8 +1,8 @@
 /**
- * v23.142 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 7탄(무료·웹).
+ * v23.143 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 7탄(무료·웹).
  *   ① 03c 핀 팝업 하단 inset — 핀 아래(below) 팝업이 지도 저작권 바(Leaflet | © OSM)와 겹치지 않는다(간격 ≥ 4px · data-mp-popup-bottom-inset ≥ 16) · 다른 핀 교차 0 · 확대 버튼 교차 0 · 지도 안 · 위(above) 자리는 그대로
  *   ② 05-guest-save-sheet 인지 부하 다이어트 — 대화상자 ≤ 445(390·360) · 시각적 박스 1개(CTA)만 · 요약 줄 평평(그림자·테두리 0) · 안전 섹션 구분선(배경 투명) · '자세히 보기' 맨 아래(주 버튼 뒤) · 단계·경로·사실 유지 · 스크롤 0
- *   ③ 버전 0.8.142 (v23.142) · pageerror 0
+ *   ③ 버전 0.8.143 (v23.143) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23139
  */
@@ -221,7 +221,7 @@ try {
           S.safe?.bg === 'rgba(0, 0, 0, 0)' && S.safe?.borderTop === 1 && S.more?.bg === 'rgba(0, 0, 0, 0)' && S.moreOpen === false &&
           (S.more?.t ?? 0) > (S.backup?.b ?? 9999) &&
           S.progress?.text === '계정으로 옮기기 1/2 — 백업 저장' && /^1단계 1\/2 백업 저장/.test(S.steps?.text ?? '') && S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' && S.next?.text === '1단계 — 백업 파일을 먼저 저장해 두세요' && /다운로드 › moaplan-backup-날짜\.json/.test(S.path?.text ?? '') && /마이 › '백업 파일에서 복원'/.test(S.path?.text ?? '') && (S.backup?.h ?? 0) >= 46 &&
-          (S.note?.t ?? 0) >= (S.steps?.b ?? 9999) + 3 && (S.next?.t ?? 0) >= (S.note?.b ?? 9999) + 6 && (S.path?.t ?? 0) >= (S.next?.b ?? 9999) + 5,
+          (S.note?.t ?? 0) >= (S.steps?.b ?? 9999) + 3 && (S.next?.t ?? 0) >= (S.note?.b ?? 9999) + 3 && (S.path?.t ?? 0) >= (S.next?.b ?? 9999) + 3,
         S ? `dlgH=${S.dlgH} scroll=${S.scrollH}/${S.clientH} · boxes=${S.boxes.length}[${S.boxes.map((b) => b.id).join(',')}] · summary bg=${S.summary?.bg} shadow=${S.summary?.shadow} border=${S.summary?.borderTop} · safe bg=${S.safe?.bg} borderTop=${S.safe?.borderTop} h=${S.safe?.h} · more bg=${S.more?.bg} t=${S.more?.t} > backup b=${S.backup?.b} · gaps ${(S.note?.t ?? 0) - (S.steps?.b ?? 0)}/${(S.next?.t ?? 0) - (S.note?.b ?? 0)}/${(S.path?.t ?? 0) - (S.next?.b ?? 0)} · scrollW=${S.scrollW}` : '시트 없음',
       );
       await shot(p, `05-guest-sheet-diet-${w}`);
@@ -257,5 +257,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.142 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.143 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

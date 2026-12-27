@@ -77,7 +77,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       <div className="flex items-start justify-between">
         <div>
           <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2.5 py-0.5 text-[12px] font-extrabold tracking-wide text-white">
+            {/* v23.143 ① — 흰 글씨 AA: #3186FF(3.51:1)→#175FD6(5.76:1) · #7B61FF(4.20:1)→#5B46D6(6.38:1) + 고체 배경색. */}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#175FD6] bg-gradient-to-r from-[#175FD6] to-[#5B46D6] px-2.5 py-0.5 text-[12px] font-extrabold tracking-wide text-white">
               <Crown size={12} /> MOAPLAN TEAM PASS
             </span>
           </div>
@@ -241,7 +242,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        */}
       {!pro && (
         <div className="mt-1 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
-          <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-[2px]" data-testid="pro-pass-free-box">
+          {/* v23.143 ② — 중점 박스 다이어트: 박스 안 안쪽 여백을 걷어 박스 수·높이를 줄인다(예시 2열 51→49 · 경계 카드 174→~163). */}
+          <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-[1px]" data-testid="pro-pass-free-box">
             {/* v23.110 ① — '무료로 충분한 것'과 경계 카드의 '계속 무료' 줄이 같은 네 가지를 두 번 적던 중복을 합친다.
                 무료 목록은 여기 한 곳(계속 무료 · 약속 라이브·일정 공유·기본 지도·N빵 정산)만 말한다. */}
             <p className="text-[12px] font-extrabold leading-tight text-[#12724B]">
@@ -254,7 +256,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {tr('약속 라이브·일정 공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')}
             </p>
           </div>
-          <div className="rounded-lg bg-brand-50 px-1.5 py-[2px]" data-testid="pro-pass-paid-box">
+          <div className="rounded-lg bg-brand-50 px-1.5 py-[1px]" data-testid="pro-pass-paid-box">
             <p className="text-[12px] font-extrabold leading-tight text-brand-700">
               {/* v23.120 ① — 360px 에서 제목이 두 줄로 넘쳐 예시 카드가 66px 로 자라던 것을 한 줄(7자)로 줄인다. */}
               {tr('마지막 날 정산', 'Last-day settlement')}
@@ -326,7 +328,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * 맞추고, 정산 리포트·오프라인팩 칸은 이름 왼쪽·미리보기 알약 오른쪽으로 고정한다.
            * 항목 문구·testid(pro-sample-report/offline)·카드 높이 예산(≤260 · CTA 위)은 그대로다.
            */}
-          <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-0.5" data-testid="pro-pass-unlocks">
+          <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2 py-0" data-testid="pro-pass-unlocks">
             {/*
              * v23.102 ④ — '패스에서 열려요' 제목 줄 오른쪽에 '무료 → 팀 패스' 범례를 같은 줄에 둔다(높이 증가 0).
              * 아래 각 칸의 왼쪽 숫자는 회색(무료 한도), 오른쪽은 파랑(패스에서 열리는 범위)으로 나눠 색만으로
@@ -404,7 +406,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             모두 말하도록 칸을 채우고(정산 리포트 CSV·PDF · 오프라인팩 저장·열람), 견본 미리보기 두 버튼은
             격자 밖 한 줄로 분리한다. 같은 사실을 두 번 적지 않는다.
           */}
-          <div className="flex flex-wrap items-center justify-between gap-1 border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-1" data-testid="pro-sample-previews">
+          {/* v23.143 ② — 견본 줄을 별도 띠(구분선·배경)로 나누지 않고 같은 면에 앉힌다(중점 박스 1개 덜어냄 · 37→34px). */}
+          <div className="flex flex-wrap items-center justify-between gap-1 px-2 pb-1 pt-0.5" data-testid="pro-sample-previews">
             <span className="text-[12px] font-bold text-ink-soft">{tr('견본 먼저 보기', 'Preview samples')}</span>
             <span className="flex items-center gap-1.5">
               <button

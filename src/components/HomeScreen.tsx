@@ -81,7 +81,7 @@ function DdayBadge({ plan }: { plan: Plan }) {
     info.tone === 'today'
       ? 'bg-brand text-white'
       : info.tone === 'ongoing'
-        ? 'bg-[#E8F7EF] text-[#0F8A4B]'
+        ? 'bg-[#E8F7EF] text-[#0B6E3B]'
         : info.tone === 'upcoming'
           ? 'bg-[#EEF5FF] text-brand-700'
           : 'bg-[#F2F4F6] text-ink-mute';
@@ -158,7 +158,7 @@ function PlanCard({
               {plan.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
             </span>
             {isShared && (
-              <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
+              <span className="chip bg-[#FFF4E5] text-[#7A5200]" data-testid="plan-shared-badge">
                 {t('home.sharedBadge')}
               </span>
             )}
@@ -813,7 +813,7 @@ export function HomeScreen({
                 <span className={`h-1 flex-1 rounded-full ${lastBackupConfirmed ? 'bg-brand/60' : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
               </span>
               <span className="min-w-0 truncate text-[12px] font-bold leading-4" data-testid="home-guest-backup-status">
-                <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#9A6A00] dark:text-amber-300') : 'text-ink-soft'}>
+                <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#7A5200] dark:text-amber-300') : 'text-ink-soft'}>
                   {/* v23.121 ④ — Gemini: '•• 1/2 백업 저장 전' 처럼 동작 이름이 앞서 현재 상태가 한눈에 안 읽혔다.
                       상태를 명사로 먼저 말하고 단계(1/2)를 괄호로 붙인다 — '백업 전 (1/2)' · '백업 확인 전 (1/2)' · '백업 완료 (1/2)'.
                       칩·가져오기 카드의 '1/2 백업 저장' 흐름 토큰은 그대로 둔다(이 띠만 상태 중심). */}
@@ -1029,9 +1029,9 @@ export function HomeScreen({
         {offlinePacks.length > 0 && (
           <section className="mt-2.5 rounded-[16px] border border-[#DCE7F7] bg-[#F4F9FF] p-2.5" data-testid="home-offline-packs">
             <div className="flex items-center gap-1.5 px-0.5">
-              <CloudDownload size={12} className="text-[#1B6BE8]" />
-              <span className="text-[12px] font-extrabold text-[#1B6BE8]">{tr('오프라인 저장한 일정', 'Saved offline')}</span>
-              <span className="ml-auto text-[12px] font-bold text-[#1B6BE8]/70">{tr('인터넷 없이 열려요', 'opens without internet')}</span>
+              <CloudDownload size={12} className="text-brand" />
+              <span className="text-[12px] font-extrabold text-brand">{tr('오프라인 저장한 일정', 'Saved offline')}</span>
+              <span className="ml-auto text-[12px] font-bold text-brand/90">{tr('인터넷 없이 열려요', 'opens without internet')}</span>
             </div>
             <div className="mt-1.5 space-y-1">
               {offlinePacks.slice(0, 2).map((pack) => (
@@ -1048,7 +1048,7 @@ export function HomeScreen({
                       {pack.startDate} ~ {pack.endDate} · {tr(`장소 ${pack.placeCount}곳`, `${pack.placeCount} places`)}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[12px] font-bold text-[#1B6BE8]">{tr('열기', 'Open')} ›</span>
+                  <span className="shrink-0 text-[12px] font-bold text-brand">{tr('열기', 'Open')} ›</span>
                 </button>
               ))}
               {offlinePacks.length > 2 && (
@@ -1131,7 +1131,7 @@ export function HomeScreen({
                 {hero.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
               </span>
               {hero.owner_id !== user.id && (
-                <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
+                <span className="chip bg-[#FFF4E5] text-[#7A5200]" data-testid="plan-shared-badge">
                   {t('home.sharedBadge')}
                 </span>
               )}

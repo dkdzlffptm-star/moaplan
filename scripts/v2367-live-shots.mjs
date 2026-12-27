@@ -196,7 +196,7 @@ try {
   const emptySecondary = [emptyCta.memo, emptyCta.map, emptyCta.course].filter(Boolean);
   rec(
     '③ 라이브 빈 일정 — 1차 행동 2개(첫 장소 추가 · AI 10초 코스)가 같은 줄 브랜드 채움',
-    emptyPrimary.length === 2 && emptyPrimary.every((b) => b.bg === 'rgb(49, 134, 255)' && b.color === 'rgb(255, 255, 255)' && b.h >= 44) && Math.abs(emptyCta.add.top - emptyCta.ai.top) <= 1 && emptyCta.ai.left > emptyCta.add.left,
+    emptyPrimary.length === 2 && emptyPrimary.every((b) => b.bg === 'rgb(23, 95, 214)' && b.color === 'rgb(255, 255, 255)' && b.h >= 44) && Math.abs(emptyCta.add.top - emptyCta.ai.top) <= 1 && emptyCta.ai.left > emptyCta.add.left,
     emptyPrimary.map((b) => `${b.text} ${b.w}×${b.h} bg=${b.bg}`).join(' · ') || '없음',
   );
   rec(

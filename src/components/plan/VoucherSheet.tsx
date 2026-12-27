@@ -152,7 +152,7 @@ export function VoucherSheet({
                 toast.show(tr('바우처를 지웠어요.', 'Voucher deleted.'));
                 onClose();
               }}
-              className="w-full rounded-xl bg-[#FFF1F2] py-2.5 text-[12.5px] font-bold text-[#D14343]"
+              className="w-full rounded-xl bg-[#FFF1F2] py-2.5 text-[12.5px] font-bold text-[#B92F2F]"
             >
               {tr('바우처 삭제', 'Delete voucher')}
             </button>
@@ -260,7 +260,7 @@ export function VoucherWalletSheet({
                   type="button"
                   onClick={() => onToggleUsed(item)}
                   className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-[10.5px] font-bold ${
-                    used ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
+                    used ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#F2F4F6] text-ink-soft'
                   }`}
                   aria-pressed={used}
                 >

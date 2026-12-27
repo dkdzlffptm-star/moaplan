@@ -347,7 +347,7 @@ export function BulkReorderSheet({
                     onClose();
                   });
                 }}
-                className="rounded-xl bg-[#FFECEE] px-3 py-2.5 text-[12px] font-bold text-[#D14343] disabled:opacity-40"
+                className="rounded-xl bg-[#FFECEE] px-3 py-2.5 text-[12px] font-bold text-[#B92F2F] disabled:opacity-40"
               >
                 {tr('지우기', 'Delete')}
               </button>

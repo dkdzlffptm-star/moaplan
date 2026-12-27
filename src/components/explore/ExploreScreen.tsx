@@ -623,7 +623,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
             >
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                  <span className={`chip ${tpl.plan.kind === 'travel' ? 'bg-brand-50 text-brand' : 'bg-[#E8F7EF] text-[#0F8A4B]'}`}>
+                  <span className={`chip ${tpl.plan.kind === 'travel' ? 'bg-brand-50 text-brand' : 'bg-[#E8F7EF] text-[#0B6E3B]'}`}>
                     {tpl.plan.kind === 'travel' ? tr('여행', 'Travel') : tr('모임·당일', 'Meetup / day')}
                   </span>
                   <span className="chip bg-[#F4F0FF] text-[#6741D9]">{tr(meta.label, meta.en)}</span>
@@ -784,7 +784,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
         <div className="mt-3 flex gap-2">
           <button
             type="button"
-            className="flex-1 rounded-xl bg-[#FFF1F2] py-2.5 text-[12.5px] font-bold text-[#D14343]"
+            className="flex-1 rounded-xl bg-[#FFF1F2] py-2.5 text-[12.5px] font-bold text-[#B92F2F]"
             onClick={() => {
               if (!safetyTarget) return;
               persistSafety({ ...safety, reported: [...new Set([...safety.reported, safetyTarget.id])] });

@@ -675,7 +675,7 @@ export function StashScreen({
               <button
                 type="button"
                 onClick={() => void bulkDelete()}
-                className="shrink-0 min-h-[34px] rounded-lg bg-[#FFF1F2] px-2.5 py-2 text-[11.5px] font-bold text-[#D14343]"
+                className="shrink-0 min-h-[34px] rounded-lg bg-[#FFF1F2] px-2.5 py-2 text-[11.5px] font-bold text-[#B92F2F]"
                 data-testid="stash-bulk-delete"
               >
                 {tr('선택 삭제', 'Delete selected')}
@@ -744,7 +744,7 @@ export function StashScreen({
                         toast.show(tr('보관함에서 삭제했어요.', 'Deleted from the stash.'));
                       }}
                       // 아이콘은 13px 그대로, 누를 수 있는 면적만 32×32로 넓힌다(v23.22).
-                      className="-my-1 ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
+                      className="-my-1 ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-faint active:bg-[#FFF1F2] active:text-[#B92F2F]"
                       aria-label={tr(`${s.name} 삭제`, `Delete ${s.name}`)}
                       data-testid="stash-delete"
                     >
@@ -949,7 +949,7 @@ export function StashScreen({
           <button type="button" className="btn-ghost flex-1" onClick={() => setLeaveConfirm(false)}>
             {tr('취소', 'Cancel')}
           </button>
-          <button type="button" className="flex-1 rounded-xl bg-[#D14343] py-3 text-[13.5px] font-bold text-white" onClick={() => void leaveBoard()} data-testid="stash-leave-confirm">
+          <button type="button" className="flex-1 rounded-xl bg-[#B92F2F] py-3 text-[13.5px] font-bold text-white" onClick={() => void leaveBoard()} data-testid="stash-leave-confirm">
             {tr('나가기', 'Leave')}
           </button>
         </div>

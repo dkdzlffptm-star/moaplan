@@ -113,7 +113,7 @@ try {
         const next = q('guest-sheet-next-step'); const backup = q('guest-sheet-backup');
         const oldTints = ['rgb(255, 249, 236)', 'rgb(242, 248, 244)', 'rgb(255, 243, 214)', 'rgb(232, 247, 239)', 'rgb(238, 245, 255)'];
         const tinted = [...dlg.querySelectorAll('*')].filter((el) => oldTints.includes(getComputedStyle(el).backgroundColor)).length;
-        const brandText = [...dlg.querySelectorAll('*')].filter((el) => getComputedStyle(el).color === 'rgb(49, 134, 255)' || getComputedStyle(el).color === 'rgb(22, 85, 186)').length;
+        const brandText = [...dlg.querySelectorAll('*')].filter((el) => getComputedStyle(el).color === 'rgb(23, 95, 214)' || getComputedStyle(el).color === 'rgb(22, 85, 186)').length;
         const r = dlg.getBoundingClientRect();
         return {
           sumBg: bgOf(sum), safeBg: bgOf(safe), step1Bg: bgOf(step1), pillBg: bgOf(pill),
@@ -125,11 +125,11 @@ try {
         };
       });
       record(
-        `①-${w} 05-guest-save-sheet 색상 다이어트(v23.142 ② — 경고 평평한 흰 줄 #FFFFFF · 안전 섹션 배경 투명(구분선) · 진행 알약 white · 단계 칩 white) · 옛 노랑/초록/파랑 틴트 0 · 본문 ink/ink-soft · CTA brand · 스크롤 0 · h ≤ 743`,
+        `①-${w} 05-guest-save-sheet 색상 다이어트(v23.143 ② — 경고 평평한 흰 줄 #FFFFFF · 안전 섹션 배경 투명(구분선) · 진행 알약 white · 단계 칩 white) · 옛 노랑/초록/파랑 틴트 0 · 본문 ink/ink-soft · CTA brand · 스크롤 0 · h ≤ 743`,
         Boolean(C) && C.sumBg === 'rgb(255, 255, 255)' && C.safeBg === 'rgba(0, 0, 0, 0)' && C.step1Bg === 'rgb(255, 255, 255)' && C.pillBg === 'rgb(255, 255, 255)' &&
           C.tinted === 0 && C.sumColor === 'rgb(25, 31, 40)' && C.noteColor === 'rgb(78, 89, 104)' && C.pathColor === 'rgb(78, 89, 104)' &&
           /데모에서는 계정 연결이 꺼져 있어요/.test(C.demoText ?? '') && C.demoBg === 'rgb(244, 245, 247)' && C.demoColor === 'rgb(78, 89, 104)' &&
-          C.nextColor === 'rgb(22, 85, 186)' && C.backupBg === 'rgb(49, 134, 255)' && /백업 파일로 저장하러 가기/.test(C.backupText ?? '') &&
+          C.nextColor === 'rgb(22, 85, 186)' && C.backupBg === 'rgb(23, 95, 214)' && /백업 파일로 저장하러 가기/.test(C.backupText ?? '') &&
           (C.scrollH ?? 9999) <= (C.clientH ?? 0) + 1 && (C.h ?? 9999) <= 743 && (C.scrollW ?? 999) <= w,
         C ? `sum bg=${C.sumBg} color=${C.sumColor} · safe bg=${C.safeBg} · step1 bg=${C.step1Bg} · pill bg=${C.pillBg} · tinted=${C.tinted} · note=${C.noteColor} · path=${C.pathColor} · demo bg=${C.demoBg} color=${C.demoColor} · next=${C.nextColor} · backup=${C.backupBg} · h=${C.h} scroll=${C.scrollH}/${C.clientH} · scrollW=${C.scrollW}` : '시트 없음',
       );
@@ -175,7 +175,7 @@ try {
       });
       record(
         `②-${w} 05h 랜드마크 후속 안내 — 상단 '지도 보기' 0 · '지도에 1번 핀이 찍혔어요'(12px) + [다음 장소 추가](브랜드 채움·흰 글자·≥30px)·닫기 · 한 줄 h ≤ 48 · 넘침 0`,
-        Boolean(F.strip) && F.map === null && F.text?.text === '지도에 1번 핀이 찍혔어요' && F.text?.fs === 12 && F.add?.text === '다음 장소 추가' && F.add?.bg === 'rgb(49, 134, 255)' && F.add?.color === 'rgb(255, 255, 255)' && (F.add?.h ?? 0) >= 30 && Boolean(F.close) && F.strip?.buttons === 2 && (F.strip?.h ?? 999) <= 48 && F.strip?.left >= 0 && (F.strip?.right ?? 9999) <= w && (F.scrollW ?? 999) <= w,
+        Boolean(F.strip) && F.map === null && F.text?.text === '지도에 1번 핀이 찍혔어요' && F.text?.fs === 12 && F.add?.text === '다음 장소 추가' && F.add?.bg === 'rgb(23, 95, 214)' && F.add?.color === 'rgb(255, 255, 255)' && (F.add?.h ?? 0) >= 30 && Boolean(F.close) && F.strip?.buttons === 2 && (F.strip?.h ?? 999) <= 48 && F.strip?.left >= 0 && (F.strip?.right ?? 9999) <= w && (F.scrollW ?? 999) <= w,
         F.strip ? `strip ${F.strip.w}×${F.strip.h}@${F.strip.left}~${F.strip.right} buttons=${F.strip.buttons} · text "${F.text?.text}" fs=${F.text?.fs} · add ${F.add?.w}×${F.add?.h} ${F.add?.bg}/${F.add?.color} · scrollW=${F.scrollW}` : '후속 안내 없음',
       );
       if (w === 390) await shot(p, '02-landmark-followup-390');
@@ -255,7 +255,7 @@ try {
       return { state: g.getAttribute('data-map-tab-state'), ariaDisabled: g.getAttribute('aria-disabled'), title: g.getAttribute('title') ?? '', labelContrast: ratio(gcol, gbg), tagContrast: tcol && tbg ? ratio(tcol, tbg) : null, labelColor: cs.color, tagColor: ts?.color ?? null, tagBg: ts?.backgroundColor ?? null, visualBg: `rgb(${Math.round(gbg.r)}, ${Math.round(gbg.g)}, ${Math.round(gbg.b)})` };
     }, contrastFn);
     record(
-      "④-390 03-map-basic '구글맵 대체' 탭 — aria-disabled=true · title(기본 지도로 보여 주고 있음·복귀 안내) · 라벨 #606B78 실효 배경 대비 5.12:1(v23.142 탭 컨테이너 #EEF2F7) · '대체' 알약 ink-soft/#DCE2EA 5.46:1 (둘 다 AA ≥ 4.5:1)",
+      "④-390 03-map-basic '구글맵 대체' 탭 — aria-disabled=true · title(기본 지도로 보여 주고 있음·복귀 안내) · 라벨 #606B78 실효 배경 대비 5.12:1(v23.143 탭 컨테이너 #EEF2F7) · '대체' 알약 ink-soft/#DCE2EA 5.46:1 (둘 다 AA ≥ 4.5:1)",
       Boolean(T) && T.state === 'fallback' && T.ariaDisabled === 'true' && /기본 지도로 보여 주고 있어요/.test(T.title) && T.visualBg === 'rgb(247, 249, 251)' && Math.abs((T.labelContrast ?? 0) - 5.12) <= 0.03 && Math.abs((T.tagContrast ?? 0) - 5.46) <= 0.03 && (T.labelContrast ?? 0) >= 4.5 && (T.tagContrast ?? 0) >= 4.5,
       T ? `state=${T.state} aria-disabled=${T.ariaDisabled} title="${T.title.slice(0, 34)}…" · 라벨 ${T.labelColor} on ${T.visualBg} = ${T.labelContrast}:1 · 알약 ${T.tagColor} on ${T.tagBg} = ${T.tagContrast}:1` : '대체 탭 없음',
     );
@@ -301,7 +301,7 @@ try {
       });
       record(
         `⑤-${w} 05-paywall CTA 명확화 — '결제 없이 30일 체험 켜기' 한 줄(h ${P.cta?.h} ≥ 46 · 잘림 0) · 칩 '실결제 없음' · 노트 '누르면 바로 켜져요' · 3,900원 1곳 · 넘침 0`,
-        Boolean(P.cta && P.chip && P.note && P.row) && P.cta?.text === '결제 없이 30일 체험 켜기' && P.cta?.lines === 1 && (P.cta?.h ?? 0) >= 46 && (P.cta?.sw ?? 999) <= (P.cta?.cw ?? 0) + 1 && P.cta?.bg === 'rgb(49, 134, 255)' && P.chip?.text === '실결제 없음' && P.note?.text === '누르면 바로 켜져요' && P.money === 1 && (P.scrollW ?? 999) <= w,
+        Boolean(P.cta && P.chip && P.note && P.row) && P.cta?.text === '결제 없이 30일 체험 켜기' && P.cta?.lines === 1 && (P.cta?.h ?? 0) >= 46 && (P.cta?.sw ?? 999) <= (P.cta?.cw ?? 0) + 1 && P.cta?.bg === 'rgb(23, 95, 214)' && P.chip?.text === '실결제 없음' && P.note?.text === '누르면 바로 켜져요' && P.money === 1 && (P.scrollW ?? 999) <= w,
         P.cta ? `cta "${P.cta.text}" ${P.cta.w}×${P.cta.h} lines=${P.cta.lines} sw/cw=${P.cta.sw}/${P.cta.cw} bg=${P.cta.bg} · chip "${P.chip?.text}" · note "${P.note?.text}" · money=${P.money} · scrollW=${P.scrollW}` : '페이월 없음',
       );
       if (w === 360) await shot(p, '05-paywall-cta-clarity-360');

@@ -591,11 +591,11 @@ export function NewPlanSheet({
       </div>
       {destinationValue.length > 0 && (
         <div
-          className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11.5px] font-semibold text-[#1B6BE8]"
+          className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11.5px] font-semibold text-brand"
           data-testid="newplan-dest-summary"
         >
           <span>{resolvedDest ? `${resolvedDest.flag} ${resolvedDest.label}` : `📍 ${destinationValue}`}</span>
-          <span className="text-[#1B6BE8]/60">·</span>
+          <span className="text-brand/60">·</span>
           <span>
             {/* CHF·ISK 처럼 기호와 코드가 같은 통화는 한 번만 적는다 */}
             {currencyMeta && currencyMeta.symbol !== currencyCode
@@ -604,20 +604,20 @@ export function NewPlanSheet({
           </span>
           {resolvedDest?.airport && (
             <>
-              <span className="text-[#1B6BE8]/60">·</span>
+              <span className="text-brand/60">·</span>
               <span>{tr('도착 공항', 'Arrival')} {resolvedDest.airport}</span>
             </>
           )}
           {overseasDestination && (
             <>
-              <span className="text-[#1B6BE8]/60">·</span>
+              <span className="text-brand/60">·</span>
               <span>{tr('기사님 화면', 'Driver view')} {driverLabel}</span>
             </>
           )}
           <button
             type="button"
             onClick={clearDestination}
-            className="ml-auto text-[11px] font-bold text-[#1B6BE8]/70 underline underline-offset-2"
+            className="ml-auto text-[11px] font-bold text-brand/90 underline underline-offset-2"
             data-testid="newplan-dest-clear"
           >
             {tr('지우기', 'Clear')}
@@ -919,7 +919,7 @@ export function NewPlanSheet({
                 : tr(`주말 연휴 ${rangeHoliday.breakDays}일`, `${rangeHoliday.breakDays}-day weekend`);
             return (
               <p
-                className="-mt-1 inline-flex w-fit items-center gap-1 rounded-full border border-[#FBD5D6] bg-[#FFF5F5] px-2.5 py-1 text-[11px] font-bold text-[#D93A3F]"
+                className="-mt-1 inline-flex w-fit items-center gap-1 rounded-full border border-[#FBD5D6] bg-[#FFF5F5] px-2.5 py-1 text-[11px] font-bold text-[#B92F2F]"
                 data-testid="newplan-holiday-badge"
               >
                 {rangeHoliday.kind === 'holiday' ? '🎌' : '🗓'} {label}

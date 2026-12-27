@@ -45,8 +45,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.142', BUILD_TAG);
-  ok(pkg.version === '0.8.142', pkg.version);
+  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
+  ok(pkg.version === '0.8.143', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -63,13 +63,13 @@ check("② 마이 경고 카드 버튼 우선순위 — 1/2 백업 저장(주 �
   ok(backupAt > actionsAt && googleAt > backupAt, '1/2 백업 저장 버튼이 2/2 Google 버튼보다 앞에 있어야 한다');
   const backupBlock = me.slice(backupAt - 520, backupAt + 520);
   ok(/onClick=\{\(\) => void exportBackup\(\)\}/.test(backupBlock), '1/2 버튼이 exportBackup 을 부르지 않는다');
-  ok(/bg-\[#3186FF\]/.test(backupBlock) && /min-h-\[44px\]/.test(backupBlock) && /text-white/.test(backupBlock), '1/2 버튼이 브랜드 채움 44px 주 버튼이 아니다');
+  ok(/bg-brand\b/.test(backupBlock) && /min-h-\[44px\]/.test(backupBlock) && /text-white/.test(backupBlock), '1/2 버튼이 브랜드 채움 44px 주 버튼이 아니다');
   ok(/data-emphasis="primary"/.test(backupBlock), '1/2 버튼 data-emphasis 가 primary 가 아니다');
   ok(/>\s*1\/2\s*</.test(backupBlock) && /백업 저장/.test(backupBlock) && /Save backup/.test(backupBlock), "1/2 '백업 저장' 라벨이 없다");
   const googleBlock = me.slice(googleAt - 620, googleAt + 620);
   ok(/bg-white/.test(googleBlock) && /ring-1 ring-\[#E5E8EB\]/.test(googleBlock) && /min-h-\[44px\]/.test(googleBlock), '2/2 Google 버튼이 흰 테두리 보조 버튼이 아니다');
   ok(/data-emphasis="secondary"/.test(googleBlock), '2/2 Google 버튼 data-emphasis 가 secondary 가 아니다');
-  ok(!/bg-\[#3186FF\]/.test(googleBlock), '2/2 Google 버튼에 예전 파란 주 버튼 배경이 남았다');
+  ok(!/bg-brand(?![\w-])/.test(googleBlock), '2/2 Google 버튼에 예전 파란 주 버튼 배경이 남았다');
   ok(/>\s*2\/2\s*</.test(googleBlock) && /t\('me\.guestWarnCta'\)/.test(googleBlock), "2/2 Google 라벨이 없다");
   ok(/data-testid="guest-link-demo-note"/.test(me) && /데모에서는 계정 연결이 꺼져 있어요/.test(me) && /data-testid="guest-link-demo-note"[\s\S]{0,40}/.test(me), '데모 고지가 사라졌다');
   const demoNoteAt = me.indexOf('data-testid="guest-link-demo-note"');
@@ -79,7 +79,7 @@ check("② 마이 경고 카드 버튼 우선순위 — 1/2 백업 저장(주 �
   const gsBackupAt = gs.indexOf('data-testid="guest-sheet-backup"');
   ok(gsBackupAt > 0 && gs.indexOf('data-testid="guest-sheet-link-google"') > gsBackupAt, 'GuestSaveSheet 순서가 바뀌었다');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(gs), 'GuestSaveSheet 백업 버튼 강조 상태가 바뀌었다');
-  return "guest-warn-backup(1/2 · #3186FF · 44px · primary · exportBackup) → guest-link-google(2/2 · bg-white ring · 44px · secondary) · demo note 12px · 시트와 같은 1/2→2/2";
+  return "guest-warn-backup(1/2 · bg-brand #175FD6 · 44px · primary · exportBackup) → guest-link-google(2/2 · bg-white ring · 44px · secondary) · demo note 12px · 시트와 같은 1/2→2/2";
 });
 
 /* ③ */

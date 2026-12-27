@@ -116,7 +116,7 @@ export function CourseFillSheet({
           </div>
         )}
         {days === 1 && (
-          <p className="rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#1B6BE8]">
+          <p className="rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-brand">
             {tr(
               '이 일정은 1일이에요. 여러 날 코스는 마지막 날로 모아 담아요.',
               'This plan is a single day, so multi-day courses are merged into that day.',

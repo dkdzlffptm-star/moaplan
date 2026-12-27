@@ -177,7 +177,7 @@ try {
   });
   rec(
     '② 라이브 — 폴백 고지와 36px 브랜드 동선 링크가 한 카드 안',
-    Boolean(liveCard.block) && Boolean(liveCard.notice) && Boolean(liveCard.link) && (liveCard.notice?.top ?? 0) < (liveCard.link?.top ?? 0) && (liveCard.link?.h ?? 0) >= 34 && /rgb\(49, 134, 255\)/.test(liveCard.link?.bg ?? '') && /255, 255, 255/.test(liveCard.link?.color ?? '') && liveCard.scrollW <= 390,
+    Boolean(liveCard.block) && Boolean(liveCard.notice) && Boolean(liveCard.link) && (liveCard.notice?.top ?? 0) < (liveCard.link?.top ?? 0) && (liveCard.link?.h ?? 0) >= 34 && /rgb\(23, 95, 214\)/.test(liveCard.link?.bg ?? '') && /255, 255, 255/.test(liveCard.link?.color ?? '') && liveCard.scrollW <= 390,
     `map-active=${liveCard.mapActive} · 카드 ${liveCard.block?.h ?? '-'}px · 링크 ${liveCard.link?.h ?? '-'}px ${liveCard.link?.bg ?? ''}`,
   );
   rec('② 라이브 — 지도 위 오버레이 요소 ≤ 4', (liveCard.overlays ?? 9) <= 4, `overlay=${liveCard.overlays}`);

@@ -1,10 +1,10 @@
 /**
- * v23.142 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 5탄(무료·웹).
+ * v23.143 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 5탄(무료·웹).
  *   ① 05b '패스 복원' 링크 시각 구분 강화 — 브랜드 글자·틴트 알약·밑줄·700 · 32px · 390 한 줄/360 두 줄 · dot 숨김(360)
  *   ② 03c 지도 펼침 정보 묶기 — 안내 한 줄이 근거 묶음(map-meta-body) 안 · 도크 h 64(추정·길찾기만) · 근거 열림 시 안내 숨김 · 높이 유지
  *   ③ 05-guest-save-sheet 첫인상 슬림화 — 390 ≤ 465px · 360 ≤ 485px(전 479/497) · 간격 계약(≥3/≥6/≥5) · 사실 문구 유지
  *   ④ 지도 폴백 한 줄 — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 13px · 360/390 한 줄 잘림 0
- *   ⑤ 버전 0.8.142 (v23.142) · pageerror 0
+ *   ⑤ 버전 0.8.143 (v23.143) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23137
  */
@@ -225,10 +225,10 @@ try {
         return { dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollH: dlg?.scrollHeight, clientH: dlg?.clientHeight, progress: one('guest-sheet-progress'), summary: one('guest-save-summary'), steps: one('guest-sheet-steps'), note: one('guest-sheet-steps-note'), next: one('guest-sheet-next-step'), path: one('guest-sheet-backup-path'), backup: one('guest-sheet-backup'), safe: one('guest-sheet-safe-card'), scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `③-${w} 05-guest-save-sheet 첫인상 슬림화 — 대화상자 ${w === 390 ? '≤ 465' : '≤ 485'}px(전 479/497) · 스크롤 0 · 간격(칩→안내 ≥3 · 안내→1단계 ≥6 · 1단계→경로 ≥5) · 1/2×3 유지 · 사실 문구 유지 · 넘침 0`,
+        `③-${w} 05-guest-save-sheet 첫인상 슬림화 — 대화상자 ${w === 390 ? '≤ 465' : '≤ 485'}px(전 479/497) · 스크롤 0 · 간격(칩→안내 ≥3 · 안내→1단계 ≥3 · 1단계→경로 ≥3 (v23.143 다이어트)) · 1/2×3 유지 · 사실 문구 유지 · 넘침 0`,
         (S.dlgH ?? 9999) <= (w === 390 ? 465 : 485) && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && Boolean(S.note && S.next && S.steps && S.path && S.safe && S.progress) &&
           S.progress?.text === '계정으로 옮기기 1/2 — 백업 저장' && S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' && S.note?.fs === 13 && S.next?.fs === 13 &&
-          (S.note?.t ?? 0) - (S.steps?.b ?? 9999) >= 3 && (S.next?.t ?? 0) - (S.note?.b ?? 9999) >= 6 && (S.path?.t ?? 0) - (S.next?.b ?? 9999) >= 5 && (S.backup?.h ?? 0) >= 46 &&
+          (S.note?.t ?? 0) - (S.steps?.b ?? 9999) >= 3 && (S.next?.t ?? 0) - (S.note?.b ?? 9999) >= 3 && (S.path?.t ?? 0) - (S.next?.b ?? 9999) >= 3 && (S.backup?.h ?? 0) >= 46 &&
           ((S.steps?.text ?? '').match(/1\/2|2\/2/g) ?? []).length === 2 && ((S.progress?.text ?? '').match(/1\/2/g) ?? []).length === 1 && (S.scrollW ?? 999) <= w,
         `dlgH=${S.dlgH} scroll=${S.scrollH}/${S.clientH} · steps→note ${(S.note?.t ?? 0) - (S.steps?.b ?? 0)} · note→next ${(S.next?.t ?? 0) - (S.note?.b ?? 0)} · next→path ${(S.path?.t ?? 0) - (S.next?.b ?? 0)} · safe h=${S.safe?.h} · backup h=${S.backup?.h} · scrollW=${S.scrollW}`,
       );
@@ -295,5 +295,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.142 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.143 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

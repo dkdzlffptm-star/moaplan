@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.142', BUILD_TAG);
-  ok(pkg.version === '0.8.142', pkg.version);
+  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
+  ok(pkg.version === '0.8.143', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -53,7 +53,7 @@ check('② 지도 조작 버튼 — 상단 바에서 보이는 32px 유지 · af
   ok(lockAt > 0, '지도 조작 토글이 사라졌다');
   const lockBlock = map.slice(lockAt - 700, lockAt);
   ok(/min-h-\[32px\]/.test(lockBlock), '지도 조작 토글 보이는 높이(32px) 계약이 깨졌다');
-  /* v23.72 ② 계약 갱신 — 지도 위 플로팅(top-2 right-2) → 지도 밖 상단 바(map-controls-bar) · v23.142 ③ 창 3000→4200(버튼 강조 클래스 증가) */
+  /* v23.72 ② 계약 갱신 — 지도 위 플로팅(top-2 right-2) → 지도 밖 상단 바(map-controls-bar) · v23.143 ③ 창 3000→4200(버튼 강조 클래스 증가) */
   ok(/data-testid="map-controls-bar"/.test(map.slice(lockAt - 4200, lockAt)), '지도 조작이 상단 바(map-controls-bar) 안에 없다');
   ok(!/absolute right-2 top-2 z-\[500\]/.test(lockBlock), '지도 조작이 아직 지도 위 플로팅(top-2 right-2)이다');
   /* 위아래 7px씩 → 32+14=46 명목(실측 ≥44). 옆 버튼과 8px 간격이어도 좌우 띠 7px 확장은 겹치지 않는다(7 < 8). */
@@ -149,7 +149,7 @@ check("⑥ 게스트 백업 3단계 — '백업 저장 → 로그인 → 복원'
   for (const word of ['백업 저장', '로그인', '복원']) ok(line.includes(word), `3단계에 '${word}' 가 없다`);
   ok(/→/.test(line), '단계 사이 화살표가 없다');
   ok(/flex flex-wrap items-center/.test(line), '3단계가 한 줄 흐름으로 배치되지 않았다');
-  /* v23.142 ② — '자세히 보기'(3단 설명)가 맨 아래로 내려가 steps 앞에 있지는 않다. 단계 줄은 안전 섹션 안·마지막 백업·확인 버튼 앞에 그대로. */
+  /* v23.143 ② — '자세히 보기'(3단 설명)가 맨 아래로 내려가 steps 앞에 있지는 않다. 단계 줄은 안전 섹션 안·마지막 백업·확인 버튼 앞에 그대로. */
   ok(sheet.indexOf('data-testid="guest-sheet-steps"') > sheet.indexOf('data-testid="guest-sheet-safe-card"') && sheet.indexOf('data-testid="guest-sheet-steps"') < sheet.indexOf('data-testid="guest-sheet-last-backup"'),
     '3단계 줄이 안전 섹션 안(마지막 백업·확인 앞) 제자리가 아니다');
   for (const keep of ['data-testid="guest-sheet-backup-confirm"', 'data-testid="guest-sheet-backup-confirmed"', 'data-testid="guest-sheet-last-backup"', 'data-testid="guest-sheet-login-note"', 'data-testid="guest-sheet-backup"', 'data-testid="guest-save-sheet"']) {

@@ -164,8 +164,8 @@ export function GroupBoardSheet({
               <p className="text-[9.5px] font-bold text-ink-faint">{tr('전체', 'All')}</p>
             </div>
             <div className="rounded-xl bg-[#E8F7EF] py-1.5">
-              <p className="text-[15px] font-extrabold text-[#0F8A4B]">{counts.arrived}</p>
-              <p className="text-[9.5px] font-bold text-[#0F8A4B]">{tr('도착', 'Arrived')}</p>
+              <p className="text-[15px] font-extrabold text-[#0B6E3B]">{counts.arrived}</p>
+              <p className="text-[9.5px] font-bold text-[#0B6E3B]">{tr('도착', 'Arrived')}</p>
             </div>
             <div className="rounded-xl bg-[#FFF1F2] py-1.5">
               <p className="text-[15px] font-extrabold text-rose-600">{counts.missing}</p>
@@ -218,7 +218,7 @@ export function GroupBoardSheet({
                     <span
                       className={`shrink-0 rounded-md px-1.5 py-0.5 text-[9.5px] font-extrabold ${
                         person.role === 'owner'
-                          ? 'bg-[#FFF6E5] text-[#9A6A00]'
+                          ? 'bg-[#FFF6E5] text-[#7A5200]'
                           : person.role === 'guide'
                             ? 'bg-[#EEEAFE] text-[#6741D9]'
                             : 'bg-[#F2F4F6] text-ink-soft'
@@ -235,7 +235,7 @@ export function GroupBoardSheet({
                       disabled={!canChange(person)}
                       className={`shrink-0 rounded-lg px-2 py-1 text-[10.5px] font-bold ${
                         person.status === '도착완료'
-                          ? 'bg-[#E8F7EF] text-[#0F8A4B]'
+                          ? 'bg-[#E8F7EF] text-[#0B6E3B]'
                           : person.status === '출발함'
                             ? 'bg-brand-50 text-brand'
                             : 'bg-[#F7F8FA] text-ink-soft'
@@ -313,7 +313,7 @@ export function GroupBoardSheet({
                                 }
                               }}
                               className={`ml-auto flex min-h-[32px] items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                                kickConfirm === person.key ? 'bg-[#FFF1F2] text-[#D14343]' : 'text-ink-faint'
+                                kickConfirm === person.key ? 'bg-[#FFF1F2] text-[#B92F2F]' : 'text-ink-faint'
                               }`}
                               data-testid="group-kick"
                             >
@@ -437,7 +437,7 @@ export function GroupBoardSheet({
                       type="button"
                       onClick={() => onToggleCheck(notice.id, null, !mine)}
                       className={`rounded-lg px-2 py-1 text-[10.5px] font-extrabold ${
-                        mine ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-amber-500 text-white'
+                        mine ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-amber-500 text-white'
                       }`}
                       data-testid="notice-item-ack"
                     >
@@ -458,12 +458,12 @@ export function GroupBoardSheet({
                   {openChecks === notice.id && (
                     <div className="mt-1.5 space-y-1 rounded-xl bg-[#FBFCFD] p-2">
                       {progress.missingNames.length > 0 && (
-                        <p className="text-[10px] font-semibold text-[#9A6A00]">
+                        <p className="text-[10px] font-semibold text-[#7A5200]">
                           {tr('미확인', 'Waiting')}: {progress.missingNames.join(', ')}
                         </p>
                       )}
                       {progress.doneNames.length > 0 && (
-                        <p className="text-[10px] font-semibold text-[#0F8A4B]">
+                        <p className="text-[10px] font-semibold text-[#0B6E3B]">
                           {tr('확인', 'In')}: {progress.doneNames.join(', ')}
                         </p>
                       )}
@@ -481,7 +481,7 @@ export function GroupBoardSheet({
                                   type="button"
                                   onClick={() => onToggleCheck(notice.id, person.userId, !checked)}
                                   className={`rounded-lg px-1.5 py-1 text-[10px] font-bold ${
-                                    checked ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
+                                    checked ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#F2F4F6] text-ink-soft'
                                   }`}
                                   data-testid="notice-proxy-check"
                                 >

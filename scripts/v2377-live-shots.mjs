@@ -329,7 +329,7 @@ try {
   } else {
     rec(
       '② 라이브 — 컴팩트 폴백 카드: 고지 11.5px 한 줄 + 32px 브랜드 동선 링크 · 카드 h ≤ 60 · 이유 title 툴팁',
-      Boolean(liveCard.block) && Boolean(liveCard.notice) && Boolean(liveCard.link) && (liveCard.notice?.top ?? 0) < (liveCard.link?.top ?? 0) && (liveCard.link?.h ?? 0) === 32 && (liveCard.block?.h ?? 999) <= 60 && (liveCard.notice?.h ?? 999) <= 26 && (liveCard.notice?.fs ?? 0) >= 11.5 && /rgb\(49, 134, 255\)/.test(liveCard.link?.bg ?? '') && /255, 255, 255/.test(liveCard.link?.color ?? '') && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
+      Boolean(liveCard.block) && Boolean(liveCard.notice) && Boolean(liveCard.link) && (liveCard.notice?.top ?? 0) < (liveCard.link?.top ?? 0) && (liveCard.link?.h ?? 0) === 32 && (liveCard.block?.h ?? 999) <= 60 && (liveCard.notice?.h ?? 999) <= 26 && (liveCard.notice?.fs ?? 0) >= 11.5 && /rgb\(23, 95, 214\)/.test(liveCard.link?.bg ?? '') && /255, 255, 255/.test(liveCard.link?.color ?? '') && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
       `map-active=${liveCard.mapActive} · 카드 ${liveCard.block?.h ?? '-'}px · 고지 ${liveCard.notice?.h ?? '-'}px fs=${liveCard.notice?.fs} · 링크 ${liveCard.link?.h ?? '-'}px ${liveCard.link?.bg ?? ''} · title="${liveCard.notice?.title?.slice(0, 20)}"`,
     );
     rec('② 라이브 — 지도 위 오버레이 요소 ≤ 4 · 동선 링크 1개', (liveCard.overlays ?? 9) <= 4 && liveCard.linkCount === 1, `overlay=${liveCard.overlays} · link=${liveCard.linkCount}`);
@@ -489,7 +489,7 @@ try {
   });
   rec(
     '⑤ 라이브 빈 일정 — 1차 첫 장소 추가(48px·브랜드 채움) · 게스트 한 줄(로그인 없이 바로 시작) · AI 테두리 보조',
-    Boolean(cta.add) && cta.add.bg === 'rgb(49, 134, 255)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.bottom && cta.note.bottom <= (cta.ai?.top ?? 9999) && Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(49, 134, 255)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.bottom && cta.scrollW <= 390,
+    Boolean(cta.add) && cta.add.bg === 'rgb(23, 95, 214)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.bottom && cta.note.bottom <= (cta.ai?.top ?? 9999) && Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(23, 95, 214)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.bottom && cta.scrollW <= 390,
     cta.add ? `장소 ${cta.add.w}×${cta.add.h} · 게스트 "${cta.note?.text?.slice(0, 30)}" · AI ${cta.ai?.w}×${cta.ai?.h} ${cta.ai?.bg}` : '없음',
   );
   rec(
@@ -618,7 +618,7 @@ try {
   });
   rec(
     "⑥c 라이브 샘플 모달 CTA — '닫기' 와 '무료로 써 보기' 나란히(같은 행 · 40px 이상 · 브랜드 채움)",
-    Boolean(sampleCta.done && sampleCta.tryPass) && /닫기/.test(sampleCta.done?.text ?? '') && /(팀 패스 )?무료로 써 보기/.test(sampleCta.tryPass?.text ?? '') && Math.abs((sampleCta.done?.top ?? 0) - (sampleCta.tryPass?.top ?? 99)) <= 2 && (sampleCta.done?.h ?? 0) >= 40 && (sampleCta.tryPass?.h ?? 0) >= 40 && sampleCta.tryPass?.bg === 'rgb(49, 134, 255)' && (sampleCta.tryPass?.right ?? 999) <= 390 && sampleCta.scrollW <= 390,
+    Boolean(sampleCta.done && sampleCta.tryPass) && /닫기/.test(sampleCta.done?.text ?? '') && /(팀 패스 )?무료로 써 보기/.test(sampleCta.tryPass?.text ?? '') && Math.abs((sampleCta.done?.top ?? 0) - (sampleCta.tryPass?.top ?? 99)) <= 2 && (sampleCta.done?.h ?? 0) >= 40 && (sampleCta.tryPass?.h ?? 0) >= 40 && sampleCta.tryPass?.bg === 'rgb(23, 95, 214)' && (sampleCta.tryPass?.right ?? 999) <= 390 && sampleCta.scrollW <= 390,
     sampleCta.tryPass ? `닫기 ${sampleCta.done?.w}×${sampleCta.done?.h} · CTA ${sampleCta.tryPass?.w}×${sampleCta.tryPass?.h} "${sampleCta.tryPass?.text}" bg=${sampleCta.tryPass?.bg}` : 'CTA 없음',
   );
   await p.waitForTimeout(300);
@@ -697,7 +697,7 @@ try {
   );
   rec(
     "⑦ 라이브 게스트 시트 — 단계 칩(1 백업 저장 전 활성 노랑) + 지금 할 일 한 줄(next-step 11.5px data-step=1) + 1 백업 버튼(브랜드) → 2 로그인 · 경로 한 줄 · 스크롤 0 · h ≤ 743",
-    Boolean(sheet.dlg) && sheet.bar && /1 백업 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && sheet.stepKids[1]?.bg === 'rgba(0, 0, 0, 0)' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 11.5 && /지금 할 일/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(49, 134, 255)' && (sheet.backup?.h ?? 0) >= 46 && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && (sheet.backup?.bottom ?? 0) <= (loginNote?.top ?? 9999) + 1 && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && /복원까지 해야 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /백업 파일에서 복원/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
+    Boolean(sheet.dlg) && sheet.bar && /1 백업 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && sheet.stepKids[1]?.bg === 'rgba(0, 0, 0, 0)' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 11.5 && /지금 할 일/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(23, 95, 214)' && (sheet.backup?.h ?? 0) >= 46 && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && (sheet.backup?.bottom ?? 0) <= (loginNote?.top ?? 9999) + 1 && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && /복원까지 해야 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /백업 파일에서 복원/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.h} · steps h=${sheet.stepsH} · step1 active=${sheet.stepKids[0]?.active} bg=${sheet.stepKids[0]?.bg} · next step=${sheet.next?.step} fs=${sheet.next?.fs} h=${sheet.next?.h} · backup ${sheet.backup?.w}×${sheet.backup?.h} bg=${sheet.backup?.bg} top=${sheet.backup?.top} ≤ note ${loginNote?.top}~${loginNote?.bottom} ≤ Google ${loginNote?.googleTop} · scrollH=${sheet.scrollH}/${sheet.clientH}` : '시트 없음',
   );
   await shot(p, '05-guest-save-sheet');
@@ -713,7 +713,7 @@ try {
   const googleEmph = await p.evaluate(() => { const g = document.querySelector('[data-testid="guest-sheet-link-google"]'); if (!g) return null; const cs = getComputedStyle(g); return { color: cs.color, outlineWidth: cs.outlineWidth, outlineColor: cs.outlineColor, text: (g.innerText ?? '').replace(/\s+/g, ' ').trim() }; });
   rec(
     "⑦-c 라이브 게스트 시트 — 백업 버튼 클릭 즉시 같은 시트에서 1 완료(초록) · 2 활성(브랜드) · next-step data-step=2 'Google로 연결한 뒤 마이 › 고급에서 복원하세요' · 백업 버튼 '백업 파일 다시 저장' · 스크롤 0 · h ≤ 743",
-    Boolean(sheet2.dlg) && /1 백업 저장 완료/.test(sheet2.steps ?? '') && sheet2.stepKids[0]?.active === 'false' && sheet2.stepKids[0]?.bg === 'rgb(232, 247, 239)' && sheet2.stepKids[1]?.active === 'true' && sheet2.stepKids[1]?.bg === 'rgb(49, 134, 255)' && sheet2.stepKids[1]?.color === 'rgb(255, 255, 255)' && sheet2.next?.step === '2' && /Google로 연결한 뒤 마이 › 고급에서 복원하세요/.test(sheet2.next?.text ?? '') && /백업 파일 다시 저장/.test(sheet2.backup?.text ?? '') && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (sheet2.h ?? 9999) <= 743 && sheet2.scrollW <= 390,
+    Boolean(sheet2.dlg) && /1 백업 저장 완료/.test(sheet2.steps ?? '') && sheet2.stepKids[0]?.active === 'false' && sheet2.stepKids[0]?.bg === 'rgb(232, 247, 239)' && sheet2.stepKids[1]?.active === 'true' && sheet2.stepKids[1]?.bg === 'rgb(23, 95, 214)' && sheet2.stepKids[1]?.color === 'rgb(255, 255, 255)' && sheet2.next?.step === '2' && /Google로 연결한 뒤 마이 › 고급에서 복원하세요/.test(sheet2.next?.text ?? '') && /백업 파일 다시 저장/.test(sheet2.backup?.text ?? '') && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (sheet2.h ?? 9999) <= 743 && sheet2.scrollW <= 390,
     sheet2.dlg ? `steps "${sheet2.steps}" · step1 bg=${sheet2.stepKids[0]?.bg} · step2 bg=${sheet2.stepKids[1]?.bg} · next="${sheet2.next?.text}" step=${sheet2.next?.step} · backup="${sheet2.backup?.text}" · h=${sheet2.h} scrollH=${sheet2.scrollH}/${sheet2.clientH}` : '시트 없음',
   );
   rec(

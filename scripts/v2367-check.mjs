@@ -286,7 +286,7 @@ try {
     });
     /* v23.69 ① 계약 갱신 — 1차는 '첫 장소 추가' 하나(브랜드 채움·48px·전체 폭), AI 코스는 테두리 보조,
        그 사이에 게스트에게 '로그인 없이 바로 시작' 한 줄이 붙는다. */
-    const addFilled = Boolean(cta.add) && cta.add.bg === 'rgb(49, 134, 255)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && cta.add.w >= 260;
+    const addFilled = Boolean(cta.add) && cta.add.bg === 'rgb(23, 95, 214)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && cta.add.w >= 260;
     record(
       `③ ${w}px — 1차 행동 하나(첫 장소 추가) · 브랜드 채움 · 흰 글자 · 48px 이상 · 전체 폭`,
       addFilled,
@@ -294,7 +294,7 @@ try {
     );
     record(
       `③ ${w}px — AI 10초 코스는 테두리 보조(흰 배경·브랜드 글자·44px 이상) · 첫 장소 추가 아래`,
-      Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(49, 134, 255)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.top + cta.add.h + 2 && cta.ai.w >= 260,
+      Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(23, 95, 214)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.top + cta.add.h + 2 && cta.ai.w >= 260,
       cta.ai ? `AI ${cta.ai.w}×${cta.ai.h}@${cta.ai.top} · bg ${cta.ai.bg} · fg ${cta.ai.color}` : '없음',
     );
     record(

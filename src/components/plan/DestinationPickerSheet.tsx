@@ -183,7 +183,7 @@ export function DestinationPickerSheet({
 
         {chosen && (
           <div
-            className="rounded-2xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 py-2.5 text-[11.5px] leading-relaxed text-[#1B6BE8]"
+            className="rounded-2xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 py-2.5 text-[11.5px] leading-relaxed text-brand"
             data-testid="destpicker-preview"
           >
             <p className="flex flex-wrap items-center gap-x-1.5">
@@ -196,12 +196,12 @@ export function DestinationPickerSheet({
                 </span>
               )}
               {chosen.airport && (
-                <span className="text-[#1B6BE8]/70">
+                <span className="text-brand/90">
                   {tr('도착 공항', 'Arrival')} {chosen.airport}
                 </span>
               )}
               {!chosen.airport && chosen.countryLevel && (
-                <span className="text-[#1B6BE8]/70">{tr('도시를 고르면 도착 공항까지', 'Pick a city for the airport')}</span>
+                <span className="text-brand/90">{tr('도시를 고르면 도착 공항까지', 'Pick a city for the airport')}</span>
               )}
             </p>
             {chosen.scope === 'overseas' && isValidTimeZone(tz) ? (
@@ -210,11 +210,11 @@ export function DestinationPickerSheet({
                 <span>
                   {tr('현지', 'Local')} {localTimeHHMM(tz, clock)}
                 </span>
-                <span className="text-[#1B6BE8]/70">{utcOffsetLabel(tz, clock)}</span>
-                <span className="text-[#1B6BE8]/70">· {offsetDiffLabel(tz, 'ko', clock)}</span>
+                <span className="text-brand/90">{utcOffsetLabel(tz, clock)}</span>
+                <span className="text-brand/90">· {offsetDiffLabel(tz, 'ko', clock)}</span>
               </p>
             ) : (
-              <p className="mt-0.5 font-semibold text-[#1B6BE8]/80">
+              <p className="mt-0.5 font-semibold text-brand/80">
                 {tr('국내 일정 · 카카오맵과 원화로 표시돼요.', 'Domestic plan · Kakao map and KRW.')}
               </p>
             )}

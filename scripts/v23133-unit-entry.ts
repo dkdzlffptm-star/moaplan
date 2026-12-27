@@ -41,7 +41,7 @@ check('① 디자인 토큰 — 카드 22px · 히어로 26px · 박스/버튼 1
   const css = read('src/index.css');
   ok(/\.hero-card \{[\s\S]*?linear-gradient\(158deg, #e9f3ff 0%, #f4f0ff 30%, #ffffff 68%\)/.test(css), '히어로 그라데이션 워시가 없다');
   ok(/\.seg \{[\s\S]*?rounded-full border border-transparent bg-\[#E9EDF3\]/.test(css), '세그먼트가 알약형이 아니다');
-  ok(/\.btn-primary \{[\s\S]*?background-image: linear-gradient\(180deg, #3d8eff 0%, #2a7bf5 100%\)/.test(css), '주 버튼 그라데이션이 없다');
+  ok(/\.btn-primary \{[\s\S]*?background-image: linear-gradient\(180deg, #2468e4 0%, #175fd6 100%\)/.test(css), '주 버튼 그라데이션이 없다');
   ok(/\.list-card \{[\s\S]*?rounded-card border border-\[#E9EDF2\]/.test(css), '일정 카드 테두리 토큰이 아니다');
   return 'hero 26 · card 22 · box/btn 16 · hero wash · seg pill · btn gradient';
 });
@@ -93,7 +93,7 @@ check('④ 05h 타임라인 장소 카드 — 20px 곡률·연한 테두리·여
 check('⑤ 06a 마이 — 프로필 카드 card 클래스 유지 · 브랜드 그라데이션 헤더(흰 글씨) · 흰 통계 타일(#F4F7FB)', () => {
   const me = code('src/components/SettingsScreen.tsx');
   ok(/<section className="card overflow-hidden" data-testid="me-profile-card">/.test(me), '프로필 카드에 card 클래스가 없다');
-  ok(/bg-gradient-to-br from-\[#2F82FF\] via-\[#4C7BFF\] to-\[#6D5BFF\]/.test(me), '브랜드 그라데이션 헤더가 없다');
+  ok(/bg-\[#175FD6\] bg-gradient-to-br from-\[#175FD6\] via-\[#2B57DE\] to-\[#5B46D6\]/.test(me), '브랜드 그라데이션 헤더가 없다');
   ok(/text-\[18px\] font-extrabold tracking-\[-0\.02em\] text-white/.test(me), '헤더 이름이 흰 글씨 18px 이 아니다');
   ok(/rounded-\[16px\] bg-\[#F4F7FB\] px-3 py-2\.5/.test(me), '통계 타일이 없다');
   return 'card + gradient header + stats #F4F7FB';
@@ -127,8 +127,8 @@ check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.142$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.142', pkg.version);
+  ok(/^v23\.143$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.143', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23133"/.test(scripts) && /"verify:v23133:unit"/.test(scripts) && /"v23133-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23133-live-shots.mjs'), 'v23133-live-shots 스크립트 파일이 없다');

@@ -1,12 +1,12 @@
 /**
- * v23.142 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 10탄(무료·웹).
+ * v23.143 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 10탄(무료·웹).
  *   ① 잔여 저대비 캡션 토큰 — 홈·일정 타임라인·지도·마이·페이월에서 text-ink-faint(#5F6B7A) · text-ink-mute(#576372) 를 쓰는 보이는 텍스트의
  *      계산 색·배경 대비가 모두 ≥ 4.5:1 · 옛 rgb(176,184,193)/rgb(139,149,161) 0
  *   ② 구간 칩 가로 스크롤 발견성 — 첫 방문 힌트 '옆으로 넘겨 보기' · 오른쪽 페이드(더 넘길 때만) · 누르면 넘김·기록 · 끝에서 페이드 사라짐 ·
  *      재방문 힌트 0 · 행 45px·카드 ≤ 620·가로 넘침 0
  *   ③ 지도 높이 300px 절대 높이 — 저장값 변형(200/420/9999/50/abc → 200/420/640/140/300) · 드래그 상한 640 · 키보드 ↑/↓ · 더블클릭 초기화 300 ·
  *      '크게 보기' 라벨·버튼 브랜드 강조 · 몰입 523px(844×0.62)
- *   ④ 버전 0.8.142 (v23.142) · pageerror 0
+ *   ④ 버전 0.8.143 (v23.143) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23142
  */
@@ -191,7 +191,7 @@ try {
     }
     const desc = Object.entries(all).map(([n, r]) => `${n} faint ${r.faint.min ?? '-'}:1(${r.faint.n}) mute ${r.mute.min ?? '-'}:1(${r.mute.n})`).join(' · ');
     record(
-      '① 잔여 저대비 캡션 토큰(v23.142 ①) — 홈·타임라인·지도·마이·페이월의 text-ink-faint rgb(95,107,122) #5F6B7A · text-ink-mute rgb(87,99,114) #576372 직접 텍스트 전부 계산 대비 ≥ 4.5:1 · 옛 rgb(176,184,193)/rgb(139,149,161) 0 · 넘침 0',
+      '① 잔여 저대비 캡션 토큰(v23.143 ①) — 홈·타임라인·지도·마이·페이월의 text-ink-faint rgb(95,107,122) #5F6B7A · text-ink-mute rgb(87,99,114) #576372 직접 텍스트 전부 계산 대비 ≥ 4.5:1 · 옛 rgb(176,184,193)/rgb(139,149,161) 0 · 넘침 0',
       bad.length === 0 && all.home.faint.n > 0 && all.timeline.mute.n > 0,
       bad.length ? `실패: ${bad.slice(0, 6).join(' | ')}` : desc,
     );
@@ -214,7 +214,7 @@ try {
       first.fade.visible === 'true' && Number(first.fade.opacity) === 1 && first.fade.pe === 'none' && /gradient/.test((await p.evaluate(() => getComputedStyle(document.querySelector('[data-testid="route-map-segments-fade"]')).backgroundImage))) &&
       first.hint.text === '' && /옆으로 넘겨 보기/.test(first.hint.aria ?? '') && first.hint.r <= w && first.hint.l >= 0 && first.hint.h <= 45 && first.hint.w <= 40 && first.hint.l >= (first.badgeR ?? 0) - 1 && first.chips[0].l >= 0 && first.chips[0].r <= w && first.chips[1].r > w && (first.cardH ?? 9999) <= 620 && first.scrollW <= w;
     record(
-      `②-a-${w} 구간 칩 발견성(v23.142 ② · 첫 방문) — 행 45px 유지 · 오른쪽 페이드 data-visible=true opacity 1 pointer-events none · 화살표 힌트(32×28 · ≤40px · aria '옆으로 넘겨 보기')가 페이드 안에 들어가 첫 칩의 4km/h 배지를 가리지 않는다(hint.l ≥ 배지 r) · 첫 칩 뷰포트 안·다음 칩 살짝 걸침 · 카드 ≤ 620 · 넘침 0`,
+      `②-a-${w} 구간 칩 발견성(v23.143 ② · 첫 방문) — 행 45px 유지 · 오른쪽 페이드 data-visible=true opacity 1 pointer-events none · 화살표 힌트(32×28 · ≤40px · aria '옆으로 넘겨 보기')가 페이드 안에 들어가 첫 칩의 4km/h 배지를 가리지 않는다(hint.l ≥ 배지 r) · 첫 칩 뷰포트 안·다음 칩 살짝 걸침 · 카드 ≤ 620 · 넘침 0`,
       firstOk,
       `segs h=${first.segs?.h} sw/cw=${first.segs?.sw}/${first.segs?.cw} more=${first.segs?.more} · fade ${first.fade?.visible}/op ${first.fade?.opacity}/${first.fade?.pe} · hint ${JSON.stringify(first.hint && { l: first.hint.l, r: first.hint.r, w: first.hint.w, h: first.hint.h, text: first.hint.text })} badgeR=${first.badgeR} · chips ${first.chips.length} first ${first.chips[0]?.l}~${first.chips[0]?.r} secondR=${first.chips[1]?.r} · card ${first.cardH} · scrollW=${first.scrollW}`,
     );
@@ -311,7 +311,7 @@ try {
     await p.waitForTimeout(700);
     const offImm = await mapMeasure(p);
     record(
-      "③-c '크게 보기' 진입 강조(v23.142 ③) — 보통 때 라벨 '크게' rgb(22,85,186) #1655BA · 버튼 브랜드 테두리 rgb(185,214,255)·브랜드 글자 · 켜면 브랜드 채움 rgb(27,107,232)·흰 아이콘 pressed=true · 지도 300→523px(844×0.62) → 끄면 300",
+      "③-c '크게 보기' 진입 강조(v23.143 ③) — 보통 때 라벨 '크게' rgb(22,85,186) #1655BA · 버튼 브랜드 테두리 rgb(185,214,255)·브랜드 글자 · 켜면 브랜드 채움 rgb(27,107,232)·흰 아이콘 pressed=true · 지도 300→523px(844×0.62) → 끄면 300",
       beforeImm.immLabel?.visible === true && beforeImm.immLabel?.text === '크게' && beforeImm.immLabel?.color === 'rgb(22, 85, 186)' && beforeImm.imm?.border === 'rgb(185, 214, 255)' && beforeImm.imm?.color === 'rgb(22, 85, 186)' && beforeImm.imm?.bg === 'rgb(255, 255, 255)' &&
         onImm.imm?.pressed === 'true' && onImm.imm?.bg === 'rgb(27, 107, 232)' && onImm.imm?.color === 'rgb(255, 255, 255)' && onImm.mapH === Math.round(844 * 0.62) && onImm.immLabel?.text === '원래' && offImm.mapH === 300 && offImm.imm?.pressed === 'false',
       `before label "${beforeImm.immLabel?.text}" ${beforeImm.immLabel?.color} · btn border ${beforeImm.imm?.border} color ${beforeImm.imm?.color} bg ${beforeImm.imm?.bg} · on pressed=${onImm.imm?.pressed} bg ${onImm.imm?.bg} color ${onImm.imm?.color} mapH ${onImm.mapH} label "${onImm.immLabel?.text}" · off mapH ${offImm.mapH}`,
@@ -346,5 +346,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.142 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.143 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

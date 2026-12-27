@@ -144,7 +144,7 @@ export function ProfileSetupModal({
           data-testid="profile-name"
         />
         {nameFormatOk && (
-          <span className="mt-1 flex items-center gap-0.5 text-[10.5px] font-semibold text-[#0F8A4B]" data-testid="profile-name-ok">
+          <span className="mt-1 flex items-center gap-0.5 text-[10.5px] font-semibold text-[#0B6E3B]" data-testid="profile-name-ok">
             <Check size={11} strokeWidth={3} /> {tr('이 이름으로 시작할 수 있어요', 'You can use this name')}
           </span>
         )}

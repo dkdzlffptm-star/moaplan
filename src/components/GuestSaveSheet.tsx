@@ -208,7 +208,8 @@ export function GuestSaveSheet({
             <p className="flex items-center gap-1 text-[12px] font-bold leading-4 text-ink-soft">
               <Info size={12} aria-hidden="true" /> {tr('게스트로 둘러보는 중', 'Browsing as a guest')}
             </p>
-            <h2 className="mt-1 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
+            {/* v23.143 ② — 제목 위 여백을 1단계 줄여 시트 높이를 다이어트(433→~423). */}
+            <h2 className="mt-0.5 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
               {headline}
             </h2>
             {/* v23.121 ⑥ — GPT-6 Luna: 수동 이관이 지금 몇 단계인지 한 화면에서 먼저 보이게.
@@ -252,7 +253,7 @@ export function GuestSaveSheet({
         </div>
 
         {/* 지금 해 두면 안전해요 — 슬림 카드: 진행 막대 · 단계 칩 · 경로 · 마지막 백업 · 확인 */}
-        <div className="mt-2 border-t border-[#EEF1F5] pt-2" data-testid="guest-sheet-safe-card">
+        <div className="mt-1.5 border-t border-[#EEF1F5] pt-1.5" data-testid="guest-sheet-safe-card">
           {/*
            * v23.67 ⑤ — '백업 저장 → 로그인 → 복원' 3단계를 **한 줄**로(Claude 3순위).
            * v23.71 ④ — 3단계를 칩 3개 대신 **진행 막대 하나 + 한 줄 상태**로 단순화한다(Claude:
@@ -293,7 +294,7 @@ export function GuestSaveSheet({
                     ? tr('1/2 백업 저장 완료', '1/2 Backup saved')
                     : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
                   : tr('1/2 백업 저장', '1/2 Save backup')}
-                {backupConfirmed && <CheckCircle2 size={11} className="ml-0.5 inline-block align-[-1px] text-[#0F8A4B]" aria-hidden="true" />}
+                {backupConfirmed && <CheckCircle2 size={11} className="ml-0.5 inline-block align-[-1px] text-[#0B6E3B]" aria-hidden="true" />}
               </span>
               <span aria-hidden="true" className="text-ink-faint">→</span>
               <span
@@ -328,7 +329,7 @@ export function GuestSaveSheet({
               다음 할 일은 상자 없이 브랜드 글자 한 줄로, 경로는 상자 없이 12px 두 줄로 둔다(문구·testid·role 그대로). */}
           {/* v23.127 ② — Gemini: 진행 박스(칩·안내·1단계 소제목·경로 2줄)가 텍스트 덩어리처럼 밀집. 문구는 그대로 두고
               단계 칩 위 2px·안내 위 2px·1단계 위 4px·경로 위 4px·경로 행간 15→18px 로 숨통을 준다(+≈14px · 시트 h ≤ 743 유지). */}
-          <div className="mt-1.5">
+          <div className="mt-1">
             <p
               className="flex items-center gap-1.5 text-[13px] font-bold leading-snug text-brand-700"
               data-testid="guest-sheet-next-step"
@@ -345,13 +346,13 @@ export function GuestSaveSheet({
            * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
            * v23.81 ① — 두 줄로 늘어나던 경로를 한 줄 상자로 압축(중복 설명 제거)하고 12px 로 읽기 쉽게.
            */}
-          <p className="mt-1.5 text-[12px] leading-[18px] text-ink-soft" data-testid="guest-sheet-backup-path">
+          <p className="mt-1 text-[12px] leading-[18px] text-ink-soft" data-testid="guest-sheet-backup-path">
             {/* v23.119 ④ — 처음 보는 사람도 1/2·2/2 단계와 같은 번호로 바로 따라가게: 줄 앞에 원 번호(1·2)를 그림으로 붙인다
                 (CSS ::before — innerText 는 그대로라 기존 문구·계약 불변). */}
             <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-brand before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['1']">
               {tr('다운로드 › moaplan-backup-날짜.json', 'Downloads › moaplan-backup-date.json')}
             </span>
-            <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-[#8B95A1] before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['2']">
+            <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-[#576372] before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['2']">
               {tr("마이 › '백업 파일에서 복원'", "My › 'Restore from backup file'")}
             </span>
           </p>

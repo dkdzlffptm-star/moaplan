@@ -201,7 +201,7 @@ try {
       `② ${w}px — 빈 일정 밀도 정리: Day 탭 안내 줄 0 · 흐름 11.5px ink-soft 캡션(배경 0 · 첫 버튼 위) · 게스트 안내 한 줄 · 첫 CTA 48px · 보조 칩 5개 한 줄 · 넘침 0`,
       empty.guide === 0 && Boolean(empty.flow && empty.add) && empty.flow?.text === '장소 추가 → 지도 핀 → N빵 정산' && empty.flow?.fs === 12 && empty.flow?.color === 'rgb(78, 89, 104)' && empty.flow?.bg === 'rgba(0, 0, 0, 0)' && empty.flowKids.every((b) => b === 'rgba(0, 0, 0, 0)') && (empty.flow?.h ?? 99) <= 26 && (empty.flow?.bottom ?? 9999) <= (empty.add?.top ?? 0) &&
         Boolean(empty.note) && empty.note?.text === '로그인 없이 바로 시작 — 이 기기에 저장돼요' && empty.note?.fs === 12 && (empty.note?.h ?? 99) <= 20 && (empty.note?.w ?? 999) <= w - 32 &&
-        empty.add?.bg === 'rgb(49, 134, 255)' && (empty.add?.h ?? 0) >= 48 && Boolean(empty.ai) && empty.ai?.bg === 'rgb(255, 255, 255)' && (empty.ai?.h ?? 0) >= 44 &&
+        empty.add?.bg === 'rgb(23, 95, 214)' && (empty.add?.h ?? 0) >= 48 && Boolean(empty.ai) && empty.ai?.bg === 'rgb(255, 255, 255)' && (empty.ai?.h ?? 0) >= 44 &&
         /날짜별 시간순 타임라인/.test(empty.art?.body ?? '') && five.length === 5 && five.every((b) => b.fs === 12 && b.h >= 30 && b.h <= 36 && b.right <= w) && five.every((b) => Math.abs(b.top - five[0].top) <= 1) && empty.scrollW <= w,
       `guide=${empty.guide} · flow fs=${empty.flow?.fs} ${empty.flow?.color} h=${empty.flow?.h} bg=${empty.flow?.bg} bottom=${empty.flow?.bottom} ≤ add ${empty.add?.top} · note h=${empty.note?.h} w=${empty.note?.w} "${empty.note?.text}" · art h=${empty.art?.h} · add h=${empty.add?.h} · scrollW=${empty.scrollW}`,
     );
@@ -327,7 +327,7 @@ try {
   const before = await readSheet();
   record(
     "④ 390px — 게스트 시트(데모 · 백업 전): '1 백업 저장 전' 노랑 활성 · next-step 1 · 백업 버튼 브랜드 48px · h ≤ 743 · 스크롤 0",
-    Boolean(before.dlg) && /1\/2 백업 저장/.test(before.stepsText) && before.stepKids[0]?.active === 'true' && before.stepKids[0]?.bg === 'rgb(255, 255, 255)' && before.next?.step === '1' && /백업 파일을 먼저 저장해 두세요/.test(before.next?.text ?? '') && Boolean(before.backup) && before.backup?.bg === 'rgb(49, 134, 255)' && (before.backup?.h ?? 0) >= 46 && (before.dlg?.scrollH ?? 9999) <= (before.dlg?.clientH ?? 0) + 1 && (before.dlg?.h ?? 9999) <= 743,
+    Boolean(before.dlg) && /1\/2 백업 저장/.test(before.stepsText) && before.stepKids[0]?.active === 'true' && before.stepKids[0]?.bg === 'rgb(255, 255, 255)' && before.next?.step === '1' && /백업 파일을 먼저 저장해 두세요/.test(before.next?.text ?? '') && Boolean(before.backup) && before.backup?.bg === 'rgb(23, 95, 214)' && (before.backup?.h ?? 0) >= 46 && (before.dlg?.scrollH ?? 9999) <= (before.dlg?.clientH ?? 0) + 1 && (before.dlg?.h ?? 9999) <= 743,
     before.dlg ? `h=${before.dlg.h} scrollH=${before.dlg.scrollH}/${before.dlg.clientH} · steps "${before.stepsText}" · next step=${before.next?.step} · backup ${before.backup?.w}×${before.backup?.h} ${before.backup?.bg}` : '시트 없음',
   );
   await shot(p, '04-guest-sheet-before');
@@ -340,7 +340,7 @@ try {
   const dlName = download ? download.suggestedFilename() : 'none';
   record(
     "④-2 390px — 백업 버튼 클릭 → 같은 시트에서 즉시 1단계 초록('1 백업 저장 완료') · next-step 완료 안내 · '다시 저장' 문구 · 데모는 백업 버튼이 그대로 브랜드(계정 연결 꺼짐) · 스크롤 0 · h ≤ 743",
-    Boolean(after.dlg) && /1\/2 백업 저장 완료/.test(after.stepsText) && after.stepKids[0]?.active === 'false' && after.stepKids[0]?.bg === 'rgb(255, 255, 255)' && /저장 확인 완료/.test(after.next?.text ?? '') && /백업 파일 다시 저장/.test(after.backup?.text ?? '') && after.backup?.bg === 'rgb(49, 134, 255)' && after.google === false && (after.dlg?.scrollH ?? 9999) <= (after.dlg?.clientH ?? 0) + 1 && (after.dlg?.h ?? 9999) <= 743 && /^moaplan-backup-\d{4}-\d{2}-\d{2}\.json$/.test(dlName),
+    Boolean(after.dlg) && /1\/2 백업 저장 완료/.test(after.stepsText) && after.stepKids[0]?.active === 'false' && after.stepKids[0]?.bg === 'rgb(255, 255, 255)' && /저장 확인 완료/.test(after.next?.text ?? '') && /백업 파일 다시 저장/.test(after.backup?.text ?? '') && after.backup?.bg === 'rgb(23, 95, 214)' && after.google === false && (after.dlg?.scrollH ?? 9999) <= (after.dlg?.clientH ?? 0) + 1 && (after.dlg?.h ?? 9999) <= 743 && /^moaplan-backup-\d{4}-\d{2}-\d{2}\.json$/.test(dlName),
     after.dlg ? `steps "${after.stepsText}" · next="${after.next?.text}" · backup="${after.backup?.text}" ${after.backup?.bg} · download=${dlName} · h=${after.dlg.h} scrollH=${after.dlg.scrollH}/${after.dlg.clientH}` : '시트 없음',
   );
   await shot(p, '04b-guest-sheet-after');

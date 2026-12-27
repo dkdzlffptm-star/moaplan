@@ -902,7 +902,7 @@ export function PlaceSheet({
                   type="button"
                   onClick={remove}
                   className={`flex items-center justify-center gap-1 rounded-xl px-4 text-[13px] font-semibold ${
-                    confirmDelete ? 'bg-[#FFECEE] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-mute'
+                    confirmDelete ? 'bg-[#FFECEE] text-[#B92F2F]' : 'bg-[#F2F4F6] text-ink-mute'
                   }`}
                 >
                   <Trash2 size={15} /> {confirmDelete ? tr('정말 삭제', 'Really delete') : tr('삭제', 'Delete')}
@@ -1949,7 +1949,7 @@ export function PlaceSheet({
         </button>
         <button
           type="button"
-          className="flex-1 rounded-xl bg-[#FFF1F2] py-3 text-[13px] font-bold text-[#D14343]"
+          className="flex-1 rounded-xl bg-[#FFF1F2] py-3 text-[13px] font-bold text-[#B92F2F]"
           onClick={() => {
             setLeaveOpen(false);
             onClose();

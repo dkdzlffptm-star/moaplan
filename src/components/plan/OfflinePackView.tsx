@@ -20,7 +20,8 @@ import { copyText } from '../../lib/format';
 import { getLang, tr } from '../../lib/i18n';
 import { destinationCityLabel, planTimezone, utcOffsetLabel } from '../../lib/timezone';
 
-const DAY_COLORS = ['#3186FF', '#F97316', '#0F8A4B', '#7C3AED', '#E8590C', '#0891B2'];
+/* v23.143 ① — Day 색 점·번호에 흰 글씨를 얹어도 AA 4.5:1 이상(흰 바탕 5.2~7.1:1). */
+const DAY_COLORS = ['#175FD6', '#C2410C', '#0B6E3B', '#6D28D9', '#B5480A', '#0E7490'];
 
 function weekday(iso: string): string {
   const d = new Date(`${iso}T00:00:00`);
@@ -111,7 +112,7 @@ function StopRow({ stop, color }: { stop: OfflineStop; color: string }) {
           <button
             type="button"
             onClick={() => void copy(stop.localAddress, tr('현지어 주소를', 'local address'))}
-            className="mt-1 flex w-full items-start gap-1 rounded-lg bg-[#EEF5FF] px-2 py-1 text-left text-[11px] font-semibold leading-snug text-[#1B6BE8]"
+            className="mt-1 flex w-full items-start gap-1 rounded-lg bg-[#EEF5FF] px-2 py-1 text-left text-[11px] font-semibold leading-snug text-brand"
             data-testid="offline-pack-local-address"
           >
             <span className="min-w-0 flex-1">{stop.localAddress}</span>
@@ -171,15 +172,15 @@ export function OfflinePackView({
             <ChevronLeft size={22} />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1 text-[10.5px] font-extrabold tracking-wide text-[#1B6BE8]">
+            <p className="flex items-center gap-1 text-[10.5px] font-extrabold tracking-wide text-brand">
               <CloudOff size={11} /> {preview ? tr('오프라인 팩 미리보기', 'OFFLINE PACK PREVIEW') : tr('오프라인 팩', 'OFFLINE PACK')}
             </p>
             <h1 className="truncate text-[16px] font-extrabold tracking-tight text-ink">{pack.title}</h1>
           </div>
           {preview ? (
-            <span className="shrink-0 rounded-full bg-[#FFF3D6] px-2 py-1 text-[10px] font-extrabold text-[#B3760A]">PREVIEW</span>
+            <span className="shrink-0 rounded-full bg-[#FFF3D6] px-2 py-1 text-[10px] font-extrabold text-[#7A5200]">PREVIEW</span>
           ) : (
-            <span className="shrink-0 rounded-full bg-[#E8F7EF] px-2 py-1 text-[10px] font-extrabold text-[#0F8A4B]">
+            <span className="shrink-0 rounded-full bg-[#E8F7EF] px-2 py-1 text-[10px] font-extrabold text-[#0B6E3B]">
               {tr('오프라인', 'OFFLINE')}
             </span>
           )}
@@ -191,11 +192,11 @@ export function OfflinePackView({
       </header>
 
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+96px)] pt-3">
-        <p className="mb-2 flex items-center gap-1.5 rounded-xl bg-[#F2F7FF] px-3 py-2 text-[11px] font-bold leading-relaxed text-[#1B6BE8]" data-testid="offline-pack-timezone">
+        <p className="mb-2 flex items-center gap-1.5 rounded-xl bg-[#F2F7FF] px-3 py-2 text-[11px] font-bold leading-relaxed text-brand" data-testid="offline-pack-timezone">
           <Clock size={12} className="shrink-0" />
           {tr(`모든 시간은 여행지 현지 시각 기준이에요 · ${packTzLabel}`, `All times are local to the destination · ${packTzLabel}`)}
         </p>
-        <p className="mb-3 rounded-xl bg-[#EEF5FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#1B6BE8]" data-testid="offline-pack-banner">
+        <p className="mb-3 rounded-xl bg-[#EEF5FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-brand" data-testid="offline-pack-banner">
           {preview
             ? tr(
                 '이 화면 그대로 저장돼요. 저장하면 인터넷이 끊겨도 일정·숙소 비번·동선을 열 수 있어요.',
@@ -290,7 +291,7 @@ export function OfflinePackView({
                 <span className="min-w-0 flex-1 text-[11.5px] text-[#7A5A12]">
                   <b className="font-bold">{p.label}</b> · <span className="font-semibold">{p.value}</span>
                 </span>
-                <Copy size={10} className="mt-0.5 shrink-0 text-[#B3760A] opacity-60" />
+                <Copy size={10} className="mt-0.5 shrink-0 text-[#7A5200] opacity-60" />
               </button>
             ))}
           </section>

@@ -166,7 +166,7 @@ export function SamplePreviewSheet({
                   <span className="truncate font-semibold text-ink">{m.name}</span>
                   <span className="tnum text-right text-ink-soft">{m.paid}</span>
                   <span className="tnum text-right text-ink-soft">321,125</span>
-                  <span className={`tnum text-right font-extrabold ${m.balance.startsWith('+') ? 'text-[#0F8A4B]' : 'text-[#D14343]'}`}>{m.balance}</span>
+                  <span className={`tnum text-right font-extrabold ${m.balance.startsWith('+') ? 'text-[#0B6E3B]' : 'text-[#B92F2F]'}`}>{m.balance}</span>
                 </div>
               ))}
             </div>
@@ -183,7 +183,7 @@ export function SamplePreviewSheet({
             data-testid="sample-offline-page"
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1 text-[10px] font-extrabold tracking-wide text-[#1B6BE8]">
+              <p className="flex items-center gap-1 text-[10px] font-extrabold tracking-wide text-brand">
                 <CloudDownload size={12} /> MOAPLAN · {tr('오프라인 팩 (예시)', 'OFFLINE PACK (SAMPLE)')}
               </p>
               <span className="shrink-0 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9px] font-extrabold text-[#8A5A08]">
@@ -195,7 +195,7 @@ export function SamplePreviewSheet({
               {tr('약 42KB · 사진은 담지 않아요 · 인터넷 없이 이 화면 그대로 열려요', 'About 42 KB · no photos · opens like this without internet')}
             </p>
             <div className="mt-2 rounded-xl bg-[#F4F9FF] p-2.5">
-              <p className="text-[10px] font-extrabold text-[#1B6BE8]">{tr('Day 1 · 3. 14 (토)', 'Day 1 · 14 Mar')}</p>
+              <p className="text-[10px] font-extrabold text-brand">{tr('Day 1 · 3. 14 (토)', 'Day 1 · 14 Mar')}</p>
               <ul className="mt-1 space-y-1.5">
                 {[
                   { time: '10:00', title: tr('간사이공항 도착', 'Arrive at Kansai Airport'), sub: tr('항공편 KE123 · 터미널 1', 'Flight KE123 · Terminal 1') },
@@ -211,7 +211,7 @@ export function SamplePreviewSheet({
                   </li>
                 ))}
               </ul>
-              <div className="mt-2 flex items-center gap-1 border-t border-[#DCE9FF] pt-1.5 text-[9.5px] font-semibold text-[#1B6BE8]">
+              <div className="mt-2 flex items-center gap-1 border-t border-[#DCE9FF] pt-1.5 text-[9.5px] font-semibold text-brand">
                 <Lock size={10} /> {tr('고정 정보 2개 · 동선 스케치 1 → 2 → 3 · 바우처 번호', '2 pinned items · route sketch 1 → 2 → 3 · voucher codes')}
               </div>
             </div>

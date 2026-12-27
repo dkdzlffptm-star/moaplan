@@ -6,7 +6,11 @@ export default {
     extend: {
       colors: {
         brand: {
-          DEFAULT: '#3186FF',
+          /* v23.143 ① — 브랜드 강조색 저대비 90건 정비(3자 공통 1순위).
+             DEFAULT #3186FF(흰 3.51:1 · brand-50 3.20:1 · canvas 3.24:1 · 흰 글씨 on 브랜드 3.51:1) →
+             #175FD6(흰 5.76:1 · brand-50 5.25:1 · canvas 5.32:1 · subtle 5.09:1 · #E9EDF3 4.90:1) — WCAG AA 4.5:1 이상.
+             밝은 #3186FF 는 500(장식·그라데이션 전용 — 글씨에 쓰지 않는다)으로 남겨 브랜드 인상을 유지한다. */
+          DEFAULT: '#175FD6',
           50: '#EEF5FF',
           100: '#D9E8FF',
           200: '#B9D6FF',
@@ -37,16 +41,22 @@ export default {
         elevated: { DEFAULT: '#FFFFFF', dark: '#242C37' },
         hairline: { DEFAULT: '#E6E9EF', dark: '#28313E' },
         strongline: { DEFAULT: '#D1D6DF', dark: '#394556' },
-        ok: { DEFAULT: '#14A44D', dark: '#34D374', soft: '#E9F8EF', 'soft-dark': '#132E20' },
-        warn: { DEFAULT: '#E58A00', dark: '#FBB03B', soft: '#FFF4E2', 'soft-dark': '#332510' },
-        danger: { DEFAULT: '#F04452', dark: '#FF6470', soft: '#FFECEE', 'soft-dark': '#38181C' },
+        /* v23.143 ① — 상태 글자색 토큰(ink) 추가: 옅은 틴트 배경 위에서도 AA 4.5:1 이상.
+           ok.ink #0B6E3B(틴트 #E8F7EF 5.74:1 · #F7F8FA 5.97:1 · 흰 6.35:1) ·
+           warn.ink #7A5200(#FFF6E5 6.45:1 · #FFF3D6 6.28:1 · 흰 6.92:1) ·
+           danger.ink #B92F2F(#FFECEE 5.27:1 · #FFF1F2 5.45:1 · 흰 5.98:1).
+           이전 하드코딩 #0F8A4B(4.41/3.99) · #9A6A00(4.73/4.41) · #D14343(4.57/4.02) 는 AA 미달이었다. */
+        ok: { DEFAULT: '#14A44D', dark: '#34D374', soft: '#E9F8EF', 'soft-dark': '#132E20', ink: '#0B6E3B' },
+        warn: { DEFAULT: '#E58A00', dark: '#FBB03B', soft: '#FFF4E2', 'soft-dark': '#332510', ink: '#7A5200' },
+        danger: { DEFAULT: '#F04452', dark: '#FF6470', soft: '#FFECEE', 'soft-dark': '#38181C', ink: '#B92F2F' },
         /* 카테고리 6종 — 이모지 대신 lucide 아이콘 + 저채도 틴트 */
         cat: {
-          'food-bg': '#FFF1E8', 'food-ink': '#D95B16', 'food-bg-dark': '#362015', 'food-ink-dark': '#FF965C',
+          /* v23.143 ① — 식당·명소·이동 잉크를 틴트 배경 위 AA 4.5:1 로 조정(이전 3.48/4.38/3.93:1). */
+          'food-bg': '#FFF1E8', 'food-ink': '#B5480A', 'food-bg-dark': '#362015', 'food-ink-dark': '#FF965C',
           'cafe-bg': '#F7F1E7', 'cafe-ink': '#8C5A2B', 'cafe-bg-dark': '#2F251A', 'cafe-ink-dark': '#D8A878',
-          'sight-bg': '#EBF3FF', 'sight-ink': '#226CE0', 'sight-bg-dark': '#172944', 'sight-ink-dark': '#6FA8FF',
+          'sight-bg': '#EBF3FF', 'sight-ink': '#1F63D0', 'sight-bg-dark': '#172944', 'sight-ink-dark': '#6FA8FF',
           'stay-bg': '#F3EEFF', 'stay-ink': '#6E46D6', 'stay-bg-dark': '#261C40', 'stay-ink-dark': '#B194FF',
-          'move-bg': '#E8F7F2', 'move-ink': '#0F8A65', 'move-bg-dark': '#132E26', 'move-ink-dark': '#4AD4A9',
+          'move-bg': '#E8F7F2', 'move-ink': '#0B6E52', 'move-bg-dark': '#132E26', 'move-ink-dark': '#4AD4A9',
           'etc-bg': '#EEF1F6', 'etc-ink': '#4E5968', 'etc-bg-dark': '#1F2630', 'etc-ink-dark': '#B8C1CE',
         },
       },

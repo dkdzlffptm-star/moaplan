@@ -494,11 +494,11 @@ export const CATEGORY_META: Record<
   ItemCategory,
   { label: string; emoji: string; badge: string; dot: string }
 > = {
-  food: { label: '식당', emoji: '🍜', badge: 'bg-[#FFF1E8] text-[#E8590C]', dot: '#F97316' },
+  food: { label: '식당', emoji: '🍜', badge: 'bg-[#FFF1E8] text-[#B5480A]', dot: '#F97316' },
   cafe: { label: '카페', emoji: '☕', badge: 'bg-[#F4EDE4] text-[#8A5A2B]', dot: '#A16207' },
   stay: { label: '숙소', emoji: '🛏️', badge: 'bg-[#EEEAFE] text-[#6741D9]', dot: '#7C3AED' },
-  move: { label: '이동', emoji: '🚕', badge: 'bg-[#E9F2FF] text-[#1B6BE8]', dot: '#3186FF' },
-  sight: { label: '명소', emoji: '📸', badge: 'bg-[#E8F7EF] text-[#0F8A4B]', dot: '#12B76A' },
+  move: { label: '이동', emoji: '🚕', badge: 'bg-[#E9F2FF] text-brand', dot: '#3186FF' },
+  sight: { label: '명소', emoji: '📸', badge: 'bg-[#E8F7EF] text-[#0B6E3B]', dot: '#12B76A' },
   etc: { label: '기타', emoji: '📌', badge: 'bg-[#F2F4F6] text-[#4E5968]', dot: '#8B95A1' },
 };
 
@@ -646,7 +646,7 @@ export const GUEST_STATUS_META: Record<GuestStatus, { label: string; short: stri
   shared: {
     label: '공유됨 · 확인 대기',
     short: '확인 대기',
-    chip: 'bg-[#FFF6E5] text-[#9A6A00] border-[#F5E0AE]',
+    chip: 'bg-[#FFF6E5] text-[#7A5200] border-[#F5E0AE]',
     dot: '#D97706',
   },
   confirmed: {
@@ -664,7 +664,7 @@ export const GUEST_STATUS_META: Record<GuestStatus, { label: string; short: stri
   arrived: {
     label: '도착',
     short: '도착',
-    chip: 'bg-[#E8F7EF] text-[#0F8A4B] border-[#BFE8D2]',
+    chip: 'bg-[#E8F7EF] text-[#0B6E3B] border-[#BFE8D2]',
     dot: '#12B76A',
   },
 };

@@ -150,7 +150,7 @@ try {
       });
       const small = w <= 380;
       record(
-        `②-${w} 홈 하단 보조 컨트롤(v23.126 ② · v23.142 ②) — 백업 내보내기 보조 텍스트 링크(그림자 none · 테두리 0 · 배경 투명 · underline · h ≥ 32) · row 한 줄(${small ? 'start · pr 104px · mt 4px' : 'center · pr 0px(FAB 띠 밖이라 가운데 · v23.142 ②) · mt 20px'}) · 예시 토글 꺼짐 상태도 껍데기 0 · FAB 는 브랜드 채움 유지 · 넘침 0`,
+        `②-${w} 홈 하단 보조 컨트롤(v23.126 ② · v23.143 ②) — 백업 내보내기 보조 텍스트 링크(그림자 none · 테두리 0 · 배경 투명 · underline · h ≥ 32) · row 한 줄(${small ? 'start · pr 104px · mt 4px' : 'center · pr 0px(FAB 띠 밖이라 가운데 · v23.143 ②) · mt 20px'}) · 예시 토글 꺼짐 상태도 껍데기 0 · FAB 는 브랜드 채움 유지 · 넘침 0`,
         Boolean(F.ft && F.row && F.fab && F.ex) && F.ft?.shadow === 'none' && F.ft?.borderTop === '0px' && (F.ft?.bg === 'rgba(0, 0, 0, 0)' || F.ft?.bg === 'transparent') && /underline/.test(F.ft?.deco ?? '') && (F.ft?.h ?? 0) >= 32 && /백업 내보내기/.test(F.ft?.text ?? '') &&
           (small ? ['flex-start', 'flow-start', 'start'].includes(F.row?.jc) && F.row?.pr === '104px' && F.row?.mt === '4px' && (F.ft?.r ?? 999) <= (F.fab?.l ?? 0) : F.row?.jc === 'center' && F.row?.pr === '0px' && F.row?.mt === '20px') && F.row?.dir === 'row' &&
           F.ex?.shadow === 'none' && (F.ex?.bg === 'rgba(0, 0, 0, 0)' || F.ex?.bg === 'transparent') && (F.ex?.h ?? 0) >= 36 && /예시 일정 \d+개 (더 보기|접기)/.test(F.ex?.text ?? '') &&
@@ -238,7 +238,7 @@ try {
         return { open: d.hasAttribute('open'), h: Math.round(d.getBoundingClientRect().height), text: (d.innerText ?? '').replace(/\s+/g, ' ').trim(), g, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `④-${w} 05b '자세한 이용 안내' 3묶음 스캔성(v23.142 ① 구분 카드) — 3장 각각 옅은 카드(rgb(244,247,251)·12px 곡률·pt 3px·구분선 0) · 12px/17px · 묶음 사이 여백 · 아코디언 h ≤ 450 · 약관 사실 유지 · 넘침 0`,
+        `④-${w} 05b '자세한 이용 안내' 3묶음 스캔성(v23.143 ① 구분 카드) — 3장 각각 옅은 카드(rgb(244,247,251)·12px 곡률·pt 3px·구분선 0) · 12px/17px · 묶음 사이 여백 · 아코디언 h ≤ 450 · 약관 사실 유지 · 넘침 0`,
         Boolean(T) && T.open === true && T.g.length === 3 && T.g.map((x) => x.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
           T.g.every((x) => x.bg === 'rgb(244, 247, 251)' && x.radius === 12 && x.borderTop === '0px' && x.pt === '3px' && x.fs === 12 && x.lh === 17) && T.g[1].t > T.g[0].b && T.g[2].t > T.g[1].b &&
           /일정 1건 3,900원/.test(T.text) && /청약철회는 결제 후 7일 이내/.test(T.text) && /패스 복원/.test(T.text) && (T.h ?? 999) <= 450 && T.scrollW <= w,

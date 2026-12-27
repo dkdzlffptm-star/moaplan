@@ -336,7 +336,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
           </button>
         </div>
         <div className="mb-1.5 flex items-baseline justify-between">
-          <span className={`text-[17px] font-extrabold ${over ? 'text-[#D14343]' : 'text-ink'}`}>{won(settlement.total)}</span>
+          <span className={`text-[17px] font-extrabold ${over ? 'text-[#B92F2F]' : 'text-ink'}`}>{won(settlement.total)}</span>
           <span className="text-[12px] text-ink-mute">
             {budget > 0
               ? tr('목표 {v} ({p}%)', 'Budget {v} ({p}%)', { v: won(budget), p: usedPct })
@@ -345,7 +345,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         </div>
         <div className="mb-2 h-2.5 w-full overflow-hidden rounded-full bg-[#EEF1F5]">
           <div
-            className={`h-full rounded-full transition-all ${over ? 'bg-[#D14343]' : 'bg-brand'}`}
+            className={`h-full rounded-full transition-all ${over ? 'bg-[#B92F2F]' : 'bg-brand'}`}
             style={{ width: budget > 0 ? `${Math.max(2, usedPct)}%` : '0%' }}
           />
         </div>
@@ -370,7 +370,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             </div>
           </>
         )}
-        {over && <p className="mt-2 text-[12px] font-semibold text-[#D14343]">{tr('예산을 {v} 초과했어요.', 'Over budget by {v}.', { v: won(settlement.total - budget) })}</p>}
+        {over && <p className="mt-2 text-[12px] font-semibold text-[#B92F2F]">{tr('예산을 {v} 초과했어요.', 'Over budget by {v}.', { v: won(settlement.total - budget) })}</p>}
       </div>
 
       {/* 지출 0건: 아래로 한참 내려야 '지출 추가'를 만날 수 있던 문제 — 예산 카드 바로 밑에 첫 지출 버튼을 둔다. */}
@@ -444,17 +444,17 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   <p className="text-[12px] font-bold text-ink-faint">{tr('1인당', 'Per person')}</p>
                 </div>
                 <div className="rounded-xl bg-white py-1.5">
-                  <p className="text-[13px] font-extrabold text-[#0F8A4B]">{doneCount}/{settlement.transfers.length}</p>
-                  <p className="text-[12px] font-bold text-[#0F8A4B]">{tr('송금 완료', 'Settled')}</p>
+                  <p className="text-[13px] font-extrabold text-[#0B6E3B]">{doneCount}/{settlement.transfers.length}</p>
+                  <p className="text-[12px] font-bold text-[#0B6E3B]">{tr('송금 완료', 'Settled')}</p>
                 </div>
                 <div className="rounded-xl bg-white py-1.5">
-                  <p className="text-[13px] font-extrabold text-[#D14343]">{won(pendingAmount)}</p>
-                  <p className="text-[12px] font-bold text-[#D14343]">{tr('미정산', 'Pending')}</p>
+                  <p className="text-[13px] font-extrabold text-[#B92F2F]">{won(pendingAmount)}</p>
+                  <p className="text-[12px] font-bold text-[#B92F2F]">{tr('미정산', 'Pending')}</p>
                 </div>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#E9EDF2]">
                 <span
-                  className="block h-full rounded-full bg-[#0F8A4B]"
+                  className="block h-full rounded-full bg-[#0B6E3B]"
                   style={{ width: `${settlement.transfers.length > 0 ? Math.round((doneCount / settlement.transfers.length) * 100) : 0}%` }}
                 />
               </div>
@@ -482,7 +482,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                     <button
                       type="button"
                       onClick={() => setBalanceOnly(true)}
-                      className={`rounded-md px-2 py-0.5 text-[12px] font-bold ${balanceOnly ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-soft'}`}
+                      className={`rounded-md px-2 py-0.5 text-[12px] font-bold ${balanceOnly ? 'bg-[#FFF1F2] text-[#B92F2F]' : 'bg-[#F2F4F6] text-ink-soft'}`}
                     >
                       {tr('미정산 {n}', 'Pending {n}', { n: unsettledMembers.length })}
                     </button>
@@ -506,7 +506,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                               {tr('냄', 'paid')} {wonCompact(settlement.paid[m.id] ?? 0)} · {tr('부담', 'share')} {wonCompact(settlement.share[m.id] ?? 0)}
                             </p>
                           </div>
-                          <span className={`shrink-0 whitespace-nowrap text-[12px] font-extrabold ${balance < -0.5 ? 'text-[#D14343]' : balance > 0.5 ? 'text-[#0F8A4B]' : 'text-ink-faint'}`}>
+                          <span className={`shrink-0 whitespace-nowrap text-[12px] font-extrabold ${balance < -0.5 ? 'text-[#B92F2F]' : balance > 0.5 ? 'text-[#0B6E3B]' : 'text-ink-faint'}`}>
                             {balance > 0.5 ? '+' : ''}{wonCompact(Math.round(balance))}
                           </span>
                           {idx < 0 ? null : null}
@@ -531,7 +531,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   type="button"
                   onClick={() => setPendingOnly((v) => !v)}
                   className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-[12px] font-bold ${
-                    pendingOnly ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-soft'
+                    pendingOnly ? 'bg-[#FFF1F2] text-[#B92F2F]' : 'bg-[#F2F4F6] text-ink-soft'
                   }`}
                   aria-pressed={pendingOnly}
                   data-testid="split-pending-filter"
@@ -546,7 +546,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   setAccountOpen(true);
                 }}
                 className={`flex min-h-[32px] items-center gap-1 rounded-lg px-2 py-1.5 text-[12px] font-semibold ${
-                  account ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
+                  account ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#F2F4F6] text-ink-soft'
                 }`}
               >
                 <CreditCard size={12} /> {account ? tr('계좌 저장됨', 'Account saved') : tr('내 계좌', 'My account')}
@@ -589,7 +589,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                       onClick={() => void toggleDone(t.from_id, t.to_id, t.amount)}
                       aria-pressed={done}
                       className={`shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[12px] font-bold inline-flex min-h-[32px] items-center ${
-                        done ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
+                        done ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#F2F4F6] text-ink-soft'
                       }`}
                       data-testid="split-transfer-done"
                     >
@@ -671,9 +671,9 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             <span className="flex items-center gap-1.5">
               <span className="text-[13px] font-extrabold text-ink">{tr('다통화 정산 리포트', 'Multi-currency report')}</span>
               {pro ? (
-                <span className="rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[12px] font-bold text-[#0F8A4B]">{tr('패스 사용 중', 'Pass active')}</span>
+                <span className="rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[12px] font-bold text-[#0B6E3B]">{tr('패스 사용 중', 'Pass active')}</span>
               ) : (
-                <span className="rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[12px] font-bold text-[#B3760A]">{tr('미리보기 무료', 'Free preview')}</span>
+                <span className="rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[12px] font-bold text-[#7A5200]">{tr('미리보기 무료', 'Free preview')}</span>
               )}
             </span>
             <span className="mt-0.5 block text-[12px] leading-relaxed text-ink-mute">
@@ -915,7 +915,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 type="button"
                 onClick={() => removeExpense(exp.id)}
                 className={`-my-1 flex min-h-[30px] min-w-[30px] shrink-0 items-center justify-center rounded-md px-2 text-[12px] font-bold ${
-                  confirmDelete === exp.id ? 'bg-[#FFECEE] text-[#D14343]' : 'text-ink-faint'
+                  confirmDelete === exp.id ? 'bg-[#FFECEE] text-[#B92F2F]' : 'text-ink-faint'
                 }`}
                 aria-label={tr(`${exp.title} 삭제`, `Delete ${exp.title}`)}
               >
@@ -1132,7 +1132,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             }
           }}
           className={`mt-3 flex w-full items-center justify-center gap-1 rounded-xl py-2.5 text-[12.5px] font-bold ${
-            memberConfirmRemove ? 'bg-[#FFECEE] text-[#D14343]' : 'bg-[#F7F8FA] text-ink-soft'
+            memberConfirmRemove ? 'bg-[#FFECEE] text-[#B92F2F]' : 'bg-[#F7F8FA] text-ink-soft'
           }`}
           data-testid="split-member-remove"
         >
@@ -1615,7 +1615,7 @@ function AddExpenseSheet({
                 const sum = participants.reduce((acc, id) => acc + (Math.round(Number((exact[id] ?? '').replace(/[^0-9]/g, '')) || 0)), 0);
                 const diff = Math.round(krwValue - sum);
                 return (
-                  <p className={`text-[11px] font-bold ${diff === 0 ? 'text-[#0F8A4B]' : 'text-[#D14343]'}`} data-testid="exp-exact-diff">
+                  <p className={`text-[11px] font-bold ${diff === 0 ? 'text-[#0B6E3B]' : 'text-[#B92F2F]'}`} data-testid="exp-exact-diff">
                     {diff === 0
                       ? tr('합계가 총액과 같아요.', 'Shares match the total.')
                       : diff > 0

@@ -369,28 +369,29 @@ export function ShareScreen({
           </div>
         )}
 
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#3186FF] to-[#1B63DE] p-4 text-white shadow-float">
+        {/* v23.143 ① — 그라데이션 위 흰 글씨 AA: #3186FF(3.51:1)→#175FD6(5.76:1) · #1B63DE→#1450A8(7.66:1) + 고체 배경색. */}
+        <section className="relative overflow-hidden rounded-2xl bg-[#175FD6] bg-gradient-to-br from-[#175FD6] to-[#1450A8] p-4 text-white shadow-float">
           <span className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
           <div className="flex items-start gap-3">
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[28px] ring-1 ring-white/25">
               {plan.emoji}
             </span>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1 text-[10.5px] font-semibold text-white/75">
+              <div className="flex items-center gap-1 text-[10.5px] font-semibold text-white/90">
                 <Sparkles size={11} /> {plan.kind === 'travel' ? t('share.travel') : t('share.daily')}
               </div>
               <h1 className="mt-1 text-[19px] font-extrabold leading-snug tracking-tight">{maskSecretText(plan.title)}</h1>
-              <p className="mt-1 text-[11.5px] text-white/80">{formatRange(plan.start_date, plan.end_date)}</p>
+              <p className="mt-1 text-[11.5px] text-white/90">{formatRange(plan.start_date, plan.end_date)}</p>
               {overseasPlan && (
                 <p className="mt-1 flex flex-wrap items-center gap-1 text-[10.5px] font-semibold text-white/85" data-testid="share-local-time">
                   <Clock size={10} className="shrink-0" />
                   <span>
                     {cityLabel} {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
                   </span>
-                  <span className="text-white/60">· {offsetDiffLabel(planTz, getLang(), clock)}</span>
+                  <span className="text-white/85">· {offsetDiffLabel(planTz, getLang(), clock)}</span>
                 </p>
               )}
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-white/80">
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-white/90">
                 {plan.destination && (
                   <span className="inline-flex items-center gap-0.5">
                     <MapPin size={10} /> {planDestinationLabel(plan)}
@@ -471,7 +472,7 @@ export function ShareScreen({
                 }`}
               >
                 Day {d}
-                <span className={`ml-1 text-[9.5px] font-medium ${active ? 'text-white/60' : 'text-ink-faint'}`}>
+                <span className={`ml-1 text-[9.5px] font-medium ${active ? 'text-white/85' : 'text-ink-faint'}`}>
                   {formatShort(addDays(plan.start_date, d - 1))}
                 </span>
               </button>
@@ -600,7 +601,7 @@ export function ShareScreen({
                 {tr('내가 만든 일정이에요. 참여자는 약속 라이브에 표시돼요.', 'This is your plan. Participants appear in the live status.')}
               </p>
             ) : isMember || joinedName ? (
-              <p className="mt-2 flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1.5 text-[11px] font-bold text-[#0F8A4B]" data-testid="share-already-member">
+              <p className="mt-2 flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1.5 text-[11px] font-bold text-[#0B6E3B]" data-testid="share-already-member">
                 <CheckCircle2 size={12} />{' '}
                 {joinedName
                   ? tr(`${joinedName}님으로 참여했어요`, `Joined as ${joinedName}`)
@@ -616,7 +617,7 @@ export function ShareScreen({
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-extrabold text-ink">{user.name}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[9.5px] font-bold text-[#0F8A4B]">
+                  <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[9.5px] font-bold text-[#0B6E3B]">
                     {tr('내 닉네임', 'My profile')}
                   </span>
                 </div>
@@ -650,7 +651,7 @@ export function ShareScreen({
                   data-testid="share-nickname"
                 />
                 {nameOk === false && (
-                  <p className="text-[10.5px] font-semibold text-[#D14343]" data-testid="share-name-taken">
+                  <p className="text-[10.5px] font-semibold text-[#B92F2F]" data-testid="share-name-taken">
                     {tr('이미 사용 중인 닉네임이에요. 다른 닉네임을 적어 주세요.', 'That nickname is already taken. Please pick another.')}
                   </p>
                 )}

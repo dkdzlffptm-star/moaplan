@@ -194,7 +194,7 @@ export function PollCards({
               ) : voted && !isEditing ? (
                 <>
                   <span
-                    className="flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1 text-[10.5px] font-bold text-[#0F8A4B]"
+                    className="flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1 text-[10.5px] font-bold text-[#0B6E3B]"
                     data-testid="poll-voted-state"
                   >
                     <Check size={11} /> {tr('투표 완료', 'Voted')} · {pickedNames.join(', ') || tr('선택', 'your pick')}
@@ -264,7 +264,7 @@ export function PollCards({
 
             <div className="mt-2 space-y-1 rounded-xl bg-[#F7F8FA] p-2" data-testid="poll-voter-summary">
               <div className="flex items-center justify-between gap-1">
-                <p className="text-[10px] font-bold text-[#0F8A4B]">
+                <p className="text-[10px] font-bold text-[#0B6E3B]">
                   {tr('투표', 'Voted')} {summary.voters.length}/{participants.length}
                 </p>
                 {summary.nonVoters.length > 0 && (
@@ -288,11 +288,11 @@ export function PollCards({
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-[#E9EDF2]">
                 <span
-                  className="block h-full rounded-full bg-[#0F8A4B]"
+                  className="block h-full rounded-full bg-[#0B6E3B]"
                   style={{ width: `${participants.length > 0 ? Math.round((summary.voters.length / participants.length) * 100) : 0}%` }}
                 />
               </div>
-              <p className="text-[10px] font-bold text-[#0F8A4B]">
+              <p className="text-[10px] font-bold text-[#0B6E3B]">
                 ✅ {tr('투표 완료', 'Voted')} {summary.voters.length}{tr('명', '')}
                 {summary.voters.length > 0 && (
                   <span className="ml-1 font-semibold text-ink-soft">
@@ -301,7 +301,7 @@ export function PollCards({
                   </span>
                 )}
               </p>
-              <p className="text-[10px] font-bold text-[#9A6A00]">
+              <p className="text-[10px] font-bold text-[#7A5200]">
                 ⏳ {tr('미투표', 'Waiting')} {summary.nonVoters.length}{tr('명', '')}
                 {summary.nonVoters.length > 0 ? (
                   <span className="ml-1 font-semibold text-ink-mute">
@@ -309,7 +309,7 @@ export function PollCards({
                     {!showVoters[poll.id] && summary.nonVoters.length > 6 ? ` 외 ${summary.nonVoters.length - 6}명` : ''}
                   </span>
                 ) : (
-                  <span className="ml-1 font-semibold text-[#0F8A4B]">{tr('모두 투표했어요 🎉', 'Everyone voted 🎉')}</span>
+                  <span className="ml-1 font-semibold text-[#0B6E3B]">{tr('모두 투표했어요 🎉', 'Everyone voted 🎉')}</span>
                 )}
               </p>
               {(summary.voters.length > 6 || summary.nonVoters.length > 6) && (

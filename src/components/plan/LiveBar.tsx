@@ -9,7 +9,7 @@ import { t, useLang, useTranslate } from '../../lib/i18n';
 
 /** 3단계 상태별 칩 색 */
 function toneOf(status: string) {
-  if (status === '도착완료') return 'bg-[#E8F7EF] text-[#0F8A4B] border-[#BFE8D2]';
+  if (status === '도착완료') return 'bg-[#E8F7EF] text-[#0B6E3B] border-[#BFE8D2]';
   if (status === '출발함') return 'bg-brand-50 text-brand border-brand-200';
   return 'bg-[#F7F8FA] text-ink-mute border-[#E5E8EB]';
 }
@@ -170,7 +170,7 @@ export function LiveBar({
                 setExpanded(true);
               }}
               className={`rounded-xl border py-1.5 text-[11px] font-extrabold ${
-                filter === 'arrived' && expanded ? 'border-[#BFE8D2] bg-[#E8F7EF] text-[#0F8A4B]' : 'border-[#E5E8EB] bg-white text-ink-soft'
+                filter === 'arrived' && expanded ? 'border-[#BFE8D2] bg-[#E8F7EF] text-[#0B6E3B]' : 'border-[#E5E8EB] bg-white text-ink-soft'
               }`}
               aria-pressed={filter === 'arrived'}
               data-testid="live-filter-arrived"

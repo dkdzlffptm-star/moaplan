@@ -164,7 +164,7 @@ export function SettlementReportSheet({
                 {report.destination ? ` · ${report.destination}` : ''} · {tr(`참여자 ${report.memberCount}명`, `${report.memberCount} members`)}
               </p>
             </div>
-            <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-extrabold ${pro ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF3D6] text-[#B3760A]'}`}>
+            <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-extrabold ${pro ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF3D6] text-[#7A5200]'}`}>
               {pro ? tr('패스 사용 중', 'Pass active') : tr('미리보기', 'Preview')}
             </span>
           </div>
@@ -222,7 +222,7 @@ export function SettlementReportSheet({
                   <ArrowRight size={10} className="text-ink-faint" />
                   <span className="font-semibold text-ink">{nm(t.to_id, t.to_name)}</span>
                   <span className="ml-auto font-extrabold text-brand">{formatMoney(t.amount)}</span>
-                  <span className={`ml-1 rounded px-1 py-0.5 text-[9px] font-bold ${t.done ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF1F2] text-[#D14343]'}`}>
+                  <span className={`ml-1 rounded px-1 py-0.5 text-[9px] font-bold ${t.done ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF1F2] text-[#B92F2F]'}`}>
                     {t.done ? tr('완료', 'Sent') : tr('전', 'Due')}
                   </span>
                 </div>
@@ -251,7 +251,7 @@ export function SettlementReportSheet({
                   <span className="truncate font-semibold text-ink">{nm(m.id, m.name)}</span>
                   <span className="tnum text-right text-ink-soft">{m.paid.toLocaleString('ko-KR')}</span>
                   <span className="tnum text-right text-ink-soft">{m.share.toLocaleString('ko-KR')}</span>
-                  <span className={`tnum text-right font-extrabold ${m.balance < 0 ? 'text-[#D14343]' : m.balance > 0 ? 'text-[#0F8A4B]' : 'text-ink-faint'}`}>
+                  <span className={`tnum text-right font-extrabold ${m.balance < 0 ? 'text-[#B92F2F]' : m.balance > 0 ? 'text-[#0B6E3B]' : 'text-ink-faint'}`}>
                     {m.balance > 0 ? '+' : ''}
                     {m.balance.toLocaleString('ko-KR')}
                   </span>
@@ -297,7 +297,7 @@ export function SettlementReportSheet({
 
         <div className="rounded-xl bg-[#F7F8FA] p-2.5">
           <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-ink-mute">
-            <ShieldCheck size={12} className="mt-0.5 shrink-0 text-[#0F8A4B]" />
+            <ShieldCheck size={12} className="mt-0.5 shrink-0 text-[#0B6E3B]" />
             {tr(
               '환율은 각 지출을 저장할 때의 값이라 지금 환율과 다를 수 있어요. 리포트에는 계좌번호(직접 저장한 경우)가 담기니 공유 대상을 확인하세요.',
               'Rates are captured when each expense was logged. The report includes your saved account number, so check who you share it with.',

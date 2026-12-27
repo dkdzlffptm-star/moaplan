@@ -295,7 +295,7 @@ export function TravelBar({
               {rateBadge && (
                 <span
                   className={`rounded-full px-1.5 py-[1px] text-[12px] font-extrabold ${
-                    fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF4E5] text-[#B25E00]'
+                    fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF4E5] text-[#9C5F00]'
                   }`}
                   data-testid="travelbar-rate-source"
                 >
@@ -338,7 +338,7 @@ export function TravelBar({
               <span className="text-[12px]">{dayForecast.emoji}</span>
               <span className="tnum whitespace-nowrap font-extrabold text-ink">{tempRange(dayForecast)}</span>
               {(dayForecast.precip >= 20 || [51, 53, 55, 61, 63, 65, 71, 73, 75, 80, 81, 82, 95].includes(dayForecast.code)) && (
-                <span className="tnum whitespace-nowrap text-[#1B6BE8]">{tr(`비 ${dayForecast.precip}%`, `rain ${dayForecast.precip}%`)}</span>
+                <span className="tnum whitespace-nowrap text-brand">{tr(`비 ${dayForecast.precip}%`, `rain ${dayForecast.precip}%`)}</span>
               )}
             </span>
           ) : weather ? (
@@ -380,7 +380,7 @@ export function TravelBar({
         <div className="space-y-4 pb-2">
           {currencyMismatch && (
             <div
-              className="rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] p-3 text-[12px] leading-relaxed text-[#1B6BE8]"
+              className="rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] p-3 text-[12px] leading-relaxed text-brand"
               data-testid="travelbar-currency-mismatch"
             >
               <p className="font-extrabold">

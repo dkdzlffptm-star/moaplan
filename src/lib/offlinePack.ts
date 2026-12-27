@@ -469,7 +469,7 @@ export function buildOfflinePackHtml(pack: OfflinePack): string {
   const ko = getLang() !== 'en';
   const L = (a: string, b: string) => (ko ? a : b);
   const { pts, path } = sketchPoints(pack);
-  const dayColors = ['#3186FF', '#F97316', '#0F8A4B', '#7C3AED', '#E8590C', '#0891B2'];
+  const dayColors = ['#175FD6', '#C2410C', '#0B6E3B', '#6D28D9', '#B5480A', '#0E7490'];
 
   const dayBlocks = pack.days
     .map((day) => {
@@ -569,15 +569,15 @@ export function buildOfflinePackHtml(pack: OfflinePack): string {
   .offline { margin: 10px 0 0; padding: 9px 11px; border-radius: 12px; background: #FFF9EC; color: #7A5A12; font-size: 11.5px; font-weight: 600; }
   .card, .day { background: #fff; border-radius: 16px; padding: 14px; margin-top: 12px; box-shadow: 0 1px 2px rgba(17,24,39,.05); }
   h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .daytag { background: #EEF5FF; color: #1B6BE8; border-radius: 7px; padding: 2px 6px; font-size: 11px; }
+  .daytag { background: #EEF5FF; color: #175FD6; border-radius: 7px; padding: 2px 6px; font-size: 11px; }
   .dist { margin-left: auto; color: #576372; font-weight: 600; font-size: 10.5px; }
   ul { list-style: none; margin: 0; padding: 0; }
   .stop { display: flex; gap: 9px; padding: 8px 0; border-top: 1px solid #F2F4F6; }
   .stop:first-child { border-top: 0; }
-  .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #3186FF; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #175FD6; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
   .body { min-width: 0; }
   .line1 { margin: 0; font-size: 13.5px; font-weight: 700; }
-  .time { color: #3186FF; margin-right: 4px; }
+  .time { color: #175FD6; margin-right: 4px; }
   .addr { margin: 1px 0 0; color: #6B7684; font-size: 11.5px; }
   .addr.local { color: #1B6BE8; font-weight: 600; }
   .meta { margin: 2px 0 0; color: #576372; font-size: 10.5px; }

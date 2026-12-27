@@ -314,7 +314,7 @@ try {
   } else {
     rec(
       '② 라이브 — 컴팩트 폴백 카드: 고지 11.5px 한 줄 + 32px 브랜드 동선 링크 · 카드 h ≤ 60 · 이유 title 툴팁',
-      Boolean(liveCard.block) && Boolean(liveCard.notice) && Boolean(liveCard.link) && (liveCard.notice?.top ?? 0) < (liveCard.link?.top ?? 0) && (liveCard.link?.h ?? 0) === 32 && (liveCard.block?.h ?? 999) <= 60 && (liveCard.notice?.h ?? 999) <= 26 && (liveCard.notice?.fs ?? 0) >= 11.5 && /rgb\(49, 134, 255\)/.test(liveCard.link?.bg ?? '') && /255, 255, 255/.test(liveCard.link?.color ?? '') && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
+      Boolean(liveCard.block) && Boolean(liveCard.notice) && Boolean(liveCard.link) && (liveCard.notice?.top ?? 0) < (liveCard.link?.top ?? 0) && (liveCard.link?.h ?? 0) === 32 && (liveCard.block?.h ?? 999) <= 60 && (liveCard.notice?.h ?? 999) <= 26 && (liveCard.notice?.fs ?? 0) >= 11.5 && /rgb\(23, 95, 214\)/.test(liveCard.link?.bg ?? '') && /255, 255, 255/.test(liveCard.link?.color ?? '') && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
       `map-active=${liveCard.mapActive} · 카드 ${liveCard.block?.h ?? '-'}px · 고지 ${liveCard.notice?.h ?? '-'}px fs=${liveCard.notice?.fs} · 링크 ${liveCard.link?.h ?? '-'}px ${liveCard.link?.bg ?? ''} · title="${liveCard.notice?.title?.slice(0, 20)}"`,
     );
     rec('② 라이브 — 지도 위 오버레이 요소 ≤ 4 · 동선 링크 1개', (liveCard.overlays ?? 9) <= 4 && liveCard.linkCount === 1, `overlay=${liveCard.overlays} · link=${liveCard.linkCount}`);
@@ -433,7 +433,7 @@ try {
   });
   rec(
     '⑤ 라이브 빈 일정 — 1차 첫 장소 추가(48px·브랜드 채움) · 게스트 한 줄(로그인 없이 바로 시작) · AI 테두리 보조',
-    Boolean(cta.add) && cta.add.bg === 'rgb(49, 134, 255)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.bottom && cta.note.bottom <= (cta.ai?.top ?? 9999) && Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(49, 134, 255)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.bottom && cta.scrollW <= 390,
+    Boolean(cta.add) && cta.add.bg === 'rgb(23, 95, 214)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.bottom && cta.note.bottom <= (cta.ai?.top ?? 9999) && Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(23, 95, 214)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.bottom && cta.scrollW <= 390,
     cta.add ? `장소 ${cta.add.w}×${cta.add.h} · 게스트 "${cta.note?.text?.slice(0, 30)}" · AI ${cta.ai?.w}×${cta.ai?.h} ${cta.ai?.bg}` : '없음',
   );
   rec(
@@ -557,7 +557,7 @@ try {
   });
   rec(
     "⑥c 라이브 샘플 모달 CTA — '닫기' 와 '무료로 써 보기' 나란히(같은 행 · 40px 이상 · 브랜드 채움)",
-    Boolean(sampleCta.done && sampleCta.tryPass) && /닫기/.test(sampleCta.done?.text ?? '') && /(팀 패스 )?무료로 써 보기/.test(sampleCta.tryPass?.text ?? '') && Math.abs((sampleCta.done?.top ?? 0) - (sampleCta.tryPass?.top ?? 99)) <= 2 && (sampleCta.done?.h ?? 0) >= 40 && (sampleCta.tryPass?.h ?? 0) >= 40 && sampleCta.tryPass?.bg === 'rgb(49, 134, 255)' && (sampleCta.tryPass?.right ?? 999) <= 390 && sampleCta.scrollW <= 390,
+    Boolean(sampleCta.done && sampleCta.tryPass) && /닫기/.test(sampleCta.done?.text ?? '') && /(팀 패스 )?무료로 써 보기/.test(sampleCta.tryPass?.text ?? '') && Math.abs((sampleCta.done?.top ?? 0) - (sampleCta.tryPass?.top ?? 99)) <= 2 && (sampleCta.done?.h ?? 0) >= 40 && (sampleCta.tryPass?.h ?? 0) >= 40 && sampleCta.tryPass?.bg === 'rgb(23, 95, 214)' && (sampleCta.tryPass?.right ?? 999) <= 390 && sampleCta.scrollW <= 390,
     sampleCta.tryPass ? `닫기 ${sampleCta.done?.w}×${sampleCta.done?.h} · CTA ${sampleCta.tryPass?.w}×${sampleCta.tryPass?.h} "${sampleCta.tryPass?.text}" bg=${sampleCta.tryPass?.bg}` : 'CTA 없음',
   );
   await p.waitForTimeout(300);

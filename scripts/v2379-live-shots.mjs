@@ -329,7 +329,7 @@ try {
   } else {
     rec(
       '② 라이브 — 한 줄 폴백 스트립: 고지 12px(왼쪽) + 32px 브랜드 버튼(오른쪽 · 구글맵 동선 보기 · 무료는 aria) · 카드 h ≤ 44 · 이유 title 툴팁',
-      Boolean(liveCard.block) && Boolean(liveCard.notice) && Boolean(liveCard.link) && Math.abs((liveCard.notice?.top ?? 0) + (liveCard.notice?.h ?? 0) / 2 - (liveCard.link?.top ?? 0) - (liveCard.link?.h ?? 0) / 2) <= 6 && (liveCard.notice?.right ?? 9999) <= (liveCard.link?.left ?? 0) + 1 && (liveCard.link?.h ?? 0) === 32 && (liveCard.block?.h ?? 999) <= 44 && (liveCard.notice?.h ?? 999) <= 20 && (liveCard.notice?.fs ?? 0) === 12 && (liveCard.link?.text ?? '') === '구글맵 동선 보기' && /rgb\(49, 134, 255\)/.test(liveCard.link?.bg ?? '') && /255, 255, 255/.test(liveCard.link?.color ?? '') && /무료/.test(liveCard.link?.aria ?? '') && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
+      Boolean(liveCard.block) && Boolean(liveCard.notice) && Boolean(liveCard.link) && Math.abs((liveCard.notice?.top ?? 0) + (liveCard.notice?.h ?? 0) / 2 - (liveCard.link?.top ?? 0) - (liveCard.link?.h ?? 0) / 2) <= 6 && (liveCard.notice?.right ?? 9999) <= (liveCard.link?.left ?? 0) + 1 && (liveCard.link?.h ?? 0) === 32 && (liveCard.block?.h ?? 999) <= 44 && (liveCard.notice?.h ?? 999) <= 20 && (liveCard.notice?.fs ?? 0) === 12 && (liveCard.link?.text ?? '') === '구글맵 동선 보기' && /rgb\(23, 95, 214\)/.test(liveCard.link?.bg ?? '') && /255, 255, 255/.test(liveCard.link?.color ?? '') && /무료/.test(liveCard.link?.aria ?? '') && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
       `map-active=${liveCard.mapActive} · 카드 ${liveCard.block?.h ?? '-'}px · 고지 ${liveCard.notice?.h ?? '-'}px fs=${liveCard.notice?.fs} · 링크 ${liveCard.link?.h ?? '-'}px ${liveCard.link?.bg ?? ''} · title="${liveCard.notice?.title?.slice(0, 20)}"`,
     );
     rec('② 라이브 — 지도 위 오버레이 요소 ≤ 4 · 동선 링크 1개', (liveCard.overlays ?? 9) <= 4 && liveCard.linkCount === 1, `overlay=${liveCard.overlays} · link=${liveCard.linkCount}`);
@@ -489,7 +489,7 @@ try {
   });
   rec(
     '⑤ 라이브 빈 일정 — 1차 첫 장소 추가(48px·브랜드 채움) · 게스트 한 줄(로그인 없이 바로 시작) · AI 테두리 보조',
-    Boolean(cta.add) && cta.add.bg === 'rgb(49, 134, 255)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.bottom && cta.note.bottom <= (cta.ai?.top ?? 9999) && Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(49, 134, 255)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.bottom && cta.scrollW <= 390,
+    Boolean(cta.add) && cta.add.bg === 'rgb(23, 95, 214)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.bottom && cta.note.bottom <= (cta.ai?.top ?? 9999) && Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(23, 95, 214)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.bottom && cta.scrollW <= 390,
     cta.add ? `장소 ${cta.add.w}×${cta.add.h} · 게스트 "${cta.note?.text?.slice(0, 30)}" · AI ${cta.ai?.w}×${cta.ai?.h} ${cta.ai?.bg}` : '없음',
   );
   rec(
@@ -620,7 +620,7 @@ try {
   });
   rec(
     "⑥c 라이브 샘플 모달 CTA — '닫기' 와 '무료로 써 보기' 나란히(같은 행 · 40px 이상 · 브랜드 채움)",
-    Boolean(sampleCta.done && sampleCta.tryPass) && /닫기/.test(sampleCta.done?.text ?? '') && /(팀 패스 )?무료로 써 보기/.test(sampleCta.tryPass?.text ?? '') && Math.abs((sampleCta.done?.top ?? 0) - (sampleCta.tryPass?.top ?? 99)) <= 2 && (sampleCta.done?.h ?? 0) >= 40 && (sampleCta.tryPass?.h ?? 0) >= 40 && sampleCta.tryPass?.bg === 'rgb(49, 134, 255)' && (sampleCta.tryPass?.right ?? 999) <= 390 && sampleCta.scrollW <= 390,
+    Boolean(sampleCta.done && sampleCta.tryPass) && /닫기/.test(sampleCta.done?.text ?? '') && /(팀 패스 )?무료로 써 보기/.test(sampleCta.tryPass?.text ?? '') && Math.abs((sampleCta.done?.top ?? 0) - (sampleCta.tryPass?.top ?? 99)) <= 2 && (sampleCta.done?.h ?? 0) >= 40 && (sampleCta.tryPass?.h ?? 0) >= 40 && sampleCta.tryPass?.bg === 'rgb(23, 95, 214)' && (sampleCta.tryPass?.right ?? 999) <= 390 && sampleCta.scrollW <= 390,
     sampleCta.tryPass ? `닫기 ${sampleCta.done?.w}×${sampleCta.done?.h} · CTA ${sampleCta.tryPass?.w}×${sampleCta.tryPass?.h} "${sampleCta.tryPass?.text}" bg=${sampleCta.tryPass?.bg}` : 'CTA 없음',
   );
   await p.waitForTimeout(300);
@@ -699,7 +699,7 @@ try {
   );
   rec(
     "⑦ 라이브 게스트 시트 — 단계 칩(1 백업 저장 전 활성 노랑) + 지금 할 일 한 줄(next-step 11.5px data-step=1) + 1 백업 버튼(브랜드) → 2 로그인 · 경로 한 줄 · 스크롤 0 · h ≤ 743",
-    Boolean(sheet.dlg) && sheet.bar && /1 백업 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && sheet.stepKids[1]?.bg === 'rgba(0, 0, 0, 0)' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 11.5 && /지금 할 일/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(49, 134, 255)' && (sheet.backup?.h ?? 0) >= 46 && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && (sheet.backup?.bottom ?? 0) <= (loginNote?.top ?? 9999) + 1 && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && /복원까지 해야 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /백업 파일에서 복원/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
+    Boolean(sheet.dlg) && sheet.bar && /1 백업 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && sheet.stepKids[1]?.bg === 'rgba(0, 0, 0, 0)' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 11.5 && /지금 할 일/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(23, 95, 214)' && (sheet.backup?.h ?? 0) >= 46 && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && (sheet.backup?.bottom ?? 0) <= (loginNote?.top ?? 9999) + 1 && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && /복원까지 해야 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /백업 파일에서 복원/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.h} · steps h=${sheet.stepsH} · step1 active=${sheet.stepKids[0]?.active} bg=${sheet.stepKids[0]?.bg} · next step=${sheet.next?.step} fs=${sheet.next?.fs} h=${sheet.next?.h} · backup ${sheet.backup?.w}×${sheet.backup?.h} bg=${sheet.backup?.bg} top=${sheet.backup?.top} ≤ note ${loginNote?.top}~${loginNote?.bottom} ≤ Google ${loginNote?.googleTop} · scrollH=${sheet.scrollH}/${sheet.clientH}` : '시트 없음',
   );
   await shot(p, '05-guest-save-sheet');
@@ -717,8 +717,8 @@ try {
     return { google: one('guest-sheet-link-google'), backup: one('guest-sheet-backup') };
   });
   rec(
-    '⑦-d 라이브 게스트 시트 — 백업 완료 뒤 2단계 Google 이 주 버튼(btn-primary · 브랜드 채움 rgb(49,134,255) · 흰 글자 · ≥46px · data-emphasis=primary) · 백업은 흰 테두리 보조(secondary)로 물러남 · h ≤ 743 · 스크롤 0',
-    Boolean(emphAfter.google && emphAfter.backup) && emphAfter.google?.emphasis === 'primary' && emphAfter.google?.bg === 'rgb(49, 134, 255)' && /255, 255, 255/.test(emphAfter.google?.color ?? '') && (emphAfter.google?.h ?? 0) >= 46 && emphAfter.backup?.emphasis === 'secondary' && emphAfter.backup?.bg === 'rgb(255, 255, 255)' && (emphAfter.backup?.h ?? 99) <= 44 && /백업 파일 다시 저장/.test(emphAfter.backup?.text ?? '') && Boolean(sheet2.dlg) && sheet2.next?.step === '2' && /백업 파일에서 복원/.test(sheet2.next?.text ?? '') && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (sheet2.h ?? 9999) <= 743 && sheet2.scrollW <= 390,
+    '⑦-d 라이브 게스트 시트 — 백업 완료 뒤 2단계 Google 이 주 버튼(btn-primary · 브랜드 채움 rgb(23, 95, 214) · 흰 글자 · ≥46px · data-emphasis=primary) · 백업은 흰 테두리 보조(secondary)로 물러남 · h ≤ 743 · 스크롤 0',
+    Boolean(emphAfter.google && emphAfter.backup) && emphAfter.google?.emphasis === 'primary' && emphAfter.google?.bg === 'rgb(23, 95, 214)' && /255, 255, 255/.test(emphAfter.google?.color ?? '') && (emphAfter.google?.h ?? 0) >= 46 && emphAfter.backup?.emphasis === 'secondary' && emphAfter.backup?.bg === 'rgb(255, 255, 255)' && (emphAfter.backup?.h ?? 99) <= 44 && /백업 파일 다시 저장/.test(emphAfter.backup?.text ?? '') && Boolean(sheet2.dlg) && sheet2.next?.step === '2' && /백업 파일에서 복원/.test(sheet2.next?.text ?? '') && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (sheet2.h ?? 9999) <= 743 && sheet2.scrollW <= 390,
     emphAfter.google ? `Google "${emphAfter.google.text.slice(0, 26)}" ${emphAfter.google.w}×${emphAfter.google.h} bg=${emphAfter.google.bg} color=${emphAfter.google.color} emphasis=${emphAfter.google.emphasis} · 백업 "${emphAfter.backup?.text}" ${emphAfter.backup?.w}×${emphAfter.backup?.h} bg=${emphAfter.backup?.bg} emphasis=${emphAfter.backup?.emphasis} · 시트 h=${sheet2.h} scrollH=${sheet2.scrollH}/${sheet2.clientH}` : 'Google 버튼 없음(데모/미노출)',
   );
   rec(

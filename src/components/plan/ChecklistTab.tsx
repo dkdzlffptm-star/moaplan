@@ -283,7 +283,7 @@ export function ChecklistTab({
            * 카드 안 주황 줄은 다음 행동만 한 줄로 남긴다(Gemini Pro: 실패 피드백 중복 축소).
            */}
           {weatherRetryFailed && (
-            <p className="mt-1 text-[12px] font-semibold leading-snug text-[#B25E00]" data-testid="checklist-weather-retry-result">
+            <p className="mt-1 text-[12px] font-semibold leading-snug text-[#9C5F00]" data-testid="checklist-weather-retry-result">
               {tr('잠시 뒤 다시 시도해 주세요.', 'Please try again shortly.')}
             </p>
           )}
@@ -341,10 +341,10 @@ export function ChecklistTab({
                   >
                     <span className="text-[16px]">{group.emoji}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[11.5px] font-extrabold leading-tight text-[#1B6BE8]">
+                      <span className="block text-[11.5px] font-extrabold leading-tight text-brand">
                         {tr(group.labelKo, group.labelEn)} · {tr(group.reasonKo, group.reasonEn)}
                       </span>
-                      <span className="mt-0.5 block truncate text-[10px] font-semibold text-[#1B6BE8]/70">
+                      <span className="mt-0.5 block truncate text-[10px] font-semibold text-brand/90">
                         {group.items.map((item) => tr(item.ko, item.en)).join(' · ')}
                       </span>
                     </span>
@@ -435,7 +435,7 @@ export function ChecklistTab({
                 type="button"
                 onClick={() => void addPack(overseasPack)}
                 disabled={saving}
-                className="mt-2 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-[12px] font-bold text-[#1B6BE8] active:bg-[#E9F2FF] disabled:opacity-50"
+                className="mt-2 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-[12px] font-bold text-brand active:bg-[#E9F2FF] disabled:opacity-50"
                 data-testid="checklist-empty-overseas-pack"
               >
                 {overseasPack.emoji} {tr(`해외여행 기본팩 ${overseasPack.items.length}개 한 번에 담기`, `Add all ${overseasPack.items.length} overseas basics`)}
@@ -503,8 +503,8 @@ export function ChecklistTab({
             >
               <span className="text-[16px]">{pack.emoji}</span>
               <span className="min-w-0">
-                <span className="block text-[12px] font-bold leading-tight text-[#1B6BE8]">{tr(pack.ko, pack.en)}</span>
-                <span className="block text-[10px] font-semibold text-[#1B6BE8]/70">
+                <span className="block text-[12px] font-bold leading-tight text-brand">{tr(pack.ko, pack.en)}</span>
+                <span className="block text-[10px] font-semibold text-brand/90">
                   {tr(`${pack.items.length}개`, `${pack.items.length} items`)}
                 </span>
               </span>

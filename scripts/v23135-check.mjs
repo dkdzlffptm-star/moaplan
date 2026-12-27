@@ -1,10 +1,10 @@
 /**
- * v23.142 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 3탄(무료·웹).
+ * v23.143 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 3탄(무료·웹).
  *   ① 05b 페이월 경계 카드 다이어트 — '자세한 이용 안내' 펼침: 1줄 요약 칩(30일 체험·자동 갱신 없음·환불 7일) + 구분 카드 3장(#F4F7FB·12px·pt 3px·브랜드 막대 제목) · 12px/17px · 12사실 유지 · h ≤ 450
  *      · 하단 요약 상자(pro-cta-note-row) 옅은 회색 카드(rgb(246,248,251)·ring #E4EAF2) · 실결제 없음·30일 뒤 무료 복귀 유지
  *   ② 03 지도 상단 툴바 다이어트 — 헤더 제목 13px · 거리·곳 수는 가운뎃점 잇는 작은 글씨(배지 박스 0) · '지도에서 추가' 브랜드 틴트 알약(h 32) · bar h ≤ 44 · 제공자 탭↔크게↔지도 조작 간격 유지
  *   ③ 05h PlanHeader '위치 공유' 알약 — 꺼짐 흰 알약(55×32 · 12px 라벨/상태만) · 켜짐 브랜드 채움(rgb(27,107,232)·흰 글씨) · 목적지 ≥ 240(390) · 넘침 0
- *   ④ 버전 0.8.142 (v23.142) · pageerror 0
+ *   ④ 버전 0.8.143 (v23.143) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23135
  */
@@ -159,7 +159,7 @@ try {
       const g = T?.groups ?? [];
       const okChips = (T?.chips ?? []).length === 3 && T.chips.map((c) => c.text).join('|') === '30일 체험|자동 갱신 없음|환불 7일' && T.chips.every((c) => c.fs === 12 && c.color === 'rgb(22, 85, 186)' && c.bg === 'rgb(238, 244, 255)' && c.radius === 9999 && c.right <= w) && new Set(T.chips.map((c) => c.top)).size === 1;
       const okCards = g.length === 3 && g.map((x) => x.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
-        g.every((x) => x.bg === 'rgb(244, 247, 251)' && x.radius === 12 && x.pt === '3px' && x.fs === 12 && x.lh === '17px' && x.headColor === 'rgb(25, 31, 40)' && x.headWeight === '800' && x.bar?.w === 3 && x.bar?.bg === 'rgb(49, 134, 255)') &&
+        g.every((x) => x.bg === 'rgb(244, 247, 251)' && x.radius === 12 && x.pt === '3px' && x.fs === 12 && x.lh === '17px' && x.headColor === 'rgb(25, 31, 40)' && x.headWeight === '800' && x.bar?.w === 3 && x.bar?.bg === 'rgb(23, 95, 214)') &&
         g[0].li === 4 && g[1].li === 6 && g[2].li === 2 && g[1].top > g[0].bottom && g[2].top > g[1].bottom;
       record(
         `①b-${w} 05b 페이월 구분 카드 — 요약 칩 3개(12px·brand-700 rgb(22,85,186)·bg rgb(238,244,255)·한 줄) · 카드 3장(bg rgb(244,247,251)·r 12·pt 3px·브랜드 막대 3px) · 제목 800 ink · 4/6/2 불릿 · 12px/17px ink · h ≤ 450 · 사실 12문장 유지 · 넘침 0`,
@@ -271,5 +271,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.142 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.143 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -155,7 +155,7 @@ export function OfflinePackSheet({
       <div className="space-y-3 pb-2" data-testid="offline-pack-sheet">
         <div className="rounded-2xl border border-[#DCE7F7] bg-[#F4F9FF] p-3.5">
           <div className="flex items-center gap-1.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#1B6BE8] shadow-sm">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-brand shadow-sm">
               <CloudDownload size={16} />
             </span>
             <div className="min-w-0 flex-1">
@@ -164,28 +164,28 @@ export function OfflinePackSheet({
                 {trText(`약 ${formatBytes(bytesNow)} · 사진은 담지 않아요`, `About ${formatBytes(bytesNow)} · photos are not included`)}
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-white px-2 py-1 text-[10px] font-extrabold text-[#1B6BE8]">
+            <span className="shrink-0 rounded-full bg-white px-2 py-1 text-[10px] font-extrabold text-brand">
               {pro ? trText('패스 사용 중', 'Pass active') : trText('팀 패스', 'Team Pass')}
             </span>
           </div>
           <ul className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px] text-ink-soft">
             <li className="flex items-center gap-1.5">
-              <Check size={11} className="text-[#1B6BE8]" /> {trText(`타임라인 ${items.length}개`, `${items.length} stops`)}
+              <Check size={11} className="text-brand" /> {trText(`타임라인 ${items.length}개`, `${items.length} stops`)}
             </li>
             <li className="flex items-center gap-1.5">
-              <MapPin size={11} className="text-[#1B6BE8]" /> {trText(`현지어 주소·좌표`, 'Local addresses & pins')}
+              <MapPin size={11} className="text-brand" /> {trText(`현지어 주소·좌표`, 'Local addresses & pins')}
             </li>
             <li className="flex items-center gap-1.5">
-              <Lock size={11} className="text-[#1B6BE8]" /> {trText(`고정 정보 ${pinCount}개`, `${pinCount} pinned items`)}
+              <Lock size={11} className="text-brand" /> {trText(`고정 정보 ${pinCount}개`, `${pinCount} pinned items`)}
             </li>
             <li className="flex items-center gap-1.5">
-              <Plane size={11} className="text-[#1B6BE8]" /> {trText(`항공편 ${flightCount}개`, `${flightCount} flights`)}
+              <Plane size={11} className="text-brand" /> {trText(`항공편 ${flightCount}개`, `${flightCount} flights`)}
             </li>
             <li className="flex items-center gap-1.5">
-              <FileCode2 size={11} className="text-[#1B6BE8]" /> {trText('동선 스케치', 'Route sketch')}
+              <FileCode2 size={11} className="text-brand" /> {trText('동선 스케치', 'Route sketch')}
             </li>
             <li className="flex items-center gap-1.5">
-              <Ticket size={11} className="text-[#1B6BE8]" /> {trText('바우처 번호', 'Voucher codes')}
+              <Ticket size={11} className="text-brand" /> {trText('바우처 번호', 'Voucher codes')}
             </li>
           </ul>
           {coordCount === 0 && (
@@ -200,7 +200,7 @@ export function OfflinePackSheet({
 
         {savedPack ? (
           <div className="rounded-2xl border border-[#BFE8D2] bg-[#E8F7EF]/60 p-3.5" data-testid="offline-pack-saved">
-            <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-[#0F8A4B]">
+            <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-[#0B6E3B]">
               <Check size={13} strokeWidth={3} /> {trText('이 기기에 저장돼 있어요', 'Saved on this device')}
             </p>
             <p className="mt-0.5 text-[11px] text-ink-soft">
@@ -236,7 +236,7 @@ export function OfflinePackSheet({
                 <button
                   type="button"
                   onClick={doSave}
-                  className="flex items-center gap-1 text-[11px] font-bold text-[#0F8A4B] underline underline-offset-2"
+                  className="flex items-center gap-1 text-[11px] font-bold text-[#0B6E3B] underline underline-offset-2"
                   data-testid="offline-pack-resave"
                 >
                   <RefreshCw size={11} /> {trText('지금 일정으로 새로 저장', 'Refresh with current plan')}
@@ -247,7 +247,7 @@ export function OfflinePackSheet({
               <button
                 type="button"
                 onClick={doDelete}
-                className={`ml-auto flex items-center gap-1 text-[11px] font-bold ${confirmDelete ? 'text-[#D14343]' : 'text-ink-faint'}`}
+                className={`ml-auto flex items-center gap-1 text-[11px] font-bold ${confirmDelete ? 'text-[#B92F2F]' : 'text-ink-faint'}`}
                 data-testid="offline-pack-delete"
               >
                 <Trash2 size={11} /> {confirmDelete ? trText('정말 지우기', 'Really delete') : trText('지우기', 'Delete')}
@@ -309,7 +309,7 @@ export function OfflinePackSheet({
 
         <div className="rounded-xl bg-[#F7F8FA] p-2.5">
           <p className="flex items-start gap-1.5 text-[10.5px] leading-relaxed text-ink-mute">
-            <ShieldAlert size={12} className="mt-0.5 shrink-0 text-[#B3760A]" />
+            <ShieldAlert size={12} className="mt-0.5 shrink-0 text-[#7A5200]" />
             {trText(
               '사본에는 숙소 비밀번호·예약번호가 담겨요. 파일을 다른 사람에게 보내지 말고, 여행이 끝나면 지워 주세요.',
               'The copy holds door codes and booking numbers. Do not share the file, and delete it after the trip.',

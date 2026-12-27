@@ -319,7 +319,7 @@ try {
     Boolean(chipName) && Boolean(follow.strip) &&
     follow.text?.text === '지도에 1번 핀이 찍혔어요' && follow.text?.fs === 12 &&
     follow.map === null &&
-    follow.add?.text === '다음 장소 추가' && follow.add?.bg === 'rgb(49, 134, 255)' && (follow.add?.h ?? 0) >= 30 &&
+    follow.add?.text === '다음 장소 추가' && follow.add?.bg === 'rgb(23, 95, 214)' && (follow.add?.h ?? 0) >= 30 &&
     Boolean(follow.close) && /닫기/.test(follow.close?.aria ?? '') &&
     (toastSeen ?? '') === `Day 1에 추가했어요 · ${chipName}` &&
     (follow.strip?.h ?? 999) <= 48 &&
@@ -339,7 +339,7 @@ try {
   });
   record(
     '③-b 상단 띠 [지도 보기] 없음(v23.126 ② — 지도 카드와 중복 동선 정리) · 지도 카드는 바로 아래 화면 안(0 ≤ top ≤ 600) · [다음 장소 추가]가 브랜드 주 버튼',
-    afterMap.strip === true && afterMap.mapBtn === false && afterMap.addBg === 'rgb(49, 134, 255)' && afterMap.mapTop !== null && afterMap.mapTop >= 0 && afterMap.mapTop <= 600,
+    afterMap.strip === true && afterMap.mapBtn === false && afterMap.addBg === 'rgb(23, 95, 214)' && afterMap.mapTop !== null && afterMap.mapTop >= 0 && afterMap.mapTop <= 600,
     `mapTop=${afterMap.mapTop} (vh=${afterMap.vh}) · mapBtn=${afterMap.mapBtn} · addBg=${afterMap.addBg}`,
   );
   await p.getByTestId('landmark-next-add').click().catch(() => undefined);

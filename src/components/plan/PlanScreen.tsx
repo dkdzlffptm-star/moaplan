@@ -2369,7 +2369,7 @@ export function PlanScreen({
                 <span className="shrink-0 text-ink-faint" aria-hidden>·</span>
                 <span
                   className={`shrink-0 whitespace-nowrap font-bold ${
-                    plan.is_public_template ? 'text-[#6A4DD1]' : plan.kind === 'travel' ? 'text-brand' : 'text-[#0F8A4B]'
+                    plan.is_public_template ? 'text-[#6A4DD1]' : plan.kind === 'travel' ? 'text-brand' : 'text-[#0B6E3B]'
                   }`}
                   data-testid="plan-owner-badge"
                 >
@@ -2600,7 +2600,7 @@ export function PlanScreen({
           aria-pressed={allDays && subTab === 'timeline'}
         >
           <span className="text-[12.5px] font-extrabold leading-tight">{tr('전체', 'All')}</span>
-          <span className={`tnum text-[9.5px] ${allDays && subTab === 'timeline' ? 'text-white/60' : 'text-ink-faint'}`}>
+          <span className={`tnum text-[9.5px] ${allDays && subTab === 'timeline' ? 'text-white/90' : 'text-ink-faint'}`}>
             {tr('{n}일 한눈에', '{n} days', { n: days })}
           </span>
         </button>
@@ -2640,10 +2640,10 @@ export function PlanScreen({
                 className={`tnum text-[9.5px] ${
                   active
                     ? holidayShort
-                      ? 'text-[#FFC9CC]'
-                      : 'text-white/60'
+                      ? 'text-[#FFE1E3]'
+                      : 'text-white/90'
                     : holidayShort
-                      ? 'font-bold text-[#E5484D]'
+                      ? 'font-bold text-[#B92F2F]'
                       : 'text-ink-faint'
                 }`}
               >
@@ -2653,7 +2653,7 @@ export function PlanScreen({
               {holidayShort && (
                 <span
                   className={`max-w-[86px] truncate text-[8.5px] font-bold leading-tight ${
-                    active ? 'text-[#FFB3B8]' : 'text-[#E5484D]'
+                    active ? 'text-[#FFE1E3]' : 'text-[#B92F2F]'
                   }`}
                   data-testid={`day-holiday-${d}`}
                 >
@@ -3252,7 +3252,7 @@ export function PlanScreen({
         </p>
         <div className="mt-3 space-y-2">
           <div className="rounded-xl bg-[#E8F7EF] p-3">
-            <p className="text-[11.5px] font-extrabold text-[#0F8A4B]">{tr('공개되는 정보', 'Shown publicly')}</p>
+            <p className="text-[11.5px] font-extrabold text-[#0B6E3B]">{tr('공개되는 정보', 'Shown publicly')}</p>
             <p className="mt-1 text-[11px] leading-relaxed text-[#0F6B3C]">
               {tr(
                 `일정 제목·날짜·지역 · 장소 ${items.length}곳(이름·시간·카테고리·주소·메모·예상 비용) · 태그`,
@@ -3261,7 +3261,7 @@ export function PlanScreen({
             </p>
           </div>
           <div className="rounded-xl bg-[#FFF1F2] p-3">
-            <p className="text-[11.5px] font-extrabold text-[#D14343]">{tr('자동으로 빠지는 정보', 'Left out automatically')}</p>
+            <p className="text-[11.5px] font-extrabold text-[#B92F2F]">{tr('자동으로 빠지는 정보', 'Left out automatically')}</p>
             <p className="mt-1 text-[11px] leading-relaxed text-[#A32C2C]">
               {tr(
                 `숙소 비밀번호 등 공용 정보 ${(plan.pinned_info ?? []).length}개 · 바우처 ${items.filter((i) => i.voucher).length}건 · 투표 ${(plan.polls ?? []).length}개 · 포토북 ${(plan.photos ?? []).length}장 · 정산 금액`,
@@ -3389,7 +3389,7 @@ export function PlanScreen({
                   className="flex min-w-0 flex-1 items-start gap-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
                   data-testid="share-store-note"
                 >
-                  <ShieldCheck size={12} className="mt-[2px] shrink-0 text-[#9A6A00]" aria-hidden="true" />
+                  <ShieldCheck size={12} className="mt-[2px] shrink-0 text-[#7A5200]" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     {guestBackupAt
                       ? tr('1/2 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요', '1/2 backed up · sign in, then restore from My page')
@@ -3499,8 +3499,8 @@ export function PlanScreen({
                             state === 'self'
                               ? 'bg-[#F2F4F6] text-ink-mute'
                               : state === 'member'
-                                ? 'bg-[#E8F7EF] text-[#0F8A4B]'
-                                : 'bg-[#FFF4E5] text-[#9A6A00]'
+                                ? 'bg-[#E8F7EF] text-[#0B6E3B]'
+                                : 'bg-[#FFF4E5] text-[#7A5200]'
                           }`}
                         >
                           {state === 'self' ? tr('나', 'Me') : state === 'member' ? tr('참여 중', 'Member') : tr('초대됨', 'Invited')}
@@ -3543,7 +3543,7 @@ export function PlanScreen({
                       {invite.name}
                       {invite.handle ? <span className="ml-1 text-[10px] font-normal text-ink-faint">@{invite.handle}</span> : null}
                     </span>
-                    <span className="shrink-0 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold text-[#9A6A00]">{tr('대기', 'Pending')}</span>
+                    <span className="shrink-0 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold text-[#7A5200]">{tr('대기', 'Pending')}</span>
                     <button
                       type="button"
                       onClick={() => void cancelPendingInvite(invite.id)}
@@ -3584,7 +3584,7 @@ export function PlanScreen({
 
           <div className="rounded-2xl border border-[#E5E8EB] bg-white p-3" data-testid="summary-panel">
             <p className="flex items-center gap-1 text-[12.5px] font-extrabold text-ink">
-              <ClipboardList size={13} className="text-[#0F8A4B]" /> {tr('카톡용 일정 요약 복사', 'Copy a KakaoTalk summary')}
+              <ClipboardList size={13} className="text-[#0B6E3B]" /> {tr('카톡용 일정 요약 복사', 'Copy a KakaoTalk summary')}
             </p>
             <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
               {tr(
@@ -3625,7 +3625,7 @@ export function PlanScreen({
             <button
               type="button"
               onClick={() => void copySummary()}
-              className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl bg-[#0F8A4B] py-2.5 text-[12px] font-bold text-white active:bg-[#0C6E3C]"
+              className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl bg-[#0B6E3B] py-2.5 text-[12px] font-bold text-white active:bg-[#0C6E3C]"
               data-testid="summary-copy"
             >
               <Copy size={12} /> {tr('카톡용 일정 요약 복사', 'Copy the summary text')}
@@ -3711,7 +3711,7 @@ export function PlanScreen({
                         if (member?.user_id) void kickMember(member.user_id, person.name);
                         else if (person.guest) void removeGuest(person.guest.id);
                       }}
-                      className="relative -my-1 flex min-h-[32px] shrink-0 items-center rounded px-1.5 py-1.5 text-[10px] font-bold text-[#D14343] after:absolute after:-inset-y-[6px] after:content-[''] active:bg-[#FFF1F2]"
+                      className="relative -my-1 flex min-h-[32px] shrink-0 items-center rounded px-1.5 py-1.5 text-[10px] font-bold text-[#B92F2F] after:absolute after:-inset-y-[6px] after:content-[''] active:bg-[#FFF1F2]"
                       aria-label={`${person.name} ${t('plan.removeMember')}`}
                       data-testid="share-remove-member"
                     >
@@ -3910,14 +3910,14 @@ export function PlanScreen({
             className="flex w-full items-center gap-3 rounded-xl border border-[#DCE7F7] bg-[#F4F9FF] p-3 text-left"
             data-testid="more-offline-pack"
           >
-            <CloudDownload size={17} className="text-[#1B6BE8]" />
+            <CloudDownload size={17} className="text-brand" />
             <span className="min-w-0 flex-1" data-testid="offline-pack-strip">
               <span className="block text-[13.5px] font-semibold text-ink">
                 {tr('오프라인 팩', 'Offline pack')}
                 {savedPack ? (
-                  <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0F8A4B]">{tr('저장됨', 'Saved')}</span>
+                  <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0B6E3B]">{tr('저장됨', 'Saved')}</span>
                 ) : (
-                  <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9.5px] font-bold text-[#B3760A]">{tr('팀 패스', 'Team Pass')}</span>
+                  <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9.5px] font-bold text-[#7A5200]">{tr('팀 패스', 'Team Pass')}</span>
                 )}
               </span>
               <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-mute">
@@ -4071,8 +4071,8 @@ export function PlanScreen({
               className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#FFF1F2]"
               data-testid="more-delete-plan"
             >
-              <Trash2 size={17} className="text-[#D14343]" />
-              <span className="text-[13.5px] font-semibold text-[#D14343]">{tr('일정 삭제', 'Delete plan')}</span>
+              <Trash2 size={17} className="text-[#B92F2F]" />
+              <span className="text-[13.5px] font-semibold text-[#B92F2F]">{tr('일정 삭제', 'Delete plan')}</span>
             </button>
           ) : (
             <button
@@ -4084,8 +4084,8 @@ export function PlanScreen({
               className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#FFF1F2]"
               data-testid="more-leave-plan"
             >
-              <LogOut size={17} className="text-[#D14343]" />
-              <span className="text-[13.5px] font-semibold text-[#D14343]">{t('plan.leave')}</span>
+              <LogOut size={17} className="text-[#B92F2F]" />
+              <span className="text-[13.5px] font-semibold text-[#B92F2F]">{t('plan.leave')}</span>
             </button>
           )}
           </div>
@@ -4107,7 +4107,7 @@ export function PlanScreen({
 
       <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} label={tr('일정에서 나가기 확인', 'Leave this plan?')}>
         <div className="flex flex-col items-center text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1F2] text-[#D14343]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1F2] text-[#B92F2F]">
             <LogOut size={22} />
           </span>
           <h2 className="mt-3 text-[17px] font-bold text-ink">{t('plan.leaveTitle')}</h2>
@@ -4118,7 +4118,7 @@ export function PlanScreen({
             </button>
             <button
               type="button"
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white"
               onClick={() => void leaveThisPlan()}
               data-testid="leave-confirm"
             >
@@ -4130,7 +4130,7 @@ export function PlanScreen({
 
       <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} label={tr('일정 삭제 확인', 'Delete this plan?')}>
         <div className="flex flex-col items-center text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFECEE] text-[#D14343]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFECEE] text-[#B92F2F]">
             <Trash2 size={22} />
           </span>
           <h2 className="mt-3 text-[17px] font-bold text-ink">{tr('이 일정을 삭제할까요?', 'Delete this plan?')}</h2>
@@ -4146,7 +4146,7 @@ export function PlanScreen({
             </button>
             <button
               type="button"
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white"
               onClick={removePlan}
             >
               <Trash2 size={15} /> {tr('삭제', 'Delete')}
@@ -4419,7 +4419,7 @@ function EditPlanSheet({
               type="button"
               disabled={saving}
               onClick={() => void commit(shrink.days, 'delete')}
-              className="w-full rounded-xl bg-[#FFF1F2] py-3 text-[13px] font-bold text-[#D14343]"
+              className="w-full rounded-xl bg-[#FFF1F2] py-3 text-[13px] font-bold text-[#B92F2F]"
               data-testid="shrink-delete"
             >
               {tr('초과 일정 삭제하고 줄이기', 'Delete the extra places')}

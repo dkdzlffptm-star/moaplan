@@ -485,7 +485,7 @@ export function FlightSheet({
         </div>
         {previewMinutes != null && (
           <p
-            className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F2F7FF] px-2.5 py-2 text-[10.5px] font-semibold leading-relaxed text-[#1B6BE8]"
+            className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F2F7FF] px-2.5 py-2 text-[10.5px] font-semibold leading-relaxed text-brand"
             data-testid="flight-preview-note"
           >
             <span>
@@ -625,7 +625,7 @@ export function PinnedSheet({
               <button
                 type="button"
                 onClick={() => onSaved(list.filter((x) => x.id !== pi.id))}
-                className="shrink-0 text-[11px] font-bold text-[#D14343]"
+                className="shrink-0 text-[11px] font-bold text-[#B92F2F]"
               >
                 {tr('삭제', 'Delete')}
               </button>

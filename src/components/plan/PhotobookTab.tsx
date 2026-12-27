@@ -116,7 +116,8 @@ export function PhotobookTab({
 
   return (
     <div className="space-y-3 pb-4">
-      <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 p-4 text-white shadow-card">
+      {/* v23.143 ① — 흰 글씨 AA: emerald-600(3.7:1)·teal-600 → 700(5.5:1) + 고체 배경색. */}
+      <div className="rounded-2xl bg-emerald-700 bg-gradient-to-br from-emerald-700 to-teal-700 p-4 text-white shadow-card">
         <div className="mb-1.5 flex items-center justify-between">
           <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold">{tr('공용 포토북 · WebP 자동압축', 'Shared photo book · WebP auto-compress')}</span>
           <span className="text-[11.5px] font-bold">
@@ -295,7 +296,7 @@ export function PhotobookTab({
                       <button
                         type="button"
                         onClick={() => void removePhoto(ph)}
-                        className="flex items-center gap-0.5 text-[#D14343]"
+                        className="flex items-center gap-0.5 text-[#B92F2F]"
                         aria-label={tr(`${ph.caption || ph.place_name} 삭제`, `Delete ${ph.caption || ph.place_name}`)}
                       >
                         <Trash2 size={10} /> {tr('삭제', 'Delete')}

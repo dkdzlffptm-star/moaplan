@@ -911,7 +911,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'transit'}
                     onClick={() => toggleBadge('transit')}
-                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[4px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#7A5200] after:absolute after:-bottom-[13px] after:-top-[4px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'transit' ? 'ring-1 ring-[#7A5200]/40' : ''}`}
                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
                     data-testid="map-badge-transit"
                   >
@@ -1050,7 +1050,7 @@ export function RouteMap({
                 )}
                 {missingCount > 0 && (
                   <span
-                    className="rounded-full bg-[#FFF7E8] px-2 py-0.5 text-[12px] font-bold text-[#9A6A00]"
+                    className="rounded-full bg-[#FFF7E8] px-2 py-0.5 text-[12px] font-bold text-[#7A5200]"
                     data-testid="map-note-missing"
                   >
                     {trText(MAP_TEXT.missingPinChip.ko, MAP_TEXT.missingPinChip.en, { n: missingCount })}

@@ -124,8 +124,9 @@
   }
 
   .btn-primary {
-    @apply flex min-h-[48px] w-full items-center justify-center gap-2 rounded-btn bg-brand px-4 py-3 text-[16px] font-bold text-white shadow-[0_8px_20px_rgba(49,134,255,0.26)] transition-all duration-150 active:scale-[0.98] active:bg-brand-600 disabled:opacity-40;
-    background-image: linear-gradient(180deg, #3d8eff 0%, #2a7bf5 100%);
+    @apply flex min-h-[48px] w-full items-center justify-center gap-2 rounded-btn bg-brand px-4 py-3 text-[16px] font-bold text-white shadow-[0_8px_20px_rgba(23,95,214,0.26)] transition-all duration-150 active:scale-[0.98] active:bg-brand-700 disabled:opacity-40;
+    /* v23.143 ① — 그라데이션 끝색 #3d8eff(흰 3.5:1) → #2468e4(5.03:1), 아래 끝 #175FD6(5.76:1). 흰 글씨 AA 4.5:1 확보. */
+    background-image: linear-gradient(180deg, #2468e4 0%, #175fd6 100%);
   }
 
   .btn-ghost {
@@ -694,6 +695,13 @@ html[data-top-toast='hint'] .plan-toast-spacer {
    헤더 높이는 spacer(38/56px)가 그대로 지탱하므로 토스트와 아래 내용의 겹침 계약(겹침 0)은 변하지 않는다. */
 html[data-top-toast] [data-testid='live-hint'] {
   display: none;
+}
+
+/* v23.143 ① — 브랜드 기본색이 #3186FF(흰 3.51:1)에서 #175FD6(흰 5.76:1 · brand-50 5.25:1)로 내려갔다.
+   다크 테마(#1b222c · #242C37 · #16263c)에서는 #175FD6 이 2.8:1 로 어두워 글씨로 쓸 수 없어,
+   밝은 브랜드 #6FA8FF(다크 카드 6.65:1 · #242C37 5.85:1 · #16263c 6.34:1)로 올린다. 채움(bg-brand)은 그대로 둔다. */
+html.dark .text-brand {
+  color: #6fa8ff;
 }
 
 /* v23.141 ③ — 하단 탭(내 일정·공동보관함·마이 / 일정·준비물·N빵 정산) 비활성 라벨 대비.

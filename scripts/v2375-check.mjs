@@ -206,7 +206,7 @@ try {
       empty.guide === null &&
         (empty.flow?.fs ?? 0) >= 11 && empty.flow?.color === 'rgb(78, 89, 104)' && empty.flow?.bg === 'rgba(0, 0, 0, 0)' && (empty.flow?.h ?? 99) <= 26 &&
         (empty.note?.fs ?? 0) >= 11.5 && (empty.note?.h ?? 99) <= 20 && (empty.hint === null || ((empty.hint?.fs ?? 0) >= 11.5 && empty.hint?.bg === 'rgba(0, 0, 0, 0)')) && empty.scrollW <= w &&
-        Boolean(empty.add) && empty.add.bg === 'rgb(49, 134, 255)' && empty.add.h >= 48,
+        Boolean(empty.add) && empty.add.bg === 'rgb(23, 95, 214)' && empty.add.h >= 48,
       `guide=${empty.guide ? '있음' : '없음'} · flow fs=${empty.flow?.fs} ${empty.flow?.color} h=${empty.flow?.h} bg=${empty.flow?.bg} · note fs=${empty.note?.fs} h=${empty.note?.h} · hint fs=${empty.hint?.fs ?? '없음'} · add h=${empty.add?.h}`,
     );
     if (w === 390) await shotKeep(p, '02-empty-chips');

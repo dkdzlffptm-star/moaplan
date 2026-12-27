@@ -414,10 +414,10 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    const okWarn = Boolean(warn.backup && warn.demoNote && warn.later) && /^1\/2\s*백업 저장$/.test(warn.backup?.text ?? '') && warn.backup?.emphasis === 'primary' && warn.backup?.bg === 'rgb(49, 134, 255)' && /255, 255, 255/.test(warn.backup?.color ?? '') && (warn.backup?.h ?? 0) >= 44 && (warn.backup?.scrollW ?? 999) <= (warn.backup?.clientW ?? 0) + 1 && warn.demoNote?.text === '데모에서는 계정 연결이 꺼져 있어요' && warn.demoNote?.fs === 12 && (warn.demoNote?.scrollW ?? 999) <= (warn.demoNote?.clientW ?? 0) + 1 && (warn.later?.h ?? 0) >= 44 && (warn.backup?.top ?? 9999) < (warn.later?.top ?? 0) && warn.scrollW <= w;
+    const okWarn = Boolean(warn.backup && warn.demoNote && warn.later) && /^1\/2\s*백업 저장$/.test(warn.backup?.text ?? '') && warn.backup?.emphasis === 'primary' && warn.backup?.bg === 'rgb(23, 95, 214)' && /255, 255, 255/.test(warn.backup?.color ?? '') && (warn.backup?.h ?? 0) >= 44 && (warn.backup?.scrollW ?? 999) <= (warn.backup?.clientW ?? 0) + 1 && warn.demoNote?.text === '데모에서는 계정 연결이 꺼져 있어요' && warn.demoNote?.fs === 12 && (warn.demoNote?.scrollW ?? 999) <= (warn.demoNote?.clientW ?? 0) + 1 && (warn.later?.h ?? 0) >= 44 && (warn.backup?.top ?? 9999) < (warn.later?.top ?? 0) && warn.scrollW <= w;
     record(
       w === 390
-        ? "⑩ 390px — 마이 경고 카드 버튼 우선순위: '1/2 백업 저장' 주 강조(브랜드 채움 rgb(49,134,255) · 흰 글자 · ≥44px · primary) → 데모 고지 12px → '나중에'(≥44px) · 잘림 0 · 넘침 0"
+        ? "⑩ 390px — 마이 경고 카드 버튼 우선순위: '1/2 백업 저장' 주 강조(브랜드 채움 rgb(23, 95, 214) · 흰 글자 · ≥44px · primary) → 데모 고지 12px → '나중에'(≥44px) · 잘림 0 · 넘침 0"
         : '⑩-b 360px — 마이 경고 카드 1/2 백업 저장 주 버튼 · 데모 고지 12px 한 줄 · 나중에 44px · 가로 넘침 0',
       okWarn,
       warn.backup ? `backup "${warn.backup.text}" ${warn.backup.h}px bg=${warn.backup.bg} emphasis=${warn.backup.emphasis} top=${warn.backup.top} · note "${warn.demoNote?.text}" fs=${warn.demoNote?.fs} · later ${warn.later?.h}px top=${warn.later?.top} · bannerH=${warn.bannerH} · scrollW=${warn.scrollW}` : '경고 카드 버튼 없음',

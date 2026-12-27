@@ -50,7 +50,7 @@ export function AccountDeletionPage() {
 
         <section className="mt-3 rounded-2xl bg-white p-4 shadow-card">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF6E5] text-[#9A6A00]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF6E5] text-[#7A5200]">
               <Mail size={16} />
             </span>
             <h2 className="text-[14px] font-bold text-ink">방법 2. 이메일로 삭제 요청 (10일 이내 처리)</h2>

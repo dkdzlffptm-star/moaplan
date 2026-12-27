@@ -661,7 +661,7 @@ export function SettingsScreen({
                 type="button"
                 disabled={backupBusy === 'export'}
                 onClick={() => void exportBackup()}
-                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#3186FF] py-2 text-[13px] font-bold text-white disabled:opacity-60"
+                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-brand py-2 text-[13px] font-bold text-white disabled:opacity-60"
                 data-testid="guest-warn-backup"
                 data-emphasis="primary"
               >
@@ -736,7 +736,9 @@ export function SettingsScreen({
         )}
 
         <section className="card overflow-hidden" data-testid="me-profile-card">
-          <div className="flex items-center gap-3 bg-gradient-to-br from-[#2F82FF] via-[#4C7BFF] to-[#6D5BFF] px-4 pb-5 pt-4">
+          {/* v23.143 ① — 그라데이션 위 흰 글씨 AA: 시작·중간 끝색을 흰 글씨 5.7:1 이상으로 내린다(#2F82FF 3.65:1 → #175FD6 5.76:1 · #4C7BFF · #6D5BFF → #2B57DE · #5B46D6 5.96~6.38:1).
+              그라데이션 컨테이너에 고체 배경(#175FD6)을 깔아 자동 대비 감사가 기준색을 읽을 수 있게 한다. */}
+          <div className="flex items-center gap-3 bg-[#175FD6] bg-gradient-to-br from-[#175FD6] via-[#2B57DE] to-[#5B46D6] px-4 pb-5 pt-4">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/20 text-[22px] font-extrabold text-white ring-2 ring-white/40">
               {user.name.slice(0, 1) || '나'}
             </div>
@@ -755,13 +757,13 @@ export function SettingsScreen({
                 </p>
               ) : null}
               {/* 카카오는 비즈 앱 전까지 이메일을 받지 않는다 — '이메일 없이 둘러보는 중'은 게스트에게만 맞는 말이다(v23.34). */}
-              <p className="mt-0.5 truncate text-[12px] text-white/75">
+              <p className="mt-0.5 truncate text-[12px] text-white/90">
                 {user.email || (user.is_guest ? t('me.noEmail') : t('me.noEmailLinked'))}
               </p>
               {/* v23.43: 게스트는 이름·버지가 이미 '게스트'라 아래 '게스트 (둘러보기)' 줄이 같은 말을 세 번 만들었다 —
                   계정 사용자에게만 제공자를 보여 준다. */}
               {!user.is_guest && (
-                <p className="mt-0.5 text-[12px] text-white/60">{PROVIDER_LABEL[user.provider][getLang()]}</p>
+                <p className="mt-0.5 text-[12px] text-white/85">{PROVIDER_LABEL[user.provider][getLang()]}</p>
               )}
             </div>
           </div>
@@ -944,7 +946,7 @@ export function SettingsScreen({
         <button
           type="button"
           onClick={() => setProOpen(true)}
-          className="press flex w-full items-center gap-3 rounded-2xl bg-gradient-to-br from-[#1F2A44] to-[#111827] p-4 text-left text-white"
+          className="press flex w-full items-center gap-3 rounded-2xl bg-[#1F2A44] bg-gradient-to-br from-[#1F2A44] to-[#111827] p-4 text-left text-white"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
             <Crown size={19} className="text-[#FFD76B]" />
@@ -1540,7 +1542,7 @@ export function SettingsScreen({
         {otherBackup && (
           <div data-testid="restore-other-backup">
             <div className="flex items-center gap-2">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF3D6] text-[#B3760A]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF3D6] text-[#7A5200]">
                 <AlertTriangle size={20} />
               </span>
               <h2 className="text-[17px] font-bold text-ink">{tr('다른 사람의 백업 파일이에요', "This backup belongs to someone else")}</h2>
@@ -1644,7 +1646,7 @@ export function SettingsScreen({
         {step === 1 ? (
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFECEE] text-[#D14343]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFECEE] text-[#B92F2F]">
                 <AlertTriangle size={20} />
               </span>
               <h2 className="text-[17px] font-bold text-ink">{tr('회원 탈퇴 전 확인해 주세요', 'Please read before deleting your account')}</h2>
@@ -1658,7 +1660,7 @@ export function SettingsScreen({
             <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[#EEF1F5] p-3">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 accent-[#D14343]"
+                className="mt-0.5 h-4 w-4 accent-[#B92F2F]"
                 checked={agreed}
                 onChange={(e) => setAgreed(e.target.checked)}
               />
@@ -1674,7 +1676,7 @@ export function SettingsScreen({
                 type="button"
                 disabled={!agreed}
                 onClick={() => setStep(2)}
-                className="flex flex-1 items-center justify-center rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white disabled:opacity-40"
+                className="flex flex-1 items-center justify-center rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:opacity-40"
               >
                 {tr('계속', 'Continue')}
               </button>
@@ -1685,7 +1687,7 @@ export function SettingsScreen({
             <h2 className="text-[17px] font-bold text-ink">{tr('마지막 확인이에요', 'One last check')}</h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">
               {tr('계정을 영구 삭제하려면 아래에', 'To delete your account for good, type')}{' '}
-              <strong className="text-[#D14343]">{tr('탈퇴', 'DELETE')}</strong>{' '}
+              <strong className="text-[#B92F2F]">{tr('탈퇴', 'DELETE')}</strong>{' '}
               {tr('를 입력해 주세요.', 'below.')}
             </p>
             <input
@@ -1703,7 +1705,7 @@ export function SettingsScreen({
                 type="button"
                 disabled={confirmText.trim() !== '탈퇴' || deleting}
                 onClick={doDelete}
-                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white disabled:opacity-40"
+                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:opacity-40"
               >
                 <Trash2 size={15} /> {deleting ? '삭제 중…' : '계정 영구 삭제'}
               </button>
@@ -1744,8 +1746,8 @@ function MenuRow({
 }) {
   return (
     <button type="button" onClick={onClick} data-testid={testId} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F7F8FA]">
-      <span className={danger ? 'text-[#D14343]' : 'text-ink-mute'}>{icon}</span>
-      <span className={`flex-1 text-[13.5px] font-semibold ${danger ? 'text-[#D14343]' : 'text-ink'}`}>{label}</span>
+      <span className={danger ? 'text-[#B92F2F]' : 'text-ink-mute'}>{icon}</span>
+      <span className={`flex-1 text-[13.5px] font-semibold ${danger ? 'text-[#B92F2F]' : 'text-ink'}`}>{label}</span>
       {value && <span className={valueClassName}>{value}</span>}
       <ChevronRight size={16} className="text-ink-faint" />
     </button>
