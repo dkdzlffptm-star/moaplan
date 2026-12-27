@@ -348,11 +348,11 @@ try {
       return { dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, steps: one('guest-restore-steps'), check: one('guest-restore-check'), file: one('guest-restore-file'), note: one('guest-restore-note'), howto: one('guest-restore-howto'), go: one('guest-restore-go'), items, scrollW: document.documentElement.scrollWidth };
     });
     record(
-      '⑤ 06b-guest-restore-prompt 단계별 안내(v23.145 ② 보정) — guest-restore-howto 2단계(번호 1·2 원 · 12px) · "안 열리면 복원 버튼 → 위 백업 파일을 고르면 이 계정으로 불러와요" · 순서 단계→확인→파일→노트→안내→버튼 · dlg h ≤ 640 · 넘침 0',
-      Boolean(G && G.howto && G.go && G.note) && G.items.length === 2 && G.items[0].num === '1' && G.items[1].num === '2' && G.items[0].numBg === 'rgb(23, 95, 214)' &&
-        /파일 선택 창이 안 열리면 마이 맨 위의 '백업 파일에서 복원' 버튼을 누르면 열려요\./.test(G.items[0].text ?? '') && /위 백업 파일\(moaplan-backup-날짜\.json\)을 고르면 이 계정으로 불러와요\./.test(G.items[1].text ?? '') &&
+      '⑤ 06b-guest-restore-prompt 단계별 안내(v23.146 ②) — guest-restore-howto 2단계(번호 1·2 원 · 12px) · "안 열리면 복원 버튼 → 위 백업 파일을 고르면 불러와요 + 홈에 새 일정이 보이면 완료" · 별도 확인 상자 0 · 순서 단계→파일→노트→안내→버튼 · dlg h ≤ 640 · 넘침 0',
+      Boolean(G && G.howto && G.go && G.note) && G.check === null && G.items.length === 2 && G.items[0].num === '1' && G.items[1].num === '2' && G.items[0].numBg === 'rgb(23, 95, 214)' &&
+        /창이 안 열리면 마이 맨 위 '백업 파일에서 복원'을 누르세요\./.test(G.items[0].text ?? '') && /위 백업 파일을 고르면 이 계정으로 불러와요 — 홈에 새 일정이 보이면 완료예요\./.test(G.items[1].text ?? '') &&
         G.howto?.fs === 12 && (G.howto?.t ?? 0) >= (G.note?.b ?? 9999) - 1 && (G.go?.t ?? 0) >= (G.howto?.b ?? 9999) - 1 &&
-        (G.note?.t ?? 0) >= (G.file?.b ?? 9999) - 1 && (G.file?.t ?? 0) >= (G.check?.b ?? 9999) - 1 && (G.check?.t ?? 0) >= (G.steps?.b ?? 9999) - 1 &&
+        (G.note?.t ?? 0) >= (G.file?.b ?? 9999) - 1 && (G.file?.t ?? 0) >= (G.steps?.b ?? 9999) - 1 &&
         (G.dlgH ?? 9999) <= 640 && /복원하러 가기/.test(G.go?.text ?? '') && (G.scrollW ?? 999) <= 390,
       G?.howto ? `dlgH=${G.dlgH} · howto h=${G.howto.h} fs=${G.howto.fs} 2단계 "${G.items[0].text.slice(0, 26)}…" / "${G.items[1].text.slice(0, 24)}…" · go top=${G.go?.t} · scrollW=${G.scrollW}` : '복원 안내 시트 없음',
     );

@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.145', BUILD_TAG);
-  ok(pkg.version === '0.8.145', pkg.version);
+  ok(BUILD_TAG === 'v23.146', BUILD_TAG);
+  ok(pkg.version === '0.8.146', pkg.version);
   for (const name of ['verify:v23105:unit', 'verify:v23105', 'v23105-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -82,16 +82,17 @@ check("③ 중복 문구 다이어트 — 06b 파란 한 줄(me-login-restore-hi
 });
 
 /* ④ */
-check("④ 타임라인 출처 줄 1줄 축약 — 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' (item-data-source truncate · place-data-source 12px)", () => {
+check("④ 타임라인 출처 줄 — v23.146 ①: 해외 카드 'OSM · 구글맵에서 확인' 12px truncate(방어 문구 0) · 국내 카드 줄 0 · 한계 문구는 맨 위 timeline-data-note 1곳 · 상세 place-data-source 12px 유지", () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/data-testid="item-data-source"/.test(tl), 'item-data-source 가 없다');
   const tlAt = tl.indexOf('data-testid="item-data-source"');
   const tlBlock = tl.slice(tlAt - 900, tlAt + 1400);
-  ok(tlBlock.includes('data-testid="item-data-source-osm"') && /tr\(' · 평점 없음 · ', ' · no ratings · '\)/.test(tlBlock) && /구글맵에서 확인/.test(tlBlock) && /직선거리 추정/.test(tlBlock), '해외 문구가 다르다');
-  ok(/이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(tlBlock), '국내 문구가 다르다');
+  ok(tlBlock.includes('data-testid="item-data-source-osm"') && /tr\(' · ', ' · '\)/.test(tlBlock) && /구글맵에서 확인/.test(tlBlock), '해외 링크 문구가 다르다');
+  ok(!tl.includes("tr(' · 평점 없음 · ', ' · no ratings · ')") && !tl.includes("tr('이름·좌표만 저장"), '카드 방어 문구가 남았다');
+  ok(tl.includes('data-testid="timeline-data-note"') && tl.includes('평점·영업시간 없음 · 거리는 직선거리 추정'), '맨 위 1회 한계 안내가 없다');
   ok(!/장소 정보 · OpenStreetMap 기반/.test(tl), '긴 출처 문구가 남았다');
   ok(/className="mt-0\.5 truncate text-\[12px\] leading-snug text-ink-soft" data-testid="item-data-source"/.test(tl), 'item-data-source 가 12px 한 줄(truncate) 클래스가 아니다');
-  ok(/title=\{abroadTarget \? tr\('장소 정보 · OSM 기반/.test(tlBlock), '한 줄로 잘릴 때 전체 문구 title 이 없다');
+  ok(/title=\{tr\('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'/.test(tlBlock), '한 줄로 잘릴 때 전체 문구 title 이 없다');
   const pl = code('src/components/plan/PlaceSheet.tsx');
   ok(/data-testid="place-data-source"/.test(pl), 'place-data-source 가 없다');
   const plAt = pl.indexOf('data-testid="place-data-source"');
@@ -100,9 +101,10 @@ check("④ 타임라인 출처 줄 1줄 축약 — 'OSM · 평점 없음 · 구�
   ok(/mt-1\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="place-data-source"/.test(pl), 'place-data-source 가 12px 가 아니다');
   ok(!/장소 정보 · OpenStreetMap 기반/.test(pl), '장소 상세에 긴 출처 문구가 남았다');
   const chk = read('scripts/v23105-check.mjs');
-  ok(/item-data-source/.test(chk) && /place-data-source/.test(chk) && /1줄|lines === 1|h <= 18/.test(chk), '화면 검사가 출처 줄 1줄 유지를 확인하지 않는다');
-  return "카드 = truncate 12px · 상세 = 12px · 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' / 국내 '이름·좌표만 저장 …'";
+  ok(/item-data-source/.test(chk) && /place-data-source/.test(chk), '화면 검사가 출처 줄을 확인하지 않는다');
+  return "카드 해외 = truncate 12px 'OSM · 구글맵에서 확인'(버튼 밖) · 국내 카드 0 · 맨 위 timeline-data-note 1곳 · 상세 place-data-source 12px";
 });
+
 
 /* ⑤ */
 check("⑤ 게스트 이관 안내 로그인 직전 1회 — guest-sheet-login-note 문장 정리('로그인해도 … — 기존 일정은 백업 파일로 옮길 수 있어요 · 카카오 로그인은 새 계정으로 시작돼요') · Google 버튼 바로 위 2곳", () => {

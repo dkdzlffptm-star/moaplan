@@ -1,3 +1,4 @@
+import { markSearchNetFailure } from './netStatus';
 /**
  * 카카오 **로컬(장소) REST 검색** — v23.53
  *
@@ -79,7 +80,10 @@ export async function searchKakaoRest(
       headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` },
     });
     // 401·403(키·제품 설정 문제) · 429(한도) 는 조용히 빈 결과 — 다른 소스로 계속 간다.
-    if (!res.ok) return [];
+    if (!res.ok) {
+      markSearchNetFailure();
+      return [];
+    }
     const data = (await res.json()) as {
       documents?: Array<Record<string, unknown>>;
     };
@@ -107,6 +111,7 @@ export async function searchKakaoRest(
     if (rows.length > 0) cache.set(key, { at: Date.now(), rows });
     return rows;
   } catch {
+    markSearchNetFailure();
     return [];
   } finally {
     window.clearTimeout(timer);

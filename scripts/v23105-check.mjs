@@ -278,8 +278,8 @@ try {
       await p.waitForTimeout(450);
       const s = await readSrc('item-data-source');
       record(
-        `⑤-1 ${w}px — 장소 카드 출처 줄: 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' 12px · 1줄(h≤18) · 넘침 0`,
-        Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.scrollW ?? 999) <= w,
+        `⑤-1 ${w}px — 해외 장소 카드 출처 줄(v23.146 ①): 'OSM · 구글맵에서 확인' 링크만 12px · 1줄(h≤18) · 넘침 0`,
+        Boolean(s) && s?.text === 'OSM · 구글맵에서 확인' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.scrollW ?? 999) <= w,
         s ? `"${s.text}" fs=${s.fs} h=${s.h} lines=${s.lines} sw/cw=${s.sw}/${s.cw} · scrollW=${s.scrollW}` : '출처 줄 없음',
       );
       if (w === 390) await shot(p, '05-item-data-source-390');

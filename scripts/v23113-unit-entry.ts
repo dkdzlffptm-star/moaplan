@@ -161,19 +161,20 @@ check("⑤ 06b '복원 뒤 확인' 줄 노출 — 마이 체크리스트 아래 
   ok(/<p\s+className="[^"]*text-\[12px\][^"]*data-testid="me-login-restore-check"/.test(chkBlock) || /data-testid="me-login-restore-check"/.test(chkBlock) && /text-\[12px\]/.test(chkBlock), '확인 줄 스타일이 12px 가 아니다');
   ok(chkBlock.includes('복원 뒤 확인: 홈에 새 일정이 보이면 완료예요. 안 보이면 한 번 더 눌러요.'), '복원 뒤 확인 문구가 없다');
   const g = code('src/components/GuestRestorePrompt.tsx');
-  ok(/data-testid="guest-restore-check"/.test(g) && /복원 뒤 확인: 홈에 새 일정이 보이면 완료예요/.test(g), 'GuestRestorePrompt 의 guest-restore-check 가 사라졌다');
-  return 'me-login-restore-check(체크리스트 아래 · 12px · 같은 문장) + guest-restore-check 유지';
+  /* v23.146 ② — 시트의 별도 확인 상자는 howto 2 에 합쳤고(마이 체크리스트 아래 확인 줄은 그대로), 확인 문장은 같은 뜻을 유지한다. */
+  ok(!/guest-restore-check/.test(g) && g.includes('홈에 새 일정이 보이면 완료예요'), 'GuestRestorePrompt 의 확인 문장이 howto 2 에 없다');
+  return 'me-login-restore-check(체크리스트 아래 · 12px) 유지 · 시트는 v23.146 ② howto 2 에 확인 문장 합침';
 });
 
 /* ⑥ */
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.146' && BUILD_TAG === 'v23.146', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.145', pkg.version);
+  ok(pkg.version === '0.8.146', pkg.version);
   for (const name of ['verify:v23113:unit', 'verify:v23113', 'v23113-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

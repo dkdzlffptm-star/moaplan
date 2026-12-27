@@ -138,7 +138,7 @@ try {
     if (osm) await p.evaluate(() => document.querySelector('[data-testid="item-data-source-osm"]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
     await p.waitForTimeout(400);
     await shot(p, '02-osaka-card-osm-link-390');
-    const osmOk = (o, w) => Boolean(o) && o.tag === 'A' && /^https:\/\/www\.openstreetmap\.org\/\?mlat=-?\d+(\.\d+)?&mlon=-?\d+(\.\d+)?#map=17\//.test(o.href) && o.target === '_blank' && o.rel === 'noreferrer' && o.text === 'OSM' && /OpenStreetMap 원본에서 보기/.test(o.aria) && o.line === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && o.fs === 12 && o.h <= 18 && o.inButton === false && o.scrollW <= w;
+    const osmOk = (o, w) => Boolean(o) && o.tag === 'A' && /^https:\/\/www\.openstreetmap\.org\/\?mlat=-?\d+(\.\d+)?&mlon=-?\d+(\.\d+)?#map=17\//.test(o.href) && o.target === '_blank' && o.rel === 'noreferrer' && o.text === 'OSM' && /OpenStreetMap 원본에서 보기/.test(o.aria) && o.line === 'OSM · 구글맵에서 확인' && o.fs === 12 && o.h <= 18 && o.inButton === false && o.scrollW <= w;
     record(
       '③-a 390 해외 장소 카드 출처 줄 — \'OSM\' 글자 자체가 OpenStreetMap 원본 링크(item-data-source-osm · 좌표 핀 #map=17 · 새 창 · rel=noreferrer · aria-label) · 보이는 문구·12px·한 줄 유지 · 카드 버튼 밖 · 넘침 0',
       osmOk(osm, 390) && /구글맵에서 확인/.test(osm?.title ?? ''),
@@ -156,7 +156,7 @@ try {
     });
     record(
       '③-b 360 해외 장소 카드 출처 줄 — OSM 링크 포함 한 줄(h ≤ 18 · 12px · 잘림 0 sw ≤ cw) · 같은 문구 · 넘침 0',
-      Boolean(osm360) && osm360.line === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && osm360.h <= 18 && osm360.fs === 12 && osm360.sw <= osm360.cw + 1 && osm360.scrollW <= 360,
+      Boolean(osm360) && osm360.line === 'OSM · 구글맵에서 확인' && osm360.h <= 18 && osm360.fs === 12 && osm360.sw <= osm360.cw + 1 && osm360.scrollW <= 360,
       osm360 ? `"${osm360.line}" h=${osm360.h} fs=${osm360.fs} sw/cw=${osm360.sw}/${osm360.cw} scrollW=${osm360.scrollW}` : '360 측정 없음',
     );
     await ctx.close();
@@ -195,10 +195,10 @@ try {
     });
     await shot(p, '05-restore-prompt-v23145-390');
     record(
-      '②-a 게스트 복원 안내 시트 압축(v23.145 ②) — 진행 알약(guest-restore-progress) 0 · 단계 칩 한 줄이 role=status·data-step=2(1/2 백업 저장 완료 → 2/2 복원 남음) · 대화상자 높이 ≤ 600 · 스크롤 0 · 넘침 0 · 안내 문구(노트·howto) 한 탭 흐름에 맞게 갱신',
-      Boolean(G) && G.progress === null && G.steps?.role === 'status' && G.steps?.step === '2' && /1\/2 백업 저장 완료/.test(G.steps?.text ?? '') && /2\/2 복원 남음/.test(G.steps?.text ?? '') &&
-        G.note?.text === '누르면 마이 맨 위로 이동해 파일 선택 창이 열려요.' && G.note?.fs === 13 &&
-        G.items.length === 2 && (G.items[0]?.text ?? '').includes("파일 선택 창이 안 열리면 마이 맨 위의 '백업 파일에서 복원' 버튼을 누르면 열려요.") && (G.items[1]?.text ?? '').includes('위 백업 파일(moaplan-backup-날짜.json)을 고르면 이 계정으로 불러와요.') &&
+      '②-a 게스트 복원 안내 시트 압축(v23.146 ②) — 진행 알약(guest-restore-progress) 0 · 별도 확인 상자(guest-restore-check) 0 · 단계 칩 한 줄이 role=status·data-step=2(1/2 백업 저장 완료 → 2/2 복원 남음) · 대화상자 높이 ≤ 600 · 스크롤 0 · 넘침 0',
+      Boolean(G) && G.progress === null && G.check === null && G.steps?.role === 'status' && G.steps?.step === '2' && /1\/2 백업 저장 완료/.test(G.steps?.text ?? '') && /2\/2 복원 남음/.test(G.steps?.text ?? '') &&
+        G.note?.text === '누르면 마이로 이동해 파일 선택 창이 바로 열려요.' && G.note?.fs === 13 &&
+        G.items.length === 2 && (G.items[0]?.text ?? '').includes("창이 안 열리면 마이 맨 위 '백업 파일에서 복원'을 누르세요.") && (G.items[1]?.text ?? '').includes('위 백업 파일을 고르면 이 계정으로 불러와요 — 홈에 새 일정이 보이면 완료예요.') &&
         (G.dlgH ?? 9999) <= 600 && (G.scrollH ?? 9999) <= (G.clientH ?? 0) + 1 && (G.scrollW ?? 999) <= 390 && (G.go?.t ?? 0) >= (G.howto?.b ?? 9999) - 1 && /복원하러 가기/.test(G.go?.text ?? ''),
       G ? `dlg ${G.dlgH}px scroll ${G.scrollH}/${G.clientH} · progress=${G.progress ? '남음' : '0'} · steps "${G.steps?.text}" role=${G.steps?.role} step=${G.steps?.step} · note "${G.note?.text}" · howto1 "${G.items[0]?.text?.slice(0, 28)}…" · go top=${G.go?.t} · scrollW=${G.scrollW}` : '복원 안내 시트 없음',
     );

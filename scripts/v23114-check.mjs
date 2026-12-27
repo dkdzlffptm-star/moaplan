@@ -253,10 +253,10 @@ try {
       return { dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, body: one('guest-restore-body'), steps: one('guest-restore-steps'), check: one('guest-restore-check'), file: one('guest-restore-file'), note: one('guest-restore-note'), go: one('guest-restore-go'), later: one('guest-restore-later'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      `⑤-390 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·노트 축약 문구 · 시트 h=${G?.dlgH} ≤ 640 · 요소 순서(단계→확인→파일→노트) · 넘침 0`,
-      Boolean(G) && G.body?.text === '게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요.' && G.check?.text === '복원 뒤 확인: 홈에 새 일정이 보이면 완료예요. 안 보이면 한 번 더 눌러요.' && G.note?.text === '누르면 마이 맨 위로 이동해 파일 선택 창이 열려요.' &&
+      `⑤-390 06b-guest-restore-prompt 텍스트 다이어트(v23.146 ②) — 별도 확인 상자 0 · 본문·노트 축약 문구 · 시트 h=${G?.dlgH} ≤ 640 · 요소 순서(단계→파일→노트) · 넘침 0`,
+      Boolean(G) && G.check === null && G.body?.text === '게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요.' && G.note?.text === '누르면 마이로 이동해 파일 선택 창이 바로 열려요.' &&
         /1\/2 백업 저장 완료/.test(G.steps?.text ?? '') && /2\/2 복원 남음/.test(G.steps?.text ?? '') && /moaplan-backup-날짜\.json/.test(G.file?.text ?? '') &&
-        G.body?.fs === 13 && G.check?.fs === 12 && G.note?.fs === 13 && (G.dlgH ?? 999) <= 640 && (G.check?.top ?? 0) >= (G.steps?.bottom ?? 0) - 1 && (G.file?.top ?? 0) >= (G.check?.bottom ?? 0) - 1 && (G.note?.top ?? 0) >= (G.file?.bottom ?? 0) - 1 &&
+        G.body?.fs === 13 && G.note?.fs === 13 && (G.dlgH ?? 999) <= 640 && (G.file?.top ?? 0) >= (G.steps?.bottom ?? 0) - 1 && (G.note?.top ?? 0) >= (G.file?.bottom ?? 0) - 1 &&
         (G.go?.h ?? 0) >= 44 && /복원하러 가기/.test(G.go?.text ?? '') && /나중에/.test(G.later?.text ?? '') && (G.scrollW ?? 999) <= 390,
       G?.body ? `dlg h=${G.dlgH} · body ${G.body.h}px "${G.body.text.slice(0, 24)}…" · check ${G.check?.h}px "${G.check?.text.slice(0, 22)}…" · note "${G.note?.text}" · file "${G.file?.text.slice(0, 30)}…" · scrollW=${G.scrollW}` : '복원 안내 시트 없음',
     );

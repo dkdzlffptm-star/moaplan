@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Copy, Link2, Loader2, MapPin, Navigation, Plus, Search, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Link2, Loader2, MapPin, Navigation, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { Switch } from '../ui/Controls';
@@ -18,6 +18,7 @@ import { PlacePhotoViewer } from '../place/PlacePhotoViewer';
 import type { PlacePhoto } from '../../lib/placePhoto';
 import { isShortMapLink, mapAppUrl, osmSourceUrl } from '../../lib/mapLinks';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
+import { isOfflineNow, searchFailureCount } from '../../lib/netStatus';
 import { resolvePlaceSearchContext } from '../../lib/placeSearchContext';
 import { suggestLandmarks } from '../../lib/landmarkSuggest';
 import { flightTimingMessage, flightTimingWarning } from '../../lib/flightTiming';
@@ -154,6 +155,13 @@ export function PlaceSheet({
   const [moreInputOpen, setMoreInputOpen] = useState(false);
   /** 무료 소스만으로 끝난 1차 결과가 도착했는지 — 느린 이름 변환을 기다리지 않고 0건 화면을 보여 주기 위해. */
   const [partialDone, setPartialDone] = useState(false);
+  /**
+   * v23.146 ③ — '결과 없음'과 '오프라인/연결 실패'를 구분한다.
+   * 무료 검색 소스는 실패해도 빈 결과를 돌려주므로, 실패 순간(lib/netStatus)과 navigator.onLine 을 함께 본다.
+   * 연결 실패(online)면 같은 검색어로 다시 시도하는 버튼을 함께 준다.
+   */
+  const [netState, setNetState] = useState<'ok' | 'offline' | 'failed'>('ok');
+  const [searchRetry, setSearchRetry] = useState(0);
   /** v23.55 ③ — '해외 장소 이름 찾는 중…' 안내에서 '기다리지 않기'를 누른 상태(이 검색어에서만). */
   const [nameWaitSkipped, setNameWaitSkipped] = useState(false);
   /** 지도에서 저장한 '내 장소' — 장소 추가 화면에서도 바로 고를 수 있게 */
@@ -473,6 +481,7 @@ export function PlaceSheet({
       setRemote([]);
       setRemoteSource('');
       setSearching(false);
+      setNetState('ok');
       return;
     }
     // 필터 끈 검색은 그 검색어에만 적용한다 — 다른 말을 치면 입력창 onChange 가 broaden 을 끈다.
@@ -484,9 +493,12 @@ export function PlaceSheet({
     setSearching(true);
     setPartialDone(false);
     setNameWaitSkipped(false);
+    setNetState('ok');
     const timer = window.setTimeout(() => {
       setSearching(true);
       void (async () => {
+        /* v23.146 ③ — 이번 검색에서 새로 실패가 기록됐는지 비교하기 위한 기준값(이전 검색의 실패 잔상 제외). */
+        const failuresBefore = searchFailureCount();
         try {
         let rows: PhotonResult[] = [];
         let source: 'kakao' | 'photon' | 'osm' = 'osm';
@@ -574,11 +586,15 @@ export function PlaceSheet({
         const visible = overseasSearch && !broaden ? rows.filter((row) => !isKoreaPoint(row)) : rows;
         setRemote(visible.slice(0, 8));
         setRemoteSource(visible.length > 0 ? source : '');
+        /* v23.146 ③ — 결과가 비었을 때만: 오프라인인지, 검색 요청이 실패했는지, 정말 결과가 없는지. */
+        if (visible.length === 0) setNetState(isOfflineNow() ? 'offline' : searchFailureCount() > failuresBefore ? 'failed' : 'ok');
+        else setNetState('ok');
         } catch {
           // 검색 API 가 예외로 끊겨도 '검색 중…'에 갇히지 않는다 — 직접 입력으로 안내한다.
           if (alive) {
             setRemote([]);
             setRemoteSource('');
+            setNetState(isOfflineNow() ? 'offline' : 'failed');
           }
         } finally {
           if (alive) setSearching(false);
@@ -589,7 +605,7 @@ export function PlaceSheet({
       alive = false;
       window.clearTimeout(timer);
     };
-  }, [query, open, step, overseasSearch, destination, contextCenter, searchContext.center, searchContext.countryCode, broaden]);
+  }, [query, open, step, overseasSearch, destination, contextCenter, searchContext.center, searchContext.countryCode, broaden, searchRetry]);
 
   const save = async () => {
     if (!saveLock.tryEnter()) return;
@@ -1271,7 +1287,7 @@ export function PlaceSheet({
              */}
             {query.trim().length >= 2 && !(nameStage && results.length === 0) && (
               <div className="mt-1 border-t border-[#F2F4F6] pt-1" data-testid="place-remote-results">
-                <p className="flex flex-wrap items-center gap-x-1 px-1 py-1 text-[12px] font-bold text-ink-mute" data-testid="place-remote-source">
+                <p className="flex flex-wrap items-center gap-x-1 px-1 py-1 text-[12px] font-bold text-ink-mute" data-testid="place-remote-source" data-net-state={netState}>
                   {firstSearching || nameStage ? <Loader2 size={10} className="animate-spin motion-reduce:animate-none" /> : '🌐'}
                   {firstSearching
                     ? tr('전세계 장소 검색 중…', 'Searching places worldwide…')
@@ -1285,9 +1301,13 @@ export function PlaceSheet({
                           : tr('전세계 장소 검색 결과 · OpenStreetMap(오픈스트리트맵)', 'Worldwide results · OpenStreetMap')
                         : remoteSource === 'osm'
                           ? tr('OpenStreetMap 검색 결과', 'From OpenStreetMap')
-                          : zeroResults
-                            ? tr("지도 검색 결과가 없어요 · '다른 방법으로 추가'에서 고를 수 있어요", 'No map results · pick one under “Add another way”')
-                            : tr('지도 검색 결과가 없어요 · 아래에서 직접 입력할 수 있어요', 'No map results · add it manually below')}
+                          : netState === 'offline'
+                            ? tr('오프라인이에요 · 연결되면 지도 검색이 다시 돼요', 'You are offline · map search works again once connected')
+                            : netState === 'failed'
+                              ? tr('지도 검색을 불러오지 못했어요 · 아래에서 직접 입력해 보세요', 'Could not load map results · add it manually below')
+                              : zeroResults
+                                ? tr("지도 검색 결과가 없어요 · '다른 방법으로 추가'에서 고를 수 있어요", 'No map results · pick one under “Add another way”')
+                                : tr('지도 검색 결과가 없어요 · 아래에서 직접 입력할 수 있어요', 'No map results · add it manually below')}
                   {/*
                    * v23.52 ③ — 지도 검색 결과(카카오·Photon·OSM)에는 영업시간·평점이 담기지 않는다.
                    * 3자 평가가 "장소 데이터가 빈약해 보이는데 이유를 모르겠다"고 했고,
@@ -1300,6 +1320,17 @@ export function PlaceSheet({
                     </span>
                   )}
                 </p>
+                {/* v23.146 ③ — 연결 실패(온라인)면 같은 검색어로 한 번 더 시도할 수 있게 한다. 오프라인은 연결을 기다린다. */}
+                {!searching && !nameStage && netState === 'failed' && remote.length === 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchRetry((n) => n + 1)}
+                    className="mt-1 flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl border border-[#E9EDF2] bg-white px-2.5 py-2 text-[12px] font-bold text-brand active:bg-[#F7F8FA]"
+                    data-testid="place-search-retry"
+                  >
+                    <RefreshCw size={12} aria-hidden="true" /> {tr('다시 검색', 'Search again')}
+                  </button>
+                )}
                 {remote.map((row) => {
                   return (
                     <button

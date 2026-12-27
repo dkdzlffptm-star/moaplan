@@ -1,3 +1,4 @@
+import { markSearchNetFailure } from './netStatus';
 import { loadKakaoMaps, kakaoMapsReady } from './kakaoMaps';
 import { searchKakaoRest } from './kakaoLocal';
 import { domesticRegionTokens } from './placeSearchContext';
@@ -55,9 +56,13 @@ async function fetchJson<T>(url: string, signal: AbortSignal): Promise<T | null>
       signal,
       headers: { Accept: 'application/json' },
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      markSearchNetFailure();
+      return null;
+    }
     return (await res.json()) as T;
   } catch {
+    markSearchNetFailure();
     return null;
   }
 }

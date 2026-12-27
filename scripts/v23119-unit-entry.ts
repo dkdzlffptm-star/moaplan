@@ -112,14 +112,15 @@ check('④ 게스트 수동 이관 단계별 안내 — 경로 두 줄 앞 그�
   const gr = code('src/components/GuestRestorePrompt.tsx');
   ok(gr.includes('data-testid="guest-restore-howto"'), '복원 단계 안내(guest-restore-howto)가 없다');
   /* v23.145 ② — 버튼 하나로 파일 선택 창이 바로 열리므로, 단계 1 은 창이 막혔을 때의 길을 알려 준다. */
-  ok(gr.includes("파일 선택 창이 안 열리면 마이 맨 위의 '백업 파일에서 복원' 버튼을 누르면 열려요."), '단계 1 문구가 다르다');
-  ok(gr.includes('위 백업 파일(moaplan-backup-날짜.json)을 고르면 이 계정으로 불러와요.'), '단계 2 문구가 다르다');
+  /* v23.146 ② — 시트 다이어트 문구(1: 창이 안 열리면 복원 버튼 · 2: 고르면 불러와요 + 홈에 새 일정이 보이면 완료). */
+  ok(gr.includes("창이 안 열리면 마이 맨 위 '백업 파일에서 복원'을 누르세요."), '단계 1 문구가 다르다');
+  ok(gr.includes('위 백업 파일을 고르면 이 계정으로 불러와요 — 홈에 새 일정이 보이면 완료예요.'), '단계 2 문구가 다르다');
   ok((gr.match(/<li className="flex items-start gap-1\.5">/g) ?? []).length === 2, 'howto 항목이 2개가 아니다');
   const howtoAt = gr.indexOf('data-testid="guest-restore-howto"');
   const noteAt = gr.indexOf('data-testid="guest-restore-note"');
   const goAt = gr.indexOf('data-testid="guest-restore-go"');
   ok(noteAt > 0 && howtoAt > noteAt && goAt > howtoAt, '순서가 노트 → howto → 버튼이 아니다');
-  ok(gr.includes('data-testid="guest-restore-note"') && gr.includes('누르면 마이 맨 위'), '기존 노트 줄이 사라졌다');
+  ok(gr.includes('data-testid="guest-restore-note"') && gr.includes('누르면 마이로 이동해'), '기존 노트 줄이 사라졌다');
   return '경로 ::before 1·2 원(16px) · 도움 문구는 자세히 보기 안 · howto 2단계(번호 원 16px) · 노트·버튼 순서 유지';
 });
 
@@ -161,11 +162,11 @@ check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchF
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.146' && BUILD_TAG === 'v23.146', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.145', pkg.version);
+  ok(pkg.version === '0.8.146', pkg.version);
   for (const name of ['verify:v23119:unit', 'verify:v23119', 'v23119-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

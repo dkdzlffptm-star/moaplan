@@ -43,15 +43,10 @@ export function GuestRestorePrompt({
       <div data-testid="guest-restore-prompt">
         <div className="flex items-start justify-between">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[12px] font-extrabold text-brand-700">
-              <FolderInput size={13} /> {tr('게스트 일정 가져오기', 'Bring in guest plans')}
-            </p>
-            <h2 className="mt-2 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
+            {/* v23.146 ② — 시트 다이어트: 제목 위 분류 알약('게스트 일정 가져오기')을 걷는다(제목과 단계 칩이 이미 같은 말). */}
+            <h2 className="break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
               {tr('백업 파일이 있어요 — 이 계정에 불러올까요?', 'Your backup file is here — bring it into this account?')}
             </h2>
-            {/* v23.145 ② — v23.144 ①(GuestSaveSheet 4중→2곳)의 연장: 제목 아래 '계정으로 옮기기 2/2 — 복원' 알약을 걷었다.
-                바로 아래 단계 칩 한 줄(1/2 백업 저장 완료 → 2/2 복원 남음)이 같은 말을 하고 있어 '2/2' 가 두 번 보였다.
-                지금 단계는 단계 칩이 role=status·data-step 으로 맡는다. */}
           </div>
           <button
             type="button"
@@ -88,21 +83,8 @@ export function GuestRestorePrompt({
           <span className="rounded-full bg-brand px-2 py-[1px] text-white">{tr('2/2 복원 남음', '2/2 Restore pending')}</span>
         </p>
 
-        {/* v23.112 ⑤ — GPT-6: '복원 완료' 를 무엇으로 확인하는지 알려 주지 않아 실수하기 쉬웠다.
-            복원 후 보일 결과(홈 목록의 새 일정)를 단계 바로 아래 한 줄로 적어 끝났는지 스스로 확인하게 한다. */}
-        <p
-          className="mt-1.5 flex items-start gap-1.5 rounded-xl bg-[#F4F9FF] px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-ink-soft"
-          data-testid="guest-restore-check"
-        >
-          <CheckCircle2 size={13} className="mt-[1px] shrink-0 text-brand" aria-hidden="true" />
-          <span className="min-w-0 break-keep">
-            {tr(
-              '복원 뒤 확인: 홈에 새 일정이 보이면 완료예요. 안 보이면 한 번 더 눌러요.',
-              'After restoring: a new plan on Home means it worked. If not, tap it once more.',
-            )}
-          </span>
-        </p>
-
+        {/* v23.146 ② — 별도 '복원 뒤 확인' 상자를 걷고(시트 다이어트 · 3자 공통 1순위 '게스트 이관 인지 부하'),
+            확인 문장은 아래 단계 안내 2번에 합쳐 한 번만 말하게 한다. */}
         <p
           className="mt-1.5 flex items-center gap-1.5 rounded-xl bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-ink-soft"
           data-testid="guest-restore-file"
@@ -111,17 +93,17 @@ export function GuestRestorePrompt({
           <span className="min-w-0 break-keep">
             {shownAt
               ? tr(
-                  `마지막 백업 ${formatBackupDay(shownAt)} (${backupAgeLabel(shownAt)}) · 다운로드 › moaplan-backup-날짜.json`,
-                  `Last backup ${formatBackupDay(shownAt)} (${backupAgeLabel(shownAt)}) · Downloads › moaplan-backup-date.json`,
+                  `백업 ${formatBackupDay(shownAt)} (${backupAgeLabel(shownAt)}) · moaplan-backup-날짜.json`,
+                  `Backup ${formatBackupDay(shownAt)} (${backupAgeLabel(shownAt)}) · moaplan-backup-date.json`,
                 )
-              : tr('다운로드 › moaplan-backup-날짜.json', 'Downloads › moaplan-backup-date.json')}
+              : tr('moaplan-backup-날짜.json', 'moaplan-backup-date.json')}
           </span>
         </p>
 
         <p className="mt-1.5 px-1 text-[13px] font-semibold leading-snug text-[#7A5A12]" data-testid="guest-restore-note">
           {tr(
-            "누르면 마이 맨 위로 이동해 파일 선택 창이 열려요.",
-            "Tap to jump to the top of My — the file picker opens right away.",
+            "누르면 마이로 이동해 파일 선택 창이 바로 열려요.",
+            "Tap and the file picker opens right away in My.",
           )}
         </p>
 
@@ -138,7 +120,7 @@ export function GuestRestorePrompt({
             <span className="min-w-0 break-keep">
               {tr(
                 /* v23.145 ② — 버튼 하나로 마이 이동과 파일 선택 창 열기까지 이어지므로, 이 단계는 창이 막혔을 때의 길을 알려 준다. */
-                "파일 선택 창이 안 열리면 마이 맨 위의 '백업 파일에서 복원' 버튼을 누르면 열려요.",
+                "창이 안 열리면 마이 맨 위 '백업 파일에서 복원'을 누르세요.",
                 "If the file picker does not open, tap 'Restore from backup' at the top of My.",
               )}
             </span>
@@ -149,7 +131,7 @@ export function GuestRestorePrompt({
             </span>
             <span className="min-w-0 break-keep">
               {tr(
-                '위 백업 파일(moaplan-backup-날짜.json)을 고르면 이 계정으로 불러와요.',
+                '위 백업 파일을 고르면 이 계정으로 불러와요 — 홈에 새 일정이 보이면 완료예요.',
                 'Pick the backup file above (moaplan-backup-date.json) and it loads into this account.',
               )}
             </span>

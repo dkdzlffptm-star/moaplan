@@ -92,7 +92,8 @@ check("② 게스트 이관 안내 3단계 행동 순서 정렬 — 로그인 �
   const gr = code('src/components/GuestRestorePrompt.tsx');
   /* v23.145 ② — 진행 알약을 걷고(GuestSaveSheet v23.144 ①과 같은 압축) 단계 칩 한 줄이 role=status·data-step=2 를 맡는다. */
   ok(!gr.includes('계정으로 옮기기 2/2 — 복원') && /data-testid="guest-restore-steps"[\s\S]{0,160}role="status"[\s\S]{0,60}data-step="2"/.test(gr), '복원 안내 시트 단계 표시(v23.145: 알약 제거·단계 칩 role=status)가 바뀌었다');
-  ok(gr.includes("마이 맨 위의 '백업 파일에서 복원'") && gr.includes('백업 파일(moaplan-backup-날짜.json)'), '복원 안내 시트 단계 안내가 바뀌었다');
+  /* v23.146 ② — howto 문구가 시트 다이어트로 바뀌었다(경로 이름은 그대로 · 파일명은 위 파일 줄과 단계 2 문장에 있다). */
+  ok(gr.includes("마이 맨 위 '백업 파일에서 복원'") && gr.includes('위 백업 파일을 고르면 이 계정으로 불러와요'), '복원 안내 시트 단계 안내가 바뀌었다');
   const all = me + g + gr + code('src/components/LoginScreen.tsx');
   ok(!/자동으로 옮|자동 이관/.test(all.replace(/자동 이관은 여전히 보류|자동 이관은 보류|자동 이관 보류|자동 이관 아님|자동으로 넘어오지 않습니다|자동으로 넘어오지 않아요/g, '')), '자동 이관을 약속하는 문구가 생겼다');
   return "로그인 화면·마이 힌트·게스트 시트가 '백업 저장 → 로그인 → 복원' 같은 순서 · 자동 이관 0";
@@ -181,11 +182,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23124-live-shots(로그인 캡처 �
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.146' && BUILD_TAG === 'v23.146', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.145', pkg.version);
+  ok(pkg.version === '0.8.146', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

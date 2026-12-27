@@ -131,30 +131,31 @@ check("④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약 �
 check("⑤ 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·노트 축약 · '자동으로 넘어오지 않아요'·'백업 파일에서 복원' 유지 · 마이 확인 줄 동일 문장", () => {
   const g = code('src/components/GuestRestorePrompt.tsx');
   ok(g.includes("'게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요.'"), '축약 본문이 없다');
-  ok(g.includes("'복원 뒤 확인: 홈에 새 일정이 보이면 완료예요. 안 보이면 한 번 더 눌러요.'"), '축약 확인 줄이 없다');
+  /* v23.146 ② — 별도 확인 상자를 걷고 확인 문장을 howto 2 에 합쳤다. */
+  ok(g.includes("'위 백업 파일을 고르면 이 계정으로 불러와요 — 홈에 새 일정이 보이면 완료예요.'"), '합친 확인 문장이 없다');
   /* v23.145 02 — '복원하러 가기'가 마이로 이동해 파일 선택 창을 바로 연다. */
-  ok(g.includes("\"누르면 마이 맨 위로 이동해 파일 선택 창이 열려요.\""), '축약 노트가 없다');
+  ok(g.includes("\"누르면 마이로 이동해 파일 선택 창이 바로 열려요.\""), '축약 노트가 없다');
   ok(!g.includes('게스트 때 받은 백업 파일을 이 계정으로 옮겨요'), '옛 긴 본문이 남았다');
   ok(!g.includes('홈 일정 목록에 새 일정이 보이면 완료예요. 안 보이면 같은 자리에서'), '옛 긴 확인 줄이 남았다');
-  ok(/data-testid="guest-restore-body"/.test(g) && /data-testid="guest-restore-check"/.test(g) && /data-testid="guest-restore-note"/.test(g) && /data-testid="guest-restore-steps"/.test(g) && /data-testid="guest-restore-file"/.test(g), '시트 요소(testid)가 사라졌다');
+  ok(/data-testid="guest-restore-body"/.test(g) && !/guest-restore-check/.test(g) && /data-testid="guest-restore-note"/.test(g) && /data-testid="guest-restore-steps"/.test(g) && /data-testid="guest-restore-file"/.test(g) && /data-testid="guest-restore-howto"/.test(g), '시트 요소(testid)가 바뀌었다(v23.146 ②)');
   ok(/text-\[13px\] leading-relaxed text-ink-soft" data-testid="guest-restore-body"/.test(g), '본문 13px 계약이 바뀌었다');
   ok(/text-\[13px\] font-semibold leading-snug text-\[#7A5A12\]" data-testid="guest-restore-note"/.test(g), '노트 13px 계약이 바뀌었다');
   ok(/1\/2 백업 저장 완료/.test(g) && /2\/2 복원 남음/.test(g), '단계 칩 문구가 바뀌었다');
   ok(/복원하러 가기/.test(g) && /나중에 \(홈에서 다시 볼게요\)/.test(g), '버튼 문구가 바뀌었다');
   const ss = code('src/components/SettingsScreen.tsx');
   ok(ss.includes("'복원 뒤 확인: 홈에 새 일정이 보이면 완료예요. 안 보이면 한 번 더 눌러요.'"), '마이 me-login-restore-check 문장이 시트와 다르다');
-  return '본문 33자 · 확인 36자 · 노트 24자 · testid 5종 유지 · 마이 확인 줄 같은 문장';
+  return '본문 33자 · 확인 문장은 howto 2 에 합침 · 노트 23자 · testid 유지(별도 확인 상자 0) · 마이 확인 줄 그대로';
 });
 
 /* ⑥ */
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.146' && BUILD_TAG === 'v23.146', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.145', pkg.version);
+  ok(pkg.version === '0.8.146', pkg.version);
   for (const name of ['verify:v23114:unit', 'verify:v23114', 'v23114-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

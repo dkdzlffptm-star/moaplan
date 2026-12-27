@@ -71,19 +71,20 @@ check("② 06b 복원 완료 배너 — 임시 .json 정리 팁 한 줄(restore-
 });
 
 /* ③ */
-check("③ 해외 장소 평점 없음 안내 — item-data-source·place-data-source 해외 문구 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' · 국내 문구 불변 · 360(248px) 1줄", () => {
+check("③ 해외 장소 한계 안내 — v23.146 ①: 해외 카드 'OSM · 구글맵에서 확인' 12px truncate · 국내 카드 줄 0 · '평점·영업시간 없음 · 거리는 직선거리 추정' 한계는 맨 위 timeline-data-note 1곳 · 상세 place-data-source 전체 문구 유지", () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
-  /* v23.145 ④ — 'OSM' 은 원본 지도 링크(item-data-source-osm)로 감싸여 문구가 둘로 나뉜다. */
-  ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("' · 평점 없음 · ', ' · no ratings · '") && tl.includes("'구글맵에서 확인'") && tl.includes("' · 직선거리 추정'"), '타임라인 해외 문구가 다르다');
-  ok(tl.includes("'이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정'"), '국내 문구가 바뀌었다');
+  ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("tr(' · ', ' · ')") && tl.includes("tr('구글맵에서 확인', 'check Google Maps')"), '타임라인 해외 링크 문구가 다르다');
+  ok(!tl.includes("tr(' · 평점 없음 · ', ' · no ratings · ')") && !tl.includes("tr('이름·좌표만 저장"), '타임라인 카드에 방어 문구가 남았다');
+  ok(tl.includes('data-testid="timeline-data-note"') && tl.includes("'해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정'") && tl.includes("'장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정'"), '맨 위 1회 한계 안내 문구가 없다');
   ok(tl.includes("tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'"), 'title 전체 문구가 다르다');
   ok(!tl.includes("'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정'"), '옛 해외 문구가 남았다');
   const pl = code('src/components/plan/PlaceSheet.tsx');
   ok(pl.includes('data-testid="place-data-source-osm"') && pl.includes("' · 평점 없음 · ', ' · no ratings · '") && pl.includes("'구글맵에서 확인'") && pl.includes("' · 직선거리 추정'"), '장소 상세 해외 문구가 다르다');
   ok(pl.includes("'이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정'"), '장소 상세 국내 문구가 바뀌었다');
   ok(/mt-0\.5 truncate text-\[12px\] leading-snug text-ink-soft" data-testid="item-data-source"/.test(tl), 'item-data-source 12px 한 줄 클래스가 다르다');
-  return "카드·상세 해외 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' · 국내 불변 · 12px truncate 유지";
+  return "v23.146 ① — 해외 카드 링크만('OSM · 구글맵에서 확인') · 국내 카드 줄 0 · 한계는 맨 위 timeline-data-note 1곳 · 상세 place-data-source 전체 문구";
 });
+
 
 /* ④ */
 check('④ 360 대역 상단 제목 한 줄 — PlanScreen h1 max-[380px]:text-[15px] · 391px 이상 16px · line-clamp-2 유지', () => {
@@ -143,11 +144,11 @@ check('⑦ v23.132 라이브·1x 등록 — v23128-live 경로 · _mk-v23128-1x 
 check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.132 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.146' && BUILD_TAG === 'v23.146', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.145', pkg.version);
+  ok(pkg.version === '0.8.146', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

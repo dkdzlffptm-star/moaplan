@@ -214,8 +214,8 @@ try {
       await p.waitForTimeout(450);
       const s = await readSrc('item-data-source');
       record(
-        `③-1 ${w}px — 해외 장소 카드 평점 안내(v23.132 ③): 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' 12px · 1줄(h ≤ 18) · 잘림 0(sw ≤ cw) · title 전체 문구 · 넘침 0`,
-        Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 && /구글맵에서 확인/.test(s?.title ?? '') && (s?.scrollW ?? 999) <= w,
+        `③-1 ${w}px — 해외 장소 카드 출처 줄(v23.146 ①): 'OSM · 구글맵에서 확인' 링크만 12px · 1줄(h ≤ 18) · 잘림 0(sw ≤ cw) · title 전체 문구 · 넘침 0`,
+        Boolean(s) && s?.text === 'OSM · 구글맵에서 확인' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 && /구글맵에서 확인/.test(s?.title ?? '') && (s?.scrollW ?? 999) <= w,
         s ? `"${s.text}" fs=${s.fs} h=${s.h} lines=${s.lines} sw/cw=${s.sw}/${s.cw} · title "${s.title.slice(0, 44)}" · scrollW=${s.scrollW}` : '출처 줄 없음',
       );
       if (w === 390) await shot(p, '03-overseas-rating-390');

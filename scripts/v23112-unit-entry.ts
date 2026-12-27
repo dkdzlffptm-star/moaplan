@@ -124,8 +124,9 @@ check("④ 03-map-basic 폴백 힌트 담백화 — '지금은 기본 지도로 
 /* ⑤ */
 check("⑤ 게스트 이전 실수 방지·상태 문구 일관성 — guest-restore-check 완료 확인 줄 · 날씨 폴백 '날씨 연결이 안 돼요'", () => {
   const g = code('src/components/GuestRestorePrompt.tsx');
-  ok(/data-testid="guest-restore-check"/.test(g), '복원 완료 확인 줄(guest-restore-check)이 없다');
-  ok(/복원 뒤 확인: 홈에 새 일정이 보이면 완료예요/.test(g), '복원 완료 확인 문구가 없다');
+  /* v23.146 ② — 별도 확인 상자(guest-restore-check)를 걷고, 확인 문장은 howto 2번에 합쳤다(시트 다이어트). */
+  ok(!/guest-restore-check/.test(g), '별도 확인 상자(guest-restore-check)가 남았다');
+  ok(g.includes('홈에 새 일정이 보이면 완료예요'), '복원 완료 확인 문구가 없다');
   ok(/data-testid="guest-restore-steps"/.test(g) && /1\/2 백업 저장 완료/.test(g) && /2\/2 복원 남음/.test(g), '기존 단계 표시가 사라졌다(v23.126 ⑤ 통일)');
   ok(/자동으로 넘어오지 않아요/.test(g), '자동 이관 아님 고지가 사라졌다');
   const cl = code('src/components/plan/ChecklistTab.tsx');
@@ -135,19 +136,19 @@ check("⑤ 게스트 이전 실수 방지·상태 문구 일관성 — guest-res
   ok(/tr\('날씨 연결이 안 돼요', 'Weather connection is down'\)/.test(tb), 'TravelBar 실패 안내가 통일 문구가 아니다');
   ok(!/날씨를 잠시 불러올 수 없어요/.test(cl + tb), '옛 날씨 실패 문구가 남았다');
   ok(/기본 지도로 보여요/.test(MAP_TEXT.switchFallbackHintGoogle.ko), '지도 폴백 문구가 지금 보이는 지도를 말하지 않는다(v23.126 ③)');
-  return 'guest-restore-check(복원 뒤 확인) · 지도 폴백 사용자 언어(기본 지도로 보여요) · 날씨 폴백(… 연결이 안 돼요) · 다시 시도 유지';
+  return 'v23.146 ② 확인 문장은 howto 2 에 합침(별도 상자 0) · 지도 폴백 사용자 언어(기본 지도로 보여요) · 날씨 폴백(… 연결이 안 돼요) · 다시 시도 유지';
 });
 
 /* ⑥ */
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.146' && BUILD_TAG === 'v23.146', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.145', BUILD_TAG);
-  ok(pkg.version === '0.8.145', pkg.version);
+  ok(BUILD_TAG === 'v23.146', BUILD_TAG);
+  ok(pkg.version === '0.8.146', pkg.version);
   for (const name of ['verify:v23112:unit', 'verify:v23112', 'v23112-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

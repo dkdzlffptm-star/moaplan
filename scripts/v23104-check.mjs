@@ -324,8 +324,8 @@ try {
       return { text: (src.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), h: Math.round(r.height), itemH: Math.round(itemR.height), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "⑤-1 390px — 장소 카드 데이터 출처 한 줄(item-data-source): 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' 12px · 카드 안 · 넘침 0",
-      Boolean(srcRead) && /OSM ·/.test(srcRead?.text ?? '') && /평점 없음/.test(srcRead?.text ?? '') && /구글맵에서 확인/.test(srcRead?.text ?? '') && /직선거리 추정/.test(srcRead?.text ?? '') && srcRead?.fs === 12 && (srcRead?.scrollW ?? 999) <= 390,
+      "⑤-1 390px — 해외 장소 카드 출처 줄(v23.146 ①): 'OSM · 구글맵에서 확인' 링크만 12px 한 줄 · 방어 문구 0(맨 위 timeline-data-note 한 곳) · 넘침 0",
+      Boolean(srcRead) && srcRead?.text === 'OSM · 구글맵에서 확인' && !/평점 없음|직선거리 추정/.test(srcRead?.text ?? '') && srcRead?.fs === 12 && (srcRead?.scrollW ?? 999) <= 390,
       srcRead ? `"${srcRead.text}" fs=${srcRead.fs} h=${srcRead.h} itemH=${srcRead.itemH} · scrollW=${srcRead.scrollW}` : '출처 줄 없음',
     );
     await shot(p, '05-item-data-source-390');

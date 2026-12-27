@@ -45,7 +45,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   /* v23.58 · v23.59 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.145$/.test(BUILD_TAG), BUILD_TAG);
+  ok(/^v23\.146$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -59,7 +59,8 @@ check('② 카카오 REST 직접 검색 — 무료·도메인 등록 불필요 �
   ok(!/VITE_KAKAO_LOCAL|NEW_SECRET|service_role/i.test(kl), '새 비밀키를 들여왔다');
   ok(/AbortController/.test(kl) && /3500/.test(kl), '타임아웃(3.5초)이 없다');
   ok(/CACHE_TTL_MS = 10 \* 60 \* 1000/.test(kl), '10분 캐시가 없다');
-  ok(/if \(!res\.ok\) return \[\]/.test(kl), '한도(429)·권한(403) 방어가 없다');
+  /* v23.146 ③ — !res.ok 에서 실패 기록(lib/netStatus)을 남기고 빈 결과를 돌려준다. */
+  ok(/if \(!res\.ok\) \{\s*markSearchNetFailure\(\);\s*return \[\];\s*\}/.test(kl), '한도(429)·권한(403) 방어가 없다');
   ok(/Math\.min\(20000/.test(kl), '카카오 반경 상한(20km)을 지키지 않는다');
   ok(!/lat\s*:\s*3[0-9]\.\d+\s*,\s*lng\s*:\s*1[0-9]{2}/.test(kl), '좌표를 상수로 만들었다');
   return 'keyword.json · KakaoAK · 3.5s · 10분 캐시 · 20km 상한';
@@ -130,7 +131,7 @@ check("⑦ PlaceSheet — 0건 '지역 필터 끄고 전체 검색' 1탭", () =>
   ok(/overseasSearch && !broaden \? rows\.filter/.test(ps), '필터를 꺼도 한국 결과를 걷어낸다');
   ok(/if \(broaden\) setBroaden\(false\)/.test(ps), '다른 말을 치면 필터가 그대로다');
   ok(/if \(open\) return;\n\s*setBroaden\(false\);/.test(ps), '시트를 닫을 때 필터가 풀리지 않는다(교차검증)');
-  ok(/\[query, open, step, overseasSearch, destination, contextCenter, searchContext\.center, searchContext\.countryCode, broaden\]/.test(ps), '효과 의존성에 broaden 이 없다');
+  ok(/\[query, open, step, overseasSearch, destination, contextCenter, searchContext\.center, searchContext\.countryCode, broaden, searchRetry\]/.test(ps), '효과 의존성에 broaden 이 없다');
   return 'broaden 상태 · 1탭 · 국내/해외/한국필터 3곳 해제';
 });
 

@@ -379,49 +379,42 @@ function SortableItem({
           )}
           {/*
            * v23.104 ⑤ — 장소 카드 데이터 출처 한 줄(Claude Haiku 5.5 · 8.5점 후보).
-           * 좌표가 있는 장소 카드에만 붙이고, 해외는 OpenStreetMap 기반 · 국내는 이름·좌표만 저장한다는
-           * 사실과 평점·영업시간이 없다는 한계, 거리가 직선거리 추정이라는 말을 12px 한 줄로 밝힌다.
-           * v23.106 ③ — 390px 에서 두 줄로 꺾이지 않도록 '장소 정보 · OpenStreetMap'을 'OSM'으로 줄여 한 줄로 유지한다.
+           * v23.146 ① — 3자 공통 1순위(방어 문구 반복) 반영: 같은 한계 문구를 카드마다 되풀이하지 않는다.
+           *   · 국내 카드: 평점·영업시간 없다는 방어 문구 줄을 걷는다(한계는 타임라인 맨 위 1곳
+           *     timeline-data-note 와 장소 상세 place-data-source 가 맡는다).
+           *   · 해외 카드: 다음 행동인 두 링크만 남긴다 — 'OSM · 구글맵에서 확인'(12px 한 줄).
+           *     평점·직선거리 추정 문구는 위 안내 1곳과 상세 시트에만 둔다(title 에 전문은 유지).
            */}
           {item.memo && <p className="mt-0.5 line-clamp-1 text-[11px] leading-relaxed text-ink-mute">{item.memo}</p>}
         </button>
         {/*
          * v23.129 ② — 데이터 출처 한 줄을 카드 버튼 밖으로 옮긴다(버튼 안에는 링크를 넣을 수 없다).
-         * 해외는 '구글맵에서 확인'을 실제 구글맵 검색 딥링크로 열어 평점 공백의 다음 행동을 누를 수 있게 하고,
-         * 명도 대비도 text-ink-mute → text-ink-soft(≈6.6:1)로 한 단계 올린다(문구·12px·한 줄 유지).
+         * v23.145 ④ — 'OSM' 글자 자체가 원본 지도 링크. v23.146 ① — 해외 카드에만 남기고 방어 문구를 걷는다.
          */}
-        {!simpleMemo && cardCoords && (
-          <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-soft" data-testid="item-data-source" title={abroadTarget ? tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정', 'Place data · from OSM · no ratings · check Google Maps · straight-line estimate') : tr('장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정', 'Place data · name and coordinates only · no ratings or hours · straight-line estimate')}>
-            {abroadTarget ? (
-              <>
-                {/* v23.145 ④ — 출처 글자 'OSM' 자체가 무료 원본 지도 링크다(문구·폭 그대로 · 좌표 핀으로 열림). */}
-                {tr('', 'from ')}
-                <a
-                  href={osmSourceUrl(cardCoords[0], cardCoords[1])}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="relative font-bold text-brand underline decoration-brand/40 underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-2 after:content-['']"
-                  data-testid="item-data-source-osm"
-                  aria-label={tr(`${item.title} OpenStreetMap 원본에서 보기`, `Open ${item.title} on OpenStreetMap`)}
-                >
-                  OSM
-                </a>
-                {tr(' · 평점 없음 · ', ' · no ratings · ')}
-                <a
-                  href={mapAppUrl('google', { title: item.title, address: item.address, lat: cardCoords[0], lng: cardCoords[1] })}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-bold text-brand underline decoration-brand/40 underline-offset-2"
-                  data-testid="item-data-source-google"
-                  aria-label={tr(`${item.title} 구글맵에서 확인`, `Check ${item.title} on Google Maps`)}
-                >
-                  {tr('구글맵에서 확인', 'check Google Maps')}
-                </a>
-                {tr(' · 직선거리 추정', ' · straight-line')}
-              </>
-            ) : (
-              tr('이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정', 'name and coordinates only · no ratings or hours · straight-line estimate')
-            )}
+        {!simpleMemo && cardCoords && abroadTarget && (
+          <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-soft" data-testid="item-data-source" title={tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정', 'Place data · from OSM · no ratings · check Google Maps · straight-line estimate')}>
+            {tr('', 'from ')}
+            <a
+              href={osmSourceUrl(cardCoords[0], cardCoords[1])}
+              target="_blank"
+              rel="noreferrer"
+              className="relative font-bold text-brand underline decoration-brand/40 underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-2 after:content-['']"
+              data-testid="item-data-source-osm"
+              aria-label={tr(`${item.title} OpenStreetMap 원본에서 보기`, `Open ${item.title} on OpenStreetMap`)}
+            >
+              OSM
+            </a>
+            {tr(' · ', ' · ')}
+            <a
+              href={mapAppUrl('google', { title: item.title, address: item.address, lat: cardCoords[0], lng: cardCoords[1] })}
+              target="_blank"
+              rel="noreferrer"
+              className="font-bold text-brand underline decoration-brand/40 underline-offset-2"
+              data-testid="item-data-source-google"
+              aria-label={tr(`${item.title} 구글맵에서 확인`, `Check ${item.title} on Google Maps`)}
+            >
+              {tr('구글맵에서 확인', 'check Google Maps')}
+            </a>
           </p>
         )}
 
@@ -668,6 +661,25 @@ export function TimelineTab({
     return numbers;
   }, [local]);
 
+  /*
+   * v23.146 ① — 카드마다 되풀이하던 데이터 한계 문구(이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정)를
+   * 타임라인 맨 위 한 곳(timeline-data-note)으로 모은다. 지금 보는 날에 좌표 있는 장소가 있을 때만,
+   * 국내/해외(OSM) 여부에 맞는 한 줄을 보여 준다.
+   */
+  const coordKinds = useMemo(() => {
+    let domestic = 0;
+    let abroad = 0;
+    for (const item of local) {
+      if (isSimpleMemo(item)) continue;
+      const c = realCoordsOf(item);
+      if (!c) continue;
+      if (isKoreaPoint({ lat: c[0], lng: c[1] })) domestic += 1;
+      else abroad += 1;
+    }
+    return { domestic, abroad, total: domestic + abroad };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [local]);
+
   /** 필터를 켜도 번호 핀·순서가 그대로 보이도록 원래 인덱스를 함께 넘긴다. */
   const rows = useMemo(
     () =>
@@ -823,6 +835,32 @@ export function TimelineTab({
           </p>
         )}
       </div>
+      )}
+
+      {/* v23.146 ① — 장소 카드마다 반복하던 방어 문구를 맨 위 한 곳으로: 이 날 좌표 있는 장소가 있을 때만 한 줄. */}
+      {coordKinds.total > 0 && (
+        <p
+          className="-mt-2 flex items-start gap-1 px-1 text-[12px] leading-snug text-ink-mute"
+          data-testid="timeline-data-note"
+        >
+          <Info size={12} className="mt-[2px] shrink-0 text-ink-faint" aria-hidden="true" />
+          <span className="min-w-0 break-keep">
+            {coordKinds.abroad > 0 && coordKinds.domestic > 0
+              ? tr(
+                  '국내는 이름·좌표만 저장 · 해외는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정',
+                  'Domestic: name and coordinates only · abroad: from OpenStreetMap · no ratings or hours · straight-line estimate',
+                )
+              : coordKinds.abroad > 0
+                ? tr(
+                    '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정',
+                    'Abroad places come from OSM · no ratings or hours · straight-line estimate',
+                  )
+                : tr(
+                    '장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정',
+                    'Place data is name and coordinates only · no ratings or hours · straight-line estimate',
+                  )}
+          </span>
+        </p>
       )}
 
       {editing && (

@@ -197,8 +197,8 @@ try {
       await p.waitForTimeout(450);
       const s = await readSrc('item-data-source', 'item-data-source-google');
       record(
-        `②-1 ${w}px 해외 장소 카드 출처 줄(v23.132 ②) — text-ink-soft rgb(78,89,104) · '구글맵에서 확인' <a> 구글맵 검색 딥링크(target _blank · noreferrer · 버튼 밖) · 12px 1줄 · 잘림 0 · 넘침 0`,
-        Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && s?.fs === 12 && s?.color === 'rgb(78, 89, 104)' && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 &&
+        `②-1 ${w}px 해외 장소 카드 출처 줄(v23.146 ①) — text-ink-soft rgb(78,89,104) · 'OSM · 구글맵에서 확인' 링크 두 개(구글맵 검색 딥링크 target _blank · noreferrer · 버튼 밖) · 12px 1줄 · 잘림 0 · 넘침 0`,
+        Boolean(s) && s?.text === 'OSM · 구글맵에서 확인' && s?.fs === 12 && s?.color === 'rgb(78, 89, 104)' && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 &&
           s?.link?.tag === 'A' && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(s?.link?.href ?? '') && s?.link?.target === '_blank' && /noreferrer/.test(s?.link?.rel ?? '') && s?.link?.text === '구글맵에서 확인' && s?.link?.inButton === false &&
           (s?.scrollW ?? 999) <= w,
         s ? `"${s.text}" fs=${s.fs} color=${s.color} h=${s.h} lines=${s.lines} sw/cw=${s.sw}/${s.cw} · link=${s.link?.tag} href=${(s.link?.href ?? '').slice(0, 64)}… target=${s.link?.target} inButton=${s.link?.inButton} w=${s.link?.w}` : '출처 줄 없음',

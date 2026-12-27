@@ -111,8 +111,9 @@ check('④ 보조 후보 2건(게스트 수동 이전 흐름 · 한도·폴백 �
   ok(gs.includes('data-testid="guest-sheet-steps-note"') && gs.includes('복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'), '게스트 시트 완료 조건 문구가 없다');
   ok(!gs.includes('guest-sheet-progress') && !gs.includes('guest-sheet-next-step') && gs.includes('data-testid="guest-sheet-steps"') && gs.includes('data-testid="guest-sheet-backup"'), '게스트 시트 1/2·2/2 진행 계약이 없다(v23.144 단계 칩 한 줄)');
   ok(gs.includes('1/2 백업 저장') && gs.includes('2/2 로그인 → 복원'), '게스트 시트 단계 칩 문구가 없다');
-  ok(gr.includes('data-testid="guest-restore-prompt"') && gr.includes('data-testid="guest-restore-steps"') && gr.includes('data-testid="guest-restore-check"') && gr.includes('data-testid="guest-restore-file"') && gr.includes('data-testid="guest-restore-go"'), '게스트 복원 안내 시트 계약이 없다');
-  ok(gr.includes('복원 뒤 확인: 홈에 새 일정이 보이면 완료예요'), '복원 완료 확인 줄이 없다');
+  ok(gr.includes('data-testid="guest-restore-prompt"') && gr.includes('data-testid="guest-restore-steps"') && gr.includes('data-testid="guest-restore-howto"') && gr.includes('data-testid="guest-restore-file"') && gr.includes('data-testid="guest-restore-go"'), '게스트 복원 안내 시트 계약이 없다');
+  /* v23.146 ② — 별도 확인 상자를 걷고 확인 문장을 howto 2 에 합쳤다. */
+  ok(gr.includes('홈에 새 일정이 보이면 완료예요'), '복원 완료 확인 문장이 없다');
   ok(settings.includes('data-testid="me-restore-file"') && settings.includes('data-testid="restore-complete-notice"'), '마이 복원 파일·복원 완료 배너가 없다');
   /* 한도·폴백 상태 안내: 지도 폴백(4곳 공용 문구) · 날씨 폴백/오래됨/재시도/재시도 결과 · 여행 바 오래됨 · 오프라인 안내 */
   const cl = code('src/components/plan/ChecklistTab.tsx');
@@ -154,11 +155,11 @@ check('⑤ v23.132 라이브·1x 등록 — v23131-live 경로 · _mk-v23131-1x 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.145' && BUILD_TAG === 'v23.145', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.146' && BUILD_TAG === 'v23.146', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.145', pkg.version);
+  ok(pkg.version === '0.8.146', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

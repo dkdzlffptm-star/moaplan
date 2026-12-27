@@ -1,3 +1,4 @@
+import { markSearchNetFailure } from './netStatus';
 import type { ItemCategory } from '../types';
 
 /**
@@ -369,7 +370,10 @@ async function fetchPhoton(
     signal,
     headers: { Accept: 'application/json' },
   });
-  if (!res.ok) return [];
+  if (!res.ok) {
+    markSearchNetFailure();
+    return [];
+  }
   const body = (await res.json()) as { features?: unknown };
   if (!Array.isArray(body.features)) return [];
   return body.features
@@ -440,6 +444,7 @@ export async function searchPhoton(
     try {
       return await fetchPhoton(text, center, controller.signal);
     } catch {
+      markSearchNetFailure();
       return [];
     } finally {
       window.clearTimeout(timer);
