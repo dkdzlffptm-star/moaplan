@@ -215,11 +215,11 @@ try {
       s.stepKids.length === 2 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && /^rgb\(255, 255, 255\)$/.test(s.stepKids[0]?.bg ?? '') &&
       s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
       s.statusCount === 0 &&
-      /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') && s.next?.fs === 13 && s.next?.step === '1' && s.nextHasIcon === true &&
-      /^1\/2\s*백업 파일로 저장하러 가기$/.test(s.backup?.text ?? '') &&
+      s.next === null && s.steps?.role === 'status' && s.steps?.step === '1' &&
+      /^1\/2\s*백업 파일 저장$/.test(s.backup?.text ?? '') &&
       foldOk && pathOk &&
       /복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료/.test(s.bodyText) &&
-      s.count12 === 3 && s.count22 === 1 && /* v23.126 ⑥ — 제목 아래 '계정으로 옮기기 1/2 — 백업 저장' 진행 알약(+1) */
+      s.count12 === 2 && s.count22 === 1 && /* v23.144 ① — 진행 알약 제거로 1/2 는 칩·버튼 배지 두 곳 */
       s.scrollH <= s.clientH + 1 && s.h <= 743 && s.scrollW <= w;
     record(
       `② ${w}px — 게스트 시트 토큰 압축: 보이는 1/2 3곳(진행 알약·칩·백업 버튼 · v23.126 ⑥) · 2/2 1곳(칩) · 다음 할 일 숫자 배지 0(아이콘) · 경로·접기 요약 토큰 0 · h ≤ 743 · 스크롤 0 · 넘침 0`,

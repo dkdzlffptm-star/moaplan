@@ -95,7 +95,7 @@ check('③ 복원 완료 배너 경량화 — 요약 한 문장 · 버튼 한 �
   ok(me.includes("tr('백업 복원 완료 — 이제 계정에 저장돼요', 'Backup restored — now saved in your account')"), '배너 제목 문구가 바뀌었다');
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(g.includes("'복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'"), '완료 조건 문구가 바뀌었다(v23.126 ①)');
-  ok(/text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g) && /text-\[13px\] font-bold leading-snug text-brand-700"/.test(g), '게스트 시트 13px 계약이 깨졌다(기존 회귀 보호)');
+  ok(/text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g) && /data-testid="guest-sheet-steps"[\s\S]{0,200}role="status"/.test(g), '게스트 시트 13px·단계 칩 계약이 깨졌다(기존 회귀 보호)');
   const live = read('scripts/v23125-live-shots.mjs');
   ok(live.includes('(restoreDoneLive.notice?.h ?? 999) <= 170') && live.includes('Math.abs((restoreDoneLive.home?.t ?? 0) - (restoreDoneLive.dismiss?.t ?? 999)) <= 1'), '라이브가 배너 높이·버튼 한 줄을 확인하지 않는다');
   return '요약 한 문장 · 버튼 한 줄 · px-2.5 py-2 · 제목 12px · 게스트 시트 13px 계약 유지';
@@ -180,11 +180,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23125-live 경로 · _mk-v23125-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.143' && BUILD_TAG === 'v23.143', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.144' && BUILD_TAG === 'v23.144', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(pkg.version === '0.8.144', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

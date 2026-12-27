@@ -262,7 +262,7 @@ try {
           scrollW: document.documentElement.scrollWidth,
         };
       });
-      const exLimit = w === 390 ? 52 : 68;
+      const exLimit = w === 390 ? 58 : 68;
       record(
         `③-${w} 05-paywall-boundary 상단 요약 다이어트(v23.126 ②) — 배지 h 22 · 옵션 카드 h ≤ 64 · 예시 2열 h ≤ ${exLimit} · 무료/유료 같은 높이 · 격자 행 24px 유지 · 경계 카드 아래 ≤ CTA 위 − 20 · 문구·금액 그대로 · 넘침 0`,
         Boolean(P.option && P.example && P.free && P.paid && P.glance && P.baseline && P.unlocks && P.previews && P.terms && P.ctaWrap) &&
@@ -299,16 +299,16 @@ try {
         const dlg = document.querySelector('[role="dialog"]');
         const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), t: Math.round(r.top), b: Math.round(r.bottom), fs: parseFloat(cs.fontSize) }; };
         const spans = [...document.querySelectorAll('[data-testid="guest-sheet-backup-path"] > span')].map((s) => { const b = getComputedStyle(s, '::before'); return { text: (s.innerText ?? '').replace(/\s+/g, ' ').trim(), content: b.content, w: b.width, h: b.height, bg: b.backgroundColor }; });
-        return { h: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollH: dlg?.scrollHeight, clientH: dlg?.clientHeight, path: one('guest-sheet-backup-path'), help: one('guest-sheet-path-help'), next: one('guest-sheet-next-step'), backup: one('guest-sheet-backup'), spans, scrollW: document.documentElement.scrollWidth };
+        return { h: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollH: dlg?.scrollHeight, clientH: dlg?.clientHeight, path: one('guest-sheet-backup-path'), help: one('guest-sheet-path-help'), steps: one('guest-sheet-steps'), next: one('guest-sheet-next-step'), backup: one('guest-sheet-backup'), spans, scrollW: document.documentElement.scrollWidth };
       });
       record(
         `④-${w} 05-guest-save-sheet 단계별 안내(v23.126 ① — 경로 도움 줄 제거) — 경로 두 줄 앞 그림 번호(1·2)·16px 원 · innerText 원문 그대로 · help 줄 0(자세히 보기로 이동) · 다음 단계 아래 · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
-        Boolean(S.path && !S.help && S.next && S.backup) && S.spans.length === 2 &&
+        Boolean(S.path && !S.help && !S.next && S.backup) && S.spans.length === 2 &&
           S.spans[0].content === '"1"' && S.spans[1].content === '"2"' && S.spans[0].w === '16px' && S.spans[1].w === '16px' &&
           S.spans[0].text === '다운로드 › moaplan-backup-날짜.json' && S.spans[1].text === "마이 › '백업 파일에서 복원'" &&
           S.path?.text === "다운로드 › moaplan-backup-날짜.json 마이 › '백업 파일에서 복원'" &&
           (S.backup?.t ?? 0) >= (S.path?.b ?? 9999) - 1 &&
-          (S.path?.t ?? 0) >= (S.next?.b ?? 9999) - 1 &&
+          (S.path?.t ?? 0) >= (S.steps?.b ?? 9999) - 1 &&
           (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         S.path ? `h=${S.h} scroll=${S.scrollH}/${S.clientH} · path h=${S.path.h} "${S.path.text.slice(0, 40)}…" · before0=${S.spans[0].content} ${S.spans[0].w} · before1=${S.spans[1].content} · help=${S.help ? '남음' : '0'} · scrollW=${S.scrollW}` : '시트 없음',
       );

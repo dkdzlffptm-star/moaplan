@@ -92,7 +92,7 @@ check("③ 페이월 초록·호박 띠 톤 다운 — 초록 #3A7B64/#F4F9F6(4.
   ok(pro.includes("tr('지금 베타 · 이 기기만', 'Beta now · this device only')"), '초록 띠 문구가 바뀌었다');
   ok(!pro.includes('이 기기 1대에서만'), "'이 기기 1대에서만' 이 남았다");
   ok(!/bg-\[#F1F8F3\] px-2\.5 py-\[1px\]/.test(pro) && !/text-\[#12724B\][\s\S]{0,80}pro-status-now/.test(pro), '뜬 밴드에 옛 초록 톤(#12724B/#F1F8F3)이 남았다');
-  ok(/bg-\[#F4F9F6\][\s\S]{0,200}data-testid="pro-status-now"/.test(pro), '한 줄 상태 띠 배경(#F4F9F6)이 바뀌지 않았다');
+  ok(/data-testid="pro-status-now"/.test(pro) && !/bg-\[#F4F9F6\]/.test(pro), 'v23.144 한 줄 상태 띠가 평평하게(배경 제거) 바뀌지 않았다');
   ok(/text-\[12px\] font-bold leading-4 text-\[#3A7B64\][\s\S]{0,120}data-testid="pro-status-now"/.test(pro), '지금 상태 글자 톤/굵기가 바뀌지 않았다');
   ok(/data-testid="pro-status-launch"/.test(pro) && !/pro-status-launch-row/.test(pro), 'v23.126 한 줄 띠(출시 후 상태가 같은 줄)가 아니다');
   ok(/text-\[12px\] font-semibold leading-4 text-\[#8A6A24\][\s\S]{0,120}data-testid="pro-status-launch"/.test(pro), '호박 글자 톤/굵기가 바뀌지 않았다');
@@ -142,8 +142,8 @@ check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   for (const name of ['verify:v23111:unit', 'verify:v23111', 'v23111-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

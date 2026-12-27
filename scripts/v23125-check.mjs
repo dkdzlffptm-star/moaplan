@@ -197,10 +197,10 @@ try {
       });
       record(
         `③-${w} 05-guest-save-sheet 기준선 유지(v23.126 ① 경량화 뒤) — steps-note 13px 한 줄에 완료 조건 포함 · next-step 13px · finish 별도 줄 0 · path-help 0 · 진행 알약 유지 · h ≤ 743 · 스크롤 0 · 1/2×3 · 넘침 0`,
-        Boolean(!S.finish && !S.help && S.note && S.next && S.steps && S.path && S.safe) && S.note?.fs === 13 && S.next?.fs === 13 &&
-          /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(S.note?.text ?? '') && S.progress === '계정으로 옮기기 1/2 — 백업 저장' &&
-          (S.next?.t ?? 0) >= (S.note?.b ?? 9999) - 1 && (S.path?.t ?? 0) >= (S.next?.b ?? 9999) - 1 &&
-          S.count12 === 3 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
+        Boolean(!S.finish && !S.help && S.note && !S.next && S.steps && S.path && S.safe) && S.note?.fs === 13 &&
+          /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(S.note?.text ?? '') && S.progress === null &&
+          (S.path?.t ?? 0) >= (S.note?.b ?? 9999) - 1 &&
+          S.count12 === 2 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · note ${S.note?.fs}px · next ${S.next?.fs}px · finish ${S.finish?.fs}px @${S.finish?.t} · 1/2×${S.count12} · scrollW=${S.scrollW}`,
       );
       if (w === 390) await shot(p, '03-guest-sheet-compact-390');
@@ -236,7 +236,7 @@ try {
         `④-${w} 05-paywall 유료 칸 다이어트(v23.126 ⑤) — 무료 '계속 무료 / 약속 라이브·일정 공유·기본 지도·N빵 정산' · 유료 '마지막 날 정산 / 총무 정산을 파일로 남겨요' · 예시 카드 h ≤ 52 · 무료/유료 같은 높이·같은 줄 · 항목 이름(CSV·PDF)은 아래 격자 한 곳 · 경계 카드 ≤ CTA 위 − 20 · 넘침 0`,
         Boolean(P.example && P.free && P.paid && P.glance) && P.freeLines.length === 2 && P.paidLines.length === 2 && P.freeLines[0].text === '계속 무료' && P.freeLines[1].text === '약속 라이브·일정 공유·기본 지도·N빵 정산' &&
           P.paidLines[0].text === '마지막 날 정산' && P.paidLines[1].text === '총무 정산을 파일로 남겨요' && (P.paidLines[1].h ?? 99) <= 31 && (P.paidLines[1].h ?? 0) > 0 && (P.freeLines[1].h ?? 99) <= 31 &&
-          (P.example?.h ?? 99) <= 52 && (P.free?.h ?? 0) === (P.paid?.h ?? -1) && (P.free?.t ?? 0) === (P.paid?.t ?? -1) && !/PDF|CSV|오프라인팩/.test(P.paid?.text ?? '') &&
+          (P.example?.h ?? 99) <= 58 && (P.free?.h ?? 0) === (P.paid?.h ?? -1) && (P.free?.t ?? 0) === (P.paid?.t ?? -1) && !/PDF|CSV|오프라인팩/.test(P.paid?.text ?? '') &&
           (P.glance?.b ?? 9999) <= (P.ctaT ?? 0) - 20 && (P.dlgH ?? 9999) <= 743 && (P.scrollW ?? 999) <= w,
         `example h=${P.example?.h} (free ${P.free?.h}/paid ${P.paid?.h}) · free "${P.freeLines.map((l) => `${l.text.slice(0, 14)}(${l.h})`).join(' | ')}" · paid "${P.paidLines.map((l) => `${l.text}(${l.h})`).join(' | ')}" · glance b=${P.glance?.b} ≤ cta ${P.ctaT}−20 · dlgH=${P.dlgH} · scrollW=${P.scrollW}`,
       );

@@ -244,6 +244,8 @@ try {
       moreOpen: more ? more.hasAttribute('open') : null,
       status: status ? { text: (status.innerText ?? '').replace(/\s+/g, ' ').trim(), state: status.getAttribute('data-state'), fs: parseFloat(getComputedStyle(status).fontSize) } : null,
       next: box('[data-testid="guest-sheet-next-step"]'),
+      stepsRole: document.querySelector('[data-testid="guest-sheet-steps"]')?.getAttribute('role') ?? null,
+      stepsStep: document.querySelector('[data-testid="guest-sheet-steps"]')?.getAttribute('data-step') ?? null,
       backup: box('[data-testid="guest-sheet-backup"]'),
       scrollW: document.documentElement.scrollWidth,
     };
@@ -257,7 +259,7 @@ try {
       closed.summaryTitleFs === 13 && /임시 게스트 계정에만 저장돼요/.test(closed.bodyText) &&
       closed.moreOpen === false &&
       closed.status === null &&
-      closed.next?.fs === 13 && closed.next?.step === '1' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(closed.next?.text ?? '') &&
+      closed.next === null && closed.stepsRole === 'status' && closed.stepsStep === '1' &&
       Boolean(closed.backup) &&
       (closed.scrollH ?? 9999) <= (closed.clientH ?? 0) + 1 && (closed.h ?? 9999) <= 743 && closed.scrollW <= w;
     record(

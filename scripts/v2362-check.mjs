@@ -142,10 +142,10 @@ try {
       };
     });
     record(
-      `① ${w}px — 팀 패스 효용 한 줄이 경계 카드 위에 있고 '무료로 충분 / 정산에 필요'를 가른다`,
-      Boolean(pay.line) && Boolean(pay.card) && (pay.line?.bottom ?? 9999) <= (pay.card?.top ?? 0) + 1 &&
+      `① ${w}px — 팀 패스 효용 한 줄이 경계 카드 안 맨 위에 있고(v23.144 구조 통합) '무료로 충분 / 정산에 필요'를 가른다`,
+      Boolean(pay.line) && Boolean(pay.card) && (pay.line?.top ?? 0) >= (pay.card?.top ?? 0) - 1 && (pay.line?.top ?? 9999) <= (pay.card?.top ?? 0) + 16 &&
         /계속 무료/.test(pay.line?.text ?? '') && /마지막 날 정산/.test(pay.line?.text ?? '') && /총무/.test(pay.line?.text ?? ''),
-      `줄 ${pay.line?.top}~${pay.line?.bottom} < 카드 ${pay.card?.top} · \"${(pay.line?.text ?? '').slice(0, 60)}\"`,
+      `줄 ${pay.line?.top}~${pay.line?.bottom} ⊂ 카드 ${pay.card?.top}~${pay.card?.bottom} · \"${(pay.line?.text ?? '').slice(0, 60)}\"`,
     );
     record(
       `① ${w}px — 효용 줄은 세 줄 이내(높이 ≤ 58px) · 화면에 1곳 · 넘침 0`,

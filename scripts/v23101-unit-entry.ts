@@ -58,8 +58,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   for (const name of ['verify:v23101:unit', 'verify:v23101', 'v23101-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -161,17 +161,16 @@ check('④ 05-guest-save-sheet 정보 층위 단순화 — 13px 한 문장 요�
   ok(!/text-\[12px\]/.test(sumBlock), '요약 상자에 12px 두 번째 줄이 남았다');
   ok(/<Info size=\{12\} \/> \{tr\('자세히 보기', 'More'\)\}/.test(g), "'자세히 보기' 짧은 토글이 아니다");
   ok(!/자세히 보기 — 저장 위치/.test(g), '긴 목차형 자세히 보기가 남았다');
-  ok((g.match(/data-testid="guest-sheet-next-step"/g) ?? []).length === 1, 'guest-sheet-next-step 이 한 곳이 아니다');
+  ok(!/guest-sheet-next-step/.test(g) && !/guest-sheet-progress/.test(g), '다음 할 일 줄·진행 알약이 남았다(v23.144 4중→2곳)');
   const safeAt = g.indexOf('data-testid="guest-sheet-safe-card"');
-  const nextAt = g.indexOf('data-testid="guest-sheet-next-step"');
+  const stepsAt = g.indexOf('data-testid="guest-sheet-steps"');
   const backupAt = g.indexOf('data-testid="guest-sheet-backup"', safeAt);
-  ok(safeAt > 0 && nextAt > safeAt && nextAt < g.indexOf('</div>\n\n        <div className="mt-1 space-y-1">', safeAt), '다음 할 일 줄이 녹색 카드 밖에 있다');
-  ok(safeAt < nextAt && nextAt < backupAt, '다음 할 일이 백업 버튼보다 뒤에 있다');
+  ok(safeAt > 0 && stepsAt > safeAt && stepsAt < backupAt, '단계 칩이 안전 카드 안·백업 버튼 앞에 있지 않다');
   const noteIdx = g.indexOf('data-testid="guest-sheet-steps-note"');
-  ok(noteIdx > 0 && noteIdx < nextAt, '복원 안내가 다음 할 일 앞에 있지 않다');
-  ok(/role="status"/.test(g.slice(nextAt - 200, nextAt + 200)) && /data-testid="guest-sheet-next-step"[\s\S]{0,120}role="status"/.test(g), '다음 할 일 role=status 계약이 깨졌다');
+  ok(noteIdx > 0 && noteIdx > stepsAt, '복원 안내가 단계 칩 뒤에 있지 않다');
+  ok(/data-testid="guest-sheet-steps"[\s\S]{0,160}role="status"/.test(g), '단계 칩 줄 role=status 계약이 깨졌다');
   const chk = read('scripts/v23101-check.mjs');
-  ok(/guest-sheet-next-step/.test(chk) && /guest-save-summary/.test(chk), '화면 검사가 시트 층위를 확인하지 않는다');
+  ok(/guest-sheet-steps/.test(chk) && /guest-save-summary/.test(chk), '화면 검사가 시트 층위를 확인하지 않는다');
   return '요약 13px 한 문장 · 자세히 보기 짧은 토글 · next-step 이 safe-card 안(칩 → 다음 할 일 → 경로 → 버튼)';
 });
 
@@ -199,7 +198,7 @@ check('⑥ 05-paywall-boundary 베타 결제 고지 — CTA 바로 아래 한 �
   const pm = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-cta-note-row"/.test(pm) && /data-testid="pro-beta-note"/.test(pm), 'CTA 아래 고지 상자가 없다');
   ok(/누르면 바로 켜져요/.test(pm), '베타 결제 고지 문구가 바뀌었다');
-  ok(/rounded-\[14px\] bg-\[#F6F8FB\]/.test(pm), '한 상자 배경 계약이 바뀌었다');
+  ok(!/bg-\[#F6F8FB\]/.test(pm) && /className="mt-1\.5 px-2 text-center"/.test(pm), 'v23.144 평평한 두 줄(상자 없음)이 아니다');
   const chk = read('scripts/v23101-check.mjs');
   ok(/05-paywall-boundary/.test(chk) && /pro-beta-note/.test(chk), '화면 검사가 베타 결제 고지를 회귀 확인하지 않는다');
   return 'pro-cta-note-row 한 상자 · pro-beta-note 한 문장 유지 · 회귀 검사 포함';

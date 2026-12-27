@@ -162,30 +162,13 @@ export function GuestSaveSheet({
   };
 
   /**
-   * v23.76 ① — 지금 해야 할 단계(1 백업 저장 → 2 로그인 → 3 복원)를 버튼 앞에서 한 줄로 강조한다.
-   * 자동 이관은 여전히 보류 — 단계의 순서만 분명히 말한다(백업 전/확인 전 = 1단계, 확인 완료 = 2단계).
-   * v23.91 ② — '지금 할 일' 띠가 상태 줄(guest-sheet-backup-status)의 몫까지 한 줄로 맡는다.
-   * 단계 번호를 본문에서도 '1단계 / 2단계'로 분명히 적어 칩(1/2 → 2/2)·버튼 배지와 같은 흐름으로 읽히게 한다.
+   * v23.144 ① — '1/2 백업 저장' 4중 문구 구조 압축(Gemini·GPT 1순위):
+   *   제목 아래 진행 알약(계정으로 옮기기 1/2 — 백업 저장)과 '지금 할 일' 줄(1단계 — 백업 파일을 먼저 저장해 두세요)을 걷었다.
+   *   남는 곳은 **단계 칩 한 줄**(1/2 백업 저장 → 2/2 로그인·복원 · role=status)과 **주 버튼 배지(1/2)** 두 곳뿐이다.
+   *   data-step 은 단계 칩과 같은 기준(backupConfirmed)으로 정해 칩 색과 어긋나지 않게 한다(v23.144).
+   *   지금 할 동작은 주 버튼 라벨이 직접 말한다(백업 파일 저장 · 누르면 이 자리에서 내려받는다).
    */
-  const nextStep = dataMode === 'supabase' && backupConfirmed ? 2 : 1;
-  /* v23.76 ① — 시트 높이(≤743 · 스크롤 0)를 지키려고 한 줄에 들어가는 짧은 문장으로 둔다(390px 시트 안쪽 310px). */
-  const nextStepText =
-    dataMode !== 'supabase'
-      ? lastBackupAt
-        ? backupConfirmed
-          ? tr('저장 확인 완료 — 데모에서는 계정 연결이 꺼져 있어요', 'Backup confirmed — linking is off in this demo')
-          : tr("1단계 — 파일을 확인하고 '저장했어요'를 눌러 주세요", "Step 1 — tap 'I saved it' once you've checked the file")
-        : tr('1단계 — 백업 파일을 먼저 저장해 두세요', 'Step 1 — save a backup file first')
-      : !lastBackupAt
-        ? tr('1단계 — 백업 파일을 먼저 저장해 두세요', 'Step 1 — save a backup file first')
-        : !backupConfirmed
-          ? tr("1단계 — 파일을 확인하고 '저장했어요'를 눌러 주세요", "Step 1 — tap 'I saved it' once you've checked the file")
-          : tr("2단계 — Google로 로그인 → 마이 › '백업 파일에서 복원'", "Step 2 — sign in with Google → My › 'Restore from backup'")
-
-  /* v23.121 ⑥ — 제목 아래 진행 알약 문구(1/2 백업 저장 · 2/2 로그인·복원). 다음 할 일 줄의 옛 '{nextStep}/2' 토큰을 되살리지
-     않도록 두 상태를 리터럴로 둔다(v23.89·v23.82 계약). */
-  const moveProgressKo = nextStep === 2 ? '계정으로 옮기기 2/2 — 로그인·복원' : '계정으로 옮기기 1/2 — 백업 저장';
-  const moveProgressEn = nextStep === 2 ? 'Move to account 2/2 — sign in, restore' : 'Move to account 1/2 — save backup';
+  const nextStep = backupConfirmed ? 2 : 1;
 
   /** 마이 화면으로 보낸다 — v23.84 ① 부터 백업·복원 카드가 마이 맨 위에 있어 고급을 펼칠 필요가 없다(기존 호환 신호는 남겨 둔다). */
   const goBackup = () => {
@@ -212,16 +195,6 @@ export function GuestSaveSheet({
             <h2 className="mt-0.5 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
               {headline}
             </h2>
-            {/* v23.121 ⑥ — GPT-6 Luna: 수동 이관이 지금 몇 단계인지 한 화면에서 먼저 보이게.
-                시트를 열자마자 제목 아래에 현재 단계를 알약으로 적는다(1/2 백업 저장 · 2/2 로그인·복원 —
-                백업 확인을 마치면 2/2 로 바뀐다). 자동 이관은 여전히 보류 — 직접 누르는 단계만 말한다. */}
-            <p
-              className="mt-1 inline-flex items-center gap-1 rounded-full bg-white px-2 py-[2px] text-[12px] font-extrabold leading-4 text-brand-700 ring-1 ring-[#B9D6FF]"
-              data-testid="guest-sheet-progress"
-              data-progress={nextStep}
-            >
-              {tr(moveProgressKo, moveProgressEn)}
-            </p>
           </div>
           <button
             type="button"
@@ -265,6 +238,8 @@ export function GuestSaveSheet({
              * 진행 막대도 2칸으로 줄이고, 첫 칸은 백업 상태에 따라 색이 바뀐다(전=연회색 · 확인 전=노랑 · 완료=초록).
              */}
           <div data-testid="guest-sheet-steps-wrap">
+            {/* v23.144 ① — 이제 이 칩 한 줄이 시트의 유일한 단계 표시다(진행 알약·지금 할 일 줄 제거).
+                role=status·data-step 을 이 줄로 옮겨 보조기기도 현재 단계를 한 곳에서 읽는다. */}
             {/*
              * v23.118 ⑤ — 1/2·2/2 단계 시각 대비 강화: 완료·현재·다음 세 상태가 한눈에 갈리도록
              *  · 현재 단계 = 흰 배경 + 브랜드 링(2px) + 브랜드 글자
@@ -277,7 +252,12 @@ export function GuestSaveSheet({
               <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#D5DBE3]'}`} />
             </span>
             {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 현재, 완료 = 체크, 2/2 차례 = 브랜드 채움). */}
-            <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-ink-soft" data-testid="guest-sheet-steps">
+            <p
+              className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-ink-soft"
+              data-testid="guest-sheet-steps"
+              data-step={nextStep}
+              role="status"
+            >
               <span
                 className={`rounded-full px-1.5 py-[1px] ${
                   backupConfirmed
@@ -321,25 +301,7 @@ export function GuestSaveSheet({
               'Restoring keeps it in your account — a new plan on Home means you are done',
             )}
           </p>
-          {/*
-           * v23.101 ③ — 별도 파란 상자로 떠 있던 '지금 할 일 한 줄'(guest-sheet-next-step)을 녹색 카드 안으로 합쳐
-           * 정보 층위를 하나 줄였다. 단계 칩 바로 아래에서 같은 흐름(칩 → 다음 할 일 → 버튼)으로 읽힌다.
-           */}
-          {/* v23.102 ② — 녹색 안전 카드 안에 파란 상자·흰 경로 상자가 겹쳐 '상자 속 상자'로 읽히던 것을 줄인다(Gemini).
-              다음 할 일은 상자 없이 브랜드 글자 한 줄로, 경로는 상자 없이 12px 두 줄로 둔다(문구·testid·role 그대로). */}
-          {/* v23.127 ② — Gemini: 진행 박스(칩·안내·1단계 소제목·경로 2줄)가 텍스트 덩어리처럼 밀집. 문구는 그대로 두고
-              단계 칩 위 2px·안내 위 2px·1단계 위 4px·경로 위 4px·경로 행간 15→18px 로 숨통을 준다(+≈14px · 시트 h ≤ 743 유지). */}
-          <div className="mt-1">
-            <p
-              className="flex items-center gap-1.5 text-[13px] font-bold leading-snug text-brand-700"
-              data-testid="guest-sheet-next-step"
-              data-step={nextStep}
-              role="status"
-            >
-              <Info size={13} className="shrink-0" aria-hidden="true" />
-              {nextStepText}
-            </p>
-          </div>
+          {/* v23.144 ① — '지금 할 일' 줄(guest-sheet-next-step)을 걷었다. 단계 칩 다음은 곧바로 경로 · 주 버튼이다. */}
           {/*
            * v23.71 ④ — 백업 파일이 **어디에 어떤 이름으로** 저장되고, 로그인 후 **어디서** 불러오는지
            * 한 줄로 분명히 안내한다(GPT: "저장 위치·파일명·복원 진입 경로를 명확히"). 실제 파일 이름은
@@ -471,7 +433,7 @@ export function GuestSaveSheet({
                 >
                   1/2
                 </span>
-                <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
+                <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일 저장', 'Save backup file')}
               </button>
                 {/*
                  * v23.91 ② — 버튼 아래 '백업 상태' 줄을 걷어냈다. 바로 위 '1단계/2단계' 띠가 같은 상태를
@@ -641,7 +603,7 @@ export function GuestSaveSheet({
                 >
                   1/2
                 </span>
-                <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
+                <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일 저장', 'Save backup file')}
               </button>
               {/* v23.91 ② — 데모에서도 버튼 아래 '백업 상태' 줄은 걷어냈다(위 '1단계/2단계' 띠가 상태를 말한다). */}
             </>

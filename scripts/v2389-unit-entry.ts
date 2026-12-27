@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.144', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -89,28 +89,23 @@ check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대�
   for (const banned of ['{nextStep}/2', "'1/2 지금 할 일", '1/2 다운로드', '2/2 로그인 → 마이', '"1/2 다운로드', "1/2 Save backup → Downloads", '2/2 Sign in → My', '1/2 백업 파일을 한 번', '2/2 로그인 뒤 마이', '이제 2/2 로그인·복원', "'저장했어요'를 누르면 1/2 완료", "2/2로 넘어가요", '2/2 Sign in — restore']) {
     ok(!g.includes(banned), `게스트 시트에 압축 전 토큰이 남았다: ${banned}`);
   }
-  /* 다음 할 일 줄 — 숫자 배지 대신 아이콘, data-step 은 유지(단계 사실은 칩·버튼이 말한다). */
-  const nextAt = g.indexOf('data-testid="guest-sheet-next-step"');
-  ok(nextAt > 0, 'guest-sheet-next-step 이 없다');
-  const next = g.slice(nextAt - 420, nextAt + 420);
-  ok(/data-step=\{nextStep\}/.test(next), 'next-step 이 단계 값을 싣지 않는다');
-  ok(/<Info size=\{13\}/.test(next) && !/\{nextStep\}\/2/.test(next), 'next-step 숫자 배지가 걷히지 않았다');
+  /* v23.144 ① — 지금 할 일 줄(next-step) 제거 · 단계 칩 줄이 data-step·role=status 를 맡는다. */
+  ok(!/guest-sheet-next-step/.test(g) && !/guest-sheet-progress/.test(g), '지금 할 일 줄·진행 알약이 남았다');
+  const stepsTag = g.slice(g.indexOf('data-testid="guest-sheet-steps"') - 160, g.indexOf('data-testid="guest-sheet-steps"') + 120);
+  ok(/data-step=\{nextStep\}/.test(stepsTag) && /role="status"/.test(stepsTag), '단계 칩 줄이 data-step·role=status 를 싣지 않는다');
   /* 접기 요약 — 2/2 알약 대신 로그인 아이콘. */
   const foldAt = g.indexOf('data-testid="guest-sheet-login-fold-summary"');
   const fold = g.slice(foldAt - 120, foldAt + 1100);
   ok(/<LogIn size=\{10\}/.test(fold) && !/2\/2/.test(fold), '로그인 접기 요약에 2/2 토큰이 남았다');
   ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(fold), '로그인 접기 요약 문구가 없다');
-  /* 상태·다음 할 일 — v23.91 ② 숫자 토큰 없이 '1단계 / 2단계' 한 줄이 맡는다(버튼 아래 상태 줄 제거). */
-  ok(/2단계 — Google로 로그인 → 마이 › '백업 파일에서 복원'/.test(g), '완료 후 2단계 문구가 새 흐름과 어긋난다');
-  ok(/1단계 — 파일을 확인하고 '저장했어요'를 눌러 주세요/.test(g), '확인 전 1단계 문구가 새 흐름과 어긋난다');
-  ok(/1단계 — 백업 파일을 먼저 저장해 두세요/.test(g), '저장 전 1단계 문구가 사라졌다');
+  /* v23.144 ① — 상태·다음 할 일 줄(1단계/2단계 문구)은 걷히고 단계 칩 한 줄만 남는다. */
   ok(!/guest-sheet-backup-status/.test(g), '버튼 아래 상태 줄이 남았다');
   /* 자세히 보기 안내문 — 토큰 없이 사실 유지. */
   ok(/백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요\./.test(g), '자세히 보기 안전 조치 문구가 없다');
   /* 1/2·2/2 토큰이 화면에 보이는 곳은 칩 + 버튼 배지뿐 — 남은 1/2·2/2 문자열은 전부 그 둘 안이어야 한다. */
   const tokenHits = (g.match(/[12]\/2/g) ?? []).length;
   /* v23.126 ⑥ — 진행 알약 문구('계정으로 옮기기 1/2 — 백업 저장' / '2/2 — 로그인·복원', ko·en)가 +4. 상한 14→18. */
-  ok(tokenHits >= 8 && tokenHits <= 18, `1/2·2/2 토큰이 너무 많거나 적다: ${tokenHits}`);
+  ok(tokenHits >= 6 && tokenHits <= 14, `1/2·2/2 토큰이 너무 많거나 적다: ${tokenHits}`);
   ok(!/aria-hidden="true"\s*>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/.test(g), '버튼 배지(1/2·2/2)를 aria-hidden 으로 숨기면 스크린리더가 숫자를 못 읽는다');
   return '진행 막대·칩 + 백업/로그인 버튼 배지에만 1/2·2/2 · 다음 할 일·경로·상태·접기·자세히 토큰 0';
 });

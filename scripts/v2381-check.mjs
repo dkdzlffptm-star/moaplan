@@ -340,7 +340,7 @@ try {
       sheet.path?.fs === 12 &&
       (sheet.path?.h ?? 99) <= (w === 390 ? 62 : 80) &&
       sheet.bodyFs === 12 &&
-      sheet.next?.fs === 13 && sheet.note?.fs === 13 &&
+      !sheet.next && sheet.note?.fs === 13 &&
       (sheet.linkBtn
         ? sheet.loginNote?.fs === 12 && /Google로 로그인/.test(sheet.linkBtn?.text ?? '') && /③ 마이 › 고급에서 복원해야 이 계정에 남아요/.test(sheet.loginNote?.text ?? '')
         : sheet.demoNote) &&

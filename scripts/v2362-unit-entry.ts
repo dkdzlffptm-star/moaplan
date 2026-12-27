@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -56,8 +56,8 @@ check("② ProModal — 팀 패스 효용 한 줄이 경계 카드 **위**에서
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
   ok(glanceAt > 0, '경계 카드가 없다');
   const exAt = pro.indexOf('data-testid="pro-pass-example"');
-  ok(exAt > 0 && exAt < glanceAt, '효용 한 줄이 경계 카드 위에 없다');
-  const line = pro.slice(exAt, glanceAt);
+  ok(exAt > glanceAt && exAt < pro.indexOf('data-testid="pro-free-baseline"', glanceAt), '효용 한 줄이 경계 카드 안 맨 위에 없다(v23.144)');
+  const line = pro.slice(exAt, pro.indexOf('data-testid="pro-free-baseline"', exAt));
   ok(/계속 무료/.test(line), "'계속 무료'이 없다");
   ok(/마지막 날 정산/.test(line), "'마지막 날 정산'이 없다");
   ok(/총무/.test(line), "장면('총무')이 없다");

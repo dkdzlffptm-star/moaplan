@@ -116,6 +116,9 @@ try {
     await ctx.addInitScript(initScript);
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
+    /* v23.144 — 구글맵 데모 키가 회복되어 실지도가 뜬다. 이 검사는 OSM 자동 폴백(구글 불가) 상태의 안내 UI를 재는 계약이므로
+       구글 스크립트 요청을 끊어 폴백을 결정적으로 만든다(구글 성공 모드 계약은 v23.144 ①② 가 따로 본다). */
+    await p.route('**://maps.googleapis.com/**', (route) => route.abort()).catch(() => undefined);
     await enterGuest(p);
     await p.waitForTimeout(1200);
     await openSampleMap(p);

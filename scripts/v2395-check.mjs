@@ -198,13 +198,13 @@ try {
     if (!el) return null;
     const h = el.querySelector('h2');
     const r = el.getBoundingClientRect();
-    const step = document.querySelector('[data-testid="guest-sheet-next-step"]');
+    const step = document.querySelector('[data-testid="guest-sheet-steps"]');
     const backup = document.querySelector('[data-testid="guest-sheet-backup"]');
     return { nudge: el.getAttribute('data-nudge'), headline: (h?.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), step: (step?.innerText ?? '').replace(/\s+/g, ' ').trim(), backup: (backup?.innerText ?? '').replace(/\s+/g, ' ').trim(), backupH: backup ? Math.round(backup.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
   });
   record(
     "⑥-3 게스트 띠 탭 → 바로 저장·백업 시트(data-nudge=strip) · 첫 문장 '로그인 전, 백업 파일을 먼저 받아 두세요' · 1단계 백업 버튼 보임 · 넘침 0",
-    Boolean(stripSheet) && stripSheet?.nudge === 'strip' && stripSheet?.headline === '로그인 전, 백업 파일을 먼저 받아 두세요' && /1단계 — 백업 파일을 먼저 저장해 두세요/.test(stripSheet?.step ?? '') && /백업 파일로 저장하러 가기/.test(stripSheet?.backup ?? '') && (stripSheet?.backupH ?? 0) >= 40 && (stripSheet?.h ?? 999) <= 760 && (stripSheet?.scrollW ?? 999) <= 390,
+    Boolean(stripSheet) && stripSheet?.nudge === 'strip' && stripSheet?.headline === '로그인 전, 백업 파일을 먼저 받아 두세요' && /1단계 1\/2 백업 저장/.test(stripSheet?.step ?? '') && /백업 파일 저장/.test(stripSheet?.backup ?? '') && (stripSheet?.backupH ?? 0) >= 40 && (stripSheet?.h ?? 999) <= 760 && (stripSheet?.scrollW ?? 999) <= 390,
     stripSheet ? `nudge=${stripSheet.nudge} headline="${stripSheet.headline}" step="${stripSheet.step}" backup="${stripSheet.backup}" h=${stripSheet.h} · scrollW=${stripSheet.scrollW}` : '시트 안 열림',
   );
   await shot(p, '02b-guest-strip-sheet-390');

@@ -144,8 +144,8 @@ check('② 상태 글자색 토큰화 — ok.ink #0B6E3B(#E8F7EF 5.74:1) · warn
 /* ③ */
 check('③ 페이월(05·05b) 중첩 박스 다이어트 — 예시 2열 py-[1px] · 격자 px-2 py-0(안쪽 여백 4px↓) · 견본 줄 구분선·배경 제거(px-2 pb-1 pt-0.5) · 실측 대화상자 601→592 · 경계 카드 174→167 · 견본 줄 37→34', () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/rounded-lg bg-\[#F1F8F3\] px-1\.5 py-\[1px\]/.test(pro) && /rounded-lg bg-brand-50 px-1\.5 py-\[1px\]/.test(pro), '예시 2열 위아래 여백이 py-[1px] 이 아니다');
-  ok(/border-t border-\[#F2F4F6\] bg-\[#FBFCFD\] px-2 py-0" data-testid="pro-pass-unlocks"/.test(pro), '격자 상자 여백이 px-2 py-0 이 아니다');
+  ok(/grid grid-cols-\[1fr_1\.18fr\] gap-1\.5 px-2 pb-1 pt-1\.5" data-testid="pro-pass-example"/.test(pro) && /data-testid="pro-pass-free-box"/.test(pro) && /border-l border-\[#EEF1F5\] pl-2" data-testid="pro-pass-paid-box"/.test(pro), '예시 2열이 경계 카드 안 평평한 2열이 아니다(v23.144)');
+  ok(/border-t border-\[#EEF1F5\] px-2 py-0" data-testid="pro-pass-unlocks"/.test(pro) && !/bg-\[#FBFCFD\]/.test(pro), '해금 격자 배경을 걷은 같은 면(px-2 py-0)이 아니다');
   const prevAt = pro.indexOf('data-testid="pro-sample-previews"');
   ok(prevAt > 0, '견본 줄이 없다');
   const prev = pro.slice(prevAt - 260, prevAt + 80);
@@ -159,7 +159,7 @@ check('④ 게스트 저장 시트(09) 높이 다이어트 — 제목 mt-0.5 · 
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(/<h2 className="mt-0\.5 break-keep text-\[18px\] font-extrabold/.test(g), '제목 위 여백이 mt-0.5 가 아니다');
   ok(/className="mt-1\.5 border-t border-\[#EEF1F5\] pt-1\.5" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션 여백이 mt-1.5/pt-1.5 가 아니다');
-  ok(/<div className="mt-1">\s*<p\s*className="flex items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-brand-700"\s*data-testid="guest-sheet-next-step"/.test(g), '1단계 소제목 위 여백이 mt-1 이 아니다');
+  ok(!/data-testid="guest-sheet-next-step"/.test(g) && /data-testid="guest-sheet-steps"[\s\S]{0,140}role="status"/.test(g), '단계 칩 한 줄로의 구조 압축(v23.144: 다음 할 일 줄 제거)이 아니다');
   ok(/className="mt-1 text-\[12px\] leading-\[18px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로 위 여백이 mt-1 이 아니다');
   ok(/className="mt-2 flex gap-2 bg-white" data-testid="guest-save-summary"/.test(g), '요약 줄(평평한 흰 한 줄)은 그대로여야 한다');
   return '제목 mt-1→0.5 · 안전 섹션 mt-2/pt-2→1.5 · 1단계 mt-1.5→1 · 경로 mt-1.5→1 · 시트 433→423(−10px) · 안전 카드 127→121 · 스크롤 0';
@@ -184,8 +184,8 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.143$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(/^v23\.144$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23143:unit') && scripts.includes('verify:v23143') && scripts.includes('v23143-live-shots'), 'v23143 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23143:unit'].includes('v23143-unit-entry.ts'), 'unit 엔트리가 다르다');

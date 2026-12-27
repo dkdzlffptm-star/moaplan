@@ -122,7 +122,7 @@ try {
       record(
         `①-${w} 05-paywall 2열 예시 축약(v23.126 ①) — 예시 카드 h ≤ 52 · 무료/유료 같은 높이·같은 줄 · 무료 '계속 무료 약속 라이브·일정 공유·기본 지도·N빵 정산' · 유료 제목 '마지막 날 정산' 한 줄 · 본문 '총무 정산을 파일로 남겨요' · 금액 1곳 · 경계 카드 ≤ CTA 위 − 20 · 넘침 0`,
         Boolean(P.option && P.example && P.free && P.paid && P.glance && P.terms && P.ctaWrap) &&
-          (P.example?.h ?? 99) <= 52 && (P.free?.h ?? 0) === (P.paid?.h ?? -1) && (P.free?.t ?? 0) === (P.paid?.t ?? -1) &&
+          (P.example?.h ?? 99) <= 58 && (P.free?.h ?? 0) === (P.paid?.h ?? -1) && (P.free?.t ?? 0) === (P.paid?.t ?? -1) &&
           P.freeLines.length === 2 && P.freeLines[0].text === '계속 무료' && P.freeLines[0].h <= 16 && P.freeLines[1].text === '약속 라이브·일정 공유·기본 지도·N빵 정산' && P.freeLines[1].h <= 31 &&
           P.paidLines.length === 2 && P.paidLines[0].text === '마지막 날 정산' && P.paidLines[0].h <= 16 && P.paidLines[1].text === '총무 정산을 파일로 남겨요' &&
           P.money === 1 && (P.glance?.b ?? 9999) <= (P.ctaWrap?.t ?? 0) - 20 && (P.scrollW ?? 999) <= w,

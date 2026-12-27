@@ -143,8 +143,8 @@ try {
       `무료 ${pay.free?.left}~${pay.free?.w}px · 팀 패스 ${pay.paid?.left}~${pay.paid?.w}px`,
     );
     record(
-      `① ${w}px — 2열 칩이 경계 카드 위에서 60px 이내 · 한 곳 · 넘침 0`,
-      Boolean(pay.example) && (pay.example.bottom ?? 9999) <= (pay.card?.top ?? 0) + 1 && (pay.example.h ?? 99) <= (w === 390 ? 60 : 74) && pay.count === 1 && pay.scrollW <= w,
+      `① ${w}px — 2열 칩이 경계 카드 안 맨 위(v23.144 구조 통합) · 한 곳 · 넘침 0`,
+      Boolean(pay.example) && (pay.example.top ?? 0) >= (pay.card?.top ?? 0) - 1 && (pay.example.bottom ?? 0) <= (pay.card?.bottom ?? 0) && (pay.example.h ?? 99) <= (w === 390 ? 60 : 74) && pay.count === 1 && pay.scrollW <= w,
       `h=${pay.example?.h} · 카드 상단 ${pay.card?.top} · 넘침 ${pay.scrollW}`,
     );
     record(

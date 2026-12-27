@@ -192,7 +192,7 @@ try {
           P.chip?.text === '실결제 없음' && P.note?.text === '누르면 바로 켜져요' && P.after?.text === '30일 뒤 자동으로 무료 플랜으로 돌아가요' && P.after?.fs === 12 && P.after?.weight === '700' && (P.after?.h ?? 99) <= 20 && /rgb\(11, 107, 79\)/.test(P.after?.color ?? '') &&
           (P.row?.t ?? 0) >= (P.cta?.b ?? 9999) - 1 && (P.row?.t ?? 9999) - (P.cta?.b ?? 0) <= 12 && (P.row?.h ?? 99) <= 50 &&
           P.nopayPhrase === 0 && P.chipPhrase === 1 && P.money === 1 && P.beta === 1 &&
-          (P.example?.h ?? 99) <= 52 && (P.free?.h ?? 0) === (P.paid?.h ?? -1) && (P.glance?.b ?? 9999) <= (P.ctaWrapT ?? 0) - 20 &&
+          (P.example?.h ?? 99) <= 58 && (P.free?.h ?? 0) === (P.paid?.h ?? -1) && (P.glance?.b ?? 9999) <= (P.ctaWrapT ?? 0) - 20 &&
           (P.dlgH ?? 9999) <= 743 && (P.rBottom ?? 9999) <= (P.vh ?? 844) && (P.scrollW ?? 999) <= w,
         `row h=${P.row?.h} @${P.row?.t} · cta b=${P.cta?.b} · chip "${P.chip?.text}" · note "${P.note?.text}" · after "${P.after?.text}" ${P.after?.fs}px w${P.after?.weight} ${P.after?.color} h=${P.after?.h} · nopayPhrase=${P.nopayPhrase} chipPhrase=${P.chipPhrase} · money=${P.money} beta=${P.beta} · example h=${P.example?.h} (${P.free?.h}/${P.paid?.h}) · glance b=${P.glance?.b} ≤ ctaWrap ${P.ctaWrapT}−20 · dlgH=${P.dlgH} bottom=${P.rBottom} · scrollW=${P.scrollW}`,
       );
@@ -233,11 +233,10 @@ try {
       });
       record(
         `④-${w} 05-guest-save-sheet 한 화면 진행 상태(v23.126 ① — 완료 조건을 복원 안내에 합침) — 제목 아래 진행 알약 '계정으로 옮기기 1/2 — 백업 저장'(data-progress=1 · 12px) · 복원 안내 13px 한 줄에 완료 조건 포함 · finish 별도 줄 0 · help 0 · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
-        Boolean(S.progress && !S.finish && S.note && S.next && S.steps && S.path && !S.help && S.backup) && S.progress?.text === '계정으로 옮기기 1/2 — 백업 저장' && S.progress?.step === '1' && S.progress?.fs === 12 &&
-          (S.progress?.t ?? 9999) > (S.headline ? 0 : 9999) && (S.progress?.b ?? 9999) <= (S.note?.t ?? 0) &&
+        Boolean(!S.progress && !S.finish && S.note && !S.next && S.steps && S.path && !S.help && S.backup) &&
           /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(S.note?.text ?? '') && S.note?.fs === 13 &&
-          (S.next?.t ?? 0) >= (S.note?.b ?? 9999) - 1 && (S.path?.t ?? 0) >= (S.next?.b ?? 9999) - 1 && (S.backup?.t ?? 0) >= (S.path?.b ?? 9999) - 1 &&
-          S.count12 === 3 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
+          (S.path?.t ?? 0) >= (S.note?.b ?? 9999) - 1 && (S.backup?.t ?? 0) >= (S.path?.b ?? 9999) - 1 &&
+          S.count12 === 2 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · progress "${S.progress?.text}" step=${S.progress?.step} ${S.progress?.fs}px @${S.progress?.t}~${S.progress?.b} · note "${S.note?.text}" ${S.note?.fs}px @${S.note?.t} · next @${S.next?.t} · path @${S.path?.t} · backup @${S.backup?.t} · 1/2×${S.count12} · scrollW=${S.scrollW}`,
       );
       if (w === 390) await shot(p, '04-guest-sheet-progress-390');

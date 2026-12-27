@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Info, Loader2, MapPin, Maximize2, Plus } from 'lucide-react';
+import { Check, ExternalLink, Info, Loader2, MapPin, Maximize2, Plus } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { PlaceThumb } from './PlaceThumb';
 import { usePlaceThumbnails } from '../../hooks/usePlaceThumbnails';
@@ -239,6 +239,19 @@ export function PlaceDetailSheet({
                   )}
                 </span>
               </p>
+              {/* v23.144 ④ — 해외(OSM 기반) 장소는 평점·영업시간이 없으니, 이 정보가 나온 OpenStreetMap 원본을 바로 열 수 있게 한다. */}
+              {overseas && hasCoords && (
+                <a
+                  href={`https://www.openstreetmap.org/?mlat=${place?.lat}&mlon=${place?.lng}#map=17/${place?.lat}/${place?.lng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[32px] items-center gap-1 text-[12px] font-bold text-brand underline decoration-brand/40 underline-offset-2"
+                  data-testid={`${testIdPrefix}-osm-source`}
+                  aria-label={tr(`${place?.name ?? '장소'} OpenStreetMap 원본에서 보기`, `Open ${place?.name ?? 'place'} on OpenStreetMap`)}
+                >
+                  <ExternalLink size={12} aria-hidden="true" /> {tr('OpenStreetMap 원본에서 보기', 'Open on OpenStreetMap')}
+                </a>
+              )}
             </div>
 
             <MapOpenRow

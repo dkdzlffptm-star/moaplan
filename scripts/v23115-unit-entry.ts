@@ -55,7 +55,7 @@ check('① 05-guest-save-sheet·05i 색상 다이어트 — 중립 회색 통일
   ok(/px-1 text-\[13px\] font-semibold leading-snug text-ink-soft"\s*\n?\s*data-testid="guest-sheet-login-note"/.test(g.replace(/\n\s*/g, '\n')), '로그인 고지가 ink-soft 가 아니다');
   ok(/rounded-box bg-\[#F4F5F7\] px-3 py-1\.5 text-\[13px\] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-demo-note"/.test(g), '데모 고지가 중립 회색이 아니다');
   /* 색 포인트 — 메인 CTA(brand) · 카카오(#FEE500) · 다음 할 일(brand-700)만 */
-  ok(/data-testid="guest-sheet-next-step"[\s\S]{0,120}text-brand-700|text-\[13px\] font-bold leading-snug text-brand-700"/.test(g), '다음 할 일 브랜드 강조가 없다');
+  ok(/data-testid="guest-sheet-steps"[\s\S]{0,160}role="status"/.test(g), '단계 칩 줄이 role=status 가 아니다');
   ok(/bg-\[#FEE500\] py-2\.5 text-\[13px\] font-bold text-\[#191919\]/.test(g), '카카오 버튼 노랑이 바뀌었다');
   ok((g.match(/btn-primary/g) ?? []).length >= 2, '브랜드 주 버튼(btn-primary)이 줄었다');
   ok(/bg-brand\/70/.test(g), '2번째 진행 막대 브랜드가 사라졌다');
@@ -121,11 +121,11 @@ check("⑤ 결제 CTA 명확화 — '결제 없이 30일 체험 켜기' / 'Start
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.143' && BUILD_TAG === 'v23.143', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.144' && BUILD_TAG === 'v23.144', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(pkg.version === '0.8.144', pkg.version);
   for (const name of ['verify:v23115:unit', 'verify:v23115', 'v23115-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

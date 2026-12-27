@@ -200,13 +200,13 @@ try {
     if (!el) return null;
     const h = el.querySelector('h2');
     const r = el.getBoundingClientRect();
-    const step = document.querySelector('[data-testid="guest-sheet-next-step"]');
+    const step = document.querySelector('[data-testid="guest-sheet-steps"]');
     const backup = document.querySelector('[data-testid="guest-sheet-backup"]');
     return { nudge: el.getAttribute('data-nudge'), headline: (h?.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), step: (step?.innerText ?? '').replace(/\s+/g, ' ').trim(), backup: (backup?.innerText ?? '').replace(/\s+/g, ' ').trim(), backupH: backup ? Math.round(backup.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
   });
   record(
     "⑥-3 게스트 띠 탭 → 바로 저장·백업 시트(data-nudge=strip) · 첫 문장 '로그인 전, 백업 파일을 먼저 받아 두세요' · 1단계 백업 버튼 보임 · 넘침 0",
-    Boolean(stripSheet) && stripSheet?.nudge === 'strip' && stripSheet?.headline === '로그인 전, 백업 파일을 먼저 받아 두세요' && /1단계 — 백업 파일을 먼저 저장해 두세요/.test(stripSheet?.step ?? '') && /백업 파일로 저장하러 가기/.test(stripSheet?.backup ?? '') && (stripSheet?.backupH ?? 0) >= 40 && (stripSheet?.h ?? 999) <= 760 && (stripSheet?.scrollW ?? 999) <= 390,
+    Boolean(stripSheet) && stripSheet?.nudge === 'strip' && stripSheet?.headline === '로그인 전, 백업 파일을 먼저 받아 두세요' && /1단계 1\/2 백업 저장/.test(stripSheet?.step ?? '') && /백업 파일 저장/.test(stripSheet?.backup ?? '') && (stripSheet?.backupH ?? 0) >= 40 && (stripSheet?.h ?? 999) <= 760 && (stripSheet?.scrollW ?? 999) <= 390,
     stripSheet ? `nudge=${stripSheet.nudge} headline="${stripSheet.headline}" step="${stripSheet.step}" backup="${stripSheet.backup}" h=${stripSheet.h} · scrollW=${stripSheet.scrollW}` : '시트 안 열림',
   );
   await shot(p, '02b-guest-strip-sheet-390');
@@ -492,7 +492,7 @@ try {
       const col = [lis[0], lis[1]].map((el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
       return { count: lis.length, lastText: (last.innerText ?? '').replace(/\s+/g, ' ').trim(), cells, col, lastH: Math.round(last.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
     });
-    const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 1 && photoRow.cells[0].h === 24 && photoRow.cells[0].radius >= 4 && photoRow.cells[0].bg === 'rgb(255, 255, 255)' && photoRow.cells[0].left === photoRow.col[0]?.left && photoRow.cells[0].right === photoRow.col[1]?.right && photoRow.cells[0].text === '포토북 사진 담기 30장↑ 무제한' && photoRow.lastText === '포토북 사진 담기 30장↑ 무제한' && (photoRow.lastH ?? 99) <= 26 && (photoRow.scrollW ?? 999) <= w;
+    const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 1 && photoRow.cells[0].h === 24 && photoRow.cells[0].radius === 0 && photoRow.cells[0].bg === 'rgba(0, 0, 0, 0)' && photoRow.cells[0].left === photoRow.col[0]?.left && photoRow.cells[0].right === photoRow.col[1]?.right && photoRow.cells[0].text === '포토북 사진 담기 30장↑ 무제한' && photoRow.lastText === '포토북 사진 담기 30장↑ 무제한' && (photoRow.lastH ?? 99) <= 26 && (photoRow.scrollW ?? 999) <= w;
     record(
       w === 390
         ? "②-3 390px — '패스에서 열려요' 포토북 행 정렬 통일(v23.110 ②): 다른 칸과 같은 한 칸(24px)으로 라벨 왼쪽·값 오른쪽 · 첫 열 왼쪽선~둘째 열 오른쪽선에 정렬 · 문구 유지 · 넘침 0"

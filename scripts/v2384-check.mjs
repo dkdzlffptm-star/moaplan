@@ -210,10 +210,10 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.143 \(v23\.143\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.144 \(v23\.144\)/.test(body?.innerText ?? ''),
       };
     });
-    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.143 (v23.143)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
+    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.144 (v23.144)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
   }
 
   /* ③ 중요 고지 13px — 마이 게스트 경고 본문 */
@@ -271,7 +271,7 @@ try {
       });
       const okSheet =
         Boolean(sheet) &&
-        sheet.stepsNote?.fs === 13 && sheet.next?.fs === 13 && sheet.demoNote?.fs === 13 &&
+        sheet.stepsNote?.fs === 13 && !sheet.next && sheet.demoNote?.fs === 13 &&
         sheet.count === 1 &&
         (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 &&
         (sheet.h ?? 9999) <= 743 && sheet.scrollW <= w;

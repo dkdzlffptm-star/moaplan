@@ -65,7 +65,7 @@ check('② 00-home 0값 메타 — 점선 테두리 알약(rounded-full·border-
 check('③ 05-guest-save-sheet 디자인 토큰 통일 — 브랜드 워시 헤더 · 흰 경고 카드(20px·ring) · 브랜드 틴트 안전 카드(22px·#F3F8FF) · 자세히 18px · rounded-box 버튼', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
   /* v23.143 ② — 헤더 워시·회색 알약을 걷어 평문 헤더 + 구분선 섹션으로 인지 부하를 줄였다(박스 4 → CTA 1). */
-  ok(/className="flex items-start justify-between gap-2"/.test(g) && /rounded-full bg-white px-2 py-\[2px\] text-\[12px\] font-extrabold leading-4 text-brand-700 ring-1 ring-\[#B9D6FF\]"/.test(g), '시트 헤더(평문 + 진행 알약)가 아니다');
+  ok(/className="flex items-start justify-between gap-2"/.test(g) && !/guest-sheet-progress/.test(g) && /<h2 className="mt-0\.5 break-keep text-\[18px\]/.test(g), '시트 헤더(평문 + 제목 · v23.144 진행 알약 제거)가 아니다');
   ok(/className="mt-2 flex gap-2 bg-white" data-testid="guest-save-summary"/.test(g), '경고 요약 줄이 평평한 흰 한 줄이 아니다');
   ok(/className="mt-1.5 border-t border-\[#EEF1F5\] pt-1.5" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션이 구분선 섹션이 아니다');
   ok(/group mt-1\.5 border-t border-\[#F0F2F5\] pt-0\.5" data-testid="guest-sheet-more"/.test(g), '자세히 보기가 맨 아래 평평한 접기 줄이 아니다');
@@ -94,8 +94,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.134 (v23.134) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.143$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(/^v23\.144$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23134"/.test(scripts) && /"verify:v23134:unit"/.test(scripts) && /"v23134-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23134-live-shots.mjs'), 'v23134-live-shots 스크립트 파일이 없다');

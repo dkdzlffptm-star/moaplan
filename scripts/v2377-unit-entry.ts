@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -118,7 +118,7 @@ check('④ 게스트 시트 백업 버튼 — 그 자리에서 exportBackupFile(
   ok(openGroupAt > 0 && /className="btn-primary disabled:opacity-60"/.test(openGroup) && /data-testid="guest-sheet-link-google"/.test(openGroup) && /data-emphasis="primary"/.test(openGroup), '백업 완료 뒤 Google 버튼(2단계)이 주 버튼(btn-primary)이 아니다');
   ok(/data-emphasis="outline"/.test(foldBlock) && !/btn-primary/.test(foldBlock.split('guest-sheet-link-google')[1]?.split("</button>")[0] ?? ''), '접힌 상태의 Google 버튼이 보조(outline)가 아니다(v23.88 ②)');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(g), '백업 버튼 data-emphasis 전환이 없다');
-  ok(/const nextStep = dataMode === 'supabase' && backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 바뀌었다');
+  ok(/const nextStep = backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 바뀌었다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
   ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g), '자동 이관 아님 안내가 사라졌다');
   /* 호출부 3곳이 user 를 넘긴다 */

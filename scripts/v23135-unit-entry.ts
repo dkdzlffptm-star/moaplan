@@ -65,7 +65,7 @@ check('① 05b 페이월 구분 카드 다이어트 — 요약 칩 3개 한 줄 
 /* ② */
 check('② 05 하단 요약 상자 — 옅은 회색 카드(#F6F8FB·ring #E4EAF2) · 실결제 없음·누르면 바로 켜져요·30일 뒤 무료 복귀 유지', () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/className="mt-1\.5 rounded-\[14px\] bg-\[#F6F8FB\] px-2 py-1 ring-1 ring-\[#E4EAF2\] text-center"\s*\n?\s*data-testid="pro-cta-note-row"/.test(pro), '하단 요약 상자가 옅은 회색 카드가 아니다');
+  ok(/className="mt-1\.5 px-2 text-center"\s*\n?\s*data-testid="pro-cta-note-row"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'v23.144 하단 요약이 평평한 두 줄(상자 없음)이 아니다');
   ok(!/bg-\[#FFF9EC\] px-2 py-1 ring-1 ring-\[#FBE7B5\]/.test(pro), '옛 노란 상자가 남았다');
   ok(pro.includes("'실결제 없음'") && pro.includes("'누르면 바로 켜져요'") && pro.includes("'30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '요약 상자 문구가 바뀌었다');
   return 'pro-cta-note-row #F6F8FB ring #E4EAF2 · 실결제 없음 · 누르면 바로 켜져요 · 30일 뒤 무료 복귀';
@@ -109,8 +109,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.143$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(/^v23\.144$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23135"/.test(scripts) && /"verify:v23135:unit"/.test(scripts) && /"v23135-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23135-live-shots.mjs'), 'v23135-live-shots 스크립트 파일이 없다');

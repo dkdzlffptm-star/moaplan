@@ -55,7 +55,7 @@ check('② 05-guest-save-sheet 인지 부하 다이어트 — 헤더 워시·회
   ok(/className="flex items-start justify-between gap-2"/.test(g), '평문 헤더 행이 아니다');
   ok(/className="flex items-center gap-1 text-\[12px\] font-bold leading-4 text-ink-soft"/.test(g) && /게스트로 둘러보는 중/.test(g), '게스트 평문 줄이 없다');
   ok(!/rounded-full bg-\[#EEF1F5\] px-2\.5 py-0\.5 text-\[12px\] font-extrabold text-ink-soft/.test(g), '회색 게스트 알약이 남았다');
-  ok(/className="mt-1 inline-flex items-center gap-1 rounded-full bg-white px-2 py-\[2px\] text-\[12px\] font-extrabold leading-4 text-brand-700 ring-1 ring-\[#B9D6FF\]"\s*data-testid="guest-sheet-progress"/.test(g), '진행 알약이 없다');
+  ok(!/guest-sheet-progress/.test(g) && /data-testid="guest-sheet-steps"[\s\S]{0,200}role="status"/.test(g), 'v23.144 진행 알약 제거·단계 칩 role=status 가 아니다');
   ok(/className="mt-2 flex gap-2 bg-white" data-testid="guest-save-summary"/.test(g), '평평한 요약 줄이 아니다');
   ok(!/rounded-\[20px\] bg-white px-3 py-1\.5 ring-1 ring-\[#E3E8EF\]/.test(g), '경고 요약 박스(ring)가 남았다');
   ok(/className="mt-1.5 border-t border-\[#EEF1F5\] pt-1.5" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션(구분선)이 아니다');
@@ -80,7 +80,7 @@ check('② 05-guest-save-sheet 인지 부하 다이어트 — 헤더 워시·회
     '지금 해 두면 안전해요',
     "게스트로 둘러보는 중",
   ]) ok(g.includes(t), `사실 문구가 빠졌다: ${t}`);
-  for (const id of ['guest-save-summary', 'guest-sheet-progress', 'guest-sheet-safe-card', 'guest-sheet-steps', 'guest-sheet-steps-note', 'guest-sheet-next-step', 'guest-sheet-backup-path', 'guest-sheet-backup', 'guest-sheet-more', 'guest-sheet-login-fold', 'guest-save-where', 'guest-save-risk', 'guest-save-keep']) {
+  for (const id of ['guest-save-summary', 'guest-sheet-safe-card', 'guest-sheet-steps', 'guest-sheet-steps-note', 'guest-sheet-backup-path', 'guest-sheet-backup', 'guest-sheet-more', 'guest-sheet-login-fold', 'guest-save-where', 'guest-save-risk', 'guest-save-keep']) {
     ok(g.includes(`data-testid="${id}"`), `testid 가 빠졌다: ${id}`);
   }
   return '워시·회색 알약·3박스(요약/안전/자세히)+로그인 접기 박스 → 평문 헤더 + 평평한 줄·구분선 섹션 · CTA 1박스 · 자세히 맨 아래 · 사실·경로·testid 13종 유지';
@@ -128,8 +128,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.143$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(/^v23\.144$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23139"/.test(scripts) && /"verify:v23139:unit"/.test(scripts) && /"v23139-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23139-check.mjs') && existsSync('scripts/v23139-live-shots.mjs') && existsSync('scripts/v23139-unit-entry.ts'), 'v23139 검사 파일이 없다');

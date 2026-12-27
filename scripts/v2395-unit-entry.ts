@@ -47,8 +47,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -83,10 +83,10 @@ check('③ 페이월 상단 요약부 압축 — 여백·격자 축소(3,900원 
   ok(/<div className="mt-0" data-testid="pro-free-note">/.test(pro), '무료 한도 기준 줄 상자(pro-free-note)가 격자 안 한 줄 상자가 아니다(v23.126 ② mt-0)');
   ok(/<p className="text-\[12px\] leading-snug text-ink-soft" data-testid="pro-free-basis">/.test(pro), '무료 한도 문단이 leading-snug 가 아니다');
   ok(/w-full rounded-2xl border px-3 py-1 text-left transition-all/.test(pro), '옵션 카드 세로 여백이 v23.126 ② 규칙(px-3 py-1)이 아니다');
-  ok(/<div className="mt-1 grid grid-cols-\[1fr_1\.18fr\] gap-1\.5" data-testid="pro-pass-example">/.test(pro), '2열 예시 카드 여백이 v23.126 ② 규칙(mt-1)이 아니다');
+  ok(/<div className="grid grid-cols-\[1fr_1\.18fr\] gap-1\.5 px-2 pb-1 pt-1\.5" data-testid="pro-pass-example">/.test(pro), '2열 예시가 경계 카드 안(pt-1.5 pb-1)이 아니다(v23.144)');
   ok(/<div className="mt-0\.5 overflow-hidden rounded-xl border border-\[#E5E8EB\]" data-testid="pro-compare-glance">/.test(pro), '경계 카드 여백이 mt-0.5 가 아니다');
-  ok(/<div className="border-b border-\[#EEF1F5\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pro), '기준 줄 상자 컨테이너가 아니다');
-  ok(/<div className="flex items-center justify-center gap-1 bg-\[#F4F9F6\] px-1 py-\[1px\]" data-testid="pro-status-now-row">/.test(pro) && /data-testid="pro-status-launch"/.test(pro) && !/pro-status-launch-row/.test(pro), 'v23.126 ② 한 줄 상태 띠(지금 → 출시 후)가 없다');
+  ok(/<div className="border-t border-\[#EEF1F5\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pro), '기준 줄 상자 컨테이너가 아니다');
+  ok(/<div className="flex items-center justify-center gap-1 px-1 py-\[1px\]" data-testid="pro-status-now-row">/.test(pro) && !/bg-\[#F4F9F6\]/.test(pro) && /data-testid="pro-status-launch"/.test(pro) && !/pro-status-launch-row/.test(pro), 'v23.144 한 줄 상태 띠(평평 · 지금 → 출시 후)가 없다');
   ok(/<ul className="mt-0\.5 grid grid-cols-2 gap-x-1 gap-y-\[2px\] text-\[12px\]">/.test(pro), "'패스에서 열려요' 격자 간격이 v23.126 ② 규칙(gap-y 2px)이 아니다");
   /* v23.99 ④ 계약 갱신 — 포토북 단독 가로 행이 col-span-2 grid 두 칸(h-6)으로 바뀌었다
      v23.110 ② 계약 갱신 — 빈 반쪽 칸을 없애고 다른 칸과 같은 한 칸(col-span-2 · flex justify-between · h-6 24px)으로 정렬을 통일했다 */

@@ -73,11 +73,11 @@ check('③ 05-guest-save-sheet 첫인상 슬림화 — 헤더 pt-4·pb-1.5 · h2
   /* v23.143 ② — 헤더 워시를 걷고 평문 헤더(게스트 줄 → 제목 → 진행 알약)로 정리. */
   ok(/className="flex items-start justify-between gap-2"/.test(g) && /className="flex items-center gap-1 text-\[12px\] font-bold leading-4 text-ink-soft"/.test(g), '평문 헤더가 아니다');
   ok(/<h2 className="mt-0.5 break-keep text-\[18px\] font-extrabold leading-snug tracking-tight text-ink">/.test(g), '제목 위 여백이 mt-1 이 아니다');
-  ok(/className="mt-1 inline-flex items-center gap-1 rounded-full bg-white px-2 py-\[2px\] text-\[12px\] font-extrabold leading-4 text-brand-700 ring-1 ring-\[#B9D6FF\]"/.test(g), '진행 알약 위 여백이 mt-1 이 아니다');
+  ok(!/guest-sheet-progress/.test(g) && /data-testid="guest-sheet-steps"[\s\S]{0,200}role="status"/.test(g), 'v23.144 진행 알약 제거·단계 칩 role=status 가 아니다');
   ok(/className="mt-2 flex gap-2 bg-white" data-testid="guest-save-summary"/.test(g), '평평한 요약 줄이 아니다');
   ok(/className="mt-1.5 border-t border-\[#EEF1F5\] pt-1.5" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션(구분선)이 아니다');
-  ok(/mt-1 flex flex-wrap items-center gap-1 text-\[12px\] font-bold leading-4 text-ink-soft" data-testid="guest-sheet-steps"/.test(g), '단계 칩 mt-1 이 아니다');
-  ok(/<div className="mt-1">\s*<p\s*className="flex items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-brand-700"/.test(g), '1단계 소제목 mt-1 이 아니다(v23.143 다이어트)');
+  ok(/mt-1 flex flex-wrap items-center gap-1 text-\[12px\] font-bold leading-4 text-ink-soft"\s*\n\s*data-testid="guest-sheet-steps"/.test(g), '단계 칩 mt-1 이 아니다');
+  ok(!/guest-sheet-next-step/.test(g), '1단계 소제목 줄이 남았다(v23.144)');
   ok(/mt-1 text-\[12px\] leading-\[18px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로 여백 계약이 바뀌었다(v23.143 다이어트 mt-1)');
   /* 사실 유지 */
   for (const t of ['이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요', '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료', '다운로드 › moaplan-backup-날짜.json', "마이 › '백업 파일에서 복원'", '1/2 백업 저장', '2/2 로그인 → 복원']) {
@@ -105,8 +105,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.143$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(/^v23\.144$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23137"/.test(scripts) && /"verify:v23137:unit"/.test(scripts) && /"v23137-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23137-live-shots.mjs'), 'v23137-live-shots 스크립트 파일이 없다');

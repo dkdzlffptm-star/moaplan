@@ -62,7 +62,7 @@ check("② 05-paywall-boundary 접힌 상태 요약 다이어트 — 한 줄 상
   const nowRowAt = pro.indexOf('data-testid="pro-status-now-row"');
   ok(nowRowAt > 0, 'pro-status-now-row 가 없다');
   const rowBlock = pro.slice(nowRowAt - 300, nowRowAt + 1800);
-  ok(/flex items-center justify-center gap-1 bg-\[#F4F9F6\] px-1 py-\[1px\]/.test(rowBlock), '한 줄 띠 컨테이너(flex 한 줄 · bg #F4F9F6 · px-1 py-[1px])가 아니다');
+  ok(/flex items-center justify-center gap-1 px-1 py-\[1px\]/.test(rowBlock) && !/bg-\[#F4F9F6\]/.test(rowBlock), 'v23.144 한 줄 띠 컨테이너(flex 한 줄 · 평평 · px-1 py-[1px])가 아니다');
   ok(rowBlock.includes('data-testid="pro-status-now"') && rowBlock.includes('data-testid="pro-status-launch"'), '두 상태(now·launch)가 같은 띠 안에 없다');
   ok(!/pro-status-launch-row/.test(pro), '옛 두 띠(launch-row) 분리가 남았다');
   ok((rowBlock.match(/whitespace-nowrap/g) ?? []).length >= 2, '상태 문단이 한 줄 고정(whitespace-nowrap)이 아니다');
@@ -169,11 +169,11 @@ check("⑤ 06b '복원 뒤 확인' 줄 노출 — 마이 체크리스트 아래 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.143' && BUILD_TAG === 'v23.143', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.144' && BUILD_TAG === 'v23.144', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(pkg.version === '0.8.144', pkg.version);
   for (const name of ['verify:v23113:unit', 'verify:v23113', 'v23113-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   for (const name of ['verify:v23104:unit', 'verify:v23104', 'v23104-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -52,7 +52,7 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
 /* ② */
 check('② 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(home-date-row · home-stats) · pt-2 · 필터 mt-2 py-1.5 · 예시 안내 mt-1 py-0.5', () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/<section className="pt-2" data-testid="home-head">/.test(hs), '홈 헤더 섹션이 pt-2 · home-head 가 아니다');
+  ok(/<section className="pt-1\.5" data-testid="home-head">/.test(hs), '홈 헤더 섹션이 pt-1.5 · home-head 가 아니다(v23.144)');
   ok(/data-testid="home-date-row"/.test(hs) && /data-testid="home-stats"/.test(hs), '날짜·일정 수 한 줄(home-date-row/home-stats)이 없다');
   const rowAt = hs.indexOf('data-testid="home-date-row"');
   const rowBlock = hs.slice(rowAt, rowAt + 700);
@@ -60,7 +60,7 @@ check('② 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(hom
   ok(/t\('home\.statsPrefix'\)/.test(rowBlock) && /t\('home\.statsSuffix'/.test(rowBlock), '일정 수가 같은 줄 안에 없다');
   ok(/<h1 className="mt-1 text-\[24px\] font-extrabold leading-\[32px\] tracking-\[-0\.03em\] text-ink">/.test(hs), 'h1 클래스가 바뀌었다(v23.134 개편 24px)');
   ok(/<p className="mt-0 text-\[12px\] leading-\[15px\] text-ink-soft" data-testid="home-purpose">/.test(hs), 'home-purpose 가 mt-0 이 아니다');
-  ok(/class="sticky top-\[calc\(env\(safe-area-inset-top,0px\)\+53px\)\] z-20 -mx-4 mt-2 transform-gpu border-b border-\[#EEF1F5\] bg-surface px-4 py-1\.5 dark:border-white\/10"/.test(hs) || /mt-2 transform-gpu border-b border-\[#EEF1F5\] bg-surface px-4 py-1\.5/.test(hs), '필터 바 여백(mt-2 py-1.5)이 아니다');
+  ok(/class="sticky top-\[calc\(env\(safe-area-inset-top,0px\)\+53px\)\] z-20 -mx-4 mt-1\.5 transform-gpu border-b border-\[#EEF1F5\] bg-surface px-4 py-1\.5 dark:border-white\/10"/.test(hs) || /mt-1\.5 transform-gpu border-b border-\[#EEF1F5\] bg-surface px-4 py-1\.5/.test(hs), '필터 바 여백(mt-2 py-1.5)이 아니다');
   ok(/className="mt-1 flex w-full items-center gap-1\.5 px-1 py-0\.5 text-left text-\[12px\] font-semibold leading-snug text-ink-soft/.test(hs), '예시 안내 한 줄이 mt-1 py-0.5 가 아니다');
   ok(/guestLive && \(plans\?\.length \?\? 0\) === 0 && \(/.test(hs) && /data-testid="home-store-chip"/.test(hs), '게스트 저장 칩 분기가 바뀌었다');
   const chk = read('scripts/v23104-check.mjs');
@@ -87,8 +87,8 @@ check("③ 05 페이월 — CTA '결제 없이 30일 체험 켜기' · 무료 �
   ok(!/AI 계정당 2회 · 영수증 일정당 3장/.test(pm), '상단 안내에 무료 한도 숫자가 아직 되풀이된다');
   ok(!/포토북은 일정당 30장까지 무료예요/.test(pm), '상단 안내에 포토북 30장 숫자가 아직 있다');
   /* 지금(초록 띠) / 출시 후(호박 띠) 분리 */
-  ok(/<div className="border-b border-\[#EEF1F5\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pm), '기준 줄 상자 컨테이너가 아니다');
-  ok(/<div className="flex items-center justify-center gap-1 bg-\[#F4F9F6\] px-1 py-\[1px\]" data-testid="pro-status-now-row">/.test(pm) && !/pro-status-launch-row/.test(pm), 'v23.126 ② 한 줄 상태 띠(초록 배경 한 줄 · 두 띠 분리 없음)가 아니다');
+  ok(/<div className="border-t border-\[#EEF1F5\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pm), '기준 줄 상자 컨테이너가 아니다');
+  ok(/<div className="flex items-center justify-center gap-1 px-1 py-\[1px\]" data-testid="pro-status-now-row">/.test(pm) && !/bg-\[#F4F9F6\]/.test(pm) && !/pro-status-launch-row/.test(pm), 'v23.144 한 줄 상태 띠(평평 · 두 띠 분리 없음)가 아니다');
   ok(/tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pm), '기준 줄(지금) 문구가 바뀌었다');
   ok(/tr\('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10'\)/.test(pm), '기준 줄(출시 후) 문구가 바뀌었다');
   const outsideTerms = pm.replace(/<details[\s\S]*?<\/details>/g, '');

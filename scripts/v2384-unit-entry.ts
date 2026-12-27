@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -112,7 +112,7 @@ check('④ 중요 고지 13px 상향 + 게스트 시트 하단 밀도 — 로그
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(/text-\[13px\] font-semibold leading-snug text-ink-soft"\s*\n?\s*data-testid="guest-sheet-login-note"/.test(g.replace(/\n\s*/g, '\n')) || /px-1 text-\[13px\] font-semibold leading-snug text-ink-soft/.test(g), '로그인 고지가 13px 이 아니다(v23.126 ① 중립 회색)');
   ok(/text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g), '복원 안내(steps-note)가 13px 이 아니다(v23.126 ① 중립 회색)');
-  ok(/className="flex items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-brand-700"\s*\n?\s*data-testid="guest-sheet-next-step"/.test(g), '다음 할 일(next-step)이 13px 이 아니다(v23.110 ② 상자 없이)');
+  ok(/data-testid="guest-sheet-steps"[\s\S]{0,200}role="status"/.test(g) && !/guest-sheet-next-step/.test(g), '단계 칩 한 줄 role=status(v23.144)가 아니다');
   ok(/rounded-box bg-\[#F4F5F7\] px-3 py-1\.5 text-\[13px\] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-demo-note"/.test(g), '데모 고지가 13px 이 아니다(v23.126 ① 중립 회색)');
   ok(/data-testid="guest-sheet-login-group"/.test(g) && /border-t border-\[#EEF1F5\] pt-2/.test(g), '1단계/2단계 구분선 그룹이 없다');
   ok(/data-testid="guest-sheet-login-note"/.test(g) && /복원하면 계정에 남아요/.test(g), '복원 문장이 사라졌다');

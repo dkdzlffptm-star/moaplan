@@ -107,7 +107,7 @@ try {
         const fgOf = (el) => (el ? getComputedStyle(el).color : null);
         const sum = q('guest-save-summary'); const safe = q('guest-sheet-safe-card');
         const steps = q('guest-sheet-steps'); const step1 = steps?.querySelector('[data-step="1"]');
-        const pill = dlg.querySelector('p.rounded-full');
+        const pill = q('guest-sheet-progress');
         const note = q('guest-sheet-steps-note'); const path = q('guest-sheet-backup-path');
         const demo = q('guest-sheet-demo-note');
         const next = q('guest-sheet-next-step'); const backup = q('guest-sheet-backup');
@@ -126,10 +126,10 @@ try {
       });
       record(
         `①-${w} 05-guest-save-sheet 색상 다이어트(v23.143 ② — 경고 평평한 흰 줄 #FFFFFF · 안전 섹션 배경 투명(구분선) · 진행 알약 white · 단계 칩 white) · 옛 노랑/초록/파랑 틴트 0 · 본문 ink/ink-soft · CTA brand · 스크롤 0 · h ≤ 743`,
-        Boolean(C) && C.sumBg === 'rgb(255, 255, 255)' && C.safeBg === 'rgba(0, 0, 0, 0)' && C.step1Bg === 'rgb(255, 255, 255)' && C.pillBg === 'rgb(255, 255, 255)' &&
+        Boolean(C) && C.sumBg === 'rgb(255, 255, 255)' && C.safeBg === 'rgba(0, 0, 0, 0)' && C.step1Bg === 'rgb(255, 255, 255)' && C.pillBg === null &&
           C.tinted === 0 && C.sumColor === 'rgb(25, 31, 40)' && C.noteColor === 'rgb(78, 89, 104)' && C.pathColor === 'rgb(78, 89, 104)' &&
           /데모에서는 계정 연결이 꺼져 있어요/.test(C.demoText ?? '') && C.demoBg === 'rgb(244, 245, 247)' && C.demoColor === 'rgb(78, 89, 104)' &&
-          C.nextColor === 'rgb(22, 85, 186)' && C.backupBg === 'rgb(23, 95, 214)' && /백업 파일로 저장하러 가기/.test(C.backupText ?? '') &&
+          C.nextColor === null && C.backupBg === 'rgb(23, 95, 214)' && /백업 파일 저장/.test(C.backupText ?? '') &&
           (C.scrollH ?? 9999) <= (C.clientH ?? 0) + 1 && (C.h ?? 9999) <= 743 && (C.scrollW ?? 999) <= w,
         C ? `sum bg=${C.sumBg} color=${C.sumColor} · safe bg=${C.safeBg} · step1 bg=${C.step1Bg} · pill bg=${C.pillBg} · tinted=${C.tinted} · note=${C.noteColor} · path=${C.pathColor} · demo bg=${C.demoBg} color=${C.demoColor} · next=${C.nextColor} · backup=${C.backupBg} · h=${C.h} scroll=${C.scrollH}/${C.clientH} · scrollW=${C.scrollW}` : '시트 없음',
       );

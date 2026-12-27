@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -57,7 +57,7 @@ check("② 게스트 시트 녹색 박스 축약 — '1/2 백업 저장'(전 없
   ok(/1\/2 백업 저장 완료/.test(g) && /1\/2 백업 저장 확인 전/.test(g) && /2\/2 로그인 → 복원/.test(g), '완료·확인 전·2/2 칩 문구가 바뀌었다');
   ok(/다운로드 › moaplan-backup-날짜\.json/.test(g) && /마이 › '백업 파일에서 복원'/.test(g), '백업 경로 상자 두 줄이 바뀌었다');
   ok(/복원하면 계정에 남아요/.test(g), '복원 안내 한 줄이 사라졌다');
-  ok(/data-testid="guest-sheet-next-step"[\s\S]{0,220}?role="status"/.test(g), '다음 단계 띠가 role=status 가 아니다');
+  ok(/data-testid="guest-sheet-steps"[\s\S]{0,220}?role="status"/.test(g), '단계 칩 줄이 role=status 가 아니다');
   ok(/data-testid="guest-sheet-steps-bar"/.test(g) && /data-testid="guest-sheet-steps"/.test(g), '진행 막대·단계 칩이 없다');
   return "칩 '1/2 백업 저장' · '아직 없어요' 제거 · 마지막 백업은 lastBackupAt && · 경로 2줄·복원 안내 유지";
 });

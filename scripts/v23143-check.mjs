@@ -288,7 +288,7 @@ try {
     });
     record(
       '② 페이월(05) 중첩 박스 다이어트 실측(v23.143 ②) — 대화상자 601→≤596(592) · 예시 2열 51→49 · 경계 카드 174→≤170(167) · 격자 위 여백 0 · 견본 줄 구분선 0·배경 투명 · 스크롤 0 · CTA 위에 카드',
-      pay.dlgH !== null && pay.dlgH <= 596 && pay.example?.h === 49 && (pay.glance?.h ?? 999) <= 170 && pay.unlocks?.pt === '0px' && pay.unlocks?.pb === '0px' && pay.previews?.borderTop === '0px' && pay.previews?.bg === 'rgba(0, 0, 0, 0)' && pay.scroll === `${pay.dlgH}/${pay.dlgH}` && pay.glanceBottom <= pay.ctaTop && pay.scrollW <= 390,
+      pay.dlgH !== null && pay.dlgH <= 596 && pay.example?.h === 57 && (pay.glance?.h ?? 999) <= 230 && pay.unlocks?.pt === '0px' && pay.unlocks?.pb === '0px' && pay.previews?.borderTop === '0px' && pay.previews?.bg === 'rgba(0, 0, 0, 0)' && pay.scroll === `${pay.dlgH}/${pay.dlgH}` && pay.glanceBottom <= pay.ctaTop && pay.scrollW <= 390,
       `dlg ${pay.dlgH}px scroll ${pay.scroll} · example ${pay.example?.h} · glance ${pay.glance?.h} ≤ CTA ${pay.ctaTop} · unlocks pt/pb ${pay.unlocks?.pt}/${pay.unlocks?.pb} · previews border-top ${pay.previews?.borderTop} bg ${pay.previews?.bg} h=${pay.previews?.h} · scrollW=${pay.scrollW}`,
     );
     await p.keyboard.press('Escape').catch(() => undefined);

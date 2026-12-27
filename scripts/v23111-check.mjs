@@ -246,8 +246,8 @@ try {
       record(
         `③-${w} 페이월 띠 톤 다운(v23.126 한 줄 통합) — '${NOW}' 12px 700 rgb(58,123,100) · 출시 후 600 rgb(138,106,36) · 한 줄 띠(rgb(244,249,246))에 나란히(같은 줄) · 각 h ≤ 16 · CTA '결제 없이 30일 체험 켜기' · 넘침 0`,
         Boolean(T.now && T.launch && T.nowRow && !T.launchRow && T.cta) &&
-          T.now?.text === NOW && T.now?.weight === '700' && T.now?.color === 'rgb(58, 123, 100)' && T.nowRow?.bg === 'rgb(244, 249, 246)' && (T.now?.h ?? 99) <= 16 &&
-          T.launch?.weight === '600' && T.launch?.color === 'rgb(138, 106, 36)' && T.nowRow?.bg === 'rgb(244, 249, 246)' && (T.launch?.h ?? 99) <= 16 &&
+          T.now?.text === NOW && T.now?.weight === '700' && T.now?.color === 'rgb(58, 123, 100)' && T.nowRow?.bg === 'rgba(0, 0, 0, 0)' && (T.now?.h ?? 99) <= 16 &&
+          T.launch?.weight === '600' && T.launch?.color === 'rgb(138, 106, 36)' && T.nowRow?.bg === 'rgba(0, 0, 0, 0)' && (T.launch?.h ?? 99) <= 16 &&
           Math.abs((T.now?.t ?? 0) - (T.launch?.t ?? 99)) <= 2 &&
           /^출시 후 1명 결제 · 최대 10명$/.test(T.launch?.text ?? '') &&
           T.cta?.text === '결제 없이 30일 체험 켜기' && (T.baseline?.h ?? 99) <= 24 && T.overflowX === false && (T.scrollW ?? 999) <= w,

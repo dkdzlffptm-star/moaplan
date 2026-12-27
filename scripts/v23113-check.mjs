@@ -171,7 +171,7 @@ try {
       const okFold =
         Boolean(R.pos && R.now && R.launch && R.nowRow && R.baseline && R.glance && R.cta) &&
         R.pos?.lines === 1 && R.pos?.text === '링크 하나로 일행과 함께 — 팀 패스는 한도 없이' && R.pos?.fs === 12 &&
-        R.launchRow === null && R.nowRow?.bg === 'rgb(244, 249, 246)' &&
+        R.launchRow === null && R.nowRow?.bg === 'rgba(0, 0, 0, 0)' &&
         R.now?.text === '지금 베타 · 이 기기만' && R.launch?.text === '출시 후 1명 결제 · 최대 10명' &&
         R.now?.fs === 12 && R.launch?.fs === 12 && R.now?.weight === '700' && R.launch?.weight === '600' &&
         R.now?.color === 'rgb(58, 123, 100)' && R.launch?.color === 'rgb(138, 106, 36)' &&

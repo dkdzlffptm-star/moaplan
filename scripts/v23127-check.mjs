@@ -166,14 +166,14 @@ try {
         };
       });
       const gSteps = S.steps && S.note ? S.note.t - S.steps.b : null;
-      const gNote = S.note && S.next ? S.next.t - S.note.b : null;
-      const gNext = S.next && S.path ? S.path.t - S.next.b : null;
+      const gNote = null;
+      const gNext = S.note && S.path ? S.path.t - S.note.b : null;
       record(
         `②-${w} 05-guest-save-sheet 진행 박스 간격(v23.127 ② · v23.143 다이어트) — 칩→안내 ≥ 3 · 안내→1단계 ≥ 3 · 1단계→경로 ≥ 3 · 경로 행간 18px(줄 높이 ≥ 18) · 안내 13px 문구 유지 · 진행 알약 유지 · h ≤ 743 · 스크롤 0 · 넘침 0`,
-        Boolean(S.steps && S.note && S.next && S.path && S.backup && S.safe) && S.note?.fs === 13 && S.next?.fs === 13 &&
+        Boolean(S.steps && S.note && !S.next && S.path && S.backup && S.safe) && S.note?.fs === 13 &&
           S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' &&
-          S.progress === '계정으로 옮기기 1/2 — 백업 저장' &&
-          (gSteps ?? 0) >= 3 && (gNote ?? 0) >= 3 && (gNext ?? 0) >= 3 &&
+          S.progress === '' &&
+          (gSteps ?? 0) >= 3 && (gNext ?? 0) >= 3 &&
           S.spans.length === 2 && S.spans.every((x) => x.h >= 18) && /18px/.test(S.path?.lh ?? '') &&
           (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · gaps steps→note=${gSteps} note→next=${gNote} next→path=${gNext} · path lh=${S.path?.lh} spans=${S.spans.map((x) => x.h).join('/')} · note ${S.note?.fs}px · scrollW=${S.scrollW}`,

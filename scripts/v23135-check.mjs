@@ -121,7 +121,7 @@ try {
       });
       record(
         `①a-${w} 05 하단 요약 상자 — 옅은 회색 카드(rgb(246,248,251)) · '누르면 바로 켜져요'(rgb(107,74,8)) · '30일 뒤 자동으로 무료 플랜으로 돌아가요'(rgb(11,107,79)) · h ≤ 50 · 넘침 0`,
-        closed.rowBg === 'rgb(246, 248, 251)' && /rgb\(107, 74, 8\)/.test(closed.noteColor ?? '') && /rgb\(11, 107, 79\)/.test(closed.afterColor ?? '') && closed.afterText === '30일 뒤 자동으로 무료 플랜으로 돌아가요' && (closed.rowH ?? 99) <= 50,
+        closed.rowBg === 'rgba(0, 0, 0, 0)' && /rgb\(107, 74, 8\)/.test(closed.noteColor ?? '') && /rgb\(11, 107, 79\)/.test(closed.afterColor ?? '') && closed.afterText === '30일 뒤 자동으로 무료 플랜으로 돌아가요' && (closed.rowH ?? 99) <= 50,
         `rowBg=${closed.rowBg} h=${closed.rowH} · note=${closed.noteColor} · after=${closed.afterColor} "${closed.afterText}"`,
       );
       await shot(p, `05-paywall-summary-${w}`);

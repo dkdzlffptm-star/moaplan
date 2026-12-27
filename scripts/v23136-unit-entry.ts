@@ -42,7 +42,7 @@ check('① 05b 페이월 하단 3중 적층 정리 — pro-footer-meta 한 줄(�
   ok(!/mt-1\.5 flex items-center justify-center gap-2/.test(pro), '옛 복원 단독 줄이 남아 있다(3층)');
   const noteAt = pro.indexOf('data-testid="pro-cta-note-row"');
   ok(noteAt > 0 && noteAt < metaAt, '고지 상자가 메타 행 위에 있지 않다');
-  ok(/className="mt-1\.5 rounded-\[14px\] bg-\[#F6F8FB\] px-2 py-1 ring-1 ring-\[#E4EAF2\] text-center"/.test(pro), '고지 상자 스타일이 바뀌었다');
+  ok(/className="mt-1\.5 px-2 text-center"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'v23.144 고지 줄이 평평한 두 줄이 아니다');
   for (const t of ["'실결제 없음'", "'누르면 바로 켜져요'", "'30일 뒤 자동으로 무료 플랜으로 돌아가요'", "'아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요'", "'패스 복원'"]) {
     ok(pro.includes(t), `필수 문구가 빠졌다: ${t}`);
   }
@@ -87,8 +87,8 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.143$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(/^v23\.144$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23136"/.test(scripts) && /"verify:v23136:unit"/.test(scripts) && /"v23136-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23136-live-shots.mjs'), 'v23136-live-shots 스크립트 파일이 없다');

@@ -65,7 +65,7 @@ check("② 05-paywall-boundary 상단 요약 다이어트 — 배지 py-0.5 · �
   ok(/bg-\[#175FD6\] bg-gradient-to-r from-\[#175FD6\] to-\[#5B46D6\] px-2\.5 py-0\.5 text-\[12px\] font-extrabold/.test(pro), '배지 위아래 여백이 py-0.5 가 아니다');
   ok(/<div className="mt-1 space-y-1">/.test(pro), '옵션 카드 묶음 간격이 mt-1 space-y-1 이 아니다');
   ok(/w-full rounded-2xl border px-3 py-1 text-left transition-all/.test(pro), '옵션 카드 패딩이 px-3 py-1 이 아니다');
-  ok(/<div className="mt-1 grid grid-cols-\[1fr_1\.18fr\] gap-1\.5" data-testid="pro-pass-example">/.test(pro), '예시 2열 위치·간격이 바뀌었다');
+  ok(/<div className="grid grid-cols-\[1fr_1\.18fr\] gap-1\.5 px-2 pb-1 pt-1\.5" data-testid="pro-pass-example">/.test(pro), '예시 2열이 경계 카드 안(pt-1.5 pb-1)이 아니다(v23.144)');
   ok((pro.match(/leading-\[15px\] text-ink-soft/g) ?? []).length >= 2, '예시 2열 본문 행간이 15px 이 아니다');
   ok(/gap-x-1 gap-y-\[2px\] text-\[12px\]/.test(pro), '격자 행 간격이 gap-y 2px 가 아니다');
   ok(/<div className="mt-0" data-testid="pro-free-note">/.test(pro), 'pro-free-note 위 여백이 mt-0 이 아니다');
@@ -160,11 +160,11 @@ check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchF
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.143' && BUILD_TAG === 'v23.143', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.144' && BUILD_TAG === 'v23.144', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(pkg.version === '0.8.144', pkg.version);
   for (const name of ['verify:v23119:unit', 'verify:v23119', 'v23119-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

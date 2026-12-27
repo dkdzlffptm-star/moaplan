@@ -241,36 +241,37 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 위 한 줄이 들어왔다), 금액은 여기에 쓰지 않는다(3,900원 화면 1회 · v23.43 ④ 계약).
        */}
       {!pro && (
-        <div className="mt-1 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
-          {/* v23.143 ② — 중점 박스 다이어트: 박스 안 안쪽 여백을 걷어 박스 수·높이를 줄인다(예시 2열 51→49 · 경계 카드 174→~163). */}
-          <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-[1px]" data-testid="pro-pass-free-box">
-            {/* v23.110 ① — '무료로 충분한 것'과 경계 카드의 '계속 무료' 줄이 같은 네 가지를 두 번 적던 중복을 합친다.
-                무료 목록은 여기 한 곳(계속 무료 · 약속 라이브·일정 공유·기본 지도·N빵 정산)만 말한다. */}
-            <p className="text-[12px] font-extrabold leading-tight text-[#12724B]">
-              {tr('계속 무료', 'Always free')}
-            </p>
-            <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
-              {/* v23.118 ⑥ — '실시간 위치 공유'는 실제 좌표 전송이 아니다 — 기능 이름(약속 라이브)대로 적는다.
-                  v23.120 ① — Gemini: 2열 예시 카드가 360px 에서 3줄로 넘쳐 밀도가 높았다. 가운뎃점 앞뒤 공백을 걷어
-                  네 가지 뜻은 그대로 두고 360px 2줄 이내로 맞춘다. */}
-              {tr('약속 라이브·일정 공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')}
-            </p>
-          </div>
-          <div className="rounded-lg bg-brand-50 px-1.5 py-[1px]" data-testid="pro-pass-paid-box">
-            <p className="text-[12px] font-extrabold leading-tight text-brand-700">
-              {/* v23.120 ① — 360px 에서 제목이 두 줄로 넘쳐 예시 카드가 66px 로 자라던 것을 한 줄(7자)로 줄인다. */}
-              {tr('마지막 날 정산', 'Last-day settlement')}
-            </p>
-            {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩.
-                v23.125 ⑤ — 항목 이름(PDF·CSV·오프라인팩)은 바로 아래 '무료 → 팀 패스' 격자가 이미 말한다. 이 칸은 장면 한 줄만 남긴다(중복 다이어트). */}
-            <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
-              {tr('총무 정산을 파일로 남겨요', 'Save the treasurer\'s settlement as files')}
-            </p>
-          </div>
-        </div>
-      )}
-      {!pro && (
         <div className="mt-0.5 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
+          {/* v23.144 ② — 페이월 중첩 박스 구조 통합: 예시 2열을 경계 카드 안 맨 위로 들여 카드 하나로 묶고,
+              초록/파랑 틴트 박스를 걷어(라벨 색만 유지) 카드 안 상자를 없앤다. */}
+          <div className="grid grid-cols-[1fr_1.18fr] gap-1.5 px-2 pb-1 pt-1.5" data-testid="pro-pass-example">
+            {/* v23.143 ② — 중점 박스 다이어트: 박스 안 안쪽 여백을 걷어 박스 수·높이를 줄인다(예시 2열 51→49 · 경계 카드 174→~163). */}
+            <div className="pr-1.5" data-testid="pro-pass-free-box">
+              {/* v23.110 ① — '무료로 충분한 것'과 경계 카드의 '계속 무료' 줄이 같은 네 가지를 두 번 적던 중복을 합친다.
+                  무료 목록은 여기 한 곳(계속 무료 · 약속 라이브·일정 공유·기본 지도·N빵 정산)만 말한다. */}
+              <p className="text-[12px] font-extrabold leading-tight text-[#12724B]">
+                {tr('계속 무료', 'Always free')}
+              </p>
+              <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
+                {/* v23.118 ⑥ — '실시간 위치 공유'는 실제 좌표 전송이 아니다 — 기능 이름(약속 라이브)대로 적는다.
+                    v23.120 ① — Gemini: 2열 예시 카드가 360px 에서 3줄로 넘쳐 밀도가 높았다. 가운뎃점 앞뒤 공백을 걷어
+                    네 가지 뜻은 그대로 두고 360px 2줄 이내로 맞춘다. */}
+                {tr('약속 라이브·일정 공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')}
+              </p>
+            </div>
+            <div className="border-l border-[#EEF1F5] pl-2" data-testid="pro-pass-paid-box">
+              <p className="text-[12px] font-extrabold leading-tight text-brand-700">
+                {/* v23.120 ① — 360px 에서 제목이 두 줄로 넘쳐 예시 카드가 66px 로 자라던 것을 한 줄(7자)로 줄인다. */}
+                {tr('마지막 날 정산', 'Last-day settlement')}
+              </p>
+              {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩.
+                  v23.125 ⑤ — 항목 이름(PDF·CSV·오프라인팩)은 바로 아래 '무료 → 팀 패스' 격자가 이미 말한다. 이 칸은 장면 한 줄만 남긴다(중복 다이어트). */}
+              <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
+                {tr('총무 정산을 파일로 남겨요', 'Save the treasurer\'s settlement as files')}
+              </p>
+            </div>
+          </div>
+      
           {/*
            * v23.58 ① — **무료/유료 경계를 접지 않은 한 카드로 고정**(3자 공통 최다 지적: Claude 4.0).
            *   위: 계속 무료인 네 가지(실시간 위치 공유·일정 공유·기본 지도·N빵 정산) — '왜 돈을 내야 하지'의 답.
@@ -296,13 +297,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * 한 상자 안 두 줄이던 기준 줄을 왼쪽 초록(지금) 띠 · 아래 호박(출시 후) 띠로 갈라 두 상태가 섞여 읽히지 않게 한다.
            * 문구·testid(pro-free-baseline / pro-status-now / pro-status-launch)는 그대로다.
            */}
-          <div className="border-b border-[#EEF1F5] text-center text-[12px]" data-testid="pro-free-baseline">
+          <div className="border-t border-[#EEF1F5] text-center text-[12px]" data-testid="pro-free-baseline">
             {/* v23.114 ② — v23.104 ② 이래 초록·호박 두 띠로 나눠 두었던 상태 줄을 **한 줄 띠**로 합친다(Gemini·GPT·Haiku 공통 지적:
                 접힌 페이월의 띠·박스·칩 밀도). 요지는 그대로 — 지금은 베타(이 기기만) → 출시 후 1명 결제로 최대 10명.
                 '유료 전환 예정'은 바로 위 옵션 카드 '출시 후 3,900원'과 같은 말이라 걷어내고,
                 가격 3,900원 표기 1곳(v23.43 ④)·두 사실·testid(pro-status-now / pro-status-launch)는 유지한다.
                 초록·호박 글자색 대비는 4.5:1 이상(4.70·4.83) 그대로다. */}
-            <div className="flex items-center justify-center gap-1 bg-[#F4F9F6] px-1 py-[1px]" data-testid="pro-status-now-row">
+            <div className="flex items-center justify-center gap-1 px-1 py-[1px]" data-testid="pro-status-now-row">
               <p className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-bold leading-4 text-[#3A7B64]" data-testid="pro-status-now">
                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#3A7B64]" aria-hidden="true" />
                 {tr('지금 베타 · 이 기기만', 'Beta now · this device only')}
@@ -328,7 +329,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * 맞추고, 정산 리포트·오프라인팩 칸은 이름 왼쪽·미리보기 알약 오른쪽으로 고정한다.
            * 항목 문구·testid(pro-sample-report/offline)·카드 높이 예산(≤260 · CTA 위)은 그대로다.
            */}
-          <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2 py-0" data-testid="pro-pass-unlocks">
+          <div className="border-t border-[#EEF1F5] px-2 py-0" data-testid="pro-pass-unlocks">
             {/*
              * v23.102 ④ — '패스에서 열려요' 제목 줄 오른쪽에 '무료 → 팀 패스' 범례를 같은 줄에 둔다(높이 증가 0).
              * 아래 각 칸의 왼쪽 숫자는 회색(무료 한도), 오른쪽은 파랑(패스에서 열리는 범위)으로 나눠 색만으로
@@ -358,27 +359,27 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               </p>
             </div>
             <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[2px] text-[12px]">
-              <li className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+              <li className="flex h-6 items-center justify-between gap-1 px-1">
                 <span className="truncate font-semibold text-ink-soft">{tr('AI 코스', 'AI course')}</span>
                 <span className="shrink-0">
                   <span className="font-bold text-ink-soft">{tr('2회↑', '2+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
               </li>
-              <li className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+              <li className="flex h-6 items-center justify-between gap-1 px-1">
                 <span className="truncate font-semibold text-ink-soft">{tr('영수증', 'Receipts')}</span>
                 <span className="shrink-0">
                   <span className="font-bold text-ink-soft">{tr('3장↑', '3+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
               </li>
               <li
-                className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
+                className="flex h-6 items-center justify-between gap-1 px-1"
                 title={tr('무료는 미리보기까지 · 팀 패스는 CSV·PDF·복사', 'Preview for free · CSV·PDF·copy with a pass')}
               >
                 <span className="truncate font-semibold text-ink-soft">{tr('정산 리포트', 'Report')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('CSV·PDF', 'CSV·PDF')}</span>
               </li>
               <li
-                className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
+                className="flex h-6 items-center justify-between gap-1 px-1"
                 title={tr('무료는 미리보기까지 · 팀 패스는 저장·열람', 'Preview for free · save·view with a pass')}
               >
                 <span className="truncate font-semibold text-ink-soft">{tr('오프라인팩', 'Offline')}</span>
@@ -391,7 +392,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                * 되돌리되, 가로 전체(col-span-2) 한 칸 안에서 라벨은 첫 열 왼쪽 선에, 값은 둘째 열 오른쪽 선에 앉는다.
                */}
               <li className="col-span-2" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
-                <span className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                <span className="flex h-6 items-center justify-between gap-1 px-1">
                   <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
                   <span className="shrink-0">
                     <span className="font-bold text-ink-soft">{tr('30장↑', '30+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
@@ -549,7 +550,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
              첫 줄 [실결제 없음] 누르면 바로 켜져요 · 둘째 줄 30일 뒤 자동으로 무료 플랜으로 돌아가요.
              '실결제' 표현은 칩 한 곳에만, 금액은 옵션 카드 한 곳(3,900원 1회)·'베타'는 기준 줄 한 곳 계약 그대로(둘 다 여기 쓰지 않는다). */
           <div
-            className="mt-1.5 rounded-[14px] bg-[#F6F8FB] px-2 py-1 ring-1 ring-[#E4EAF2] text-center"
+            className="mt-1.5 px-2 text-center"
             data-testid="pro-cta-note-row"
           >
             <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">

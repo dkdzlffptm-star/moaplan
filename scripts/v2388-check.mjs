@@ -310,8 +310,8 @@ try {
       s.stepKids.length === 2 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && /^rgb\(255, 255, 255\)$/.test(s.stepKids[0]?.bg ?? '') &&
       s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
       s.status === null &&
-      /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') && s.next?.fs === 13 && s.next?.role === 'status' &&
-      /^1\/2\s*백업 파일로 저장하러 가기$/.test(s.backup?.text ?? '') &&
+      s.next === null && s.steps?.role === 'status' && s.steps?.step === '1' &&
+      /^1\/2\s*백업 파일 저장$/.test(s.backup?.text ?? '') &&
       (s.fold === null || /^2\/2\s*로그인 — 백업 파일을 저장한 뒤에 눌러요$/.test(s.fold?.text ?? '')) &&
       /다운로드 › moaplan-backup-날짜\.json/.test(s.path?.text ?? '') && /마이 › '백업 파일에서 복원'/.test(s.path?.text ?? '') &&
       !/1 백업 저장|2 로그인 전|3 복원 남음/.test(s.bodyText) &&

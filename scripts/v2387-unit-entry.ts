@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -81,9 +81,8 @@ check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로�
   const g = code('src/components/GuestSaveSheet.tsx');
   /* v23.91 ② — 버튼 아래 '백업 상태' 줄은 걷어내고 다음 단계 띠(next-step)가 role=status 로 상태를 맡는다. */
   ok(!/guest-sheet-backup-status/.test(g), '버튼 아래 백업 상태 줄이 남았다');
-  ok(/data-testid="guest-sheet-next-step"[\s\S]{0,200}?role="status"/.test(g), '다음 단계 띠가 role=status 가 아니다');
-  ok(/1단계 — 백업 파일을 먼저 저장해 두세요/.test(g), '저장 전 1단계 문구가 없다');
-  ok(/2단계 — Google로 로그인 → 마이 › '백업 파일에서 복원'/.test(g), '완료 후 2단계 문구가 없다');
+  ok(/data-testid="guest-sheet-steps"[\s\S]{0,220}?role="status"/.test(g), '단계 칩 줄이 role=status 가 아니다');
+  ok(!/guest-sheet-next-step/.test(g), '지금 할 일 줄이 남았다(v23.144)');
   ok(/data-testid="guest-sheet-login-fold"/.test(g) && /<details\s+className="group !mt-2"/.test(g), '로그인 접기(details)가 없다');
   const foldAt = g.indexOf('data-testid="guest-sheet-login-fold"');
   const foldBlock = g.slice(foldAt, foldAt + 3000);

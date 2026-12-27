@@ -191,6 +191,7 @@ try {
       stepsNote: box('[data-testid="guest-sheet-steps-note"]'),
       path: box('[data-testid="guest-sheet-backup-path"]'),
       next: box('[data-testid="guest-sheet-next-step"]'),
+      steps: box('[data-testid="guest-sheet-steps"]'),
       backup: box('[data-testid="guest-sheet-backup"]'),
       safeCard: box('[data-testid="guest-sheet-safe-card"]'),
       restoreNoteCount: (dlg.innerText.match(/복원하면 계정에 남아요/g) ?? []).length,
@@ -209,10 +210,10 @@ try {
       !/어디에 저장되나요/.test(closed.bodyText) && !/이럴 때 사라져요/.test(closed.bodyText) &&
       closed.restoreNoteCount === 1 &&
       /다운로드/.test(closed.path?.text ?? '') && /마이 › '백업 파일에서 복원'/.test(closed.path?.text ?? '') &&
-      Boolean(closed.next) && Boolean(closed.backup) &&
+      closed.next === null && Boolean(closed.steps) && Boolean(closed.backup) &&
       (closed.scrollH ?? 9999) <= (closed.clientH ?? 0) + 1 && (closed.h ?? 9999) <= 743 && closed.scrollW <= w;
     record(
-      `② ${w}px — 게스트 시트(닫힘): 핵심 경고 13px + '자세히 보기' 접힘(3단 설명 숨김) · 경로·단계·다음 할 일 유지 · h ≤ 743 · 스크롤 0 · 넘침 0`,
+      `② ${w}px — 게스트 시트(닫힘): 핵심 경고 13px + '자세히 보기' 접힘(3단 설명 숨김) · 경로·단계 칩 한 줄(v23.144 · 다음 할 일 줄 0) 유지 · h ≤ 743 · 스크롤 0 · 넘침 0`,
       okClosed,
       closed ? `h=${closed.h} scroll=${closed.scrollH}/${closed.clientH} · summaryTitle fs=${closed.summaryTitleFs} "${(closed.summary?.text ?? '').slice(0, 40)}" · moreOpen=${closed.moreOpen} · 본문 포함(어디에)=${/어디에 저장되나요/.test(closed.bodyText)} · 복원문장 ${closed.restoreNoteCount}` : '시트 없음',
     );

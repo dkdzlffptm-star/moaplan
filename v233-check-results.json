@@ -2,14 +2,15 @@
  "version": "v23.3",
  "base": "http://127.0.0.1:4243",
  "total": 62,
- "passed": 57,
- "failed": 5,
+ "passed": 49,
+ "failed": 13,
  "consoleErrors": [],
  "pageErrors": [],
  "shots": [
   "/workspace/work/moaplan/v233_01_home_ended.png",
   "/workspace/work/moaplan/v233_02_timeline_stress.png",
   "/workspace/work/moaplan/v233_04_quickfx_stress.png",
+  "/workspace/work/moaplan/v233_03_summary_mask.png",
   "/workspace/work/moaplan/v233_03_summary_mask.png"
  ],
  "results": [
@@ -17,31 +18,31 @@
    "area": "home",
    "name": "홈 첫 화면 렌더(2.6초 대기 포함)",
    "ok": true,
-   "detail": "2839ms"
+   "detail": "22929ms"
   },
   {
    "area": "home",
    "name": "다가오는·진행 중 12개(히어로 1 + 카드 11)",
    "ok": false,
-   "detail": "cards=9 · hero=1"
+   "detail": "cards=0 · hero=0"
   },
   {
    "area": "home",
    "name": "종료된 일정 개수 배지 15",
    "ok": false,
-   "detail": "17"
+   "detail": "27"
   },
   {
    "area": "home",
    "name": "다가오는 일정이 있으면 종료 묶음은 접힘",
-   "ok": true,
+   "ok": false,
    "detail": ""
   },
   {
    "area": "home",
    "name": "펼치면 종료 일정 15개",
    "ok": false,
-   "detail": "ended=17"
+   "detail": "ended=0"
   },
   {
    "area": "home",
@@ -65,13 +66,13 @@
    "area": "timeline",
    "name": "Day 1에 26건 렌더",
    "ok": true,
-   "detail": "items=26 · 23889ms"
+   "detail": "items=26 · 3658ms"
   },
   {
    "area": "timeline",
    "name": "타임라인 렌더 8초 이내",
-   "ok": false,
-   "detail": "23889ms"
+   "ok": true,
+   "detail": "3658ms"
   },
   {
    "area": "timeline",
@@ -83,7 +84,7 @@
    "area": "timeline",
    "name": "초장문 제목이 카드 안에서 줄바꿈",
    "ok": true,
-   "detail": "{\"found\":true,\"titleRight\":364,\"cardRight\":374,\"scroll\":278,\"client\":278}"
+   "detail": "{\"found\":true,\"titleRight\":361,\"cardRight\":374,\"scroll\":272,\"client\":272}"
   },
   {
    "area": "timeline",
@@ -124,14 +125,14 @@
   {
    "area": "repeat",
    "name": "좋아요 5연타 → 1만 증가",
-   "ok": true,
-   "detail": "0 → 1"
+   "ok": false,
+   "detail": "0 → 0"
   },
   {
    "area": "repeat",
    "name": "새로고침 뒤 좋아요 1 유지",
-   "ok": true,
-   "detail": "1"
+   "ok": false,
+   "detail": "0"
   },
   {
    "area": "fx",
@@ -197,7 +198,7 @@
    "area": "sheet",
    "name": "계산기→설정 전환에도 히스토리 보호 항목 유지",
    "ok": true,
-   "detail": "before={\"len\":8,\"state\":\"{\\\"moaplanOverlay\\\":\\\"moaplan-ov-1\\\"}\"} after={\"len\":8,\"state\":\"{\\\"moaplanOverlay\\\":\\\"moaplan-ov-2\\\"}\"}"
+   "detail": "before={\"len\":7,\"state\":\"{\\\"moaplanOverlay\\\":\\\"moaplan-ov-1\\\"}\"} after={\"len\":7,\"state\":\"{\\\"moaplanOverlay\\\":\\\"moaplan-ov-2\\\"}\"}"
   },
   {
    "area": "sheet",
@@ -227,7 +228,7 @@
    "area": "flight",
    "name": "같은 공항(ICN→ICN) 카드 등록 거부",
    "ok": true,
-   "detail": "cards=5 · v233 오사카·삿포로 5일 대장정\n\n12.5 (토) ~ 12.9 (수) · 4박 5일\n\n삿포로\n·\n내 일정\n지금 상태\n여행 모드\n삿포로 현지 08:55\n· 한국과 같은 시간\n🌨️\n-2°\n눈\n삿포로\n¥\n1 JPY "
+   "detail": "cards=5 · v233 오사카·삿포로 5일 대장정\n\n12.5 (토) ~ 12.9 (수) · 4박 5일\n\n삿포로\n위치 공유\n상태만\n여행 모드\n현지 13:59\n☀️\n-7°\n맑음\n¥\n100 = 821원\n직접 입력\n현지 현재 날씨 · 예"
   },
   {
    "area": "flight",
@@ -251,7 +252,7 @@
    "area": "repeat",
    "name": "장소 저장 버튼 연타해도 1건만 추가",
    "ok": true,
-   "detail": "27 → 28 · http://127.0.0.1:4243/#/plan/plan_v233_osaka · v233 오사카·삿포로 5일 대장정\n\n12.5 (토) ~ 12.9 (수) · 4박 5일\n\n삿포로\n·\n내 일정\n지금 상태\n여행 모드\n삿포로 현지 08:55\n· 한국과 같은 시간\n🌨️\n-2°\n눈\n삿포로\n¥\n1 JPY = 8.21원\n직접 입력\n\n현지 현재 날씨 · 이 날짜는 아직 16일 예"
+   "detail": "27 → 28 · http://127.0.0.1:4243/#/plan/plan_v233_osaka · v233 오사카·삿포로 5일 대장정\n\n12.5 (토) ~ 12.9 (수) · 4박 5일\n\n삿포로\n위치 공유\n상태만\n여행 모드\n현지 13:59\n☀️\n-7°\n맑음\n¥\n100 = 821원\n직접 입력\n현지 현재 날씨 · 예보 밖\n전체\n5일 한눈에\nDay 1\n12.5 (토) · 28\nDay 2\n"
   },
   {
    "area": "repeat",
@@ -268,14 +269,14 @@
   {
    "area": "summary",
    "name": "요약 미리보기 표시",
-   "ok": true,
-   "detail": "📋 v233 오사카·삿포로 5일 대장정 2026.12.05(토) ~ 2026.12.09(수) · 4박 5일 · 삿포로 ✈️ 항공편 · 출국편 "
+   "ok": false,
+   "detail": ""
   },
   {
    "area": "summary",
    "name": "메모의 4829* 마스킹",
-   "ok": true,
-   "detail": "📋 v233 오사카·삿포로 5일 대장정 2026.12.05(토) ~ 2026.12.09(수) · 4박 5일 · 삿포로 ✈️ 항공편 · 출국편 KE701 대한항공 인천국제공항 09:00 → 나리타국제공항 11:20 "
+   "ok": false,
+   "detail": ""
   },
   {
    "area": "summary",
@@ -286,8 +287,8 @@
   {
    "area": "summary",
    "name": "클립보드에 요약 담김(•••)",
-   "ok": true,
-   "detail": "📋 v233 오사카·삿포로 5일 대장정\n2026.12.05(토) ~ 2026.12.09(수) · 4박 5일"
+   "ok": false,
+   "detail": ""
   },
   {
    "area": "summary",
@@ -298,8 +299,8 @@
   {
    "area": "summary",
    "name": "복사 실패 시 미리보기 글이 선택됨",
-   "ok": true,
-   "detail": "📋 v233 오사카·삿포로 5일 대장정\n2026.12.05(토) ~ 2026.12.09(수) · 4박 5일"
+   "ok": false,
+   "detail": ""
   },
   {
    "area": "dir",
@@ -334,8 +335,8 @@
   {
    "area": "offline",
    "name": "환율 API 실패 → 일정 저장 환율(8.21)로 표시",
-   "ok": true,
-   "detail": "¥ 1 JPY = 8.21원"
+   "ok": false,
+   "detail": "¥ 100 = 821원"
   },
   {
    "area": "offline",
@@ -370,7 +371,7 @@
   {
    "area": "common",
    "name": "앱 버전 0.8.6 (v23.6)",
-   "ok": true,
+   "ok": false,
    "detail": ""
   },
   {

@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -56,8 +56,8 @@ check('② ProModal — 효용이 무료/팀 패스 2열 칩으로 나뉘고 경
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
   ok(glanceAt > 0, '경계 카드가 없다');
   const exAt = pro.indexOf('data-testid="pro-pass-example"');
-  ok(exAt > 0 && exAt < glanceAt, '효용 줄이 경계 카드 위에 없다');
-  const line = pro.slice(Math.max(0, exAt - 300), glanceAt);
+  ok(exAt > glanceAt && exAt < pro.indexOf('data-testid="pro-free-baseline"', glanceAt), '효용 줄이 경계 카드 안 맨 위에 없다(v23.144)');
+  const line = pro.slice(Math.max(0, exAt - 300), pro.indexOf('data-testid="pro-free-baseline"', exAt));
   ok(/grid-cols-\[1fr_1\.18fr\]/.test(line), '2열 격자가 아니다');
   ok(/data-testid="pro-pass-free-box"/.test(line) && /data-testid="pro-pass-paid-box"/.test(line), '두 칸(무료/팀 패스)이 없다');
   ok(line.indexOf('pro-pass-free-box') < line.indexOf('pro-pass-paid-box'), '무료 칸이 왼쪽이 아니다');

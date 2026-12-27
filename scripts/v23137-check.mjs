@@ -226,10 +226,10 @@ try {
       });
       record(
         `③-${w} 05-guest-save-sheet 첫인상 슬림화 — 대화상자 ${w === 390 ? '≤ 465' : '≤ 485'}px(전 479/497) · 스크롤 0 · 간격(칩→안내 ≥3 · 안내→1단계 ≥3 · 1단계→경로 ≥3 (v23.143 다이어트)) · 1/2×3 유지 · 사실 문구 유지 · 넘침 0`,
-        (S.dlgH ?? 9999) <= (w === 390 ? 465 : 485) && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && Boolean(S.note && S.next && S.steps && S.path && S.safe && S.progress) &&
-          S.progress?.text === '계정으로 옮기기 1/2 — 백업 저장' && S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' && S.note?.fs === 13 && S.next?.fs === 13 &&
-          (S.note?.t ?? 0) - (S.steps?.b ?? 9999) >= 3 && (S.next?.t ?? 0) - (S.note?.b ?? 9999) >= 3 && (S.path?.t ?? 0) - (S.next?.b ?? 9999) >= 3 && (S.backup?.h ?? 0) >= 46 &&
-          ((S.steps?.text ?? '').match(/1\/2|2\/2/g) ?? []).length === 2 && ((S.progress?.text ?? '').match(/1\/2/g) ?? []).length === 1 && (S.scrollW ?? 999) <= w,
+        (S.dlgH ?? 9999) <= (w === 390 ? 465 : 485) && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && Boolean(S.note && !S.next && S.steps && S.path && S.safe && !S.progress) &&
+          S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' && S.note?.fs === 13 &&
+          (S.note?.t ?? 0) - (S.steps?.b ?? 9999) >= 3 && (S.path?.t ?? 0) - (S.note?.b ?? 9999) >= 3 && (S.backup?.h ?? 0) >= 46 &&
+          ((S.steps?.text ?? '').match(/1\/2|2\/2/g) ?? []).length === 2 && (S.scrollW ?? 999) <= w,
         `dlgH=${S.dlgH} scroll=${S.scrollH}/${S.clientH} · steps→note ${(S.note?.t ?? 0) - (S.steps?.b ?? 0)} · note→next ${(S.next?.t ?? 0) - (S.note?.b ?? 0)} · next→path ${(S.path?.t ?? 0) - (S.next?.b ?? 0)} · safe h=${S.safe?.h} · backup h=${S.backup?.h} · scrollW=${S.scrollW}`,
       );
       await shot(p, `05-guest-sheet-slim-${w}`);

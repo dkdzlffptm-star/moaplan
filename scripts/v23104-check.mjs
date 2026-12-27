@@ -197,7 +197,7 @@ try {
           P.title === '패스에서 열려요' && P.cta?.text === '결제 없이 30일 체험 켜기' && P.chip?.text === '실결제 없음' && P.betaNote?.text === '누르면 바로 켜져요' &&
           P.now?.text === '지금 베타 · 이 기기만' && P.launch?.text === '출시 후 1명 결제 · 최대 10명' && Math.abs((P.now?.top ?? 0) - (P.launch?.top ?? 99)) <= 2 &&
           P.freeNote?.inUnlocks === true && /이 기기 기준/.test(basisText) && /아래 표/.test(basisText) && !/2회|3장|30장/.test(basisText) && P.basis?.fs === 12 &&
-          P.nowRow && !P.launchRow && /rgb\(244, 249, 246\)/.test(P.nowRow.bg ?? '') &&
+          P.nowRow && !P.launchRow && /rgba\(0, 0, 0, 0\)/.test(P.nowRow.bg ?? '') &&
           (P.baseline?.h ?? 99) <= 24 && P.money === 1 && P.betaVisible === 1 &&
           (w === 360 || (P.glanceBottom ?? 9999) <= (P.ctaWrapTop ?? 0) - 20) && (P.scrollW ?? 999) <= w,
         P.cta ? `cta "${P.cta.text}" · chip "${P.chip?.text}" · note "${P.betaNote?.text}" · basis "${basisText.slice(0, 46)}" fs=${P.basis?.fs} inUnlocks=${P.freeNote?.inUnlocks} · rowBg now=${P.nowRow?.bg} launch=${P.launchRow?.bg} · baseline h=${P.baseline?.h} · money=${P.money} beta=${P.betaVisible} · glanceBottom ${P.glanceBottom} ≤ CTA ${P.ctaWrapTop} · scrollW=${P.scrollW}` : '페이월 없음',

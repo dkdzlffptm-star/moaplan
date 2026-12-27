@@ -57,8 +57,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.143', BUILD_TAG);
-  ok(pkg.version === '0.8.143', pkg.version);
+  ok(BUILD_TAG === 'v23.144', BUILD_TAG);
+  ok(pkg.version === '0.8.144', pkg.version);
   for (const name of ['verify:v23102:unit', 'verify:v23102', 'v23102-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -107,12 +107,8 @@ check('③ 03c 지도 메타 펼침 자동 스크롤 — 구간 칩 목록이 �
 /* ④ */
 check('④ 05-guest-save-sheet 남은 박스 중첩 축소 — 녹색 카드 안 다음 할 일·경로의 배경/테두리 상자를 걷는다', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  const nextAt = g.indexOf('data-testid="guest-sheet-next-step"');
-  ok(nextAt > 0, 'guest-sheet-next-step 이 없다');
-  const nextTag = g.slice(g.indexOf('<p', nextAt - 400), nextAt + 200);
-  ok(!/bg-\[#EEF5FF\]/.test(nextTag) && !/rounded-xl/.test(nextTag), '다음 할 일이 아직 파란 상자다');
-  ok(/className="flex items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-brand-700"/.test(g), '다음 할 일 13px 브랜드 한 줄 스타일이 아니다');
-  ok(/data-testid="guest-sheet-next-step"[\s\S]{0,120}role="status"/.test(g), 'role=status 계약이 깨졌다');
+  ok(!/guest-sheet-next-step/.test(g), '다음 할 일 줄이 남았다(v23.144)');
+  ok(/data-testid="guest-sheet-steps"[\s\S]{0,160}role="status"/.test(g), '단계 칩 줄 role=status 계약이 깨졌다');
   const pathAt = g.indexOf('data-testid="guest-sheet-backup-path"');
   ok(pathAt > 0, 'guest-sheet-backup-path 가 없다');
   const pathTag = g.slice(g.indexOf('<p', pathAt - 400), pathAt + 80);

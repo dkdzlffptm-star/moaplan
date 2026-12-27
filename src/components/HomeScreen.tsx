@@ -34,7 +34,7 @@ import { db, dataMode } from '../services/db';
 import { supabase, supabaseEnabled } from '../services/supabaseClient';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { navigate } from '../lib/router';
-import { formatDay, formatRange, dday, todayISO } from '../lib/date';
+import { formatDay, formatRange, formatShort, dday, todayISO } from '../lib/date';
 import { planDestinationLabel, planTimezone } from '../lib/timezone';
 import { splitPlansByEnd } from '../lib/planGroups';
 import { isStarterPlan } from '../lib/starter';
@@ -65,6 +65,17 @@ type Filter = 'all' | 'daily' | 'travel';
  */
 const INVITE_PILL_CLASS =
   "absolute bottom-3 right-3 flex min-h-[34px] items-center gap-1 rounded-full border border-brand-200/70 bg-white px-3 text-[12px] font-bold text-brand-700 shadow-[0_2px_8px_rgba(49,134,255,0.14)] after:absolute after:-bottom-[5px] after:-top-[5px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50";
+
+/**
+ * v23.144 ③ — 홈 카드 날짜 줄의 '당일' 중복 축약: 같은 카드 상단 칩이 이미 '모임·당일' 이라고 말하므로,
+ * 하루짜리(당일) 일정은 날짜 줄에서 '· 당일' 꼬리를 걷고 날짜만 보여 준다(1.2 (토)).
+ * 기간 일정은 그대로 '1.17 (일) ~ 1.19 (화) · 2박 3일' — 기간·박 수는 칩이 대신 말해 주지 않는다.
+ */
+function planDateLine(plan: Plan): string {
+  if (plan.kind !== 'travel' && plan.start_date === plan.end_date) return formatShort(plan.start_date);
+  return formatRange(plan.start_date, plan.end_date);
+}
+
 const EXAMPLE_BADGE_CLASS =
   'shrink-0 rounded-full bg-white px-1.5 py-[1px] text-[12px] font-bold text-ink-soft ring-1 ring-[#DDE1E6]';
 
@@ -207,7 +218,7 @@ function PlanCard({
             </span>
           </div>
           <h3 className="mt-1.5 truncate text-[17px] font-bold leading-snug tracking-[-0.02em] text-ink">{plan.title}</h3>
-          <p className="mt-0.5 truncate text-[13px] font-medium leading-[18px] text-ink-soft">{formatRange(plan.start_date, plan.end_date)}</p>
+          <p className="mt-0.5 truncate text-[13px] font-medium leading-[18px] text-ink-soft">{planDateLine(plan)}</p>
           {/* v23.86 ② — 메타 줄 간격 정돈: 줄 간격 gap-y-1(4px)·line-height 16px·아이콘과 글자 사이 gap-1 로 목록 카드 기준을 통일. */}
           {/* v23.107 ③ — 360px 에서 메타 줄의 '예시' 알약이 아래 줄로 떨어지던 것: ≤380px 에서만 gap-x-1 로 좁혀 한 줄(오사카 목적지 45 + 항목 6개 56 + 예시 32 + 간격 8 = 141 ≤ 146)로 유지. */}
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 pr-[48px] text-[12px] font-medium leading-4 text-ink-mute max-[380px]:gap-x-1">
@@ -702,7 +713,7 @@ export function HomeScreen({
           하단 여유를 190 → 150px(-40px)로 되돌려 스크롤 끝 간격을 30px(≥24 유지)로 단단하게 잡는다. 390px 에서는
           남던 42px 스크롤 여유도 사라져 첫 화면과 끝 화면이 같아진다(링크 줄·FAB 위치 불변). */}
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+150px)]">
-        <section className="pt-2" data-testid="home-head">
+        <section className="pt-1.5" data-testid="home-head">
           {/*
             v23.104 ③ — 00-home 상단 헤더 다이어트(Gemini·GPT·Claude 공통 지적: 6단 밀도).
             날짜 줄과 일정 수 줄을 **한 줄**(왼쪽 날짜 · 오른쪽 다가오는/전체)로 합치고 위 여백을 pt-3→pt-2 로 줄여
@@ -1089,7 +1100,7 @@ export function HomeScreen({
 
         {/* v23.88 ① — 필터 바도 불투명 배경으로(스크롤 카드가 비쳐 보이지 않게).
             헤더 실제 높이(safe-top 10 + 행 32 + pb 10 + 선) 53px 에 맞춰 붙인다 — 56px 로는 3px 틈이 생겨 그 틈으로 내용이 보였다. */}
-        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+53px)] z-20 -mx-4 mt-2 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 py-1.5 dark:border-white/10">
+        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+53px)] z-20 -mx-4 mt-1.5 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 py-1.5 dark:border-white/10">
           <div className="seg grid-cols-3">
             {FILTERS.map((f) => {
               const count = f.value === 'all' ? sorted.length : sorted.filter((p) => p.kind === f.value).length;
@@ -1167,7 +1178,7 @@ export function HomeScreen({
                   {hero.title}
                 </h3>
                 <span className="mt-0.5 block truncate text-[13px] font-medium text-ink-soft">
-                  {formatRange(hero.start_date, hero.end_date)}
+                  {planDateLine(hero)}
                   {hero.destination ? ` · ${planDestinationLabel(hero)}` : ''}
                 </span>
               </span>

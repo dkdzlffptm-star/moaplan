@@ -692,6 +692,7 @@ try {
       const sum = document.querySelector('[data-testid="guest-save-summary"]');
       const more = document.querySelector('[data-testid="guest-sheet-more"]');
       const next = document.querySelector('[data-testid="guest-sheet-next-step"]');
+      const steps = document.querySelector('[data-testid="guest-sheet-steps"]');
       const safe = document.querySelector('[data-testid="guest-sheet-safe-card"]');
       const path = document.querySelector('[data-testid="guest-sheet-backup-path"]');
       const sumPs = [...(sum?.querySelectorAll('p') ?? [])];
@@ -703,9 +704,11 @@ try {
         sumFs: sumPs[0] ? parseFloat(getComputedStyle(sumPs[0]).fontSize) : null,
         moreText: (more?.querySelector('summary')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         moreOpen: more?.hasAttribute('open'),
-        nextInsideSafe: Boolean(next && safe && safe.contains(next)),
-        nextRole: next?.getAttribute('role'),
+        nextInsideSafe: Boolean(steps && safe && safe.contains(steps)),
+        nextRole: steps?.getAttribute('role'),
         nextText: (next?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+        nextGone: !next,
+        stepsText: (steps?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         path: (path?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         pathFs: path ? parseFloat(getComputedStyle(path).fontSize) : null,
         h: r ? Math.round(r.height) : null,
@@ -721,7 +724,7 @@ try {
       const s = await readSheet();
       record(
         (w === 390 ? '⑫-1 390px' : '⑫-2 360px') + " — 게스트 시트 층위 단순화: 요약 13px 한 문장(1개 p · '임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요') · '자세히 보기' 짧은 토글(닫힘) · 다음 할 일이 녹색 카드 안(role=status) · 경로 12px 유지 · 스크롤 0 · h ≤ 743 · 넘침 0",
-        Boolean(s.dlg) && s.sumCount === 1 && s.sumFs === 13 && /임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요/.test(s.sumText ?? '') && s.moreText === '자세히 보기' && s.moreOpen === false && s.nextInsideSafe === true && s.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.nextText ?? '') && /다운로드/.test(s.path ?? '') && s.pathFs === 12 && (s.scrollH ?? 9999) <= (s.clientH ?? 0) + 1 && (s.h ?? 9999) <= 743 && (s.scrollW ?? 999) <= w,
+        Boolean(s.dlg) && s.sumCount === 1 && s.sumFs === 13 && /임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요/.test(s.sumText ?? '') && s.moreText === '자세히 보기' && s.moreOpen === false && s.nextGone === true && s.nextInsideSafe === true && s.nextRole === 'status' && /^1단계 1\/2 백업 저장/.test(s.stepsText ?? '') && /다운로드/.test(s.path ?? '') && s.pathFs === 12 && (s.scrollH ?? 9999) <= (s.clientH ?? 0) + 1 && (s.h ?? 9999) <= 743 && (s.scrollW ?? 999) <= w,
         s.dlg ? `h=${s.h} scroll=${s.scrollH}/${s.clientH} · sum p=${s.sumCount} fs=${s.sumFs} "${(s.sumText ?? '').slice(0, 44)}" · more "${s.moreText}" open=${s.moreOpen} · nextInSafe=${s.nextInsideSafe} role=${s.nextRole} "${s.nextText}" · path fs=${s.pathFs} · scrollW=${s.scrollW}` : '시트 없음',
       );
       if (w === 390) {
@@ -830,7 +833,7 @@ try {
     });
     record(
       "⑭ 390px — 05-paywall-boundary 베타 결제 고지 유지: CTA 아래 한 상자(pro-cta-note-row #FFF9EC) 안에 칩 '실결제 없음' + '누르면 바로 켜져요'(12.5px bold #6B4A08 · 한 줄) · 출시 후 조건은 기준 줄 한 곳 · 넘침 0",
-      Boolean(note.row && note.chip && note.note) && note.chip?.text === '실결제 없음' && note.note?.text === '누르면 바로 켜져요' && !/출시 후/.test(note.note?.text ?? '') && note.note?.fs === 12.5 && note.note?.weight === '700' && (note.note?.h ?? 99) <= 24 && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgb(246, 248, 251)' && (note.scrollW ?? 999) <= 390,
+      Boolean(note.row && note.chip && note.note) && note.chip?.text === '실결제 없음' && note.note?.text === '누르면 바로 켜져요' && !/출시 후/.test(note.note?.text ?? '') && note.note?.fs === 12.5 && note.note?.weight === '700' && (note.note?.h ?? 99) <= 24 && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgba(0, 0, 0, 0)' && (note.scrollW ?? 999) <= 390,
       note.note ? `row "${note.row?.text}" bg=${note.row?.bg} h=${note.row?.h} · chip "${note.chip?.text}" · note "${note.note?.text}" fs=${note.note?.fs} w=${note.note?.weight} ${note.note?.color} · scrollW=${note.scrollW}` : '페이월 고지 없음',
     );
     await shot(p, '06-paywall-boundary-390');
@@ -974,7 +977,7 @@ try {
       await p.waitForTimeout(400);
       const flat = await p.evaluate(() => {
         const dlg = document.querySelector('[role="dialog"]');
-        const next = document.querySelector('[data-testid="guest-sheet-next-step"]');
+        const next = document.querySelector('[data-testid="guest-sheet-steps"]');
         const path = document.querySelector('[data-testid="guest-sheet-backup-path"]');
         const safe = document.querySelector('[data-testid="guest-sheet-safe-card"]');
         if (!dlg || !next || !path || !safe) return null;
@@ -991,7 +994,7 @@ try {
       });
       record(
         (w === 390 ? '⑰-1 390px' : '⑰-2 360px') + " — 게스트 시트 녹색 카드 안 상자 중첩 축소: 다음 할 일·경로 모두 투명 배경 · 그림자 0 · 다음 할 일 13px/경로 12px · '1단계 — 백업 파일을 먼저 저장해 두세요' · role=status · 구분선 안전 섹션(배경 투명 · v23.143 ②) 안 · 스크롤 0 · h ≤ 743 · 넘침 0",
-        Boolean(flat) && flat.nextBg === 'rgba(0, 0, 0, 0)' && flat.nextShadow === 'none' && flat.pathBg === 'rgba(0, 0, 0, 0)' && flat.pathShadow === 'none' && flat.nextFs === 13 && flat.pathFs === 12 && flat.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(flat.nextText) && /다운로드 › moaplan-backup-날짜\.json/.test(flat.pathText) && /마이 › '백업 파일에서 복원'/.test(flat.pathText) && flat.safeBg === 'rgba(0, 0, 0, 0)' && flat.nextInSafe === true && (flat.scrollH ?? 9999) <= (flat.clientH ?? 0) + 1 && (flat.h ?? 9999) <= 743 && (flat.scrollW ?? 999) <= w,
+        Boolean(flat) && flat.nextBg === 'rgba(0, 0, 0, 0)' && flat.nextShadow === 'none' && flat.pathBg === 'rgba(0, 0, 0, 0)' && flat.pathShadow === 'none' && flat.nextFs === 12 && flat.pathFs === 12 && flat.nextRole === 'status' && /^1단계 1\/2 백업 저장/.test(flat.nextText) && /다운로드 › moaplan-backup-날짜\.json/.test(flat.pathText) && /마이 › '백업 파일에서 복원'/.test(flat.pathText) && flat.safeBg === 'rgba(0, 0, 0, 0)' && flat.nextInSafe === true && (flat.scrollH ?? 9999) <= (flat.clientH ?? 0) + 1 && (flat.h ?? 9999) <= 743 && (flat.scrollW ?? 999) <= w,
         flat ? `next bg=${flat.nextBg} shadow=${flat.nextShadow} fs=${flat.nextFs} · path bg=${flat.pathBg} fs=${flat.pathFs} · safe=${flat.safeBg} · h=${flat.h} scroll=${flat.scrollH}/${flat.clientH} · scrollW=${flat.scrollW}` : '시트 없음',
       );
       if (w === 390) await shot(p, '09-guest-sheet-flat-390');
@@ -1199,7 +1202,7 @@ try {
         P.note?.text === '누르면 바로 켜져요' && !/출시 후/.test(P.note?.text ?? '') && (P.note?.h ?? 99) <= 24 && P.note?.fs === 12.5 &&
         P.countLaunchOne === 1 && P.hasDupNote === false &&
         P.chip?.text === '실결제 없음' && (P.chip?.top ?? -1) >= (P.cta?.bottom ?? 9999) - 1 && (P.chip?.top ?? 9999) - (P.cta?.bottom ?? 0) <= 40 && /* v23.126 ② — CTA 바로 아래 '실제 결제 없음 — 30일 뒤 …' 한 줄(+17px)이 칩 위에 들어가 24→40 */
-        P.cells.length === 1 && c0.justify === 'space-between' && c0.h === 24 && c0.radius >= 4 && c0.bg === 'rgb(255, 255, 255)' && c0.left === P.col[0]?.left && c0.right === P.col[1]?.right && c0.text === '포토북 사진 담기 30장↑ 무제한' &&
+        P.cells.length === 1 && c0.justify === 'space-between' && c0.h === 24 && c0.radius === 0 && c0.bg === 'rgba(0, 0, 0, 0)' && c0.left === P.col[0]?.left && c0.right === P.col[1]?.right && c0.text === '포토북 사진 담기 30장↑ 무제한' &&
         P.lastText === '포토북 사진 담기 30장↑ 무제한' && P.inner.length === 3 && P.inner[0].t === '포토북 사진 담기' && Math.abs(P.inner[0].left - (P.col[0]?.left ?? 0)) <= 8 && P.inner[1].t === '30장↑' && P.inner[2].t === '무제한' && Math.abs(P.inner[2].right - (P.col[1]?.right ?? 0)) <= 8 &&
         (P.scrollW ?? 999) <= w;
       record(
