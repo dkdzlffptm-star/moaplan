@@ -854,6 +854,28 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.143 (0.8.143) — 2026-12-27 14:40 정기 회차 · **디자인·UI 개편 11탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-27 11:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261227T023241Z` · handoff `🎨-모아플랜-디자인-ui-개편-11탄-v23-143`) · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" · 12-25 12:26 목표 9.5·1시간 주기 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.142(0.8.142) 3자 가중 8.44 · 단순 8.53 · Gemini 9.0 / GPT-6 Luna 8.4 / Haiku 5.5 8.2 · 목표 9.5까지 −1.06 |
+| ① 브랜드 강조색 AA | **tailwind.config.js** `brand.DEFAULT` #3186FF→**#175FD6**(흰 3.51→**5.76:1** · brand-50 3.20→**5.25:1** · canvas 5.32 · subtle 5.09 · #E9EDF3 4.90) · `#3186FF`=brand-500 장식 전용 · 위계 700 6.90 > DEFAULT 5.76 > 600 4.87 · 다크 `html.dark .text-brand` #6fa8ff(6.65/5.85/6.34:1 · 옛 2.78) · `.btn-primary` #2468e4→#175fd6(5.03~5.76:1) · 그라데이션 위 흰 글씨 고체 배경+알파 90/85%(마이 헤더 #175FD6→#2B57DE→#5B46D6 · 페이월 배지 · 공유 히어로 · 포토북) · 마이 '게스트' 칩 흰 20→10%(3.93→4.77 보정) · **자동 감사 저대비 90→0건**(home 6·timeline 27·map 27·me 14·paywall 16 → 전부 0) |
+| ② 상태 글자색 토큰화 | 하드코딩 9색 AA 치환(초록 #0F8A4B→#0B6E3B 5.74 · 주황 #E8590C/#D95B16→#B5480A 4.88 · 호박 #9A6A00/#B4780A/#B3760A→#7A5200 6.45 · 빨강 #D14343/#D93A3F→#B92F2F 5.27) · `ok.ink`/`warn.ink`/`danger.ink`·cat 잉크 토큰 · `text-[#1B6BE8]`→text-brand · 오프라인 팩 HTML·DAY_COLORS · 옛 hex 잔존 0(15파일) |
+| ③ 페이월 박스 다이어트 | **ProModal.tsx** 예시 2열 51→49px · 해금 격자 116→112(`px-2 py-0`) · 견본 줄 구분선·회색 배경 제거 37→34 → 경계 카드 174→167 · 대화상자 **601→592px** · 스크롤 0 |
+| ④ 게스트 시트 다이어트 | **GuestSaveSheet.tsx** 제목 mt-0.5 · 안전 섹션 mt-1.5/pt-1.5 · 1단계·경로 mt-1 → 시트 **433→423px** · 안전 카드 127→121 · 주 버튼 48px · 스크롤 0(간격 계약 4/4/4 로 갱신) |
+| ⑤ 홈 정보 층위 | **기각(과도 · 변경 없음)** — 이미 4단 압축(v23.104 ③)·흐름 안내 `!hasOwnPlan`(v23.116)·내 일정 있으면 예시 접힘(v23.99/100/133) · 추가 제거는 온보딩·계약 20여 곳과 충돌 |
+| ⑦ 외부 API | 구글맵 데모 키 **일일 한도 소진 지속**(OSM 폴백) · Open-Meteo **HTTP 200 정상** · 길찾기 구글 렌더 4건(로컬)·2건(라이브) `google.com/sorry` 차단(URL 자체는 정상) |
+| 구계약 갱신 | 버전 리터럴(0.8.143/v23.143 · escaped regex 포함) · rgb(49,134,255)→rgb(23,95,214) 72치환 · v23127/v23137/v23139 check 간격 4/4/4 · v23118 check rgb · v2384/85 check 버전 regex · v23115/21/34/37/39 unit · v23127 unit · v2384 unit shadow · v23133 unit · v23140 unit 라벨 |
+| 검증 | typecheck · build:demo · verify:directions **22/26**(구글 차단 4) · 단위 **110종 실패 0**(신규 verify:v23143:unit 7/7) · 화면 회귀 **108종 108/108**(신규 verify:v23143 6/6 · conc 2) · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · 라이브 **175/175**(신규 ①-a 5화면 합성 대비 감사·①-b 브랜드 실색·②③ 밀도 실측·⑩-b 204 · WAIT_SCALE 0.75) · 길찾기 라이브 15/17 · 초대 47/47 · 1x 56장 |
+| 분할 누적 | 단위 **15라운드 5차 1,900/1,900**(seed 0x15b5 · 475×4 · 잔여 풀 13,737 · 15r 누적 **10,600/22,437**) · A10 실서버 **23라운드 2차 180/180**(seed 0x23b2 · rls 125·limit 29·rpc 26 · c1 91(180s)·c2 89(128s) · 23r 360/1,004) |
+| 교차검증 | Gemini 코드 리뷰(`.v23143_gemini_review_raw.md` · 3.8-flash 503 → 3.5-flash-lite 56s) — **[중]2 [하]1**: 토큰 미사용(기록 유지) · 다크 특이도 실측 확인(이상 없음) · dayColors 중복 제안(보류) · LGTM |
+| 외부 평가 | Gemini Pro 이미지 20장 **9.0**(9.2/9.4/9.4/8.6/8.5/9.0 · ±0 · UI/UX 9.1→9.4) · GPT-6 Luna **8.4**(8.1/8.7/8.8/8.0/7.5/8.4 · ±0) · Haiku 5.5 **7.2**(7.0/8.0/7.5/8.2/5.5/7.2 · **−1.0**) → **공식 가중 8.44→8.04 (−0.40)** · 단순 8.53→**8.20 (−0.33)** · **목표 9.5까지 −1.46** |
+| 배포 | main `96de419` + 보정 `0c33a0a` → Vercel `assets/index-BAHwGg14.js`(CSS `index-CxZsc6cF.css`) · gh-pages `assets/index-ChJzqJr4.js`(CSS `index-DRGPEtr7.css`) · 둘 다 0.8.143 (v23.143) · SW `moaplan-v23.143` |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 23r2 게스트 204×3 · 라이브·directions:live·invite 게스트 204 → `verify:accounts --sweep` |
+| 다음 후보 | v23.144: ① (Gemini·GPT) 페이월 중첩 박스 구조적 통합 + 게스트 시트 '1/2 백업 저장' 4중 문구 압축 ② (Haiku·GPT) 홈 정보 층위 재검토 ③ (3자) OSM 폴백 대체 정보·게스트 수동 백업 단계 축소 ④ 단위 15r6 1,900(seed 0x15b6) + A10 23r3 180 ⑤ 구글맵 키·구글 렌더 차단 확인 |
+| 산출물 | `qa-results/external_ai_evaluation_v23143.md` · `.v23143_eval_prompt_b1/b2/text(_short).md` · `.v23143_eval_fact.md` · `.v23143_eval_gemini_img.md`/`_gpt_text.md`/`_haiku_text.md` · `.v23143_gemini_review_raw.md` · `.v23143_src.diff` · `qa-results/v23143/` · `qa-results/v23143-live/raw` + `v23143-live-1x/`(56컷) · `qa-results/_v23143_probe_before/`·`_after/` · `qa-results/_v23141_a11y_after_v23143/audit.json` · `qa-results/_v23143_screen_status.json` |
+
 ## v23.142 (0.8.142) — 2026-12-27 10:55 정기 회차 · **디자인·UI 개편 10탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
