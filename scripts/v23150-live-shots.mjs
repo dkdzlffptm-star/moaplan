@@ -119,7 +119,7 @@ try {
     scrollW: document.documentElement.scrollWidth,
   }));
   await shot(p, '00-home');
-  rec('② 00-home — 목적 한 줄 · 샘플 일정 카드 ≥ 1 · 넘침 0', /함께 짜고 장소 투표하는/.test(home.purpose) && home.cards >= 1 && home.scrollW <= 390, `purpose="${home.purpose.slice(0, 40)}" cards=${home.cards} scrollW=${home.scrollW}`);
+  rec('② 00-home — 목적 한 줄 · 샘플 일정 카드 ≥ 1 · 넘침 0', /장소 투표 · 지도 · N빵 정산/.test(home.purpose) && home.cards >= 1 && home.scrollW <= 390, `purpose="${home.purpose.slice(0, 40)}" cards=${home.cards} scrollW=${home.scrollW}`);
 
   /* ③ 05h 해외 상세(오사카) — 새 빈 일정 → 추천 랜드마크 1탭 직후 */
   const newBtn = (await p.getByTestId('home-new-plan').count()) ? p.getByTestId('home-new-plan').first() : p.getByTestId('home-start-new').first();
@@ -181,20 +181,17 @@ try {
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(400);
 
-  /* ⑦ 03-map-basic — 오사카 일정 지도 탭 */
+  /* ⑦ 03-map-basic — 타임라인 지도 카드([data-map-scope])로 스크롤해 캡처 */
   {
-    const mapTab = p.getByTestId('plan-subtab-map').first();
-    if (await mapTab.count()) {
-      await mapTab.click().catch(() => undefined);
-      await p.waitForTimeout(2400);
-      await p.evaluate(() => window.scrollTo(0, 0));
-      await p.waitForTimeout(300);
-      const M = await p.evaluate(() => ({ scope: Boolean(document.querySelector('[data-map-scope]')), fallback: Boolean(document.querySelector('[data-testid="map-switch-fallback-hint"]')), scrollW: document.documentElement.scrollWidth }));
-      await shot(p, '03-map-basic');
-      rec('⑦ 03-map-basic — 지도 탭 캡처 · 지도 영역 있음 · 넘침 0', M.scope && M.scrollW <= 390, `scope=${M.scope} fallbackHint=${M.fallback} scrollW=${M.scrollW}`);
-    } else {
-      rec('⑦ 03-map-basic — 지도 탭 캡처', false, 'plan-subtab-map 없음');
-    }
+    await p.evaluate(() => { try { document.querySelector('[data-map-scope]')?.scrollIntoView({ block: 'start' }); } catch { /* ignore */ } });
+    await p.waitForTimeout(900);
+    const M = await p.evaluate(() => {
+      const sc = document.querySelector('[data-map-scope]');
+      const r = sc?.getBoundingClientRect();
+      return { scope: Boolean(sc), top: r ? Math.round(r.top) : null, h: r ? Math.round(r.height) : null, fallback: Boolean(document.querySelector('[data-testid="map-switch-fallback-hint"]')), scrollW: document.documentElement.scrollWidth };
+    });
+    await shot(p, '03-map-basic');
+    rec('⑦ 03-map-basic — 지도 카드 스크롤 캡처(오사카 일정) · 지도 영역 있음 · 넘침 0', M.scope && (M.h ?? 0) > 150 && M.scrollW <= 390, `scope=${M.scope} top=${M.top} h=${M.h} fallbackHint=${M.fallback} scrollW=${M.scrollW}`);
   }
 
   /* ⑤ 04b 홈 — 내 일정 생긴 게스트: 백업 띠 다음 행동 */
@@ -247,7 +244,7 @@ try {
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(300);
   await shot(p, '06a-me-top');
-  const meTop = await p.evaluate(() => ({ head: Boolean(document.querySelector('[data-testid="me-head"]')), backup: Boolean(document.querySelector('[data-testid="me-backup-card"], [data-testid="me-backup-trial-card"]')), scrollW: document.documentElement.scrollWidth }));
+  const meTop = await p.evaluate(() => ({ head: Boolean(document.querySelector('[data-testid="me-profile-card"]')), backup: Boolean(document.querySelector('[data-testid="me-backup-card"], [data-testid="me-backup-trial-card"]')), scrollW: document.documentElement.scrollWidth }));
   rec('⑥-1 06a 마이 상단 캡처 — 헤더 · 백업 카드 · 넘침 0', meTop.head && meTop.backup && meTop.scrollW <= 390, `head=${meTop.head} backup=${meTop.backup} scrollW=${meTop.scrollW}`);
   /* 게스트 저장 시트 */
   const warn = p.getByTestId('guest-warning-toggle');
