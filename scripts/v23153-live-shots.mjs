@@ -328,7 +328,7 @@ try {
   await p.waitForTimeout(1500);
   const readPay = () => p.evaluate(() => {
     const dialog = document.querySelector('[role="dialog"]');
-    const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { h: Math.round(r.height), w: Math.round(r.width), text: ((el.innerText || el.textContent) ?? '').replace(/\s+/g, ' ').trim() }; };
+    const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), text: ((el.innerText || el.textContent) ?? '').replace(/\s+/g, ' ').trim() }; };
     const dr = dialog?.getBoundingClientRect();
     const visText = (dialog?.innerText ?? '').replace(/\s+/g, ' ').trim();
     let betaVisible = null;

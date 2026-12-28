@@ -854,6 +854,25 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.153 (0.8.153) — 2026-12-28 21:30 정기 회차 · **디자인·UI 개편 21탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-28 10:32 UTC(12-28 19:32 KST) 정기 회차 `runs/20261228T103241Z` · handoff `🎨-모아플랜-디자인-ui-개편-21탄-v23-153` · 사용자 12-26 05:28 · 목표 9.5 · 가중 20/40/40 · 무료·웹 범위 |
+| 기준선 | v23.152(0.8.152) 3자 가중 8.12 · 단순 8.13 · Gemini 8.2 / GPT-6 Luna 8.6 / Haiku 5.5 7.6 · 목표 9.5까지 −1.38 |
+| ① 05h 지도 1곳 상태 분기 + 해외 알약 앱 단서 | **RouteMap.tsx** `singlePlace = segments.length === 0` · 1곳: 도크 '구간 길찾기는 2곳부터'(title 포함) + 보조 톤 흰 바탕 알약 '구글맵에서 보기'(aria '구글맵에서 이 장소 열기' · data-single=true · 105×36 · href 목적지만) · 2곳 이상: '구간 탭 시 길찾기' + 브랜드 채움 알약(해외 '구글맵 길찾기' 95×36 aria · 국내 '외부 지도 길찾기' · data-overseas) · 1곳 카드 506px · 2곳 이상 560px |
+| ② 05 페이월 가치 한 줄 복원 + 중복 고지 제거 | **ProModal.tsx** `pro-vs-alt` 를 기본(접힘) 격자 아래·계속 무료 위로 복원 · `pro-cta-after`('30일 뒤 자동으로 무료 플랜으로 돌아가요')·`pro-iphone-webapp-hint`·구분 점 접힘에서 제거(약관 12사실에 그대로 보존 · 누락 0) · 푸터 '패스 복원' 32px 하나 · 격자 '오프라인팩'→'오프라인 팩' · 접힘 382→**361자** · 대화상자 390 508→**509px** · 360 524→**509px** |
+| ③ 06a 마이 백업 카드 위계 | **SettingsScreen.tsx** `backupSavePrimary = user.is_guest` — 게스트 백업 전·후 모두 '백업 파일 저장' 주 버튼(rgb(23,95,214)·44px) · 복원 보조(brand-50) · 로그인 계정만 복원 주 버튼 · data-backup-primary |
+| ④ 구계약 갱신 | 버전 0.8.153/v23.153 · SW moaplan-v23.153 · 신규 `v23153-unit-entry.ts`(4) · `v23153-check.mjs`(14) · `v23153-live-shots.mjs`(24) · check 17종·unit 29종 계약 갱신 · 버전 리터럴 113파일 |
+| 검증 | 단위 **120종 실패 0**(신규 4/4) · 화면 회귀 **118종 118/118**(신규 14/14) · 라이브 **24/24** · verify:directions 26/26 · directions:live 17/17 · invite 47/47 · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · typecheck |
+| 분할 누적 | 단위 **16r5 1,900/1,900**(475×4 · seed 0x16a5 · 잔여 풀 14,837 · 16r 누적 **9,500/22,437**) · A10 실서버 **25r1 180/180**(91+89 · 180s·143s · rls 125·rpc 26·limit 29 · seed 0x25b1 · 25r 180/1,004) |
+| 교차검증 | Gemini 코드 리뷰(`.v23153_review_out.md` · 3.8-flash 503 → 3.5-flash-lite 4.2s · 1,359자 · diff 251줄) [중]1·[하]1 실측으로 결함 없음 확인 · LGTM |
+| 외부 평가 | Gemini Pro 이미지 **20장 전부** **8.4**(8.8/9.0/8.6/8.0/7.8/8.4 · 직전 8.2 +0.2) · GPT-6 Luna **8.5**(8.4/8.8/8.6/8.7/7.8/8.5 · −0.1) · Haiku 5.5 **7.6**(7.8/8.2/7.6/8.3/6.5/7.6 · 0) → **공식 가중 8.12(0.00)** · 단순 8.17(+0.04) · 목표 9.5까지 **−1.38** |
+| 배포 | 소스 `a25da76` → Vercel `assets/index-Bnj8UogW.js`(CSS `index-CoC93F4a.css`) · gh-pages `assets/index-DSPJekpJ.js`(CSS `index-D4EeBiVZ.css`) · 둘 다 0.8.153 (v23.153) · SW `moaplan-v23.153` |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 25r1 게스트 204 ×2회차 · 라이브 24건 게스트 204 · sweep 확인 |
+| 다음 후보 | v23.154: ① 06a 백업 카드 2단계 '로그인' 버튼 보완 ② 05h 비행기 토글 라벨 + 다구간 파란 CTA 3중 경합 ③ 페이월 문구('실결제·자동 전환 없음')·360 여백·약관 마침표 통일 ④ guest-save-sheet 확인·재저장 반복 압축 ⑤ 게스트 이관 안내·사용성 테스트·익명 이탈 지표 |
+| 산출물 | `qa-results/external_ai_evaluation_v23153.md` · `.v23153_eval_prompt_b1/b2/text.md` · `.v23153_eval_fact.md` · `.v23153_eval_gemini_turn1.md`/`_turn2.md`/`_INVALID_stale_shots.md` · `_gpt_text.md` · `_haiku_text.md` · `.v23153_review_prompt.md`/`_out.md`/`_src.diff` · `v23153-live-1x/` 20장 · `v23153-live/raw/` 20장 · `_v23153_*.log` |
+
 ## v23.152 (0.8.152) — 2026-12-28 18:30 정기 회차 · **디자인·UI 개편 20탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |

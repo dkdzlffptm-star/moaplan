@@ -1,0 +1,251 @@
+diff --git a/package.json b/package.json
+index 5de38c5..c6a8ae3 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.152",
++  "version": "0.8.153",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -436,7 +436,10 @@
+     "verify:v23151:unit": "node_modules/.bin/esbuild scripts/v23151-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23151-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23151-unit.mjs qa-results/v23151-unit.json",
+     "verify:v23152": "node scripts/v23152-check.mjs",
+     "v23152-live-shots": "node scripts/v23152-live-shots.mjs",
+-    "verify:v23152:unit": "node_modules/.bin/esbuild scripts/v23152-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23152-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23152-unit.mjs qa-results/v23152-unit.json"
++    "verify:v23152:unit": "node_modules/.bin/esbuild scripts/v23152-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23152-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23152-unit.mjs qa-results/v23152-unit.json",
++    "verify:v23153": "node scripts/v23153-check.mjs",
++    "v23153-live-shots": "node scripts/v23153-live-shots.mjs",
++    "verify:v23153:unit": "node_modules/.bin/esbuild scripts/v23153-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23153-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23153-unit.mjs qa-results/v23153-unit.json"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 129fcda..d5f17a0 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.152';
++const VERSION = 'moaplan-v23.153';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index d2ffff3..18cbf8a 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -291,7 +291,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                 className="flex h-6 items-center justify-between gap-1 px-1"
+                 title={tr('무료는 미리보기까지 · 팀 패스는 저장·열람', 'Preview for free · save·view with a pass')}
+               >
+-                <span className="truncate font-semibold text-ink-soft">{tr('오프라인팩', 'Offline')}</span>
++                <span className="truncate font-semibold text-ink-soft">{tr('오프라인 팩', 'Offline')}</span>
+                 <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
+               </li>
+               <li className="col-span-2" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
+@@ -305,12 +305,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                 </span>
+               </li>
+             </ul>
+-            {/* v23.152 ② — 페이월 기본 화면 정보 총량 다이어트(Haiku 1순위·Gemini).
+-                v23.151 ③ 의 '무료 대안 대비 가치 한 줄'(pro-vs-alt '카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지')을
+-                기본(접힘) 화면에서 걷어 **접이식 '견본 · 무료 비교 · 이용 안내' 안**(견본 버튼 바로 아래)으로 내린다.
+-                기본 화면의 '한도 없이'(포지셔닝) · '정산 리포트 CSV·PDF'(격자)와 겹치던 문장을 한 겹 줄여,
+-                접힘 가시 글자 414→382자(−32 · 400자 미만) · 대화상자 526→508px(−18 · 360 542→524).
+-                문구·testid·12px 한 줄은 그대로라 견본을 펼치면 같은 가치 문장을 읽는다. */}
++            {/* v23.153 ② — 페이월 가치 한 줄 위치·서사 재정리(디자인·UI 개편 21탄 · Gemini·Haiku).
++                v23.152 에서 접이식 안으로 내렸던 `pro-vs-alt`('카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지')를
++                지적("숫자 목표를 맞추려 핵심 차별점을 숨겼다")을 받아들여 **기본(접힘) 화면에 되살린다** —
++                격자 바로 아래 · '계속 무료' 줄 위(v23.151 과 같은 자연스러운 자리 · 문구·12px 한 줄·testid·스타일 그대로).
++                대신 접힘 화면에 중복으로 겹치던 베타 고지 두 줄을 걷었다(약관 12사실 글자 그대로 보존):
++                  ① CTA 아래 '30일 뒤 자동으로 무료 플랜으로 돌아가요'(pro-cta-after) — 약관 '지금(베타)' 2번째 불릿과 같은 사실
++                  ② 푸터 '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요'(pro-iphone-webapp-hint) — 약관 '정식 출시 후' 6번째 불릿과 같은 사실. */}
++            <p className="mt-0.5 px-1 text-[12px] leading-4 text-ink-soft" data-testid="pro-vs-alt">
++              {tr('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — ')}
++              <span className="font-extrabold text-brand-700">{tr('한도 없이, 정산 파일까지', 'no limits, settlement files')}</span>
++            </p>
+             {/* v23.150 ① — '계속 무료' 네 가지를 격자 아래 한 줄로(이전에는 접힌 비교 예시 카드 안에만 있었다). */}
+             <p className="mt-1 flex items-center gap-1 border-t border-[#EEF1F5] pt-1 text-[12px] leading-4" data-testid="pro-pass-free-box">
+               <span className="shrink-0 font-extrabold text-[#12724B]">{tr('계속 무료', 'Always free')}</span>
+@@ -359,12 +364,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+               </span>
+             </div>
+ 
+-            {/* v23.152 02 — 기본 화면에서 접이식 안으로 내린 가치 한 줄(pro-vs-alt) — 견본 버튼 바로 아래, 기준 문단 위. */}
+-            <p className="mt-0.5 px-1 text-[12px] leading-4 text-ink-soft" data-testid="pro-vs-alt">
+-              {tr('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — ')}
+-              <span className="font-extrabold text-brand-700">{tr('한도 없이, 정산 파일까지', 'no limits, settlement files')}</span>
+-            </p>
+-
++            {/* v23.153 ② — 가치 한 줄(pro-vs-alt)은 기본 화면(격자 아래·계속 무료 위)으로 되살렸다.
++                여기(펼침)에는 견본 버튼 → 기준 문단 → 마지막 날 정산 → 약관 3묶음이 순서대로 이어진다. */}
+             <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-free-note">
+               <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
+                 {tr(
+@@ -471,40 +472,20 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                 )}
+               </p>
+             </div>
+-            {/* v23.123 02 — 30일 뒤 동작은 같은 상자 둘째 줄로 합친다(녹색 강조 유지 · 12px · 390/360 한 줄). */}
+-            <p className="whitespace-nowrap text-center text-[12px] font-bold leading-[17px] text-[#0B6B4F]" data-testid="pro-cta-after">
+-              {tr(
+-                '30일 뒤 자동으로 무료 플랜으로 돌아가요',
+-                'After 30 days it returns to the free plan',
+-              )}
+-            </p>
++            {/* v23.153 ② — '30일 뒤 자동으로 무료 플랜으로 돌아가요'(pro-cta-after) 줄은 접힘 화면에서 걷었다.
++                같은 사실이 약관 '지금(베타)' 2번째 불릿('30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음')에
++                글자 그대로 남아 있고, 옵션 카드('일정 1건 · 30일')·CTA('결제 없이 30일 체험 켜기')가 30일 기간을 말한다.
++                CTA 아래 고지는 [실결제 없음] 누르면 바로 켜져요 한 줄만 남아 중복 베타 고지를 덜었다. */}
+           </div>
+         )}
+         {/*
+-         * v23.136 ① — 디자인·UI 개편 4탄(Gemini Pro: '하단 3중 적층'): CTA 아래 고지 상자(2줄)는 그대로 두고,
+-         * 아이폰 힌트와 '패스 복원'을 **한 줄 메타 행**(pro-footer-meta)으로 묶어 모달 하단 층수를 3→2로 줄인다.
+-         * 두 사실(아이폰 웹앱 체험 · 패스 복원)과 testid·문구·복원 32px 터치 타깃(44px 누름 띠)은 그대로다.
++         * v23.136 ① — 디자인·UI 개편 4탄: CTA 아래 고지 상자와 '패스 복원'을 한 줄 메타 행(pro-footer-meta)으로 묶어
++         * 모달 하단 층수를 3→2로 줄였다.
++         * v23.153 ② — 이 행에 있던 '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요'(pro-iphone-webapp-hint) 힌트는
++         * 약관 '정식 출시 후' 6번째 불릿과 같은 사실의 중복 베타 고지라 접힘 화면에서 걷었다(약관 안에는 글자 그대로 남음).
++         * 이제 메타 행은 가운데 정렬 '패스 복원' 알약 하나다(32px · 44px 누름 띠 계약 그대로).
+          */}
+         <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 gap-y-0" data-testid="pro-footer-meta">
+-          {!pro && (
+-            <p
+-              className="whitespace-nowrap text-[12px] font-semibold leading-4 text-ink-soft"
+-              data-testid="pro-iphone-webapp-hint"
+-            >
+-              {tr(
+-                '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요',
+-                'On iPhone the pass runs as a web-app trial until store billing',
+-              )}
+-            </p>
+-          )}
+-          {!pro && (
+-            /* 360px 이하에서는 두 번째 줄로 내려간 복원 링크 앞에 점이 홀로 남지 않게 구분 점을 거둔다.
+-               v23.138 ③ — 390px 에서 점과 '↻ 패스 복원' 알약 테두리가 맞닿아 보였던 것을 4px 간격으로 띄운다
+-               (점의 좌우 -4px 음수 여백을 걷어냄 → 힌트 ↔ 점 ↔ 알약 사이 4px 씩 · 그래도 390 한 줄 유지). */
+-            <span aria-hidden="true" className="text-[12px] leading-4 text-ink-faint max-[380px]:hidden">
+-              ·
+-            </span>
+-          )}
+           <button
+             type="button"
+             onClick={async () => {
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index ef97276..aeabc0d 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -166,8 +166,12 @@ export function SettingsScreen({
+    * v23.147 ① (Gemini) — 게스트가 아직 백업 파일을 받지 않은 상태(게스트 · 백업 전)에는 해야 할 일이
+    * '백업 파일 저장'인데도 주 강조(브랜드 채움)가 '복원'에 걸려 있었다. 게스트 · 백업 전에는 저장 버튼을
+    * 주 강조로, 백업 파일을 받은 뒤나 로그인 계정에서는 복원 버튼을 주 강조로 둔다.
++   * v23.153 ③ (Gemini·Haiku) — 게스트가 백업 파일을 받은 뒤에도 복원에 주 강조가 가던 역전을 고친다.
++   * 게스트의 순서는 ① 백업 저장 → ② 로그인 → ③ 복원 이므로, **게스트인 동안은 백업 파일을 받았든 말았든**
++   * 1단계 '백업 파일 저장'이 주 버튼이다(로그인 전 게스트에게 3단계 복원이 주 버튼처럼 보이지 않는다).
++   * 로그인 계정(게스트 이전 포함)에서만 '백업 파일에서 복원'이 주 버튼이다 — data-backup-primary=save|restore.
+    */
+-  const backupSavePrimary = user.is_guest && !lastBackupAt;
++  const backupSavePrimary = user.is_guest;
+ 
+   useEffect(() => {
+     setInstallable(canPromptInstall());
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 85afd15..a88f69e 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -439,6 +439,14 @@ export function RouteMap({
+     }
+     return rows;
+   }, [located]);
++  /*
++   * v23.153 ① — 구간이 0개인 '1곳' 상태(singlePlace)에서는 도크 문구와 알약 톤을 정직하게 분기한다.
++   * v23.152 까지 1곳에서도 '구간 탭 시 길찾기'(탭할 구간이 없다)와 활성 파란 알약이 떠서,
++   * 바로 아래 '+ 장소 추가' 주 CTA 와 서로 주 행동을 다투고 상단 힌트('장소를 1곳 더 추가하면…')와도 모순이었다.
++   * 1곳: 문구 '구간 길찾기는 2곳부터' · 알약은 보조 톤(흰 바탕·브랜드 글자) '구글맵에서 보기'(이 장소 열기).
++   * 2곳 이상(구간 있음): '구간 탭 시 길찾기' · 알약은 브랜드 채움(해외 '구글맵 길찾기' · 국내 '외부 지도 길찾기').
++   */
++  const singlePlace = segments.length === 0;
+ 
+   /*
+    * v23.142 ② — 구간 칩 가로 스크롤 발견성(Haiku 1순위 후속): 한 줄 가로 스크롤(v23.141)은 발견성 리스크가 있다는 지적에
+@@ -998,26 +1006,52 @@ export function RouteMap({
+                 <div className="mt-0 flex items-center gap-x-1">
+                   <div className="min-w-0 flex-1">
+                     {/* v23.148 ① — '도보 4km/h 추정' 문구는 접이식 '지도 안내'(map-note-estimate)로 옮겼다. 도크에는 행동 힌트만 남긴다. */}
++                    {/* v23.153 ① — 1곳(구간 0개)일 때는 '구간 탭 시 길찾기' 라고 말하지 않는다(탭할 구간이 없다).
++                        구간이 있을 때만 '구간 탭 시 길찾기', 1곳이면 '구간 길찾기는 2곳부터' 로 정직하게 분기한다. */}
+                     <p id="map-note-detail" className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-detail" role="note">
+-                      <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={trText('구간 탭 시 외부 지도 길찾기 · 직선거리·도보 4km/h 어림값 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · straight-line estimate at 4 km/h walking · transit and driving not estimated')}>
+-                        {trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
++                      <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={
++                        singlePlace
++                          ? trText('장소 1곳 · 구간 길찾기는 2곳부터 · 대중교통·운전은 미계산', '1 place · leg directions from 2 places · transit and driving not estimated')
++                          : trText('구간 탭 시 외부 지도 길찾기 · 직선거리·도보 4km/h 어림값 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · straight-line estimate at 4 km/h walking · transit and driving not estimated')
++                      }>
++                        {singlePlace ? trText('구간 길찾기는 2곳부터', 'Leg directions from 2 places') : trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
+                       </span>
+                     </p>
+                   </div>
+                   {/* v23.88 ② — 직선거리 각주 바로 옆에 외부 지도 길찾기 진입을 고정(무료 · 새 창).
+-                      v23.133 — 옅은 파랑 알약 → 브랜드 채움 알약(대비 4.9:1 · 36px 높이·44px 누름 띠 유지)로 길찾기의 주 행동을 분명히. */}
++                      v23.133 — 옅은 파랑 알약 → 브랜드 채움 알약(대비 4.9:1 · 36px 높이·44px 누름 띠 유지)로 길찾기의 주 행동을 분명히.
++                      v23.153 ① — 1곳(구간 0개)이면 알약을 보조 톤(흰 바탕·브랜드 글자) '구글맵에서 보기'로 낮춰 아래 '+ 장소 추가' 주 CTA 와 다투지 않게 한다.
++                      구간이 있으면 브랜드 채움 그대로 — 해외는 어떤 앱이 열리는지 '구글맵 길찾기'로 바로 말한다(네이버·카카오 줄이 없는 해외의 앱 단서). */}
+                   {googleRoute && (
+                     <a
+                       href={googleRoute}
+                       target="_blank"
+                       rel="noreferrer"
+                       data-testid="map-external-directions"
+-                      aria-label={trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')}
+-                      title={trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')}
++                      data-single={singlePlace ? 'true' : 'false'}
++                      data-overseas={overseas ? 'true' : 'false'}
++                      aria-label={
++                        singlePlace
++                          ? trText('구글맵에서 이 장소 열기 — 무료 · 새 창', 'Open this place in Google Maps — free · new tab')
++                          : overseas
++                            ? trText('구글맵에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in Google Maps — free · new tab')
++                            : trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')
++                      }
++                      title={
++                        singlePlace
++                          ? trText('무료 · 새 창에서 구글맵으로 이 장소를 열어요', 'Free · opens this place in Google Maps in a new tab')
++                          : overseas
++                            ? trText('무료 · 새 창에서 구글맵으로 이 동선 길찾기를 열어요', 'Free · opens this route in Google Maps in a new tab')
++                            : trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')
++                      }
+                       /* v23.90 ④ — 보이는 높이 30px → 36px(외부 평가 Gemini Pro: 알약이 얇다) + after ±4px = 누름 44px 유지. */
+-                      className="relative inline-flex min-h-[36px] shrink-0 items-center gap-0.5 rounded-full bg-brand-600 px-2.5 py-[4px] text-[12px] font-bold text-white shadow-[0_4px_10px_rgba(27,107,232,0.25)] after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-700"
++                      className={`relative inline-flex min-h-[36px] shrink-0 items-center gap-0.5 rounded-full px-2.5 py-[4px] text-[12px] font-bold after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] ${
++                        singlePlace
++                          ? 'bg-white text-brand-700 ring-1 ring-[#D6E4FA] shadow-[0_1px_2px_rgba(17,24,39,0.05)] active:bg-brand-50'
++                          : 'bg-brand-600 text-white shadow-[0_4px_10px_rgba(27,107,232,0.25)] active:bg-brand-700'
++                      }`}
+                     >
+-                      {trText('외부 지도 길찾기', 'Map app directions')}
++                      {singlePlace ? trText('구글맵에서 보기', 'Open in Google Maps') : overseas ? trText('구글맵 길찾기', 'Google Maps directions') : trText('외부 지도 길찾기', 'Map app directions')}
+                       <CornerUpRight size={10} className="shrink-0" aria-hidden="true" />
+                     </a>
+                   )}
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 18a7bc2..a0481d9 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.152';
+-export const BUILD_TAG = 'v23.152';
++export const APP_VERSION = '0.8.153';
++export const BUILD_TAG = 'v23.153';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;
