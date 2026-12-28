@@ -439,6 +439,14 @@ export function RouteMap({
     }
     return rows;
   }, [located]);
+  /*
+   * v23.153 ① — 구간이 0개인 '1곳' 상태(singlePlace)에서는 도크 문구와 알약 톤을 정직하게 분기한다.
+   * v23.152 까지 1곳에서도 '구간 탭 시 길찾기'(탭할 구간이 없다)와 활성 파란 알약이 떠서,
+   * 바로 아래 '+ 장소 추가' 주 CTA 와 서로 주 행동을 다투고 상단 힌트('장소를 1곳 더 추가하면…')와도 모순이었다.
+   * 1곳: 문구 '구간 길찾기는 2곳부터' · 알약은 보조 톤(흰 바탕·브랜드 글자) '구글맵에서 보기'(이 장소 열기).
+   * 2곳 이상(구간 있음): '구간 탭 시 길찾기' · 알약은 브랜드 채움(해외 '구글맵 길찾기' · 국내 '외부 지도 길찾기').
+   */
+  const singlePlace = segments.length === 0;
 
   /*
    * v23.142 ② — 구간 칩 가로 스크롤 발견성(Haiku 1순위 후속): 한 줄 가로 스크롤(v23.141)은 발견성 리스크가 있다는 지적에
@@ -998,26 +1006,52 @@ export function RouteMap({
                 <div className="mt-0 flex items-center gap-x-1">
                   <div className="min-w-0 flex-1">
                     {/* v23.148 ① — '도보 4km/h 추정' 문구는 접이식 '지도 안내'(map-note-estimate)로 옮겼다. 도크에는 행동 힌트만 남긴다. */}
+                    {/* v23.153 ① — 1곳(구간 0개)일 때는 '구간 탭 시 길찾기' 라고 말하지 않는다(탭할 구간이 없다).
+                        구간이 있을 때만 '구간 탭 시 길찾기', 1곳이면 '구간 길찾기는 2곳부터' 로 정직하게 분기한다. */}
                     <p id="map-note-detail" className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-detail" role="note">
-                      <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={trText('구간 탭 시 외부 지도 길찾기 · 직선거리·도보 4km/h 어림값 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · straight-line estimate at 4 km/h walking · transit and driving not estimated')}>
-                        {trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
+                      <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={
+                        singlePlace
+                          ? trText('장소 1곳 · 구간 길찾기는 2곳부터 · 대중교통·운전은 미계산', '1 place · leg directions from 2 places · transit and driving not estimated')
+                          : trText('구간 탭 시 외부 지도 길찾기 · 직선거리·도보 4km/h 어림값 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · straight-line estimate at 4 km/h walking · transit and driving not estimated')
+                      }>
+                        {singlePlace ? trText('구간 길찾기는 2곳부터', 'Leg directions from 2 places') : trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
                       </span>
                     </p>
                   </div>
                   {/* v23.88 ② — 직선거리 각주 바로 옆에 외부 지도 길찾기 진입을 고정(무료 · 새 창).
-                      v23.133 — 옅은 파랑 알약 → 브랜드 채움 알약(대비 4.9:1 · 36px 높이·44px 누름 띠 유지)로 길찾기의 주 행동을 분명히. */}
+                      v23.133 — 옅은 파랑 알약 → 브랜드 채움 알약(대비 4.9:1 · 36px 높이·44px 누름 띠 유지)로 길찾기의 주 행동을 분명히.
+                      v23.153 ① — 1곳(구간 0개)이면 알약을 보조 톤(흰 바탕·브랜드 글자) '구글맵에서 보기'로 낮춰 아래 '+ 장소 추가' 주 CTA 와 다투지 않게 한다.
+                      구간이 있으면 브랜드 채움 그대로 — 해외는 어떤 앱이 열리는지 '구글맵 길찾기'로 바로 말한다(네이버·카카오 줄이 없는 해외의 앱 단서). */}
                   {googleRoute && (
                     <a
                       href={googleRoute}
                       target="_blank"
                       rel="noreferrer"
                       data-testid="map-external-directions"
-                      aria-label={trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')}
-                      title={trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')}
+                      data-single={singlePlace ? 'true' : 'false'}
+                      data-overseas={overseas ? 'true' : 'false'}
+                      aria-label={
+                        singlePlace
+                          ? trText('구글맵에서 이 장소 열기 — 무료 · 새 창', 'Open this place in Google Maps — free · new tab')
+                          : overseas
+                            ? trText('구글맵에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in Google Maps — free · new tab')
+                            : trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')
+                      }
+                      title={
+                        singlePlace
+                          ? trText('무료 · 새 창에서 구글맵으로 이 장소를 열어요', 'Free · opens this place in Google Maps in a new tab')
+                          : overseas
+                            ? trText('무료 · 새 창에서 구글맵으로 이 동선 길찾기를 열어요', 'Free · opens this route in Google Maps in a new tab')
+                            : trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')
+                      }
                       /* v23.90 ④ — 보이는 높이 30px → 36px(외부 평가 Gemini Pro: 알약이 얇다) + after ±4px = 누름 44px 유지. */
-                      className="relative inline-flex min-h-[36px] shrink-0 items-center gap-0.5 rounded-full bg-brand-600 px-2.5 py-[4px] text-[12px] font-bold text-white shadow-[0_4px_10px_rgba(27,107,232,0.25)] after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-700"
+                      className={`relative inline-flex min-h-[36px] shrink-0 items-center gap-0.5 rounded-full px-2.5 py-[4px] text-[12px] font-bold after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] ${
+                        singlePlace
+                          ? 'bg-white text-brand-700 ring-1 ring-[#D6E4FA] shadow-[0_1px_2px_rgba(17,24,39,0.05)] active:bg-brand-50'
+                          : 'bg-brand-600 text-white shadow-[0_4px_10px_rgba(27,107,232,0.25)] active:bg-brand-700'
+                      }`}
                     >
-                      {trText('외부 지도 길찾기', 'Map app directions')}
+                      {singlePlace ? trText('구글맵에서 보기', 'Open in Google Maps') : overseas ? trText('구글맵 길찾기', 'Google Maps directions') : trText('외부 지도 길찾기', 'Map app directions')}
                       <CornerUpRight size={10} className="shrink-0" aria-hidden="true" />
                     </a>
                   )}

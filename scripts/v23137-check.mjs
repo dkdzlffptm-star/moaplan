@@ -120,13 +120,11 @@ try {
         return { cta: one('pro-trial-start'), row: one('pro-cta-note-row'), meta: one('pro-footer-meta'), hint: one('pro-iphone-webapp-hint'), restore: one('pro-restore'), dot: dot ? getComputedStyle(dot).display : null, kids: sticky ? [...sticky.children].map((el) => el.getAttribute('data-testid') ?? el.tagName) : [], stickyH: sticky ? Math.round(sticky.getBoundingClientRect().height) : null, dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
       });
       const center = (a) => ((a?.t ?? 0) + (a?.b ?? 0)) / 2;
-      const baseOk = Boolean(F.meta && F.hint && F.restore && F.row && F.cta) && F.kids.join(',') === 'pro-trial-start,pro-cta-note-row,pro-footer-meta' &&
-        F.hint?.text === '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' && F.restore?.text === '패스 복원' && F.hint?.fs === 12 && (F.hint?.h ?? 99) <= 20 && F.restore?.h === 32 &&
+      const baseOk = Boolean(F.meta && F.restore && F.row && F.cta) && F.kids.join(',') === 'pro-trial-start,pro-cta-note-row,pro-footer-meta' &&
+        F.hint === null && F.dot === null && F.restore?.text === '패스 복원' && F.restore?.h === 32 &&
         (F.stickyH ?? 999) <= (w === 390 ? 170 : 185) && (F.scrollW ?? 999) <= w && (F.dlgH ?? 9999) <= 743;
       const styleOk = F.restore?.color === 'rgb(22, 85, 186)' && F.restore?.bg === 'rgb(238, 244, 255)' && F.restore?.fw === '700' && F.restore?.deco === 'underline' && (F.restore?.radius ?? 0) >= 16 && (F.restore?.w ?? 0) <= 72;
-      const okRow = w === 390
-        ? F.meta?.text === '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요 · 패스 복원' && Math.abs(center(F.hint) - center(F.restore)) <= 4 && (F.hint?.r ?? 9999) <= (F.restore?.l ?? 0) && (F.meta?.h ?? 99) <= 34 && F.dot !== 'none'
-        : Math.abs(center(F.hint) - center(F.restore)) > 4 && (F.restore?.t ?? 0) >= (F.hint?.b ?? 9999) - 1 && (F.meta?.h ?? 99) <= 50 && F.dot === 'none';
+      const okRow = F.meta?.text === '패스 복원' && Math.abs(((F.restore?.l ?? 0) + (F.restore?.r ?? 0)) / 2 - w / 2) <= 6 && (F.meta?.h ?? 99) <= (w === 390 ? 34 : 50);
       record(
         `①-${w} 05b '패스 복원' 링크 시각 구분 — 브랜드 글자 rgb(22,85,186) · 틴트 알약 bg rgb(238,244,255) · 700 굵기 · 밑줄 · 32px · 폭 ≤ 72 · 390 한 줄/360 두 줄 · sticky ≤ ${w === 390 ? 170 : 185} · 넘침 0`,
         baseOk && styleOk && okRow,

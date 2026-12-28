@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.152', BUILD_TAG);
-  ok(pkg.version === '0.8.152', pkg.version);
+  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
+  ok(pkg.version === '0.8.153', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -68,7 +68,7 @@ check("② 페이월 샘플 미리보기 — 알약형 '미리보기 ↗' 버튼
     ok(/무료 미리보기/.test(btn), `${id} aria 에 '무료 미리보기' 가 없다`);
     ok(!/underline/.test(btn) && !/decoration-dotted/.test(btn), `${id} 에 점선 밑줄이 남았다`);
   }
-  ok(unlocks.includes('정산 리포트') && unlocks.includes('오프라인팩'), '기능 이름이 사라졌다');
+  ok(unlocks.includes('정산 리포트') && unlocks.includes('오프라인 팩'), '기능 이름이 사라졌다');
   for (const [word, re] of [['2회↑ 무제한', /\{tr\('2회↑', '2\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/], ['3장↑ 무제한', /\{tr\('3장↑', '3\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/], ['30장↑ 무제한', /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/]]) ok(re.test(unlocks), `한도 항목 '${word}' 가 없다`);
   ok(/setSampleOpen\('report'\)/.test(pro) && /setSampleOpen\('offline'\)/.test(pro), '페이월이 샘플 모달을 열지 않는다');
   ok(/SamplePreviewSheet/.test(pro), '샘플 모달이 연결되지 않았다');

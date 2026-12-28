@@ -291,7 +291,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 className="flex h-6 items-center justify-between gap-1 px-1"
                 title={tr('무료는 미리보기까지 · 팀 패스는 저장·열람', 'Preview for free · save·view with a pass')}
               >
-                <span className="truncate font-semibold text-ink-soft">{tr('오프라인팩', 'Offline')}</span>
+                <span className="truncate font-semibold text-ink-soft">{tr('오프라인 팩', 'Offline')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
               </li>
               <li className="col-span-2" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
@@ -305,12 +305,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 </span>
               </li>
             </ul>
-            {/* v23.152 ② — 페이월 기본 화면 정보 총량 다이어트(Haiku 1순위·Gemini).
-                v23.151 ③ 의 '무료 대안 대비 가치 한 줄'(pro-vs-alt '카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지')을
-                기본(접힘) 화면에서 걷어 **접이식 '견본 · 무료 비교 · 이용 안내' 안**(견본 버튼 바로 아래)으로 내린다.
-                기본 화면의 '한도 없이'(포지셔닝) · '정산 리포트 CSV·PDF'(격자)와 겹치던 문장을 한 겹 줄여,
-                접힘 가시 글자 414→382자(−32 · 400자 미만) · 대화상자 526→508px(−18 · 360 542→524).
-                문구·testid·12px 한 줄은 그대로라 견본을 펼치면 같은 가치 문장을 읽는다. */}
+            {/* v23.153 ② — 페이월 가치 한 줄 위치·서사 재정리(디자인·UI 개편 21탄 · Gemini·Haiku).
+                v23.152 에서 접이식 안으로 내렸던 `pro-vs-alt`('카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지')를
+                지적("숫자 목표를 맞추려 핵심 차별점을 숨겼다")을 받아들여 **기본(접힘) 화면에 되살린다** —
+                격자 바로 아래 · '계속 무료' 줄 위(v23.151 과 같은 자연스러운 자리 · 문구·12px 한 줄·testid·스타일 그대로).
+                대신 접힘 화면에 중복으로 겹치던 베타 고지 두 줄을 걷었다(약관 12사실 글자 그대로 보존):
+                  ① CTA 아래 '30일 뒤 자동으로 무료 플랜으로 돌아가요'(pro-cta-after) — 약관 '지금(베타)' 2번째 불릿과 같은 사실
+                  ② 푸터 '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요'(pro-iphone-webapp-hint) — 약관 '정식 출시 후' 6번째 불릿과 같은 사실. */}
+            <p className="mt-0.5 px-1 text-[12px] leading-4 text-ink-soft" data-testid="pro-vs-alt">
+              {tr('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — ')}
+              <span className="font-extrabold text-brand-700">{tr('한도 없이, 정산 파일까지', 'no limits, settlement files')}</span>
+            </p>
             {/* v23.150 ① — '계속 무료' 네 가지를 격자 아래 한 줄로(이전에는 접힌 비교 예시 카드 안에만 있었다). */}
             <p className="mt-1 flex items-center gap-1 border-t border-[#EEF1F5] pt-1 text-[12px] leading-4" data-testid="pro-pass-free-box">
               <span className="shrink-0 font-extrabold text-[#12724B]">{tr('계속 무료', 'Always free')}</span>
@@ -359,12 +364,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               </span>
             </div>
 
-            {/* v23.152 02 — 기본 화면에서 접이식 안으로 내린 가치 한 줄(pro-vs-alt) — 견본 버튼 바로 아래, 기준 문단 위. */}
-            <p className="mt-0.5 px-1 text-[12px] leading-4 text-ink-soft" data-testid="pro-vs-alt">
-              {tr('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — ')}
-              <span className="font-extrabold text-brand-700">{tr('한도 없이, 정산 파일까지', 'no limits, settlement files')}</span>
-            </p>
-
+            {/* v23.153 ② — 가치 한 줄(pro-vs-alt)은 기본 화면(격자 아래·계속 무료 위)으로 되살렸다.
+                여기(펼침)에는 견본 버튼 → 기준 문단 → 마지막 날 정산 → 약관 3묶음이 순서대로 이어진다. */}
             <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-free-note">
               <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
                 {tr(
@@ -471,40 +472,20 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 )}
               </p>
             </div>
-            {/* v23.123 02 — 30일 뒤 동작은 같은 상자 둘째 줄로 합친다(녹색 강조 유지 · 12px · 390/360 한 줄). */}
-            <p className="whitespace-nowrap text-center text-[12px] font-bold leading-[17px] text-[#0B6B4F]" data-testid="pro-cta-after">
-              {tr(
-                '30일 뒤 자동으로 무료 플랜으로 돌아가요',
-                'After 30 days it returns to the free plan',
-              )}
-            </p>
+            {/* v23.153 ② — '30일 뒤 자동으로 무료 플랜으로 돌아가요'(pro-cta-after) 줄은 접힘 화면에서 걷었다.
+                같은 사실이 약관 '지금(베타)' 2번째 불릿('30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음')에
+                글자 그대로 남아 있고, 옵션 카드('일정 1건 · 30일')·CTA('결제 없이 30일 체험 켜기')가 30일 기간을 말한다.
+                CTA 아래 고지는 [실결제 없음] 누르면 바로 켜져요 한 줄만 남아 중복 베타 고지를 덜었다. */}
           </div>
         )}
         {/*
-         * v23.136 ① — 디자인·UI 개편 4탄(Gemini Pro: '하단 3중 적층'): CTA 아래 고지 상자(2줄)는 그대로 두고,
-         * 아이폰 힌트와 '패스 복원'을 **한 줄 메타 행**(pro-footer-meta)으로 묶어 모달 하단 층수를 3→2로 줄인다.
-         * 두 사실(아이폰 웹앱 체험 · 패스 복원)과 testid·문구·복원 32px 터치 타깃(44px 누름 띠)은 그대로다.
+         * v23.136 ① — 디자인·UI 개편 4탄: CTA 아래 고지 상자와 '패스 복원'을 한 줄 메타 행(pro-footer-meta)으로 묶어
+         * 모달 하단 층수를 3→2로 줄였다.
+         * v23.153 ② — 이 행에 있던 '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요'(pro-iphone-webapp-hint) 힌트는
+         * 약관 '정식 출시 후' 6번째 불릿과 같은 사실의 중복 베타 고지라 접힘 화면에서 걷었다(약관 안에는 글자 그대로 남음).
+         * 이제 메타 행은 가운데 정렬 '패스 복원' 알약 하나다(32px · 44px 누름 띠 계약 그대로).
          */}
         <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 gap-y-0" data-testid="pro-footer-meta">
-          {!pro && (
-            <p
-              className="whitespace-nowrap text-[12px] font-semibold leading-4 text-ink-soft"
-              data-testid="pro-iphone-webapp-hint"
-            >
-              {tr(
-                '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요',
-                'On iPhone the pass runs as a web-app trial until store billing',
-              )}
-            </p>
-          )}
-          {!pro && (
-            /* 360px 이하에서는 두 번째 줄로 내려간 복원 링크 앞에 점이 홀로 남지 않게 구분 점을 거둔다.
-               v23.138 ③ — 390px 에서 점과 '↻ 패스 복원' 알약 테두리가 맞닿아 보였던 것을 4px 간격으로 띄운다
-               (점의 좌우 -4px 음수 여백을 걷어냄 → 힌트 ↔ 점 ↔ 알약 사이 4px 씩 · 그래도 390 한 줄 유지). */
-            <span aria-hidden="true" className="text-[12px] leading-4 text-ink-faint max-[380px]:hidden">
-              ·
-            </span>
-          )}
           <button
             type="button"
             onClick={async () => {

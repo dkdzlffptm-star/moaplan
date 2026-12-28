@@ -70,8 +70,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.152', BUILD_TAG);
-  ok(pkg.version === '0.8.152', pkg.version);
+  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
+  ok(pkg.version === '0.8.153', pkg.version);
   for (const name of ['verify:v23103:unit', 'verify:v23103', 'v23103-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -136,7 +136,7 @@ check("④ 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬
   ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구·색 구분이 바뀌었다');
   ok((pm.match(/h-6 items-center justify-(?:between|center)/g) ?? []).length >= 5, 'h-6 정렬 칸 수가 모자라다');
   const chk = read('scripts/v23103-check.mjs');
-  /* v23.152 계약 갱신 — v23.151 에서 포토북 홀수 칸이 가운데 정렬(justify-content center)로 바뀌어 화면 검사도 center 를 본다. */
+  /* v23.153 계약 갱신 — v23.151 에서 포토북 홀수 칸이 가운데 정렬(justify-content center)로 바뀌어 화면 검사도 center 를 본다. */
   ok(/hasDupNote/.test(chk) && /countLaunchOne/.test(chk) && /justify === 'center'/.test(chk), '화면 검사가 중복 고지·포토북 정렬을 확인하지 않는다');
   return "하단 고지 '누르면 바로 켜져요'(출시 후 조건은 기준 줄 한 곳) · 칩 '실결제 없음' 유지 · 포토북 한 칸(h-6 justify-between) 정렬";
 });

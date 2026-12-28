@@ -122,7 +122,7 @@ try {
         money: (visText.match(/3,900원/g) ?? []).length,
         details,
         baseline: box('pro-free-baseline'), unlocks: box('pro-pass-unlocks'), free: box('pro-pass-free-box'), vs: box('pro-vs-alt'), glance: box('pro-compare-glance'),
-        /* v23.152 02 — 닫힌 details 안의 pro-vs-alt 은 레이아웃 상자가 남을 수 있어 checkVisibility 로 실제 보임을 가른다. */
+        /* v23.153 02 — 닫힌 details 안의 pro-vs-alt 은 레이아웃 상자가 남을 수 있어 checkVisibility 로 실제 보임을 가른다. */
         vsVisible: (() => { const el = document.querySelector('[data-testid="pro-vs-alt"]'); return el ? el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : null; })(),
         basis: box('pro-free-basis'), paid: box('pro-pass-paid-box'), report: box('pro-sample-report'), offline: box('pro-sample-offline'), groups: box('pro-terms-groups'),
         cta: box('pro-trial-start'),
@@ -144,7 +144,7 @@ try {
       record(
         `①-${w} 05 페이월 기본(접힘) — 대화상자 h ≤ ${w === 390 ? 520 : 536}(v23.151 526/542 → ${P.dialog?.h}) · 가시 글자 < 400자(v23.151 414 → ${P.visTextLen}) · details 1개 닫힘 · 요약 '견본 · 무료 비교 · 이용 안내' · 가치 한 줄 접힘 숨김 · pro-more-details 0`,
         Boolean(P.dialog) && (P.dialog?.h ?? 999) <= (w === 390 ? 520 : 536) && P.visTextLen < 400 && P.details.length === 1 && P.details.every((d) => d.open === false) &&
-          acc?.id === 'pro-terms-accordion' && acc?.summary === '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾' && !P.details.some((d) => d.id === 'pro-more-details') && P.vsVisible === false && P.scrollW <= w,
+          acc?.id === 'pro-terms-accordion' && acc?.summary === '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾' && !P.details.some((d) => d.id === 'pro-more-details') && P.vsVisible === true && P.scrollW <= w,
         P.dialog ? `dlg h=${P.dialog.h} (${P.dialog.t}~${P.dialog.b}) · 글자 ${P.visTextLen}자 · details=${P.details.map((d) => `${d.id}:${d.open ? 'open' : 'closed'}`).join(',')} · summary "${acc?.summary}" · vsVisible=${P.vsVisible} · scrollW=${P.scrollW}` : '페이월 없음',
       );
       record(
@@ -155,9 +155,9 @@ try {
         `칸 ${P.cells.map((c) => `${c.h}/${c.justifyContent}${c.gap ? '(' + c.gap + ')' : ''}`).join(' ')} · 5번째 "${c5?.text}" · 띠 ${P.baseline?.h}px ${P.baseline?.bg} · 무료줄 ${P.free?.h}px · 베타 ${P.betaVisible} · 3,900원 ${P.money}`,
       );
       record(
-        `①-${w} 05 가치 한 줄(pro-vs-alt)은 기본(접힘)에서 숨김 — v23.152 접이식 안으로 이동 · 가시 글자에서 제외 · 계속 무료 줄 바로 위가 격자 끝`,
-        P.vsVisible === false && !/카톡 투표/.test(P.dialog ? (await p.evaluate(() => document.querySelector('[role="dialog"]')?.innerText ?? '')) : '') && (P.free?.t ?? 0) >= (P.gridBottom ?? 99999) - 2,
-        `vsVisible=${P.vsVisible} · 격자 끝 ${P.gridBottom} → 계속 무료 ${P.free?.t}`,
+        `①-${w} 05 가치 한 줄(pro-vs-alt)은 v23.153 기본(접힘) 화면에 복원 — 격자 바로 아래 · 계속 무료 줄 위 · 12px 한 줄 · 클리핑 0`,
+        P.vsVisible === true && /카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지/.test(P.dialog ? (await p.evaluate(() => document.querySelector('[role="dialog"]')?.innerText ?? '')) : '') && (P.vs?.t ?? 0) >= (P.gridBottom ?? 99999) - 2 && (P.vs?.b ?? 99999) <= (P.free?.t ?? 0) + 2 && (P.vs?.sh ?? 999) <= (P.vs?.h ?? 0) + 1,
+        `vsVisible=${P.vsVisible} · 격자 끝 ${P.gridBottom} → vs ${P.vs?.t}~${P.vs?.b} → 계속 무료 ${P.free?.t}`,
       );
     }
     /* 펼침 — 한 accordion 안에 견본 2 + 기준 문단 + 효용 예시 + 약관 12불릿 */
@@ -173,7 +173,7 @@ try {
       '①-390 펼침(pro-terms-accordion 한 줄) — 한 accordion 안: 견본 버튼 2개(28px) → 가치 한 줄(pro-vs-alt) → 기준 문단 12px · 마지막 날 정산 → 약관 12불릿(3묶음 · 4/6/2) 글자 그대로 · 넘침 0',
       O.details.length === 1 && O.details[0]?.open === true && O.details[0]?.id === 'pro-terms-accordion' &&
         O.vsVisible === true && O.vs?.text === '카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지' && O.vs?.fs === 12 && (O.vs?.h ?? 99) <= 20 && (O.vs?.sh ?? 999) <= (O.vs?.h ?? 0) + 1 &&
-        (O.vs?.t ?? 0) >= (O.report?.b ?? 0) - 1 && (O.vs?.b ?? 9999) <= (O.basis?.t ?? 0) + 1 &&
+        (O.vs?.t ?? 0) < (O.report?.t ?? 0) && (O.vs?.b ?? 9999) <= (O.basis?.t ?? 0) + 1 &&
         O.basis?.text === '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' && O.basis?.fs === 12 && /마지막 날 정산/.test(O.paid?.text ?? '') && /총무 정산을 파일로 남겨요/.test(O.paid?.text ?? '') &&
         /정산 리포트/.test(O.report?.text ?? '') && /오프라인 팩/.test(O.offline?.text ?? '') && (O.report?.h ?? 0) >= 26 && (O.report?.h ?? 0) <= 32 &&
         O.liCount === 12 && O.groupCount === 3 && facts.every((f) => groupsText.includes(f)) && O.scrollW <= 390,
@@ -317,7 +317,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`③ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.152' && PKG_TAG === 'v23.152' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`③ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.153' && PKG_TAG === 'v23.153' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 

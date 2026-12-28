@@ -1,5 +1,5 @@
 /**
- * v23.152 단위 검증 — 디자인·UI 개편 20탄 (무료·웹 범위).
+ * v23.153 단위 검증 — 디자인·UI 개편 20탄 (무료·웹 범위).
  *   ① 05 페이월 기본 정보 총량 다이어트 — v23.151 가치 한 줄(pro-vs-alt)을 기본(접힘)에서 접이식 안
  *      (견본 버튼 바로 아래 · 기준 문단 위)으로 내렸다. 기본 가시 글자 414→382자(<400) · 대화상자 526→508(360 542→524)
  *      · 법적 고지 12사실 글자 그대로 · 3,900원 접힘 밖 1곳.
@@ -10,7 +10,7 @@
  *      v23152-check 에 접근성 자동 점검(이름 없는 컨트롤 · alt 없는 img · 저대비 텍스트) 포함.
  *   ④ 점검 — 게스트→계정 이관 '한 화면 안내'(1/2 백업 저장 → 2/2 로그인 → 복원 · 경로 2줄 · 자동 이관 0) · 첫 화면 주 행동 '+ 새 일정' FAB·3단계 흐름.
  *   ⑤ 복구/실패 상태 — 종료된·손상된 공유 링크 · 잘못된 백업 파일 · 다른 사람 백업 확인 시트 계약 · v23146 검색 실패/오프라인/0건 검사 유지.
- *   ⑥ 버전·서비스 워커 표기 일치(0.8.152 / v23.152) · 검사 3종 등록(verify:v23152:unit · verify:v23152 · v23152-live-shots)
+ *   ⑥ 버전·서비스 워커 표기 일치(0.8.153 / v23.153) · 검사 3종 등록(verify:v23152:unit · verify:v23152 · v23152-live-shots)
  *
  *   npm run verify:v23152:unit
  */
@@ -48,13 +48,15 @@ check('① 05 페이월 기본 정보 다이어트 — 가치 한 줄(pro-vs-alt
   const iSamples = inside.indexOf('data-testid="pro-sample-previews"');
   const iNote = inside.indexOf('data-testid="pro-free-note"');
   const iBasis = inside.indexOf('data-testid="pro-free-basis"');
-  ok(iVs > 0, 'pro-vs-alt 가 접이식 안에 없다');
-  ok(iSamples > 0 && iSamples < iVs && iVs < iNote && iNote < iBasis, '가치 한 줄이 접이식 안 견본 버튼 아래 · 기준 문단 위에 없다');
-  ok(!/data-testid="pro-vs-alt"/.test(outside), 'pro-vs-alt 가 기본(접힘) 화면에 남았다');
-  ok(!/카톡 투표·구글 시트 대신/.test(outside), '기본(접힘) 화면에 가치 한 줄 문구가 남았다');
-  ok(/tr\('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — '\)/.test(inside), '가치 한 줄 앞 문구가 바뀌었다');
-  ok(/tr\('한도 없이, 정산 파일까지', 'no limits, settlement files'\)/.test(inside), '가치 한 줄 강조 문구가 바뀌었다');
-  ok(/className="mt-0\.5 px-1 text-\[12px\] leading-4 text-ink-soft" data-testid="pro-vs-alt"/.test(inside), '가치 한 줄 12px 한 줄 클래스가 바뀌었다');
+  /* v23.153 ② 계약 갱신 — 가치 한 줄을 기본(접힘) 화면(격자 아래 · 계속 무료 위)으로 되살렸다. */
+  ok(!/data-testid="pro-vs-alt"/.test(inside), 'pro-vs-alt 가 접이식 안에 남아 있다(중복)');
+  const oVs = outside.indexOf('data-testid="pro-vs-alt"');
+  const oUnlocks = outside.indexOf('data-testid="pro-pass-unlocks"');
+  const oFree = outside.indexOf('data-testid="pro-pass-free-box"');
+  ok(oUnlocks > 0 && oVs > oUnlocks && oVs < oFree, '가치 한 줄이 기본(접힘) 화면 격자 아래 · 계속 무료 위에 없다(v23.153 ②)');
+  ok(/tr\('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — '\)/.test(outside), '가치 한 줄 앞 문구가 바뀌었다');
+  ok(/tr\('한도 없이, 정산 파일까지', 'no limits, settlement files'\)/.test(outside), '가치 한 줄 강조 문구가 바뀌었다');
+  ok(/className="mt-0\.5 px-1 text-\[12px\] leading-4 text-ink-soft" data-testid="pro-vs-alt"/.test(outside), '가치 한 줄 12px 한 줄 클래스가 바뀌었다');
   /* 약관 12사실(3묶음) 글자 그대로 */
   const terms = pro.slice(detailsAt);
   for (const fact of [
@@ -75,8 +77,8 @@ check('① 05 페이월 기본 정보 다이어트 — 가치 한 줄(pro-vs-alt
   ok((outside.match(/3,900원/g) ?? []).length === 1, `접힘 밖 3,900원이 ${(outside.match(/3,900원/g) ?? []).length}곳`);
   const chk = read('scripts/v23152-check.mjs');
   ok(chk.includes('P.visTextLen < 400') && chk.includes('(w === 390 ? 510 : 526)'), '화면 검사가 가시 글자 <400 · 대화상자 ≤510/526 기준을 확인하지 않는다');
-  ok(chk.includes("vsVisible === false") && chk.includes("O.vsVisible === true"), '화면 검사가 가치 한 줄 접힘 숨김/펼침 보임을 확인하지 않는다');
-  return 'pro-vs-alt 접이식 안(견본↓ 기준 문단↑) · 기본 화면 문구 0 · 약관 12사실 그대로 · 3,900원 1곳 · 화면 기준 <400자/≤510·526';
+  ok(chk.includes('P.vsVisible === true') && chk.includes('O.vsVisible === true'), '화면 검사가 가치 한 줄 접힘 보임/펼침 유지를 확인하지 않는다');
+  return 'pro-vs-alt 기본(접힘) 복원(격자↓ 계속 무료↑) · 약관 12사실 그대로 · 3,900원 1곳 · 화면 기준 <400자/≤510·526';
 });
 
 /* ② */
@@ -85,11 +87,11 @@ check("② 05h 해외 지도 카드 하단 — 동선 전체 길찾기는 도크
   ok(!/data-testid="map-google-route"/.test(rm) && !/mapGoogleRouteLink/.test(rm) && !/fallbackRouteOnly/.test(rm), 'v23.151 해외 풀폭 동선 버튼이 남았다');
   const extAt = rm.indexOf('data-testid="map-external-directions"');
   ok(extAt > 0, 'map-external-directions 알약이 없다');
-  const extBlock = rm.slice(extAt - 800, extAt + 1100);
+  const extBlock = rm.slice(extAt - 800, extAt + 2400);
   ok(/href=\{googleRoute\}/.test(extBlock), '알약이 googleRoute 를 쓰지 않는다');
   ok(/min-h-\[36px\]/.test(extBlock) && /bg-brand-600/.test(extBlock) && /text-white/.test(extBlock), '알약이 36px 브랜드 채움이 아니다');
   ok(/trText\('외부 지도 길찾기', 'Map app directions'\)/.test(extBlock), '알약 라벨이 바뀌었다');
-  ok(/aria-label=\{trText\('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창'/.test(extBlock), '알약 aria 가 바뀌었다');
+  ok(/trText\('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창'/.test(extBlock) && /trText\('구글맵에서 이 동선 길찾기 열기 — 무료 · 새 창'/.test(extBlock) && /trText\('구글맵에서 이 장소 열기 — 무료 · 새 창'/.test(extBlock), '알약 aria(국내 · 해외 · 1곳)가 바뀌었다');
   /* 해외 단독 구글 줄 숨김(같은 googleRoute 중복 0) — 국내 3앱은 유지 */
   ok(/\{routeAppLinks\.length > 0 && !overseas && \(/.test(rm), "해외 '지도 앱으로' 줄이 접히지 않는다(overseas 가드 없음)");
   ok(/const apps: MapApp\[\] = overseas \? \['google'\] : \['naver', 'kakao', 'google'\];/.test(rm), '앱 목록 조건이 바뀌었다');
@@ -151,14 +153,14 @@ check('⑤ 복구/실패 상태 — 종료된·손상된 공유 링크 · 잘못
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치 · 0.8.152 (v23.152) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑥ 버전·서비스 워커 표기 일치 · 0.8.153 (v23.153) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.152' && pkg.version === '0.8.152', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.153' && pkg.version === '0.8.153', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23152:unit'] === 'string', 'verify:v23152:unit 미등록');
   ok(typeof scripts['verify:v23152'] === 'string', 'verify:v23152 미등록');
@@ -169,5 +171,5 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.152 (v23.152) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.152 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.153 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

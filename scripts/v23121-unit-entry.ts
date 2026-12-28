@@ -66,13 +66,13 @@ check("② 05-paywall CTA 아래 고지 통합(v23.126 ②) — 녹색 pro-cta-n
   ok(!pro.includes('pro-cta-nopay'), '옛 녹색 줄 pro-cta-nopay 가 남아 있다');
   ok(!pro.includes("'실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '옛 중복 문구가 남아 있다');
   ok(pro.includes('data-testid="pro-cta-note-row"'), 'pro-cta-note-row 가 없다');
-  ok(pro.includes('data-testid="pro-cta-after"'), 'pro-cta-after 가 없다');
-  ok(/tr\(\s*'30일 뒤 자동으로 무료 플랜으로 돌아가요',\s*'After 30 days it returns to the free plan',?\s*\)/.test(pro), '30일 뒤 동작 한 줄(ko/en)이 없다');
+  ok(!pro.includes('data-testid="pro-cta-after"'), 'v23.153 ② — pro-cta-after 는 접힘 화면에서 걷었다(약관 불릿에 같은 사실)');
+  ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음'"), '약관의 30일 뒤 무료 복귀 불릿이 없다');
   const ctaAt = pro.indexOf('data-testid="pro-trial-start"');
   const rowAt = pro.indexOf('data-testid="pro-cta-note-row"');
   ok(ctaAt > 0 && rowAt > ctaAt, '고지 상자가 CTA 버튼 아래가 아니다');
   const box = pro.slice(rowAt, rowAt + 1700);
-  ok(/text-\[12px\] font-bold leading-\[17px\] text-\[#0B6B4F\]/.test(box), '30일 뒤 한 줄 스타일(12px bold #0B6B4F)이 다르다');
+  ok(box.includes('pro-cta-beta-chip') && box.includes('pro-beta-note') && !box.includes('pro-cta-after'), 'CTA 고지 한 줄([실결제 없음]+누르면 바로 켜져요)이 아니다');
   ok(!/3,900|베타/.test(box), '금액·베타 표기가 고지 상자 안에 들어갔다');
   ok(pro.includes("tr('결제 없이 30일 체험 켜기', 'Start the 30-day trial')"), 'CTA 문구가 바뀌었다');
   ok(pro.includes("tr('실결제 없음', 'No real payment')") && pro.includes("tr(\n                  '누르면 바로 켜져요',"), '기존 칩·고지 계약이 바뀌었다');
@@ -150,11 +150,11 @@ check('⑥ 회귀 캡처 보강 3컷 등록 — 360 페이월 2열 카드 노출
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.152' && BUILD_TAG === 'v23.152', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.153' && BUILD_TAG === 'v23.153', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.152', pkg.version);
+  ok(pkg.version === '0.8.153', pkg.version);
   for (const name of ['verify:v23121:unit', 'verify:v23121', 'v23121-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

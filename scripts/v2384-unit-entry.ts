@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.152', BUILD_TAG);
-  ok(pkg.version === '0.8.152', pkg.version);
+  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
+  ok(pkg.version === '0.8.153', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -142,7 +142,7 @@ check("⑤ 페이월 5행 비교 정리 — 중복 접힌 비교표(pro-compare-
   ok(/grid-cols-2/.test(block), '2열 격자가 아니다');
   const cells = (block.match(/flex h-6 items-center justify-(?:between|center)/g) ?? []).length;
   ok(cells === 5, `정렬된 칸이 ${cells}개다(5개 기대)`);
-  for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인팩', '포토북 사진 담기']) {
+  for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인 팩', '포토북 사진 담기']) {
     ok(block.includes(word), `칸 이름 '${word}' 가 없다`);
   }
   ok(/\{tr\('2회↑', '2\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('3장↑', '3\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block), '무료 한도 → 무제한 대비가 없다');

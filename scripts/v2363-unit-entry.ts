@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.152', BUILD_TAG);
-  ok(pkg.version === '0.8.152', pkg.version);
+  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
+  ok(pkg.version === '0.8.153', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -140,9 +140,9 @@ check('⑥ RouteMap — 크게 보기 첫 1회 힌트 · 이동 잠금과 8px �
 });
 
 /* ⑦ */
-check('⑦ 지도 폴백 — 동선 전체 길찾기 진입은 도크 알약 하나(map-external-directions · googleRoute · 무료 · API 키 없음) — v23.152 풀폭 버튼 제거', () => {
+check('⑦ 지도 폴백 — 동선 전체 길찾기 진입은 도크 알약 하나(map-external-directions · googleRoute · 무료 · API 키 없음) — v23.153 풀폭 버튼 제거', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  /* v23.152 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)를 걷고, 도크의 '외부 지도 길찾기' 알약이 같은 googleRoute 로 동선 전체를 연다. */
+  /* v23.153 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)를 걷고, 도크의 '외부 지도 길찾기' 알약이 같은 googleRoute 로 동선 전체를 연다. */
   ok(!/data-testid="map-google-route"/.test(rm) && !/mapGoogleRouteLink/.test(rm), '해외 풀폭 구글맵 동선 버튼이 남았다');
   ok(/googleRouteUrl/.test(rm), 'googleRouteUrl 을 쓰지 않는다');
   const extAt = rm.indexOf('data-testid="map-external-directions"');

@@ -166,8 +166,12 @@ export function SettingsScreen({
    * v23.147 ① (Gemini) — 게스트가 아직 백업 파일을 받지 않은 상태(게스트 · 백업 전)에는 해야 할 일이
    * '백업 파일 저장'인데도 주 강조(브랜드 채움)가 '복원'에 걸려 있었다. 게스트 · 백업 전에는 저장 버튼을
    * 주 강조로, 백업 파일을 받은 뒤나 로그인 계정에서는 복원 버튼을 주 강조로 둔다.
+   * v23.153 ③ (Gemini·Haiku) — 게스트가 백업 파일을 받은 뒤에도 복원에 주 강조가 가던 역전을 고친다.
+   * 게스트의 순서는 ① 백업 저장 → ② 로그인 → ③ 복원 이므로, **게스트인 동안은 백업 파일을 받았든 말았든**
+   * 1단계 '백업 파일 저장'이 주 버튼이다(로그인 전 게스트에게 3단계 복원이 주 버튼처럼 보이지 않는다).
+   * 로그인 계정(게스트 이전 포함)에서만 '백업 파일에서 복원'이 주 버튼이다 — data-backup-primary=save|restore.
    */
-  const backupSavePrimary = user.is_guest && !lastBackupAt;
+  const backupSavePrimary = user.is_guest;
 
   useEffect(() => {
     setInstallable(canPromptInstall());

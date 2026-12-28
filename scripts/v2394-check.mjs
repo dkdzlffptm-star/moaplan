@@ -1,7 +1,7 @@
 /**
  * v23.94 화면 검증 (데모, 390×844 · 360×800)
- *   ① 지도 하단 안내 1줄 통합 — map-note-detail '도보 4km/h 추정 · 구간 탭 시 외부 지도 길찾기' (12px · h≤20) ·
- *      외부 지도 길찾기 36px 한 줄 옆 · 옛 13px 한계 줄 0 · map-note 높이 축소
+ *   ① 지도 하단 안내 1줄 통합 — map-note-detail '도보 4km/h 추정 · 구간 탭 시 구글맵에서 보기' (12px · h≤20) ·
+ *      구글맵에서 보기 36px 한 줄 옆 · 옛 13px 한계 줄 0 · map-note 높이 축소
  *   ② 페이월 — 옵션 카드 '베타 무료' + 보조 줄 '출시 후 3,900원' · 기준 줄 '지금 베타 · 이 기기만 / 출시 후 1명 결제 · 최대 10명' ·
  *      3,900원 화면 1곳 · 경계 카드 아래 ≤ CTA 위 · 390/360 넘침 0
  *   ③ 07b 직접 입력 — '해외도 원화로 환산해 적어요' 11px ink-soft · 잘림 0 · 해외 안내 줄 푸터에 잘림 0(390)
@@ -261,8 +261,8 @@ try {
     };
   });
   record(
-    "①-1 390px — 지도 하단 안내 1줄 통합 — '구간 탭 시 길찾기'(12px ink-soft · h≤20) · 구간 안내 조각이 그 줄 안 · 옛 13px 한계 줄 문단 0 · 외부 지도 길찾기 36px 같은 줄 오른쪽 · 지도 안내 토글·출처 배지 유지 · 넘침 0",
-    Boolean(mapFooter.detail && mapFooter.limit && mapFooter.ext && mapFooter.toggle && mapFooter.source) && mapFooter.detail?.text === '구간 탭 시 길찾기' && mapFooter.detail?.fs === 12 && (mapFooter.detail?.h ?? 99) <= 20 && /78, 89, 104/.test(mapFooter.detail?.color ?? '') && mapFooter.limit?.text === '구간 탭 시 길찾기' && mapFooter.limitInsideDetail === true && mapFooter.oldParagraph === false && /대중교통·운전은 미계산/.test(mapFooter.limit?.title ?? '') && mapFooter.ext?.text === '외부 지도 길찾기' && mapFooter.ext?.h === 36 && mapFooter.ext?.top <= mapFooter.detail?.bottom && mapFooter.ext?.bottom >= mapFooter.detail?.top && (mapFooter.foot?.h ?? 999) <= 60 /* v23.126 ③ — 핀 1곳 새 일정에 다음 행동 힌트 한 줄(15px)이 더해져 36+17≈55 */ && mapFooter.toggle?.text === '지도 안내' && /^지도 · (OSM|Google|Kakao|구글|카카오)$/.test(mapFooter.source?.text ?? '') && mapFooter.pageScrollW <= 390,
+    "①-1 390px — 지도 하단 안내 1줄 통합 — '구간 길찾기는 2곳부터'(12px ink-soft · h≤20) · 구간 안내 조각이 그 줄 안 · 옛 13px 한계 줄 문단 0 · 구글맵에서 보기 36px 같은 줄 오른쪽 · 지도 안내 토글·출처 배지 유지 · 넘침 0",
+    Boolean(mapFooter.detail && mapFooter.limit && mapFooter.ext && mapFooter.toggle && mapFooter.source) && mapFooter.detail?.text === '구간 길찾기는 2곳부터' && mapFooter.detail?.fs === 12 && (mapFooter.detail?.h ?? 99) <= 20 && /78, 89, 104/.test(mapFooter.detail?.color ?? '') && mapFooter.limit?.text === '구간 길찾기는 2곳부터' && mapFooter.limitInsideDetail === true && mapFooter.oldParagraph === false && /대중교통·운전은 미계산/.test(mapFooter.limit?.title ?? '') && mapFooter.ext?.text === '구글맵에서 보기' && mapFooter.ext?.h === 36 && mapFooter.ext?.top <= mapFooter.detail?.bottom && mapFooter.ext?.bottom >= mapFooter.detail?.top && (mapFooter.foot?.h ?? 999) <= 60 /* v23.126 ③ — 핀 1곳 새 일정에 다음 행동 힌트 한 줄(15px)이 더해져 36+17≈55 */ && mapFooter.toggle?.text === '지도 안내' && /^지도 · (OSM|Google|Kakao|구글|카카오)$/.test(mapFooter.source?.text ?? '') && mapFooter.pageScrollW <= 390,
     mapFooter.detail ? `detail "${mapFooter.detail.text}" h=${mapFooter.detail.h} fs=${mapFooter.detail.fs} · limit "${mapFooter.limit?.text}" inside=${mapFooter.limitInsideDetail} oldP=${mapFooter.oldParagraph} title="${mapFooter.limit?.title}" · ext ${mapFooter.ext?.h}px @${mapFooter.ext?.top}~${mapFooter.ext?.bottom} · foot h=${mapFooter.foot?.h} · note h=${mapFooter.note?.h} · toggle="${mapFooter.toggle?.text}" source="${mapFooter.source?.text}"` : 'map-note-detail 없음',
   );
   await shot(p, '04-map-footer-390');

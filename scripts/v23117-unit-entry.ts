@@ -94,27 +94,23 @@ check("⑤ 360px 홈 하단 버튼 한 줄 배치 — 한 줄(start) · gap 6px 
 });
 
 /* ⑥ */
-check('⑥ 페이월 CTA 아래 아이폰 웹앱 체험 1줄 힌트 — 아코디언 밖 · 12px · CTA 노트와 복원 사이', () => {
+check('⑥ 페이월 아이폰 웹앱 체험 힌트 — v23.153 ② 계약 갱신: 접힘 화면에서 걷어냄(중복 베타 고지) · 약관 불릿에 사실 그대로 · 패스 복원 유지', () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/data-testid="pro-iphone-webapp-hint"/.test(pro), '아이폰 힌트가 없다');
-  ok(/tr\(\s*'아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요',\s*'On iPhone the pass runs as a web-app trial until store billing',?\s*\)/.test(pro), '힌트 문구가 다르다');
-  const at = pro.indexOf('pro-iphone-webapp-hint');
-  const outside = pro.replace(/<details[\s\S]*?<\/details>/g, '');
-  ok(outside.includes('pro-iphone-webapp-hint'), '힌트가 아코디언 안에 있다');
-  ok(pro.indexOf('pro-cta-note-row') < at && at < pro.indexOf('pro-restore'), '힌트 위치가 CTA 노트와 복원 사이가 아니다');
-  ok(/whitespace-nowrap text-\[12px\] font-semibold leading-4 text-ink-soft"/.test(pro.slice(at - 400, at + 200)), '힌트가 12px 이 아니다');
-  return "'아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' · 아코디언 밖 12px";
+  ok(!/data-testid="pro-iphone-webapp-hint"/.test(pro), '아이폰 힌트가 접힘 화면에 남아 있다(v23.153 ②)');
+  ok(pro.includes("'아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.'"), '약관 아이폰 불릿이 사라졌다');
+  ok(/data-testid="pro-restore"/.test(pro), '패스 복원 버튼이 없다');
+  return "아이폰 힌트 접힘 화면 제거(약관 불릿에 사실 유지) · 패스 복원 유지";
 });
 
 /* ⑦ */
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.152' && BUILD_TAG === 'v23.152', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.153' && BUILD_TAG === 'v23.153', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.152', pkg.version);
+  ok(pkg.version === '0.8.153', pkg.version);
   for (const name of ['verify:v23117:unit', 'verify:v23117', 'v23117-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

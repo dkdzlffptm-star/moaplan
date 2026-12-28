@@ -328,7 +328,7 @@ try {
   await enterGuest(pFb);
   await openMapOnPlan(pFb, /오사카/);
   await pFb.waitForTimeout(900);
-  /* v23.152 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
+  /* v23.153 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
      동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약(map-external-directions · googleRoute · 경유지 포함) 하나가 맡는다. */
   const fb = await pFb.evaluate(() => {
     const a = document.querySelector('[data-testid="map-external-directions"]');
@@ -360,7 +360,7 @@ try {
   } catch { hrefOk = false; }
   record(
     '⑤ 해외 OSM 폴백 — 동선 전체 길찾기 진입은 도크 알약 하나(map-external-directions) · 풀폭 구글맵 동선 버튼 0 · 지도 앱으로 줄 0 · 중복 0',
-    Boolean(fb.exists) && fb.active === 'basic' && fb.google === 0 && fb.apps === 0 && fb.ext === 1 && /외부 지도 길찾기/.test(fb.text ?? '') && (fb.h ?? 0) >= 34 && Boolean(fb.belowMap) && (fb.scrollW ?? 999) <= 390,
+    Boolean(fb.exists) && fb.active === 'basic' && fb.google === 0 && fb.apps === 0 && fb.ext === 1 && fb.text === '구글맵 길찾기' && (fb.h ?? 0) >= 34 && Boolean(fb.belowMap) && (fb.scrollW ?? 999) <= 390,
     fb.exists ? `"${fb.text}" · h=${fb.h} · active=${fb.active} · google=${fb.google} · apps=${fb.apps} · ext=${fb.ext}` : `알약 없음(active=${fb.active} · google=${fb.google})`,
   );
   record(

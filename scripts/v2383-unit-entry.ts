@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.152', BUILD_TAG);
-  ok(pkg.version === '0.8.152', pkg.version);
+  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
+  ok(pkg.version === '0.8.153', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -95,7 +95,7 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   ok(/CSV·PDF/.test(block) && /저장·열람/.test(block), '칸이 패스 값을 말하지 않는다(v23.84 ④)');
   const previews = pro.slice(pro.indexOf('data-testid="pro-sample-previews"'), pro.indexOf('data-testid="pro-sample-previews"') + 2400);
   ok((previews.match(/inline-flex h-\[28px\]/g) ?? []).length === 2, '미리보기 알약이 28px 가 아니다(v23.84 ④)');
-  for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인팩', '포토북 사진 담기']) {
+  for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인 팩', '포토북 사진 담기']) {
     ok(block.includes(word), `칸 이름 '${word}' 가 없다`);
   }
   ok(/\{tr\('2회↑', '2\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('3장↑', '3\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block), '무료 한도 → 무제한 대비가 없다');

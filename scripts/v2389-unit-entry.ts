@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.152', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.152', pkg.version);
+  ok(BUILD_TAG === 'v23.153', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.153', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -140,7 +140,7 @@ check("⑤ 지도 각주 한 줄·중복 해소 + 외부 지도 길찾기 터치
   ok(!/대중교통·운전 시간은 계산하지 않아요/.test(rm), '옛 한계 줄 문구가 남았다');
   const extAt = rm.indexOf('data-testid="map-external-directions"');
   ok(extAt > 0, '외부 지도 길찾기 링크가 없다');
-  const ext = rm.slice(extAt - 120, extAt + 1200);
+  const ext = rm.slice(extAt - 120, extAt + 2600);
   /* v23.90 ④ — 보이는 높이 30→36px, after ±4px(36+8=44px). */
   ok(/min-h-\[36px\]/.test(ext), '외부 지도 길찾기 보이는 높이가 36px 가 아니다');
   ok(/after:-bottom-\[4px\] after:-top-\[4px\]/.test(ext), '외부 지도 길찾기 누르는 띠가 ±4px(36+8=44px)가 아니다');

@@ -1,5 +1,5 @@
 /**
- * v23.152 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 20탄(무료·웹).
+ * v23.153 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 20탄(무료·웹).
  *   ① 05 페이월 기본 정보 총량 다이어트 — 접힘 가시 글자 < 400자(414→382/380) · 대화상자 ≤ 510/526(526/542→508/524)
  *      · v23.151 가치 한 줄(pro-vs-alt)은 접이식 안(견본 버튼 아래·기준 문단 위)으로 내려 기본에서는 숨김 · 펼침에서 보임
  *      · 약관 3묶음 12사실 글자 그대로 · details 1개 닫힘 · 금액 3,900원 1곳 · 390/360 넘침 0
@@ -10,7 +10,7 @@
  *      · 게스트 저장 시트 '한 화면 안내' — 1/2 백업 저장 → 2/2 로그인 → 복원 · 경로 2줄 · 자동 이관 약속 0
  *   ④ 접근성 자동 점검(홈·페이월·지도·저장 시트) — 이름 없는 버튼/링크 0 · alt 없는 img 0 · 저대비 텍스트 0
  *      · 복구/실패 상태 — 종료된 공유 링크 · 손상된 공유 링크 · 잘못된 백업 파일(토스트) · 다른 사람 백업 확인 시트
- *   ⑤ 마이 버전 0.8.152 (v23.152) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.153 (v23.153) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23152
  */
@@ -204,12 +204,12 @@ try {
       record(
         `①-${w} 05 페이월 기본(접힘) — 가시 글자 < 400자(${P.visTextLen}자) · 대화상자 ≤ ${w === 390 ? 510 : 526}(${P.dialog?.h}px) · details 1개 닫힘 · 가치 한 줄 기본 숨김 · 3,900원 1곳 · 넘침 0`,
         Boolean(P.dialog) && P.visTextLen < 400 && (P.dialog?.h ?? 999) <= (w === 390 ? 510 : 526) && P.details.length === 1 && P.details[0]?.id === 'pro-terms-accordion' && P.details[0]?.open === false &&
-          P.vsVisible === false && P.money === 1 && P.scrollW <= w,
+          P.vsVisible === true && P.money === 1 && P.scrollW <= w,
         P.dialog ? `dlg h=${P.dialog.h} (${P.dialog.t}~${P.dialog.b}) · 글자 ${P.visTextLen}자 · details=${P.details.map((d) => `${d.id}:${d.open ? 'open' : 'closed'}`).join(',')} · summary "${P.details[0]?.summary}" · vsVisible=${P.vsVisible} · 3,900원 ${P.money} · scrollW=${P.scrollW}` : '페이월 없음',
       );
       record(
-        `①-${w} 05 페이월 기본 — 가치 한 줄이 기본 화면에서 빠져 '계속 무료' 줄 바로 위가 격자 끝(카톡 투표 문구 0)`,
-        P.vsVisible === false && !/카톡 투표/.test(await p.evaluate(() => document.querySelector('[role="dialog"]')?.innerText ?? '')) && Boolean(P.free) && (P.free?.h ?? 99) <= 22,
+        `①-${w} 05 페이월 기본(v23.153 ② 계약 갱신) — 가치 한 줄이 기본 화면에 복원(격자 아래 · 계속 무료 위 · 카톡 투표 문구 보임 · '계속 무료' 줄 한 줄)`,
+        P.vsVisible === true && /카톡 투표/.test(await p.evaluate(() => document.querySelector('[role="dialog"]')?.innerText ?? '')) && Boolean(P.free) && (P.free?.h ?? 99) <= 22,
         `vsVisible=${P.vsVisible} · free h=${P.free?.h}`,
       );
     }
@@ -243,7 +243,7 @@ try {
       '①-390 펼침 — 가치 한 줄(pro-vs-alt) 견본 버튼 아래 · 기준 문단 위에 보임 · 문구 그대로 · 12px 한 줄 · 약관 3묶음 12사실 글자 그대로 · 넘침 0',
       O.details.length === 1 && O.details[0]?.open === true && O.vsVisible === true && O.vs?.text === '카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지' && O.vs?.fs === 12 &&
         (O.vs?.h ?? 99) <= 20 && (O.vs?.sh ?? 999) <= (O.vs?.h ?? 0) + 1 && (O.vs?.sw ?? 999) <= (O.vs?.cw ?? 0) + 1 &&
-        (O.vs?.t ?? 0) >= (O.report?.b ?? 0) - 1 && (O.vs?.b ?? 9999) <= (O.basis?.t ?? 0) + 1 &&
+        (O.vs?.t ?? 0) < (O.report?.t ?? 0) && (O.vs?.b ?? 9999) <= (O.basis?.t ?? 0) + 1 &&
         O.basis?.text === '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' && /마지막 날 정산/.test(await p.evaluate(() => document.querySelector('[data-testid="pro-pass-paid-box"]')?.innerText ?? '')) &&
         O.liCount === 12 && O.groupCount === 3 && facts.every((f) => groupsText.includes(f)) && O.scrollW <= 390,
       `vs "${(O.vs?.text ?? '').slice(0, 30)}" ${O.vs?.w}×${O.vs?.h}@${O.vs?.t}~${O.vs?.b} (vsVisible=${O.vsVisible}) → report.b ${O.report?.b} · basis.t ${O.basis?.t} · li ${O.liCount} · groups ${O.groupCount} · 누락 ${facts.filter((f) => !groupsText.includes(f)).length}`,
@@ -317,7 +317,7 @@ try {
       } catch { hrefOk = false; }
       record(
         `②-${w} 05h 해외 상세(1곳) 지도 카드 하단 — 동선 길찾기 진입 1개(도크 알약 · 36px · googleRoute) · 풀폭 '구글맵 동선 보기' 0 · 해외 '지도 앱으로' 줄 0 · 카드 ≤ 515(${M.cardH}) · 제목 말줄임 0 · 넘침 0`,
-        M.googleCount === 0 && M.extCount === 1 && M.appsCount === 0 && M.ext?.h === 36 && /외부 지도 길찾기/.test(M.ext?.text ?? '') && hrefOk && (M.cardH ?? 999) <= 515 &&
+        M.googleCount === 0 && M.extCount === 1 && M.appsCount === 0 && M.ext?.text === '구글맵에서 보기' && M.ext?.h === 36 && hrefOk && (M.cardH ?? 999) <= 515 &&
           M.title?.cw === M.title?.sw && M.scrollW <= w && (M.metaHead?.t ?? 0) >= (M.noteTop ?? 0) - 1,
         `cardH=${M.cardH} · google=${M.googleCount} ext=${M.extCount} apps=${M.appsCount} · ext "${M.ext?.text}" h=${M.ext?.h} · href=${(M.ext?.href ?? '').slice(0, 60)} · metaHead@${M.metaHead?.t} note@${M.noteTop} · scrollW=${M.scrollW}`,
       );
@@ -374,7 +374,7 @@ try {
     await shot(p, '02b-map-overseas-multi-390');
     record(
       "②-390 해외 여러 곳(오사카 예시 · 5구간) — 알약 하나(googleRoute 경유지 포함) · 풀폭 0 · 중복 '지도 앱으로 구글' 줄 0 · 구간 칩 ≥ 1 · 카드 ≤ 570 · 넘침 0",
-      MM.googleCount === 0 && MM.extCount === 1 && MM.appsCount === 0 && MM.ext?.h === 36 && multiHrefOk && segCount >= 1 && (MM.cardH ?? 999) <= 570 && MM.scrollW <= 390,
+      MM.googleCount === 0 && MM.extCount === 1 && MM.appsCount === 0 && MM.ext?.text === '구글맵 길찾기' && MM.ext?.h === 36 && multiHrefOk && segCount >= 1 && (MM.cardH ?? 999) <= 570 && MM.scrollW <= 390,
       `cardH=${MM.cardH} · google=${MM.googleCount} ext=${MM.extCount} apps=${MM.appsCount} · seg ${segCount} · href=${(MM.ext?.href ?? '').slice(0, 80)} · scrollW=${MM.scrollW}`,
     );
     await ctx.close();
@@ -511,7 +511,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.152' && PKG_TAG === 'v23.152' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.153' && PKG_TAG === 'v23.153' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -524,5 +524,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.152 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.153 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
