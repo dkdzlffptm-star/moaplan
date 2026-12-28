@@ -76,7 +76,7 @@ const enterGuest = async (p) => {
   }
 };
 const NOTE = '누르면 바로 켜져요';
-const CHIP = '실결제 없음';
+const CHIP = '실결제·자동 전환 없음';
 
 try {
   /* ① 05b 페이월 하단 노란 알약 1줄 (390 / 360) */

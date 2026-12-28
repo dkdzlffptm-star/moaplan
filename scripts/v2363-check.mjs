@@ -237,14 +237,19 @@ try {
   const again = await p.evaluate(() => {
     const el = document.querySelector('[data-testid="guest-sheet-backup-again"]');
     const conf = document.querySelector('[data-testid="guest-sheet-backup-confirmed"]');
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), w: Math.round(r.width), confirmed: Boolean(conf), scrollW: document.documentElement.scrollWidth };
+    const btn = document.querySelector('[data-testid="guest-sheet-backup"]');
+    return {
+      again: Boolean(el),
+      confirmed: conf ? (conf.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
+      btn: btn ? (btn.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
+      btnH: btn ? Math.round(btn.getBoundingClientRect().height) : null,
+      scrollW: document.documentElement.scrollWidth,
+    };
   });
   record(
-    "③ 확인 뒤에도 '파일이 없으면 다시 저장' 길이 같은 자리에 남는다",
-    Boolean(again) && again?.confirmed && /파일이 없으면 다시 저장/.test(again?.text ?? '') && (again?.h ?? 0) >= 24 && (again?.scrollW ?? 999) <= 390,
-    again ? `"${again.text}" · ${again.w}×${again.h}` : '없음',
+    "③ 확인 뒤 다시 저장 입구 하나(v23.154 ④ 계약 갱신) — '파일이 없으면 다시 저장' 링크 0 · '파일 저장 확인됨' 유지 · 주 버튼 '백업 파일 다시 저장' ≥44px · 넘침 0",
+    Boolean(again.confirmed) && /파일 저장 확인됨/.test(again.confirmed ?? '') && again.again === false && /백업 파일 다시 저장/.test(again.btn ?? '') && (again.btnH ?? 0) >= 44 && again.scrollW <= 390,
+    `confirmed "${again.confirmed}" · again=${again.again} · btn "${again.btn}" ${again.btnH}px · scrollW=${again.scrollW}`,
   );
   await shot(p, '04-guest-backup-again');
   const closeSheet = p.getByRole('button', { name: '닫기', exact: true }).first();
@@ -328,7 +333,7 @@ try {
   await enterGuest(pFb);
   await openMapOnPlan(pFb, /오사카/);
   await pFb.waitForTimeout(900);
-  /* v23.153 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
+  /* v23.154 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
      동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약(map-external-directions · googleRoute · 경유지 포함) 하나가 맡는다. */
   const fb = await pFb.evaluate(() => {
     const a = document.querySelector('[data-testid="map-external-directions"]');

@@ -195,7 +195,7 @@ try {
       record(
         (w === 390 ? '②-1 390px' : '②-2 360px') + " — 05 페이월: CTA '결제 없이 30일 체험 켜기' · 칩 '실결제 없음' · 고지 한 줄 · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안(상단 회색 상자 0 · 숫자 2회/30장 되풀이 0) · v23.126 지금→출시 후 한 줄 상태 띠 · 카드 ≤ CTA 위 − 20 · 3,900원 1곳 · 베타 1곳 · 넘침 0",
         Boolean(P.cta && P.chip && P.betaNote && P.now && P.launch && P.basis && P.freeNote) &&
-          P.title === '패스에서 열려요' && P.cta?.text === '결제 없이 30일 체험 켜기' && P.chip?.text === '실결제 없음' && P.betaNote?.text === '누르면 바로 켜져요' &&
+          P.title === '패스에서 열려요' && P.cta?.text === '결제 없이 30일 체험 켜기' && P.chip?.text === '실결제·자동 전환 없음' && P.betaNote?.text === '누르면 바로 켜져요' &&
           P.now?.text === '지금 베타 · 이 기기만' && P.launch?.text === '출시 후 1명 결제 · 최대 10명' && Math.abs((P.now?.top ?? 0) - (P.launch?.top ?? 99)) <= 2 &&
           /* v23.150 ① 계약 갱신 — 무료 한도 기준 줄은 접이식 상세 안, 문구는 '위 표' 로. */
           P.freeNote?.inDetails === true && /이 기기 기준/.test(basisText) && /위 표/.test(basisText) && !/2회|3장|30장/.test(basisText) && P.basis?.fs === 12 &&

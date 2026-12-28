@@ -235,7 +235,7 @@ try {
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : Boolean(pay.unlocks) && (pay.unlocks?.top ?? 9999) < (pay.ctaTop ?? 0) && (pay.lis[0]?.top ?? 9999) < (pay.ctaTop ?? 0)) &&
       pay.money === 1 &&
       /지금 베타 · 이 기기만/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제 · 최대 10명/.test(pay.baseline?.text ?? '') &&
-      /실결제 없음/.test(pay.chip?.text ?? '') && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
+      /실결제·자동 전환 없음/.test(pay.chip?.text ?? '') && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
       pay.scrollW <= w;
     record(
       `③ ${w}px — 페이월 '패스에서 열려요' 2열 5칸(같은 높이·카드 안) · '한눈에' 표 0 · 카드 ≤ 260 · 카드 아래 ≤ CTA 위 · 금액 1회 · 넘침 0`,

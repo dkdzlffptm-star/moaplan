@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
+  ok(pkg.version === '0.8.154', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -104,7 +104,7 @@ check('④ RouteMap — 하단 안내가 8px 여백·줄 사이 6px 로 벌어�
 check('⑤ ProModal — CTA 옆 `실결제 없음` 칩 · 고지 문장은 베타 없이 · 3,900원 1회', () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-cta-beta-chip"/.test(pro), 'CTA 베타 칩이 없다');
-  ok(/실결제 없음/.test(pro), '칩 문구가 계약과 다르다');
+  ok(/실결제·자동 전환 없음/.test(pro), '칩 문구가 계약과 다르다');
   const noteAt = pro.indexOf('data-testid="pro-beta-note"');
   ok(noteAt > 0, 'CTA 위 고지(pro-beta-note)가 사라졌다');
   const noteBlock = pro.slice(noteAt, noteAt + 400);

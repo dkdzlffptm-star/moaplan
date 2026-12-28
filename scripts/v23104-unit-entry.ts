@@ -2,7 +2,7 @@
  * v23.110 단위 검증 — v23.103 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.110 / v23.110) · 검사 3종 등록
  *   ② 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(home-date-row · home-stats) · pt-2 · 필터 mt-2 py-1.5 · 예시 안내 mt-1 py-0.5
- *   ③ 05 페이월 — CTA '결제 없이 30일 체험 켜기' · 칩 '실결제 없음' · 고지 '누르면 바로 켜져요' ·
+ *   ③ 05 페이월 — CTA '결제 없이 30일 체험 켜기' · 칩 '실결제·자동 전환 없음' · 고지 '누르면 바로 켜져요' ·
  *      무료 한도 기준 줄(pro-free-basis)이 '패스에서 열려요' 격자 안 · 숫자 되풀이 0 · 지금(초록 띠)/출시 후(호박 띠) 분리
  *   ④ 14 날씨 재시도 실패 — 인라인 '잠시 뒤 다시 시도해 주세요.' 한 줄(실패 사실은 상단 토스트가 말함)
  *   ⑤ 06b 로그인 직후 마이 — 3단계 체크리스트(me-login-restore-steps) + 기존 한 줄 유지 · 노출 조건 그대로
@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
+  ok(pkg.version === '0.8.154', pkg.version);
   for (const name of ['verify:v23104:unit', 'verify:v23104', 'v23104-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -72,7 +72,7 @@ check('② 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(hom
 check("③ 05 페이월 — CTA '결제 없이 30일 체험 켜기' · 무료 한도 기준 줄을 '패스에서 열려요' 격자 안으로 통합 · 지금/출시 후 두 띠 분리", () => {
   const pm = code('src/components/ProModal.tsx');
   ok(/tr\('결제 없이 30일 체험 켜기', 'Start the 30-day trial'\)/.test(pm), 'CTA 라벨이 체험·결제 없음 문구가 아니다');
-  ok(/tr\('실결제 없음', 'No real payment'\)/.test(pm), 'CTA 칩이 바뀌었다');
+  ok(/tr\('실결제·자동 전환 없음', 'No charge · no auto-conversion'\)/.test(pm), 'CTA 칩이 바뀌었다');
   ok(/'누르면 바로 켜져요',\s*'Turns on right away',?\s*\)/.test(pm), 'CTA 고지가 바뀌었다');
   /* 무료 한도 기준 줄은 상단 회색 상자가 아니라 '패스에서 열려요' 격자 안에 있다 */
   const unlocksAt = pm.indexOf('data-testid="pro-pass-unlocks"');

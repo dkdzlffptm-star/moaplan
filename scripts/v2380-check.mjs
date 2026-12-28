@@ -97,7 +97,7 @@ try {
   p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
   await enterGuest(p);
 
-  /* ④ 홈 — AI 보조 줄 한 줄(설명 줄 0) · 하단 '백업 내보내기' */
+  /* ④ 홈 — AI 보조 줄 한 줄(설명 줄 0) · 하단 '백업 파일 저장' */
   for (const [w, h] of [[390, 844], [360, 800]]) {
     await p.setViewportSize({ width: w, height: h });
     await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
@@ -113,9 +113,9 @@ try {
       return { ai: one('home-quick-ai'), stash: one('home-stash-link'), footer: one('home-store-footer'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      `④ ${w}px — 홈 AI 보조 줄 한 줄(설명 줄 0 · h ≤ 58 · 'AI 10초 코스') · 하단 '백업 내보내기' · 공동보관함 알약 0(하단 탭만 · v23.82 ④) · 넘침 0`,
+      `④ ${w}px — 홈 AI 보조 줄 한 줄(설명 줄 0 · h ≤ 58 · 'AI 10초 코스') · 하단 '백업 파일 저장' · 공동보관함 알약 0(하단 탭만 · v23.82 ④) · 넘침 0`,
       Boolean(home.ai) && /AI 10초 코스/.test(home.ai?.text ?? '') && !/한 줄 요청으로/.test(home.ai?.text ?? '') && (home.ai?.h ?? 99) <= 58 && (home.ai?.right ?? 999) <= w &&
-        Boolean(home.footer) && home.footer?.text === '백업 내보내기' && (home.footer?.h ?? 0) >= 32 && (home.footer?.right ?? 999) <= w &&
+        Boolean(home.footer) && home.footer?.text === '백업 파일 저장' && (home.footer?.h ?? 0) >= 32 && (home.footer?.right ?? 999) <= w &&
         home.stash === null && home.scrollW <= w,
       home.ai ? `AI ${home.ai.w}×${home.ai.h} "${home.ai.text}" · footer "${home.footer?.text}" ${home.footer?.w}×${home.footer?.h} · 보관함 ${home.stash?.w}×${home.stash?.h} · scrollW=${home.scrollW}` : 'AI 줄 없음',
     );
@@ -240,8 +240,8 @@ try {
     record(
       `① ${w}px — 지도 하단 한 줄 압축(v23.110 ③): 폴백 상자 안 고지(13px 왼쪽) + '지도 안내' 토글·출처 배지(오른쪽) · 카드 h ≤ 44 · 한계 줄 fs 12 · 넘침 0`,
       map.active === 'basic' && Boolean(map.block && map.notice && map.toggle && map.source) && (map.block?.h ?? 999) <= 56 && centered && (map.notice?.w ?? 99) <= 1 && (map.notice?.h ?? 99) <= 1 && /기본 지도로 보는 중/.test(map.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
-        (map.toggle?.h ?? 99) <= 30 && map.toggle?.fs === 12 && map.toggle?.text === '지도 안내' && /^지도 · (OSM|Google|Kakao|구글|카카오)$/.test(map.source?.text ?? '') && map.source?.fs === 12 && (map.source?.right ?? 9999) <= w && map.link === null && Boolean(map.ext) && /구글맵에서 보기/.test(map.ext?.text ?? '') &&
-        Boolean(map.limit) && map.limit?.text === '구간 길찾기는 2곳부터' && map.limit?.fs === 12 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= w &&
+        (map.toggle?.h ?? 99) <= 30 && map.toggle?.fs === 12 && map.toggle?.text === '지도 안내' && /^지도 · (OSM|Google|Kakao|구글|카카오)$/.test(map.source?.text ?? '') && map.source?.fs === 12 && (map.source?.right ?? 9999) <= w && map.link === null && Boolean(map.ext) && /외부 지도 길찾기/.test(map.ext?.text ?? '') &&
+        Boolean(map.limit) && map.limit?.text === '구간 탭 시 길찾기' && map.limit?.fs === 12 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= w &&
         map.more === null && (map.note?.h ?? 999) <= (w === 390 ? 125 : 135) && map.scrollW <= w,
       map.block ? `active=${map.active} · 카드 h=${map.block.h} · 고지 ${map.notice?.w}×${map.notice?.h} fs=${map.notice?.fs} right=${map.notice?.right} · 토글 ${map.toggle?.w}×${map.toggle?.h} "${map.toggle?.text}" left=${map.toggle?.left} · 배지 "${map.source?.text}" right=${map.source?.right} · 외부 길찾기 ${map.ext ? '있음' : '없음'} · 한계 fs=${map.limit?.fs} h=${map.limit?.h} · map-note h=${map.note?.h} · scrollW=${map.scrollW}` : `폴백 없음(active=${map.active})`,
     );
@@ -266,7 +266,7 @@ try {
   record(
     '② 390px — 지도 메타 1탭 펼침: 배지 4개(12px) 한 줄 · 기본 줄 12px · 상세 안내(4km)도 같은 펼침에 · 자세히 버튼 없음 · 넘침 0',
     Boolean(open.line) && open.line?.fs === 12 && open.line?.text?.includes('번호 핀을 누르면 장소 정보') && (open.line?.h ?? 99) <= 20 && open.badges.length === 4 && open.badges.every((t) => Math.abs(t - open.badges[0]) <= 8) && open.badgeFs.every((f) => f === 12) && (open.note?.h ?? 0) > 100 &&
-      Boolean(open.detail) && open.detail?.fs === 12 && /^구간 길찾기는 2곳부터$/.test(open.detail?.text ?? '') && Boolean(open.est) && open.est?.fs === 12 && /시속 4km 기준 어림값/.test(open.est?.text ?? '') && open.more === false && open.scrollW <= 390,
+      Boolean(open.detail) && open.detail?.fs === 12 && /^구간 탭 시 길찾기$/.test(open.detail?.text ?? '') && Boolean(open.est) && open.est?.fs === 12 && /시속 4km 기준 어림값/.test(open.est?.text ?? '') && open.more === false && open.scrollW <= 390,
     `기본 줄 fs=${open.line?.fs} h=${open.line?.h} · 배지 fs=${open.badgeFs.join('/')} top=${open.badges.join('/')} · 상세 fs=${open.detail?.fs} h=${open.detail?.h} · 자세히버튼=${open.more} · map-note h=${open.note?.h}`,
   );
   await p.getByTestId('map-badge-source').click().catch(() => undefined);
@@ -300,7 +300,7 @@ try {
   });
   record(
     '②-3 390px — 접으면 상세 안내·본문이 사라지고 토글 한 줄로 돌아온다 → 다시 1탭에 상세 안내 12px(4km 기준 문구)',
-    closedAgain.detail === true && closedAgain.body === false && /지도 안내/.test(closedAgain.toggle) && Boolean(nd) && nd?.fs === 12 && /^구간 길찾기는 2곳부터$/.test(nd?.text ?? '') && Boolean(nd?.est) && nd?.est?.fs === 12 && /시속 4km 기준 어림값/.test(nd?.est?.text ?? ''),
+    closedAgain.detail === true && closedAgain.body === false && /지도 안내/.test(closedAgain.toggle) && Boolean(nd) && nd?.fs === 12 && /^구간 탭 시 길찾기$/.test(nd?.text ?? '') && Boolean(nd?.est) && nd?.est?.fs === 12 && /시속 4km 기준 어림값/.test(nd?.est?.text ?? ''),
     `접힘 detail=${closedAgain.detail} body=${closedAgain.body} · 다시 펼침 fs=${nd?.fs ?? '없음'}`,
   );
 

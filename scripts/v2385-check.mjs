@@ -224,7 +224,7 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.153 \(v23\.153\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.154 \(v23\.154\)/.test(body?.innerText ?? ''),
       };
     });
     record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.151 (v23.151)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
@@ -375,7 +375,7 @@ try {
       pay.statusLaunch?.text === '출시 후 1명 결제 · 최대 10명' &&
       Math.abs((pay.statusLaunch?.top ?? 0) - (pay.statusNow?.top ?? 0)) <= 2 &&
       (pay.statusNow?.bottom ?? 9999) <= (pay.baseline?.bottom ?? 0) + 1 &&
-      /실결제 없음/.test(pay.chip?.text ?? '') && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
+      /실결제·자동 전환 없음/.test(pay.chip?.text ?? '') && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
       pay.scrollW <= w;
     record(
       `④ ${w}px — 페이월: v23.126 한 줄 상태 띠(지금 베타 · 이 기기만 → 출시 후 1명 결제 · 최대 10명) · 접힌 5행 비교표 0 · 2열 5칸 · 미리보기 한 줄(28px) · 카드 ≤ 260 · 카드 아래 ≤ CTA 위 · 금액 1회 · 넘침 0`,

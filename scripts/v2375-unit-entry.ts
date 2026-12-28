@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
+  ok(pkg.version === '0.8.154', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -86,7 +86,7 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
   ok(/className="sr-only"/.test(notice), '하단 고지가 sr-only 가 아니다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(notice), '폴백 이유 title 툴팁이 사라졌다');
   ok(/data-testid="map-route-fallback-why"/.test(notice), 'sr-only 이유가 사라졌다');
-  /* v23.153 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)는 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나(36px 브랜드 채움). */
+  /* v23.154 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)는 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나(36px 브랜드 채움). */
   ok(!/data-testid="map-google-route"/.test(rm) && !/mapGoogleRouteLink/.test(rm), 'v23.151 풀폭 동선 버튼이 남았다');
   const pillAt = rm.indexOf('data-testid="map-external-directions"');
   ok(pillAt > 0, '외부 지도 길찾기 알약이 없다');

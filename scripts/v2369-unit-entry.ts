@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
+  ok(pkg.version === '0.8.154', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -137,7 +137,7 @@ check("⑥ 팀 패스 한 줄(v23.126 1줄 압축) — '한도 없이' · 혜택
   ok(new RegExp('팀 패스는 한도 없이').test(block), '1줄 압축 문장이 아니다');
   ok(/정산 리포트/.test(pro) && /오프라인 팩/.test(pro), '리포트 CSV·PDF 혜택이 경계 상자에 없다');
   ok(/오프라인 팩/.test(pro), '오프라인 팩 혜택이 없다');
-  ok(/data-testid="pro-cta-beta-chip"/.test(pro) && /실결제 없음/.test(pro), '지금 무료·실결제 없음 칩이 사라졌다');
+  ok(/data-testid="pro-cta-beta-chip"/.test(pro) && /실결제·자동 전환 없음/.test(pro), '지금 무료·실결제 없음 칩이 사라졌다');
   ok(/3,900원/.test(pro) && /price: \{ ko: '지금 무료'/.test(pro), '가격(3,900원·지금 무료)이 바뀌었다');
   return '한도 없이 · 리포트 CSV·PDF · 오프라인 팩 · 베타 칩 유지';
 });

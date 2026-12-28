@@ -2468,9 +2468,21 @@ export function PlanScreen({
                 </span>
               </span>
             </button>
+            {/*
+              * v23.154 ② — 05h 무라벨 비행기 토글 시각 분리(디자인·UI 개편 22탄 · Gemini).
+              * 해외 다구간 화면에서 파란 '위치 공유 상태만' 알약 바로 옆의 흰 알약(파란 비행기 + 파란 스위치)이
+              * 한 컨트롤로 엉켜 보인다는 지적. 헤더 폭 예산(목적지 ≥ 240px · 토글 55 · 여행 72 → 241px)이
+              * 1px 여유라 글자 라벨을 더 넣을 수는 없다. 대신 켜짐 상태를 여행 모드만의 옅은 브랜드 틴트
+              * (bg-brand-50 · ring-brand-200)와 진한 비행기(brand-700)로 바꾸고, 꺼짐은 흰 바탕 그대로 두되
+              * 비행기 색을 ink-mute(대비 3.4:1)로 올린다 — 어느 쪽 상태인지 알약 자체가 말한다.
+              * 기존 계약 유지: label[data-testid=plan-travel-toggle] · role=switch[aria-label=여행 모드] · 32px · 72px.
+              */}
             <label
-              className="flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap pl-1.5 pr-1 text-[10px] font-semibold text-ink-soft rounded-full bg-white ring-1 ring-[#E5E8EB]"
+              className={`flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap pl-1.5 pr-1 text-[10px] font-semibold text-ink-soft rounded-full ring-1 ${
+                plan.travel_mode ? 'bg-brand-50 ring-brand-200' : 'bg-white ring-[#E5E8EB]'
+              }`}
               data-testid="plan-travel-toggle"
+              data-on={plan.travel_mode ? 'true' : 'false'}
               title={tr('여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Travel mode · turns on local time, rates, weather and flights')}
             >
               {/*
@@ -2478,7 +2490,7 @@ export function PlanScreen({
                * 라벨 글자(85px)가 목적지 이름을 밀어내던 가장 큰 요소였고(390px 실측),
                * 켜짐/꺼짐은 스위치와 아이콘 색으로 읽힌다. 읽기 도구에는 `sr-only` 로 같은 글자를 남긴다.
                */}
-              <Plane size={12} aria-hidden className={plan.travel_mode ? 'text-brand' : 'text-ink-faint'} />
+              <Plane size={12} aria-hidden data-testid="plan-travel-icon" className={plan.travel_mode ? 'text-brand-700' : 'text-ink-mute'} />
               <span className="sr-only">{t('plan.travelMode')}</span>
               <Switch checked={plan.travel_mode} onChange={toggleTravel} label={t('plan.travelMode')} />
             </label>

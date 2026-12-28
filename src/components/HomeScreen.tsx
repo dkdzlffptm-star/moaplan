@@ -1439,10 +1439,10 @@ export function HomeScreen({
               type="button"
               onClick={() => navigate('/me')}
               className="relative inline-flex min-h-[32px] items-center gap-1 rounded-lg px-1.5 after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] text-[12px] font-semibold text-ink-soft underline decoration-[#C5CED9] underline-offset-2 active:bg-[#F2F4F6] max-[380px]:px-2"
-              aria-label={tr('백업 파일로 내보내기 — 마이페이지에서', 'Export a backup file — in My page')}
+              aria-label={tr('백업 파일 저장 — 마이페이지에서', 'Save a backup file — in My page')}
               data-testid="home-store-footer"
             >
-              <CloudDownload size={12} /> {tr('백업 내보내기', 'Export backup')}
+              <CloudDownload size={12} /> {tr('백업 파일 저장', 'Save backup')}
             </button>
             {/*
              * v23.45 ② — 게스트 PWA 안내는 v23.44 에서 이 줄로 옮겼지만 **32px 아이콘만**이라

@@ -1,7 +1,7 @@
 /**
  * v23.99 단위 검증 — v23.99 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.99 / v23.99) · 검사 3종 등록
- *   ② 페이월 CTA 아래 고지·칩을 한 문장으로 고정 — 칩 '실결제 없음' +
+ *   ② 페이월 CTA 아래 고지·칩을 한 문장으로 고정 — 칩 '실결제·자동 전환 없음' +
  *      고지 '누르면 바로 켜져요' · 한 상자(pro-cta-note-row) 안 ·
  *      '베타' 기준 줄 1곳 · 3,900원 약관 밖 1곳 계약 유지
  *   ③ 외부 API(날씨) 실패 상태 UI — ForecastInfo.failed · fetchForecast 실패 fallback failed:true(캐시 저장 0) ·
@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
+  ok(pkg.version === '0.8.154', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -57,9 +57,9 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
 });
 
 /* ② */
-check("② 페이월 CTA 아래 고지·칩 한 문장 고정 — 칩 '실결제 없음' + '누르면 바로 켜져요' · 베타 1곳 · 3,900원 1곳", () => {
+check("② 페이월 CTA 아래 고지·칩 한 문장 고정 — 칩 '실결제·자동 전환 없음' + '누르면 바로 켜져요' · 베타 1곳 · 3,900원 1곳", () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/tr\('실결제 없음', 'No real payment'\)/.test(pro), "CTA 칩 문구가 바뀌었다");
+  ok(/tr\('실결제·자동 전환 없음', 'No charge · no auto-conversion'\)/.test(pro), "CTA 칩 문구가 바뀌었다");
   ok(/tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',\s*\)/.test(pro), 'CTA 고지 한 문장이 없다');
   ok(/data-testid="pro-cta-note-row"[^>]*>/.test(pro) && /className="mt-1\.5 px-2 text-center"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'CTA 고지가 v23.144 평평한 두 줄(상자 없음)이 아니다');
   ok(/text-\[12\.5px\] font-bold leading-relaxed text-\[#6B4A08\]" data-testid="pro-beta-note"/.test(pro), '고지 줄이 더 또렷해지지 않았다');
@@ -74,7 +74,7 @@ check("② 페이월 CTA 아래 고지·칩 한 문장 고정 — 칩 '실결제
   ok(paywallBeta.length === 1 && paywallBeta[0] === '지금 베타 · 이 기기만', `페이월 '베타' 표시가 1곳이 아니다: ${JSON.stringify(paywallBeta)}`);
   const live = read('scripts/v2399-live-shots.mjs');
   ok(/⑥d 라이브 페이월 CTA/.test(live) && /출시 후에만 1명이 결제해요/.test(live), '라이브 검사가 새 CTA 고지 문장을 확인하지 않는다');
-  return "칩 '실결제 없음' + 고지 '누르면 바로 켜져요' · 한 상자 · 베타 1곳 · 3,900원 1곳";
+  return "칩 '실결제·자동 전환 없음' + 고지 '누르면 바로 켜져요' · 한 상자 · 베타 1곳 · 3,900원 1곳";
 });
 
 /* ③ */

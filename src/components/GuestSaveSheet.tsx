@@ -322,7 +322,9 @@ export function GuestSaveSheet({
               위 '자세히 보기'의 안전 조치 문장 끝에 그대로 남겼다(같은 말을 첫 화면에 두 번 쌓지 않는다). */}
           {/* v23.92 ① — 백업 전에는 '아직 백업 파일을 받은 적이 없어요'를 띄우지 않는다. 1/2 칩과 다음 단계 띠가
               이미 '저장 전'을 말하므로 같은 말이 세 번 겹쳤다(Gemini Pro). 마지막 백업 시각이 있을 때만 사실을 보여 준다. */}
-          {typeof lastBackupAt === 'string' && lastBackupAt && (
+          {/* v23.154 ④ — 백업 확인 상태에서는 날짜를 두 줄('마지막 백업 12월 28일' · '파일 저장 확인됨 · 12월 28일')로
+              되풀이하지 않는다(회차 22탄 · Gemini). 확인 전 상태에서만 마지막 백업 날짜를 보여 준다. */}
+          {typeof lastBackupAt === 'string' && lastBackupAt && !backupConfirmed && (
             <p className="mt-0.5 text-[12px] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-last-backup">
               {tr(
                 `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
@@ -365,14 +367,11 @@ export function GuestSaveSheet({
                  * (Claude·GPT: "실제 파일 존재를 검증하지 않는다"). 다운로드를 못 찾은 사람이
                  * 바로 다시 받을 수 있게, 확인 뒤에도 한 번 더 저장하는 길을 같은 자리에 둔다.
                  */}
-                <button
-                  type="button"
-                  onClick={goBackup}
-                  className="min-h-[26px] rounded-full px-1.5 text-[12px] font-bold text-ink underline decoration-[#C5CED9] underline-offset-2 active:bg-[#EEF1F5]"
-                  data-testid="guest-sheet-backup-again"
-                >
-                  {tr('파일이 없으면 다시 저장', 'No file? Save again')}
-                </button>
+                {/*
+                 * v23.154 ④ — 다시 저장 입구가 두 개였던 것을 하나로 — 아래 주 버튼 '백업 파일 다시 저장'
+                 * (같은 자리에서 내려받기 runBackup)이 남고, 마이로 보내던 '파일이 없으면 다시 저장' 링크는 걷었다
+                 * (과도한 반복 정리 · Gemini).
+                 */}
               </div>
             ) : (
               <button

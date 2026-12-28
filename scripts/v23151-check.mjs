@@ -122,7 +122,7 @@ try {
         money: (visText.match(/3,900원/g) ?? []).length,
         details,
         baseline: box('pro-free-baseline'), unlocks: box('pro-pass-unlocks'), free: box('pro-pass-free-box'), vs: box('pro-vs-alt'), glance: box('pro-compare-glance'),
-        /* v23.153 02 — 닫힌 details 안의 pro-vs-alt 은 레이아웃 상자가 남을 수 있어 checkVisibility 로 실제 보임을 가른다. */
+        /* v23.154 02 — 닫힌 details 안의 pro-vs-alt 은 레이아웃 상자가 남을 수 있어 checkVisibility 로 실제 보임을 가른다. */
         vsVisible: (() => { const el = document.querySelector('[data-testid="pro-vs-alt"]'); return el ? el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : null; })(),
         basis: box('pro-free-basis'), paid: box('pro-pass-paid-box'), report: box('pro-sample-report'), offline: box('pro-sample-offline'), groups: box('pro-terms-groups'),
         cta: box('pro-trial-start'),
@@ -155,7 +155,7 @@ try {
         `칸 ${P.cells.map((c) => `${c.h}/${c.justifyContent}${c.gap ? '(' + c.gap + ')' : ''}`).join(' ')} · 5번째 "${c5?.text}" · 띠 ${P.baseline?.h}px ${P.baseline?.bg} · 무료줄 ${P.free?.h}px · 베타 ${P.betaVisible} · 3,900원 ${P.money}`,
       );
       record(
-        `①-${w} 05 가치 한 줄(pro-vs-alt)은 v23.153 기본(접힘) 화면에 복원 — 격자 바로 아래 · 계속 무료 줄 위 · 12px 한 줄 · 클리핑 0`,
+        `①-${w} 05 가치 한 줄(pro-vs-alt)은 v23.154 기본(접힘) 화면에 복원 — 격자 바로 아래 · 계속 무료 줄 위 · 12px 한 줄 · 클리핑 0`,
         P.vsVisible === true && /카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지/.test(P.dialog ? (await p.evaluate(() => document.querySelector('[role="dialog"]')?.innerText ?? '')) : '') && (P.vs?.t ?? 0) >= (P.gridBottom ?? 99999) - 2 && (P.vs?.b ?? 99999) <= (P.free?.t ?? 0) + 2 && (P.vs?.sh ?? 999) <= (P.vs?.h ?? 0) + 1,
         `vsVisible=${P.vsVisible} · 격자 끝 ${P.gridBottom} → vs ${P.vs?.t}~${P.vs?.b} → 계속 무료 ${P.free?.t}`,
       );
@@ -167,7 +167,7 @@ try {
     await p.waitForTimeout(450);
     const O = await readPay();
     await shot(p, '02-paywall-open-390');
-    const facts = ['실결제 없이 이 기기에서만 30일 체험', '일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도'];
+    const facts = ['실결제 없이 이 기기에서만 30일 체험.', '일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도'];
     const groupsText = await p.evaluate(() => (document.querySelector('[data-testid="pro-terms-groups"]')?.innerText ?? '').replace(/\s+/g, ' '));
     record(
       '①-390 펼침(pro-terms-accordion 한 줄) — 한 accordion 안: 견본 버튼 2개(28px) → 가치 한 줄(pro-vs-alt) → 기준 문단 12px · 마지막 날 정산 → 약관 12불릿(3묶음 · 4/6/2) 글자 그대로 · 넘침 0',
@@ -317,7 +317,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`③ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.153' && PKG_TAG === 'v23.153' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`③ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.154' && PKG_TAG === 'v23.154' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 

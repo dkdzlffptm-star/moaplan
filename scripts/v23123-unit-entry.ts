@@ -1,7 +1,7 @@
 /**
  * v23.126 단위 검증 — v23.122 3자 외부 평가(평균 8.0 · Gemini 8.6 / GPT 8.2 / Haiku 7.2) 후보 6건을 무료·웹 범위에서 해소.
  *   ① '상태만' 첫 토스트 위치 — 하단 액션 바('+ 장소 추가'·메모) 위 16px (LAYOUT.toastLiftActionBar 58 → 88+58=146 · Toast lift)
- *   ② 페이월 CTA 아래 중복 고지 통합 — 녹색 pro-cta-nopay 줄 제거 · 노란 상자 한 곳에 [실결제 없음] 누르면 바로 켜져요 + 30일 뒤 자동으로 무료 플랜으로 돌아가요(pro-cta-after)
+ *   ② 페이월 CTA 아래 중복 고지 통합 — 녹색 pro-cta-nopay 줄 제거 · 노란 상자 한 곳에 [실결제·자동 전환 없음] 누르면 바로 켜져요 + 30일 뒤 자동으로 무료 플랜으로 돌아가요(pro-cta-after)
  *   ③ 잔여 결제 상태 화면 증거 보강 — v23123-live-shots me-pro-beta-note(06c) · ai-limit-beta(07b) 캡처 · 1x EXTRA
  *   ④ 로그인 화면 진입 시 게스트 백업 한 줄 — login-guest-backup-note(readGuestImportHint · 짧게 · 자동 이관 아님)
  *   ⑤ 05h 두 줄 라벨 위계 — '위치 공유' 12px bold(plan-live-toggle-label) + '상태만' 12px semibold · 목적지 ≥240 되찾기(px-0.5 · gap-0.5 · pl-0.5)
@@ -57,25 +57,25 @@ check("① '상태만' 첫 토스트 lift — toastLiftAboveActionBar(바 윗변
 });
 
 /* ② */
-check("② 페이월 CTA 아래 중복 고지 통합 — pro-cta-nopay 제거 · 노란 상자(pro-cta-note-row) 안 칩 '실결제 없음' + '누르면 바로 켜져요' + pro-cta-after '30일 뒤 자동으로 무료 플랜으로 돌아가요' · '실제 결제 없음' 중복 0", () => {
+check("② 페이월 CTA 아래 중복 고지 통합 — pro-cta-nopay 제거 · 노란 상자(pro-cta-note-row) 안 칩 '실결제·자동 전환 없음' + '누르면 바로 켜져요' + pro-cta-after '30일 뒤 자동으로 무료 플랜으로 돌아가요' · '실제 결제 없음' 중복 0", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(!pro.includes('pro-cta-nopay'), '옛 녹색 줄 pro-cta-nopay 가 남아 있다');
   ok(!pro.includes("'실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '옛 중복 문구가 남아 있다');
   ok(!pro.includes("'No real payment — returns to the free plan after 30 days'"), '옛 중복 영문이 남아 있다');
-  ok(pro.includes("tr('실결제 없음', 'No real payment')"), "칩 '실결제 없음' 이 바뀌었다");
+  ok(pro.includes("tr('실결제·자동 전환 없음', 'No charge · no auto-conversion')"), "칩 '실결제·자동 전환 없음' 이 바뀌었다");
   ok(/tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',?\s*\)/.test(pro), "고지 '누르면 바로 켜져요' 가 바뀌었다");
-  ok(!pro.includes('data-testid="pro-cta-after"'), 'v23.153 ② — pro-cta-after 는 접힘 화면에서 걷었다(약관 불릿에 같은 사실)');
-  ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음'"), '약관의 30일 뒤 무료 복귀 불릿이 없다');
+  ok(!pro.includes('data-testid="pro-cta-after"'), 'v23.154 ② — pro-cta-after 는 접힘 화면에서 걷었다(약관 불릿에 같은 사실)');
+  ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.'"), '약관의 30일 뒤 무료 복귀 불릿이 없다');
   const at = pro.indexOf('data-testid="pro-cta-note-row"');
   ok(at > 0, 'pro-cta-note-row 가 없다');
   const box = pro.slice(at, at + 1600);
-  ok(box.includes('data-testid="pro-cta-beta-chip"') && box.includes('data-testid="pro-beta-note"') && !box.includes('pro-cta-after'), '고지 요소([실결제 없음]·누르면 바로 켜져요)가 같은 상자 안에 없다');
+  ok(box.includes('data-testid="pro-cta-beta-chip"') && box.includes('data-testid="pro-beta-note"') && !box.includes('pro-cta-after'), '고지 요소([실결제·자동 전환 없음]·누르면 바로 켜져요)가 같은 상자 안에 없다');
   const ctaAt = pro.indexOf('data-testid="pro-trial-start"');
   ok(ctaAt > 0 && at > ctaAt, '고지 상자가 CTA 버튼 아래가 아니다');
   const afterCta = pro.slice(ctaAt);
   ok((afterCta.match(/실제? 결제 없음/g) ?? []).length <= 1, 'CTA 아래에 결제 없음 표현이 두 번 이상 나온다');
   ok(!/3,900원|베타/.test(box), '상자 안 금액·베타 금지 계약 위반');
-  return "'실결제 없음' 1곳 · 노란 상자 한 곳(칩+즉시 켜짐+30일 뒤 무료 전환) · pro-cta-nopay 0 · 금액·베타 0";
+  return "'실결제·자동 전환 없음' 1곳 · 노란 상자 한 곳(칩+즉시 켜짐+30일 뒤 무료 전환) · pro-cta-nopay 0 · 금액·베타 0";
 });
 
 /* ③ */
@@ -149,11 +149,11 @@ check("⑥ 지도 폴백 한 줄 안내 — '지금은 기본 지도로 보여�
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.153' && BUILD_TAG === 'v23.153', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.154' && BUILD_TAG === 'v23.154', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(pkg.version === '0.8.154', pkg.version);
   for (const name of ['verify:v23123:unit', 'verify:v23123', 'v23123-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

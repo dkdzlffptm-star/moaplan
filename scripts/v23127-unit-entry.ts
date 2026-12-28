@@ -63,7 +63,8 @@ check('② 05-guest-save-sheet 진행 박스 숨통 — 칩 mt-1.5 · 안내 mt-
 check("③ 05h '위치 공유 / 상태만' 토글 여백 — 라벨 gap-1.5·pl-1.5 pr-1 · 목적지 줄 gap-0 px-0 · 토글 px-1.5·두 줄 스택 12px 유지", () => {
   const ps = code('src/components/plan/PlanScreen.tsx');
   /* v23.132 ② 계약 갱신 — 여행 모드 라벨도 자기 ring 알약(rounded-full bg-white ring-1 ring-[#E5E8EB]) */
-  ok(/className="flex min-h-\[32px\] shrink-0 items-center gap-1\.5 whitespace-nowrap pl-1\.5 pr-1 text-\[10px\] font-semibold text-ink-soft rounded-full bg-white ring-1 ring-\[#E5E8EB\]"/.test(ps), '여행 모드 라벨 여백(gap-1.5 · pl-1.5 pr-1 · ring 알약)이 아니다');
+  /* v23.154 ② 계약 갱신 — 여행 모드 라벨은 상태 틴트(bg-brand-50 ring-brand-200 / bg-white ring-[#E5E8EB]) 조건부 알약 */
+  ok(/className={`flex min-h-\[32px\] shrink-0 items-center gap-1\.5 whitespace-nowrap pl-1\.5 pr-1 text-\[10px\] font-semibold text-ink-soft rounded-full ring-1 \$\{/.test(ps) && ps.includes("plan.travel_mode ? 'bg-brand-50 ring-brand-200' : 'bg-white ring-[#E5E8EB]'"), '여행 모드 라벨 여백(gap-1.5 · pl-1.5 pr-1 · ring 알약)이 아니다');
   const destAt = ps.indexOf('data-plan-destination=');
   ok(destAt > 0 && /className="mt-1 flex items-center justify-between gap-0 px-0"/.test(ps.slice(destAt - 160, destAt + 20)), '목적지 줄 여백 회수(gap-0 px-0)가 없다');
   ok(/className={`flex min-h-\[32px\] items-center rounded-full px-1\.5 text-\[10px\] font-bold/.test(ps), '토글 알약 여백(px-1.5)이 바뀌었다');
@@ -105,11 +106,11 @@ check('⑤ v23.127 라이브·1x 등록 — v23127-live 경로 · _mk-v23127-1x(
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.127 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.153' && BUILD_TAG === 'v23.153', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.154' && BUILD_TAG === 'v23.154', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(pkg.version === '0.8.154', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

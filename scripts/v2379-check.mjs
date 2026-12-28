@@ -4,7 +4,7 @@
  *      버튼 32px '구글맵 동선 보기'(무료는 aria/title) · 한계 줄 12px · 메타 토글·자세히 12px · map-note h ≤ 120
  *   ② 지도 메타 펼침 — 기본 줄 12px · 배지 4개 한 줄 · 배지 근거·자세히 본문 12px
  *   ③ 빈 일정 — 흐름 12px · 게스트 안내 12px(h ≤ 22) · AI 버튼 'AI 코스' · 보조 칩 '메모'·'지도 선택' 한 줄 · 넘침 0
- *   ④ 홈 — AI 보조 줄 한 줄(설명 줄 제거) · 하단 '백업 내보내기' · 공동보관함 링크 32px
+ *   ④ 홈 — AI 보조 줄 한 줄(설명 줄 제거) · 하단 '백업 파일 저장' · 공동보관함 링크 32px
  *   ⑤ 버전 0.8.80 (v23.80) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v2379
@@ -98,7 +98,7 @@ try {
   p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
   await enterGuest(p);
 
-  /* ④ 홈 — AI 보조 줄 한 줄(설명 줄 0) · 하단 '백업 내보내기' */
+  /* ④ 홈 — AI 보조 줄 한 줄(설명 줄 0) · 하단 '백업 파일 저장' */
   for (const [w, h] of [[390, 844], [360, 800]]) {
     await p.setViewportSize({ width: w, height: h });
     await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
@@ -114,9 +114,9 @@ try {
       return { ai: one('home-quick-ai'), stash: one('home-stash-link'), footer: one('home-store-footer'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      `④ ${w}px — 홈 AI 보조 줄 한 줄(설명 줄 0 · h ≤ 58 · 'AI 10초 코스') · 하단 '백업 내보내기' · 공동보관함 32px · 넘침 0`,
+      `④ ${w}px — 홈 AI 보조 줄 한 줄(설명 줄 0 · h ≤ 58 · 'AI 10초 코스') · 하단 '백업 파일 저장' · 공동보관함 32px · 넘침 0`,
       Boolean(home.ai) && /AI 10초 코스/.test(home.ai?.text ?? '') && !/한 줄 요청으로/.test(home.ai?.text ?? '') && (home.ai?.h ?? 99) <= 58 && (home.ai?.right ?? 999) <= w &&
-        Boolean(home.footer) && home.footer?.text === '백업 내보내기' && (home.footer?.h ?? 0) >= 32 && (home.footer?.right ?? 999) <= w &&
+        Boolean(home.footer) && home.footer?.text === '백업 파일 저장' && (home.footer?.h ?? 0) >= 32 && (home.footer?.right ?? 999) <= w &&
         home.stash === null && Boolean(home.footer) && home.scrollW <= w,
       home.ai ? `AI ${home.ai.w}×${home.ai.h} "${home.ai.text}" · footer "${home.footer?.text}" ${home.footer?.w}×${home.footer?.h} · 보관함 ${home.stash?.w}×${home.stash?.h} · scrollW=${home.scrollW}` : 'AI 줄 없음',
     );

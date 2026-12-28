@@ -1,7 +1,7 @@
 {
   "name": "moaplan",
   "private": true,
-  "version": "0.8.153",
+  "version": "0.8.154",
   "type": "module",
   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
   "scripts": {
@@ -439,7 +439,10 @@
     "verify:v23152:unit": "node_modules/.bin/esbuild scripts/v23152-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23152-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23152-unit.mjs qa-results/v23152-unit.json",
     "verify:v23153": "node scripts/v23153-check.mjs",
     "v23153-live-shots": "node scripts/v23153-live-shots.mjs",
-    "verify:v23153:unit": "node_modules/.bin/esbuild scripts/v23153-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23153-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23153-unit.mjs qa-results/v23153-unit.json"
+    "verify:v23153:unit": "node_modules/.bin/esbuild scripts/v23153-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23153-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23153-unit.mjs qa-results/v23153-unit.json",
+    "verify:v23154:unit": "node_modules/.bin/esbuild scripts/v23154-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23154-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23154-unit.mjs qa-results/v23154-unit.json",
+    "verify:v23154": "node scripts/v23154-check.mjs",
+    "v23154-live-shots": "node scripts/v23154-live-shots.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

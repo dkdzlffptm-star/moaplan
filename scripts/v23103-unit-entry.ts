@@ -70,8 +70,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
+  ok(pkg.version === '0.8.154', pkg.version);
   for (const name of ['verify:v23103:unit', 'verify:v23103', 'v23103-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -125,7 +125,7 @@ check("④ 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬
   /* 상단 기준 줄(출시 후 조건 한 곳)과 칩(실결제 없음)은 그대로 */
   ok(/tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pm), '기준 줄(지금)이 바뀌었다');
   ok(/tr\('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10'\)/.test(pm), '기준 줄(출시 후)이 바뀌었다');
-  ok(/tr\('실결제 없음', 'No real payment'\)/.test(pm), 'CTA 칩이 바뀌었다');
+  ok(/tr\('실결제·자동 전환 없음', 'No charge · no auto-conversion'\)/.test(pm), 'CTA 칩이 바뀌었다');
   ok(/data-testid="pro-cta-note-row"/.test(pm) && /className="mt-1\.5 px-2 text-center"/.test(pm) && !/bg-\[#F6F8FB\]/.test(pm), 'CTA 고지가 v23.144 평평한 두 줄(상자 없음)이 아니다');
   /* 포토북 행 — 빈 반쪽 칸(2열 분할)을 없애고 다른 칸과 같은 한 칸 */
   ok(!/col-span-2 grid grid-cols-2 gap-x-1/.test(pm), '포토북 행이 아직 빈 반쪽 칸을 가진 두 칸이다');
@@ -136,9 +136,9 @@ check("④ 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬
   ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구·색 구분이 바뀌었다');
   ok((pm.match(/h-6 items-center justify-(?:between|center)/g) ?? []).length >= 5, 'h-6 정렬 칸 수가 모자라다');
   const chk = read('scripts/v23103-check.mjs');
-  /* v23.153 계약 갱신 — v23.151 에서 포토북 홀수 칸이 가운데 정렬(justify-content center)로 바뀌어 화면 검사도 center 를 본다. */
+  /* v23.154 계약 갱신 — v23.151 에서 포토북 홀수 칸이 가운데 정렬(justify-content center)로 바뀌어 화면 검사도 center 를 본다. */
   ok(/hasDupNote/.test(chk) && /countLaunchOne/.test(chk) && /justify === 'center'/.test(chk), '화면 검사가 중복 고지·포토북 정렬을 확인하지 않는다');
-  return "하단 고지 '누르면 바로 켜져요'(출시 후 조건은 기준 줄 한 곳) · 칩 '실결제 없음' 유지 · 포토북 한 칸(h-6 justify-between) 정렬";
+  return "하단 고지 '누르면 바로 켜져요'(출시 후 조건은 기준 줄 한 곳) · 칩 '실결제·자동 전환 없음' 유지 · 포토북 한 칸(h-6 justify-between) 정렬";
 });
 
 /* ⑤ */

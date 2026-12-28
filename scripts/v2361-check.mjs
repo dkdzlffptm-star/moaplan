@@ -164,7 +164,7 @@ try {
     );
     record(
       `② ${w}px — '실결제 없음' 칩이 고지와 한 상자, 버튼 아래에서 잘리지 않는다(v23.99 한 문장 고정)`,
-      Boolean(pay.chip) && /실결제 없음/.test(pay.chip?.text ?? '') &&
+      Boolean(pay.chip) && /실결제·자동 전환 없음/.test(pay.chip?.text ?? '') &&
         (pay.chip?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 &&
         /* v23.110 ② 계약 갱신 — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히 설 수 있다 */
         ((pay.chip?.bottom ?? 0) <= (pay.note?.top ?? 9999) + 4 || Math.abs((pay.chip?.top ?? 0) - (pay.note?.top ?? 0)) <= 6) &&

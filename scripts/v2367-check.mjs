@@ -210,7 +210,7 @@ try {
       record(
         `② ${w}px — 펼친 배지 4개가 한 줄(h=${opened?.h})에 들어가고 문구가 짧아졌다`,
         Boolean(opened) && opened.h <= 24 && opened.oneRow === true && opened.scrollW <= w &&
-          /지도 · (OSM|구글|Google|카카오|Kakao)/.test(opened.text) /* v23.153 계약 갱신 — v23.128 ⑤ 에서 지도 출처 배지를 '구글'·'카카오' 한글로 줄였다(구글 지도가 실제로 뜨면 '지도 · 구글'). */ && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && !/근거 더 보기/.test(opened.text),
+          /지도 · (OSM|구글|Google|카카오|Kakao)/.test(opened.text) /* v23.154 계약 갱신 — v23.128 ⑤ 에서 지도 출처 배지를 '구글'·'카카오' 한글로 줄였다(구글 지도가 실제로 뜨면 '지도 · 구글'). */ && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && !/근거 더 보기/.test(opened.text),
         opened ? `h=${opened.h} 한줄=${opened.oneRow} · "${opened.text}"` : '없음',
       );
     } else {
@@ -348,7 +348,7 @@ try {
   });
   record(
     "④ 페이월 CTA 아래 — 칩 '실결제 없음' + 고지 한 문장이 한 상자(버튼 바로 아래 · v23.99 한 문장 고정)",
-    Boolean(pay.chip) && /실결제 없음/.test(pay.chip?.text ?? '') && Boolean(pay.note) && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
+    Boolean(pay.chip) && /실결제·자동 전환 없음/.test(pay.chip?.text ?? '') && Boolean(pay.note) && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
       /* v23.110 ② — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히 설 수 있다 */
       ((pay.chip?.bottom ?? 0) <= (pay.note?.top ?? 9999) + 4 || Math.abs((pay.chip?.top ?? 0) - (pay.note?.top ?? 0)) <= 6) && (pay.chip?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && (pay.row?.right ?? 999) <= 390,
     `칩 "${pay.chip?.text}" ${pay.chip?.w}×${pay.chip?.h} · 고지 "${pay.note?.text}" · CTA 아래 ${pay.cta?.bottom} ≤ ${pay.chip?.top}`,

@@ -931,6 +931,49 @@ export function SettingsScreen({
               {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
             </button>
           </div>
+          {/*
+           * v23.154 ① — 06a 마이 백업·복원 카드 2단계 '로그인' 보완(디자인·UI 개편 22탄 · Gemini·Haiku).
+           * 카드 첫 줄 '게스트 일정: 백업 저장 → 로그인 → 여기서 복원'을 적으면서도 카드 안에는
+           * 1단계(저장)와 3단계(복원) 버튼만 있어 2단계 로그인 진입이 빠져 있었다(반쪽 수정 지적).
+           * 게스트에게만 2단계 로그인 버튼(Google 연결 — GuestSaveSheet·게스트 경고 카드와 같은 linkGoogle)을
+           * 한 줄 더 둔다. 주 버튼 위계(backupSavePrimary = user.is_guest → 저장이 주 버튼)는 그대로이고
+           * 로그인 버튼은 보조(흰 바탕·테두리) 톤이라 1단계 저장과 다투지 않는다. 데모(로컬 백엔드)에서는
+           * 계정 연결이 꺼져 있으므로 버튼 대신 같은 사실을 짧게 적는다(GuestSaveSheet 와 같은 규칙).
+           */}
+          {user.is_guest &&
+            (dataMode === 'supabase' ? (
+              <button
+                type="button"
+                disabled={linking}
+                onClick={() => void linkGoogle()}
+                className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:cursor-not-allowed disabled:opacity-60"
+                data-testid="me-backup-login"
+                data-step="2"
+                aria-label={tr('2단계 — Google로 로그인해 계정으로 옮겨요', 'Step 2 — sign in with Google to move to an account')}
+              >
+                <span
+                  className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
+                  aria-hidden="true"
+                >
+                  2
+                </span>
+                <Smartphone size={15} aria-hidden="true" />
+                {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+              </button>
+            ) : (
+              <p
+                className="mt-2 flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-[#F4F5F7] px-2 text-[12px] font-semibold leading-snug text-ink-soft"
+                data-testid="me-backup-login-demo-note"
+              >
+                <span
+                  className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white px-1 text-[12px] font-black leading-none text-ink-soft ring-1 ring-[#D5DBE3]"
+                  aria-hidden="true"
+                >
+                  2
+                </span>
+                {tr('2단계 로그인은 데모에서 꺼져 있어요', 'Step 2 sign-in is off in this demo')}
+              </p>
+            ))}
           <input
             ref={backupRef}
             type="file"

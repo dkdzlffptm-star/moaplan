@@ -1,7 +1,7 @@
 /**
  * v23.126 화면 검증 (데모, 390×844 · 360×800) — v23.125 3자 평가(평균 8.4) 후보 4건의 실제 화면.
  *   ① 05 게스트 저장 시트 문장 경량화 — 완료 조건을 복원 안내(13px) 한 줄에 합침 · finish 별도 줄 0 · path-help 0 · 첫 화면 문장 종결 ≤ 6 · h ≤ 743 · 스크롤 0 (v23.126 ①)
- *   ② 홈 하단 컨트롤 시각적 무게 정리 — 백업 내보내기·홈 화면 추가가 보조 텍스트 링크(그림자·테두리·흰 배경 0 · underline · 32px 터치) · 예시 토글 껍데기 제거 · FAB 겹침 0 (v23.126 ②)
+ *   ② 홈 하단 컨트롤 시각적 무게 정리 — 백업 파일 저장·홈 화면 추가가 보조 텍스트 링크(그림자·테두리·흰 배경 0 · underline · 32px 터치) · 예시 토글 껍데기 제거 · FAB 겹침 0 (v23.126 ②)
  *   ③ 지도 폴백 힌트 — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 13px · 360 한 줄(잘림 0) (v23.126 ③)
  *   ④ 페이월 '자세한 이용 안내' 3묶음 — 2·3묶음 위 구분선(1px) + 여백 · 첫 묶음 0 · 12px/18px · h ≤ 450 (v23.126 ④)
  *   ⑤ 버전 0.8.126 (v23.126) · ⑥ pageerror 0
@@ -150,8 +150,8 @@ try {
       });
       const small = w <= 380;
       record(
-        `②-${w} 홈 하단 보조 컨트롤(v23.126 ② · v23.143 ②) — 백업 내보내기 보조 텍스트 링크(그림자 none · 테두리 0 · 배경 투명 · underline · h ≥ 32) · row 한 줄(${small ? 'start · pr 104px · mt 4px' : 'center · pr 0px(FAB 띠 밖이라 가운데 · v23.143 ②) · mt 20px'}) · 예시 토글 꺼짐 상태도 껍데기 0 · FAB 는 브랜드 채움 유지 · 넘침 0`,
-        Boolean(F.ft && F.row && F.fab && F.ex) && F.ft?.shadow === 'none' && F.ft?.borderTop === '0px' && (F.ft?.bg === 'rgba(0, 0, 0, 0)' || F.ft?.bg === 'transparent') && /underline/.test(F.ft?.deco ?? '') && (F.ft?.h ?? 0) >= 32 && /백업 내보내기/.test(F.ft?.text ?? '') &&
+        `②-${w} 홈 하단 보조 컨트롤(v23.126 ② · v23.143 ②) — 백업 파일 저장 보조 텍스트 링크(그림자 none · 테두리 0 · 배경 투명 · underline · h ≥ 32) · row 한 줄(${small ? 'start · pr 104px · mt 4px' : 'center · pr 0px(FAB 띠 밖이라 가운데 · v23.143 ②) · mt 20px'}) · 예시 토글 꺼짐 상태도 껍데기 0 · FAB 는 브랜드 채움 유지 · 넘침 0`,
+        Boolean(F.ft && F.row && F.fab && F.ex) && F.ft?.shadow === 'none' && F.ft?.borderTop === '0px' && (F.ft?.bg === 'rgba(0, 0, 0, 0)' || F.ft?.bg === 'transparent') && /underline/.test(F.ft?.deco ?? '') && (F.ft?.h ?? 0) >= 32 && /백업 파일 저장/.test(F.ft?.text ?? '') &&
           (small ? ['flex-start', 'flow-start', 'start'].includes(F.row?.jc) && F.row?.pr === '104px' && F.row?.mt === '4px' && (F.ft?.r ?? 999) <= (F.fab?.l ?? 0) : F.row?.jc === 'center' && F.row?.pr === '0px' && F.row?.mt === '20px') && F.row?.dir === 'row' &&
           F.ex?.shadow === 'none' && (F.ex?.bg === 'rgba(0, 0, 0, 0)' || F.ex?.bg === 'transparent') && (F.ex?.h ?? 0) >= 36 && /예시 일정 \d+개 (더 보기|접기)/.test(F.ex?.text ?? '') &&
           (F.scrollW ?? 999) <= w,

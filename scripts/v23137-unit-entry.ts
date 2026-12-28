@@ -40,9 +40,9 @@ check("① 05b '패스 복원' 링크 시각 구분 — 브랜드 글자(brand-7
   ok(/font-bold/.test(btn) && /after:-inset-y-1\.5/.test(btn) && /after:inset-x-0/.test(btn), '굵은 글씨·44px 누름 띠가 아니다');
   ok(/tr\('패스 복원', 'Restore pass'\)/.test(btn), '문구가 바뀌었다');
   ok(/<RefreshCw size=\{11\} className="shrink-0" aria-hidden="true" \/>/.test(btn), '복원 아이콘이 없다');
-  /* v23.153 ② — 푸터 메타에서 아이폰 힌트·구분 점을 걷고 '패스 복원' 알약 하나만 남겼다. */
-  ok(!/data-testid="pro-iphone-webapp-hint"/.test(pro), '아이폰 힌트가 남아 있다(v23.153 ②)');
-  ok(!/text-\[12px\] leading-4 text-ink-faint/.test(pro) && !/text-ink-faint max-\[380px\]:hidden/.test(pro), '구분 점(text-ink-faint)이 남아 있다(v23.153 ②)');
+  /* v23.154 ② — 푸터 메타에서 아이폰 힌트·구분 점을 걷고 '패스 복원' 알약 하나만 남겼다. */
+  ok(!/data-testid="pro-iphone-webapp-hint"/.test(pro), '아이폰 힌트가 남아 있다(v23.154 ②)');
+  ok(!/text-\[12px\] leading-4 text-ink-faint/.test(pro) && !/text-ink-faint max-\[380px\]:hidden/.test(pro), '구분 점(text-ink-faint)이 남아 있다(v23.154 ②)');
   ok(/gap-x-1 gap-y-0\" data-testid=\"pro-footer-meta\"/.test(pro), '메타 행 간격(gap-x-1)이 바뀌었다');
   ok(pro.indexOf('data-testid="pro-cta-note-row"') < at, '고지 상자가 메타 행 위에 있지 않다');
   return 'brand-700 #1655BA · underline · bg #EEF4FF · ring #CFE0FF · font-bold · 32px/after±6 · 메타 행은 복원 알약 하나(힌트·점 0)';
@@ -103,8 +103,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.153$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(/^v23\.154$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.154', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23137"/.test(scripts) && /"verify:v23137:unit"/.test(scripts) && /"v23137-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23137-live-shots.mjs'), 'v23137-live-shots 스크립트 파일이 없다');

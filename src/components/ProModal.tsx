@@ -248,12 +248,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           <div className="border-b border-[#EEF1F5] bg-[#F4F7FB] text-center text-[12px]" data-testid="pro-free-baseline">
             <div className="flex items-center justify-center gap-1 px-1 py-[1px]" data-testid="pro-status-now-row">
               <p className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-bold leading-4 text-[#3A7B64]" data-testid="pro-status-now">
-                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#3A7B64]" aria-hidden="true" />
+                {/* v23.154 ③ — 360px 좁은 폭에서는 점(●)을 숨겨 좌우 여백을 6px→16px 확보(두 줄·잘림 0 유지). */}
+                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#3A7B64] max-[380px]:hidden" aria-hidden="true" />
                 {tr('지금 베타 · 이 기기만', 'Beta now · this device only')}
               </p>
               <span aria-hidden="true" className="shrink-0 text-[12px] font-bold leading-4 text-ink-faint">→</span>
               <p className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold leading-4 text-[#8A6A24]" data-testid="pro-status-launch">
-                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B08A3E]" aria-hidden="true" />
+                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B08A3E] max-[380px]:hidden" aria-hidden="true" />
                 {tr('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10')}
               </p>
             </div>
@@ -391,9 +392,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {tr('지금 (베타)', 'Now (beta)')}
             </p>
             <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
-              <li>{tr('실결제 없이 이 기기에서만 30일 체험', 'No real payment — a 30-day trial on this device only')}</li>
+              <li>{tr('실결제 없이 이 기기에서만 30일 체험.', 'No real payment — a 30-day trial on this device only.')}</li>
               {/* v23.120 ⑤ — 체험 기간 종료 후 동작 한 줄(Haiku: 결제 상태 문구 통일). */}
-              <li>{tr('30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음', 'After 30 days you return to the free plan — no charge, no auto-renewal')}</li>
+              <li>{tr('30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.', 'After 30 days you return to the free plan — no charge, no auto-renewal.')}</li>
               <li>{tr('베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', 'Beta runs until the official launch, whose date is not set yet.')}</li>
               <li>{tr('웹앱이라 스토어 결제가 아직 없어요.', 'It is a web app, so there is no store billing yet.')}</li>
             </ul>
@@ -407,7 +408,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <li>{tr('일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '₩3,900 for one plan · 30 days · never auto-renews.')}</li>
               <li>{tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</li>
               <li>{tr('총무 1명 결제로 일행 최대 10명이 함께 써요.', 'One treasurer pays and up to 10 people share it.')}</li>
-              <li>{tr('안드로이드: Google Play에서 결제·해지·환불 처리', 'Android: Google Play handles payment, cancellation and refunds')}</li>
+              <li>{tr('안드로이드: Google Play에서 결제·해지·환불 처리.', 'Android: Google Play handles payment, cancellation and refunds.')}</li>
               <li>{tr('청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'You can withdraw within 7 days of purchase.')}</li>
               <li>{tr('아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', 'On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.')}</li>
             </ul>
@@ -463,7 +464,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 data-testid="pro-cta-beta-chip"
               >
                 {/* v23.98 ③ — '베타'는 위 기준 줄 한 곳에만. 칩은 지금 조건(무료·실결제 없음)만 짧게 말한다. */}
-                {tr('실결제 없음', 'No real payment')}
+                {/* v23.154 ③ — '실결제 없음' → '실결제·자동 전환 없음'(Gemini: 약관을 열지 않는 사용자의 '혹시 유료로 넘어가나' 불안 완화 · 약관 '결제·자동 갱신 없음'과 같은 사실). */}
+                {tr('실결제·자동 전환 없음', 'No charge · no auto-conversion')}
               </span>
               <p className="whitespace-nowrap text-center text-[12.5px] font-bold leading-relaxed text-[#6B4A08]" data-testid="pro-beta-note">
                 {tr(

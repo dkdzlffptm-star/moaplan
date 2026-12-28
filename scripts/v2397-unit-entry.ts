@@ -15,7 +15,7 @@
  *      (길이 ≤48 · 영업시간·평점 미제공 유지) · RouteMap title/aria/sr-only · MapPickerSheet 표시 줄
  *   ⑥ 페이월 문구 명료화 — 옵션 카드 '지금 무료' + '출시 후 3,900원' · 옵션 카드 힌트 두 줄 제거(기준 줄로 통합) ·
  *      기준 줄 '지금 베타 · 이 기기만' / '출시 후 1명 결제 · 최대 10명' ·
- *      칩 '실결제 없음' + '누르면 바로 켜져요' · 3,900원 약관 밖 1곳 유지
+ *      칩 '실결제·자동 전환 없음' + '누르면 바로 켜져요' · 3,900원 약관 밖 1곳 유지
  *   ⑦ 06-me-version 캡처 보완 — 마이 버전 줄 me-version-row · 값 12.5px ink-soft ·
  *      라이브 스크립트가 버전 줄을 화면 안으로 스크롤한 뒤 화면 안(0 ≤ top · bottom ≤ vh)임을 확인하고 촬영
  *   ⑧ 게스트 시트 1/2 → 2/2 순서·흐름 불변 · 무료 원칙·보류 항목 불변
@@ -53,8 +53,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
+  ok(pkg.version === '0.8.154', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -149,7 +149,7 @@ check('⑤ 지도 폴백 안내 — fallbackNotice 계약 유지 · fallbackWhy 
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(block), '이유 title 이 fallbackWhy 를 쓰지 않는다');
   ok(/data-testid="map-route-fallback-why"/.test(block) && /MAP_TEXT\.fallbackWhy\.ko/.test(block), 'sr-only 이유 줄이 없다');
   ok(/className="sr-only"/.test(block) && /MAP_TEXT\.fallbackNotice/.test(block), "고지가 sr-only 로 남아 있지 않다(v23.126 ②)");
-  /* v23.153 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기' 제거, 동선 전체 길찾기는 도크 알약(map-external-directions) 하나. */
+  /* v23.154 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기' 제거, 동선 전체 길찾기는 도크 알약(map-external-directions) 하나. */
   ok(!/data-testid="map-google-route"/.test(rm) && /data-testid="map-external-directions"/.test(rm) && /trText\('외부 지도 길찾기'/.test(rm), '동선 길찾기 알약(외부 지도 길찾기)이 사라졌다');
   const picker = code('src/components/map/MapPickerSheet.tsx');
   ok(/MAP_TEXT\.fallbackNotice\.ko/.test(picker) && /MAP_TEXT\.fallbackWhy\.ko/.test(picker), '장소 고르기 지도가 공용 폴백 문구를 쓰지 않는다');
@@ -158,7 +158,7 @@ check('⑤ 지도 폴백 안내 — fallbackNotice 계약 유지 · fallbackWhy 
 });
 
 /* ⑥ */
-check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원' · 옵션 힌트 두 줄 제거 · 기준 줄에 기기·인원 통합 · '실결제 없음'", () => {
+check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원' · 옵션 힌트 두 줄 제거 · 기준 줄에 기기·인원 통합 · '실결제·자동 전환 없음'", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/price: \{ ko: '지금 무료', en: 'Free now' \}/.test(pro), "옵션 카드 가격이 '지금 무료' 가 아니다");
   ok(/priceSub: \{ ko: '출시 후 3,900원', en: '₩3,900 after launch' \}/.test(pro), "보조 줄이 '출시 후 3,900원' 이 아니다");
@@ -167,7 +167,7 @@ check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원'
   ok(!/pro-option-hint-sub/.test(pro), '옵션 카드 보조 힌트가 남았다');
   ok(/\{tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)\}/.test(pro), '기준 줄(지금)이 바뀌었다');
   ok(/\{tr\('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10'\)\}/.test(pro), '기준 줄(출시 후)이 바뀌었다');
-  ok(/\{tr\('실결제 없음', 'No real payment'\)\}/.test(pro), "칩이 '실결제 없음' 이 아니다");
+  ok(/\{tr\('실결제·자동 전환 없음', 'No charge · no auto-conversion'\)\}/.test(pro), "칩이 '실결제·자동 전환 없음' 이 아니다");
   ok(/\{tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',\s*\)\}/.test(pro), 'CTA 아래 한 줄이 바뀌었다(v23.99 한 문장 고정)');
   ok(/\{tr\('결제 없이 30일 체험 켜기', 'Start the 30-day trial'\)\}/.test(pro), 'CTA 라벨이 바뀌었다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
@@ -180,7 +180,7 @@ check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원'
   }
   ok(/포토북 사진 담기/.test(pro) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(pro), '포토북 2열 칸이 사라졌다');
   ok(/일정 1건 3,900원/.test(pro) && /VAT가 포함된 금액/.test(pro) && /Google Play에서 결제·해지·환불/.test(pro), '약관 사실이 사라졌다');
-  return "지금 무료 / 출시 후 3,900원 · 힌트 두 줄 0 · 기준 줄 기기 1대·최대 10명 통합 · 칩 '실결제 없음' · 노트 '누르면 바로 켜져요' · 3,900원 1곳";
+  return "지금 무료 / 출시 후 3,900원 · 힌트 두 줄 0 · 기준 줄 기기 1대·최대 10명 통합 · 칩 '실결제·자동 전환 없음' · 노트 '누르면 바로 켜져요' · 3,900원 1곳";
 });
 
 /* ⑦ */

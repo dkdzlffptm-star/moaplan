@@ -102,13 +102,13 @@ check("④ '구글맵 대체' 탭 — aria-disabled · title(이유·복귀) · 
 });
 
 /* ⑤ */
-check("⑤ 결제 CTA 명확화 — '결제 없이 30일 체험 켜기' / 'Start the 30-day trial — no payment' · 칩 '실결제 없음'·'누르면 바로 켜져요' 유지 · '지금 무료' 1곳 · 3,900원 1곳", () => {
+check("⑤ 결제 CTA 명확화 — '결제 없이 30일 체험 켜기' / 'Start the 30-day trial — no payment' · 칩 '실결제·자동 전환 없음'·'누르면 바로 켜져요' 유지 · '지금 무료' 1곳 · 3,900원 1곳", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(pro.includes("tr('결제 없이 30일 체험 켜기', 'Start the 30-day trial')"), 'CTA 문구가 아니다');
   const sp = code('src/components/plan/SamplePreviewSheet.tsx');
   ok(sp.includes("tr('결제 없이 30일 체험 켜기', 'Start the 30-day trial')"), '견본 모달 CTA 용어가 통일되지 않았다');
   ok(!/tr\('30일 체험 켜기'/.test(pro), '옛 CTA 가 남았다');
-  ok(/tr\('실결제 없음', 'No real payment'\)/.test(pro) && pro.includes("'누르면 바로 켜져요'"), '칩·노트가 바뀌었다');
+  ok(/tr\('실결제·자동 전환 없음', 'No charge · no auto-conversion'\)/.test(pro) && pro.includes("'누르면 바로 켜져요'"), '칩·노트가 바뀌었다');
   ok(/tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pro), '기준 줄이 바뀌었다');
   const outside = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outside.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outside.match(/3,900원/g) ?? []).length}곳이다`);
@@ -121,11 +121,11 @@ check("⑤ 결제 CTA 명확화 — '결제 없이 30일 체험 켜기' / 'Start
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.153' && BUILD_TAG === 'v23.153', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.154' && BUILD_TAG === 'v23.154', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(pkg.version === '0.8.154', pkg.version);
   for (const name of ['verify:v23115:unit', 'verify:v23115', 'v23115-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

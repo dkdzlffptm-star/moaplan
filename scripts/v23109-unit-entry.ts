@@ -2,7 +2,7 @@
  * v23.110 단위 검증 — v23.108 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.110 / v23.110) · 검사 3종 등록
  *   ② 05b-360 페이월 하단 노란 알약 1줄 — 고지 '누르면 30일 기능이 바로 켜져요' → '누르면 바로 켜져요'
- *      (바로 위 CTA '결제 없이 30일 체험 켜기' 가 기간을 말하고, 고지는 동작만 짧게 · 칩 '실결제 없음' 그대로)
+ *      (바로 위 CTA '결제 없이 30일 체험 켜기' 가 기간을 말하고, 고지는 동작만 짧게 · 칩 '실결제·자동 전환 없음' 그대로)
  *   ③ 03c 펼침 'OSM' 중복 정리 — 펼침(metaOpen)에서는 헤더 출처 배지를 거두고 배지 줄의 출처 배지 하나가 맡는다 ·
  *      폴백 근거 상자 문구를 'OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요. 거리·도보는 어림값이고
  *      영업시간·평점은 담기지 않아요.' 로 경량화('기본 지도로 보는 중이에요' 반복 0)
@@ -46,8 +46,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
+  ok(pkg.version === '0.8.154', pkg.version);
   for (const name of ['verify:v23109:unit', 'verify:v23109', 'v23109-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -59,19 +59,19 @@ check("② 05b 페이월 하단 노란 알약 1줄 — 고지 '누르면 바로 
   const pro = code('src/components/ProModal.tsx');
   ok(/tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',?\s*\)/.test(pro), "CTA 아래 고지가 '누르면 바로 켜져요' 가 아니다");
   ok(!pro.includes('누르면 30일 기능이 바로 켜져요'), '옛 긴 고지 문장이 남았다');
-  ok(pro.includes("tr('실결제 없음', 'No real payment')"), '칩 문구가 바뀌었다');
+  ok(pro.includes("tr('실결제·자동 전환 없음', 'No charge · no auto-conversion')"), '칩 문구가 바뀌었다');
   ok(pro.includes('whitespace-nowrap text-center text-[12.5px] font-bold leading-relaxed text-[#6B4A08]'), '고지 p 클래스(12.5px · nowrap)가 아니다');
   ok(pro.includes("tr('결제 없이 30일 체험 켜기', 'Start the 30-day trial')"), "바로 위 CTA '결제 없이 30일 체험 켜기' 가 바뀌었다");
   const chk = read('scripts/v23109-check.mjs');
   ok(chk.includes('누르면 바로 켜져요') && chk.includes('sameRow'), '화면 검사가 360 한 줄(같은 행)을 확인하지 않는다');
-  return "고지 '누르면 바로 켜져요' · en 'Turns on right away' · nowrap · 칩 '실결제 없음' 유지";
+  return "고지 '누르면 바로 켜져요' · en 'Turns on right away' · nowrap · 칩 '실결제·자동 전환 없음' 유지";
 });
 
 /* ③ */
 check('③ 03c 펼침 OSM 중복 정리 — 펼침에서 헤더 출처 배지 숨김(배지 줄 하나만) · 폴백 근거 상자 경량화(반복 0)', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   const headAt = rm.indexOf('const mapMetaHead = (');
-  /* v23.153 ① 계약 갱신 — mapGoogleRouteLink 제거로 헤더 조각의 끝은 return ( 앞까지. */
+  /* v23.154 ① 계약 갱신 — mapGoogleRouteLink 제거로 헤더 조각의 끝은 return ( 앞까지. */
   const headEnd = rm.indexOf('return (', headAt);
   const head = rm.slice(headAt, headEnd);
   ok(/\{!metaOpen && \(/.test(head), '펼침에서 헤더 출처 배지를 거두는 조건이 없다');

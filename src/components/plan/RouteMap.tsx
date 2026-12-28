@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
@@ -1052,7 +1052,8 @@ export function RouteMap({
                       }`}
                     >
                       {singlePlace ? trText('구글맵에서 보기', 'Open in Google Maps') : overseas ? trText('구글맵 길찾기', 'Google Maps directions') : trText('외부 지도 길찾기', 'Map app directions')}
-                      <CornerUpRight size={10} className="shrink-0" aria-hidden="true" />
+                      {/* v23.154 ② — 알약 아이콘은 외부 열기(↗) 의미에 맞는 ArrowUpRight 로(구간 칩의 길찾기 ↱ 와 구분). */}
+                      <ArrowUpRight size={10} className="shrink-0" aria-hidden="true" />
                     </a>
                   )}
                 </div>

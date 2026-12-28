@@ -61,24 +61,24 @@ check("① 05h 상단 토글 여백 정리 — 회색 점 제거 · 좌우 px-1.
 });
 
 /* ② */
-check("② 05-paywall CTA 아래 고지 통합(v23.126 ②) — 녹색 pro-cta-nopay 0 · 노란 상자 안 [실결제 없음] 누르면 바로 켜져요 + pro-cta-after '30일 뒤 자동으로 무료 플랜으로 돌아가요' · 금액·베타 없음", () => {
+check("② 05-paywall CTA 아래 고지 통합(v23.126 ②) — 녹색 pro-cta-nopay 0 · 노란 상자 안 [실결제·자동 전환 없음] 누르면 바로 켜져요 + pro-cta-after '30일 뒤 자동으로 무료 플랜으로 돌아가요' · 금액·베타 없음", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(!pro.includes('pro-cta-nopay'), '옛 녹색 줄 pro-cta-nopay 가 남아 있다');
   ok(!pro.includes("'실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '옛 중복 문구가 남아 있다');
   ok(pro.includes('data-testid="pro-cta-note-row"'), 'pro-cta-note-row 가 없다');
-  ok(!pro.includes('data-testid="pro-cta-after"'), 'v23.153 ② — pro-cta-after 는 접힘 화면에서 걷었다(약관 불릿에 같은 사실)');
-  ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음'"), '약관의 30일 뒤 무료 복귀 불릿이 없다');
+  ok(!pro.includes('data-testid="pro-cta-after"'), 'v23.154 ② — pro-cta-after 는 접힘 화면에서 걷었다(약관 불릿에 같은 사실)');
+  ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.'"), '약관의 30일 뒤 무료 복귀 불릿이 없다');
   const ctaAt = pro.indexOf('data-testid="pro-trial-start"');
   const rowAt = pro.indexOf('data-testid="pro-cta-note-row"');
   ok(ctaAt > 0 && rowAt > ctaAt, '고지 상자가 CTA 버튼 아래가 아니다');
   const box = pro.slice(rowAt, rowAt + 1700);
-  ok(box.includes('pro-cta-beta-chip') && box.includes('pro-beta-note') && !box.includes('pro-cta-after'), 'CTA 고지 한 줄([실결제 없음]+누르면 바로 켜져요)이 아니다');
+  ok(box.includes('pro-cta-beta-chip') && box.includes('pro-beta-note') && !box.includes('pro-cta-after'), 'CTA 고지 한 줄([실결제·자동 전환 없음]+누르면 바로 켜져요)이 아니다');
   ok(!/3,900|베타/.test(box), '금액·베타 표기가 고지 상자 안에 들어갔다');
   ok(pro.includes("tr('결제 없이 30일 체험 켜기', 'Start the 30-day trial')"), 'CTA 문구가 바뀌었다');
-  ok(pro.includes("tr('실결제 없음', 'No real payment')") && pro.includes("tr(\n                  '누르면 바로 켜져요',"), '기존 칩·고지 계약이 바뀌었다');
+  ok(pro.includes("tr('실결제·자동 전환 없음', 'No charge · no auto-conversion')") && pro.includes("tr(\n                  '누르면 바로 켜져요',"), '기존 칩·고지 계약이 바뀌었다');
   ok((pro.slice(ctaAt).match(/실제? 결제 없음/g) ?? []).length <= 1, '결제 없음 표현이 두 번 이상 나온다');
   ok(!/카드 등록|결제하기/.test(pro), '카드·결제 흐름 표현이 생겼다');
-  return "'실결제 없음' 1곳 · 노란 상자 한 곳(즉시 켜짐 + 30일 뒤 무료 전환) · pro-cta-nopay 0 · 금액/베타 0";
+  return "'실결제·자동 전환 없음' 1곳 · 노란 상자 한 곳(즉시 켜짐 + 30일 뒤 무료 전환) · pro-cta-nopay 0 · 금액/베타 0";
 });
 
 /* ③ */
@@ -150,11 +150,11 @@ check('⑥ 회귀 캡처 보강 3컷 등록 — 360 페이월 2열 카드 노출
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.153' && BUILD_TAG === 'v23.153', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.154' && BUILD_TAG === 'v23.154', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(pkg.version === '0.8.154', pkg.version);
   for (const name of ['verify:v23121:unit', 'verify:v23121', 'v23121-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

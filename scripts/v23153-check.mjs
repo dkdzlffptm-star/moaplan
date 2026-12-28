@@ -1,5 +1,5 @@
 /**
- * v23.153 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 21탄(무료·웹).
+ * v23.154 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 21탄(무료·웹).
  *   ① 05 페이월 — 가치 한 줄(pro-vs-alt)이 기본(접힘) 화면 격자 아래·계속 무료 위에 보인다 · 가시 글자 < 400자 · 대화상자 ≤ 510/526
  *      · 중복 베타 고지 제거(pro-cta-after · pro-iphone-webapp-hint 없음) · details 1개 닫힘 · 3,900원 1곳 · 접힘 격자 '오프라인 팩'(띄어쓰기 통일)
  *      · 펼침 — 견본 버튼 → 기준 문단 → 마지막 날 정산 → 약관 3묶음 12사실 글자 그대로 · 넘침 0
@@ -8,7 +8,7 @@
  *   ③ 06a 마이 백업·복원 카드 — 게스트(백업 전·후 모두) 주 버튼 '백업 파일 저장' · 복원은 보조(brand-50) · data-backup-primary=save · 44px
  *      · (계정 위계는 v23153:unit ③ 로 고정 — 데모에는 로그인 계정 상태가 없다) · 넘침 0
  *   ④ 접근성 자동 점검(페이월 · 해외 상세 지도) — 이름 없는 버튼/링크 0 · alt 없는 img 0 · 저대비 텍스트 0
- *   ⑤ 마이 버전 0.8.153 (v23.153) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.154 (v23.154) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23153
  */
@@ -213,7 +213,7 @@ try {
       );
       record(
         `①-${w} 05 페이월 기본 — 중복 베타 고지 두 줄 없음(pro-cta-after · pro-iphone-webapp-hint) · CTA 고지 한 줄([실결제 없음] 누르면 바로 켜져요) · 푸터 '패스 복원' · 격자 '오프라인 팩'(공백 통일 · 말줄임 0)`,
-        P.chip?.text === '실결제 없음' && P.note?.text === '누르면 바로 켜져요' && Boolean(P.restore) && (P.restore?.h ?? 0) === 32 &&
+        P.chip?.text === '실결제·자동 전환 없음' && P.note?.text === '누르면 바로 켜져요' && Boolean(P.restore) && (P.restore?.h ?? 0) === 32 &&
           P.cells.length === 5 && P.cells[3]?.text === '오프라인 팩 저장·열람' && P.cells.every((c) => c.h === 24) && !P.cells.some((c) => c.text.includes('오프라인팩')),
         `chip "${P.chip?.text}" · note "${P.note?.text}" · restore h=${P.restore?.h} · cell3 "${P.cells[3]?.text}" · cells ${P.cells.map((c) => c.h).join('/')}`,
       );
@@ -229,14 +229,14 @@ try {
     const O = await readPay();
     await shot(p, '01b-paywall-open-390');
     const facts = [
-      '실결제 없이 이 기기에서만 30일 체험',
-      '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음',
+      '실결제 없이 이 기기에서만 30일 체험.',
+      '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.',
       '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.',
       '웹앱이라 스토어 결제가 아직 없어요.',
       '일정 1건 3,900원 · 30일 · 자동 갱신 없음.',
       '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.',
       '총무 1명 결제로 일행 최대 10명이 함께 써요.',
-      '안드로이드: Google Play에서 결제·해지·환불 처리',
+      '안드로이드: Google Play에서 결제·해지·환불 처리.',
       '청약철회는 결제 후 7일 이내에 요청할 수 있어요.',
       '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
       '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).',
@@ -413,7 +413,7 @@ try {
       B1.primary === 'save' && B1.save?.bg === 'rgb(23, 95, 214)' && B1.save?.color === 'rgb(255, 255, 255)' && B1.restore?.bg === 'rgb(238, 245, 255)' && B1.save?.h === 44 && B1.restore?.h === 44 && B1.scrollW <= 390,
       `primary=${B1.primary} · save ${B1.save?.w}×${B1.save?.h} bg=${B1.save?.bg} · restore bg=${B1.restore?.bg} · scrollW=${B1.scrollW}`,
     );
-    /* 백업 기록이 생긴 게스트(저장 뒤) — 예전에는 복원이 주 버튼으로 뒤집혔다(v23.147). v23.153 은 게스트인 동안 계속 저장이 주 버튼. */
+    /* 백업 기록이 생긴 게스트(저장 뒤) — 예전에는 복원이 주 버튼으로 뒤집혔다(v23.147). v23.154 은 게스트인 동안 계속 저장이 주 버튼. */
     await p.evaluate(() => { const now = new Date().toISOString(); localStorage.setItem('moaplan.backup.lastAt', now); localStorage.setItem('moaplan.backup.confirmedAt', now); });
     await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1800);
@@ -441,7 +441,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.153' && PKG_TAG === 'v23.153' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.154' && PKG_TAG === 'v23.154' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -454,5 +454,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.153 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.154 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

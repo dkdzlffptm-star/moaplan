@@ -7,7 +7,7 @@
  *      유료 API 없이 directionUrlForApp·googleRouteUrl 의 공개 URL 만 사용 · 해외 일정에는 없음
  *   ④ 홈 첫 진입 핵심 흐름 한 줄 — home-flow-guide '일정 만들기 → 링크 공유 → 일행 참여' (내 일정 없을 때만)
  *   ⑤ 게스트 이관 문구 통일 — 홈 저장 칩 '이 기기에만 저장' · GuestRestorePrompt '2/2 복원 남음' ·
- *      페이월 3,900원 표기 1곳 + '실결제 없음'·'지금 베타' 조건 근접 유지
+ *      페이월 3,900원 표기 1곳 + '실결제·자동 전환 없음'·'지금 베타' 조건 근접 유지
  *   ⑥ 무료 한도 도달 상태 다음 행동 — ReceiptScanSheet receipt-limit-reached + 한도 시 버튼이 페이월로 바로
  *   ⑦ 버전·서비스워커 일치(0.8.126 / v23.126) · 검사 3종 등록
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
@@ -116,7 +116,7 @@ check("⑤ 게스트 이관 문구 통일 + 가격·조건 근접 — 홈 칩 '�
   const pro = code('src/components/ProModal.tsx');
   const outside = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outside.match(/3,900원/g) ?? []).length === 1, '약관 밖 3,900원 표기가 1곳이 아니다');
-  ok(/tr\('실결제 없음', 'No real payment'\)/.test(pro) && /tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pro), '베타 무료·실결제 없음 조건이 사라졌다');
+  ok(/tr\('실결제·자동 전환 없음', 'No charge · no auto-conversion'\)/.test(pro) && /tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pro), '베타 무료·실결제 없음 조건이 사라졌다');
   ok(/priceSub: \{ ko: '출시 후 3,900원', en: '₩3,900 after launch' \}/.test(pro), "'출시 후 3,900원' 표기가 없다");
   return "'이 기기에만 저장'(홈·일정·마이) · '2/2 복원 남음' · 3,900원 1곳 + 실결제 없음·지금 베타";
 });
@@ -139,11 +139,11 @@ check('⑥ 무료 한도 도달 다음 행동 — ReceiptScanSheet receipt-limit
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.153' && BUILD_TAG === 'v23.153', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.154' && BUILD_TAG === 'v23.154', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(pkg.version === '0.8.154', pkg.version);
   for (const name of ['verify:v23116:unit', 'verify:v23116', 'v23116-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

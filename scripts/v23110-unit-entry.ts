@@ -2,7 +2,7 @@
  * v23.110 단위 검증 — v23.109 제3자 외부 평가 후보 4건(무료 범위)을 실제 코드로 확인한다.
  *   ① 페이월 중복 문구·띠 압축 — '지금 무료' 는 옵션 카드 한 곳만 · 2열 무료 칸이 '계속 무료' 목록을 맡고
  *      경계 카드의 중복 '계속 무료' 줄은 걷어냈다 · 초록 띠 '지금 베타 · 이 기기만' ·
- *      하단 칩 '실결제 없음' + '누르면 바로 켜져요'
+ *      하단 칩 '실결제·자동 전환 없음' + '누르면 바로 켜져요'
  *   ② 05i 로그인 아코디언 문구 압축 — '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요'
  *      (두 곳) · 390·360 에서 2줄(3줄→2줄) · 옛 3줄 문장 0
  *   ③ '구글맵 대체' 탭 직하단 이유 힌트 — map-controls-bar 바로 아래 map-switch-fallback-hint
@@ -38,13 +38,13 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check("① 페이월 중복 문구·띠 압축 — '지금 무료' 1곳(옵션 카드) · '계속 무료' 목록은 2열 무료 칸 한 곳 · 중복 줄 0 · 칩 '실결제 없음' · 초록 띠 '이 기기 1대에서만'", () => {
+check("① 페이월 중복 문구·띠 압축 — '지금 무료' 1곳(옵션 카드) · '계속 무료' 목록은 2열 무료 칸 한 곳 · 중복 줄 0 · 칩 '실결제·자동 전환 없음' · 초록 띠 '이 기기 1대에서만'", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/price: \{ ko: '지금 무료', en: 'Free now' \}/.test(pro), '옵션 카드 지금 무료가 바뀌었다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   const freeNow = (outsideTerms.match(/지금 무료/g) ?? []).length;
   ok(freeNow === 1, `약관 밖 '지금 무료'가 1곳이 아니다: ${freeNow}`);
-  ok(pro.includes("tr('실결제 없음', 'No real payment')"), "하단 칩이 '실결제 없음'이 아니다");
+  ok(pro.includes("tr('실결제·자동 전환 없음', 'No charge · no auto-conversion')"), "하단 칩이 '실결제·자동 전환 없음'이 아니다");
   ok(!pro.includes('지금 무료 · 실결제 없음'), "옛 칩 '지금 무료 · 실결제 없음'이 남았다");
   ok(/tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',?\s*\)/.test(pro), 'CTA 고지가 바뀌었다');
   ok(pro.includes("tr('지금 베타 · 이 기기만', 'Beta now · this device only')"), '초록 띠(지금) 문구가 바뀌었다');
@@ -62,7 +62,7 @@ check("① 페이월 중복 문구·띠 압축 — '지금 무료' 1곳(옵션 �
   ok(/pro-pass-paid-box/.test(pro) && /마지막 날 정산/.test(pro), '유료 칸 대비가 사라졌다');
   const chk = read('scripts/v23110-check.mjs');
   ok(chk.includes('pro-pass-free-box') && chk.includes('sameRow'), '화면 검사가 2열 무료 칸·하단 알약 같은 행을 확인하지 않는다');
-  return "'지금 무료' 1곳(옵션 카드) · '계속 무료' 목록 1곳(2열 무료 칸) · pro-free-forever 0 · 칩 '실결제 없음' · 띠 '이 기기 1대에서만'";
+  return "'지금 무료' 1곳(옵션 카드) · '계속 무료' 목록 1곳(2열 무료 칸) · pro-free-forever 0 · 칩 '실결제·자동 전환 없음' · 띠 '이 기기 1대에서만'";
 });
 
 /* ② */
@@ -131,8 +131,8 @@ check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.153', BUILD_TAG);
-  ok(pkg.version === '0.8.153', pkg.version);
+  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
+  ok(pkg.version === '0.8.154', pkg.version);
   for (const name of ['verify:v23110:unit', 'verify:v23110', 'v23110-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

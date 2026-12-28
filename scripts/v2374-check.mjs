@@ -253,7 +253,7 @@ try {
   });
   record(
     "⑤ 페이월 CTA — '결제 없이 30일 체험 켜기' · 아래 칩 '실결제 없음' + '정식 요금은 출시 때 따로 안내' 유지",
-    paywall.pro && /결제 없이 30일 체험 켜기/.test(paywall.cta?.text ?? '') && /실결제 없음/.test(paywall.chip?.text ?? '') && /누르면 바로 켜져요/.test(paywall.note?.text ?? '') && (paywall.cta?.right ?? 999) <= 390 && paywall.scrollW <= 390,
+    paywall.pro && /결제 없이 30일 체험 켜기/.test(paywall.cta?.text ?? '') && /실결제·자동 전환 없음/.test(paywall.chip?.text ?? '') && /누르면 바로 켜져요/.test(paywall.note?.text ?? '') && (paywall.cta?.right ?? 999) <= 390 && paywall.scrollW <= 390,
     paywall.cta ? `CTA "${paywall.cta.text}" ${paywall.cta.w}×${paywall.cta.h} · 칩 "${paywall.chip?.text}" · 고지 "${paywall.note?.text}"` : '페이월 없음',
   );
   await shotKeep(p, '03-paywall-trial-cta');
