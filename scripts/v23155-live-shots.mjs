@@ -143,20 +143,25 @@ try {
   rec('② 00-home — 목적 한 줄 · 샘플 일정 카드 ≥ 1 · 넘침 0', /장소 투표 · 지도 · N빵 정산/.test(home.purpose) && home.cards >= 1 && home.scrollW <= 390, `purpose="${home.purpose.slice(0, 40)}" cards=${home.cards} scrollW=${home.scrollW}`);
 
   /* ③ 05h 해외 상세(새 빈 일정 → 추천 랜드마크 1탭 직후) */
+  const LONG_TITLE = '오사카 2박 3일 먹방 & 감성 여행';
   const newBtn = (await p.getByTestId('home-new-plan').count()) ? p.getByTestId('home-new-plan').first() : p.getByTestId('home-start-new').first();
   if (await newBtn.count()) {
     await newBtn.click().catch(() => undefined);
-    await p.waitForTimeout(1300);
-    if (await p.getByTestId('newplan-quickcity-osaka').count()) { await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined); await p.waitForTimeout(900); }
+    await p.waitForSelector('[data-testid="newplan-quickcity-osaka"]', { timeout: 8000 }).catch(() => undefined);
+    if (await p.getByTestId('newplan-quickcity-osaka').count()) { await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined); }
+    await p.waitForSelector('[data-testid="newplan-submit"]', { timeout: 10000 }).catch(() => undefined);
+    /* 긴 제목(2줄 외톨이 줄바꿈 검증용) — v23.155 ③ text-balance 확인 */
+    if (await p.locator('#plan-title').count()) { await p.locator('#plan-title').fill(LONG_TITLE).catch(() => undefined); await p.waitForTimeout(250); }
     if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
-    await p.waitForTimeout(3200);
+    await p.waitForSelector('[data-testid="plan-travel-toggle"]', { timeout: 25000 }).catch(() => undefined);
+    await p.waitForTimeout(1200);
     for (const label of ['건너뛰기', '나중에', '닫기']) {
       const b = p.getByRole('button', { name: label, exact: true }).first();
       if (await b.count()) await b.click().catch(() => undefined);
       await p.waitForTimeout(300);
     }
   }
-  for (let i = 0; i < 24; i += 1) {
+  for (let i = 0; i < 30; i += 1) {
     if (await p.getByTestId('timeline-add-first').count()) break;
     await p.waitForTimeout(400);
   }
@@ -206,11 +211,11 @@ try {
     await p.waitForTimeout(500);
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.waitForTimeout(250);
-    const F = await p.evaluate(readFollow);
+    const F = await readFollow();
     await shot(p, w === 390 ? '05h-landmark-followup' : '05h-landmark-followup-360');
     rec(
-      `③-${w} 05h 해외 상세(랜드마크 1탭 직후) — TravelBar 한 줄 슬림 띠(data-compact=1 · h ≤ 40) · 헤더 98~106 · 첫 장소 카드 top ≤ 290 · 지도 카드 top ≤ 560 · 배너 · 넘침 0`,
-      F.compact === '1' && (F.tbar?.h ?? 999) <= 40 && F.hasTime && F.hasRate && (F.rowH ?? 999) <= 28 && (F.header?.h ?? 0) >= 98 && (F.header?.h ?? 0) <= 106 && Boolean(F.banner) && (F.item?.t ?? 9999) <= 290 && (F.map?.t ?? 9999) <= 560 && F.scrollW <= w,
+      `③-${w} 05h 해외 상세(랜드마크 1탭 직후) — TravelBar 한 줄 슬림 띠(data-compact=1 · h ≤ 40) · 헤더 98~120(긴 제목 2줄 포함 · 1줄이면 98~106) · 첫 장소 카드 top ≤ 290 · 지도 카드 top ≤ 560 · 배너 · 넘침 0`,
+      F.compact === '1' && (F.tbar?.h ?? 999) <= 40 && F.hasTime && F.hasRate && (F.rowH ?? 999) <= 28 && (F.header?.h ?? 0) >= 98 && (F.header?.h ?? 0) <= 120 && Boolean(F.banner) && (F.item?.t ?? 9999) <= 290 && (F.map?.t ?? 9999) <= 560 && F.scrollW <= w,
       `header ${F.header?.h} · tbar ${F.tbar?.h} compact=${F.compact} row=${F.rowH} · banner ${F.banner?.h} · first ${F.item?.t} · map ${F.map?.t} · scrollW=${F.scrollW}`,
     );
     const wantStat = w === 390 ? '지도에 1곳' : '1곳';
@@ -240,6 +245,22 @@ try {
 
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(400);
+  /* ③-e 새 일정 긴 제목 — h1 text-balance 2줄 외톨이 0 (390·360) */
+  for (const [w, h] of [[390, 844], [360, 800]]) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.waitForTimeout(450);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(250);
+    const T = await p.evaluate(readTitle);
+    if (w === 390) await shot(p, '03d-multi-title-390');
+    rec(
+      `③-e-${w} 새 일정 긴 제목('오사카 2박 3일 먹방 & 감성 여행') — text-balance 2줄 [${T?.lines.join(' / ')}] · '여행' 외톨이 0 · cw=sw(${T?.cw}/${T?.sw}) · 넘침 0`,
+      Boolean(T) && T?.text === LONG_TITLE && T?.lines.length === 2 && T?.lines[1] !== '여행' && (T?.lines[1] ?? '').split(/\s+/).length >= 2 && T?.cw === T?.sw && T?.ws === 'balance',
+      T ? `lines [${T.lines.join(' | ')}] wrap=${T.ws} cw/sw=${T.cw}/${T.sw} h=${T.h}` : '제목 없음',
+    );
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(350);
   /* ⑦ 03-map-basic — 타임라인 지도 카드 스크롤 캡처 */
   {
     await p.evaluate(() => { try { document.querySelector('[data-map-scope]')?.scrollIntoView({ block: 'start' }); } catch { /* ignore */ } });
@@ -267,18 +288,36 @@ try {
   /* ③-d 오사카 예시(다구간 · 긴 제목) — h1 text-balance 외톨이 0 · 지도 카드 제목 81/81 */
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1600);
-  const sample = p.getByRole('button', { name: /오사카 2박 3일/ }).first();
-  if (await sample.count()) { await sample.click().catch(() => undefined); await p.waitForTimeout(2500); }
+  /* 라이브 예시 일정 카드('예시' 배지) — 내 일정이 생기면 예시 묶음이 접히므로 펼친 뒤 고른다 */
+  {
+    const exToggle = p.getByTestId('home-example-toggle').first();
+    if (await exToggle.count()) {
+      const openState = await p.getByTestId('home-example-group').first().getAttribute('data-open');
+      if (openState !== '1') { await exToggle.click().catch(() => undefined); await p.waitForTimeout(600); }
+    }
+    const exCards = p.locator('#home-example-list [data-testid="plan-card"]');
+    const cnt = await exCards.count();
+    let picked = false;
+    for (let i = 0; i < cnt; i += 1) {
+      const t = (await exCards.nth(i).innerText().catch(() => '')) ?? '';
+      if (/오사카 2박 3일/.test(t)) { await exCards.nth(i).click().catch(() => undefined); picked = true; break; }
+    }
+    if (!picked) {
+      const sample = p.getByRole('button', { name: /오사카 2박 3일/ }).last();
+      if (await sample.count()) await sample.click().catch(() => undefined);
+    }
+    await p.waitForTimeout(2500);
+  }
   for (const [w, h] of [[390, 844], [360, 800]]) {
     await p.setViewportSize({ width: w, height: h });
     await p.waitForTimeout(450);
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.waitForTimeout(250);
     const T = await p.evaluate(readTitle);
-    if (w === 390) await shot(p, '03d-multi-title-390');
+    if (w === 390) await shot(p, '03d-sample-title-390');
     rec(
-      `③-d-${w} 헤더 제목(오사카 예시 '오사카 2박 3일 먹방 & 감성 여행') — text-balance 2줄 [${T?.lines.join(' / ')}] · '여행' 외톨이 0 · cw=sw(${T?.cw}/${T?.sw}) · 넘침 0`,
-      Boolean(T) && T?.text === '오사카 2박 3일 먹방 & 감성 여행' && T?.lines.length === 2 && T?.lines[1] !== '여행' && (T?.lines[1] ?? '').split(/\s+/).length >= 2 && T?.cw === T?.sw && T?.ws === 'balance',
+      `③-d-${w} 오사카 예시 헤더 제목 — text-balance 외톨이 0 [${T?.lines.join(' / ')}] · cw=sw(${T?.cw}/${T?.sw}) · 넘침 0`,
+      Boolean(T) && /^오사카 2박 3일/.test(T?.text ?? '') && T?.lines.length >= 1 && T?.lines.length <= 2 && (T?.lines.length === 1 || (T?.lines[1] !== '여행' && (T?.lines[1] ?? '').split(/\s+/).length >= 2)) && T?.cw === T?.sw && T?.ws === 'balance',
       T ? `lines [${T.lines.join(' | ')}] wrap=${T.ws} cw/sw=${T.cw}/${T.sw} h=${T.h}` : '제목 없음',
     );
   }
@@ -308,7 +347,9 @@ try {
     );
   }
 
-  /* ⑤ 04b 홈 — 내 일정 생긴 게스트: 백업 띠 다음 행동 */
+  /* ⑤ 04b 홈 — 내 일정 생긴 게스트: 백업 띠 다음 행동 (390×844로 복귀) */
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(400);
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1600);
   await p.evaluate(() => window.scrollTo(0, 0));
