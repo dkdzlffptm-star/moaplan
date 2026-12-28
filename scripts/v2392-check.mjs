@@ -181,7 +181,7 @@ try {
       /1단계 1\/2 백업 저장(?! 전)/.test(s.steps?.text ?? '') && /2단계 2\/2 로그인 → 복원/.test(s.steps?.text ?? '') && s.steps?.fs === 12 &&
       !/1\/2 백업 저장 전/.test(s.bodyText) && !/아직 백업 파일을 받은 적이 없어요/.test(s.bodyText) && s.lastBackup === null &&
       s.next === null && s.steps?.role === 'status' && s.steps?.step === '1' &&
-      /^1\/2\s*백업 파일 저장$/.test(s.backup?.text ?? '') &&
+      /^백업 파일 저장$/.test(s.backup?.text ?? '') &&
       /복원하면 계정에 남아요/.test(s.bodyText) &&
       /다운로드 › moaplan-backup-날짜\.json/.test(s.bodyText) && /마이 › '백업 파일에서 복원'/.test(s.bodyText) &&
       s.scrollH <= s.clientH + 1 && s.h <= 743 && s.scrollW <= w;

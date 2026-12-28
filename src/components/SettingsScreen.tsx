@@ -15,7 +15,6 @@ import {
   Globe2,
   Info,
   LifeBuoy,
-  LogIn,
   Mail,
   MessageCircleQuestion,
   Monitor,
@@ -31,6 +30,7 @@ import {
 } from 'lucide-react';
 import { BottomNav } from './BottomNav';
 import { GoogleGIcon } from './ui/GoogleGIcon';
+import { KakaoBubbleIcon } from './ui/KakaoBubbleIcon';
 import { kakaoLoginAvailable, startKakaoLogin } from '../lib/kakaoLogin';
 import { LegalModal } from './LegalModal';
 import { ProModal } from './ProModal';
@@ -247,7 +247,7 @@ export function SettingsScreen({
   };
 
   /**
-   * v23.155 ① — 06a 백업 카드 2단계 카카오 로그인(GuestSaveSheet 와 같은 startKakaoLogin).
+   * v23.156 ① — 06a 백업 카드 2단계 카카오 로그인(GuestSaveSheet 와 같은 startKakaoLogin).
    * VITE_KAKAO_REST_API_KEY · Supabase 설정이 실제로 있을 때만(kakaoLoginAvailable) 버튼이 보인다.
    * 카카오는 게스트 일정을 승계하지 않고 새 계정으로 시작한다 — 라벨에 그 사실을 적는다(자동 이관 보류 유지).
    */
@@ -919,7 +919,7 @@ export function SettingsScreen({
             </>
           )}
           {/*
-           * v23.155 ① — 06a 마이 백업·복원 카드 1→2→3 동선(디자인·UI 개편 23탄 · Gemini).
+           * v23.156 ① — 06a 마이 백업·복원 카드 1→2→3 동선(디자인·UI 개편 23탄 · Gemini).
            * v23.154 에서 2단계 '로그인' 자리를 더했지만, 1단계 저장(좌)·3단계 복원(우)이 한 줄에 있고 2단계가
            * 그 아래라 시선이 1 → 3 → 2 로 꺾였다. 게스트에게는 세 버튼을 **위에서 아래로 ① 저장 → ② 로그인 → ③ 복원**
            * 순서로 세로 배치하고, 단계 번호를 모든 버튼에 같은 모양(원형 번호 배지)으로 붙여 흐름을 한눈에 읽게 한다.
@@ -974,25 +974,44 @@ export function SettingsScreen({
                     <GoogleGIcon size={15} />
                     {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                   </button>
+                  {/*
+                   * v23.156 ① — Google·카카오 두 선택지를 대칭으로 정돈(디자인·UI 개편 24탄 · Gemini).
+                   * 카카오 버튼의 로그인 화살표(LogIn)를 공식 스타일 말풍선 SVG(KakaoBubbleIcon)로 바꾸고,
+                   * 버튼 라벨을 '카카오로 로그인'으로 Google 과 같은 길이·구조로 맞춘다.
+                   * '(새 계정으로 시작)'은 버튼 밖 공통 구분선 한 줄('또는 · Google은 기존 계정, 카카오는 새 계정이에요')로 옮겨
+                   * 두 버튼이 같은 무게로 보이면서도 카카오 새 계정 사실은 그대로 남긴다(aria-label 에도 유지).
+                   */}
                   {kakaoLoginAvailable && (
-                    <button
-                      type="button"
-                      disabled={linking}
-                      onClick={signInKakao}
-                      className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] px-2 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
-                      data-testid="me-backup-login-kakao"
-                      data-step="2"
-                      aria-label={tr('2단계 — 카카오로 로그인, 새 계정으로 시작', 'Step 2 — sign in with Kakao, starts a new account')}
-                    >
-                      <span
-                        className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#191919]/10 px-1 text-[12px] font-black leading-none text-[#191919]"
-                        aria-hidden="true"
+                    <>
+                      <p
+                        className="flex items-center justify-center gap-1.5 text-[11px] font-semibold leading-tight text-ink-soft"
+                        data-testid="me-backup-login-or"
                       >
-                        2
-                      </span>
-                      <LogIn size={15} aria-hidden="true" />
-                      {tr('카카오로 로그인 (새 계정으로 시작)', 'Sign in with Kakao (new account)')}
-                    </button>
+                        <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
+                        <span className="min-w-0 break-keep text-center">
+                          {tr('또는 · Google은 기존 계정, 카카오는 새 계정이에요', 'or · Google uses your account, Kakao starts a new one')}
+                        </span>
+                        <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
+                      </p>
+                      <button
+                        type="button"
+                        disabled={linking}
+                        onClick={signInKakao}
+                        className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] px-2 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
+                        data-testid="me-backup-login-kakao"
+                        data-step="2"
+                        aria-label={tr('2단계 — 카카오로 로그인, 새 계정으로 시작', 'Step 2 — sign in with Kakao, starts a new account')}
+                      >
+                        <span
+                          className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#191919]/10 px-1 text-[12px] font-black leading-none text-[#191919]"
+                          aria-hidden="true"
+                        >
+                          2
+                        </span>
+                        <KakaoBubbleIcon size={15} />
+                        {tr('카카오로 로그인', 'Sign in with Kakao')}
+                      </button>
+                    </>
                   )}
                 </>
               ) : (
@@ -1007,7 +1026,8 @@ export function SettingsScreen({
                   >
                     2
                   </span>
-                  {tr('2단계 로그인은 데모에서 꺼져 있어요', 'Step 2 sign-in is off in this demo')}
+                  {/* v23.156 ① — 배지 '2' 와 글자 '2단계'가 숫자를 두 번 말하던 중복을 정리. */}
+                  {tr('로그인은 데모에서 꺼져 있어요', 'Sign-in is off in this demo')}
                 </p>
               )}
               <button

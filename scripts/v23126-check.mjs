@@ -116,7 +116,7 @@ try {
         Boolean(S.note && !S.next && S.steps && S.path && S.backup && !S.progressEl) && S.note?.text === NOTE && S.note?.fs === 13 &&
           S.finish === false && S.help === false && S.hasHelpText === false && S.hasFinishText === false && S.moreOpen === false &&
           S.sentences <= 6 && S.bodyLen <= 480 && (S.path?.t ?? 0) >= (S.note?.b ?? 9999) - 1 && (S.backup?.t ?? 0) >= (S.path?.b ?? 9999) - 1 &&
-          S.count12 === 3 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
+          S.count12 === 2 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · note ${S.note?.fs}px "${S.note?.text?.slice(0, 34)}…" · finish=${S.finish} help=${S.help} · 문장 ${S.sentences} · ${S.bodyLen}자 · 1/2×${S.count12} · scrollW=${S.scrollW}`,
       );
       if (w === 390) await shot(p, '01-guest-sheet-slim-390');

@@ -1,6 +1,6 @@
 /**
- * v23.155 라이브 검사 (모아플랜 디자인·UI 개편 23탄 — 06a 1→2→3 동선 + Google G·카카오 · 페이월 → 통일 + 베타 문맥 · 여행 모드 지구본 + 헤더 제목 balance · 저장 시트 번호 1/2·2/2 통일 — 무료·웹).
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.155 / v23.155 / moaplan-v23.155
+ * v23.156 라이브 검사 (모아플랜 디자인·UI 개편 23탄 — 06a 1→2→3 동선 + Google G·카카오 · 페이월 → 통일 + 베타 문맥 · 여행 모드 지구본 + 헤더 제목 balance · 저장 시트 번호 1/2·2/2 통일 — 무료·웹).
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.156 / v23.156 / moaplan-v23.156
  *   ② 00-home — 게스트 홈 · 목적 한 줄 · 샘플 일정 카드 · 넘침 0
  *   ③ 05h 해외 상세(새 오사카 일정 · 랜드마크 1탭 직후) — TravelBar 한 줄 슬림 띠 · 헤더 여행 모드 지구본(lucide-earth · tint · 색) · 03-map-basic 캡처
  *   ③-d 오사카 예시(다구간 · 긴 제목) — 헤더 h1 text-balance 2줄 외톨이 0(390·360) · 지도 카드 제목 81/81 말줄임 0 · 03-map-multi-390/360 캡처 · 구간 ≥ 1
@@ -9,17 +9,17 @@
  *   ⑥ 06a 마이 상단(실서버) — 1→2→3 세로 흐름: ① 저장(브랜드) → ② Google(G 4색 SVG) + 카카오(노랑) → ③ 복원(brand-50) · 44px · 카드 bottom ≤ 844
  *      05 게스트 저장 시트(실서버) — 경로 줄 1/2·2/2 통일 · Google G 아이콘 · h ≤ 743 · 06 마이 버전 캡처
  *   ⑦ pageerror 0 · ⑨ 게스트 정리 delete_my_account 204
- *   npm run v23155-live-shots
+ *   npm run v23156-live-shots
  */
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const OUT = path.join(ROOT, 'qa-results', 'v23155-live');
+const OUT = path.join(ROOT, 'qa-results', 'v23156-live');
 const SRC = path.join(OUT, 'raw');
 mkdirSync(OUT, { recursive: true }); mkdirSync(SRC, { recursive: true });
-const ONE = path.join(ROOT, 'qa-results', 'v23155-live-1x');
+const ONE = path.join(ROOT, 'qa-results', 'v23156-live-1x');
 mkdirSync(ONE, { recursive: true });
 {
   const sysroot = '/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu';
@@ -150,7 +150,7 @@ try {
     await p.waitForSelector('[data-testid="newplan-quickcity-osaka"]', { timeout: 8000 }).catch(() => undefined);
     if (await p.getByTestId('newplan-quickcity-osaka').count()) { await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined); }
     await p.waitForSelector('[data-testid="newplan-submit"]', { timeout: 10000 }).catch(() => undefined);
-    /* 긴 제목(2줄 외톨이 줄바꿈 검증용) — v23.155 ③ text-balance 확인 */
+    /* 긴 제목(2줄 외톨이 줄바꿈 검증용) — v23.156 ③ text-balance 확인 */
     if (await p.locator('#plan-title').count()) { await p.locator('#plan-title').fill(LONG_TITLE).catch(() => undefined); await p.waitForTimeout(250); }
     if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
     await p.waitForSelector('[data-testid="plan-travel-toggle"]', { timeout: 25000 }).catch(() => undefined);
@@ -565,5 +565,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.155 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.156 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

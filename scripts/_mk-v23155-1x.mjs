@@ -3,9 +3,9 @@ import { mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-/* v23.155 — RAW 입력 경로 고정: v23155-live/raw (라이브 16 + 데모 보조 4 = 20장 전부 전달) */
-const RAW = path.join(ROOT, 'qa-results/v23155-live/raw');
-const ONE = path.join(ROOT, 'qa-results/v23155-live-1x');
+/* v23.156 — RAW 입력 경로 고정: v23156-live/raw (라이브 16 + 데모 보조 4 = 20장 전부 전달) */
+const RAW = path.join(ROOT, 'qa-results/v23156-live/raw');
+const ONE = path.join(ROOT, 'qa-results/v23156-live-1x');
 mkdirSync(ONE, { recursive: true });
 const S390 = [
   '00-home', '05h-landmark-followup', '03-map-basic', '03d-multi-title-390', '03-map-multi-390',

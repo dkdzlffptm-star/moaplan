@@ -1,12 +1,12 @@
 /**
- * v23.155 단위 검증 — 디자인·UI 개편 22탄 (무료·웹 범위).
+ * v23.156 단위 검증 — 디자인·UI 개편 22탄 (무료·웹 범위).
  *   ① 06a 마이 백업·복원 카드 2단계 '로그인' 보완 — 게스트에게만 Google 로그인 버튼(me-backup-login · 44px · 링크 linkGoogle)
  *      또는 데모 안내(me-backup-login-demo-note) · 주 버튼 위계(backupSavePrimary = user.is_guest) 그대로.
  *   ② 05h 여행 모드 비행기 토글 시각 분리(헤더 폭 예산 유지 · 글자 라벨 대신 상태 틴트 + 비행기 대비) ·
  *      지도 알약 외부 열기 아이콘 ArrowUpRight(↗).
  *   ③ 05 페이월 CTA 칩 '실결제·자동 전환 없음' + 약관 불릿 12건 마침표 통일 + 360px 상태 띠 점 숨김(좌우 여백).
  *   ④ 05-guest-save-sheet 반복 압축(확인 상태에서 마지막 백업 줄·다시 저장 링크 겹침 0) · 04b 홈 하단 용어 '백업 파일 저장' 통일.
- *   ⑤ 버전·서비스 워커 표기 일치(0.8.155 / v23.155) · 검사 3종 등록(verify:v23154:unit · verify:v23154 · v23154-live-shots)
+ *   ⑤ 버전·서비스 워커 표기 일치(0.8.156 / v23.156) · 검사 3종 등록(verify:v23154:unit · verify:v23154 · v23154-live-shots)
  *
  *   npm run verify:v23154:unit
  */
@@ -35,7 +35,7 @@ const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').repla
 check("① 06a 마이 백업·복원 카드 2단계 '로그인' — 게스트에게만 Google 로그인 버튼(me-backup-login · 44px · linkGoogle) 또는 데모 안내(me-backup-login-demo-note) · 주 버튼 위계 유지", () => {
   const ss = code('src/components/SettingsScreen.tsx');
   const cardAt = ss.indexOf('data-testid="me-backup-card"');
-  const card = ss.slice(cardAt, cardAt + 13000);
+  const card = ss.slice(cardAt, cardAt + 17000);
   ok(cardAt > 0, 'me-backup-card 가 없다');
   ok(/\{user\.is_guest \? \(/.test(card), '게스트 전용 분기(user.is_guest ? …)가 없다');
   ok(/data-testid="me-backup-login"/.test(card), 'me-backup-login 버튼이 없다');
@@ -43,9 +43,9 @@ check("① 06a 마이 백업·복원 카드 2단계 '로그인' — 게스트에
   ok(/data-step="2"/.test(card), '2단계 표시(data-step=2)가 없다');
   ok(/className="flex min-h-\[44px\] w-full items-center justify-center gap-1\.5 rounded-xl bg-white px-2 text-\[13px\] font-bold text-ink-soft ring-1 ring-\[#E5E8EB\] active:bg-\[#F7F8FA\] disabled:cursor-not-allowed disabled:opacity-60"[\s\S]{0,200}?data-testid="me-backup-login"/.test(card) || /data-testid="me-backup-login"[\s\S]{0,400}?className="flex min-h-\[44px\] w-full items-center justify-center gap-1\.5 rounded-xl bg-white px-2 text-\[13px\] font-bold text-ink-soft ring-1 ring-\[#E5E8EB\]/.test(card), '로그인 버튼 44px · 보조 톤(흰 바탕·테두리)이 아니다');
   ok(/tr\('Google로 로그인', 'Sign in with Google'\)/.test(card), '로그인 버튼 라벨이 Google로 로그인이 아니다');
-  ok(/data-testid="me-backup-login-demo-note"/.test(card) && /2단계 로그인은 데모에서 꺼져 있어요/.test(card), '데모 안내(me-backup-login-demo-note)가 없다');
+  ok(/data-testid="me-backup-login-demo-note"/.test(card) && /로그인은 데모에서 꺼져 있어요/.test(card) && !/2단계 로그인은 데모/.test(card), '데모 안내(me-backup-login-demo-note · v23.156 ① 중복 숫자 제거)가 없다');
   ok(/const backupSavePrimary = user\.is_guest;/.test(ss), '주 버튼 위계(backupSavePrimary = user.is_guest)가 바뀌었다');
-  /* v23.155 ① 계약 갱신 — 게스트 흐름은 위에서 아래로 ① 저장 → ② 로그인 → ③ 복원 */
+  /* v23.156 ① 계약 갱신 — 게스트 흐름은 위에서 아래로 ① 저장 → ② 로그인 → ③ 복원 */
   const saveAt = card.indexOf('data-testid="me-backup-export"');
   const loginAt = card.indexOf('data-testid="me-backup-login"');
   const restoreAt = card.indexOf('data-testid="me-restore-file"');
@@ -139,14 +139,14 @@ check("④ 05-guest-save-sheet 반복 압축(확인 상태에서 마지막 백�
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.155 (v23.155) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.156 (v23.156) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.155' && pkg.version === '0.8.155', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.156' && pkg.version === '0.8.156', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23154:unit'] === 'string', 'verify:v23154:unit 미등록');
   ok(typeof scripts['verify:v23154'] === 'string', 'verify:v23154 미등록');
@@ -157,5 +157,5 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.155 (v23.155) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.155 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.156 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

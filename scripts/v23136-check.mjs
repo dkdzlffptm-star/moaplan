@@ -123,7 +123,7 @@ try {
         F.hint === null && F.after === null && F.dot === null && F.restore?.text === '패스 복원' && F.restore?.h === 32 &&
         F.chip?.text === '실결제·자동 전환 없음' && (F.row?.h ?? 99) <= 50 && (F.meta?.t ?? 0) >= (F.row?.b ?? 9999) - 1 && (F.row?.t ?? 0) >= (F.cta?.b ?? 9999) - 1 &&
         (F.stickyH ?? 999) <= (w === 390 ? 170 : 185) && (F.scrollW ?? 999) <= w && (F.dlgH ?? 9999) <= 743;
-      const okRow = F.meta?.text === '패스 복원' && Math.abs(((F.restore?.l ?? 0) + (F.restore?.r ?? 0)) / 2 - w / 2) <= 6 && (F.meta?.h ?? 99) <= (w === 390 ? 34 : 50);
+      const okRow = /^패스 복원( \(정식 결제 후\))?$/.test(F.meta?.text ?? '') && Math.abs(((F.restore?.l ?? 0) + (F.restore?.r ?? 0)) / 2 - w / 2) <= 6 && (F.meta?.h ?? 99) <= (w === 390 ? 34 : 50);
       record(
         `①-${w} 05b 하단 3중 적층 정리 — 3층(CTA·고지 상자·메타 행) · 390 한 줄(힌트 · 복원 같은 행 · hint.r ≤ restore.l) / 360 두 줄(점 숨김) · 복원 32px · 실결제 없음·30일 자동 무료 복귀 유지 · sticky ≤ ${w === 390 ? 170 : 185} · 넘침 0`,
         baseOk && okRow,

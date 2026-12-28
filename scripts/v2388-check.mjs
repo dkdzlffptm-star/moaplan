@@ -312,13 +312,13 @@ try {
       s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
       s.status === null &&
       s.next === null && s.steps?.role === 'status' && s.steps?.step === '1' &&
-      /^1\/2\s*백업 파일 저장$/.test(s.backup?.text ?? '') &&
+      /^백업 파일 저장$/.test(s.backup?.text ?? '') &&
       (s.fold === null || /^2\/2\s*로그인 — 백업 파일을 저장한 뒤에 눌러요$/.test(s.fold?.text ?? '')) &&
       /다운로드 › moaplan-backup-날짜\.json/.test(s.path?.text ?? '') && /마이 › '백업 파일에서 복원'/.test(s.path?.text ?? '') &&
       !/1 백업 저장|2 로그인 전|3 복원 남음/.test(s.bodyText) &&
       s.scrollH <= s.clientH + 1 && s.h <= 743 && s.scrollW <= w;
     record(
-      `③ ${w}px — 게스트 시트 '1/2 백업 저장 → 2/2 로그인 → 복원' 2단계(막대 2칸 · 다음 할 일 1/2 · 버튼 배지 1/2·2/2) · 3단계 토큰 0 · h ≤ 743 · 스크롤 0 · 넘침 0`,
+      `③ ${w}px — 게스트 시트 '1/2 백업 저장 → 2/2 로그인 → 복원' 2단계(막대 2칸 · 경로 줄 배지 2곳만 · 버튼 배지 0) · 3단계 토큰 0 · h ≤ 743 · 스크롤 0 · 넘침 0`,
       okSheet,
       s ? `h=${s.h} scroll=${s.scrollH}/${s.clientH} · bar=${s.barSegs}칸 · steps "${s.steps?.text}" · status "${s.status?.text}" · next "${s.next?.text}" · backup "${s.backup?.text}" · fold "${(s.fold?.text ?? '').slice(0, 34)}" · scrollW=${s.scrollW}` : '시트 없음',
     );

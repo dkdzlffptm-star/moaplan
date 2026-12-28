@@ -208,7 +208,7 @@ try {
     }
     const s = await readSheet();
     const foldOk = s.fold === null || (s.foldText === '로그인 — 백업 파일을 저장한 뒤에 눌러요' && !/[12]\/2/.test(s.foldText));
-    /* v23.155 ④ — 경로 줄 번호 표식도 1/2·2/2 로 통일(::before 1·2 제거). */
+    /* v23.156 ④ — 경로 줄 번호 표식도 1/2·2/2 로 통일(::before 1·2 제거). */
     const pathOk = /^1\/2 다운로드 › moaplan-backup-날짜\.json 2\/2 마이 › '백업 파일에서 복원'$/.test(s.pathText ?? '');
     const okSheet =
       Boolean(s) && s.barSegs === 2 &&
@@ -217,13 +217,13 @@ try {
       s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
       s.statusCount === 0 &&
       s.next === null && s.steps?.role === 'status' && s.steps?.step === '1' &&
-      /^1\/2\s*백업 파일 저장$/.test(s.backup?.text ?? '') &&
+      /^백업 파일 저장$/.test(s.backup?.text ?? '') &&
       foldOk && pathOk &&
       /복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료/.test(s.bodyText) &&
-      s.count12 === 3 && s.count22 === 2 && /* v23.155 ④ — 칩·버튼 배지 + 경로 줄 1/2·2/2 통일 */
+      s.count12 === 2 && s.count22 === 2 && /* v23.156 ④ — 칩 + 경로 줄 배지 2곳만(버튼 배지 0) */
       s.scrollH <= s.clientH + 1 && s.h <= 743 && s.scrollW <= w;
     record(
-      `② ${w}px — 게스트 시트 토큰 압축: 보이는 1/2 3곳(칩·백업 버튼·경로) · 2/2 2곳(칩·경로) — v23.155 ④ 통일 · 다음 할 일 숫자 배지 0 · 접기 요약 토큰 0 · h ≤ 743 · 스크롤 0 · 넘침 0`,
+      `② ${w}px — 게스트 시트 토큰 압축: 보이는 1/2 2곳(칩·경로) · 2/2 2곳(칩·경로) — v23.156 ④ 배지 다이어트 · 다음 할 일 숫자 배지 0 · 접기 요약 토큰 0 · h ≤ 743 · 스크롤 0 · 넘침 0`,
       okSheet,
       s ? `h=${s.h} scroll=${s.scrollH}/${s.clientH} · 1/2×${s.count12} · 2/2×${s.count22} · steps "${s.steps?.text}" · next "${s.next?.text}" (step=${s.next?.step} icon=${s.nextHasIcon}) · fold "${s.foldText}" · path "${s.pathText}" · scrollW=${s.scrollW}` : '시트 없음',
     );

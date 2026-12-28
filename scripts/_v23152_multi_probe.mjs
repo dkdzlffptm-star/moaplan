@@ -1,4 +1,4 @@
-/** v23.155 보조 프로브 — 해외 2곳 이상(오사카 예시 일정) 지도 카드 하단: 동선 길찾기 진입 1개(도크 알약) · '지도 앱으로' 줄 0 · 구간 칩 */
+/** v23.156 보조 프로브 — 해외 2곳 이상(오사카 예시 일정) 지도 카드 하단: 동선 길찾기 진입 1개(도크 알약) · '지도 앱으로' 줄 0 · 구간 칩 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync, writeFileSync, mkdirSync } from 'node:fs';

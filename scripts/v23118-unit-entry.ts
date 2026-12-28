@@ -84,19 +84,18 @@ check('④ 05i 로그인 버튼 위계 통일 — 카카오 버튼에도 Google 
   const g = code('src/components/GuestSaveSheet.tsx');
   const kakaoCount = (g.match(/data-testid="guest-sheet-signin-kakao"/g) ?? []).length;
   ok(kakaoCount === 2, `카카오 버튼 분기가 2개(열림·접힘)가 아니다: ${kakaoCount}`);
-  /* 카카오 버튼 두 곳 모두: 2/2 배지가 LogIn 아이콘보다 앞에 온다. */
+  /* v23.156 ④ 계약 갱신 — 배지 다이어트: 버튼 2/2 배지 제거, 카카오 말풍선 아이콘 + 라벨 대칭('카카오로 로그인').
+     새 계정 안내는 위 login-note('카카오는 새 계정이에요')가 맡는다. */
   const parts = g.split('data-testid="guest-sheet-signin-kakao"');
   for (const p of parts.slice(1)) {
     const after = p.slice(p.indexOf('>'), p.indexOf('</button>'));
-    ok(after.includes('2/2'), '카카오 버튼에 2/2 배지가 없다');
-    ok(after.indexOf('2/2') < after.indexOf('<LogIn'), '2/2 배지가 아이콘보다 뒤에 있다');
+    ok(!after.includes('2/2'), '카카오 버튼에 2/2 배지가 남았다(v23.156 ④ 다이어트)');
+    ok(after.includes('<KakaoBubbleIcon'), '카카오 버튼에 말풍선 아이콘(KakaoBubbleIcon)이 없다');
+    ok(after.includes("tr('카카오로 로그인', 'Sign in with Kakao')"), '카카오 라벨이 대칭(카카오로 로그인)이 아니다');
   }
-  /* Google 배지와 같은 모양 규칙(h-4 min-w-[22px] rounded-full px-1 text-[12px] font-black). */
-  const pills = g.match(/flex h-4 min-w-\[22px\] shrink-0 items-center justify-center rounded-full[^`"]*/g) ?? [];
-  ok(pills.length >= 4, `2/2·1/2 배지 규칙 수: ${pills.length}`);
-  ok(/bg-\[#191919\]\/10 px-1 text-\[12px\] font-black leading-none text-\[#191919\]/.test(g), '카카오 2/2 배지 색이 테마 규칙이 아니다');
-  ok(g.includes("tr('카카오로 로그인 (새 계정으로 시작)'"), '카카오 라벨(새 계정 고지)이 바뀌었다');
-  return '열림·접힘 두 곳 모두 [2/2][LogIn] 카카오로 로그인 — Google 배지와 같은 h-4·min-w 22px·12px font-black';
+  ok((g.match(/>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/g) ?? []).length === 2, '경로 줄 두 배지(1/2·2/2)만 남는 다이어트가 아니다');
+  ok(/카카오는 새 계정이에요/.test(g), '새 계정 안내(login-note)가 없다');
+  return '열림·접힘 두 곳 모두 [KakaoBubbleIcon] 카카오로 로그인 · 버튼 2/2 배지 0 · 경로 줄 1/2·2/2 두 배지만';
 });
 
 /* ⑤ */
@@ -132,11 +131,11 @@ check("⑥ 핵심 제약을 기능 옆에 — 약속 라이브 live-status-note 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.155' && BUILD_TAG === 'v23.155', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.156' && BUILD_TAG === 'v23.156', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.155', pkg.version);
+  ok(pkg.version === '0.8.156', pkg.version);
   for (const name of ['verify:v23118:unit', 'verify:v23118', 'v23118-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

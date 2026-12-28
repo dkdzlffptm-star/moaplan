@@ -46,8 +46,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.155', BUILD_TAG);
-  ok(pkg.version === '0.8.155', pkg.version);
+  ok(BUILD_TAG === 'v23.156', BUILD_TAG);
+  ok(pkg.version === '0.8.156', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -87,10 +87,10 @@ check('③ SplitTab — 무료 정산과 패스 리포트의 차이를 비교 �
 });
 
 /* ④ */
-check('④ RouteMap — 폴백 상자(고지+메타 헤더 한 줄) · 해외 풀폭 동선 버튼 0(v23.155) · 크게 보기 상시 라벨', () => {
+check('④ RouteMap — 폴백 상자(고지+메타 헤더 한 줄) · 해외 풀폭 동선 버튼 0(v23.156) · 크게 보기 상시 라벨', () => {
   const map = code('src/components/plan/RouteMap.tsx');
   const noteAt = map.indexOf('data-testid="map-note"');
-  /* v23.155 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)를 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나가 맡는다. */
+  /* v23.156 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)를 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나가 맡는다. */
   ok(!/data-testid="map-google-route"/.test(map) && !/mapGoogleRouteLink/.test(map) && !/fallbackRouteOnly/.test(map), 'v23.151 해외 풀폭 동선 링크가 남았다');
   const badgesAt = map.indexOf('data-testid="map-meta-head"');
   ok(noteAt > 0 && badgesAt > 0, '안내문·메타 헤더 중 없는 것이 있다');

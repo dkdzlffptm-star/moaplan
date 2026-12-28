@@ -1,4 +1,4 @@
-import { Plane } from 'lucide-react';
+import { Globe2 } from 'lucide-react';
 import { useTranslate } from '../../lib/i18n';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { googleMapsAvailable, type MapChoice } from '../../lib/mapProvider';
@@ -63,7 +63,7 @@ export function MapAutoNotice({
         aria-label={`${aria} ${tr(MAP_TEXT.fallbackWhyShort.ko, MAP_TEXT.fallbackWhyShort.en)}`}
         aria-live="polite"
       >
-        <Plane size={10} className="shrink-0 text-brand" />
+        <Globe2 size={10} className="shrink-0 text-brand" />
         <span className="truncate leading-snug">{label}</span>
         {/* 지도 아래 '자세히'와 같은 문장. aria-label 이 같은 이유를 이미 말하므로
             보조기기에는 두 번 읽히지 않게 aria-hidden — 화면 계약(요소 존재)만 남긴다(제미나이 2026-12-17 ③). */}
@@ -82,7 +82,7 @@ export function MapAutoNotice({
       aria-label={aria}
       aria-live="polite"
     >
-      <Plane size={10} className="shrink-0 text-brand" />
+      <Globe2 size={10} className="shrink-0 text-brand" />
       <span className="truncate">{label}</span>
     </div>
   );

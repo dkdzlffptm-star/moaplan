@@ -89,6 +89,12 @@ export function TravelBar({
   const dayForecast = selectedDate ? forecastForDate(forecast ?? null, selectedDate) : null;
   const startIn = plan.start_date ? diffDays(todayISO(), plan.start_date) : 0;
   const hasForecastRange = Boolean(forecast?.days?.length);
+  /**
+   * v23.156 ② — 슬림 띠(05h)는 지금 날씨(forecast.current)만 한 줄로 보여 준다.
+   * 선택한 날(또는 출발일)이 Open-Meteo 16일 예보 범위 밖이면 그 기온이 '그날 예보'처럼 읽힐 수 있어
+   * (예: 출발 D-20 일정의 6° 구름 조금) 짧은 '현재' 표기를 붙인다.
+   */
+  const compactWeatherNow = hasForecastRange && (selectedDate ? !dayForecast : startIn > 15);
 
   const changeCurrency = (next: string) => {
     setCurrency(next);
@@ -401,6 +407,15 @@ export function TravelBar({
             >
               {weather ? (
                 <>
+                  {compactWeatherNow && (
+                    <span
+                      className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-faint"
+                      data-testid="travelbar-weather-now"
+                      title={tr('예보가 아니라 지금 이곳 날씨예요', 'Current weather here — not a forecast for that day')}
+                    >
+                      {tr('현재', 'Now')}
+                    </span>
+                  )}
                   <span className="shrink-0 text-[13px]">{weather.emoji}</span>
                   <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
                   <span className="truncate text-ink-soft">{dataText(weather.text)}</span>

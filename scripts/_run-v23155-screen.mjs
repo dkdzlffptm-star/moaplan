@@ -1,9 +1,9 @@
 /**
  * v23.135 화면 회귀 재개형 병렬 실행기 — 데모 빌드(dist)를 vite preview(4173)로 띄우고
- * 넘겨받은 npm 스크립트를 동시 실행한다. 결과를 qa-results/_v23155_screen_status.json 에 즉시 기록해
+ * 넘겨받은 npm 스크립트를 동시 실행한다. 결과를 qa-results/_v23156_screen_status.json 에 즉시 기록해
  * 도구 제한 시간(300s)에 끊겨도 다음 호출에서 남은 것만 이어 돌린다.
  *
- *   node scripts/_run-v23155-screen.mjs [--conc 4] [--budget 250] verify:v2335 verify:v2337 ...
+ *   node scripts/_run-v23156-screen.mjs [--conc 4] [--budget 250] verify:v2335 verify:v2337 ...
  */
 import { preview } from 'vite';
 import { spawn } from 'node:child_process';
@@ -13,7 +13,7 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const RES = path.join(ROOT, 'qa-results');
 mkdirSync(RES, { recursive: true });
-const STATUS_FILE = path.join(RES, '_v23155_screen_status.json');
+const STATUS_FILE = path.join(RES, '_v23156_screen_status.json');
 const status = existsSync(STATUS_FILE) ? JSON.parse(readFileSync(STATUS_FILE, 'utf8')) : {};
 const args = process.argv.slice(2);
 let conc = 4;

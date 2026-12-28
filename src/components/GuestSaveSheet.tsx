@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ChevronDown, CloudDownload, Info, LogIn, X } from 'lucide-react';
 import { GoogleGIcon } from './ui/GoogleGIcon';
+import { KakaoBubbleIcon } from './ui/KakaoBubbleIcon';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
@@ -312,8 +313,10 @@ export function GuestSaveSheet({
           <p className="mt-1 space-y-0.5 text-[12px] leading-[18px] text-ink-soft" data-testid="guest-sheet-backup-path">
             {/*
              * v23.119 ④ — 경로 줄 앞에 단계 번호를 붙여 위 단계 칩과 이어 준다.
-             * v23.155 ④ — 번호 표식 통일(디자인·UI 개편 23탄 · Gemini): 경로 줄만 1·2 원형 숫자(❶·❷)를 쓰고
+             * v23.156 ④ — 번호 표식 통일(디자인·UI 개편 23탄 · Gemini): 경로 줄만 1·2 원형 숫자(❶·❷)를 쓰고
              * 단계 칩·버튼은 1/2·2/2 를 쓰던 혼용을 없앴다 — 시트 안 모든 번호 표식을 `1/2`·`2/2` 한 가지 체계로 맞춘다.
+             * v23.156 ④ — 번호 배지 다이어트(디자인·UI 개편 24탄 · Gemini): 1/2·2/2 가 단계 칩·경로·버튼에 7번 반복되던 것을
+             * **경로 줄 두 배지**만 남긴다. 버튼은 아이콘+문구로 깔끔하게 두고, 단계 칩이 1/2 → 2/2 흐름을 말한다.
              * 경로 문구는 그대로다.
              */}
             <span className="flex items-center gap-1">
@@ -436,13 +439,6 @@ export function GuestSaveSheet({
                 data-testid="guest-sheet-backup"
                 data-emphasis={backupConfirmed ? 'secondary' : 'primary'}
               >
-                <span
-                  className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
-                    backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white text-brand'
-                  }`}
-                >
-                  1/2
-                </span>
                 <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일 저장', 'Save backup file')}
               </button>
                 {/*
@@ -496,11 +492,6 @@ export function GuestSaveSheet({
                     data-testid="guest-sheet-link-google"
                     data-emphasis="primary"
                   >
-                    <span
-                      className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
-                    >
-                      2/2
-                    </span>
                     <GoogleGIcon size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                   </button>
                   {kakaoLoginAvailable && (
@@ -511,11 +502,7 @@ export function GuestSaveSheet({
                       className="flex w-full items-center justify-center gap-1.5 rounded-box bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
                       data-testid="guest-sheet-signin-kakao"
                     >
-                      {/* v23.118 ④ — Google의 2/2 배지와 같은 모양·크기·자리(맨 앞)로 맞춰 로그인 버튼 두 개의 시각 규칙을 통일한다. */}
-                      <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#191919]/10 px-1 text-[12px] font-black leading-none text-[#191919]">
-                        2/2
-                      </span>
-                      <LogIn size={15} /> {tr('카카오로 로그인 (새 계정으로 시작)', 'Sign in with Kakao (new account)')}
+                      <KakaoBubbleIcon size={15} /> {tr('카카오로 로그인', 'Sign in with Kakao')}
                     </button>
                   )}
                 </div>
@@ -565,11 +552,6 @@ export function GuestSaveSheet({
                       data-testid="guest-sheet-link-google"
                       data-emphasis="outline"
                     >
-                      <span
-                        className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
-                      >
-                        2/2
-                      </span>
                       <GoogleGIcon size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                     </button>
                     {kakaoLoginAvailable && (
@@ -580,10 +562,7 @@ export function GuestSaveSheet({
                         className="flex w-full items-center justify-center gap-1.5 rounded-box bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
                         data-testid="guest-sheet-signin-kakao"
                       >
-                        <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#191919]/10 px-1 text-[12px] font-black leading-none text-[#191919]">
-                          2/2
-                        </span>
-                        <LogIn size={15} /> {tr('카카오로 로그인 (새 계정으로 시작)', 'Sign in with Kakao (new account)')}
+                        <KakaoBubbleIcon size={15} /> {tr('카카오로 로그인', 'Sign in with Kakao')}
                       </button>
                     )}
                   </div>
@@ -606,13 +585,6 @@ export function GuestSaveSheet({
                 data-testid="guest-sheet-backup"
                 data-emphasis={backupConfirmed ? 'secondary' : 'primary'}
               >
-                <span
-                  className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
-                    backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white text-brand'
-                  }`}
-                >
-                  1/2
-                </span>
                 <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일 저장', 'Save backup file')}
               </button>
               {/* v23.91 ② — 데모에서도 버튼 아래 '백업 상태' 줄은 걷어냈다(위 '1단계/2단계' 띠가 상태를 말한다). */}

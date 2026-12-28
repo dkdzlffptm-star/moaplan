@@ -1,7 +1,7 @@
 /**
- * v23.155 실측 프로브 — ① 05h 헤더(여행 모드 아이콘 · 다구간 제목 줄바꿈 · 지도 카드 제목) ② 05 페이월(격자 화살표 · 베타 1↔12 문맥 · 접힘/펼침 높이)
+ * v23.156 실측 프로브 — ① 05h 헤더(여행 모드 아이콘 · 다구간 제목 줄바꿈 · 지도 카드 제목) ② 05 페이월(격자 화살표 · 베타 1↔12 문맥 · 접힘/펼침 높이)
  *   ③ 06a 마이 백업 카드 1→2→3 동선(데모 안내 포함) ④ 05 게스트 저장 시트 번호 표식
- *   npm run build:demo 선행 후  node scripts/_v23155_probe.mjs [tag]
+ *   npm run build:demo 선행 후  node scripts/_v23156_probe.mjs [tag]
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
@@ -20,7 +20,7 @@ const BASE = 'http://127.0.0.1:4173';
 const inUse = await fetch(BASE).then(() => true).catch(() => false);
 const server = inUse ? null : await preview({ root: ROOT, preview: { host: '127.0.0.1', port: 4173, strictPort: true }, logLevel: 'error' });
 const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-const SHOT = path.join(ROOT, 'qa-results', 'v23155-probe');
+const SHOT = path.join(ROOT, 'qa-results', 'v23156-probe');
 mkdirSync(SHOT, { recursive: true });
 const out = { at: new Date().toISOString(), tag: TAG, header: {}, map: {}, paywall: {}, backup: {}, sheet: {} };
 const initScript = () => {
@@ -239,5 +239,5 @@ try {
   await browser.close().catch(() => undefined);
   if (server) await server.close().catch(() => undefined);
 }
-writeFileSync(path.join(ROOT, 'qa-results', `_v23155_probe_${TAG}.json`), JSON.stringify(out, null, 1));
+writeFileSync(path.join(ROOT, 'qa-results', `_v23156_probe_${TAG}.json`), JSON.stringify(out, null, 1));
 console.log(JSON.stringify(out, null, 1).slice(0, 14000));

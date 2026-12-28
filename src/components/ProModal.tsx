@@ -487,7 +487,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
          * 약관 '정식 출시 후' 6번째 불릿과 같은 사실의 중복 베타 고지라 접힘 화면에서 걷었다(약관 안에는 글자 그대로 남음).
          * 이제 메타 행은 가운데 정렬 '패스 복원' 알약 하나다(32px · 44px 누름 띠 계약 그대로).
          */}
-        <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 gap-y-0" data-testid="pro-footer-meta">
+        <div className="relative mt-0.5 flex items-center justify-center" data-testid="pro-footer-meta">
           <button
             type="button"
             onClick={async () => {
@@ -511,6 +511,15 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           >
             <RefreshCw size={11} className="shrink-0" aria-hidden="true" /> {tr('패스 복원', 'Restore pass')}
           </button>
+          {/* v23.156 ③ — '패스 복원'이 무엇을 되살리는지(정식 결제 후 저장된 패스) 접힘 화면에서도 짧게 한 줄로 알려 준다.
+              알약 32px·44px 누름 띠·390 한 줄 계약은 그대로다. */}
+          {/* 절대 위치로 알약 오른쪽에 붙여 알약 자체는 가운데 정렬을 지킨다(v23117·v23155 가운데 계약). */}
+          <span
+            className="pointer-events-none absolute left-1/2 top-1/2 ml-[38px] -translate-y-1/2 whitespace-nowrap text-[12px] font-semibold leading-none text-ink-faint"
+            data-testid="pro-restore-hint"
+          >
+            {tr('(정식 결제 후)', '(after paid launch)')}
+          </span>
         </div>
       </div>
 

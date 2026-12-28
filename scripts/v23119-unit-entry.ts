@@ -103,9 +103,9 @@ check("③ 03c 배지·설명 간격 + 핵심 제약 굵게 — gap-1 px-1.5(≤
 });
 
 /* ④ */
-check('④ 게스트 수동 이관 단계별 안내 — 경로 두 줄 앞 번호 표식(1/2·2/2 — v23.155 ④ 계약 갱신) · guest-sheet-path-help · guest-restore-howto 2단계', () => {
+check('④ 게스트 수동 이관 단계별 안내 — 경로 두 줄 앞 번호 표식(1/2·2/2 — v23.156 ④ 계약 갱신) · guest-sheet-path-help · guest-restore-howto 2단계', () => {
   const gs = code('src/components/GuestSaveSheet.tsx');
-  ok(!gs.includes("before:content-['1']") && !gs.includes("before:content-['2']"), 'v23.155 ④ — 경로 줄 ::before 숫자(1·2)가 남았다');
+  ok(!gs.includes("before:content-['1']") && !gs.includes("before:content-['2']"), 'v23.156 ④ — 경로 줄 ::before 숫자(1·2)가 남았다');
   const pathAt = gs.indexOf('data-testid="guest-sheet-backup-path"');
   const pathBlock = gs.slice(pathAt, pathAt + 1800);
   ok(pathAt > 0 && pathBlock.includes('1/2') && pathBlock.includes('2/2'), '경로 줄 번호 표식이 1/2·2/2 로 통일되지 않았다');
@@ -165,11 +165,11 @@ check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchF
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.155' && BUILD_TAG === 'v23.155', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.156' && BUILD_TAG === 'v23.156', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.155', pkg.version);
+  ok(pkg.version === '0.8.156', pkg.version);
   for (const name of ['verify:v23119:unit', 'verify:v23119', 'v23119-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

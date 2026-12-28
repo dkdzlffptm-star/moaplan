@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 const ROOT = process.cwd();
-const OUT = path.join(ROOT, 'qa-results', 'v23155-live', 'debug'); mkdirSync(OUT, { recursive: true });
+const OUT = path.join(ROOT, 'qa-results', 'v23156-live', 'debug'); mkdirSync(OUT, { recursive: true });
 {
   const extra = ['/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu', '/workspace/.tools/chromedeps/usr/lib/x86_64-linux-gnu', '/workspace/.tools/chromedeps/lib/x86_64-linux-gnu', '/workspace/.tools/libs/usr/lib/x86_64-linux-gnu', '/workspace/.tools/libs/lib_x86_64-linux-gnu'].filter((d) => existsSync(d));
   const cur = String(process.env.LD_LIBRARY_PATH ?? ''); const add = extra.filter((d) => !cur.includes(d));

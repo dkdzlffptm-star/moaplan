@@ -1,11 +1,11 @@
-/** v23.155 23탄 평가 보조 컷(데모 빌드) — 페이월 펼침·약관 하단(12번 문맥) + 06a 데모 1→2→3 흐름 + 게스트 저장 시트(데모) + 03-map-bottom(1곳 도크). */
+/** v23.156 23탄 평가 보조 컷(데모 빌드) — 페이월 펼침·약관 하단(12번 문맥) + 06a 데모 1→2→3 흐름 + 게스트 저장 시트(데모) + 03-map-bottom(1곳 도크). */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const OUT = path.join(ROOT, 'qa-results', 'v23155-live', 'raw');
+const OUT = path.join(ROOT, 'qa-results', 'v23156-live', 'raw');
 mkdirSync(OUT, { recursive: true });
 {
   const extra = ['/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu', '/workspace/.tools/chromedeps/usr/lib/x86_64-linux-gnu', '/workspace/.tools/chromedeps/lib/x86_64-linux-gnu', '/workspace/.tools/libs/usr/lib/x86_64-linux-gnu', '/workspace/.tools/libs/lib_x86_64-linux-gnu'];
