@@ -854,6 +854,28 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.152 (0.8.152) — 2026-12-28 18:30 정기 회차 · **디자인·UI 개편 20탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-28 07:32 UTC(12-28 16:32 KST) 정기 회차 `runs/20261228T073241Z` · handoff `🎨-모아플랜-디자인-ui-개편-20탄-v23-152` · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" · 목표 9.5 · 가중 20/40/40 · 무료·웹 범위 |
+| 기준선 | v23.151(0.8.151) 3자 가중 8.18 · 단순 8.27 · Gemini 8.7 / GPT-6 Luna 8.4 / Haiku 5.5 7.7 · 목표 9.5까지 −1.32 |
+| ① 05h 해외 지도 카드 하단 중복 정리 | **RouteMap.tsx** 풀폭 '구글맵 동선 보기'(`map-google-route`·`fallbackRouteOnly`·`mapGoogleRouteLink`) 제거 + 해외 '지도 앱으로 구글' 단독 줄 `!overseas` 로 접음 · 동선 전체 길찾기 = 도크 알약 `map-external-directions`(googleRoute · 36px) 하나 · 해외 1곳 카드 **약 540 → 506px** · googleCount 0·extCount 1·appsCount 0 · 여러 곳 오사카 예시 560px·구간 칩 5 · 국내 3앱 줄 유지 |
+| ② 05 페이월 기본 정보 총량 다이어트 | **ProModal.tsx** `pro-vs-alt`('카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지' 12px 한 줄)을 기본(접힘)에서 접이식 `pro-terms-accordion` 안, 견본 버튼 아래 · 기준 문단 위로 이동 · 접힘 가시 글자 **414→382자(390)·412→380자(360)** · 대화상자 **390 526→508px · 360 542→524px** · details 1개 닫힘 · 약관 12사실 그대로(누락 0) · 3,900원 1곳 |
+| ③ 접근성 대비 수정 + 자동 점검 | **GuestSaveSheet.tsx 3곳 · SettingsScreen.tsx 1곳** 게스트 단계 배지 '1/2'·'2/2' 흰 글자 on `bg-white/25`(3.56:1) → 흰 바탕 + 브랜드 글자(5.76:1) · `v23152-check.mjs` 에 접근성 자동 점검(이름 없는 컨트롤·alt 없는 img·저대비) 4화면 0건 + 실패 상태(종료/손상 공유 링크 · 잘못된 백업 토스트 · 다른 사람 백업 확인/취소) · v23146 검색 실패/오프라인/0건 재통과 |
+| ④ 이관 안내·첫 화면 점검 | 변경 없음 — `guest-sheet-steps`('1/2 백업 저장 → 2/2 로그인 → 복원')·경로 2줄·자동 이관 약속 0·시트 376px · 홈 '+ 새 일정' FAB(98×50)·3단계 흐름 한 줄(h 17) 확인 |
+| ⑤ 묵은 단위 결함 복구 | 엄격 단위 실행기(종료코드·✘·ERROR)로 드러난 v23108·v2390 문법 오류 2건 · v23103 포토북 정렬 계약 1건 · 버전 정규식 리터럴 20파일 · 지도 출처 배지 한글 라벨('지도 · 구글'/'카카오') 계약 |
+| ⑥ 외부 API | 구글맵 데모 키 **일일 한도 소진 지속**(17:40 KST `Maps Demo Key limit reached` ×5 · OSM 폴백) · **Open-Meteo HTTP 200 정상** · photon.komoot.io 200 |
+| 구계약 갱신 | 버전 0.8.152/v23.152 · SW moaplan-v23.152 · 신규 `v23152-unit-entry.ts`(6) · `v23152-check.mjs`(21) · `v23152-live-shots.mjs`(21) · unit-entry 99개 버전 리터럴 · 지도 하단/페이월/배지 계약에 맞춘 단위·화면 스크립트 다수 |
+| 검증 | 단위 **119종 실패 0**(신규 verify:v23152:unit 6/6) · 화면 회귀 **117종 117/117**(신규 verify:v23152 21/21 · v23151 18/18) · 라이브 **21/21** · verify:directions 26/26 · directions:live 17/17 · invite 47/47 · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · typecheck |
+| 분할 누적 | 단위 **16r4 1,900/1,900**(475×4 · seed 0x16a4 · 1~3차 5,700 제외 잔여 풀 16,737 · `scripts/_pick-round16b4-unit.mjs` · 16r 7,600/22,437) · A10 실서버 **24r6 135/135**(69+66 · 119s·105s · rls 95·limit 21·rpc 19 전량 · seed 0x24b6 · `scripts/_pick-round24b6.mjs` · **24r 고유 1,004/1,004 전량 완주**) |
+| 교차검증 | Gemini 코드 리뷰(`.v23152_review_out.md` · 3.8-flash 503×2 → 3.5-flash-lite 3.7s · 1,816자 · diff 6파일 12,618자) — [상] 자기 철회·[중] 실측/전 단위 통과로 결함 0 확인 · [하] 의도된 변경 · LGTM |
+| 외부 평가 | Gemini Pro 이미지 **20장 전부** **8.2**(8.6/8.8/8.3/7.8/7.4/8.2 · 1차 8.1→2차 8.2 · Helium 모드 · 직전 8.7 −0.5) · GPT-6 Luna **8.6**(8.7/9.0/8.6/8.8/7.8/8.6 · +0.2) · Haiku 5.5 **7.6**(7.5/8.0/7.5/8.3/6.5/7.6 · −0.1) → **공식 가중 8.12(−0.06)** · 단순 8.13(−0.14) · 목표 9.5까지 **−1.38** |
+| 배포 | 소스 `18484a1` → Vercel `assets/index-CQnySbOk.js`(CSS `index-IRZWlieA.css`) · gh-pages `assets/index-wxYOIEik.js`(CSS `index-ILTTVWqe.css`) · 둘 다 0.8.152 (v23.152) · SW `moaplan-v23.152` |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 24r6 게스트 204 ×2회차 · 라이브 21건 게스트 204 · directions:live 게스트 204 · sweep |
+| 다음 후보 | v23.153: ① (Gemini 1순위) 05h 지도 1곳 상태 정리(구간 0개인데 '구간 탭 시 길찾기'·활성 파란 알약 충돌) ② (Gemini·Haiku) 페이월 가치 한 줄 위치·펼침 서사 재정리 ③ (Gemini·Haiku) 06a 백업 카드 버튼 위계 역전 ④ (Gemini) 해외 지도 알약의 목적지 앱 단서 ⑤ 페이월 펼침 하단 클리핑·반복 고지·표기 혼용 ⑥ 게스트 저장 시트 안내 반복·아이콘 불일치 |
+| 산출물 | `qa-results/external_ai_evaluation_v23152.md` · `.v23152_eval_prompt_b1/b2/text.md` · `.v23152_eval_fact.md` · `.v23152_eval_gemini_turn1.md`/`_turn2.md` · `_gpt_text.md` · `_haiku_text.md` · `.v23152_review_prompt.md`/`_out.md`/`_src.diff` · `v23152-live-1x/` 20장 · `v23152-live/raw/` 20장 · `v23152/` · `_v23152_*.log` |
+
 ## v23.151 (0.8.151) — 2026-12-28 15:30 정기 회차 · **디자인·UI 개편 19탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
