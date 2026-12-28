@@ -984,7 +984,7 @@ export function SettingsScreen({
                   {kakaoLoginAvailable && (
                     <>
                       <p
-                        className="flex items-center justify-center gap-1.5 text-[11px] font-semibold leading-tight text-ink-soft"
+                        className="flex items-center justify-center gap-1.5 text-[12px] font-semibold leading-tight text-ink-soft"
                         data-testid="me-backup-login-or"
                       >
                         <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
