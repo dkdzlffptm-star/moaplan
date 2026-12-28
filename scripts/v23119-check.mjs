@@ -303,9 +303,9 @@ try {
         return { h: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollH: dlg?.scrollHeight, clientH: dlg?.clientHeight, path: one('guest-sheet-backup-path'), help: one('guest-sheet-path-help'), steps: one('guest-sheet-steps'), next: one('guest-sheet-next-step'), backup: one('guest-sheet-backup'), spans, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `④-${w} 05-guest-save-sheet 단계별 안내(v23.156 ④ — 경로 줄 1/2·2/2 통일 · ::before 1·2 없음) — help 줄 0(자세히 보기로 이동) · 다음 단계 아래 · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
+        `④-${w} 05-guest-save-sheet 단계별 안내(v23.157 ④ — 경로 줄 1/2·2/2 통일 · ::before 1·2 없음) — help 줄 0(자세히 보기로 이동) · 다음 단계 아래 · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
         Boolean(S.path && !S.help && !S.next && S.backup) && S.spans.length === 2 &&
-          /* v23.156 ④ — ::before 1·2 그림 번호 → 경로 줄 1/2·2/2 통일 배지 */
+          /* v23.157 ④ — ::before 1·2 그림 번호 → 경로 줄 1/2·2/2 통일 배지 */
           S.spans[0].content === 'none' && S.spans[1].content === 'none' &&
           S.spans[0].text === '1/2 다운로드 › moaplan-backup-날짜.json' && S.spans[1].text === "2/2 마이 › '백업 파일에서 복원'" &&
           S.path?.text === "1/2 다운로드 › moaplan-backup-날짜.json 2/2 마이 › '백업 파일에서 복원'" &&

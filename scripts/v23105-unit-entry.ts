@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.156', BUILD_TAG);
-  ok(pkg.version === '0.8.156', pkg.version);
+  ok(BUILD_TAG === 'v23.157', BUILD_TAG);
+  ok(pkg.version === '0.8.157', pkg.version);
   for (const name of ['verify:v23105:unit', 'verify:v23105', 'v23105-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -109,7 +109,7 @@ check("④ 타임라인 출처 줄 — v23.146 ①: 해외 카드 'OSM · 구글
 /* ⑤ */
 check("⑤ 게스트 이관 안내 로그인 직전 1회 — guest-sheet-login-note 문장 정리('로그인해도 … — 기존 일정은 백업 파일로 옮길 수 있어요 · 카카오 로그인은 새 계정으로 시작돼요') · Google 버튼 바로 위 2곳", () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  const phrase = '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요';
+  const phrase = '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요';
   const occ = g.split(phrase).length - 1;
   ok(occ === 2, `게스트 시트 로그인 고지 문장이 2곳이 아니다: ${occ}`);
   ok((g.match(/data-testid="guest-sheet-login-note"/g) ?? []).length === 2, 'guest-sheet-login-note 가 2곳이 아니다');

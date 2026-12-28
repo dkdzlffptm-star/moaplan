@@ -1,6 +1,6 @@
 /**
  * v23.101 화면 검증 (데모, 390×844 · 360×800) — v23.100 화면 회귀 + v23.101 신규 5항목
- *   ① 홈 예시 일정 정렬 — 첫 방문(예시만): 히어로(성수동 예시) → AI 코스 → 예시 묶음 2장 펼침(토글 '예시 일정 2개 접기')
+ *   ① 홈 예시 일정 정렬 — 첫 방문(예시만): 히어로(성수동 예시) → AI 코스 → 예시 묶음 2장 펼침(토글 '예시 일정 접기')
  *      · 내 일정을 만들면 **내 일정이 최고 히어로**(ex-own-hero · 예시 배지 0 · 성수동 아님)이고
  *      예시(히어로 포함)는 모두 AI 코스 아래 접힘('예시 일정 3개 더 보기' · 예시 카드 0) · 펼치면 3장 복귀
  *   ② 공유 시트 게스트 이전 안내 — 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장
@@ -144,8 +144,8 @@ try {
     await p.waitForTimeout(1600);
     const home = await readHome(p);
     record(
-      "①-1 390px — 홈(예시만 있는 첫 방문): 예시 히어로 → AI 코스 → 예시 묶음(펼침 2장 + 토글 '예시 일정 2개 접기' · aria-expanded=true) · AI 코스가 예시 카드보다 위 · 넘침 0",
-      Boolean(home.hero && home.ai && home.group && home.toggle) && home.heroExample === true && home.cardCount === 2 && home.group?.open === '1' && /^예시 일정 2개 접기$/.test(home.toggle?.text ?? '') && home.toggle?.expanded === 'true' && home.ai.top > home.hero.top && home.ai.top < (home.firstCard?.top ?? 0) && home.group.top > home.ai.top && (home.toggle?.h ?? 0) >= 36 && home.scrollW <= 390,
+      "①-1 390px — 홈(예시만 있는 첫 방문): 예시 히어로 → AI 코스 → 예시 묶음(펼침 2장 + 토글 '예시 일정 접기' · aria-expanded=true) · AI 코스가 예시 카드보다 위 · 넘침 0",
+      Boolean(home.hero && home.ai && home.group && home.toggle) && home.heroExample === true && home.cardCount === 2 && home.group?.open === '1' && /^예시 일정 접기$/.test(home.toggle?.text ?? '') && home.toggle?.expanded === 'true' && home.ai.top > home.hero.top && home.ai.top < (home.firstCard?.top ?? 0) && home.group.top > home.ai.top && (home.toggle?.h ?? 0) >= 36 && home.scrollW <= 390,
       `hero "${home.heroText.slice(0, 30)}" example=${home.heroExample} ${home.hero?.top}~${home.hero?.bottom} · ai ${home.ai?.top} · 예시 첫 카드 ${home.firstCard?.top} · group open=${home.group?.open} top=${home.group?.top} · toggle "${home.toggle?.text}" h=${home.toggle?.h} · cards=${home.cardCount} · scrollW=${home.scrollW}`,
     );
     await shot(p, '01-home-examples-open-390');
@@ -161,7 +161,7 @@ try {
     await p.getByTestId('home-example-toggle').click().catch(() => undefined);
     await p.waitForTimeout(450);
     const reopened = await readHome(p);
-    record("①-3 다시 펼치기 — 예시 카드 2장 복귀 · 토글 '예시 일정 2개 접기'", reopened.group?.open === '1' && reopened.cardCount === 2 && /^예시 일정 2개 접기$/.test(reopened.toggle?.text ?? ''), `open=${reopened.group?.open} cards=${reopened.cardCount} toggle="${reopened.toggle?.text}"`);
+    record("①-3 다시 펼치기 — 예시 카드 2장 복귀 · 토글 '예시 일정 접기'", reopened.group?.open === '1' && reopened.cardCount === 2 && /^예시 일정 접기$/.test(reopened.toggle?.text ?? ''), `open=${reopened.group?.open} cards=${reopened.cardCount} toggle="${reopened.toggle?.text}"`);
 
     /* 내 일정이 생기면 내 일정이 히어로 · 예시(히어로 포함)는 모두 AI 코스 아래 접힘 */
     await createEmptyPlan(p);

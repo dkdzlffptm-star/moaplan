@@ -125,7 +125,7 @@ export function SamplePreviewSheet({
               <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px]">
                 <span className="font-bold text-ink-soft">JPY ¥ · 12{tr('건', ' items')}</span>
                 <span className="tnum text-ink-mute">
-                  ¥98,400 <span className="text-[9px] text-ink-faint">(1JPY = 9.27원)</span> = <b className="text-ink">₩912,000</b>
+                  ¥98,400 <span className="text-[9px] text-ink-faint">(1JPY = 9.27원)</span> ≈ <b className="text-ink">₩912,000</b>
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px]">
@@ -152,7 +152,7 @@ export function SamplePreviewSheet({
             <div className="mt-2 overflow-hidden rounded-xl border border-[#EEF1F5]" data-testid="sample-report-members">
               <div className="grid grid-cols-[1fr_62px_62px_62px] bg-[#F7F8FA] px-2 py-1 text-[9px] font-bold text-ink-mute">
                 <span>{tr('이름', 'Name')}</span>
-                <span className="text-right">{tr('냄', 'Paid')}</span>
+                <span className="text-right">{tr('지출', 'Paid')}</span>
                 <span className="text-right">{tr('부담', 'Share')}</span>
                 <span className="text-right">{tr('잔액', 'Balance')}</span>
               </div>

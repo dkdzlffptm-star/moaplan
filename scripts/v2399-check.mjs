@@ -1,6 +1,6 @@
 /**
  * v23.99 화면 검증 (데모, 390×844 · 360×800)
- *   ① 홈 예시 일정 접기·하단 이동 — 예시만 있으면 펼침(토글 '예시 일정 2개 접기') · AI 코스 카드 앞(위)에
+ *   ① 홈 예시 일정 접기·하단 이동 — 예시만 있으면 펼침(토글 '예시 일정 접기') · AI 코스 카드 앞(위)에
  *      성수동 히어로, 그 아래 AI 코스, 그 아래 예시 묶음(2장) · 접으면 plan-card 0 · 다시 펼침 ·
  *      내 일정을 만들면 기본 접힘('예시 일정 N개 더 보기')
  *   ② 페이월 CTA 고지 한 문장 — 칩 '실결제 없음' + '누르면 바로 켜져요'
@@ -129,8 +129,8 @@ try {
       };
     });
     record(
-      '①-1 390px — 홈(예시만 있는 첫 방문): 히어로 → AI 코스 → 예시 묶음(펼침 2장 + 토글 \'예시 일정 2개 접기\' · aria-expanded=true) · AI 코스가 예시 카드보다 위 · 넘침 0',
-      Boolean(home.hero && home.ai && home.group && home.toggle) && home.cardCount === 2 && home.group?.open === '1' && /^예시 일정 2개 접기$/.test(home.toggle?.text ?? '') && home.toggle?.expanded === 'true' && home.ai.top > home.hero.top && home.ai.top < (home.firstCard?.top ?? 0) && home.group.top > home.ai.top && (home.toggle?.h ?? 0) >= 36 && home.scrollW <= 390,
+      '①-1 390px — 홈(예시만 있는 첫 방문): 히어로 → AI 코스 → 예시 묶음(펼침 2장 + 토글 \'예시 일정 접기\' · aria-expanded=true) · AI 코스가 예시 카드보다 위 · 넘침 0',
+      Boolean(home.hero && home.ai && home.group && home.toggle) && home.cardCount === 2 && home.group?.open === '1' && /^예시 일정 접기$/.test(home.toggle?.text ?? '') && home.toggle?.expanded === 'true' && home.ai.top > home.hero.top && home.ai.top < (home.firstCard?.top ?? 0) && home.group.top > home.ai.top && (home.toggle?.h ?? 0) >= 36 && home.scrollW <= 390,
       `hero ${home.hero?.top}~${home.hero?.bottom} · ai ${home.ai?.top} · 예시 첫 카드 ${home.firstCard?.top} · group open=${home.group?.open} top=${home.group?.top} · toggle "${home.toggle?.text}" h=${home.toggle?.h} · cards=${home.cardCount} · scrollW=${home.scrollW}`,
     );
     await shot(p, '01-home-examples-open-390');
@@ -161,7 +161,7 @@ try {
       cards: document.querySelectorAll('[data-testid="plan-card"]').length,
       toggle: (document.querySelector('[data-testid="home-example-toggle"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
     }));
-    record('①-3 다시 펼치기 — 예시 카드 2장 복귀 · 토글 \'예시 일정 2개 접기\'', reopened.open === '1' && reopened.cards === 2 && /^예시 일정 2개 접기$/.test(reopened.toggle ?? ''), `open=${reopened.open} cards=${reopened.cards} toggle="${reopened.toggle}"`);
+    record('①-3 다시 펼치기 — 예시 카드 2장 복귀 · 토글 \'예시 일정 접기\'', reopened.open === '1' && reopened.cards === 2 && /^예시 일정 접기$/.test(reopened.toggle ?? ''), `open=${reopened.open} cards=${reopened.cards} toggle="${reopened.toggle}"`);
 
     /* 내 일정이 생기면 예시 일정은 기본 접힘 */
     await createEmptyPlan(p);

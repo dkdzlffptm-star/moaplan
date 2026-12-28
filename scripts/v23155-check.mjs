@@ -1,5 +1,5 @@
 /**
- * v23.156 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 23탄(무료·웹).
+ * v23.157 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 23탄(무료·웹).
  *   ① 05h 헤더 — 여행 모드 아이콘 지구본(Globe2 → lucide-earth · airplane 아님) · 켜짐 tint/색 유지 · 72×32 · 목적지 ≥ 240/180
  *      다구간 헤더 제목 h1 text-balance — '오사카 2박 3일 먹방 & 감성 여행' 2줄에서 '여행' 외톨이 줄바꿈 0(390·360) · cw=sw · 넘침 0
  *      지도 카드 제목 'Day 1 동선 지도' 360 cw=sw(81/81) 말줄임 0 · 총 37.8km · 구간 ≥ 1
@@ -8,7 +8,7 @@
  *   ③ 06a 마이(게스트 · 데모) — 1→2→3 세로 흐름: ① 백업 파일 저장(브랜드 채움 · 44px · 328/298px) → ② 데모 안내(me-backup-login-demo-note · 36px) → ③ 백업 파일에서 복원(brand-50 · 44px)
  *      번호 배지 1·2·3 · 주 위계 data-backup-primary=save · 카드 bottom ≤ 844/800 · 넘침 0 · 스마트폰 아이콘 0
  *   ④ 05 게스트 저장 시트 — 경로 줄 번호 표식 1/2·2/2 통일(::before 1·2 없음) · 단계 칩·버튼 1/2·2/2 · 단독 숫자 토큰 0 · h ≤ 743 · 스크롤 0
- *   ⑤ 마이 버전 0.8.156 (v23.156) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.157 (v23.157) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23156
  */
@@ -341,7 +341,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.156' && PKG_TAG === 'v23.156' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.157' && PKG_TAG === 'v23.157' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -354,5 +354,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.156 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.157 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

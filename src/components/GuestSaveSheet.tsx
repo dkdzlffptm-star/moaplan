@@ -480,7 +480,7 @@ export function GuestSaveSheet({
                     data-testid="guest-sheet-login-note"
                   >
                     {tr(
-                      '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요',
+                      '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요',
                       'Signing in does not move this plan — a backup file does; Kakao starts a new account',
                     )}
                   </p>
@@ -488,7 +488,7 @@ export function GuestSaveSheet({
                     type="button"
                     disabled={linking}
                     onClick={() => void linkGoogle()}
-                    className="btn-primary disabled:opacity-60"
+                    className="flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-box bg-white px-2 py-2.5 text-[13px] font-bold text-ink ring-1 ring-brand-200 active:bg-[#F7F8FA] disabled:opacity-60"
                     data-testid="guest-sheet-link-google"
                     data-emphasis="primary"
                   >
@@ -540,7 +540,7 @@ export function GuestSaveSheet({
                       data-testid="guest-sheet-login-note"
                     >
                       {tr(
-                        '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요',
+                        '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요',
                         'Signing in does not move this plan — a backup file does; Kakao starts a new account',
                       )}
                     </p>

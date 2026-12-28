@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.156', BUILD_TAG);
-  ok(pkg.version === '0.8.156', pkg.version);
+  ok(BUILD_TAG === 'v23.157', BUILD_TAG);
+  ok(pkg.version === '0.8.157', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -95,7 +95,7 @@ check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로�
   ok(/data-testid="guest-sheet-login-group" data-state="open"/.test(g), '확인 뒤 열린 로그인 영역이 없다');
   const openAt = g.indexOf('data-testid="guest-sheet-login-group"');
   const openBlock = g.slice(openAt, openAt + 1800);
-  ok(/data-testid="guest-sheet-link-google"/.test(openBlock) && /data-emphasis="primary"/.test(openBlock) && /className="btn-primary/.test(openBlock), '확인 뒤 Google 버튼이 주 버튼이 아니다');
+  ok(/data-testid="guest-sheet-link-google"/.test(openBlock) && /data-emphasis="primary"/.test(openBlock) && /ring-brand-200/.test(openBlock) && !/className="btn-primary/.test(openBlock), '확인 뒤 Google 버튼이 주 버튼(흰 바탕+브랜드 테두리)이 아니다');
   ok(/\{backupConfirmed \? \(/.test(g.slice(openAt - 400, openAt)), '확인 뒤에만 로그인 영역을 여는 조건이 아니다');
   /* 첫 화면 주 버튼 하나 — 백업 버튼은 확인 전 btn-primary, 확인 뒤 secondary */
   ok(/data-testid="guest-sheet-backup"/.test(g) && /data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(g), '백업 버튼 강조 전환이 없다');

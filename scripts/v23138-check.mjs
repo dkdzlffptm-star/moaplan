@@ -148,11 +148,11 @@ try {
         const dr = dot ? dot.getBoundingClientRect() : null;
         const dlg = document.querySelector('[role="dialog"]');
         const sticky = dlg?.querySelector('.sticky');
-        return { meta: one('pro-footer-meta'), hint: one('pro-iphone-webapp-hint'), restore: one('pro-restore'), dot: dr ? { l: Math.round(dr.left), r: Math.round(dr.right), w: Math.round(dr.width), display: getComputedStyle(dot).display } : null, stickyH: sticky ? Math.round(sticky.getBoundingClientRect().height) : null, dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
+        return { meta: one('pro-footer-meta'), hint: one('pro-iphone-webapp-hint'), restoreHint: one('pro-restore-hint'), restore: one('pro-restore'), dot: dr ? { l: Math.round(dr.left), r: Math.round(dr.right), w: Math.round(dr.width), display: getComputedStyle(dot).display } : null, stickyH: sticky ? Math.round(sticky.getBoundingClientRect().height) : null, dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
       });
       const center = (a) => ((a?.t ?? 0) + (a?.b ?? 0)) / 2;
       const baseOk = Boolean(F.meta && F.restore) && F.hint === null && F.restore?.text === '패스 복원' && F.restore?.h === 32 && F.restore?.w === 68 && (F.stickyH ?? 999) <= (w === 390 ? 170 : 185) && (F.scrollW ?? 999) <= w && (F.dlgH ?? 9999) <= 743;
-      const okRow = F.dot === null && Math.abs(((F.restore?.l ?? 0) + (F.restore?.r ?? 0)) / 2 - w / 2) <= 6 && (F.meta?.h ?? 99) <= (w === 390 ? 34 : 50);
+      const okRow = F.dot === null && Math.abs((Math.min(F.restore?.l ?? 0, F.restoreHint?.l ?? F.restore?.l ?? 0) + Math.max(F.restore?.r ?? 0, F.restoreHint?.r ?? F.restore?.r ?? 0)) / 2 - w / 2) <= 6 && (F.meta?.h ?? 99) <= (w === 390 ? 34 : 50);
       record(
         `①-${w} 05b 하단 메타 간격(v23.143 ③) — ${w === 390 ? '힌트↔점 ≥3 · 점↔알약 ≥3 (4px씩) · 한 줄' : '점 숨김 · 두 줄 접힘'} · 알약 68×32 · sticky ≤ ${w === 390 ? 170 : 185} · 넘침 0`,
         baseOk && okRow,

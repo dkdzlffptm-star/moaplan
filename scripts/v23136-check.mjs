@@ -116,14 +116,14 @@ try {
         const meta = document.querySelector('[data-testid="pro-footer-meta"]');
         const dot = meta?.querySelector('span[aria-hidden]');
         const dlg = document.querySelector('[role="dialog"]');
-        return { cta: one('pro-trial-start'), row: one('pro-cta-note-row'), chip: one('pro-cta-beta-chip'), after: one('pro-cta-after'), meta: one('pro-footer-meta'), hint: one('pro-iphone-webapp-hint'), restore: one('pro-restore'), dot: dot ? getComputedStyle(dot).display : null, kids: sticky ? [...sticky.children].map((el) => el.getAttribute('data-testid') ?? el.tagName) : [], stickyH: sticky ? Math.round(sticky.getBoundingClientRect().height) : null, dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
+        return { cta: one('pro-trial-start'), row: one('pro-cta-note-row'), chip: one('pro-cta-beta-chip'), after: one('pro-cta-after'), meta: one('pro-footer-meta'), hint: one('pro-iphone-webapp-hint'), restoreHint: one('pro-restore-hint'), restore: one('pro-restore'), dot: dot ? getComputedStyle(dot).display : null, kids: sticky ? [...sticky.children].map((el) => el.getAttribute('data-testid') ?? el.tagName) : [], stickyH: sticky ? Math.round(sticky.getBoundingClientRect().height) : null, dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
       });
       const center = (a) => ((a?.t ?? 0) + (a?.b ?? 0)) / 2;
       const baseOk = Boolean(F.meta && F.restore && F.row && F.cta && F.chip) && F.kids.join(',') === 'pro-trial-start,pro-cta-note-row,pro-footer-meta' &&
         F.hint === null && F.after === null && F.dot === null && F.restore?.text === '패스 복원' && F.restore?.h === 32 &&
         F.chip?.text === '실결제·자동 전환 없음' && (F.row?.h ?? 99) <= 50 && (F.meta?.t ?? 0) >= (F.row?.b ?? 9999) - 1 && (F.row?.t ?? 0) >= (F.cta?.b ?? 9999) - 1 &&
         (F.stickyH ?? 999) <= (w === 390 ? 170 : 185) && (F.scrollW ?? 999) <= w && (F.dlgH ?? 9999) <= 743;
-      const okRow = /^패스 복원( \(정식 결제 후\))?$/.test(F.meta?.text ?? '') && Math.abs(((F.restore?.l ?? 0) + (F.restore?.r ?? 0)) / 2 - w / 2) <= 6 && (F.meta?.h ?? 99) <= (w === 390 ? 34 : 50);
+      const okRow = /^패스 복원( \(정식 결제 후\))?$/.test(F.meta?.text ?? '') && Math.abs((Math.min(F.restore?.l ?? 0, F.restoreHint?.l ?? F.restore?.l ?? 0) + Math.max(F.restore?.r ?? 0, F.restoreHint?.r ?? F.restore?.r ?? 0)) / 2 - w / 2) <= 6 && (F.meta?.h ?? 99) <= (w === 390 ? 34 : 50);
       record(
         `①-${w} 05b 하단 3중 적층 정리 — 3층(CTA·고지 상자·메타 행) · 390 한 줄(힌트 · 복원 같은 행 · hint.r ≤ restore.l) / 360 두 줄(점 숨김) · 복원 32px · 실결제 없음·30일 자동 무료 복귀 유지 · sticky ≤ ${w === 390 ? 170 : 185} · 넘침 0`,
         baseOk && okRow,

@@ -1176,12 +1176,14 @@ export function RouteMap({
             </a>
             ))}
           </div>
-          {/* v23.142 ② — 오른쪽 페이드 마스크(더 넘길 구간이 있을 때만 · 지도 조작을 가로채지 않는다). */}
+          {/* v23.142 ② — 오른쪽 페이드 마스크(더 넘길 구간이 있을 때만 · 지도 조작을 가로채지 않는다).
+              v23.157 ④ — 힌트 버튼(32px)이 가리던 36px 마스크를 64px(w-16)로 넓혀, 완전히 안 보이던
+              오른쪽 경계 그라데이션이 버튼 왼쪽에 보이게 했다(03-map-multi '2→3' 칩이 직선으로 잘려 보이던 지적). */}
           <span
             aria-hidden="true"
             data-testid="route-map-segments-fade"
             data-visible={segMore ? 'true' : 'false'}
-            className={`pointer-events-none absolute inset-y-0 right-0 w-9 rounded-r-[6px] bg-gradient-to-l from-white via-white/80 to-transparent transition-opacity duration-150 dark:from-[#242C37] dark:via-[#242C37]/80 ${
+            className={`pointer-events-none absolute inset-y-0 right-0 w-16 rounded-r-[6px] bg-gradient-to-l from-white via-white/90 to-transparent transition-opacity duration-150 dark:from-[#242C37] dark:via-[#242C37]/90 ${
               segMore ? 'opacity-100' : 'opacity-0'
             }`}
           />

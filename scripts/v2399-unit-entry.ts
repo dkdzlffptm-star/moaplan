@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.156', BUILD_TAG);
-  ok(pkg.version === '0.8.156', pkg.version);
+  ok(BUILD_TAG === 'v23.157', BUILD_TAG);
+  ok(pkg.version === '0.8.157', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -118,7 +118,7 @@ check("⑤ 04b 홈 예시 일정 접기·하단 이동 — AI 코스 뒤 예시 
   ok(/const ownUpcoming = upcomingRest\.filter\(\(p\) => !isStarterPlan\(p\)\);/.test(hs) && /const exampleUpcoming = upcomingRest\.filter\(\(p\) => isStarterPlan\(p\)\);/.test(hs), '예시/내 일정 분리가 없다');
   ok(/const examplesOpen = exampleOverride \?\? !hasOwnPlan;/.test(hs), '기본 접힘 규칙(내 일정 있으면 접힘)이 없다');
   ok(/data-testid="home-example-group"/.test(hs) && /data-open=\{examplesOpen \? '1' : '0'\}/.test(hs), 'home-example-group 이 없다');
-  ok(/data-testid="home-example-toggle"/.test(hs) && /tr\(`예시 일정 \$\{exampleUpcoming\.length\}개 접기`/.test(hs) && /tr\(`예시 일정 \$\{exampleUpcoming\.length\}개 더 보기`/.test(hs), '접기/더 보기 토글이 없다');
+  ok(/data-testid="home-example-toggle"/.test(hs) && /tr\('예시 일정 접기'/.test(hs) && /tr\(`예시 일정 \$\{exampleUpcoming\.length\}개 더 보기`/.test(hs), '접기/더 보기 토글이 없다');
   const ownAt = hs.indexOf('{ownUpcoming.map((plan) => (');
   const aiAt = hs.indexOf('{hasAnyPlan && aiCard}', ownAt);
   const exAt = hs.indexOf('data-testid="home-example-group"', aiAt);

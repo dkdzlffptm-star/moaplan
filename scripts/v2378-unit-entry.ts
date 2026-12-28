@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.156', BUILD_TAG);
-  ok(pkg.version === '0.8.156', pkg.version);
+  ok(BUILD_TAG === 'v23.157', BUILD_TAG);
+  ok(pkg.version === '0.8.157', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -99,7 +99,7 @@ check('④ 게스트 시트 — 백업 완료 뒤 2단계(Google) 주 버튼(btn
   const googleBtn = g.slice(g.lastIndexOf('<button', googleAt), g.indexOf('</button>', googleAt));
   ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-box bg-white py-2\.5 text-\[13px\] font-bold text-ink-soft ring-1 ring-\[#E5E8EB\][^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn), '백업 버튼이 완료 시 보조(흰 테두리)로 물러나지 않는다');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(backupBtn), '백업 버튼 data-emphasis 가 없다');
-  ok(/className="btn-primary disabled:opacity-60"/.test(googleBtn), 'Google 버튼이 완료 시 주 버튼(btn-primary)이 되지 않는다');
+  ok(/className="flex min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-box bg-white px-2 py-2\.5 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(googleBtn) && !/btn-primary/.test(googleBtn), 'Google 버튼이 완료 시 흰 바탕 주 버튼(ring-brand-200)이 되지 않는다(v23.157 ①)');
   ok(/data-emphasis="primary"/.test(googleBtn), 'Google 버튼 data-emphasis=primary 가 없다');
   const foldBlockG = g.slice(g.indexOf('data-testid="guest-sheet-login-fold"'), g.indexOf('data-testid="guest-sheet-login-fold"') + 2600);
   ok(/data-emphasis="outline"/.test(foldBlockG), '접힌 상태의 Google 버튼 data-emphasis=outline 이 없다(v23.88 ②)');
@@ -108,7 +108,7 @@ check('④ 게스트 시트 — 백업 완료 뒤 2단계(Google) 주 버튼(btn
     ok(/backupConfirmed \? tr\('백업 파일 다시 저장', 'Save the backup again'\)/.test(g), '완료 후 다시 저장 문구가 없다');
   ok(/const nextStep = backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 바뀌었다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
-  return '완료 뒤 Google btn-primary(data-emphasis=primary) ↔ 백업 흰 테두리 보조(secondary) · 백업 전엔 반대 · 자동 이관 0';
+  return '완료 뒤 Google 흰 바탕+브랜드 테두리(data-emphasis=primary ↔ 백업 흰 테두리 보조(secondary) · 백업 전엔 반대 · 자동 이관 0';
 });
 
 /* ⑤ */

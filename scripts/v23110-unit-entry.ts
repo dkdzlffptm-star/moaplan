@@ -3,7 +3,7 @@
  *   ① 페이월 중복 문구·띠 압축 — '지금 무료' 는 옵션 카드 한 곳만 · 2열 무료 칸이 '계속 무료' 목록을 맡고
  *      경계 카드의 중복 '계속 무료' 줄은 걷어냈다 · 초록 띠 '지금 베타 · 이 기기만' ·
  *      하단 칩 '실결제·자동 전환 없음' + '누르면 바로 켜져요'
- *   ② 05i 로그인 아코디언 문구 압축 — '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요'
+ *   ② 05i 로그인 아코디언 문구 압축 — '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요'
  *      (두 곳) · 390·360 에서 2줄(3줄→2줄) · 옛 3줄 문장 0
  *   ③ '구글맵 대체' 탭 직하단 이유 힌트 — map-controls-bar 바로 아래 map-switch-fallback-hint
  *      MAP_TEXT.switchFallbackHintGoogle '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 하단 map-fallback-reason 제거(과한 중복 정리)
@@ -66,9 +66,9 @@ check("① 페이월 중복 문구·띠 압축 — '지금 무료' 1곳(옵션 �
 });
 
 /* ② */
-check("② 05i 로그인 아코디언 문구 압축 — '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요'(62→51자) 2곳 · 화면 검사가 2줄 확인", () => {
+check("② 05i 로그인 아코디언 문구 압축 — '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요'(62→51자) 2곳 · 화면 검사가 2줄 확인", () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  const phrase = '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요';
+  const phrase = '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요';
   const occ = g.split(phrase).length - 1;
   ok(occ === 2, `새 로그인 고지가 2곳이 아니다: ${occ}`);
   ok(!g.includes('로그인해도 이 일정은 계정으로 넘어가지 않아요'), '옛 3줄 로그인 고지가 남았다');
@@ -131,8 +131,8 @@ check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.156', BUILD_TAG);
-  ok(pkg.version === '0.8.156', pkg.version);
+  ok(BUILD_TAG === 'v23.157', BUILD_TAG);
+  ok(pkg.version === '0.8.157', pkg.version);
   for (const name of ['verify:v23110:unit', 'verify:v23110', 'v23110-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

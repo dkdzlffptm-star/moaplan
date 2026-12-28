@@ -1,10 +1,10 @@
 /**
- * v23.156 단위 검증 — 디자인·UI 개편 24탄 (무료·웹 범위).
+ * v23.157 단위 검증 — 디자인·UI 개편 24탄 (무료·웹 범위).
  *   ① 06a 카카오 공식 말풍선 SVG(KakaoBubbleIcon) + Google·카카오 선택지 대칭 정리('또는 · Google은 기존 계정, 카카오는 새 계정이에요' 구분선 · 버튼 라벨 통일) + 데모 안내 중복 숫자 정리
  *   ② 05h 슬림 띠 '현재' 표기(travelbar-weather-now · 예보 범위 밖 출발일) + 지도 좌상단 해외 안내 칩 Plane → Globe2(lucide-earth)
  *   ③ 05 접힘 페이월 '↻ 패스 복원' 옆 '(정식 결제 후)' 힌트(pro-restore-hint · 11px)
  *   ④ 05-guest-save-sheet 번호 배지 다이어트 — 버튼 배지 제거·경로 줄 1/2·2/2 두 곳만 · 카카오 말풍선 아이콘 · 라벨 대칭
- *   ⑤ 버전·서비스 워커 0.8.156 / v23.156 / moaplan-v23.156 · 검사 3종 등록 · 이전 회차 스크립트 유지
+ *   ⑤ 버전·서비스 워커 0.8.157 / v23.157 / moaplan-v23.157 · 검사 3종 등록 · 이전 회차 스크립트 유지
  *
  *   npm run verify:v23156:unit
  */
@@ -118,14 +118,14 @@ check('④ 05-guest-save-sheet 번호 배지 다이어트 — 버튼 배지 0 ·
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.156 (v23.156) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.157 (v23.157) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.156' && pkg.version === '0.8.156', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.157' && pkg.version === '0.8.157', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23156:unit'] === 'string', 'verify:v23156:unit 미등록');
   ok(typeof scripts['verify:v23156'] === 'string', 'verify:v23156 미등록');
@@ -136,5 +136,5 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.156 (v23.156) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.156 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.157 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

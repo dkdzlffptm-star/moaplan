@@ -153,7 +153,7 @@ try {
         `②-${w} 홈 하단 보조 컨트롤(v23.126 ② · v23.143 ②) — 백업 파일 저장 보조 텍스트 링크(그림자 none · 테두리 0 · 배경 투명 · underline · h ≥ 32) · row 한 줄(${small ? 'start · pr 104px · mt 4px' : 'center · pr 0px(FAB 띠 밖이라 가운데 · v23.143 ②) · mt 20px'}) · 예시 토글 꺼짐 상태도 껍데기 0 · FAB 는 브랜드 채움 유지 · 넘침 0`,
         Boolean(F.ft && F.row && F.fab && F.ex) && F.ft?.shadow === 'none' && F.ft?.borderTop === '0px' && (F.ft?.bg === 'rgba(0, 0, 0, 0)' || F.ft?.bg === 'transparent') && /underline/.test(F.ft?.deco ?? '') && (F.ft?.h ?? 0) >= 32 && /백업 파일 저장/.test(F.ft?.text ?? '') &&
           (small ? ['flex-start', 'flow-start', 'start'].includes(F.row?.jc) && F.row?.pr === '104px' && F.row?.mt === '4px' && (F.ft?.r ?? 999) <= (F.fab?.l ?? 0) : F.row?.jc === 'center' && F.row?.pr === '0px' && F.row?.mt === '20px') && F.row?.dir === 'row' &&
-          F.ex?.shadow === 'none' && (F.ex?.bg === 'rgba(0, 0, 0, 0)' || F.ex?.bg === 'transparent') && (F.ex?.h ?? 0) >= 36 && /예시 일정 \d+개 (더 보기|접기)/.test(F.ex?.text ?? '') &&
+          F.ex?.shadow === 'none' && (F.ex?.bg === 'rgba(0, 0, 0, 0)' || F.ex?.bg === 'transparent') && (F.ex?.h ?? 0) >= 36 && /예시 일정 (\d+개 )?(더 보기|접기)/.test(F.ex?.text ?? '') &&
           (F.scrollW ?? 999) <= w,
         `ft "${F.ft?.text}" h=${F.ft?.h} shadow=${F.ft?.shadow} border=${F.ft?.borderTop} bg=${F.ft?.bg} deco=${F.ft?.deco} ${F.ft?.l}~${F.ft?.r} · row ${F.row?.jc} pr=${F.row?.pr} mt=${F.row?.mt} · ex h=${F.ex?.h} shadow=${F.ex?.shadow} bg=${F.ex?.bg} "${F.ex?.text}" · fab ${F.fab?.l}~${F.fab?.r} bg=${F.fab?.bg} · scrollW=${F.scrollW}`,
       );

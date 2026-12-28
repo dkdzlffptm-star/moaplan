@@ -1183,6 +1183,9 @@ export function HomeScreen({
                   {hero.destination ? ` · ${planDestinationLabel(hero)}` : ''}
                 </span>
               </span>
+              {/* v23.157 ④ — 목록 카드와 같은 '>' 진입 화살표를 히어로에도 둔다(Gemini Pro: 히어로는 화살표 없이
+                  안쪽 흰 박스, 목록 카드는 평면 + 화살표로 같은 카드인데 모양이 달라 보였다). */}
+              <ChevronRight size={18} className="shrink-0 text-ink-faint" aria-hidden="true" />
             </div>
             <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-white/80 px-3 py-2 text-[12px] font-semibold leading-4 text-ink-soft ring-1 ring-white">
               <MapPin size={12} className="shrink-0 text-brand" />
@@ -1347,7 +1350,7 @@ export function HomeScreen({
                 data-testid="home-example-toggle"
               >
                 {examplesOpen
-                  ? tr(`예시 일정 ${exampleUpcoming.length}개 접기`, `Hide ${exampleUpcoming.length} sample plans`)
+                  ? tr('예시 일정 접기', 'Hide sample plans')
                   : tr(`예시 일정 ${exampleUpcoming.length}개 더 보기`, `Show ${exampleUpcoming.length} sample plans`)}
                 <ChevronDown
                   size={13}

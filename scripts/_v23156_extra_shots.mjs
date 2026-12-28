@@ -1,4 +1,4 @@
-/** v23.156 23탄 평가 보조 컷(데모 빌드) — 페이월 펼침·약관 하단(12번 문맥) + 06a 데모 1→2→3 흐름 + 게스트 저장 시트(데모) + 03-map-bottom(1곳 도크). */
+/** v23.157 23탄 평가 보조 컷(데모 빌드) — 페이월 펼침·약관 하단(12번 문맥) + 06a 데모 1→2→3 흐름 + 게스트 저장 시트(데모) + 03-map-bottom(1곳 도크). */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';

@@ -418,7 +418,16 @@ export function TravelBar({
                   )}
                   <span className="shrink-0 text-[13px]">{weather.emoji}</span>
                   <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
-                  <span className="truncate text-ink-soft">{dataText(weather.text)}</span>
+                  {/* v23.157 ② — 360px 슬림 띠에서 '현재' 표기가 더해지면 날씨 상태 문구가 '대체로 …'로 잘렸다
+                      (디자인·UI 개편 25탄 · Gemini Pro 2차 360 컷). '현재' 표기가 붙는 예보 범위 밖 일정에서는
+                      ≤380px 에서 상태 문구를 숨겨 '현지 시각 · 현재 ☀️ 6° · 환율'만 한 줄로 깔끔하게 남긴다.
+                      emoji·기온·'현재'는 그대로라 지금 날씨라는 사실은 유지되고, 390px 이상에서는 전문이 그대로 보인다. */}
+                  <span
+                    className={`truncate text-ink-soft ${compactWeatherNow ? 'max-[380px]:hidden' : ''}`}
+                    data-testid="travelbar-weather-text"
+                  >
+                    {dataText(weather.text)}
+                  </span>
                 </>
               ) : stale ? (
                 <span className="flex min-w-0 items-center gap-1" data-testid="travelbar-weather-stale-chip">

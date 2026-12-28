@@ -58,7 +58,7 @@ check("① 지도 카드 추정 문구 3중 반복 통합 — '이동시간은 �
   const detAt = rm.indexOf('data-testid="map-note-detail"');
   ok(detAt > 0, 'map-note-detail 이 없다');
   const detBlock = rm.slice(Math.max(0, detAt - 300), detAt + 1500);
-  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : trText\('구간 탭 시 길찾기', 'tap a leg for map directions'\)/.test(detBlock), "도크 힌트 1곳/2곳 이상 분기(v23.156 ①)가 없다");
+  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : trText\('구간 탭 시 길찾기', 'tap a leg for map directions'\)/.test(detBlock), "도크 힌트 1곳/2곳 이상 분기(v23.157 ①)가 없다");
   ok(!/4km\/h 추정|도보 시속 4km/.test(detBlock.replace(/title=\{trText\([^)]*\)\}/g, '')), '도크에 추정 문구가 남았다');
   ok(/data-testid="map-external-directions"/.test(rm), '외부 지도 길찾기 알약이 사라졌다');
   ok(/data-testid="route-map-seg"/.test(rm) && /routeGapLabel\(seg\.km, seg\.fromTitle, seg\.toTitle\)/.test(rm), '구간 칩(거리·도보 시간)이 사라졌다');
@@ -125,8 +125,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.148 (v23.148) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.156', BUILD_TAG);
-  ok(pkg.version === '0.8.156', pkg.version);
+  ok(BUILD_TAG === 'v23.157', BUILD_TAG);
+  ok(pkg.version === '0.8.157', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23148:unit') && scripts.includes('verify:v23148') && scripts.includes('v23148-live-shots'), 'v23148 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23148:unit'].includes('v23148-unit-entry.ts'), 'unit 엔트리가 다르다');

@@ -64,7 +64,7 @@ check("② 페이월 CTA 아래 중복 고지 통합 — pro-cta-nopay 제거 ·
   ok(!pro.includes("'No real payment — returns to the free plan after 30 days'"), '옛 중복 영문이 남아 있다');
   ok(pro.includes("tr('실결제·자동 전환 없음', 'No charge · no auto-conversion')"), "칩 '실결제·자동 전환 없음' 이 바뀌었다");
   ok(/tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',?\s*\)/.test(pro), "고지 '누르면 바로 켜져요' 가 바뀌었다");
-  ok(!pro.includes('data-testid="pro-cta-after"'), 'v23.156 ② — pro-cta-after 는 접힘 화면에서 걷었다(약관 불릿에 같은 사실)');
+  ok(!pro.includes('data-testid="pro-cta-after"'), 'v23.157 ② — pro-cta-after 는 접힘 화면에서 걷었다(약관 불릿에 같은 사실)');
   ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.'"), '약관의 30일 뒤 무료 복귀 불릿이 없다');
   const at = pro.indexOf('data-testid="pro-cta-note-row"');
   ok(at > 0, 'pro-cta-note-row 가 없다');
@@ -149,11 +149,11 @@ check("⑥ 지도 폴백 한 줄 안내 — '지금은 기본 지도로 보여�
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.156' && BUILD_TAG === 'v23.156', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.157' && BUILD_TAG === 'v23.157', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.156', pkg.version);
+  ok(pkg.version === '0.8.157', pkg.version);
   for (const name of ['verify:v23123:unit', 'verify:v23123', 'v23123-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

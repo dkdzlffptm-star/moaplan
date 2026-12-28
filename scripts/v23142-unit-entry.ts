@@ -95,13 +95,13 @@ check("② 구간 칩 가로 스크롤 발견성(RouteMap) — 오른쪽 페이�
   const wrap = rm.slice(wrapAt, wrapAt + 4500);
   ok(/ref=\{segsRef\}/.test(wrap) && /data-seg-more=\{segMore \? 'true' : 'false'\}/.test(wrap), '구간 줄 ref/data-seg-more 가 없다');
   ok(/flex snap-x snap-proximity gap-1\.5 overflow-x-auto overscroll-x-contain border-t border-\[#F2F4F6\] px-3 py-1\.5/.test(wrap), '구간 줄 클래스가 바뀌었다(행 45px 계약)');
-  ok(/data-testid="route-map-segments-fade"/.test(wrap) && /data-visible=\{segMore \? 'true' : 'false'\}/.test(wrap) && /pointer-events-none absolute inset-y-0 right-0 w-9/.test(wrap) && /bg-gradient-to-l from-white/.test(wrap), '오른쪽 페이드 마스크가 아니다');
+  ok(/data-testid="route-map-segments-fade"/.test(wrap) && /data-visible=\{segMore \? 'true' : 'false'\}/.test(wrap) && /pointer-events-none absolute inset-y-0 right-0 w-16/.test(wrap) && /bg-gradient-to-l from-white/.test(wrap), '오른쪽 페이드 마스크가 아니다');
   ok(/data-testid="route-map-segments-hint"/.test(wrap) && /옆으로 넘겨 보기/.test(wrap) && /onClick=\{scrollSegsNext\}/.test(wrap), '첫 방문 힌트 칩이 없다');
   ok(/segMore && segHint && \(/.test(wrap), '힌트 표시 조건(더 넘길 것 + 첫 방문)이 아니다');
   /* v23.143 ② 보정 — 글자 힌트(58px)도 라이브 첫 칩 배지(오른끝 314)와 5px 겹쳐, 페이드(36px) 안에 드는 화살표 버튼(32×28)으로 줄였다. */
   ok(/absolute right-1 top-1\/2/.test(wrap) && /inline-flex h-7 w-8/.test(wrap) && /ChevronRight size=\{16\}/.test(wrap) && /after:-bottom-\[8px\] after:-top-\[8px\]/.test(wrap) && !/\{trText\('옆으로'/.test(wrap), '화살표 힌트가 페이드 안(32×28)에 절대 배치되지 않았다');
   ok(/aria-label=\{trText\('구간별 거리와 길찾기 — 옆으로 넘겨 보기'/.test(wrap), '구간 줄 안내 이름이 바뀌었다');
-  return "페이드(w-9 · from-white · pointer-events-none · segMore 일 때 opacity 100) + 힌트('옆으로 넘겨 보기' 104px · min-h 28 · after ±8px) · 누르면 scrollBy 70% · scrollLeft>base+16 에서 done · 행 클래스 그대로(45px)";
+  return "페이드(w-16 · from-white · pointer-events-none · segMore 일 때 opacity 100) + 힌트('옆으로 넘겨 보기' 104px · min-h 28 · after ±8px) · 누르면 scrollBy 70% · scrollLeft>base+16 에서 done · 행 클래스 그대로(45px)";
 });
 
 /* ③ */
@@ -152,8 +152,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.156$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.156', pkg.version);
+  ok(/^v23\.157$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.157', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23142:unit') && scripts.includes('verify:v23142') && scripts.includes('v23142-live-shots'), 'v23142 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23142:unit'].includes('v23142-unit-entry.ts'), 'unit 엔트리가 다르다');

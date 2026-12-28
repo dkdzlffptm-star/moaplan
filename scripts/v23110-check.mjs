@@ -78,7 +78,7 @@ const enterGuest = async (p) => {
 };
 const CHIP = '실결제·자동 전환 없음';
 const NOTE = '누르면 바로 켜져요';
-const LOGIN_NOTE = '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요';
+const LOGIN_NOTE = '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요';
 const HINT = '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요';
 
 try {
