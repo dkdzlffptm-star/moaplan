@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
-  ok(pkg.version === '0.8.154', pkg.version);
+  ok(BUILD_TAG === 'v23.155', BUILD_TAG);
+  ok(pkg.version === '0.8.155', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -100,13 +100,13 @@ check('③ SplitTab — 정산 화면에 실제 인원수·1인당 부담·1회 
 });
 
 /* ④ */
-check("④ GuestSaveSheet — 확인됨 뒤 다시 저장 입구 하나(v23.154 ④ 계약 갱신: 확인됨 영역 링크는 걷고 시트 주 버튼 '백업 파일 다시 저장' 하나)", () => {
+check("④ GuestSaveSheet — 확인됨 뒤 다시 저장 입구 하나(v23.155 ④ 계약 갱신: 확인됨 영역 링크는 걷고 시트 주 버튼 '백업 파일 다시 저장' 하나)", () => {
   const sheet = code('src/components/GuestSaveSheet.tsx');
   const confAt = sheet.indexOf('data-testid="guest-sheet-backup-confirmed"');
   ok(confAt > 0, '확인됨 영역이 없다');
   const block = sheet.slice(confAt, confAt + 700);
   ok(/파일 저장 확인됨/.test(block), '확인됨 문구가 없다');
-  ok(!/guest-sheet-backup-again/.test(sheet), 'v23.154 ④ 에서 걷은 다시 저장 링크(guest-sheet-backup-again)가 남았다');
+  ok(!/guest-sheet-backup-again/.test(sheet), 'v23.155 ④ 에서 걷은 다시 저장 링크(guest-sheet-backup-again)가 남았다');
   ok(/백업 파일 다시 저장/.test(sheet) && /data-testid="guest-sheet-backup"/.test(sheet), "시트 주 버튼 '백업 파일 다시 저장'이 없다");
   ok(/onClick=\{\(\) => void runBackup\(\)\}/.test(sheet), '다시 저장이 같은 자리 내려받기(runBackup)로 이어지지 않는다');
   return '확인됨 + 다시 저장 주 버튼 하나(runBackup) · 링크 0';
@@ -140,9 +140,9 @@ check('⑥ RouteMap — 크게 보기 첫 1회 힌트 · 이동 잠금과 8px �
 });
 
 /* ⑦ */
-check('⑦ 지도 폴백 — 동선 전체 길찾기 진입은 도크 알약 하나(map-external-directions · googleRoute · 무료 · API 키 없음) — v23.154 풀폭 버튼 제거', () => {
+check('⑦ 지도 폴백 — 동선 전체 길찾기 진입은 도크 알약 하나(map-external-directions · googleRoute · 무료 · API 키 없음) — v23.155 풀폭 버튼 제거', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  /* v23.154 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)를 걷고, 도크의 '외부 지도 길찾기' 알약이 같은 googleRoute 로 동선 전체를 연다. */
+  /* v23.155 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)를 걷고, 도크의 '외부 지도 길찾기' 알약이 같은 googleRoute 로 동선 전체를 연다. */
   ok(!/data-testid="map-google-route"/.test(rm) && !/mapGoogleRouteLink/.test(rm), '해외 풀폭 구글맵 동선 버튼이 남았다');
   ok(/googleRouteUrl/.test(rm), 'googleRouteUrl 을 쓰지 않는다');
   const extAt = rm.indexOf('data-testid="map-external-directions"');

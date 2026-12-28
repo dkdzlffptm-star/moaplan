@@ -272,13 +272,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <li className="flex h-6 items-center justify-between gap-1 px-1">
                 <span className="truncate font-semibold text-ink-soft">{tr('AI 코스', 'AI course')}</span>
                 <span className="shrink-0">
-                  <span className="font-bold text-ink-soft">{tr('2회↑', '2+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+                  <span className="font-bold text-ink-soft">{tr('2회 →', '2 →')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
               </li>
               <li className="flex h-6 items-center justify-between gap-1 px-1">
                 <span className="truncate font-semibold text-ink-soft">{tr('영수증', 'Receipts')}</span>
                 <span className="shrink-0">
-                  <span className="font-bold text-ink-soft">{tr('3장↑', '3+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+                  <span className="font-bold text-ink-soft">{tr('3장 →', '3 →')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
               </li>
               <li
@@ -301,7 +301,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <span className="flex h-6 items-center justify-center gap-1.5 px-1">
                   <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
                   <span className="shrink-0">
-                    <span className="font-bold text-ink-soft">{tr('30장↑', '30+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+                    <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                   </span>
                 </span>
               </li>
@@ -420,7 +420,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             </p>
             <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
               <li>{tr('패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).', 'Saved offline packs keep opening after the pass ends (only new saves and exports need a pass).')}</li>
-              <li>{tr('패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도 \'패스 복원\'으로 되살릴 수 있어요.', 'The pass is saved on your account, so “Restore pass” brings it back on a new device.')}</li>
+              <li>{tr('패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도 \'패스 복원\'으로 되살릴 수 있어요. 30일 베타 체험은 이 기기에만 열려 복원 대상이 아니에요.', 'The pass is saved on your account, so “Restore pass” brings it back on a new device. The 30-day beta trial stays on this device and is not restored.')}</li>
             </ul>
           </div>
         </div>

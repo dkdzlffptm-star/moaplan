@@ -89,7 +89,7 @@ check("③ 해외 장소 한계 안내 — v23.146 ①: 해외 카드 'OSM · �
 /* ④ */
 check('④ 360 대역 상단 제목 한 줄 — PlanScreen h1 max-[380px]:text-[15px] · 391px 이상 16px · line-clamp-2 유지', () => {
   const ps = code('src/components/plan/PlanScreen.tsx');
-  ok(/<h1 className="line-clamp-2 break-keep text-\[16px\] font-extrabold leading-tight tracking-tight text-ink max-\[380px\]:text-\[15px\]">/.test(ps), 'h1 클래스(max-[380px]:text-[15px])가 다르다');
+  ok(/<h1 className="line-clamp-2 break-keep text-balance text-\[16px\] font-extrabold leading-tight tracking-tight text-ink max-\[380px\]:text-\[15px\]">/.test(ps), 'h1 클래스(max-[380px]:text-[15px] · text-balance)가 다르다');
   ok(ps.includes('{plan.title}'), '제목 출력이 없다');
   return 'h1 16px → ≤380px 15px · line-clamp-2 · break-keep 유지';
 });
@@ -144,11 +144,11 @@ check('⑦ v23.132 라이브·1x 등록 — v23128-live 경로 · _mk-v23128-1x 
 check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.132 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.154' && BUILD_TAG === 'v23.154', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.155' && BUILD_TAG === 'v23.155', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.154', pkg.version);
+  ok(pkg.version === '0.8.155', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

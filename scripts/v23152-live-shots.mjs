@@ -1,8 +1,8 @@
 /**
- * v23.154 라이브 검사 (모아플랜 디자인·UI 개편 20탄 — 지도 하단 중복 정리 · 페이월 기본 정보 다이어트 · 접근성 배지 대비 · 무료·웹).
+ * v23.155 라이브 검사 (모아플랜 디자인·UI 개편 20탄 — 지도 하단 중복 정리 · 페이월 기본 정보 다이어트 · 접근성 배지 대비 · 무료·웹).
  *   이 회차는 4410줄짜리 누적 라이브 스크립트(v23149-live-shots)를 그대로 복사하지 않고,
- *   v23.151 초점 라이브 검사를 v23.154 계약으로 갱신한다(캡처 이름은 평가 세트와 같은 이름 사용).
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.154 / v23.154 / moaplan-v23.154
+ *   v23.151 초점 라이브 검사를 v23.155 계약으로 갱신한다(캡처 이름은 평가 세트와 같은 이름 사용).
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.155 / v23.155 / moaplan-v23.155
  *   ② 00-home — 게스트 홈 · 목적 한 줄 · 샘플 일정 카드 · 넘침 0  (평가 컷 00-home)
  *   ③ 05h 해외 상세(오사카 · 랜드마크 1탭 직후) — TravelBar 한 줄 슬림 띠(data-compact=1 · h ≤ 40) · 첫 장소 카드 top ≤ 290 · 지도 카드 top ≤ 560 · 헤더 98~106 · 390/360 캡처
  *   ④ 05 페이월 기본 모달(접힘) — h ≤ 510/526 · details 1개 닫힘 · 가시 글자 < 400자 · 가치 한 줄 기본 숨김 · 3,900원 1곳 → 펼침(견본 버튼 → 가치 한 줄 → 기준 문단 '위 표' → 마지막 날 정산 → 약관 12사실) → 견본 리포트 05c-sample-report 캡처
@@ -390,5 +390,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.154 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.155 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

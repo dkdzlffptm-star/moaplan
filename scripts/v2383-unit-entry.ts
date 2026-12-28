@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
-  ok(pkg.version === '0.8.154', pkg.version);
+  ok(BUILD_TAG === 'v23.155', BUILD_TAG);
+  ok(pkg.version === '0.8.155', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -98,7 +98,7 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인 팩', '포토북 사진 담기']) {
     ok(block.includes(word), `칸 이름 '${word}' 가 없다`);
   }
-  ok(/\{tr\('2회↑', '2\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('3장↑', '3\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block), '무료 한도 → 무제한 대비가 없다');
+  ok(/\{tr\('2회 →', '2 →'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('3장 →', '3 →'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('30장 →', '30 →'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block), '무료 한도 → 무제한 대비가 없다');
   ok(/data-testid="pro-sample-report"/.test(previews) && /data-testid="pro-sample-offline"/.test(previews), '미리보기 알약 2개가 견본 줄에 없다');
   ok(!/pro-glance-row/.test(pro), "중복 '한눈에' 3행 표가 남았다");
   ok(/data-testid="pro-compare-glance"/.test(pro) && /data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-pass-free-box"/.test(pro) && !/pro-free-forever/.test(pro), '경계 카드 구조(기준 줄·계속 무료 2열 무료 칸)가 사라졌다');

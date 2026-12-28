@@ -57,8 +57,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
-  ok(pkg.version === '0.8.154', pkg.version);
+  ok(BUILD_TAG === 'v23.155', BUILD_TAG);
+  ok(pkg.version === '0.8.155', pkg.version);
   for (const name of ['verify:v23102:unit', 'verify:v23102', 'v23102-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -156,9 +156,9 @@ check("⑥ 페이월 무료 vs 팀 패스 비교 명확화 — 범례(pro-unlock
   const leg = pm.slice(legAt - 100, legAt + 420);
   ok(/tr\('무료', 'Free'\)/.test(leg) && /tr\('팀 패스', 'Team Pass'\)/.test(leg), '범례가 무료 → 팀 패스가 아니다');
   ok(/aria-hidden="true"> → <\/span>/.test(leg), '범례 화살표가 없다');
-  ok(/\{tr\('2회↑', '2\+'\)\}<\/span> <span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(pm), 'AI 코스 한도가 무료(회색)/패스(파랑)로 나뉘지 않았다');
-  ok(/\{tr\('3장↑', '3\+'\)\}<\/span> <span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(pm), '영수증 한도가 무료(회색)/패스(파랑)로 나뉘지 않았다');
-  ok(/\{tr\('30장↑', '30\+'\)\}<\/span> <span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(pm), '포토북 한도가 무료(회색)/패스(파랑)로 나뉘지 않았다');
+  ok(/\{tr\('2회 →', '2 →'\)\}<\/span> <span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(pm), 'AI 코스 한도가 무료(회색)/패스(파랑)로 나뉘지 않았다');
+  ok(/\{tr\('3장 →', '3 →'\)\}<\/span> <span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(pm), '영수증 한도가 무료(회색)/패스(파랑)로 나뉘지 않았다');
+  ok(/\{tr\('30장 →', '30 →'\)\}<\/span> <span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(pm), '포토북 한도가 무료(회색)/패스(파랑)로 나뉘지 않았다');
   ok(/font-bold text-ink-soft/.test(pm), '무료 한도 회색(ink-soft) 표기가 없다');
   /* 기존 문구·testid 계약 유지 */
   for (const keep of ['pro-pass-unlocks', 'pro-pass-free-box', 'pro-free-baseline', 'pro-status-now', 'pro-status-launch', 'pro-compare-glance', 'pro-pass-example']) {
@@ -166,7 +166,7 @@ check("⑥ 페이월 무료 vs 팀 패스 비교 명확화 — 범례(pro-unlock
   }
   const chk = read('scripts/v23102-check.mjs');
   ok(/pro-unlock-legend/.test(chk), '화면 검사가 범례를 확인하지 않는다');
-  return 'pro-unlock-legend (무료 → 팀 패스) · 2회↑/3장↑/30장↑ 회색 · 무제한 파랑 · 기존 문구·testid 유지(높이 증가 0)';
+  return 'pro-unlock-legend (무료 → 팀 패스) · 2회 →/3장 →/30장 → 회색 · 무제한 파랑 · 기존 문구·testid 유지(높이 증가 0)';
 });
 
 /* ⑦ */

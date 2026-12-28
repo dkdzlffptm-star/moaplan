@@ -105,7 +105,7 @@ try {
     await openPlanMap(p, /성수동/);
     const read = () => p.evaluate(() => {
       const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), right: Math.round(r.right), href: el.getAttribute('href') ?? '' }; };
-      /* v23.154 ① — 해외는 도크 알약(map-external-directions) 하나가 동선 전체 길찾기를 맡는다. */
+      /* v23.155 ① — 해외는 도크 알약(map-external-directions) 하나가 동선 전체 길찾기를 맡는다. */
       return { row: document.querySelectorAll('[data-testid="map-directions-apps"]').length, rowText: (document.querySelector('[data-testid="map-directions-apps"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(), naver: box('map-directions-app-naver'), kakao: box('map-directions-app-kakao'), google: box('map-directions-app-google'), ext: box('map-external-directions'), googleFull: document.querySelectorAll('[data-testid="map-google-route"]').length, scope: document.querySelector('[data-map-scope]')?.getAttribute('data-map-scope') ?? null, scrollW: document.documentElement.scrollWidth };
     });
     const A = await read();
@@ -119,7 +119,7 @@ try {
     await openPlanMap(p, /오사카/);
     const O = await read();
     record(
-      '①-b 03-map 해외 오사카(v23.154) — 도크 알약 하나(외부 지도 길찾기 · 36px · googleRoute 경유지 포함) · 지도 앱으로 줄 0 · 풀폭 0 · 넘침 0',
+      '①-b 03-map 해외 오사카(v23.155) — 도크 알약 하나(외부 지도 길찾기 · 36px · googleRoute 경유지 포함) · 지도 앱으로 줄 0 · 풀폭 0 · 넘침 0',
       O.scope === 'overseas' && O.row === 0 && O.naver === null && O.kakao === null && O.google === null && O.googleFull === 0 && Boolean(O.ext) && O.ext?.h === 36 && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(O.ext?.href ?? '') && /waypoints=|origin=/.test(O.ext?.href ?? '') && (O.ext?.right ?? 9999) <= 390 && (O.scrollW ?? 999) <= 390,
       `scope=${O.scope} · row=${O.row} · ext h=${O.ext?.h} ${String(O.ext?.href).slice(0, 62)}… · googleFull=${O.googleFull} · scrollW=${O.scrollW}`,
     );
@@ -272,7 +272,7 @@ try {
         return { price: price ? { t: Math.round(pr.top), b: Math.round(pr.bottom) } : null, now: box('pro-status-now'), chip: box('pro-cta-beta-chip'), cta: box('pro-trial-start'), hint: box('pro-iphone-webapp-hint'), restore: box('pro-restore'), vh: window.innerHeight, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `⑤-${w} 05-paywall 하단(v23.154 ② 계약 갱신 — 아이폰 힌트는 약관 안으로 · 접힘엔 가운데 '패스 복원' 32px 하나) · CTA 아래 · 가격·조건 모두 첫 화면 안 · 넘침 0`,
+        `⑤-${w} 05-paywall 하단(v23.155 ② 계약 갱신 — 아이폰 힌트는 약관 안으로 · 접힘엔 가운데 '패스 복원' 32px 하나) · CTA 아래 · 가격·조건 모두 첫 화면 안 · 넘침 0`,
         Boolean(P.cta && P.now && P.chip && P.price && P.restore) && P.hint === null && P.restore?.h === 32 && (P.restore?.top ?? 0) >= (P.cta?.bottom ?? 9999) && Math.abs(((P.restore?.left ?? 0) + (P.restore?.right ?? 0)) / 2 - w / 2) <= 6 && (P.price?.b ?? 9999) <= (P.vh ?? 844) && (P.now?.bottom ?? 9999) <= (P.vh ?? 844) && (P.chip?.bottom ?? 9999) <= (P.vh ?? 844) && (P.cta?.bottom ?? 9999) <= (P.vh ?? 844) && (P.restore?.right ?? 9999) <= w && (P.scrollW ?? 999) <= w,
         P.restore ? `hint=none · restore ${P.restore.left}~${P.restore.right}@${P.restore.top}~${P.restore.bottom} h=${P.restore.h} · cta ${P.cta?.top}~${P.cta?.bottom} · price bottom=${P.price?.b} · vh=${P.vh} · scrollW=${P.scrollW}` : '복원 링크 없음',
       );

@@ -590,7 +590,7 @@ export function RouteMap({
   return (
     <div ref={rootRef} className="card overflow-hidden">
       <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F7] px-3 py-2">
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1.5 max-[380px]:gap-1">
           <MapIcon size={15} className="shrink-0 text-brand" />
           {/* v23.39: 390px 에서 `Day 1 이동 동…` 으로 단어 중간이 잘렸다 — 보이는 제목을 `Day 1 동선 지도`로 줄이고
               전체 문구는 title·aria-label 로 남긴다(지도 자체 라벨은 그대로 '이동 동선 지도'). */}

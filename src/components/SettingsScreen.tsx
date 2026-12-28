@@ -15,6 +15,7 @@ import {
   Globe2,
   Info,
   LifeBuoy,
+  LogIn,
   Mail,
   MessageCircleQuestion,
   Monitor,
@@ -29,6 +30,8 @@ import {
   UserRound,
 } from 'lucide-react';
 import { BottomNav } from './BottomNav';
+import { GoogleGIcon } from './ui/GoogleGIcon';
+import { kakaoLoginAvailable, startKakaoLogin } from '../lib/kakaoLogin';
 import { LegalModal } from './LegalModal';
 import { ProModal } from './ProModal';
 import { Modal } from './ui/Modal';
@@ -239,6 +242,24 @@ export function SettingsScreen({
         'error',
       );
     } finally {
+      setLinking(false);
+    }
+  };
+
+  /**
+   * v23.155 ① — 06a 백업 카드 2단계 카카오 로그인(GuestSaveSheet 와 같은 startKakaoLogin).
+   * VITE_KAKAO_REST_API_KEY · Supabase 설정이 실제로 있을 때만(kakaoLoginAvailable) 버튼이 보인다.
+   * 카카오는 게스트 일정을 승계하지 않고 새 계정으로 시작한다 — 라벨에 그 사실을 적는다(자동 이관 보류 유지).
+   */
+  const signInKakao = () => {
+    setLinking(true);
+    try {
+      startKakaoLogin();
+    } catch (error) {
+      toast.show(
+        error instanceof Error ? error.message : tr('카카오 로그인을 시작하지 못했어요.', "Couldn't start Kakao sign-in."),
+        'error',
+      );
       setLinking(false);
     }
   };
@@ -704,7 +725,7 @@ export function SettingsScreen({
                     <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200">
                       2/2
                     </span>
-                    <Smartphone size={15} aria-hidden="true" />
+                    <GoogleGIcon size={15} />
                     {linking ? tr('연결 중…', 'Linking…') : t('me.guestWarnCta')}
                   </button>
                 ) : (
@@ -897,83 +918,162 @@ export function SettingsScreen({
                */}
             </>
           )}
-          <div className="mt-2.5 grid grid-cols-2 gap-2" data-backup-primary={backupSavePrimary ? 'save' : 'restore'}>
-            <button
-              type="button"
-              disabled={backupBusy === 'export'}
-              onClick={() => void exportBackup()}
-              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold disabled:opacity-60 ${
-                backupSavePrimary
-                  ? 'bg-brand text-white active:opacity-90'
-                  : 'bg-brand-50 text-brand ring-1 ring-brand-200 active:bg-white'
-              }`}
-              data-testid="me-backup-export"
-            >
-              <Download size={15} />
-              {backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : tr('백업 파일 저장', 'Save backup')}
-            </button>
-            <button
-              type="button"
-              disabled={backupBusy === 'restore'}
-              onClick={() => {
-                setRestoreFocus(false);
-                backupRef.current?.click();
-              }}
-              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold disabled:opacity-60 ${
-                backupSavePrimary
-                  ? 'bg-brand-50 text-brand ring-1 ring-brand-200 active:bg-white'
-                  : 'bg-brand text-white active:opacity-90'
-              } ${restoreFocus ? 'ring-2 ring-brand ring-offset-2' : ''}`}
-              data-testid="me-restore-file"
-              data-restore-focus={restoreFocus ? '1' : undefined}
-            >
-              <Upload size={15} />
-              {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
-            </button>
-          </div>
           {/*
-           * v23.154 ① — 06a 마이 백업·복원 카드 2단계 '로그인' 보완(디자인·UI 개편 22탄 · Gemini·Haiku).
-           * 카드 첫 줄 '게스트 일정: 백업 저장 → 로그인 → 여기서 복원'을 적으면서도 카드 안에는
-           * 1단계(저장)와 3단계(복원) 버튼만 있어 2단계 로그인 진입이 빠져 있었다(반쪽 수정 지적).
-           * 게스트에게만 2단계 로그인 버튼(Google 연결 — GuestSaveSheet·게스트 경고 카드와 같은 linkGoogle)을
-           * 한 줄 더 둔다. 주 버튼 위계(backupSavePrimary = user.is_guest → 저장이 주 버튼)는 그대로이고
-           * 로그인 버튼은 보조(흰 바탕·테두리) 톤이라 1단계 저장과 다투지 않는다. 데모(로컬 백엔드)에서는
-           * 계정 연결이 꺼져 있으므로 버튼 대신 같은 사실을 짧게 적는다(GuestSaveSheet 와 같은 규칙).
+           * v23.155 ① — 06a 마이 백업·복원 카드 1→2→3 동선(디자인·UI 개편 23탄 · Gemini).
+           * v23.154 에서 2단계 '로그인' 자리를 더했지만, 1단계 저장(좌)·3단계 복원(우)이 한 줄에 있고 2단계가
+           * 그 아래라 시선이 1 → 3 → 2 로 꺾였다. 게스트에게는 세 버튼을 **위에서 아래로 ① 저장 → ② 로그인 → ③ 복원**
+           * 순서로 세로 배치하고, 단계 번호를 모든 버튼에 같은 모양(원형 번호 배지)으로 붙여 흐름을 한눈에 읽게 한다.
+           * 2단계 Google 로그인은 스마트폰 모양 대신 공식 스타일 Google 'G' 4색 SVG(GoogleGIcon)로 어느 계정인지 분명히 한다.
+           * 주 버튼 위계(backupSavePrimary = user.is_guest → 1단계 저장이 주 버튼)는 그대로다.
+           * 로그인 계정(게스트 이전 포함)은 세로 흐름이 필요 없으니 기존 2열 그리드(저장·복원)를 유지한다.
+           * 데모(로컬 백엔드)에서는 로그인 버튼 대신 같은 자리(①과 ③ 사이)에 '2' 번호 안내 문단(me-backup-login-demo-note)을 둬
+           * 1→2→3 순서가 데모에서도 깨지지 않는다.
            */}
-          {user.is_guest &&
-            (dataMode === 'supabase' ? (
+          {user.is_guest ? (
+            <div className="mt-2.5 space-y-2" data-backup-primary={backupSavePrimary ? 'save' : 'restore'} data-testid="me-backup-flow">
               <button
                 type="button"
-                disabled={linking}
-                onClick={() => void linkGoogle()}
-                className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:cursor-not-allowed disabled:opacity-60"
-                data-testid="me-backup-login"
-                data-step="2"
-                aria-label={tr('2단계 — Google로 로그인해 계정으로 옮겨요', 'Step 2 — sign in with Google to move to an account')}
+                disabled={backupBusy === 'export'}
+                onClick={() => void exportBackup()}
+                className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold disabled:opacity-60 ${
+                  backupSavePrimary
+                    ? 'bg-brand text-white active:opacity-90'
+                    : 'bg-brand-50 text-brand ring-1 ring-brand-200 active:bg-white'
+                }`}
+                data-testid="me-backup-export"
+                data-step="1"
               >
                 <span
-                  className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
+                  className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
+                    backupSavePrimary ? 'bg-white text-brand' : 'bg-white text-brand ring-1 ring-brand-200'
+                  }`}
                   aria-hidden="true"
                 >
-                  2
+                  1
                 </span>
-                <Smartphone size={15} aria-hidden="true" />
-                {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                <Download size={15} aria-hidden="true" />
+                {backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : tr('백업 파일 저장', 'Save backup')}
               </button>
-            ) : (
-              <p
-                className="mt-2 flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-[#F4F5F7] px-2 text-[12px] font-semibold leading-snug text-ink-soft"
-                data-testid="me-backup-login-demo-note"
+              {dataMode === 'supabase' ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={linking}
+                    onClick={() => void linkGoogle()}
+                    className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:cursor-not-allowed disabled:opacity-60"
+                    data-testid="me-backup-login"
+                    data-step="2"
+                    aria-label={tr('2단계 — Google로 로그인해 계정으로 옮겨요', 'Step 2 — sign in with Google to move to an account')}
+                  >
+                    <span
+                      className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
+                      aria-hidden="true"
+                    >
+                      2
+                    </span>
+                    <GoogleGIcon size={15} />
+                    {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                  </button>
+                  {kakaoLoginAvailable && (
+                    <button
+                      type="button"
+                      disabled={linking}
+                      onClick={signInKakao}
+                      className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] px-2 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
+                      data-testid="me-backup-login-kakao"
+                      data-step="2"
+                      aria-label={tr('2단계 — 카카오로 로그인, 새 계정으로 시작', 'Step 2 — sign in with Kakao, starts a new account')}
+                    >
+                      <span
+                        className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#191919]/10 px-1 text-[12px] font-black leading-none text-[#191919]"
+                        aria-hidden="true"
+                      >
+                        2
+                      </span>
+                      <LogIn size={15} aria-hidden="true" />
+                      {tr('카카오로 로그인 (새 계정으로 시작)', 'Sign in with Kakao (new account)')}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <p
+                  className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#F4F5F7] px-2 text-[12px] font-semibold leading-snug text-ink-soft"
+                  data-testid="me-backup-login-demo-note"
+                  data-step="2"
+                >
+                  <span
+                    className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white px-1 text-[12px] font-black leading-none text-ink-soft ring-1 ring-[#D5DBE3]"
+                    aria-hidden="true"
+                  >
+                    2
+                  </span>
+                  {tr('2단계 로그인은 데모에서 꺼져 있어요', 'Step 2 sign-in is off in this demo')}
+                </p>
+              )}
+              <button
+                type="button"
+                disabled={backupBusy === 'restore'}
+                onClick={() => {
+                  setRestoreFocus(false);
+                  backupRef.current?.click();
+                }}
+                className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold disabled:opacity-60 ${
+                  backupSavePrimary
+                    ? 'bg-brand-50 text-brand ring-1 ring-brand-200 active:bg-white'
+                    : 'bg-brand text-white active:opacity-90'
+                } ${restoreFocus ? 'ring-2 ring-brand ring-offset-2' : ''}`}
+                data-testid="me-restore-file"
+                data-step="3"
+                data-restore-focus={restoreFocus ? '1' : undefined}
               >
                 <span
-                  className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white px-1 text-[12px] font-black leading-none text-ink-soft ring-1 ring-[#D5DBE3]"
+                  className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
+                    backupSavePrimary ? 'bg-white text-brand ring-1 ring-brand-200' : 'bg-brand-50 text-brand ring-1 ring-brand-200'
+                  }`}
                   aria-hidden="true"
                 >
-                  2
+                  3
                 </span>
-                {tr('2단계 로그인은 데모에서 꺼져 있어요', 'Step 2 sign-in is off in this demo')}
-              </p>
-            ))}
+                <Upload size={15} aria-hidden="true" />
+                {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
+              </button>
+            </div>
+          ) : (
+            <div className="mt-2.5 grid grid-cols-2 gap-2" data-backup-primary={backupSavePrimary ? 'save' : 'restore'}>
+              <button
+                type="button"
+                disabled={backupBusy === 'export'}
+                onClick={() => void exportBackup()}
+                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold disabled:opacity-60 ${
+                  backupSavePrimary
+                    ? 'bg-brand text-white active:opacity-90'
+                    : 'bg-brand-50 text-brand ring-1 ring-brand-200 active:bg-white'
+                }`}
+                data-testid="me-backup-export"
+              >
+                <Download size={15} />
+                {backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : tr('백업 파일 저장', 'Save backup')}
+              </button>
+              <button
+                type="button"
+                disabled={backupBusy === 'restore'}
+                onClick={() => {
+                  setRestoreFocus(false);
+                  backupRef.current?.click();
+                }}
+                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-bold disabled:opacity-60 ${
+                  backupSavePrimary
+                    ? 'bg-brand-50 text-brand ring-1 ring-brand-200 active:bg-white'
+                    : 'bg-brand text-white active:opacity-90'
+                } ${restoreFocus ? 'ring-2 ring-brand ring-offset-2' : ''}`}
+                data-testid="me-restore-file"
+                data-restore-focus={restoreFocus ? '1' : undefined}
+              >
+                <Upload size={15} />
+                {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
+              </button>
+            </div>
+          )}
           <input
             ref={backupRef}
             type="file"

@@ -1087,9 +1087,9 @@ try {
       await p.waitForTimeout(400);
       const L = await readLegend();
       const c0 = L.cells[0]; const c1 = L.cells[1]; const c4 = L.cells[4];
-      const okLegend = Boolean(L.legend && L.legend && c0 && c1 && c4) && /^무료 → 팀 패스$/.test(L.legend?.text ?? '') && L.legend?.fs === 12 && (L.legend?.h ?? 99) <= 16 && L.title === '패스에서 열려요' && c0.text === 'AI 코스 2회↑ 무제한' && c1.text === '영수증 3장↑ 무제한' && c4.text === '포토북 사진 담기 30장↑ 무제한' && c0.last.length === 2 && c0.last[0].t === '2회↑' && c0.last[1].t === '무제한' && /rgb\(78, 89, 104\)/.test(c0.last[0].color) && /rgb/.test(c0.last[1].color) && c0.last[0].color !== c0.last[1].color && c0.last[0].weight === '700' && c0.last[1].weight === '800' && c1.last[0].t === '3장↑' && c4.last[0].t === '30장↑' && (w === 360 || (L.glanceBottom ?? 9999) <= (L.ctaTop ?? 0) - 20) && (L.scrollW ?? 999) <= w;
+      const okLegend = Boolean(L.legend && L.legend && c0 && c1 && c4) && /^무료 → 팀 패스$/.test(L.legend?.text ?? '') && L.legend?.fs === 12 && (L.legend?.h ?? 99) <= 16 && L.title === '패스에서 열려요' && c0.text === 'AI 코스 2회 → 무제한' && c1.text === '영수증 3장 → 무제한' && c4.text === '포토북 사진 담기 30장 → 무제한' && c0.last.length === 2 && c0.last[0].t === '2회 →' && c0.last[1].t === '무제한' && /rgb\(78, 89, 104\)/.test(c0.last[0].color) && /rgb/.test(c0.last[1].color) && c0.last[0].color !== c0.last[1].color && c0.last[0].weight === '700' && c0.last[1].weight === '800' && c1.last[0].t === '3장 →' && c4.last[0].t === '30장 →' && (w === 360 || (L.glanceBottom ?? 9999) <= (L.ctaTop ?? 0) - 20) && (L.scrollW ?? 999) <= w;
       record(
-        (w === 390 ? '⑲-1 390px' : '⑲-2 360px') + " — 페이월 비교 명확화: '패스에서 열려요' 같은 줄 오른쪽 범례 '무료 → 팀 패스'(12px) · 무료 한도(2회↑·3장↑·30장↑) ink-soft 700 / 패스(무제한) 파랑 800 · 기존 문구·2열 5칸 유지 · 카드 ≤ CTA 위 · 넘침 0",
+        (w === 390 ? '⑲-1 390px' : '⑲-2 360px') + " — 페이월 비교 명확화: '패스에서 열려요' 같은 줄 오른쪽 범례 '무료 → 팀 패스'(12px) · 무료 한도(2회 →·3장 →·30장 →) ink-soft 700 / 패스(무제한) 파랑 800 · 기존 문구·2열 5칸 유지 · 카드 ≤ CTA 위 · 넘침 0",
         okLegend,
         L.legend ? `legend "${L.legend.text}" fs=${L.legend.fs} h=${L.legend.h} · cells ${L.cells.map((c) => `"${c.text}"`).join(' | ')} · c0 ${c0?.last?.map((x) => x.t + ' ' + x.color + ' w' + x.weight).join(' / ')} · glanceBottom ${L.glanceBottom} ≤ CTA ${L.ctaTop} · scrollW=${L.scrollW}` : '페이월 없음',
       );

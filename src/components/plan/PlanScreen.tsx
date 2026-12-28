@@ -2297,7 +2297,7 @@ export function PlanScreen({
           <div className="min-w-0 flex-1 px-0.5">
             {/* 긴 일정 제목은 두 줄까지 보여 준다 — 한 줄 자르면 어떤 여행인지 구분이 안 된다.
                 v23.128 ④ — 360px 대역에서는 15px 로 1px 줄인다('성수동 실내 데이트 5시간' 같은 제목이 360 에서 두 줄로 내려앉지 않게). */}
-            <h1 className="line-clamp-2 break-keep text-[16px] font-extrabold leading-tight tracking-tight text-ink max-[380px]:text-[15px]">
+            <h1 className="line-clamp-2 break-keep text-balance text-[16px] font-extrabold leading-tight tracking-tight text-ink max-[380px]:text-[15px]">
               {plan.title}
             </h1>
             {/* v23.145 ① — 상세 헤더 날짜 줄도 홈과 같은 planDateLine 규칙(당일이면 '· 당일' 꼬리 없이 날짜만). */}
@@ -2486,11 +2486,14 @@ export function PlanScreen({
               title={tr('여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Travel mode · turns on local time, rates, weather and flights')}
             >
               {/*
-               * v23.53 ① — '여행 모드' 글자를 화면에서 빼고 비행기 아이콘으로 바꿨다.
+               * v23.153 ① — '여행 모드' 글자를 화면에서 빼고 아이콘으로 바꿨다.
                * 라벨 글자(85px)가 목적지 이름을 밀어내던 가장 큰 요소였고(390px 실측),
                * 켜짐/꺼짐은 스위치와 아이콘 색으로 읽힌다. 읽기 도구에는 `sr-only` 로 같은 글자를 남긴다.
+               * v23.155 ③ — 비행기(Plane)는 한국 모바일에서 '비행기 탑승 모드(네트워크 차단)'로 읽히기 쉽다.
+               * 여행 모드가 켜면 보여 주는 것(현지 시각·환율·날씨·항공편)에 맞는 지구본(Globe2)으로 바꾼다
+               * — 크기·상태 색·testid(plan-travel-icon)·72×32 계약은 그대로다.
                */}
-              <Plane size={12} aria-hidden data-testid="plan-travel-icon" className={plan.travel_mode ? 'text-brand-700' : 'text-ink-mute'} />
+              <Globe2 size={12} aria-hidden data-testid="plan-travel-icon" className={plan.travel_mode ? 'text-brand-700' : 'text-ink-mute'} />
               <span className="sr-only">{t('plan.travelMode')}</span>
               <Switch checked={plan.travel_mode} onChange={toggleTravel} label={t('plan.travelMode')} />
             </label>

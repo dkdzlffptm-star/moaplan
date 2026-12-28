@@ -1413,8 +1413,8 @@ try {
     return unlocks ? [...unlocks.querySelectorAll('li')].map((li) => (li.innerText ?? '').replace(/\s+/g, ' ').trim()) : [];
   });
   rec(
-    "⑥ 라이브 경계 카드 — 기능 단위 2열 대비(코스 2회↑ 무제한 · 영수증 3장↑ 무제한 · 정산 리포트 CSV·PDF · 오프라인팩 저장·열람 · 포토북 30장↑ 무제한) · 단축 문구로 카드 CTA 위",
-    passItems.length === 5 && [/^AI 코스\s*2회↑ 무제한$/, /^영수증\s*3장↑ 무제한$/, /^정산 리포트\s*CSV·PDF$/, /^오프라인팩\s*저장·열람$/, /^포토북 사진 담기\s*30장↑ 무제한$/].every((re) => passItems.some((t) => re.test(t))) && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
+    "⑥ 라이브 경계 카드 — 기능 단위 2열 대비(코스 2회 → 무제한 · 영수증 3장 → 무제한 · 정산 리포트 CSV·PDF · 오프라인팩 저장·열람 · 포토북 30장 → 무제한) · 단축 문구로 카드 CTA 위",
+    passItems.length === 5 && [/^AI 코스\s*2회 → 무제한$/, /^영수증\s*3장 → 무제한$/, /^정산 리포트\s*CSV·PDF$/, /^오프라인팩\s*저장·열람$/, /^포토북 사진 담기\s*30장 → 무제한$/].every((re) => passItems.some((t) => re.test(t))) && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
     `항목 ${passItems.length}개 · 카드 아래 ${pro?.glanceBottom} ≤ CTA ${pro?.ctaTop} · ${passItems.join(' / ').slice(0, 100)}`,
   );
   /* v23.110 ④ — 무료 → 팀 패스 범례 + 무료 한도 회색/패스 파랑 분리 */
@@ -1427,8 +1427,8 @@ try {
     return { text: (leg.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(getComputedStyle(leg).fontSize), last2, scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "⑥f 라이브 페이월 무료 vs 팀 패스 명확화 — 범례 '무료 → 팀 패스'(12px) · 무료 한도(2회↑) 회색 700 / 패스(무제한) 파랑 800 · 넘침 0",
-    Boolean(legendLive) && legendLive?.text === '무료 → 팀 패스' && legendLive?.fs === 12 && legendLive?.last2?.length === 2 && legendLive.last2[0].t === '2회↑' && legendLive.last2[1].t === '무제한' && legendLive.last2[0].c !== legendLive.last2[1].c && legendLive.last2[0].w === '700' && legendLive.last2[1].w === '800' && (legendLive?.scrollW ?? 999) <= 390,
+    "⑥f 라이브 페이월 무료 vs 팀 패스 명확화 — 범례 '무료 → 팀 패스'(12px) · 무료 한도(2회 →) 회색 700 / 패스(무제한) 파랑 800 · 넘침 0",
+    Boolean(legendLive) && legendLive?.text === '무료 → 팀 패스' && legendLive?.fs === 12 && legendLive?.last2?.length === 2 && legendLive.last2[0].t === '2회 →' && legendLive.last2[1].t === '무제한' && legendLive.last2[0].c !== legendLive.last2[1].c && legendLive.last2[0].w === '700' && legendLive.last2[1].w === '800' && (legendLive?.scrollW ?? 999) <= 390,
     legendLive ? `legend "${legendLive.text}" fs=${legendLive.fs} · ${legendLive.last2.map((x) => x.t + ' ' + x.c + ' w' + x.w).join(' / ')} · scrollW=${legendLive.scrollW}` : '범례 없음',
   );
   /* v23.98 ④ — '패스에서 열려요' 마지막 포토북 행이 2열 규격(같은 높이 두 칸)으로 앉았는지 실측 */
@@ -1444,7 +1444,7 @@ try {
   });
   rec(
     "⑥-3 라이브 페이월 '패스에서 열려요' 포토북 행 정렬 통일 — 다른 칸과 같은 한 칸(24px·흰 배경·라운드 · justify-between)으로 라벨은 첫 열 왼쪽선·값은 둘째 열 오른쪽선에 · 문구 그대로",
-    Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 1 && photoRow.cells[0].h === 24 && photoRow.cells[0].radius >= 4 && photoRow.cells[0].bg === 'rgb(255, 255, 255)' && photoRow.cells[0].justify === 'space-between' && photoRow.cells[0].left === photoRow.col[0]?.left && photoRow.cells[0].right === photoRow.col[1]?.right && photoRow.cells[0].text === '포토북 사진 담기 30장↑ 무제한' && photoRow.lastText === '포토북 사진 담기 30장↑ 무제한' && photoRow.inner.length === 3 && photoRow.inner[0].t === '포토북 사진 담기' && Math.abs(photoRow.inner[0].left - (photoRow.col[0]?.left ?? 0)) <= 8 && photoRow.inner[1].t === '30장↑' && photoRow.inner[2].t === '무제한' && Math.abs(photoRow.inner[2].right - (photoRow.col[1]?.right ?? 0)) <= 8 && (photoRow.lastH ?? 99) <= 26 && (photoRow.rowHeights ?? []).every((h) => h <= 28),
+    Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 1 && photoRow.cells[0].h === 24 && photoRow.cells[0].radius >= 4 && photoRow.cells[0].bg === 'rgb(255, 255, 255)' && photoRow.cells[0].justify === 'space-between' && photoRow.cells[0].left === photoRow.col[0]?.left && photoRow.cells[0].right === photoRow.col[1]?.right && photoRow.cells[0].text === '포토북 사진 담기 30장 → 무제한' && photoRow.lastText === '포토북 사진 담기 30장 → 무제한' && photoRow.inner.length === 3 && photoRow.inner[0].t === '포토북 사진 담기' && Math.abs(photoRow.inner[0].left - (photoRow.col[0]?.left ?? 0)) <= 8 && photoRow.inner[1].t === '30장 →' && photoRow.inner[2].t === '무제한' && Math.abs(photoRow.inner[2].right - (photoRow.col[1]?.right ?? 0)) <= 8 && (photoRow.lastH ?? 99) <= 26 && (photoRow.rowHeights ?? []).every((h) => h <= 28),
     photoRow ? `li ${photoRow.count}개 · li 높이 [${photoRow.rowHeights.join(',')}] · 마지막 한 칸 ${photoRow.cells[0]?.left}~${photoRow.cells[0]?.right} h=${photoRow.cells[0]?.h} justify=${photoRow.cells[0]?.justify} "${photoRow.cells[0]?.text}" · inner ${photoRow.inner.map((x) => `${x.t}@${x.left}~${x.right}`).join(' | ')} · col ${photoRow.col.map((c) => c ? `${c.left}~${c.right}` : 'x').join(' / ')}` : '포토북 행 없음',
   );
   const payPills = await p.evaluate(() => {

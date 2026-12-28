@@ -122,7 +122,7 @@ try {
         money: (visText.match(/3,900원/g) ?? []).length,
         details,
         baseline: box('pro-free-baseline'), unlocks: box('pro-pass-unlocks'), free: box('pro-pass-free-box'), vs: box('pro-vs-alt'), glance: box('pro-compare-glance'),
-        /* v23.154 02 — 닫힌 details 안의 pro-vs-alt 은 레이아웃 상자가 남을 수 있어 checkVisibility 로 실제 보임을 가른다. */
+        /* v23.155 02 — 닫힌 details 안의 pro-vs-alt 은 레이아웃 상자가 남을 수 있어 checkVisibility 로 실제 보임을 가른다. */
         vsVisible: (() => { const el = document.querySelector('[data-testid="pro-vs-alt"]'); return el ? el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : null; })(),
         basis: box('pro-free-basis'), paid: box('pro-pass-paid-box'), report: box('pro-sample-report'), offline: box('pro-sample-offline'), groups: box('pro-terms-groups'),
         cta: box('pro-trial-start'),
@@ -150,12 +150,12 @@ try {
       record(
         `①-${w} 05 혜택 2열 5칸 리듬 — 5칸 h 24 · 5번째(포토북) 가운데 정렬(justify-content center · gap 6px · 전 justify-between) · 문구 그대로 · 상태 띠 rgb(244,247,251) · 계속 무료 h ≤ 22 · 베타 1 · 3,900원 1`,
         P.cells.length === 5 && P.cells.every((c) => c.h === 24) && P.cells.slice(0, 4).every((c) => c.justifyContent === 'space-between') &&
-          c5?.justifyContent === 'center' && c5?.gap === '6px' && c5?.text === '포토북 사진 담기 30장↑ 무제한' &&
+          c5?.justifyContent === 'center' && c5?.gap === '6px' && c5?.text === '포토북 사진 담기 30장 → 무제한' &&
           P.baseline?.bg === 'rgb(244, 247, 251)' && P.baseline?.bb === '1px' && (P.baseline?.h ?? 99) <= 24 && (P.free?.h ?? 99) <= 22 && P.betaVisible === 1 && P.money === 1,
         `칸 ${P.cells.map((c) => `${c.h}/${c.justifyContent}${c.gap ? '(' + c.gap + ')' : ''}`).join(' ')} · 5번째 "${c5?.text}" · 띠 ${P.baseline?.h}px ${P.baseline?.bg} · 무료줄 ${P.free?.h}px · 베타 ${P.betaVisible} · 3,900원 ${P.money}`,
       );
       record(
-        `①-${w} 05 가치 한 줄(pro-vs-alt)은 v23.154 기본(접힘) 화면에 복원 — 격자 바로 아래 · 계속 무료 줄 위 · 12px 한 줄 · 클리핑 0`,
+        `①-${w} 05 가치 한 줄(pro-vs-alt)은 v23.155 기본(접힘) 화면에 복원 — 격자 바로 아래 · 계속 무료 줄 위 · 12px 한 줄 · 클리핑 0`,
         P.vsVisible === true && /카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지/.test(P.dialog ? (await p.evaluate(() => document.querySelector('[role="dialog"]')?.innerText ?? '')) : '') && (P.vs?.t ?? 0) >= (P.gridBottom ?? 99999) - 2 && (P.vs?.b ?? 99999) <= (P.free?.t ?? 0) + 2 && (P.vs?.sh ?? 999) <= (P.vs?.h ?? 0) + 1,
         `vsVisible=${P.vsVisible} · 격자 끝 ${P.gridBottom} → vs ${P.vs?.t}~${P.vs?.b} → 계속 무료 ${P.free?.t}`,
       );
@@ -317,7 +317,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`③ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.154' && PKG_TAG === 'v23.154' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`③ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.155' && PKG_TAG === 'v23.155' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 

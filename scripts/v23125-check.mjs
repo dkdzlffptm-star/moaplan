@@ -200,7 +200,7 @@ try {
         Boolean(!S.finish && !S.help && S.note && !S.next && S.steps && S.path && S.safe) && S.note?.fs === 13 &&
           /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(S.note?.text ?? '') && S.progress === null &&
           (S.path?.t ?? 0) >= (S.note?.b ?? 9999) - 1 &&
-          S.count12 === 2 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
+          S.count12 === 3 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · note ${S.note?.fs}px · next ${S.next?.fs}px · finish ${S.finish?.fs}px @${S.finish?.t} · 1/2×${S.count12} · scrollW=${S.scrollW}`,
       );
       if (w === 390) await shot(p, '03-guest-sheet-compact-390');

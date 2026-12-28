@@ -45,7 +45,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   /* v23.58 · v23.59 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.154$/.test(BUILD_TAG), BUILD_TAG);
+  ok(/^v23\.155$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -156,7 +156,7 @@ check('⑨ PlanScreen — 상단 컨트롤 한 띠(계약 testid 유지)', () =>
   ok(/aria-pressed=\{liveOn\}/.test(p), '도착 현황 aria-pressed 가 사라졌다');
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(p), '여행 모드 스위치 계약이 바뀌었다');
   ok(/<span className="sr-only">\{t\('plan\.travelMode'\)\}<\/span>/.test(p), '읽기 도구용 라벨이 없다');
-  ok(/<Plane size=\{12\} aria-hidden/.test(p), '여행 모드 아이콘이 없다');
+  ok(/<Globe2 size=\{12\} aria-hidden/.test(p), '여행 모드 아이콘이 없다');
   /* 두 컨트롤이 각자 테두리를 가지면 다시 두 알약으로 갈라진다. */
   const anchor = p.indexOf('data-testid="plan-top-controls"');
   const block = p.slice(Math.max(0, anchor - 300), anchor + 3200);

@@ -9,7 +9,7 @@
  *      누르면 setFailed(true) + onUnavailable() → MapView 가 OSM 기본 지도로 전환 · 44px 누름 띠 ·
  *      로딩 알약 위치·role=status·Loader2·막 유지(기본 지도 LeafletMap 은 그대로)
  *   ⑤ 페이월 '패스에서 열려요' 포토북 행 2열 리듬 — col-span-2 grid 2칸(24px 동일) ·
- *      '포토북 사진 담기' + '30장↑ 무제한' 문구 유지 · 격자·3,900원 1곳·testid 유지
+ *      '포토북 사진 담기' + '30장 → 무제한' 문구 유지 · 격자·3,900원 1곳·testid 유지
  *   ⑥ 게스트 시트 1/2 → 2/2 순서 불변 · 평가 보조 컷 02-guest-strip · 08-faq-toast 촬영 등록
  *   ⑦ 무료 원칙·보류 항목 불변
  *
@@ -45,8 +45,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
-  ok(pkg.version === '0.8.154', pkg.version);
+  ok(BUILD_TAG === 'v23.155', BUILD_TAG);
+  ok(pkg.version === '0.8.155', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -138,14 +138,14 @@ check("⑤ 페이월 '패스에서 열려요' 포토북 행 정렬 통일 — �
   ok(liAt > 0, '포토북 한 칸 li 가 없다');
   const liBlock = pro.slice(liAt, liAt + 620);
   ok((liBlock.match(/flex h-6 items-center justify-center/g) ?? []).length === 1, '포토북 li 안 칸이 h-6 justify-center 가 아니다(v23.151)');
-  ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구가 바뀌었다');
+  ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장 →', '30 →'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구가 바뀌었다');
   ok((pro.match(/h-6 items-center justify-(?:between|center)/g) ?? []).length >= 5, '칸 높이·정렬이 다른 줄과 같지 않다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
   for (const id of ['pro-pass-unlocks', 'pro-sample-previews', 'pro-compare-glance', 'pro-free-baseline', 'pro-trial-start']) {
     ok(pro.includes(`data-testid="${id}"`), `${id} 가 사라졌다`);
   }
-  return 'col-span-2 한 칸(justify-between 24px) · 포토북 사진 담기 + 30장↑ 무제한 · 3,900원 1곳 · testid 유지';
+  return 'col-span-2 한 칸(justify-between 24px) · 포토북 사진 담기 + 30장 → 무제한 · 3,900원 1곳 · testid 유지';
 });
 
 /* ⑥ */

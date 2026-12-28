@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.154', BUILD_TAG);
-  ok(pkg.version === '0.8.154', pkg.version);
+  ok(BUILD_TAG === 'v23.155', BUILD_TAG);
+  ok(pkg.version === '0.8.155', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -111,7 +111,7 @@ check("④ 지도 카드 — '대중교통·운전은 미계산' 한 줄 + 폴�
   /* v23.75 ② — 폴백 카드를 컴팩트하게: 고지 한 줄(py-1 · 11.5px) + 32px 동선 버튼. */
   ok(/px-2 py-0\.5/.test(notice) && /gap-1\b/.test(notice), '폴백 안내 카드 여백·크기가 컴팩트 계약과 다르다');
   ok(/data-testid="map-route-fallback-why"/.test(notice), '기존 sr-only 이유가 사라졌다');
-  /* v23.154 ① 계약 갱신 — 해외 풀폭 map-google-route 제거, 동선 전체 길찾기는 도크 알약(map-external-directions) 하나. */
+  /* v23.155 ① 계약 갱신 — 해외 풀폭 map-google-route 제거, 동선 전체 길찾기는 도크 알약(map-external-directions) 하나. */
   ok(!/data-testid="map-google-route"/.test(rm) && /data-testid="map-external-directions"/.test(rm), '동선 길찾기 진입(도크 알약)이 사라졌다');
   return '구간→외부 앱 길찾기 · 대중교통·운전 시간 미계산 · 폴백 카드 여백·title';
 });
@@ -128,7 +128,7 @@ check('⑤ 팀 패스 경계 카드 — 기능 단위 대비(무료 한도 → �
   for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인 팩', '포토북 사진 담기']) {
     ok(block.includes(word), `기능 단위 항목 '${word}' 가 없다`);
   }
-  ok(/↑/.test(block) && /무제한/.test(block) && /미리보기/.test(block) && /무료 미리보기/.test(block), '무료 한도 → 팀 패스 대비 문구가 없다');
+  ok(/→/.test(block) && /무제한/.test(block) && /미리보기/.test(block) && /무료 미리보기/.test(block), '무료 한도 → 팀 패스 대비 문구가 없다');
   /* 기존 계약(경계 카드 구조·기준 줄·3행) 유지 */
   ok(/data-testid="pro-compare-glance"/.test(pro), '경계 카드가 사라졌다');
   ok(/data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-pass-free-box"/.test(pro) && !/pro-free-forever/.test(pro), '기준 줄·계속 무료(2열 무료 칸)가 사라졌다');

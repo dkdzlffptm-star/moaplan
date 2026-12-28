@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronDown, CloudDownload, Info, LogIn, Smartphone, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, CloudDownload, Info, LogIn, X } from 'lucide-react';
+import { GoogleGIcon } from './ui/GoogleGIcon';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
@@ -308,14 +309,24 @@ export function GuestSaveSheet({
            * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
            * v23.81 ① — 두 줄로 늘어나던 경로를 한 줄 상자로 압축(중복 설명 제거)하고 12px 로 읽기 쉽게.
            */}
-          <p className="mt-1 text-[12px] leading-[18px] text-ink-soft" data-testid="guest-sheet-backup-path">
-            {/* v23.119 ④ — 처음 보는 사람도 1/2·2/2 단계와 같은 번호로 바로 따라가게: 줄 앞에 원 번호(1·2)를 그림으로 붙인다
-                (CSS ::before — innerText 는 그대로라 기존 문구·계약 불변). */}
-            <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-brand before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['1']">
-              {tr('다운로드 › moaplan-backup-날짜.json', 'Downloads › moaplan-backup-date.json')}
+          <p className="mt-1 space-y-0.5 text-[12px] leading-[18px] text-ink-soft" data-testid="guest-sheet-backup-path">
+            {/*
+             * v23.119 ④ — 경로 줄 앞에 단계 번호를 붙여 위 단계 칩과 이어 준다.
+             * v23.155 ④ — 번호 표식 통일(디자인·UI 개편 23탄 · Gemini): 경로 줄만 1·2 원형 숫자(❶·❷)를 쓰고
+             * 단계 칩·버튼은 1/2·2/2 를 쓰던 혼용을 없앴다 — 시트 안 모든 번호 표식을 `1/2`·`2/2` 한 가지 체계로 맞춘다.
+             * 경로 문구는 그대로다.
+             */}
+            <span className="flex items-center gap-1">
+              <span className="inline-flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200">
+                1/2
+              </span>
+              <span className="min-w-0 break-keep">{tr('다운로드 › moaplan-backup-날짜.json', 'Downloads › moaplan-backup-date.json')}</span>
             </span>
-            <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-[#576372] before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['2']">
-              {tr("마이 › '백업 파일에서 복원'", "My › 'Restore from backup file'")}
+            <span className="flex items-center gap-1">
+              <span className="inline-flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#F2F4F6] px-1 text-[12px] font-black leading-none text-ink-soft ring-1 ring-[#D5DBE3]">
+                2/2
+              </span>
+              <span className="min-w-0 break-keep">{tr("마이 › '백업 파일에서 복원'", "My › 'Restore from backup file'")}</span>
             </span>
           </p>
           {/* v23.126 ① — 경로 도움 줄(guest-sheet-path-help)을 걷었다. '다운로드 폴더·파일 선택 창' 사실은
@@ -490,7 +501,7 @@ export function GuestSaveSheet({
                     >
                       2/2
                     </span>
-                    <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                    <GoogleGIcon size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                   </button>
                   {kakaoLoginAvailable && (
                     <button
@@ -559,7 +570,7 @@ export function GuestSaveSheet({
                       >
                         2/2
                       </span>
-                      <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                      <GoogleGIcon size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                     </button>
                     {kakaoLoginAvailable && (
                       <button

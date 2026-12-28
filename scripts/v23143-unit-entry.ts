@@ -137,7 +137,7 @@ check('② 상태 글자색 토큰화 — ok.ink #0B6E3B(#E8F7EF 5.74:1) · warn
   const opv = code('src/components/plan/OfflinePackView.tsx');
   ok(/'#175FD6', '#C2410C', '#0B6E3B', '#6D28D9', '#B5480A', '#0E7490'/.test(opv), 'OfflinePackView DAY_COLORS 가 흰 글씨 AA 색이 아니다');
   const gss = code('src/components/GuestSaveSheet.tsx');
-  ok(/before:bg-\[#576372\]/.test(gss) && !/before:bg-\[#8B95A1\]/.test(gss), '게스트 시트 경로 ② 번호 원이 #576372 가 아니다');
+  ok(!/before:bg-\[#576372\]/.test(gss) && /rounded-full bg-\[#F2F4F6\] px-1 text-\[12px\] font-black leading-none text-ink-soft ring-1 ring-\[#D5DBE3\]/.test(gss) && />\s*2\/2\s*<\/span>/.test(gss), '게스트 시트 경로 2/2 번호 표식이 통일 배지(#F2F4F6 · ink-soft)가 아니다');
   return `ok.ink #0B6E3B ${contrast('#0B6E3B', '#E8F7EF').toFixed(2)}:1 · warn.ink #7A5200 ${contrast('#7A5200', '#FFF6E5').toFixed(2)}:1 · danger.ink #B92F2F ${contrast('#B92F2F', '#FFECEE').toFixed(2)}:1 · food #B5480A ${contrast('#B5480A', '#FFF1E8').toFixed(2)}:1 · sight #1F63D0 ${contrast('#1F63D0', '#EBF3FF').toFixed(2)}:1 · move #0B6E52 ${contrast('#0B6E52', '#E8F7F2').toFixed(2)}:1 · 옛 hex 0(${allSrc.length}파일) · 오프라인 팩·DAY_COLORS·경로 번호 원 #576372`;
 });
 
@@ -161,7 +161,7 @@ check('④ 게스트 저장 시트(09) 높이 다이어트 — 제목 mt-0.5 · 
   ok(/<h2 className="mt-0\.5 break-keep text-\[18px\] font-extrabold/.test(g), '제목 위 여백이 mt-0.5 가 아니다');
   ok(/className="mt-1\.5 border-t border-\[#EEF1F5\] pt-1\.5" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션 여백이 mt-1.5/pt-1.5 가 아니다');
   ok(!/data-testid="guest-sheet-next-step"/.test(g) && /data-testid="guest-sheet-steps"[\s\S]{0,140}role="status"/.test(g), '단계 칩 한 줄로의 구조 압축(v23.144: 다음 할 일 줄 제거)이 아니다');
-  ok(/className="mt-1 text-\[12px\] leading-\[18px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로 위 여백이 mt-1 이 아니다');
+  ok(/className="mt-1 space-y-0\.5 text-\[12px\] leading-\[18px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로 위 여백이 mt-1 이 아니다');
   ok(/className="mt-2 flex gap-2 bg-white" data-testid="guest-save-summary"/.test(g), '요약 줄(평평한 흰 한 줄)은 그대로여야 한다');
   return '제목 mt-1→0.5 · 안전 섹션 mt-2/pt-2→1.5 · 1단계 mt-1.5→1 · 경로 mt-1.5→1 · 시트 433→423(−10px) · 안전 카드 127→121 · 스크롤 0';
 });
@@ -185,8 +185,8 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.154$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.154', pkg.version);
+  ok(/^v23\.155$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.155', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23143:unit') && scripts.includes('verify:v23143') && scripts.includes('v23143-live-shots'), 'v23143 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23143:unit'].includes('v23143-unit-entry.ts'), 'unit 엔트리가 다르다');

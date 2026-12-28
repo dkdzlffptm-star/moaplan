@@ -490,7 +490,7 @@ try {
       const col = [lis[0], lis[1]].map((el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
       return { count: lis.length, lastText: (last.innerText ?? '').replace(/\s+/g, ' ').trim(), cells, col, lastH: Math.round(last.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
     });
-    const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 1 && photoRow.cells[0].h === 24 && photoRow.cells[0].radius === 0 && photoRow.cells[0].bg === 'rgba(0, 0, 0, 0)' && photoRow.cells[0].left === photoRow.col[0]?.left && photoRow.cells[0].right === photoRow.col[1]?.right && photoRow.cells[0].text === '포토북 사진 담기 30장↑ 무제한' && photoRow.lastText === '포토북 사진 담기 30장↑ 무제한' && (photoRow.lastH ?? 99) <= 26 && (photoRow.scrollW ?? 999) <= w;
+    const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 1 && photoRow.cells[0].h === 24 && photoRow.cells[0].radius === 0 && photoRow.cells[0].bg === 'rgba(0, 0, 0, 0)' && photoRow.cells[0].left === photoRow.col[0]?.left && photoRow.cells[0].right === photoRow.col[1]?.right && photoRow.cells[0].text === '포토북 사진 담기 30장 → 무제한' && photoRow.lastText === '포토북 사진 담기 30장 → 무제한' && (photoRow.lastH ?? 99) <= 26 && (photoRow.scrollW ?? 999) <= w;
     record(
       w === 390
         ? "②-3 390px — '패스에서 열려요' 포토북 행 정렬 통일(v23.110 ②): 다른 칸과 같은 한 칸(24px)으로 라벨 왼쪽·값 오른쪽 · 첫 열 왼쪽선~둘째 열 오른쪽선에 정렬 · 문구 유지 · 넘침 0"

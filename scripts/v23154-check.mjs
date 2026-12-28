@@ -1,5 +1,5 @@
 /**
- * v23.154 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
+ * v23.155 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
  *   ① 05h 헤더 여행 모드 비행기 토글 시각 분리 — 해외(여행 모드 켜짐): data-on=true · 옅은 브랜드 틴트(bg rgb(238,245,255) · ring brand-200) · 비행기 rgb(22,85,186)
  *      국내(꺼짐): data-on=false · 흰 바탕(rgb(255,255,255)) · 비행기 ink-mute rgb(87,99,114) · role=switch[aria-label=여행 모드] · 72×32 · 목적지 ≥ 240(390)/180(360) · 넘침 0
  *      지도 1곳 알약 '구글맵에서 보기' 아이콘 = ArrowUpRight(lucide-arrow-up-right ↗) · 구간 칩은 CornerUpRight 유지
@@ -9,7 +9,7 @@
  *      1·3단계 그리드 아래 · 하단 불릿 위 · 주 버튼 위계 유지(save 브랜드 채움 · restore brand-50 · data-backup-primary=save) · 카드 bottom ≤ 844
  *   ④ 05 게스트 저장 시트(백업 확인 상태) 압축 — '마지막 백업' 줄 0 · '파일이 없으면 다시 저장' 링크 0 · '파일 저장 확인됨 · 날짜' 1 · 다시 저장 주 버튼 1 · h ≤ 743
  *      04b 홈 하단 용어 '백업 파일 저장'(aria '백업 파일 저장 — 마이페이지에서') · '백업 내보내기' 0 · 32px 이상
- *   ⑤ 마이 버전 0.8.154 (v23.154) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.155 (v23.155) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23154
  */
@@ -307,11 +307,11 @@ try {
       });
       if (w === 390) await shot(p, '03-me-backup-login-step2-demo-390');
       record(
-        `③-${w} 06a 마이(게스트) — 2단계 자리(데모 안내 me-backup-login-demo-note · '2단계 로그인은 데모에서 꺼져 있어요' · h ≥ 32)가 1·3단계 그리드 아래 · 하단 불릿 위 · 위계 유지(save 브랜드 채움 rgb(23,95,214) · restore brand-50) · data-backup-primary=save · 카드 bottom ≤ ${h}(${B.cardBottom}) · 넘침 0`,
+        `③-${w} 06a 마이(게스트) — 2단계 자리(데모 안내 me-backup-login-demo-note · '2단계 로그인은 데모에서 꺼져 있어요' · h ≥ 32)가 1단계 저장 아래 · 3단계 복원 위(1→2→3 세로 흐름) · 위계 유지(save 브랜드 채움 rgb(23,95,214) · restore brand-50) · data-backup-primary=save · 카드 bottom ≤ ${h}(${B.cardBottom}) · 넘침 0`,
         B.primary === 'save' && B.save?.bg === 'rgb(23, 95, 214)' && B.restore?.bg === 'rgb(238, 245, 255)' && B.save?.h === 44 && B.restore?.h === 44 &&
           Boolean(B.note) && /2단계 로그인은 데모에서 꺼져 있어요/.test(B.note?.text ?? '') && (B.note?.h ?? 0) >= 32 && B.login === false &&
-          (B.note?.t ?? 0) >= (B.gridBottom ?? 9999) - 1 && (B.note?.b ?? 9999) <= (B.trial?.t ?? 0) + 1 && (B.cardBottom ?? 9999) <= h && B.scrollW <= w,
-        `primary=${B.primary} · save ${B.save?.h} bg=${B.save?.bg} · restore bg=${B.restore?.bg} · note "${(B.note?.text ?? '').slice(0, 30)}" h=${B.note?.h}@${B.note?.t} (grid.b ${B.gridBottom} · trial.t ${B.trial?.t}) · card.bottom=${B.cardBottom} · login=${B.login} · scrollW=${B.scrollW}`,
+          (B.note?.t ?? 0) >= (B.save?.b ?? 9999) - 1 && (B.note?.b ?? 9999) <= (B.restore?.t ?? 0) + 1 && (B.restore?.b ?? 0) <= (B.trial?.t ?? 0) + 1 && (B.cardBottom ?? 9999) <= h && B.scrollW <= w,
+        `primary=${B.primary} · save ${B.save?.t}~${B.save?.b} bg=${B.save?.bg} · note "${(B.note?.text ?? '').slice(0, 30)}" h=${B.note?.h}@${B.note?.t}~${B.note?.b} · restore ${B.restore?.t}~${B.restore?.b} bg=${B.restore?.bg} · trial.t ${B.trial?.t} · card.bottom=${B.cardBottom} · login=${B.login} · scrollW=${B.scrollW}`,
       );
     }
     await ctx.close();
@@ -389,7 +389,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.154' && PKG_TAG === 'v23.154' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.155' && PKG_TAG === 'v23.155' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -402,5 +402,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.154 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.155 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -674,8 +674,8 @@ try {
     return unlocks ? [...unlocks.querySelectorAll('li')].map((li) => (li.innerText ?? '').replace(/\s+/g, ' ').trim()) : [];
   });
   rec(
-    "⑥ 라이브 경계 카드 — 기능 단위 2열 대비(코스 2회↑ 무제한 · 영수증 3장↑ 무제한 · 정산 리포트 CSV·PDF · 오프라인팩 저장·열람 · 포토북 30장↑ 무제한) · 단축 문구로 카드 CTA 위",
-    passItems.length === 5 && [/^AI 코스\s*2회↑ 무제한$/, /^영수증\s*3장↑ 무제한$/, /^정산 리포트\s*CSV·PDF$/, /^오프라인팩\s*저장·열람$/, /^포토북 사진 담기\s*30장↑ 무제한$/].every((re) => passItems.some((t) => re.test(t))) && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
+    "⑥ 라이브 경계 카드 — 기능 단위 2열 대비(코스 2회 → 무제한 · 영수증 3장 → 무제한 · 정산 리포트 CSV·PDF · 오프라인팩 저장·열람 · 포토북 30장 → 무제한) · 단축 문구로 카드 CTA 위",
+    passItems.length === 5 && [/^AI 코스\s*2회 → 무제한$/, /^영수증\s*3장 → 무제한$/, /^정산 리포트\s*CSV·PDF$/, /^오프라인팩\s*저장·열람$/, /^포토북 사진 담기\s*30장 → 무제한$/].every((re) => passItems.some((t) => re.test(t))) && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
     `항목 ${passItems.length}개 · 카드 아래 ${pro?.glanceBottom} ≤ CTA ${pro?.ctaTop} · ${passItems.join(' / ').slice(0, 100)}`,
   );
   const payPills = await p.evaluate(() => {
