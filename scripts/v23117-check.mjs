@@ -105,7 +105,8 @@ try {
     await openPlanMap(p, /성수동/);
     const read = () => p.evaluate(() => {
       const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), right: Math.round(r.right), href: el.getAttribute('href') ?? '' }; };
-      return { row: document.querySelectorAll('[data-testid="map-directions-apps"]').length, rowText: (document.querySelector('[data-testid="map-directions-apps"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(), naver: box('map-directions-app-naver'), kakao: box('map-directions-app-kakao'), google: box('map-directions-app-google'), scope: document.querySelector('[data-map-scope]')?.getAttribute('data-map-scope') ?? null, scrollW: document.documentElement.scrollWidth };
+      /* v23.152 ① — 해외는 도크 알약(map-external-directions) 하나가 동선 전체 길찾기를 맡는다. */
+      return { row: document.querySelectorAll('[data-testid="map-directions-apps"]').length, rowText: (document.querySelector('[data-testid="map-directions-apps"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(), naver: box('map-directions-app-naver'), kakao: box('map-directions-app-kakao'), google: box('map-directions-app-google'), ext: box('map-external-directions'), googleFull: document.querySelectorAll('[data-testid="map-google-route"]').length, scope: document.querySelector('[data-map-scope]')?.getAttribute('data-map-scope') ?? null, scrollW: document.documentElement.scrollWidth };
     });
     const A = await read();
     record(
@@ -118,15 +119,15 @@ try {
     await openPlanMap(p, /오사카/);
     const O = await read();
     record(
-      '①-b 03-map 해외 오사카(v23.126 ①) — \'지도 앱으로 구글\' 하나만 · 네이버·카카오 0 · 28px · 공개 URL · 넘침 0',
-      O.scope === 'overseas' && O.row === 1 && O.rowText === '지도 앱으로 구글' && O.naver === null && O.kakao === null && Boolean(O.google) && O.google?.h === 28 && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(O.google?.href ?? '') && /waypoints=|origin=/.test(O.google?.href ?? '') && (O.google?.right ?? 9999) <= 390 && (O.scrollW ?? 999) <= 390,
-      `scope=${O.scope} · \"${O.rowText}\" · google h=${O.google?.h} ${String(O.google?.href).slice(0, 62)}… · scrollW=${O.scrollW}`,
+      '①-b 03-map 해외 오사카(v23.152) — 도크 알약 하나(외부 지도 길찾기 · 36px · googleRoute 경유지 포함) · 지도 앱으로 줄 0 · 풀폭 0 · 넘침 0',
+      O.scope === 'overseas' && O.row === 0 && O.naver === null && O.kakao === null && O.google === null && O.googleFull === 0 && Boolean(O.ext) && O.ext?.h === 36 && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(O.ext?.href ?? '') && /waypoints=|origin=/.test(O.ext?.href ?? '') && (O.ext?.right ?? 9999) <= 390 && (O.scrollW ?? 999) <= 390,
+      `scope=${O.scope} · row=${O.row} · ext h=${O.ext?.h} ${String(O.ext?.href).slice(0, 62)}… · googleFull=${O.googleFull} · scrollW=${O.scrollW}`,
     );
     await shot(p, '01b-map-overseas-390');
     await p.setViewportSize({ width: 360, height: 800 });
     await p.waitForTimeout(450);
     const O360 = await read();
-    record('①-c 03-map 해외 360 — 구글 하나 · 오른쪽 ≤ 360 · 넘침 0', O360.row === 1 && O360.rowText === '지도 앱으로 구글' && (O360.google?.right ?? 9999) <= 360 && (O360.scrollW ?? 999) <= 360, `\"${O360.rowText}\" · google r=${O360.google?.right} · scrollW=${O360.scrollW}`);
+    record('①-c 03-map 해외 360 — 도크 알약 하나 · 오른쪽 ≤ 360 · 넘침 0', O360.row === 0 && O360.googleFull === 0 && Boolean(O360.ext) && (O360.ext?.right ?? 9999) <= 360 && (O360.scrollW ?? 999) <= 360, `row=${O360.row} · ext r=${O360.ext?.right} · scrollW=${O360.scrollW}`);
     await shot(p, '01c-map-overseas-360');
     await ctx.close();
   }

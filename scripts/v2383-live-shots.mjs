@@ -367,7 +367,7 @@ try {
   });
   rec(
     "②b 라이브 지도 메타 기본 접힘 — 토글 '지도 안내 · 출처(OSM)' 한 줄 + 12px 한계 줄만 · 배지·기본 줄 숨김",
-    Boolean(metaClosed.toggle) && /^지도 안내 · 출처\((OSM|Google|Kakao)\)$/.test(metaClosed.toggle?.text ?? '') && metaClosed.toggle?.expanded === 'false' && metaClosed.body === false && metaClosed.badges === 0 && metaClosed.line === false && Boolean(metaClosed.limit) && metaClosed.limit?.fs === 12 && (metaClosed.toggle?.h ?? 99) <= 30 && metaClosed.more === null && metaClosed.scrollW <= 390,
+    Boolean(metaClosed.toggle) && /^지도 안내 · 출처\((OSM|Google|Kakao|구글|카카오)\)$/.test(metaClosed.toggle?.text ?? '') && metaClosed.toggle?.expanded === 'false' && metaClosed.body === false && metaClosed.badges === 0 && metaClosed.line === false && Boolean(metaClosed.limit) && metaClosed.limit?.fs === 12 && (metaClosed.toggle?.h ?? 99) <= 30 && metaClosed.more === null && metaClosed.scrollW <= 390,
     metaClosed.toggle ? `토글 "${metaClosed.toggle.text}" h=${metaClosed.toggle.h} · 자세히 버튼=${metaClosed.more ? '있음' : '없음'} · 한계줄 ${metaClosed.limit?.w}×${metaClosed.limit?.h} fs=${metaClosed.limit?.fs} · map-note h=${metaClosed.noteH}` : '토글 없음',
   );
   await p.getByTestId('map-meta-toggle').click().catch(() => undefined);

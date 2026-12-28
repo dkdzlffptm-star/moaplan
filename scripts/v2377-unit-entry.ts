@@ -3,7 +3,7 @@
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.77 / v23.77)
  *   ② 지도 상단 2단 바(제공자 탭 줄 + 크게 보기/지도 조작 줄)를 한 줄로 통합 — 지도 뷰포트 40px 이상 확보 ·
  *      44px 히트 띠(±7px) · 간격 8px · 힌트/라벨 either-or(탭 있는 줄에서는 라벨만)
- *   ③ 지도 메타 아코디언 접힘 상태 출처 한 단어 — `지도 안내 · 출처(OSM|Google|Kakao)` · mapSourceLabel 공용
+ *   ③ 지도 메타 아코디언 접힘 상태 출처 한 단어 — `지도 안내 · 출처(OSM|Google|Kakao|구글|카카오)` · mapSourceLabel 공용
  *   ④ 게스트 시트 백업 버튼 — 그 자리에서 백업 파일 저장(exportBackupFile) → 1단계 즉시 초록 · 2단계 안내 전환
  *   ⑤ 백업 내보내기 공용화(lib/backupExport) — 마이 › 고급과 같은 함수 · 자동 이관 0
  *   ⑥ 홈 0 상태 흐린 힌트 대비 상향 — ink-faint → ink-mute
@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.151', BUILD_TAG);
-  ok(pkg.version === '0.8.151', pkg.version);
+  ok(BUILD_TAG === 'v23.152', BUILD_TAG);
+  ok(pkg.version === '0.8.152', pkg.version);
   return APP_VERSION_LABEL;
 });
 

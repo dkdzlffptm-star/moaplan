@@ -508,7 +508,11 @@ export function RouteMap({
 
   /** v23.108 ③ — 국내 OSM 폴백(구글맵 데모 키 소진 등): 지도 아래 안내를 한 줄로 압축한다. */
   const fallbackNoticeActive = canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic';
-  const fallbackRouteOnly = activeMap === 'basic' && (overseas || storedChoice !== 'basic') && Boolean(googleRoute);
+  /* v23.152 ① — 해외(기본 지도)에서 지도 바로 아래 파란 풀폭 '구글맵 동선 보기'(map-google-route)와
+     길찾기 도크의 '외부 지도 길찾기' 알약(map-external-directions)이 **같은 googleRoute 주소**를
+     두 번 보여 주던 겹침을 걷는다(Gemini 1순위: 두 버튼이 위아래로 겹쳐 시선이 분산).
+     이제 동선 전체 길찾기는 모든 지도 상태에서 도크의 알약 하나가 맡는다 — 해외에서도 메타 헤더 줄 바로 아래
+     도크가 이어져 국내 폴백·구글 지도와 같은 구조다. fallbackRouteOnly·mapGoogleRouteLink 제거. */
   /**
    * v23.110 ③ — '구글맵 대체' 탭 직하단(지도 맨 위)에 왜 기본 지도인지 한 줄로 붙인다(Gemini Pro: 비활성 '대체' 탭 근처에 이유가 없고
    * 지도 아래 상자까지 시선을 내려야 했다). v23.109 ③ 의 하단 이유 줄(map-fallback-reason)은 이 줄로 옮겨 과한 중복을 거둔다.
@@ -575,22 +579,6 @@ export function RouteMap({
        */}
     </div>
   );
-  /** v23.63 ⑤ — 기본 지도(폴백)에서 Day 동선을 그대로 구글맵으로 넘기는 무료 링크(해외 폴백에서 단독으로 선다). */
-  const mapGoogleRouteLink = googleRoute ? (
-    <a
-      href={googleRoute}
-      target="_blank"
-      rel="noreferrer"
-      data-testid="map-google-route"
-      aria-label={trText('구글맵 앱에서 이 동선 보기 — 무료 · 새 창', 'Open this route in Google Maps — free · new tab')}
-      title={trText('무료 · 새 창에서 구글맵 앱으로 이 동선을 열어요', 'Free · opens this route in Google Maps in a new tab')}
-      className="mb-1 flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[12px] font-extrabold text-white active:bg-brand-600"
-    >
-      <CornerUpRight size={12} className="shrink-0" aria-hidden />
-      <span className="whitespace-nowrap">{trText('구글맵 동선 보기', 'Google Maps route')}</span>
-    </a>
-  ) : null;
-
   return (
     <div ref={rootRef} className="card overflow-hidden">
       <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F7] px-3 py-2">
@@ -841,7 +829,8 @@ export function RouteMap({
              * 위 두 줄을 한 상자 한 줄로 접고, 길찾기 링크는 바로 아래 '외부 지도 길찾기' 알약 하나가 맡는다
              * (같은 주소를 두 번 보여 주던 파란 '구글맵 동선 보기' 버튼은 걷어냈다 — Gemini Pro: 지도 아래 안내 적층).
              * 360px 처럼 폭이 좁으면 토글·출처 배지만 둘째 줄로 가볍게 접힌다(flex-wrap).
-             * 해외 폴백(고지 없음)은 예전처럼 구글맵 동선 버튼 한 줄이 단독으로 선다.
+             * v23.152 ① — 해외(고지 없음)도 같은 구조다. 파란 풀폭 '구글맵 동선 보기'는 걷고 메타 헤더 줄 바로 아래
+             * 길찾기 도크의 '외부 지도 길찾기' 알약 하나가 동선 전체 길찾기를 맡는다(같은 googleRoute 중복 0).
              */}
             {fallbackNoticeActive ? (
               /* v23.111 ② — 탭 직하단 힌트(map-switch-fallback-hint)가 이미 '구글맵이 지금 안 떠서 기본 지도로 보여요'를 말하므로,
@@ -867,10 +856,6 @@ export function RouteMap({
                   <span data-testid="map-route-fallback-why">{trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}</span>
                 </span>
                 {mapMetaHead}
-              </div>
-            ) : fallbackRouteOnly ? (
-              <div className="mb-1" data-testid="map-fallback-block">
-                {mapGoogleRouteLink}
               </div>
             ) : null}
             {!fallbackNoticeActive && mapMetaHead}
@@ -1040,7 +1025,10 @@ export function RouteMap({
                 {/* v23.116 ③ — 외부 지도 앱을 고르는 선택지(네이버·카카오·구글) — 무료 URL 딥링크만 쓴다.
                     기존 '외부 지도 길찾기' 알약(구글맵 · 경유지 포함)은 그대로 두고, 앱을 골라 바로 열 수 있게 한 줄 덧붙인다.
                     v23.117 ① — 해외 일정에도 같은 줄을 두되 구글 하나만 보여 준다(네이버·카카오는 해외 길찾기 없음). */}
-                {routeAppLinks.length > 0 && (
+                {/* v23.152 ① — 해외는 구글 하나뿐이고 그 주소(googleRoute · 경유지 포함)는 바로 위 도크의
+                    '외부 지도 길찾기' 알약과 같다 — 같은 구글 동선을 두 번 보여 주지 않도록 해외에서는 '지도 앱으로' 줄을 접는다.
+                    국내는 네이버·카카오·구글 선택지가 있어 그대로 둔다(지도 앱 고르기). */}
+                {routeAppLinks.length > 0 && !overseas && (
                   <div className="mt-0 flex items-center gap-1 leading-none" data-testid="map-directions-apps">
                     <span className="shrink-0 text-[12px] leading-snug text-ink-soft">{trText('지도 앱으로', 'Open in')}</span>
                     {routeAppLinks.map((link) =>

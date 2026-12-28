@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.151', BUILD_TAG);
-  ok(pkg.version === '0.8.151', pkg.version);
+  ok(BUILD_TAG === 'v23.152', BUILD_TAG);
+  ok(pkg.version === '0.8.152', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -119,7 +119,7 @@ check('⑤ 외부 지도 길찾기 보이는 높이 36px(30→36) + after ±4px 
   ok(/after:-bottom-\[4px\] after:-top-\[4px\]/.test(ext), '외부 지도 길찾기 누름 띠가 ±4px(36+8=44px)가 아니다');
   ok(/px-2\.5/.test(ext) && /py-\[4px\]/.test(ext), '외부 지도 길찾기 여백이 조정되지 않았다');
   ok(!/min-h-\[30px\]/.test(ext), '옛 30px 높이가 남았다');
-  ok(/data-testid="map-note-estimate"/.test(rm) && //구간 탭 시 외부 지도 길찾기/.test(rm), '지도 안내 어림값·한계 줄이 바뀌었다(v23.148 ①)');
+  ok(/data-testid="map-note-estimate"/.test(rm) && /구간 탭 시 외부 지도 길찾기/.test(rm), '지도 안내 어림값·한계 줄이 바뀌었다(v23.148 ①)');
   return '보이는 36px · after ±4px = 44px · 4km/h 각주·한계 줄 유지';
 });
 

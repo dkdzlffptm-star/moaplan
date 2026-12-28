@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.151', BUILD_TAG);
-  ok(pkg.version === '0.8.151', pkg.version);
+  ok(BUILD_TAG === 'v23.152', BUILD_TAG);
+  ok(pkg.version === '0.8.152', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -77,27 +77,25 @@ check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'�
   /* v23.110 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지)를 한 상자 한 줄로 압축(flex-wrap) */
   const wrapperAt = map.indexOf('data-testid="map-fallback-block"');
   ok(wrapperAt > 0, '폴백 카드(map-fallback-block)가 없다');
-  const card = map.slice(wrapperAt - 400, wrapperAt + 2600);
+  const card = map.slice(wrapperAt - 400, map.indexOf(') : null}', wrapperAt));
   const noticeAt = card.indexOf('data-testid="map-route-fallback-notice"');
   const slotAt = card.indexOf('{mapMetaHead}', noticeAt);
   ok(noticeAt > 0 && slotAt > noticeAt, '카드 안 순서가 고지 → 메타 헤더(한 줄)가 아니다');
   ok(/mb-2 flex items-center justify-center'\} gap-1 rounded-\[14px\] border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(card), '폴백 카드가 한 줄 flex-wrap 상자가 아니다(v23.126 ② 가운데 한 줄)');
-  ok(!/\{mapGoogleRouteLink\}/.test(card.slice(0, card.indexOf(') : fallbackRouteOnly ? (') + 1)), '국내 폴백 상자에 파란 동선 버튼이 남았다');
-  /* 링크 본체 — 어느 쪽(카드 안·해외 단독)에서도 같은 모양. */
-  const linkAt = map.indexOf('data-testid="map-google-route"');
-  ok(linkAt > 0, '동선 링크가 없다');
-  /* 2026-12-18 자체 발견 — 카드 안 버튼과 옛 v23.64 링크가 함께 남아 같은 링크가 두 번 보였다. */
-  const linkCount = (map.match(/data-testid="map-google-route"/g) ?? []).length;
-  ok(linkCount === 1, `동선 링크가 ${linkCount}개 — 중복 렌더`);
-  const linkBlock = map.slice(linkAt - 400, linkAt + 900);
-  ok(/bg-brand/.test(linkBlock) && /text-white/.test(linkBlock) && /font-extrabold/.test(linkBlock), '동선 링크가 브랜드 채움·굵은 글자가 아니다');
-  ok(/min-h-\[32px\]/.test(linkBlock), '동선 링크 높이가 32px 이 아니다');
-  ok(/active:bg-brand-600/.test(linkBlock), '누를 때 피드백이 없다');
-  ok(/const fallbackRouteOnly = activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\) && Boolean\(googleRoute\);/.test(map), '해외 폴백 링크 조건이 아니다');
-  ok(/fallbackRouteOnly \? \(\s*<div className="mb-1" data-testid="map-fallback-block">\s*\{mapGoogleRouteLink\}/.test(map), '파란 동선 버튼이 해외 폴백 분기에만 서지 않는다');
+  /* v23.152 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 fallbackRouteOnly 를 걷고,
+     동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약(map-external-directions · googleRoute · 36px 브랜드 알약) 하나가 맡는다. */
+  ok(!/map-google-route/.test(map) && !/mapGoogleRouteLink/.test(map) && !/fallbackRouteOnly/.test(map), 'v23.151 해외 풀폭 동선 링크가 남았다');
+  ok(!/\{mapGoogleRouteLink\}/.test(card), '국내 폴백 상자에 파란 동선 버튼이 남았다');
+  const extAt = map.indexOf('data-testid="map-external-directions"');
+  ok(extAt > 0, '외부 지도 길찾기 알약이 없다');
+  const extCount = (map.match(/data-testid="map-external-directions"/g) ?? []).length;
+  ok(extCount === 1, `동선 길찾기 알약이 ${extCount}개 — 중복 렌더`);
+  const extBlock = map.slice(extAt - 700, extAt + 1100);
+  ok(/href={googleRoute}/.test(extBlock) && /min-h-\[36px\]/.test(extBlock) && /bg-brand-600/.test(extBlock) && /text-white/.test(extBlock), '알약이 googleRoute·36px 브랜드 채움이 아니다');
+  ok(/trText\('외부 지도 길찾기', 'Map app directions'\)/.test(extBlock) && /외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창/.test(extBlock), '알약 문구·aria 가 바뀌었다');
   /* 지도 위에 얹히는 폴백 상자가 따로 떠 있지 않다 — 카드로 내려왔다(v23.66 ① 계약 유지). */
   ok(!/data-testid="map-route-fallback-notice"[\s\S]{0,80}absolute/.test(map), '폴백 고지가 다시 지도 위 absolute 로 돌아갔다');
-  return '국내 폴백 한 줄 상자(고지 → 지도 안내·출처) · 파란 32px 브랜드 링크는 해외 폴백 전용 · 지도 위 absolute 0';
+  return '국내 폴백 한 줄 상자(고지 → 지도 안내·출처) · 동선 전체 길찾기 알약 하나(map-external-directions · googleRoute) · 풀폭 0 · 지도 위 absolute 0';
 });
 
 /* ④ */

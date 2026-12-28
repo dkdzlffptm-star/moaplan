@@ -428,7 +428,7 @@ export function GuestSaveSheet({
               >
                 <span
                   className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
-                    backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
+                    backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white text-brand'
                   }`}
                 >
                   1/2
@@ -487,7 +487,7 @@ export function GuestSaveSheet({
                     data-emphasis="primary"
                   >
                     <span
-                      className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white/25 px-1 text-[12px] font-black leading-none text-white"
+                      className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
                     >
                       2/2
                     </span>
@@ -598,7 +598,7 @@ export function GuestSaveSheet({
               >
                 <span
                   className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
-                    backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
+                    backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white text-brand'
                   }`}
                 >
                   1/2

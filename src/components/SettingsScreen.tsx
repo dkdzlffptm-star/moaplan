@@ -681,7 +681,7 @@ export function SettingsScreen({
                 data-testid="guest-warn-backup"
                 data-emphasis="primary"
               >
-                <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white/25 px-1 text-[12px] font-black leading-none text-white">
+                <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white px-1 text-[12px] font-black leading-none text-brand">
                   1/2
                 </span>
                 <Download size={15} aria-hidden="true" />

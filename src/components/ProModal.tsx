@@ -305,12 +305,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 </span>
               </li>
             </ul>
-            {/* v23.151 ③ — Gemini·Haiku: '카톡 투표·구글 시트 같은 무료 대안 대비 팀 패스 가치' 한 줄.
-                12px 한 줄(390·360 모두 한 줄) · 계속 무료 줄 바로 위 · 유료 쪽 값어치(한도 없이·정산 파일)만 브랜드 굵게. */}
-            <p className="mt-0.5 px-1 text-[12px] leading-4 text-ink-soft" data-testid="pro-vs-alt">
-              {tr('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — ')}
-              <span className="font-extrabold text-brand-700">{tr('한도 없이, 정산 파일까지', 'no limits, settlement files')}</span>
-            </p>
+            {/* v23.152 ② — 페이월 기본 화면 정보 총량 다이어트(Haiku 1순위·Gemini).
+                v23.151 ③ 의 '무료 대안 대비 가치 한 줄'(pro-vs-alt '카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지')을
+                기본(접힘) 화면에서 걷어 **접이식 '견본 · 무료 비교 · 이용 안내' 안**(견본 버튼 바로 아래)으로 내린다.
+                기본 화면의 '한도 없이'(포지셔닝) · '정산 리포트 CSV·PDF'(격자)와 겹치던 문장을 한 겹 줄여,
+                접힘 가시 글자 414→382자(−32 · 400자 미만) · 대화상자 526→508px(−18 · 360 542→524).
+                문구·testid·12px 한 줄은 그대로라 견본을 펼치면 같은 가치 문장을 읽는다. */}
             {/* v23.150 ① — '계속 무료' 네 가지를 격자 아래 한 줄로(이전에는 접힌 비교 예시 카드 안에만 있었다). */}
             <p className="mt-1 flex items-center gap-1 border-t border-[#EEF1F5] pt-1 text-[12px] leading-4" data-testid="pro-pass-free-box">
               <span className="shrink-0 font-extrabold text-[#12724B]">{tr('계속 무료', 'Always free')}</span>
@@ -358,6 +358,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 </button>
               </span>
             </div>
+
+            {/* v23.152 02 — 기본 화면에서 접이식 안으로 내린 가치 한 줄(pro-vs-alt) — 견본 버튼 바로 아래, 기준 문단 위. */}
+            <p className="mt-0.5 px-1 text-[12px] leading-4 text-ink-soft" data-testid="pro-vs-alt">
+              {tr('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — ')}
+              <span className="font-extrabold text-brand-700">{tr('한도 없이, 정산 파일까지', 'no limits, settlement files')}</span>
+            </p>
 
             <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-free-note">
               <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">

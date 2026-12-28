@@ -388,7 +388,7 @@ try {
   rec(
     "②b 라이브 지도 안내 기본 접힘 — 토글 '지도 안내' + 출처 배지 상시 · 4km/h 각주 + 외부 지도 길찾기(보이는 36px) + 13px 한계 줄 한 묶음 · 배지·기본 줄 숨김 · note h ≤ 175",
     Boolean(metaClosed.toggle && metaClosed.source && metaClosed.detail && metaClosed.ext && metaClosed.limit) && metaClosed.toggle?.text === '지도 안내' && metaClosed.toggle?.expanded === 'false' && metaClosed.body === false && metaClosed.badges === 0 && metaClosed.line === false &&
-      /^지도 · (OSM|Google|Kakao)$/.test(metaClosed.source?.text ?? '') && metaClosed.source?.fs === 12 &&
+      /^지도 · (OSM|Google|Kakao|구글|카카오)$/.test(metaClosed.source?.text ?? '') && metaClosed.source?.fs === 12 &&
       /^도보 4km\/h 직선거리 어림값$/.test(metaClosed.detail?.text ?? '') && metaClosed.detail?.fs === 12 && (metaClosed.detail?.h ?? 99) <= 20 &&
       metaClosed.ext?.text === '외부 지도 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?/.test(metaClosed.ext?.href ?? '') && metaClosed.ext?.target === '_blank' && metaClosed.ext?.h === 36 &&
       metaClosed.limit?.fs === 13 && /^구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산$/.test(metaClosed.limit?.text ?? '') && (metaClosed.limit?.h ?? 99) <= 20 && (metaClosed.toggle?.h ?? 99) <= 30 && metaClosed.more === null && metaClosed.noteH <= 175 && metaClosed.scrollW <= 390,

@@ -328,11 +328,13 @@ try {
   await enterGuest(pFb);
   await openMapOnPlan(pFb, /오사카/);
   await pFb.waitForTimeout(900);
+  /* v23.152 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
+     동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약(map-external-directions · googleRoute · 경유지 포함) 하나가 맡는다. */
   const fb = await pFb.evaluate(() => {
-    const a = document.querySelector('[data-testid="map-google-route"]');
+    const a = document.querySelector('[data-testid="map-external-directions"]');
     const note = document.querySelector('[data-testid="map-note"]')?.getBoundingClientRect();
     const scope = document.querySelector('[data-map-scope][data-map-active]');
-    if (!a) return { exists: false, active: scope?.getAttribute('data-map-active') ?? null };
+    if (!a) return { exists: false, active: scope?.getAttribute('data-map-active') ?? null, google: document.querySelectorAll('[data-testid="map-google-route"]').length, apps: document.querySelectorAll('[data-testid="map-directions-apps"]').length };
     const r = a.getBoundingClientRect();
     return {
       exists: true,
@@ -345,21 +347,24 @@ try {
       title: a.getAttribute('title') ?? '',
       h: Math.round(r.height),
       belowMap: note ? r.top >= note.top - 1 : null,
+      google: document.querySelectorAll('[data-testid="map-google-route"]').length,
+      apps: document.querySelectorAll('[data-testid="map-directions-apps"]').length,
+      ext: document.querySelectorAll('[data-testid="map-external-directions"]').length,
       scrollW: document.documentElement.scrollWidth,
     };
   });
   let hrefOk = false;
   try {
     const u = new URL(fb.href ?? '');
-    hrefOk = u.hostname.endsWith('google.com') && u.pathname.startsWith('/maps/dir') && u.searchParams.get('api') === '1' && Boolean(u.searchParams.get('destination'));
+    hrefOk = u.hostname.endsWith('google.com') && u.pathname.startsWith('/maps/dir') && u.searchParams.get('api') === '1' && Boolean(u.searchParams.get('destination')) && (u.searchParams.get('waypoints') ?? '').split('|').filter(Boolean).length >= 1;
   } catch { hrefOk = false; }
   record(
-    '⑤ 기본 지도 폴백에서 지도 아래 원클릭 구글맵 동선 링크가 보인다',
-    Boolean(fb.exists) && fb.active === 'basic' && /구글맵 동선 보기/.test(fb.text ?? '') && (fb.h ?? 0) >= 30 && Boolean(fb.belowMap) && (fb.scrollW ?? 999) <= 390,
-    fb.exists ? `"${fb.text}" · h=${fb.h} · active=${fb.active}` : `링크 없음(active=${fb.active})`,
+    '⑤ 해외 OSM 폴백 — 동선 전체 길찾기 진입은 도크 알약 하나(map-external-directions) · 풀폭 구글맵 동선 버튼 0 · 지도 앱으로 줄 0 · 중복 0',
+    Boolean(fb.exists) && fb.active === 'basic' && fb.google === 0 && fb.apps === 0 && fb.ext === 1 && /외부 지도 길찾기/.test(fb.text ?? '') && (fb.h ?? 0) >= 34 && Boolean(fb.belowMap) && (fb.scrollW ?? 999) <= 390,
+    fb.exists ? `"${fb.text}" · h=${fb.h} · active=${fb.active} · google=${fb.google} · apps=${fb.apps} · ext=${fb.ext}` : `알약 없음(active=${fb.active} · google=${fb.google})`,
   );
   record(
-    '⑤ 링크는 API 키 없는 구글맵 길찾기 주소 · 새 창 · 무료 표기',
+    '⑤ 알약 링크는 API 키 없는 구글맵 길찾기 주소(경유지 포함) · 새 창 · 무료 표기',
     hrefOk && fb.target === '_blank' && /noreferrer/.test(fb.rel ?? '') && /무료/.test(`${fb.aria ?? ''} ${fb.title ?? ''}`),
     fb.exists ? `${(fb.href ?? '').slice(0, 120)} · target=${fb.target}` : '없음',
   );

@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.151', BUILD_TAG);
-  ok(pkg.version === '0.8.151', pkg.version);
+  ok(BUILD_TAG === 'v23.152', BUILD_TAG);
+  ok(pkg.version === '0.8.152', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -140,13 +140,17 @@ check('⑥ RouteMap — 크게 보기 첫 1회 힌트 · 이동 잠금과 8px �
 });
 
 /* ⑦ */
-check('⑦ 지도 폴백 — 구글맵 동선 원클릭(무료 · API 키 없음)', () => {
+check('⑦ 지도 폴백 — 동선 전체 길찾기 진입은 도크 알약 하나(map-external-directions · googleRoute · 무료 · API 키 없음) — v23.152 풀폭 버튼 제거', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/data-testid="map-google-route"/.test(rm), '구글맵 동선 링크가 없다');
+  /* v23.152 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)를 걷고, 도크의 '외부 지도 길찾기' 알약이 같은 googleRoute 로 동선 전체를 연다. */
+  ok(!/data-testid="map-google-route"/.test(rm) && !/mapGoogleRouteLink/.test(rm), '해외 풀폭 구글맵 동선 버튼이 남았다');
   ok(/googleRouteUrl/.test(rm), 'googleRouteUrl 을 쓰지 않는다');
-  ok(/activeMap === 'basic'/.test(rm), '폴백일 때만 보이지 않는다');
-  ok(/target="_blank"/.test(rm) && /rel="noreferrer"/.test(rm), '새 창·noreferrer 가 아니다');
-  ok(/구글맵 앱에서 이 동선 보기/.test(rm), '문구가 없다');
+  const extAt = rm.indexOf('data-testid="map-external-directions"');
+  ok(extAt > 0, '외부 지도 길찾기 알약이 없다');
+  const extBlock = rm.slice(extAt - 700, extAt + 1100);
+  ok(/href={googleRoute}/.test(extBlock), '알약이 googleRoute 주소를 쓰지 않는다');
+  ok(/target="_blank"/.test(extBlock) && /rel="noreferrer"/.test(extBlock), '새 창·noreferrer 가 아니다');
+  ok(/외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창/.test(extBlock) && /외부 지도 길찾기/.test(extBlock), '문구가 없다');
 
   const none = googleRouteUrl([]);
   ok(none === null, '좌표가 없는데 링크를 만든다');
@@ -173,7 +177,7 @@ check('⑦ 지도 폴백 — 구글맵 동선 원클릭(무료 · API 키 없음
   const wp = new URL(twelve as string).searchParams.get('waypoints')?.split('|') ?? [];
   ok(wp.length <= 9, `경유지가 ${wp.length}개(구글맵 상한 9)`);
   ok(directionsUrl({ title: 'A', lat: 37.5, lng: 127 }, { title: 'B', lat: 37.6, lng: 127.1 }).includes('map.kakao.com'), '기존 길찾기(국내=카카오) 계약이 바뀌었다');
-  return '링크 1곳/여러 곳/12곳 · 키 없음 · 기존 directionsUrl 불변';
+  return '동선 길찾기 알약 하나(map-external-directions → googleRoute) · 풀폭 버튼 0 · 링크 1곳/여러 곳/12곳 · 키 없음 · 기존 directionsUrl 불변';
 });
 
 /* ⑧ */

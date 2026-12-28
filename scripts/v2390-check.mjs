@@ -372,7 +372,7 @@ try {
     const okClosed =
       Boolean(closed.toggle && closed.source && closed.detail && closed.ext && closed.limit) &&
       closed.toggle.text === '지도 안내' && closed.toggle.fs === 12 && closed.toggle.h <= 30 &&
-      /^지도 · (OSM|Google|Kakao)$/.test(closed.source.text ?? '') /* v23.91: 데모 키 한도 회복 시 Google */ && closed.source.fs === 12 && closed.source.h <= 26 && closed.source.right <= w &&
+      /^지도 · (OSM|Google|Kakao|구글|카카오)$/.test(closed.source.text ?? '') /* v23.91: 데모 키 한도 회복 시 Google */ && closed.source.fs === 12 && closed.source.h <= 26 && closed.source.right <= w &&
       closed.detail.text === '구간 탭 시 길찾기' && closed.detail.fs === 12 && closed.detail.h <= 20 &&
       closed.ext.text === '외부 지도 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?/.test(closed.ext.href) && closed.ext.target === '_blank' &&
       closed.ext.h === 36 && closed.ext.fs === 12 && closed.ext.right <= w && closed.ext.afterTop === -4 && closed.ext.afterBottom === -4 && closed.ext.touchH === 44 && sameRow &&

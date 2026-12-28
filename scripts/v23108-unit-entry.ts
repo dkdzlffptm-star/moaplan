@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.151', BUILD_TAG);
-  ok(pkg.version === '0.8.151', pkg.version);
+  ok(BUILD_TAG === 'v23.152', BUILD_TAG);
+  ok(pkg.version === '0.8.152', pkg.version);
   for (const name of ['verify:v23108:unit', 'verify:v23108', 'v23108-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -79,25 +79,25 @@ check('③ 모달·시트 backdrop 딤·블러 한 단계 더 — Modal /70 + bl
 });
 
 /* ④ */
-check('④ 지도 하단 안내 1줄 압축 — 국내 OSM 폴백: 고지 + 메타 헤더 한 상자 한 줄 · 파란 동선 버튼은 해외 폴백에만', () => {
+check('④ 지도 하단 안내 1줄 압축 — 국내 OSM 폴백: 고지 + 메타 헤더 한 상자 한 줄 · 동선 길찾기는 도크 알약 하나(해외 풀폭 버튼 v23.152 제거)', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(rm.includes('const fallbackNoticeActive = canSwitchMap && !overseas && activeMap === \'basic\' && storedChoice !== \'basic\';'), 'fallbackNoticeActive 플래그가 없다');
-  ok(rm.includes("const fallbackRouteOnly = activeMap === 'basic' && (overseas || storedChoice !== 'basic') && Boolean(googleRoute);"), 'fallbackRouteOnly 플래그가 없다');
-  ok(/const mapMetaHead = \(/.test(rm) && /const mapGoogleRouteLink = googleRoute \? \(/.test(rm), '메타 헤더·링크 추출이 없다');
+  /* v23.152 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route) 와 fallbackRouteOnly 를 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나가 맡는다. */
+  ok(!/fallbackRouteOnly/.test(rm) && !/mapGoogleRouteLink/.test(rm) && !/map-google-route/.test(rm), 'v23.151 해외 풀폭 동선 버튼(fallbackRouteOnly·mapGoogleRouteLink·map-google-route)이 남았다');
+  ok(/const mapMetaHead = \(/.test(rm), '메타 헤더 추출이 없다');
   const blockAt = rm.indexOf('data-testid="map-fallback-block"');
-  const routeAt = rm.indexOf(') : fallbackRouteOnly ? (', blockAt);
-  const blockSlice = rm.slice(blockAt - 200, routeAt);
+  ok(blockAt > 0, 'map-fallback-block 이 없다');
+  const blockSlice = rm.slice(blockAt - 200, rm.indexOf(') : null}', blockAt) + 12);
   ok(/\{mapMetaHead\}/.test(blockSlice), '폴백 상자 안에 메타 헤더가 없다');
-  ok(!/\{mapGoogleRouteLink\}/.test(blockSlice), '국내 폴백 상자에 파란 동선 버튼이 남았다');
-  ok(rm.includes('mb-2 flex items-center justify-center'} gap-1 rounded-[14px] border border-[#DCE9FF] bg-[#F7FAFF] px-2 py-0.5'), '폴백 상자 한 줄(flex-wrap) 클래스가 아니다(v23.126 ② 가운데 한 줄)');
+  ok(rm.includes('mb-2 flex items-center justify-center') && rm.includes('gap-1 rounded-[14px] border border-[#DCE9FF] bg-[#F7FAFF] px-2 py-0.5'), '폴백 상자 한 줄(flex-wrap) 클래스가 아니다(v23.126 ② 가운데 한 줄)');
   ok(rm.includes('max-[380px]:px-1"'), '360px 토글 여백 보정이 없다');
   ok(rm.includes('max-[380px]:px-1.5"'), '360px 출처 배지 여백 보정이 없다');
   ok(rm.includes('{!fallbackNoticeActive && mapMetaHead}'), '비폴백 상태의 메타 헤더 줄이 없다');
-  ok(/{fallbackNoticeActive \? \(/.test(rm) && /\) : fallbackRouteOnly \? \(/.test(rm), '폴백 분기 구조가 아니다');
+  ok(/\{fallbackNoticeActive \? \(/.test(rm) && /\) : null\}/.test(rm), '폴백 분기 구조가 아니다(국내 폴백 상자 하나)');
   ok(rm.includes('data-testid="map-external-directions"'), '외부 지도 길찾기 알약이 사라졌다');
   const chk = read('scripts/v23108-check.mjs');
   ok(chk.includes('map-fallback-block') && chk.includes('map-meta-toggle') && chk.includes('map-source-badge'), '화면 검사가 압축 레이아웃을 확인하지 않는다');
-  return 'fallbackNoticeActive → 한 상자(고지+토글+배지) · 파란 링크는 fallbackRouteOnly 한정 · 360 max-[380px] 보정 · 외부 지도 길찾기 알약 유지';
+  return 'fallbackNoticeActive → 한 상자(고지+토글+배지) · 동선 길찾기 알약 하나(map-external-directions) · 360 max-[380px] 보정 · 풀폭 버튼 0';
 });
 
 /* ⑤ */
