@@ -854,6 +854,28 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.154 (0.8.154) — 2026-12-28 23:30 정기 회차 · **디자인·UI 개편 22탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-28 13:32 UTC(12-28 22:32 KST) 정기 회차 `runs/20261228T133241Z` · handoff `🎨-모아플랜-디자인-ui-개편-22탄-v23-154` · 사용자 12-26 05:28 · 목표 9.5 · 가중 20/40/40 · 무료·웹 범위 |
+| 기준선 | v23.153(0.8.153) 3자 가중 8.12 · 단순 8.17 · Gemini 8.4 / GPT-6 Luna 8.5 / Haiku 5.5 7.6 · 목표 9.5까지 −1.38 |
+| ① 06a 마이 백업 카드 2단계 '로그인' 보완 | **SettingsScreen.tsx** 게스트에게만 2단계 자리 한 줄 — 실서버: `me-backup-login` 버튼('② Google로 로그인' · 흰 바탕 테두리 · 44px · 328px · `linkGoogle` · data-step=2 · aria '2단계 — Google로 로그인해 계정으로 옮겨요' · Gemini 리뷰 반영해 중복 title 제거 + disabled:cursor-not-allowed) / 데모: `me-backup-login-demo-note` '2단계 로그인은 데모에서 꺼져 있어요' · 주 버튼 위계 `backupSavePrimary = user.is_guest` 유지 · 카드 217→261px(bottom 651) |
+| ② 05h 여행 모드 비행기 토글 시각 분리 | **PlanScreen.tsx** 헤더 폭 예산(목적지 241 ≥ 240 · 위치 공유 55 · 여행 72 · 간격 6) 때문에 글자 라벨 대신 상태 틴트 — 켜짐 `bg-brand-50`(rgb(238,245,255)) `ring-brand-200` + 비행기 `text-brand-700`(rgb(22,85,186)) `plan-travel-icon` / 꺼짐 흰 바탕 + `text-ink-mute`(rgb(87,99,114)) · `data-on` · role=switch[aria-label=여행 모드] · title · sr-only · 72×32 유지 |
+| ③ 지도 1곳 알약 아이콘 정비 | **RouteMap.tsx** `map-external-directions` 아이콘 CornerUpRight(↱) → **ArrowUpRight(↗)** (10px · aria-hidden) · 구간 칩 CornerUpRight 유지 · 다구간 파란 채움 CTA 경합은 실측 점검 결과 유지(상단 '길 찾기'는 탭 · 도크 알약 vs 하단 '+ 장소 추가') |
+| ④ 05 페이월 잔여 문구·여백·약관 마침표 | **ProModal.tsx** CTA 칩 '실결제 없음' → **'실결제·자동 전환 없음'**(en 'No charge · no auto-conversion' · 116×20) · 약관 불릿 12건 마침표 통일(3건 보완 — 30일 체험 · 30일 뒤 무료 복귀 · 안드로이드 결제 처리) · 360px 이하(max-[380px]) 상태 띠 점(●) 2개 hidden → 좌우 여백 6→17/16px(390은 22/21 유지) · 509px · 367자(<400) · 12사실 누락 0 |
+| ⑤ 05 게스트 저장 시트 반복 압축 | **GuestSaveSheet.tsx** `guest-sheet-last-backup` 확인 상태에서 숨김(확인 전만) · `guest-sheet-backup-again`('파일이 없으면 다시 저장') 제거 → 주 버튼 '1/2 백업 파일 다시 저장' 하나 · '파일 저장 확인됨 · 날짜' 1회 · 시트 396px(데모 확인)·488px(라이브 확인) |
+| ⑥ 04b 홈 하단 용어 통일 | **HomeScreen.tsx** `home-store-footer` '백업 내보내기' → **'백업 파일 저장'**(aria '백업 파일 저장 — 마이페이지에서') · '백업 내보내기' 0 |
+| ⑦ 구계약 갱신 | 버전 0.8.154/v23.154 · SW moaplan-v23.154 · 신규 `v23154-unit-entry.ts`(5) · `v23154-check.mjs`(17) · `v23154-live-shots.mjs`(30) · 단위 30여 종(칩 문구·불릿 마침표·홈 용어·시트 계약)·화면 26종 갱신 · v2380-check 국내 다곳 계약 복구('구간 탭 시 길찾기'·'외부 지도 길찾기') · 버전 리터럴 124파일 |
+| 검증 | 단위 **121종 실패 0**(신규 5/5) · 화면 회귀 **119종 119/119**(신규 17/17) · 라이브 **30/30**(게스트 204) · verify:directions 26/26 · directions:live 17/17 · invite 47/47 · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · typecheck |
+| 분할 누적 | 단위 **16r6 1,900/1,900**(475×4 · seed 0x16a6 · 1~5차 9,500 제외 잔여 풀 12,937 · 16r 누적 **11,400/22,437**) · A10 실서버 **25r2 180/180**(91+89 · 145s·158s · rls 125·rpc 26·limit 29 · seed 0x25b2 · 25r 360/1,004) |
+| 교차검증 | Gemini 코드 리뷰(`.v23154_review_out.md` · 3.8-flash 503 → 3.5-flash-lite 8.3s · 2,357자 · diff 9파일 242줄) — [중] SettingsScreen 로그인 버튼 title·aria 중복 → title 제거·disabled:cursor-not-allowed 반영 · [중] 칩 '자동 전환' 문맥 → 브리프 지정 문구 유지(약관과 모순 없음 실측) · 나머지 정상 |
+| 외부 평가 | Gemini Pro 이미지 **20장 전부** **8.4**(8.8/9.0/8.5/7.6/8.1/8.4 · 1차 8.4 → 2차 8.4 · 직전 8.4 0.0) · GPT-6 Luna **8.0**(7.8/8.5/8.1/7.8/7.0/8.0 · −0.5) · Haiku 5.5 **7.0**(6.5/7.5/6.5/7.5/5.0/7.0 · −0.6) → **공식 가중 7.68(−0.44)** · 단순 7.80(−0.37) · 목표 9.5까지 **−1.82** (하락: 텍스트 전용 GPT·Haiku가 "화면 없음·실사용 데이터 없음"을 보수 반영) |
+| 배포 | 소스 `0b67840` → Vercel `assets/index-DLhx2n9h.js`(CSS `index-IRZWlieA.css`) · gh-pages `assets/index-DUci04Kj.js`(CSS `index-ILTTVWqe.css`) · 둘 다 0.8.154 (v23.154) · SW `moaplan-v23.154` |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 25r2 게스트 204 ×2회차 · 라이브 30건 게스트 204 · directions:live 게스트 204 · sweep |
+| 다음 후보 | v23.155: ① 06a 카드 배치 동선 1→3→2 역전 정리(② 로그인 버튼을 저장·복원 위나 흐름 순서로) · Google G 아이콘·카카오 로그인 병기 ② 여행 모드 아이콘(비행기→지구본/여권) 의미 보강 ③ 페이월 ↑/→ 화살표 통일 + 베타 1번↔12번 문맥 정리 ④ 저장 시트 번호 표식(1/2·2/2 vs ❶·❷) 정리 ⑤ 다구간 헤더 '여행' 외톨이 줄바꿈 |
+| 산출물 | `qa-results/external_ai_evaluation_v23154.md` · `.v23154_eval_prompt_b1/b2/text.md` · `.v23154_eval_fact.md` · `.v23154_eval_gemini_b1.md`/`_b2.md` · `_gpt6luna.md` · `_haiku55.md` · `.v23154_review_prompt.md`/`_out.md`/`_src.diff` · `v23154-live-1x/` 20장 · `v23154-live/raw/` 21장 · `v23154/` · `_v23154_*.log` |
+
 ## v23.153 (0.8.153) — 2026-12-28 21:30 정기 회차 · **디자인·UI 개편 21탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
