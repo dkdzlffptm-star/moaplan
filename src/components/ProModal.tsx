@@ -295,7 +295,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
               </li>
               <li className="col-span-2" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
-                <span className="flex h-6 items-center justify-between gap-1 px-1">
+                {/* v23.151 ② — 2열 5칸 리듬: 마지막 홀수 칸은 두 열에 걸쳐 라벨과 값이 좌우 끝으로 멀어지던 것을
+                    가운데 정렬 한 줄로 묶어 시선 이동을 없앤다(라벨·값·24px 높이·문구는 그대로). */}
+                <span className="flex h-6 items-center justify-center gap-1.5 px-1">
                   <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
                   <span className="shrink-0">
                     <span className="font-bold text-ink-soft">{tr('30장↑', '30+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
@@ -303,6 +305,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 </span>
               </li>
             </ul>
+            {/* v23.151 ③ — Gemini·Haiku: '카톡 투표·구글 시트 같은 무료 대안 대비 팀 패스 가치' 한 줄.
+                12px 한 줄(390·360 모두 한 줄) · 계속 무료 줄 바로 위 · 유료 쪽 값어치(한도 없이·정산 파일)만 브랜드 굵게. */}
+            <p className="mt-0.5 px-1 text-[12px] leading-4 text-ink-soft" data-testid="pro-vs-alt">
+              {tr('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — ')}
+              <span className="font-extrabold text-brand-700">{tr('한도 없이, 정산 파일까지', 'no limits, settlement files')}</span>
+            </p>
             {/* v23.150 ① — '계속 무료' 네 가지를 격자 아래 한 줄로(이전에는 접힌 비교 예시 카드 안에만 있었다). */}
             <p className="mt-1 flex items-center gap-1 border-t border-[#EEF1F5] pt-1 text-[12px] leading-4" data-testid="pro-pass-free-box">
               <span className="shrink-0 font-extrabold text-[#12724B]">{tr('계속 무료', 'Always free')}</span>
@@ -313,33 +321,20 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           </div>
         </div>
       )}
-      {!pro && (
-        <details className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5" data-testid="pro-more-details">
+      {/* v23.151 ① — 05 페이월 접이식 위계 단정화(디자인·UI 개편 19탄).
+          v23.150 의 접이식 두 줄('무료 비교 · 베타 조건 · 견본 보기' + '자세한 이용 안내')을
+          **한 줄** '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)' 로 합쳐 '접이식 안의 접이식' 인상을 걷는다.
+          펼침 = ① 견본 버튼 2개 ② 기준 문단('무료 한도는 이 기기 기준 · 항목별 한도는 위 표') ③ 효용 예시('마지막 날 정산')
+          ④ 약관 3묶음(12사실 글자 그대로). 기본 접힘 · 법적 고지 12문장 · testid(pro-terms-accordion·pro-terms-groups·
+          pro-sample-previews·pro-sample-report·pro-sample-offline·pro-free-basis·pro-pass-paid-box)는 그대로다. */}
+      <details className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5" data-testid="pro-terms-accordion">
           <summary className="cursor-pointer list-none text-[12px] font-bold text-ink-soft">
             <span className="inline-flex items-center gap-1">
-              {tr('무료 비교 · 베타 조건 · 견본 보기', 'Compare · beta terms · samples')}
+              {tr('견본 · 무료 비교 · 이용 안내 (가격·결제·환불)', 'Samples · free compare · details (price, billing, refunds)')}
               <span className="text-ink-mute transition-transform group-open:rotate-180">▾</span>
             </span>
           </summary>
           <div className="mb-0.5 mt-0.5 space-y-1 text-[12px]" data-testid="pro-more-body">
-            <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-free-note">
-              <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
-                {tr(
-                  '무료 한도는 이 기기 기준 · 항목별 한도는 위 표',
-                  'Free caps count on this device · per-item limits above.',
-                )}
-              </p>
-            </div>
-            <div data-testid="pro-pass-example">
-              <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-pass-paid-box">
-                <p className="text-[12px] font-extrabold leading-tight text-brand-700">
-                  {tr('마지막 날 정산', 'Last-day settlement')}
-                </p>
-                <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
-                  {tr('총무 정산을 파일로 남겨요', 'Save the treasurer\'s settlement as files')}
-                </p>
-              </div>
-            </div>
             <div className="flex flex-wrap items-center justify-between gap-1 px-1 pb-0.5 pt-0.5" data-testid="pro-sample-previews">
               <span className="text-[12px] font-bold text-ink-soft">{tr('견본 먼저 보기', 'Preview samples')}</span>
               <span className="flex items-center gap-1.5">
@@ -363,53 +358,26 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 </button>
               </span>
             </div>
-          </div>
-        </details>
-      )}
-      {/*
-       * 결제 조건 8줄을 그대로 펼쳐 두면 구매 모달이 아니라 법무 고지서처럼 읽힌다(v23.30 평가).
-       * 지금 알아야 하는 한 줄만 남기고, 나머지는 접어 둔 '자세한 이용 안내'로 옮겼다(v23.31).
-       */}
-      {/*
-       * v23.135 ① — 디자인·UI 개편 3탄: '자세한 이용 안내'를 **구분 카드 3장 + 1줄 요약 칩**으로 다이어트한다.
-       * 펼치면 12불릿이 한 덩어리 흰 상자에 빽빽하게 이어져 읽기 어렵다는 3자 공통 지적(05b-paywall-example).
-       *   · 펼침 맨 위: 핵심 3사실을 한 줄 칩으로 — 30일 체험 · 자동 갱신 없음 · 환불 7일.
-       *   · 펼침 본문: 지금 (베타) / 정식 출시 후 / 데이터 · 복원을 각각 옅은 카드(#F4F7FB · 12px 곡률)로 분리하고
-       *     제목 앞에 브랜드 세로 막대를 두어 묶음 경계를 색이 아닌 '카드'로 읽게 한다.
-       * 법적·환불·가격·무료·복원 사실 12문장과 testid·12px/18px 본문 계약은 글자 그대로 유지한다.
-       */}
-      <details className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5" data-testid="pro-terms-accordion">
-        <summary className="cursor-pointer list-none text-[12px] font-bold text-ink-soft">
-          <span className="inline-flex items-center gap-1">
-            {tr('자세한 이용 안내 (가격·결제·환불)', 'Details (price, billing, refunds)')}
-            <span className="text-ink-mute transition-transform group-open:rotate-180">▾</span>
-          </span>
-        </summary>
-        {/*
-         * v23.149 ② — 05b 페이월 텍스트 과밀 다이어트: 펼침 맨 위의 요약 칩 행(30일 체험 · 자동 갱신 없음 · 환불 7일)이
-         * 바로 아래 12개 불릿의 같은 세 사실을 두 번 말하던 중복을 걷는다(행 24px + 여백 · 약관 아코디언 429→407px).
-         * 세 사실은 불릿에 그대로 남고(12문장·사실 불변), 칩 행이 사라진 자리만큼 첫 묶음이 위로 올라온다.
-         * 요약 라벨도 '자세한 이용 안내 (가격·결제·환불)'로 줄여 본문과 겹치는 '체험 조건' 꼬리를 덜었다.
-         */}
-        {/*
-         * v23.87 ① — 불릿 7줄이 길게 이어져 펼치면 스크롤 피로가 남았다(3자 공통 지적 · Gemini 제안).
-         * 같은 사실을 하나도 줄이지 않고 '가격·자동 갱신 없음 / 환불·플랫폼 / 데이터·복원' 3묶음으로 묶는다.
-         * v23.91 ③ — Gemini Pro: Google Play·아이폰 조건이 '지금(베타 웹앱)'과 '정식 출시 후' 사이를 오가 읽기 어렵다.
-         * 이제 첫 묶음은 **지금 (베타)**, 둘째 묶음은 **정식 출시 후**로 시간 기준을 갈라 적는다
-         * (가격·결제·환불·아이폰 조건은 모두 출시 후 묶음 한 곳에 모은다). 약관 사실은 그대로다.
-         */}
-        {/*
-         * v23.112 ① — 360px·390px 에서 긴 문단 3개가 한 덩어리로 보여 스캔이 어렵다는 3자 공통 지적(Gemini·GPT·Haiku).
-         * 문장을 짧은 불릿으로 나눠 한 줄에 한 사실만 읽게 한다. 법적·환불·조건 사실은 하나도 줄이지 않는다
-         * (문단으로 묶였던 문장을 그대로 불릿으로 옮기고, 기존에 있던 필수 문장은 글자 그대로 유지).
-         */}
-        {/* v23.126 ④ — 3개 섹션 사이에 얇은 구분선(#EEF1F5)과 위 여백(pt-1.5)을 두어
-            불릿이 길게 이어져도 '지금 (베타) / 정식 출시 후 / 데이터 · 복원' 경계가 한눈에 보이게 한다(Gemini).
-            불릿·문구·줄간(12px/18px)은 그대로, 아코디언 높이는 450px 계약 안. */}
-        {/* v23.131 ③ — Gemini Pro(05b-paywall-example·360): 아코디언 본문 12px 보조 글자가 연해 읽기 힘들다.
-            본문을 한 단계 진하게(text-ink-soft #4E5968 → text-ink #191F28 · 흰 배경 대비 7.1 → 16:1) 올린다.
-            묶음 제목은 그대로 extrabold ink 라 무게로 위계를 가른다(12px/18px·불릿 사실·높이 계약 불변). */}
-        <div className="mb-0.5 mt-0.5 space-y-0.5 text-[12px] leading-[17px] text-ink" data-testid="pro-terms-groups">
+
+            <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-free-note">
+              <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
+                {tr(
+                  '무료 한도는 이 기기 기준 · 항목별 한도는 위 표',
+                  'Free caps count on this device · per-item limits above.',
+                )}
+              </p>
+            </div>
+            <div data-testid="pro-pass-example">
+              <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-pass-paid-box">
+                <p className="text-[12px] font-extrabold leading-tight text-brand-700">
+                  {tr('마지막 날 정산', 'Last-day settlement')}
+                </p>
+                <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
+                  {tr('총무 정산을 파일로 남겨요', 'Save the treasurer\'s settlement as files')}
+                </p>
+              </div>
+            </div>
+            <div className="space-y-0.5 text-[12px] leading-[17px] text-ink" data-testid="pro-terms-groups">
           <div data-testid="pro-terms-group-now" className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]">
             <p className="flex items-center gap-1.5 font-extrabold leading-[17px] text-ink">
               <span aria-hidden className="h-3 w-[3px] shrink-0 rounded-full bg-brand" />
@@ -448,6 +416,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             </ul>
           </div>
         </div>
+          </div>
       </details>
 
       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다.

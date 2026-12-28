@@ -148,7 +148,8 @@ try {
         const chips = [...d.querySelectorAll('[data-testid="pro-terms-chips"] span')].map((s) => { const c = getComputedStyle(s); const r = s.getBoundingClientRect(); return { text: (s.innerText ?? '').trim(), fs: parseFloat(c.fontSize), color: c.color, bg: c.backgroundColor, radius: parseFloat(c.borderTopLeftRadius), top: Math.round(r.top), right: Math.round(r.right) }; });
         const li = d.querySelector('li');
         const lcs = li ? getComputedStyle(li) : null;
-        const rr = d.getBoundingClientRect();
+        /* v23.151 ① — 한 줄 접이식 안 약관 묶음(pro-terms-groups) 높이를 잰다. */
+        const rr = (d.querySelector('[data-testid="pro-terms-groups"]') ?? d).getBoundingClientRect();
         return {
           open: d.open, h: Math.round(rr.height), groups: g, chips,
           liColor: lcs?.color, liFs: lcs ? parseFloat(lcs.fontSize) : null, liLh: lcs?.lineHeight, liCount: d.querySelectorAll('li').length,
@@ -201,7 +202,9 @@ try {
           scrollW: document.documentElement.scrollWidth,
         };
       });
-      const okTitle = M.titleText === 'Day 1 동선 지도' && M.titleFs === 13 && Boolean(M.chip) && M.chip?.bg === 'rgba(0, 0, 0, 0)' && M.chip?.fs === 12 && /^Day 1 동선 지도 (총 .*km|지도에 \d+곳)$/.test(M.chipParentText ?? '');
+      /* v23.151 ② — 360px(<380)에서는 제목이 온전히 보이도록 수치 머리말('총 '/'지도에 ')만 숨긴다 · 390 이상은 그대로. */
+      const chipRe = w === 360 ? /^Day 1 동선 지도 ((총 )?[\d.]+km|(지도에 )?\d+곳)$/ : /^Day 1 동선 지도 (총 [\d.]+km|지도에 \d+곳)$/;
+      const okTitle = M.titleText === 'Day 1 동선 지도' && M.titleFs === 13 && Boolean(M.chip) && M.chip?.bg === 'rgba(0, 0, 0, 0)' && M.chip?.fs === 12 && chipRe.test(M.chipParentText ?? '');
       const okAdd = Boolean(M.add) && M.add?.h === 32 && M.add?.bg === 'rgb(238, 245, 255)' && M.add?.color === 'rgb(22, 85, 186)' && M.addRadius === 9999;
       const okBar = Boolean(M.bar && M.switchRow && M.imm && M.lock) && (M.bar?.h ?? 99) <= 44 && Math.abs((M.switchRow?.t ?? 0) - (M.bar?.t ?? 999)) <= 6 && (M.imms ?? M.imm)?.w === 32 && M.imm?.h === 32 && Math.round((M.lock?.l ?? 0) - (M.imm?.r ?? 0)) === 8 && M.lock?.h === 32 &&
         (w === 360 || ((M.label?.r ?? 999) <= (M.imm?.l ?? 0) - 4)) && (M.switchRow?.r ?? 999) <= (w === 360 ? (M.imm?.l ?? 0) : (M.label?.l ?? 0)) && Math.abs((M.hint?.t ?? 0) - (M.bar?.b ?? 999)) <= 1 && (M.hint?.b ?? 9999) <= (M.mapTop ?? 0) + 1;

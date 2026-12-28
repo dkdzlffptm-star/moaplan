@@ -70,13 +70,14 @@ check("① 상세 상단 스택 완화 — 요약 카드 안 접이식 ⓘ(timel
 });
 
 /* ② */
-check("② 05b 페이월 텍스트 과밀 다이어트 — pro-terms-chips 0 · 12 불릿(4/6/2) 유지 · 12사실 문장 그대로 · 요약 라벨 '자세한 이용 안내 (가격·결제·환불)' · 그룹 여백 mt-0.5 · 구분 카드 3장(#F4F7FB·r12·py3·막대 3) 유지 · 높이 계약 450→420", () => {
+check("② 05b 페이월 텍스트 과밀 다이어트 — pro-terms-chips 0 · 12 불릿(4/6/2) 유지 · 12사실 문장 그대로 · 요약 라벨 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)' · 그룹 여백 mt-0.5 · 구분 카드 3장(#F4F7FB·r12·py3·막대 3) 유지 · 높이 계약 450→420", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(!/data-testid="pro-terms-chips"/.test(pro), '중복 요약 칩 행(pro-terms-chips)이 남았다');
   ok(!/rounded-full bg-\[#EEF4FF\] px-1\.5 py-\[1px\] text-\[12px\] font-bold leading-4 text-brand-700/.test(pro), '칩 스타일 span 이 남았다');
   const start = pro.indexOf('data-testid="pro-terms-groups"');
   ok(start > 0, 'pro-terms-groups 가 없다');
-  const block = pro.slice(start - 200, pro.indexOf('</details>', start));
+  /* v23.151 ① — 블록을 그룹 앞 200자까지 넓히면 앞의 효용 예시 상자(같은 카드 스타일)가 섞여 4장으로 세어졌다. 그룹부터 자른다. */
+  const block = pro.slice(start, pro.indexOf('</details>', start));
   ok((block.match(/<ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">/g) ?? []).length === 3, '불릿 목록 ul 3개가 아니다');
   const liAll = block.match(/<li>[\s\S]*?<\/li>/g) ?? [];
   ok(liAll.length === 12, `불릿 12개가 아니다(${liAll.length})`);
@@ -97,8 +98,10 @@ check("② 05b 페이월 텍스트 과밀 다이어트 — pro-terms-chips 0 · 
     '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).',
     '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도',
   ]) ok(block.includes(fact), `약관 사실이 빠졌다: ${fact}`);
-  ok(pro.includes("tr('자세한 이용 안내 (가격·결제·환불)', 'Details (price, billing, refunds)')"), '아코디언 요약 라벨이 축약되지 않았다');
-  ok(/className="mb-0\.5 mt-0\.5 space-y-0\.5 text-\[12px\] leading-\[17px\] text-ink" data-testid="pro-terms-groups"/.test(pro), '그룹 여백(mt-0.5)이 다르다');
+  /* v23.151 ① 계약 갱신 — 한 줄 접이식 요약 라벨 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)'. */
+  ok(pro.includes("tr('견본 · 무료 비교 · 이용 안내 (가격·결제·환불)', 'Samples · free compare · details (price, billing, refunds)')"), '아코디언 요약 라벨이 축약되지 않았다');
+  /* v23.151 ① — 그룹은 한 줄 접이식 본문(space-y-1) 안이라 자체 위아래 여백을 내려놓았다(space-y-0.5 유지). */
+  ok(/className="space-y-0\.5 text-\[12px\] leading-\[17px\] text-ink" data-testid="pro-terms-groups"/.test(pro), '그룹 여백이 다르다(v23.151)');
   return 'chips 0 · li 12(4/6/2) · 12사실 글자 그대로 · 라벨 축약 · mt-0.5 · 카드 3장 유지';
 });
 
@@ -130,19 +133,19 @@ check("④ 점검(변경 없음 · 근거 기록) — 첫 저장 직후 3단계 
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.150 (v23.150) · 검사 3종 등록 · v23149 스크립트 등록', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사 3종 등록 · v23149 스크립트 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.150', BUILD_TAG);
-  ok(pkg.version === '0.8.150', pkg.version);
+  ok(BUILD_TAG === 'v23.151', BUILD_TAG);
+  ok(pkg.version === '0.8.151', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23149:unit') && scripts.includes('verify:v23149') && scripts.includes('v23149-live-shots'), 'v23149 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23149:unit'].includes('v23149-unit-entry.ts'), 'unit 엔트리가 다르다');
-  return `0.8.150 (v23.150) · sw ${SW_CACHE_VERSION} · verify:v23149:unit / verify:v23149 / v23149-live-shots 등록`;
+  return `0.8.151 (v23.151) · sw ${SW_CACHE_VERSION} · verify:v23149:unit / verify:v23149 / v23149-live-shots 등록`;
 });
 
 const failed = results.filter((r) => !r.ok);

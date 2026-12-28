@@ -446,7 +446,8 @@ try {
       });
       const text = (d.innerText ?? '').replace(/\s+/g, ' ').trim();
       const outside = (dlg?.innerText ?? '').replace(d.innerText ?? '', '');
-      return { open: d.hasAttribute('open'), h: Math.round(r.height), groups, text, money: (outside.match(/3,900원/g) ?? []).length, scrollW: document.documentElement.scrollWidth };
+      /* v23.151 ① — 한 줄 접이식 안 약관 묶음(pro-terms-groups) 높이 계약. */
+      return { open: d.hasAttribute('open'), h: Math.round((d.querySelector('[data-testid="pro-terms-groups"]')?.getBoundingClientRect().height ?? r.height)), groups, text, money: (outside.match(/3,900원/g) ?? []).length, scrollW: document.documentElement.scrollWidth };
     });
     const facts = ['일정 1건 3,900원', '30일', '자동 갱신 없음', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제·해지·환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원'];
     const okPay =

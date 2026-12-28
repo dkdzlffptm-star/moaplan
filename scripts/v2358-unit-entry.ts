@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.150', BUILD_TAG);
-  ok(pkg.version === '0.8.150', pkg.version);
+  ok(BUILD_TAG === 'v23.151', BUILD_TAG);
+  ok(pkg.version === '0.8.151', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -57,7 +57,7 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   /* v23.110 ① 계약 갱신 — '계속 무료' 목록은 경계 카드 위 2열 무료 칸(pro-pass-free-box) 한 곳이 맡는다(중복 줄 pro-free-forever 제거). */
   const freeAt = pro.indexOf('data-testid="pro-pass-free-box"');
   /* v23.150 ① 계약 갱신 — '계속 무료'는 혜택 격자 아래 한 줄(pro-pass-free-box)로 이동. */
-  ok(freeAt > pro.indexOf('data-testid="pro-pass-unlocks"', glanceAt) && freeAt < pro.indexOf('data-testid="pro-more-details"', glanceAt), "'계속 무료' 한 줄이 혜택 격자 아래에 없다(v23.150)");
+  ok(freeAt > pro.indexOf('data-testid="pro-pass-unlocks"', glanceAt) && freeAt < pro.indexOf('data-testid="pro-terms-accordion"', glanceAt), "'계속 무료' 한 줄이 혜택 격자 아래에 없다(v23.151)");
   const freeBox = pro.slice(freeAt, pro.indexOf('data-testid="pro-pass-paid-box"', freeAt));
   ok(/계속 무료/.test(freeBox), "'계속 무료' 제목이 없다");
   for (const word of ['약속 라이브', '일정 공유', '기본 지도', 'N빵 정산']) {
@@ -93,7 +93,7 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   const details = pro.slice(pro.lastIndexOf('<details', termsAt), termsAt + 200);
   ok(!/\sopen\b/.test(details), '자세한 이용 안내가 기본 펼침이다');
   const grid = pro.slice(pro.indexOf('data-testid="pro-pass-unlocks"'), pro.indexOf('data-testid="pro-sample-previews"'));
-  ok((grid.match(/flex h-6 items-center justify-between/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
+  ok((grid.match(/flex h-6 items-center justify-(?:between|center)/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
   /* 위치 공유·일정 공유가 유료로 넘어간 것처럼 읽히지 않게 — 프로 쪽 문장에 그 낱말이 없다. */
   const proSide = glance.slice(glance.indexOf('pro-pass-unlocks'));
   ok(!/약속 라이브|일정 공유/.test(proSide.slice(0, 900)), '무료 기능이 패스 혜택으로 섞였다');

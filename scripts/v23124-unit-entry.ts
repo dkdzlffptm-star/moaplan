@@ -128,7 +128,8 @@ check('④ 무료 한도 vs 팀 패스 가치 비교 한 카드(코드 변경 �
   ok(card.includes("tr('CSV·PDF', 'CSV·PDF')"), 'CSV·PDF 혜택이 없다');
   ok(card.includes("tr('포토북 사진 담기', 'Photo book')") && card.includes("tr('30장↑', '30+')"), '포토북 30장↑ 대비가 없다');
   ok(card.includes("tr('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10')"), '최대 10명 facts 가 같은 카드에 없다');
-  ok(card.includes("tr('계속 무료', 'Always free')") && card.includes('pro-pass-paid-box'), '계속 무료 / 마지막 날 정산 두 칸 대비가 없다');
+  /* v23.151 ① 계약 갱신 — 효용 예시(pro-pass-paid-box)는 한 줄 접이식(pro-terms-accordion) 안에 있다. */
+  ok(card.includes("tr('계속 무료', 'Always free')") && pro.includes('data-testid="pro-pass-paid-box"'), '계속 무료 / 마지막 날 정산(접이식 안) 대비가 없다(v23.151)');
   return '한 카드(pro-compare-glance)에 무료→팀 패스 범례 · 5항목 숫자 대비 · CSV·PDF · 최대 10명 · 계속 무료/마지막 날 정산 — 중복 추가 없음(기존 구조 유지)';
 });
 
@@ -178,11 +179,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23124-live-shots(로그인 캡처 �
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.150' && BUILD_TAG === 'v23.150', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.151' && BUILD_TAG === 'v23.151', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.150', pkg.version);
+  ok(pkg.version === '0.8.151', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

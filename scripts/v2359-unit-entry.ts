@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.150', BUILD_TAG);
-  ok(pkg.version === '0.8.150', pkg.version);
+  ok(BUILD_TAG === 'v23.151', BUILD_TAG);
+  ok(pkg.version === '0.8.151', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -55,9 +55,11 @@ check("② ProModal — 팀 패스 효용 한 줄('계속 무료 / 마지막 날
   /* v23.62 ① 계약 갱신 — 장면 한 줄을 카드 **아래에서 위로** 옮기고 문장을 '무료로 충분 / 정산에 필요'의 대비로 다시 썼다. */
   /* v23.150 ① — 효용 예시(마지막 날 정산)는 접이식 pro-more-details 안 pro-pass-example·pro-pass-paid-box 로 이동. */
   const exAt = pro.indexOf('data-testid="pro-pass-example"');
-  const moreAt = pro.indexOf('data-testid="pro-more-details"');
-  ok(exAt > moreAt && exAt < pro.indexOf('data-testid="pro-terms-accordion"', exAt), '효용 예시(pro-pass-example)가 접이식 상세 안에 없다(v23.150)');
-  const example = pro.slice(exAt, pro.indexOf('data-testid="pro-sample-previews"', exAt));
+  /* v23.151 ① 계약 갱신 — 접이식 두 줄을 한 줄(pro-terms-accordion)로 합쳤다. */
+  const moreAt = pro.indexOf('data-testid="pro-terms-accordion"');
+  ok(moreAt > 0 && exAt > moreAt, '효용 예시(pro-pass-example)가 접이식 상세 안에 없다(v23.151)');
+  /* v23.151 ① — 견본 버튼이 효용 예시보다 위로 왔다 → 효용 블록 끝은 약관 그룹 앞까지. */
+  const example = pro.slice(exAt, pro.indexOf('data-testid="pro-terms-groups"', exAt));
   ok(/계속 무료/.test(pro.slice(pro.indexOf('data-testid="pro-pass-free-box"'), moreAt)), "'계속 무료'이 없다");
   ok(/마지막 날 정산/.test(example), "'마지막 날 정산'이 없다");
   ok(/pro-pass-paid-box/.test(example), '팀 패스 정산 칸이 없다');
@@ -74,7 +76,8 @@ check("② ProModal — 팀 패스 효용 한 줄('계속 무료 / 마지막 날
   /* 효용 줄은 5행 상세(details) 밖에 있어야 한다 — 접으면 사라지면 명분이 안 보인다. */
   /* v23.84 04 — 접힌 비교표가 사라져 효용 줄은 격자 밖(약관 앞)에 있으면 된다. */
   const detailsAt = pro.indexOf('data-testid="pro-terms-accordion"');
-  ok(exAt < detailsAt, '효용 줄이 접히는 상세 안으로 들어갔다');
+  /* v23.151 ① — 효용 예시는 한 줄 접이식(pro-terms-accordion) 안, 약관 그룹 앞에 있다(v23.150 이동 계약 유지). */
+  ok(exAt > detailsAt && exAt < pro.indexOf('data-testid="pro-terms-groups"', exAt), '효용 예시가 접이식 상세 안(약관 앞)에 있지 않다(v23.151)');
   /* 접힌 약관(details)의 금액은 화면에 보이지 않는다 — 보이는 영역(약관 앞까지)에서만 금액을 센다. */
   const visible = pro.slice(0, pro.indexOf('data-testid="pro-terms-accordion"'));
   const money = (visible.match(/3,900원/g) ?? []).length;

@@ -267,8 +267,8 @@ try {
       if (dlg) dlg.scrollTop = 0;
     }).catch(() => undefined);
     await p.waitForTimeout(250);
-    /* v23.150 ① — 비교·조건·견본은 접이식 pro-more-details 안으로 접혔다. 열고 안의 견본 버튼·문구를 잰다. */
-    await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-more-details"]'); if (d && !d.open) d.querySelector('summary')?.click(); }).catch(() => undefined);
+    /* v23.150 ① — 비교·조건·견본은 접이식 pro-terms-accordion 안으로 접혔다. 열고 안의 견본 버튼·문구를 잰다. */
+    await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && !d.open) d.querySelector('summary')?.click(); }).catch(() => undefined);
     await p.waitForTimeout(350);
     const pay = await p.evaluate(() => {
       const one = (id) => {
@@ -281,7 +281,7 @@ try {
       const dlg = document.querySelector('[role="dialog"]');
       const foot = dlg?.querySelector('.sticky');
       const card = one('pro-compare-glance'); const ex = one('pro-pass-example'); const fsz = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); return el ? parseFloat(getComputedStyle(el).fontSize) : null; };
-      return { baseline: one('pro-free-baseline'), baselineFs: fsz('pro-free-baseline'), basisFs: fsz('pro-free-basis'), card, example: ex, paid: one('pro-pass-paid-box'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note'), ctaTop: foot ? Math.round(foot.getBoundingClientRect().top) : null, money: (dlg?.innerText.match(/3,900원/g) ?? []).length, topChip: /베타 · 결제 없이 체험/.test(dlg?.innerText ?? ''), optSub: /정식 출시 후 유료(?! 전환 예정)/.test(dlg?.innerText ?? ''), glancePaid: /출시 후 유료(?! 전환 예정)/.test(card?.text ?? ''), scrollW: document.documentElement.scrollWidth };
+      return { baseline: one('pro-free-baseline'), baselineFs: fsz('pro-free-baseline'), basisFs: fsz('pro-free-basis'), card, example: ex, paid: one('pro-pass-paid-box'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note'), ctaTop: foot ? Math.round(foot.getBoundingClientRect().top) : null, /* v23.151 ① — 펼친 접이식 안 약관(12사실)에도 3,900원이 있다 → 약관 묶음을 뺀 바깥 글자만 센다(금액 1곳 계약). */ money: ((dlg?.innerText ?? '').replace(document.querySelector('[data-testid="pro-terms-groups"]')?.innerText ?? '', '').match(/3,900원/g) ?? []).length, topChip: /베타 · 결제 없이 체험/.test(dlg?.innerText ?? ''), optSub: /정식 출시 후 유료(?! 전환 예정)/.test(dlg?.innerText ?? ''), glancePaid: /출시 후 유료(?! 전환 예정)/.test(card?.text ?? ''), scrollW: document.documentElement.scrollWidth };
     });
     const okPay =
       Boolean(pay.baseline && pay.card && pay.example && pay.paid) &&

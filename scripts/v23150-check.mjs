@@ -10,7 +10,7 @@
  *      · travelbar data-compact="1" · h ≤ 40 · 랜드마크 후속 배너 존재 · 첫 장소 카드 top ≤ 290(전 333 → 275) · 지도 카드 top ≤ 560(전 598 → 540)
  *      · 헤더 101px 계약(98~106) · 가로 넘침 0
  *   ③ 홈 게스트 백업 띠 다음 행동 — 데모 모드에서는 guestLive=false 로 띠가 숨는 설계(v23.110 ④) · 상태 분기는 라이브 검사(v23150-live-shots)에서 실측
- *   ④ 마이 버전 0.8.150 (v23.150) · ⑤ pageerror 0
+ *   ④ 마이 버전 0.8.151 (v23.151) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23150
  */
@@ -124,10 +124,11 @@ try {
       await shot(p, `01-paywall-folded-${w}`);
       const more = P.details.find((d) => d.id === 'pro-more-details');
       const terms = P.details.find((d) => d.id === 'pro-terms-accordion');
+      /* v23.151 ① 계약 갱신 — 접이식 두 줄이 한 줄(pro-terms-accordion · '견본 · 무료 비교 · 이용 안내')로 합쳐졌다. */
       record(
-        `①-${w} 05 페이월 기본(접힘) — 대화상자 h ≤ ${w === 390 ? 560 : 580}(전 588/604 → ${P.dialog?.h}) · 가시 글자 ≤ 430자(전 454 → ${P.visTextLen}) · details 2개 모두 닫힘 · 상태 띠 연회색·아래 구분선 h ≤ 24 · 격자 5칸 h 24 · 계속 무료 한 줄 h ≤ 22 · 가시 베타 1곳 · 3,900원 1곳 · 넘침 0`,
-        Boolean(P.dialog) && (P.dialog?.h ?? 999) <= (w === 390 ? 560 : 580) && P.visTextLen <= 430 && P.details.length === 2 && P.details.every((d) => d.open === false) &&
-          /무료 비교 · 베타 조건 · 견본 보기/.test(more?.summary ?? '') && (terms?.summary ?? '').includes('자세한 이용 안내') &&
+        `①-${w} 05 페이월 기본(접힘) — 대화상자 h ≤ ${w === 390 ? 536 : 552}(v23.150 536/552 → ${P.dialog?.h}) · 가시 글자 ≤ 430자(v23.150 397 → ${P.visTextLen}) · 접이식 1개 닫힘 · 상태 띠 연회색·아래 구분선 h ≤ 24 · 격자 5칸 h 24 · 계속 무료 한 줄 h ≤ 22 · 가시 베타 1곳 · 3,900원 1곳 · 넘침 0`,
+        Boolean(P.dialog) && (P.dialog?.h ?? 999) <= (w === 390 ? 536 : 552) && P.visTextLen <= 430 && P.details.length === 1 && P.details.every((d) => d.open === false) &&
+          /견본 · 무료 비교 · 이용 안내/.test(terms?.summary ?? '') && more === undefined &&
           P.baseline?.bg === 'rgb(244, 247, 251)' && P.baseline?.bb === '1px' && P.baseline?.bt === '0px' && (P.baseline?.h ?? 99) <= 24 &&
           P.cells.length === 5 && P.cells.every((c) => c.h === 24) && (P.free?.h ?? 99) <= 22 && /계속 무료/.test(P.free?.text ?? '') &&
           P.betaVisible === 1 && P.money === 1 && P.baseline?.b && P.cta?.t && (P.baseline?.b ?? 9999) <= (P.cta?.t ?? 0) && P.scrollW <= w,
@@ -137,13 +138,13 @@ try {
     /* 펼침 — 기준 문단·마지막 날 정산·견본 버튼 보임 → 견본 열림 */
     await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForTimeout(350);
-    await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-more-details"]'); if (d && !d.open) d.querySelector('summary')?.click(); });
+    await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && !d.open) d.querySelector('summary')?.click(); });
     await p.waitForTimeout(450);
     const O = await readPay();
     await shot(p, '02-paywall-more-open-390');
     record(
-      '①-390 펼침(pro-more-details) — 기준 문단 12px \'무료 한도는 이 기기 기준 · 항목별 한도는 위 표\' · 마지막 날 정산 · 견본 버튼 2개(28px) 보임 · 약관 닫힘 유지 · 넘침 0',
-      O.details.find((d) => d.id === 'pro-more-details')?.open === true && O.details.find((d) => d.id === 'pro-terms-accordion')?.open === false &&
+      '①-390 펼침(pro-terms-accordion 한 줄) — 견본 버튼 2개(28px) 보임 · 기준 문단 12px \'무료 한도는 이 기기 기준 · 항목별 한도는 위 표\' · 마지막 날 정산 · 약관 12사실 함께 펼침 · 넘침 0',
+      O.details.find((d) => d.id === 'pro-terms-accordion')?.open === true &&
         O.basis?.text === '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' && O.basis?.fs === 12 && /마지막 날 정산/.test(O.paid?.text ?? '') && /총무 정산을 파일로 남겨요/.test(O.paid?.text ?? '') &&
         /정산 리포트/.test(O.report?.text ?? '') && /오프라인 팩/.test(O.offline?.text ?? '') && (O.report?.h ?? 0) >= 26 && (O.report?.h ?? 0) <= 32 && O.scrollW <= 390,
       `basis "${(O.basis?.text ?? '').slice(0, 40)}" ${O.basis?.fs}px · paid "${(O.paid?.text ?? '').slice(0, 34)}" · report ${O.report?.w}×${O.report?.h} · offline ${O.offline?.w}×${O.offline?.h}`,
@@ -263,7 +264,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`④ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.150' && PKG_TAG === 'v23.150' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`④ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.151' && PKG_TAG === 'v23.151' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 

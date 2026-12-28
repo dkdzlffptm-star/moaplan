@@ -218,7 +218,8 @@ try {
         const lum = (c) => { const f = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
         const fg = parse(getComputedStyle(li).color); const bg = { r: 255, g: 255, b: 255 };
         const ratio = Math.round(((Math.max(lum(fg), lum(bg)) + 0.05) / (Math.min(lum(fg), lum(bg)) + 0.05)) * 100) / 100;
-        const r = d.getBoundingClientRect();
+        /* v23.151 ① — 한 줄 접이식 안 약관 묶음(pro-terms-groups) 높이를 잰다. */
+        const r = (d.querySelector('[data-testid="pro-terms-groups"]') ?? d).getBoundingClientRect();
         return {
           open: d.open, h: Math.round(r.height), w: Math.round(r.width),
           groupColor: getComputedStyle(g).color, liColor: getComputedStyle(li).color, liFs: parseFloat(getComputedStyle(li).fontSize), liLh: getComputedStyle(li).lineHeight, liWeight: getComputedStyle(li).fontWeight,

@@ -67,17 +67,18 @@ check('② 페이월(05·05b) 중첩 박스 구조 통합 — 예시 2열이 경
   const pro = code('src/components/ProModal.tsx');
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
   ok(glanceAt > 0, '경계 카드가 없다');
-  const moreAt = pro.indexOf('data-testid="pro-more-details"');
+  /* v23.151 ① 계약 갱신 — 접이식 두 줄을 한 줄(pro-terms-accordion)로 합쳤다. */
+  const moreAt = pro.indexOf('data-testid="pro-terms-accordion"');
   const exAt = pro.indexOf('data-testid="pro-pass-example"');
   const baseAt = pro.indexOf('data-testid="pro-free-baseline"');
   /* v23.150 ① — 기준 줄은 혜택 카드 맨 위(보임), 효용 예시는 접이식 pro-more-details 안으로 이동. */
   ok(baseAt > glanceAt && baseAt < pro.indexOf('data-testid="pro-pass-unlocks"', glanceAt), '기준 줄이 혜택 카드 맨 위에 있지 않다');
-  ok(exAt > moreAt && exAt < pro.indexOf('data-testid="pro-terms-accordion"', exAt), '효용 예시가 접이식 상세 안에 있지 않다(v23.150)');
+  ok(moreAt > 0 && exAt > moreAt, '효용 예시가 접이식 상세 안에 있지 않다(v23.151)');
   ok(/<div data-testid="pro-pass-example">/.test(pro), '효용 예시 블록(pro-pass-example)이 없다(v23.150)');
   ok(/<p className="mt-1 flex items-center gap-1 border-t border-\[#EEF1F5\] pt-1 text-\[12px\] leading-4" data-testid="pro-pass-free-box">/.test(pro) && /<div className="rounded-\[12px\] bg-\[#F4F7FB\] px-2 py-\[3px\]" data-testid="pro-pass-paid-box">/.test(pro), '계속 무료 한 줄·마지막 날 정산 칸이 없다(v23.150)');
   ok(!/bg-\[#F1F8F3\]/.test(pro) && !/rounded-lg bg-\[#F1F8F3\]/.test(pro), '예시 무료 칸 초록 틴트 박스가 남았다');
   ok(!/ring-\[#EAF0F7\]/.test(pro) && !/rounded-md bg-white/.test(pro), '해금 격자 흰 알약(ring)이 남았다');
-  ok(/<li className="flex h-6 items-center justify-between gap-1 px-1">/.test(pro) && /<span className="flex h-6 items-center justify-between gap-1 px-1">/.test(pro), '해금 격자 칸이 평평한 24px 행(h-6 px-1)이 아니다');
+  ok(/<li className="flex h-6 items-center justify-between gap-1 px-1">/.test(pro) && /* v23.151 ② — 마지막 홀수 칸(포토북)은 가운데 정렬 */ /<span className="flex h-6 items-center justify-center gap-1\.5 px-1">/.test(pro), '해금 격자 칸이 평평한 24px 행(h-6 px-1)이 아니다');
   ok(!/bg-\[#FBFCFD\]/.test(pro), '해금 격자 회색 배경(#FBFCFD)이 남았다');
   ok(/<div className="border-t border-\[#EEF1F5\] px-2 py-0" data-testid="pro-pass-unlocks">/.test(pro), '해금 격자 구분선(상단 1px · 같은 면)이 아니다');
   ok(!/bg-\[#F4F9F6\]/.test(pro), '지금(베타) 상태 띠 초록 배경이 남았다');
@@ -128,8 +129,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.145 (v23.145) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.150$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.150', pkg.version);
+  ok(/^v23\.151$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.151', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23144:unit') && scripts.includes('verify:v23144') && scripts.includes('v23144-live-shots'), 'v23144 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23144:unit'].includes('v23144-unit-entry.ts'), 'unit 엔트리가 다르다');

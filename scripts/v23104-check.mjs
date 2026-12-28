@@ -166,7 +166,7 @@ try {
         if (!el) return null;
         const r = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
-        /* v23.150 ① — 무료 한도 기준 줄은 접이식 pro-more-details 안이라 innerText 가 빈 문자열 → textContent 로 읽는다. */
+        /* v23.150 ① — 무료 한도 기준 줄은 접이식 pro-terms-accordion 안이라 innerText 가 빈 문자열 → textContent 로 읽는다. */
         return { text: ((el.innerText || el.textContent) ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(cs.fontSize), bg: cs.backgroundColor, color: cs.color };
       };
       const dlg = document.querySelector('[role="dialog"]');

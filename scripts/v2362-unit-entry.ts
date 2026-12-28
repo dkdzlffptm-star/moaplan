@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.150', BUILD_TAG);
-  ok(pkg.version === '0.8.150', pkg.version);
+  ok(BUILD_TAG === 'v23.151', BUILD_TAG);
+  ok(pkg.version === '0.8.151', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -57,9 +57,11 @@ check("② ProModal — 팀 패스 효용 한 줄이 경계 카드 **위**에서
   ok(glanceAt > 0, '경계 카드가 없다');
   /* v23.150 ① — 효용 예시는 접이식 pro-more-details 안으로(pro-pass-example → pro-pass-paid-box). */
   const exAt = pro.indexOf('data-testid="pro-pass-example"');
-  const moreAt = pro.indexOf('data-testid="pro-more-details"');
-  ok(exAt > moreAt && exAt < pro.indexOf('data-testid="pro-terms-accordion"', exAt), '효용 예시가 접이식 상세 안에 없다(v23.150)');
-  const line = pro.slice(exAt, pro.indexOf('data-testid="pro-sample-previews"', exAt));
+  /* v23.151 ① 계약 갱신 — 접이식 두 줄을 한 줄(pro-terms-accordion)로 합쳤다. */
+  const moreAt = pro.indexOf('data-testid="pro-terms-accordion"');
+  ok(moreAt > 0 && exAt > moreAt, '효용 예시가 접이식 상세 안에 없다(v23.151)');
+  /* v23.151 ① — 견본 버튼이 효용 예시보다 위로 왔다 → 효용 줄 끝은 약관 그룹 앞까지. */
+  const line = pro.slice(exAt, pro.indexOf('data-testid="pro-terms-groups"', exAt));
   ok(/계속 무료/.test(pro.slice(pro.indexOf('data-testid="pro-pass-free-box"'), moreAt)), "'계속 무료'이 없다");
   ok(/마지막 날 정산/.test(line), "'마지막 날 정산'이 없다");
   ok(/총무/.test(line), "장면('총무')이 없다");

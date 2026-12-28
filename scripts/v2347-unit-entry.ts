@@ -123,7 +123,8 @@ check('⑤ 페이월 — 옵션 카드 먼저 · 경계 격자 5칸(접힘 없�
   /* 접힌 채로도 가격 기준은 보인다 — details 밖에 있어야 한다 */
   ok(baselineAt < pro.lastIndexOf('<details', termsAt), '기준 줄이 접히는 안쪽에 들어갔다');
   const grid = pro.slice(unlocksAt, pro.indexOf('data-testid="pro-sample-previews"'));
-  ok((grid.match(/flex h-6 items-center justify-between/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
+  /* v23.151 ② 계약 갱신 — 마지막 홀수 칸(포토북) 가운데 정렬. */
+  ok((grid.match(/flex h-6 items-center justify-(?:between|center)/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
   return '무료 한도 → 옵션 카드 → 기준 줄 → 경계 격자 5칸 · 이용 안내 접힘';
 });
 

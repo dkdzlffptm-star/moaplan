@@ -607,10 +607,29 @@ export function RouteMap({
             {trText('Day {n} 동선 지도', 'Day {n} route map', { n: day })}
           </span>
           {/* v23.135 ② — 상단 툴바 다이어트: 파란 알약 배지·테두리 박스를 걷어내고 가운뎃점으로 이어지는 작은 수치로 낮췄다. */}
-          <span className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-soft before:mr-1 before:text-ink-faint before:content-['·']">
-            {located.length < 2
-              ? trText(`지도에 ${located.length}곳`, located.length === 1 ? '1 on map' : `${located.length} on map`)
-              : `${trText('총', 'Total')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`}
+          <span
+            className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-soft before:mr-1 before:text-ink-faint before:content-['·']"
+            data-testid="route-map-stat"
+            aria-label={
+              located.length < 2
+                ? trText(`지도에 ${located.length}곳`, located.length === 1 ? '1 on map' : `${located.length} on map`)
+                : `${trText('총', 'Total')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`
+            }
+          >
+            {/* v23.151 ② — 360px 에서 제목 'Day 1 동선 지도' 가 '…동선…' 으로 잘리던 것(전 실측 81px 필요 · 73px 제공).
+                좁은 폭(<380px)에서는 수치 앞 머리말('지도에 '/'총 ')만 숨겨 제목에 자리를 준다 —
+                '· 1곳' · '· 3.2km' 로 읽히고, 같은 문장은 aria-label 이 온전히 읽는다. 390px 이상은 그대로. */}
+            {located.length < 2 ? (
+              <>
+                <span className="hidden min-[380px]:inline">{trText('지도에 ', '')}</span>
+                {located.length === 1 ? trText('1곳', '1 on map') : trText(`${located.length}곳`, `${located.length} on map`)}
+              </>
+            ) : (
+              <>
+                <span className="hidden min-[380px]:inline">{trText('총 ', 'Total ')}</span>
+                {totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}
+              </>
+            )}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -693,14 +712,20 @@ export function RouteMap({
             ) : null}
             <div className={`flex shrink-0 items-center justify-end gap-2 ${canSwitchMap && !overseas ? '' : 'ml-auto flex-1'}`}>
               {immersiveHint && !immersive && !(canSwitchMap && !overseas) ? (
-                <button
-                  type="button"
+                /*
+                 * v23.151 ② — Gemini: '지도 크게 보기' 칩과 바로 옆 ⤢ 버튼이 같은 동작을 두 번 보여 줬다.
+                 * 칩(테두리·흰 배경·그림자·28px)을 걷고 버튼 왼쪽의 **글자 라벨**로만 붙인다 —
+                 * 이후 라벨('크게'/'원래')과 같은 모양이라 '라벨 + ⤢ 버튼' 한 컨트롤로 읽힌다.
+                 * 글자를 눌러도 같은 토글 · 버튼(⤢ 32×32 · 간격 8px · 44px 히트 띠)은 그대로다.
+                 */
+                <span
                   onClick={toggleImmersive}
-                  className="inline-flex min-h-[28px] items-center rounded-full bg-white px-2 text-[12px] font-bold text-brand-700 shadow-sm ring-1 ring-[#DCE9FF] dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
+                  className="inline-flex cursor-pointer items-center text-[12px] font-bold leading-4 text-brand-700 dark:text-brand-200"
+                  aria-hidden="true"
                   data-testid="map-immersive-hint"
                 >
                   {trText('지도 크게 보기', 'Expand map')}
-                </button>
+                </span>
               ) : (
                 <span
                   /* v23.142 ③ — '크게 보기' 진입 강조: 흐린 회색 글자(ink-soft) → 브랜드 라벨(대비 6.9:1)로 올려 조작 버튼과 함께 주 행동으로 읽히게. */

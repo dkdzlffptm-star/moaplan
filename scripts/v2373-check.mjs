@@ -306,8 +306,8 @@ try {
   );
   await shotKeep(p, '03b-paywall-from-sample-cta');
   /* 페이월 샘플 → 체험 시작 */
-  /* v23.150 ① — 견본 버튼은 접이식 pro-more-details 안으로 접혔다. 열고 본다. */
-  await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-more-details"]'); if (d && !d.open) d.querySelector('summary')?.click(); }).catch(() => undefined);
+  /* v23.150 ① — 견본 버튼은 접이식 pro-terms-accordion 안으로 접혔다. 열고 본다. */
+  await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && !d.open) d.querySelector('summary')?.click(); }).catch(() => undefined);
   await p.waitForTimeout(350);
   const proSample = p.getByTestId('pro-sample-report');
   if (await proSample.count()) {

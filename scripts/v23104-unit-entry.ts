@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.150', BUILD_TAG);
-  ok(pkg.version === '0.8.150', pkg.version);
+  ok(BUILD_TAG === 'v23.151', BUILD_TAG);
+  ok(pkg.version === '0.8.151', pkg.version);
   for (const name of ['verify:v23104:unit', 'verify:v23104', 'v23104-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -78,7 +78,7 @@ check("③ 05 페이월 — CTA '결제 없이 30일 체험 켜기' · 무료 �
   const unlocksAt = pm.indexOf('data-testid="pro-pass-unlocks"');
   const noteAt = pm.indexOf('data-testid="pro-free-note"');
   const optionAt = pm.indexOf('data-testid={`pro-option-${opt.id}`}');
-  ok(unlocksAt > 0 && noteAt > unlocksAt && noteAt < pm.indexOf('data-testid="pro-sample-previews"'), 'pro-free-note 가 패스 격자 안에 있지 않다');
+  ok(unlocksAt > 0 && noteAt > unlocksAt && noteAt < pm.indexOf('data-testid="pro-terms-groups"'), 'pro-free-note 가 접이식 상세 안(약관 앞)에 있지 않다(v23.151)');
   ok(optionAt > 0 && noteAt > optionAt, '무료 한도 안내가 아직 옵션 카드 위(상단)에 있다');
   ok(/<div className="rounded-\[12px\] bg-\[#F4F7FB\] px-2 py-\[3px\]" data-testid="pro-free-note">/.test(pm), 'pro-free-note 클래스가 바뀌었다(v23.150 접이식 상세 안)');
   ok(/<p className="text-\[12px\] leading-snug text-ink-soft" data-testid="pro-free-basis">/.test(pm), 'pro-free-basis 가 12px leading-snug 가 아니다');

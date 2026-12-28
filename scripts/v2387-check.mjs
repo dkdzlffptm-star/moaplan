@@ -156,8 +156,9 @@ try {
       const text = (d.innerText ?? '').replace(/\s+/g, ' ').trim();
       const outside = (dlg?.innerText ?? '').replace((d.innerText ?? ''), '');
       return {
+        /* v23.151 ① — 한 줄 접이식 안 약관 묶음(pro-terms-groups) 높이 계약. */
         open: d.hasAttribute('open'),
-        h: Math.round(r.height),
+        h: Math.round((d.querySelector('[data-testid="pro-terms-groups"]')?.getBoundingClientRect().height ?? r.height)),
         top: Math.round(r.top),
         bottom: Math.round(r.bottom),
         groups,

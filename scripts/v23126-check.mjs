@@ -235,7 +235,8 @@ try {
           const r = el.getBoundingClientRect();
           return { id: el.getAttribute('data-testid'), fs: parseFloat(cs.fontSize), lh: parseFloat(cs.lineHeight), bg: cs.backgroundColor, radius: parseFloat(cs.borderTopLeftRadius), borderTop: cs.borderTopWidth, pt: cs.paddingTop, h: Math.round(r.height), t: Math.round(r.top), b: Math.round(r.bottom) };
         });
-        return { open: d.hasAttribute('open'), h: Math.round(d.getBoundingClientRect().height), text: (d.innerText ?? '').replace(/\s+/g, ' ').trim(), g, scrollW: document.documentElement.scrollWidth };
+        /* v23.151 ① — 약관 묶음 높이 계약. */
+        return { open: d.hasAttribute('open'), h: Math.round((d.querySelector('[data-testid="pro-terms-groups"]')?.getBoundingClientRect().height ?? d.getBoundingClientRect().height)), text: (d.innerText ?? '').replace(/\s+/g, ' ').trim(), g, scrollW: document.documentElement.scrollWidth };
       });
       record(
         `④-${w} 05b '자세한 이용 안내' 3묶음 스캔성(v23.143 ① 구분 카드) — 3장 각각 옅은 카드(rgb(244,247,251)·12px 곡률·pt 3px·구분선 0) · 12px/17px · 묶음 사이 여백 · 아코디언 h ≤ 450 · 약관 사실 유지 · 넘침 0`,

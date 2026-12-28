@@ -37,28 +37,35 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 05 페이월 기본 모달 정보 과밀 다이어트 — 상태 띠 → 혜택 2열 5칸 + 계속 무료 한 줄 → 접이식 상세(기준 문단·마지막 날 정산·견본 버튼) → 약관 12사실 그대로 → CTA', () => {
+check('① 05 페이월 기본 모달 — 상태 띠 → 혜택 2열 5칸 + 가치 비교 한 줄 + 계속 무료 한 줄 → 단일 접이식(견본·무료 비교·이용 안내: 기준 문단·마지막 날 정산·견본 버튼·약관 12사실) → CTA (v23.151 접이식 2줄→1줄)', () => {
   const pro = code('src/components/ProModal.tsx');
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
   const baseAt = pro.indexOf('data-testid="pro-free-baseline"');
   const unlocksAt = pro.indexOf('data-testid="pro-pass-unlocks"');
+  const vsAt = pro.indexOf('data-testid="pro-vs-alt"');
   const freeAt = pro.indexOf('data-testid="pro-pass-free-box"');
-  const moreAt = pro.indexOf('data-testid="pro-more-details"');
+  const termsAt = pro.indexOf('data-testid="pro-terms-accordion"');
+  const prevAt = pro.indexOf('data-testid="pro-sample-previews"');
   const noteAt = pro.indexOf('data-testid="pro-free-note"');
   const exampleAt = pro.indexOf('data-testid="pro-pass-example"');
   const paidAt = pro.indexOf('data-testid="pro-pass-paid-box"');
-  const prevAt = pro.indexOf('data-testid="pro-sample-previews"');
-  const termsAt = pro.indexOf('data-testid="pro-terms-accordion"');
-  for (const [k, v] of Object.entries({ glanceAt, baseAt, unlocksAt, freeAt, moreAt, noteAt, exampleAt, paidAt, prevAt, termsAt })) ok(v > 0, `${k} 가 없다`);
-  ok(glanceAt < baseAt && baseAt < unlocksAt && unlocksAt < freeAt && freeAt < moreAt, '혜택 카드 순서가 상태 띠 → 패스에서 열려요 → 계속 무료 한 줄 이 아니다');
-  ok(moreAt < noteAt && noteAt < exampleAt && exampleAt < paidAt && paidAt < prevAt && prevAt < termsAt, '접이식 상세(pro-more-details) 안 순서가 기준 문단 → 효용 예시 → 견본 버튼 이 아니다');
-  ok(/<details[^>]*data-testid="pro-more-details"/.test(pro), 'pro-more-details 가 details 가 아니다');
-  const more = pro.slice(pro.lastIndexOf('<details', moreAt), pro.indexOf('</details>', moreAt));
-  ok(!/\sopen\b/.test(more.slice(0, more.indexOf('>') + 1)), 'pro-more-details 가 기본 펼침이다');
-  ok(/무료 비교 · 베타 조건 · 견본 보기/.test(more), "접이식 요약 라벨이 '무료 비교 · 베타 조건 · 견본 보기' 가 아니다");
-  ok(/border-b border-\[#EEF1F5\] bg-\[#F4F7FB\] text-center text-\[12px\]" data-testid="pro-free-baseline"/.test(pro), '상태 띠(pro-free-baseline)가 혜택 카드 맨 위 띠가 아니다(v23.150)');
-  ok(/grid-cols-2/.test(pro.slice(unlocksAt, freeAt)), '해금 격자 2열이 아니다');
-  ok((pro.slice(unlocksAt, freeAt).match(/flex h-6 items-center/g) ?? []).length === 5, '해금 격자 5칸(h-6)이 아니다');
+  const groupsAt = pro.indexOf('data-testid="pro-terms-groups"');
+  for (const [k, v] of Object.entries({ glanceAt, baseAt, unlocksAt, vsAt, freeAt, termsAt, prevAt, noteAt, exampleAt, paidAt, groupsAt })) ok(v > 0, `${k} 가 없다`);
+  /* v23.151 ① — 접이식 두 줄(pro-more-details + pro-terms-accordion)을 한 줄(pro-terms-accordion)로 합쳤다. */
+  ok(!/data-testid="pro-more-details"/.test(pro), 'v23.150 의 두 번째 접이식(pro-more-details)이 남았다');
+  ok((pro.match(/<details/g) ?? []).length === 1, `접이식이 ${(pro.match(/<details/g) ?? []).length}개 — 한 개여야 한다`);
+  ok(glanceAt < baseAt && baseAt < unlocksAt && unlocksAt < vsAt && vsAt < freeAt && freeAt < termsAt, '혜택 카드 순서가 상태 띠 → 패스에서 열려요 → 가치 비교 한 줄 → 계속 무료 한 줄 이 아니다');
+  ok(termsAt < prevAt && prevAt < noteAt && noteAt < exampleAt && exampleAt < paidAt && paidAt < groupsAt, '접이식(pro-terms-accordion) 안 순서가 견본 버튼 → 기준 문단 → 효용 예시 → 약관 3묶음 이 아니다');
+  ok(/<details[^>]*data-testid="pro-terms-accordion"/.test(pro), 'pro-terms-accordion 이 details 가 아니다');
+  const more = pro.slice(pro.lastIndexOf('<details', termsAt), pro.indexOf('</details>', termsAt));
+  ok(!/\sopen\b/.test(more.slice(0, more.indexOf('>') + 1)), 'pro-terms-accordion 이 기본 펼침이다');
+  ok(/견본 · 무료 비교 · 이용 안내 \(가격·결제·환불\)/.test(more), "접이식 요약 라벨이 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)' 이 아니다");
+  ok(/border-b border-\[#EEF1F5\] bg-\[#F4F7FB\] text-center text-\[12px\]" data-testid="pro-free-baseline"/.test(pro), '상태 띠(pro-free-baseline)가 혜택 카드 맨 위 띠가 아니다');
+  ok(/grid-cols-2/.test(pro.slice(unlocksAt, vsAt)), '해금 격자 2열이 아니다');
+  ok((pro.slice(unlocksAt, vsAt).match(/flex h-6 items-center/g) ?? []).length === 5, '해금 격자 5칸(h-6)이 아니다');
+  /* v23.151 ② — 5칸 중 마지막 홀수 칸(포토북)은 가운데 정렬 · v23.151 ③ — 카톡 투표·구글 시트 대신 가치 한 줄 */
+  ok(/flex h-6 items-center justify-center gap-1\.5 px-1/.test(pro.slice(unlocksAt, vsAt)), '포토북 홀수 칸이 가운데 정렬이 아니다(v23.151)');
+  ok(/카톡 투표·구글 시트 대신 — /.test(pro) && /한도 없이, 정산 파일까지/.test(pro), '무료 대안 대비 가치 한 줄이 없다(v23.151)');
   ok(/data-testid="pro-pass-free-box"/.test(pro) && /tr\('계속 무료', 'Always free'\)/.test(pro) && /tr\('약속 라이브·일정 공유·기본 지도·N빵 정산'/.test(pro), '계속 무료 한 줄이 없다');
   ok(/무료 한도는 이 기기 기준 · 항목별 한도는 위 표/.test(pro) && /Free caps count on this device · per-item limits above\./.test(pro), '기준 문단 문구(위 표)가 아니다');
   ok(/tr\('마지막 날 정산', 'Last-day settlement'\)/.test(pro) && /총무 정산을 파일로 남겨요/.test(pro), '마지막 날 정산 칸이 없다');
@@ -67,7 +74,7 @@ check('① 05 페이월 기본 모달 정보 과밀 다이어트 — 상태 띠 
   ok(/data-testid="pro-cta-beta-chip"/.test(pro) && /tr\('실결제 없음', 'No real payment'\)/.test(pro), '실결제 없음 칩이 없다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `접힘 밖 3,900원이 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳`);
-  /* 법적 고지(약관 아코디언) 문장 누락 0 — 12사실 그대로 */
+  /* 법적 고지(약관 3묶음) 문장 누락 0 — 12사실 그대로 */
   const facts = [
     '실결제 없이 이 기기에서만 30일 체험',
     '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.',
@@ -84,8 +91,8 @@ check('① 05 페이월 기본 모달 정보 과밀 다이어트 — 상태 띠 
   ];
   const terms = pro.slice(termsAt);
   for (const f of facts) ok(terms.includes(f), `법적 고지 문장 누락: ${f}`);
-  ok(/무료 한도는 이 기기 기준 · 항목별 한도는 위 표/.test(pro) && !/아래 표/.test(pro), "'아래 표' 문구가 남았다");
-  return '상태 띠 → 2열 5칸 + 계속 무료 한 줄 → 접이식 상세(기준 문단·정산·견본) → 약관 12사실 → CTA · 접힘 밖 3,900원 1곳';
+  ok(!/아래 표/.test(pro), "'아래 표' 문구가 남았다");
+  return '상태 띠 → 2열 5칸(포토북 가운데) + 가치 한 줄 + 계속 무료 한 줄 → 한 줄 접이식(견본→기준 문단→정산→약관 12사실) → CTA';
 });
 
 /* ② */
@@ -125,14 +132,14 @@ check("③ 홈 게스트 백업 띠 다음 행동 — home-guest-backup-cta 가 
 });
 
 /* ④ */
-check('④ 버전·서비스 워커 표기 일치 · 0.8.150 (v23.150) · 검사 3종 등록 · v23150 스크립트 등록', () => {
+check('④ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사 3종 등록 · v23150 스크립트 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.150' && pkg.version === '0.8.150', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.151' && pkg.version === '0.8.151', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23150:unit'] === 'string', 'verify:v23150:unit 미등록');
   ok(typeof scripts['verify:v23150'] === 'string', 'verify:v23150 미등록');

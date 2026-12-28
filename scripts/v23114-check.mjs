@@ -206,7 +206,7 @@ try {
           const r = el.getBoundingClientRect();
           const cs = getComputedStyle(el);
           const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
-          /* v23.150 ① — 기준 설명문은 접이식 pro-more-details 안이라 innerText 가 빈 문자열 → textContent 로 읽는다. */
+          /* v23.150 ① — 기준 설명문은 접이식 pro-terms-accordion 안이라 innerText 가 빈 문자열 → textContent 로 읽는다. */
           return { text: ((el.innerText || el.textContent) ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right), fs: parseFloat(cs.fontSize), lines: Math.round(r.height / lh), sw: el.scrollWidth, cw: el.clientWidth, t: Math.round(r.top), b: Math.round(r.bottom) };
         };
         const txt = (document.querySelector('[role="dialog"]')?.innerText ?? '').replace(/\s+/g, ' ');

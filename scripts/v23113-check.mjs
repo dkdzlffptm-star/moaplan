@@ -200,7 +200,8 @@ try {
       const d = document.querySelector('[data-testid="pro-terms-accordion"]');
       if (!d) return null;
       const groups = [...d.querySelectorAll('[data-testid^="pro-terms-group-"]')].map((el) => ({ id: el.getAttribute('data-testid'), li: el.querySelectorAll('li').length, text: el.innerText.replace(/\s+/g, ' ').trim(), h: Math.round(el.getBoundingClientRect().height) }));
-      return { open: d.hasAttribute('open'), h: Math.round(d.getBoundingClientRect().height), text: d.innerText.replace(/\s+/g, ' ').trim(), groups, scrollW: document.documentElement.scrollWidth };
+      /* v23.151 ① — 약관 묶음 높이 계약(한 줄 접이식 바깥 높이는 견본·기준 문단 포함). */
+      return { open: d.hasAttribute('open'), h: Math.round((d.querySelector('[data-testid="pro-terms-groups"]')?.getBoundingClientRect().height ?? d.getBoundingClientRect().height)), text: d.innerText.replace(/\s+/g, ' ').trim(), groups, scrollW: document.documentElement.scrollWidth };
     });
     const facts = ['일정 1건 3,900원', '30일', '자동 갱신 없음', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제·해지·환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원'];
     record(

@@ -176,7 +176,8 @@ try {
           return { id: el.getAttribute('data-testid'), text: el.innerText.replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), lh: parseFloat(cs.lineHeight), h: Math.round(el.getBoundingClientRect().height), liCount: lis.length, lis, ulStyle: ulcs?.listStyleType ?? null };
         });
         return {
-          open: d.hasAttribute('open'), h: Math.round(d.getBoundingClientRect().height),
+          /* v23.151 ① 계약 갱신 — 한 줄 접이식 안에 견본·기준 문단이 함께 들어가 바깥 높이 대신 약관 묶음(pro-terms-groups) 높이를 잰다. */
+          open: d.hasAttribute('open'), h: Math.round((d.querySelector('[data-testid="pro-terms-groups"]')?.getBoundingClientRect().height ?? d.getBoundingClientRect().height)),
           text: d.innerText.replace(/\s+/g, ' ').trim(),
           groups, scrollW: document.documentElement.scrollWidth,
         };

@@ -234,8 +234,8 @@ try {
     await p.waitForTimeout(300);
 
     /* ③ 05c 견본 리포트 하단 안내 대비 */
-    /* v23.150 ① — 견본 버튼은 접이식 '무료 비교 · 베타 조건 · 견본 보기'(pro-more-details) 안으로 접혔다. 열고 누른다. */
-    await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-more-details"]'); if (d && !d.open) d.querySelector('summary')?.click(); }).catch(() => undefined);
+    /* v23.150 ① — 견본 버튼은 접이식 '무료 비교 · 베타 조건 · 견본 보기'(pro-terms-accordion) 안으로 접혔다. 열고 누른다. */
+    await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && !d.open) d.querySelector('summary')?.click(); }).catch(() => undefined);
     await p.waitForTimeout(350);
     await p.evaluate(() => { try { document.querySelector('[data-testid="pro-sample-report"]')?.scrollIntoView({ block: 'center' }); } catch { /* ignore */ } });
     await p.waitForTimeout(350);

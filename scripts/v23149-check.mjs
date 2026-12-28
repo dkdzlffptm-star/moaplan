@@ -203,7 +203,8 @@ try {
         });
         const li0 = acc.querySelector('li');
         return {
-          open: acc.hasAttribute('open'), h: Math.round(r.height), chips: document.querySelectorAll('[data-testid="pro-terms-chips"]').length,
+          /* v23.151 ① — 한 줄 접이식 안 약관 묶음(pro-terms-groups) 높이 계약. */
+          open: acc.hasAttribute('open'), h: Math.round((acc.querySelector('[data-testid="pro-terms-groups"]')?.getBoundingClientRect().height ?? r.height)), chips: document.querySelectorAll('[data-testid="pro-terms-chips"]').length,
           summary: (acc.querySelector('summary')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
           liCount: acc.querySelectorAll('li').length, groups, strongCount: acc.querySelectorAll('li strong').length, liColor: li0 ? getComputedStyle(li0).color : null,
           text: (acc.innerText ?? '').replace(/\s+/g, ' ').trim(), scrollW: document.documentElement.scrollWidth,
@@ -211,11 +212,11 @@ try {
       });
       await shot(p, `04-paywall-terms-diet-${w}`);
       record(
-        `②-${w} 05b 페이월 과밀 다이어트 — 요약 칩 행 0 · 12 불릿(4/6/2 · #F4F7FB r12 · 12px/17px ink) · 라벨 '자세한 이용 안내 (가격·결제·환불)' · 12사실 유지 · h ≤ 420(전 429) · 넘침 0`,
+        `②-${w} 05b 페이월 과밀 다이어트 — 요약 칩 행 0 · 12 불릿(4/6/2 · #F4F7FB r12 · 12px/17px ink) · 라벨 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)' · 12사실 유지 · h ≤ 420(전 429) · 넘침 0`,
         Boolean(T) && T.open === true && T.chips === 0 && T.liCount === 12 && T.groups.length === 3 && T.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' && T.groups[0].li === 4 && T.groups[1].li === 6 && T.groups[2].li === 2 &&
           T.groups.every((g) => g.bg === 'rgb(244, 247, 251)' && g.radius === 12 && g.fs === 12 && g.lh === '17px') && T.liColor === 'rgb(25, 31, 40)' &&
           T.strongCount === 0 &&
-          T.summary === '자세한 이용 안내 (가격·결제·환불) ▾' && facts.every((f) => T.text.includes(f)) && (T.h ?? 999) <= 420 && (T.scrollW ?? 999) <= w,
+          T.summary === '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾' && facts.every((f) => T.text.includes(f)) && (T.h ?? 999) <= 420 && (T.scrollW ?? 999) <= w,
         T ? `h=${T.h} chips=${T.chips} li=${T.liCount} groups=${T.groups.map((g) => g.id.replace('pro-terms-group-', '') + ' ' + g.h + 'px li' + g.li).join(' · ')} · summary \"${T.summary}\" · 누락=${facts.filter((f) => !T.text.includes(f)).join(',') || '없음'} · scrollW=${T.scrollW}` : '아코디언 없음',
       );
     }
