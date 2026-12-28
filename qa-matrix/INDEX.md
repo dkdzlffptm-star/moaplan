@@ -854,6 +854,26 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.156 (0.8.156) — 2026-12-29 03:30 새벽 집중 회차 · **디자인·UI 개편 24탄** (완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-28 15:32 UTC(12-29 00:32 KST) 정기 회차 `runs/20261228T153241Z` · handoff `🌙-모아플랜-새벽-집중-테스트-v23-156` · 사용자 12-26 05:28 · 목표 9.5 · 가중 20/40/40 · 무료·웹 범위 |
+| 기준선 | v23.155(0.8.155) 3자 가중 7.92 · 단순 8.00 · Gemini 8.4 / GPT-6 Luna 8.1 / Haiku 5.5 7.5 · 목표 9.5까지 −1.58 |
+| ① 06a 카카오 공식 말풍선 + 선택지 대칭 | **ui/KakaoBubbleIcon.tsx 신규**(viewBox 24 · currentColor · aria-hidden · data-testid `kakao-bubble-icon`) · SettingsScreen 카카오 버튼 LogIn 화살표 → **말풍선 + '카카오로 로그인'**(aria-label '2단계 — 카카오로 로그인, 새 계정으로 시작' 유지) · Google·카카오 사이 구분선 **'또는 · Google은 기존 계정, 카카오는 새 계정이에요'**(`me-backup-login-or` · 12px · 후속 `6caf722` 11→12px) · 데모 안내 `me-backup-login-demo-note` '2 2단계 로그인은…' → **'로그인은 데모에서 꺼져 있어요'** · 실서버 카드 397px · bottom 787px(≤844) · 넘침 0 |
+| ② 05h 슬림 띠 '현재' + 지도 칩 지구본 | **TravelBar.tsx** `compactWeatherNow = hasForecastRange && (selectedDate ? !dayForecast : startIn > 15)` · 예보 범위 밖이면 기온 앞 **'현재'**(`travelbar-weather-now` · 12px rgb(95,107,122) · title '예보가 아니라 지금 이곳 날씨예요') — 실서버 '현지 04:20 현재 ☀️ 6° 대체로 맑음 ¥ 100 = 824.47원' · row 24px · cw=sw 336/336 · 390 넘침 0 · **MapAutoNotice.tsx** Plane → **Globe2(lucide-earth 10px)** · 칩 153×22 |
+| ③ 05 접힘 페이월 '(정식 결제 후)' 힌트 | **ProModal.tsx** `pro-footer-meta` relative · `pro-restore-hint` 절대 위치(12px ink-faint · EN '(after paid launch)') · 알약 가운데 정렬 유지 68×32 · 메타 행 32px · 대화상자 509px(390·360) · 가시 글자 380자(<400) · 3,900원 1곳 |
+| ④ 05-guest-save-sheet 배지 다이어트 | **GuestSaveSheet.tsx** 버튼의 1/2·2/2 배지 6개 제거 → **경로 줄 두 배지만**(1/2 흰 바탕+브랜드 ring · 2/2 #F2F4F6+ink-soft ring) · 카카오 말풍선·'카카오로 로그인' 대칭 라벨 · 시트 토큰 5→4회 · 시트 376/396/488px · 스크롤 0 · 단계 칩 유지 |
+| ⑤ 구계약 갱신 | 버전 0.8.156/v23.156(153파일 — 이스케이프 `0\.8\.155` 포함) · 단위 v2352/2376/2388/2389/23118/23152/23154 · check v2384/2385/2388/2389/2391/2392/23117/23121/23125/23126/23129/23136/23137/23144/23152/23154 · 신규 verify:v23156:unit(5) · verify:v23156(9) · v23156-live-shots(36) |
+| 검증 | 단위 **122종 실패 0**(신규 5/5) · 화면 회귀 **120종 120/120**(신규 9/9) · 라이브 **36/36**(게스트 204) · verify:directions 26/26 · directions:live 17/17 · invite 47/47 · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · typecheck 통과 |
+| 분할 누적 | 단위 **16r8 3,000/3,000**(500×6 · seed 0x16a8 · 1~7차 13,300 제외 잔여 풀 9,137 · 16r 누적 **16,300/22,437**) · A10 실서버 **25r4 180/180**(91+89 · 162s·140s · rls 126·rpc 25·limit 29 · seed 0x25b4 · 게스트 delete_my_account 204 → DB 7계정 보호 7/7·보호 외 0 · 25r **720/1,004**) |
+| 교차검증 | Gemini 코드 리뷰(`.v23156_review_out.md` · 3.8-flash 503×2 → 3.5-flash-lite 48.2s · 1,935자) — [상] `compactWeatherNow` 중복식 단순화 반영 · [하] `<p>` role=separator/aria-label 충돌 제거 · [중] 절대 위치 힌트 겹침은 실측(360 힌트 끝 256 ≤ 메타 280 · 390 271 ≤ 310)으로 유지 |
+| 외부 평가 | Gemini Pro 이미지 **20장**(1차 10 + 2차 10 · 교체 없음) **8.1**(8.4/8.6/8.1/7.7/7.9/8.1 · 1차 8.1 → 2차 8.1 · 직전 8.4 −0.3) · GPT-6 Luna **8.0**(8.1/8.5/8.2/7.8/7.0/8.0 · −0.1) · Haiku 5.5 **7.3**(7.2/7.8/7.6/8.0/5.5/7.3 · −0.2) → **공식 가중 7.74(−0.18)** · 단순 7.80 · 목표 9.5까지 −1.76 |
+| 배포 | 소스 `8a520d3` + 후속 `6caf722`(구분선 12px) → Vercel `assets/index-DSf65jwy.js` · gh-pages `assets/index-B_gSzJD3.js` · 둘 다 0.8.156 (v23.156) · SW `moaplan-v23.156` |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 25r4 게스트 204 ×2 · 라이브 36건 게스트 204 · sweep |
+| 다음 후보 | v23.157: ① 05-guest-save-sheet Google 버튼 흰 바탕 통일(파란 배경 위 4색 G 저대비) ② 360 슬림 띠 '현재' 시 날씨 문구 잘림 방지 ③ 저장 시트 연결 문구 호흡·05h 지구본 토글 짧은 캡션 ④ '(정식 결제 후)' 시각 균형 ⑤ 홈 예시 카드 화살표·'1개 접기' 문구·구간 칩 페이드·05c '낸'/'≈' |
+| 산출물 | `qa-results/external_ai_evaluation_v23156.md` · `.v23156_eval_prompt_b1/b2/text.md` · `.v23156_eval_fact.md` · `.v23156_eval_gemini_b1.md`/`_b2.md` · `_gpt6luna.md` · `_haiku55.md` · `.v23156_review_prompt.md`/`_out.md` · `qa-results/v23156-live-1x/`(20장) · `round16b8-c1~c6.json` · `a10-r25b4-c1/c2.json` |
+
 ## v23.155 (0.8.155) — 2026-12-29 01:30 정기 회차 · **디자인·UI 개편 23탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
