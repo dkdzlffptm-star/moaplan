@@ -113,6 +113,9 @@ const errors = [];
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
   await ctx.addInitScript(initScript);
+  /* v23.150 — 이 환경에서 photon.komoot.io 가 응답하지 않아(000) 검색이 '실패' 상태로 떨어진다.
+     0건 화면 계약을 외부 네트워크와 무관하게 재도록 빈 결과를 돌려주는 스텁을 둔다. */
+  await ctx.route('**://photon.komoot.io/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ features: [] }) }));
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
   await enterGuest(p);

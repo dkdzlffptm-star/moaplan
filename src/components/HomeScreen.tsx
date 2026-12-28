@@ -833,11 +833,15 @@ export function HomeScreen({
                 </span>
               </span>
             </span>
+            {/* v23.150 ③ — 1/2 백업이 확인된 뒤에는 버튼 라벨도 다음 단계(2/2 로그인 → 복원)를 말한다.
+                '백업 완료 (1/2)' 상태인데 버튼이 계속 '백업 저장'이라 같은 동작을 권하던 어긋남을 정리.
+                시트(GuestSaveSheet)도 백업 확인 뒤 로그인이 주 버튼이 된다. */}
             <span
               className="shrink-0 rounded-full bg-brand px-2 py-[3px] text-[12px] font-bold leading-4 text-white"
               data-testid="home-guest-backup-cta"
+              data-next={lastBackupConfirmed ? 'login' : 'backup'}
             >
-              {tr('백업 저장', 'Back up')}
+              {lastBackupConfirmed ? tr('로그인 · 복원', 'Sign in · restore') : tr('백업 저장', 'Back up')}
             </span>
             <span className="sr-only" data-testid="home-guest-backup-state">{guestBackupStateText}</span>
           </button>

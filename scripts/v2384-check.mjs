@@ -210,10 +210,10 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.149 \(v23\.149\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.150 \(v23\.150\)/.test(body?.innerText ?? ''),
       };
     });
-    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.149 (v23.149)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
+    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.150 (v23.150)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
   }
 
   /* ③ 중요 고지 13px — 마이 게스트 경고 본문 */
@@ -303,6 +303,9 @@ try {
       if (dlg) dlg.scrollTop = 0;
     }).catch(() => undefined);
     await p.waitForTimeout(200);
+    /* v23.150 ① — 비교·조건·견본은 접이식 pro-more-details 안으로 접혔다. 열고 안의 견본 버튼·문구를 잰다. */
+    await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-more-details"]'); if (d && !d.open) d.querySelector('summary')?.click(); }).catch(() => undefined);
+    await p.waitForTimeout(350);
     const pay = await p.evaluate(() => {
       const one = (id) => {
         const el = document.querySelector(`[data-testid="${id}"]`);

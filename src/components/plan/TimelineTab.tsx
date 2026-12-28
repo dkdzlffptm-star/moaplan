@@ -1187,7 +1187,7 @@ export function TimelineTab({
            */}
           {local.length > 0 && landmarkFollowUp && (
             <div
-              className="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-xl border border-brand-200 bg-brand-50 px-2 py-1.5"
+              className="mb-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-xl border border-brand-200 bg-brand-50 px-2 py-1"
               data-testid="landmark-next-action"
             >
               <p

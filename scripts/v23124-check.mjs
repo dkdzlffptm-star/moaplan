@@ -185,7 +185,8 @@ try {
           P.after?.fs === 12 && P.after?.weight === '700' && /rgb\(11, 107, 79\)/.test(P.after?.color ?? '') && (P.after?.h ?? 99) <= 20 &&
           (P.row?.t ?? 0) >= (P.cta?.b ?? 9999) - 1 && (P.row?.t ?? 9999) - (P.cta?.b ?? 0) <= 12 && (P.row?.h ?? 99) <= 50 && (P.note?.t ?? 0) === (P.chip?.t ?? -1) &&
           P.nopayPhrase === 0 && P.chipPhrase === 1 && P.money === 1 && P.beta === 1 &&
-          (P.example?.h ?? 99) <= 58 && (P.free?.h ?? 0) === (P.paid?.h ?? -1) && (P.glance?.b ?? 9999) <= (P.ctaWrapT ?? 0) - 20 &&
+          /* v23.150 ① 계약 갱신 — 무료/유료 2열(같은 높이)은 '계속 무료' 한 줄(≤22px) + 접이식 상세 안 효용 예시로 분리. */
+          (P.free?.h ?? 99) <= 22 && (P.glance?.b ?? 9999) <= (P.ctaWrapT ?? 0) - 20 &&
           (P.dlgH ?? 9999) <= 743 && (P.rBottom ?? 9999) <= (P.vh ?? 844) && (P.scrollW ?? 999) <= w,
         `row "${P.row?.text}" h=${P.row?.h} @${P.row?.t} · cta b=${P.cta?.b} · chip "${P.chip?.text}" · note "${P.note?.text}" · after "${P.after?.text}" ${P.after?.fs}px w${P.after?.weight} ${P.after?.color} h=${P.after?.h} · nopay=${P.nopayPhrase} chipPhrase=${P.chipPhrase} money=${P.money} beta=${P.beta} · example h=${P.example?.h} · glance b=${P.glance?.b} ≤ ${P.ctaWrapT}−20 · dlgH=${P.dlgH} bottom=${P.rBottom} · scrollW=${P.scrollW}`,
       );

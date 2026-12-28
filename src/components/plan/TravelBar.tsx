@@ -38,6 +38,7 @@ export function TravelBar({
   day = 1,
   allDays = true,
   showLocalTime = false,
+  compact = false,
 }: {
   plan: Plan;
   onChanged: (plan: Plan) => void;
@@ -51,6 +52,8 @@ export function TravelBar({
   allDays?: boolean;
   /** 해외 일정 — 여행지 현지 시각을 같은 줄 첫 칩으로 보여 준다 */
   showLocalTime?: boolean;
+  /** v23.150 ② — 랜드마크 1탭 직후(05h) 상단 적재 완화: 현지 시각·날씨·환율을 한 줄 슬림 띠로. */
+  compact?: boolean;
 }) {
   const tr = useTranslate();
   const toast = useToast();
@@ -198,6 +201,10 @@ export function TravelBar({
     <>
       {/* 현지 시각 · 날씨 · 환율 · 예보를 한 줄 가로 스크롤 칩으로 모은다 — 타임라인 카드가 첫 화면에 더 들어온다.
           v23.28: 오른쪽이 잘린 것처럼 보이지 않게, 더 볼 칩이 있을 때만 가장자리에 흐림(fade)을 준다. */}
+      {/* v23.150 ② — 랜드마크 1탭 직후 05h 상단 적재 높이 완화: 칩 2줄 카드(96px) → 한 줄 슬림 띠(30px).
+          현지 시각 · 날씨 · 환율의 같은 정보(testid 유지)를 배경·여백만 걷어 한 줄에 놓는다.
+          넘치면 날씨 글자만 말줄임(현지 시각·환율은 고정). 설정 톱니·D-day 칩·예보 칩은 배너를 닫으면 돌아온다. */}
+      {!compact ? (
       <div className="mx-4 mb-2 rounded-[18px] border border-[#E9EDF2] bg-white px-2 py-1.5 shadow-card" data-testid="travelbar">
         <div className="relative">
         {/*
@@ -365,6 +372,79 @@ export function TravelBar({
         </div>
         </div>
       </div>
+      ) : (
+        <div
+          className="mx-4 mb-1 flex items-center overflow-hidden rounded-[14px] border border-[#E9EDF2] bg-white px-2.5 py-1 shadow-card"
+          data-testid="travelbar"
+          data-compact="1"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap text-[12px] leading-4" data-testid="travelbar-row">
+            {showLocalTime && (
+              <span
+                className="flex shrink-0 items-center gap-1 text-ink-soft"
+                data-testid="plan-local-time"
+                title={`${planTz} · ${cityLabel} · ${offsetDiffLabel(planTz, getLang(), clock)}`}
+              >
+                <Clock size={11} className="shrink-0 text-brand" />
+                <span className="whitespace-nowrap font-extrabold text-ink" data-testid="plan-local-time-value">
+                  {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
+                </span>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={onPickDestination}
+              disabled={!onPickDestination}
+              aria-label={tr('목적지 선택·변경', 'Choose or change destination')}
+              data-testid="travelbar-destination"
+              className="flex min-w-0 shrink items-center gap-1 overflow-hidden text-[12px] text-left disabled:cursor-default"
+            >
+              {weather ? (
+                <>
+                  <span className="shrink-0 text-[13px]">{weather.emoji}</span>
+                  <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
+                  <span className="truncate text-ink-soft">{dataText(weather.text)}</span>
+                </>
+              ) : stale ? (
+                <span className="flex min-w-0 items-center gap-1" data-testid="travelbar-weather-stale-chip">
+                  <span className="shrink-0 text-[13px]">{stale.emoji}</span>
+                  <span className="shrink-0 font-extrabold text-ink">{stale.temp}°</span>
+                  <span className="truncate text-ink-soft">{dataText(stale.text)}</span>
+                </span>
+              ) : (
+                <>
+                  <CloudSun size={13} className="shrink-0 text-ink-faint" />
+                  <span className="truncate text-ink-mute">
+                    {forecast === undefined
+                      ? tr('날씨 불러오는 중…', 'Loading weather…')
+                      : weatherFailed
+                        ? tr('날씨 연결이 안 돼요', 'Weather connection is down')
+                        : planDestinationLabel(plan) || tr('목적지 미설정', 'No destination')}
+                  </span>
+                </>
+              )}
+            </button>
+            <span className="ml-auto flex shrink-0 items-center" data-testid="travelbar-fx">
+              <button
+                type="button"
+                onClick={() => (plan.currency === 'KRW' ? setOpen(true) : setFxOpen(true))}
+                className="flex min-h-[24px] items-center gap-1 whitespace-nowrap text-[12px] font-semibold text-ink-soft active:opacity-70"
+                data-testid="travelbar-rate"
+                aria-label={
+                  plan.currency === 'KRW'
+                    ? tr('환율 설정 열기', 'Open exchange rate settings')
+                    : tr('1초 환율 계산기 열기', 'Open the quick converter')
+                }
+              >
+                <span className="text-ink-faint">{symbol}</span>
+                {rateLabel}
+                {plan.currency !== 'KRW' && <Calculator size={12} className="text-brand" />}
+              </button>
+            </span>
+          </div>
+        </div>
+
+      )}
 
       <Sheet
         open={open}

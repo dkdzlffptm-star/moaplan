@@ -166,7 +166,8 @@ try {
         if (!el) return null;
         const r = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
-        return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(cs.fontSize), bg: cs.backgroundColor, color: cs.color };
+        /* v23.150 ① — 무료 한도 기준 줄은 접이식 pro-more-details 안이라 innerText 가 빈 문자열 → textContent 로 읽는다. */
+        return { text: ((el.innerText || el.textContent) ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(cs.fontSize), bg: cs.backgroundColor, color: cs.color };
       };
       const dlg = document.querySelector('[role="dialog"]');
       const unlocks = document.querySelector('[data-testid="pro-pass-unlocks"]');
@@ -178,7 +179,7 @@ try {
         title: (unlocks?.querySelector('p')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         cta: one('pro-trial-start'), chip: one('pro-cta-beta-chip'), betaNote: one('pro-beta-note'),
         now: one('pro-status-now'), launch: one('pro-status-launch'), nowRow: one('pro-status-now-row'), launchRow: one('pro-status-launch-row'),
-        baseline: one('pro-free-baseline'), basis: one('pro-free-basis'), freeNote: note ? { inUnlocks: Boolean(unlocks && unlocks.contains(note)), text: (note.innerText ?? '').replace(/\s+/g, ' ').trim() } : null,
+        baseline: one('pro-free-baseline'), basis: one('pro-free-basis'), freeNote: note ? { inUnlocks: Boolean(unlocks && unlocks.contains(note)), inDetails: Boolean(note.closest('details')), text: ((note.innerText || note.textContent) ?? '').replace(/\s+/g, ' ').trim() } : null,
         money: (dlgText.match(/3,900원/g) ?? []).length,
         betaVisible: clone ? ((clone.textContent ?? '').replace(/\s+/g, ' ').match(/베타/g) ?? []).length : null,
         glanceBottom: (() => { const g = document.querySelector('[data-testid="pro-compare-glance"]')?.getBoundingClientRect(); return g ? Math.round(g.bottom) : null; })(),
@@ -196,7 +197,8 @@ try {
         Boolean(P.cta && P.chip && P.betaNote && P.now && P.launch && P.basis && P.freeNote) &&
           P.title === '패스에서 열려요' && P.cta?.text === '결제 없이 30일 체험 켜기' && P.chip?.text === '실결제 없음' && P.betaNote?.text === '누르면 바로 켜져요' &&
           P.now?.text === '지금 베타 · 이 기기만' && P.launch?.text === '출시 후 1명 결제 · 최대 10명' && Math.abs((P.now?.top ?? 0) - (P.launch?.top ?? 99)) <= 2 &&
-          P.freeNote?.inUnlocks === true && /이 기기 기준/.test(basisText) && /아래 표/.test(basisText) && !/2회|3장|30장/.test(basisText) && P.basis?.fs === 12 &&
+          /* v23.150 ① 계약 갱신 — 무료 한도 기준 줄은 접이식 상세 안, 문구는 '위 표' 로. */
+          P.freeNote?.inDetails === true && /이 기기 기준/.test(basisText) && /위 표/.test(basisText) && !/2회|3장|30장/.test(basisText) && P.basis?.fs === 12 &&
           P.nowRow && !P.launchRow && /rgba\(0, 0, 0, 0\)/.test(P.nowRow.bg ?? '') &&
           (P.baseline?.h ?? 99) <= 24 && P.money === 1 && P.betaVisible === 1 &&
           (w === 360 || (P.glanceBottom ?? 9999) <= (P.ctaWrapTop ?? 0) - 20) && (P.scrollW ?? 999) <= w,

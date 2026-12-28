@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.149', BUILD_TAG);
-  ok(pkg.version === '0.8.149', pkg.version);
+  ok(BUILD_TAG === 'v23.150', BUILD_TAG);
+  ok(pkg.version === '0.8.150', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -55,10 +55,12 @@ check("② ProModal — 팀 패스 효용 한 줄이 경계 카드 **위**에서
   const pro = code('src/components/ProModal.tsx');
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
   ok(glanceAt > 0, '경계 카드가 없다');
+  /* v23.150 ① — 효용 예시는 접이식 pro-more-details 안으로(pro-pass-example → pro-pass-paid-box). */
   const exAt = pro.indexOf('data-testid="pro-pass-example"');
-  ok(exAt > glanceAt && exAt < pro.indexOf('data-testid="pro-free-baseline"', glanceAt), '효용 한 줄이 경계 카드 안 맨 위에 없다(v23.144)');
-  const line = pro.slice(exAt, pro.indexOf('data-testid="pro-free-baseline"', exAt));
-  ok(/계속 무료/.test(line), "'계속 무료'이 없다");
+  const moreAt = pro.indexOf('data-testid="pro-more-details"');
+  ok(exAt > moreAt && exAt < pro.indexOf('data-testid="pro-terms-accordion"', exAt), '효용 예시가 접이식 상세 안에 없다(v23.150)');
+  const line = pro.slice(exAt, pro.indexOf('data-testid="pro-sample-previews"', exAt));
+  ok(/계속 무료/.test(pro.slice(pro.indexOf('data-testid="pro-pass-free-box"'), moreAt)), "'계속 무료'이 없다");
   ok(/마지막 날 정산/.test(line), "'마지막 날 정산'이 없다");
   ok(/총무/.test(line), "장면('총무')이 없다");
   ok(!/3,900원/.test(line), '효용 줄에 금액이 들어갔다(3,900원 1회 계약)');
@@ -66,7 +68,7 @@ check("② ProModal — 팀 패스 효용 한 줄이 경계 카드 **위**에서
   ok((pro.match(/data-testid="pro-pass-example"/g) ?? []).length === 1, '효용 줄이 두 곳에 있다(중복)');
   const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-terms-accordion"', glanceAt));
   ok(!/data-testid="pro-free-forever"/.test(pro), "중복 '계속 무료' 줄(pro-free-forever)이 남았다");
-  ok(/data-testid="pro-pass-free-box"/.test(line) && /계속 무료/.test(line), "'계속 무료' 2열 무료 칸이 없다");
+  ok(/data-testid="pro-pass-free-box"/.test(pro) && /계속 무료/.test(pro.slice(glanceAt, moreAt)), "'계속 무료' 한 줄이 혜택 카드에 없다");
   ok(/data-testid="pro-pass-unlocks"/.test(glance), "'패스에서 열려요' 줄이 사라졌다");
   ok(/data-testid="pro-free-baseline"/.test(glance), '금액 기준 줄이 사라졌다');
   /* 접힌 약관(pro-terms-accordion)의 금액은 화면에 보이지 않는다 — 보이는 영역(약관 앞까지)만 센다. */

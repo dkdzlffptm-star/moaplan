@@ -1,11 +1,11 @@
 /**
- * v23.149 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 17탄(무료·웹).
+ * v23.150 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 17탄(무료·웹).
  *   ① 상세 상단 5단 스택 구조 완화 1단계 — 장소 데이터 안내(timeline-data-note)를 요약 카드 안 접이식 ⓘ 로 흡수.
  *      · 접힘(기본): 카드 밖 안내 줄 0 · 요약 카드 46px(390·360) · 요약 바닥 ≤ 231(전 257 = 안내 줄 바닥) · ⓘ 24px·손가락 32px 히트
  *      · 펼침: 카드 안 구분선 아래 같은 문구(국내/해외) · 12px ink-mute · Info · 2줄 이하 · 다시 누르면 닫힘
  *   ② 05b 페이월 텍스트 과밀 다이어트 — 중복 칩 행 0 · 12 불릿(4/6/2) · strong 6(700·12px) · 요약 라벨 '자세한 이용 안내 (가격·결제·환불)' 축약 · 12사실 유지 · h ≤ 420 · 넘침 0
  *   ③ 홈 카드 스트레스 상태(공유받음+투표+일행) 캡처 — 04d-home-stress-390/360 (평가 세트용 1x 컷)
- *   ④ 버전 0.8.149 (v23.149) · ⑤ pageerror 0
+ *   ④ 버전 0.8.150 (v23.150) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23149
  */
@@ -302,5 +302,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.149 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.150 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

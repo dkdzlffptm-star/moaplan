@@ -125,7 +125,7 @@ try {
     p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
     await enterGuest(p);
     await openPlan(p, /성수동/);
-    /* v23.149 ① — 안내는 요약 카드 안 접이식 ⓘ(기본 접힘) → 계약은 토글을 눌러 펼친 뒤의 문구·스타일을 잰다. */
+    /* v23.150 ① — 안내는 요약 카드 안 접이식 ⓘ(기본 접힘) → 계약은 토글을 눌러 펼친 뒤의 문구·스타일을 잰다. */
     await p.getByTestId('timeline-data-note-toggle').first().click().catch(() => undefined);
     await p.waitForTimeout(450);
     const t390 = await p.evaluate(readTimeline);

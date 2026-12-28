@@ -206,7 +206,8 @@ try {
           const r = el.getBoundingClientRect();
           const cs = getComputedStyle(el);
           const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
-          return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right), fs: parseFloat(cs.fontSize), lines: Math.round(r.height / lh), sw: el.scrollWidth, cw: el.clientWidth, t: Math.round(r.top), b: Math.round(r.bottom) };
+          /* v23.150 ① — 기준 설명문은 접이식 pro-more-details 안이라 innerText 가 빈 문자열 → textContent 로 읽는다. */
+          return { text: ((el.innerText || el.textContent) ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right), fs: parseFloat(cs.fontSize), lines: Math.round(r.height / lh), sw: el.scrollWidth, cw: el.clientWidth, t: Math.round(r.top), b: Math.round(r.bottom) };
         };
         const txt = (document.querySelector('[role="dialog"]')?.innerText ?? '').replace(/\s+/g, ' ');
         const unlocks = one('pro-pass-unlocks');
@@ -215,7 +216,7 @@ try {
       });
       record(
         `④-${w} 05-paywall-boundary 기준 설명문 1줄 축약 — "${P.basis?.text}" · lines=${P.basis?.lines} h=${P.basis?.h} fs=${P.basis?.fs} · 격자 안 · 3,900원 1곳 · 넘침 0`,
-        Boolean(P.basis && P.unlocks && P.cta) && P.basis?.text === '무료 한도는 이 기기 기준 · 항목별 한도는 아래 표' && P.basis?.lines === 1 && (P.basis?.h ?? 99) <= 18 && P.basis?.fs === 12 && (P.basis?.sw ?? 999) <= (P.basis?.cw ?? 0) + 1 && (P.basis?.right ?? 999) <= w && P.basis?.t >= (P.unlocks?.t ?? 0) && (P.unlocks?.b ?? 0) <= (P.cta?.t ?? 0) && P.money === 1 && (P.scrollW ?? 999) <= w,
+        Boolean(P.basis && P.unlocks && P.cta) && P.basis?.text === '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' && P.basis?.lines === 1 && (P.basis?.h ?? 99) <= 18 && P.basis?.fs === 12 && (P.basis?.sw ?? 999) <= (P.basis?.cw ?? 0) + 1 && (P.basis?.right ?? 999) <= w && P.basis?.t >= (P.unlocks?.t ?? 0) && (P.unlocks?.b ?? 0) <= (P.cta?.t ?? 0) && P.money === 1 && (P.scrollW ?? 999) <= w,
         P.basis ? `"${P.basis.text}" lines=${P.basis.lines} h=${P.basis.h} sw/cw=${P.basis.sw}/${P.basis.cw} right=${P.basis.right} · unlocks ${P.unlocks?.t}~${P.unlocks?.b} ≤ CTA ${P.cta?.t} · money=${P.money} · scrollW=${P.scrollW}` : '기준 설명문 없음',
       );
       if (w === 360) await shot(p, '04-paywall-basis-oneline-360');

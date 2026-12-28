@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.149', BUILD_TAG);
-  ok(pkg.version === '0.8.149', pkg.version);
+  ok(BUILD_TAG === 'v23.150', BUILD_TAG);
+  ok(pkg.version === '0.8.150', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -121,7 +121,8 @@ check('⑤ 팀 패스 경계 카드 — 기능 단위 대비(무료 한도 → �
   const at = pro.indexOf('data-testid="pro-pass-unlocks"');
   ok(at > 0, 'pro-pass-unlocks 가 없다');
   /* v23.99 ④ 계약 갱신 — 포토북 행이 2열 두 칸으로 나뉘며 DOM 이 늘었다(탐색 창 +3400 → +3700) */
-  const block = pro.slice(at - 400, at + 5200);
+  /* v23.150 ① — 견본 미리보기 버튼이 접이식 상세 안으로 내려가 탐색 창을 넓힌다(+5200 → +7400). */
+  const block = pro.slice(at - 400, at + 7400);
   ok(/grid-cols-2/.test(block), '기능 단위 2열 대비가 아니다');
   for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인팩', '포토북 사진 담기']) {
     ok(block.includes(word), `기능 단위 항목 '${word}' 가 없다`);

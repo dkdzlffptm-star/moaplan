@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.149', BUILD_TAG);
-  ok(pkg.version === '0.8.149', pkg.version);
+  ok(BUILD_TAG === 'v23.150', BUILD_TAG);
+  ok(pkg.version === '0.8.150', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -55,13 +55,13 @@ check('② ProModal — 효용이 무료/팀 패스 2열 칩으로 나뉘고 경
   const pro = code('src/components/ProModal.tsx');
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
   ok(glanceAt > 0, '경계 카드가 없다');
+  /* v23.150 ① — 2열 칩 대신 '계속 무료' 한 줄(혜택 카드) + '마지막 날 정산'(접이식 상세)로 분리. */
   const exAt = pro.indexOf('data-testid="pro-pass-example"');
-  ok(exAt > glanceAt && exAt < pro.indexOf('data-testid="pro-free-baseline"', glanceAt), '효용 줄이 경계 카드 안 맨 위에 없다(v23.144)');
-  const line = pro.slice(Math.max(0, exAt - 300), pro.indexOf('data-testid="pro-free-baseline"', exAt));
-  ok(/grid-cols-\[1fr_1\.18fr\]/.test(line), '2열 격자가 아니다');
-  ok(/data-testid="pro-pass-free-box"/.test(line) && /data-testid="pro-pass-paid-box"/.test(line), '두 칸(무료/팀 패스)이 없다');
-  ok(line.indexOf('pro-pass-free-box') < line.indexOf('pro-pass-paid-box'), '무료 칸이 왼쪽이 아니다');
-  ok(/계속 무료/.test(line), "'계속 무료'이 없다");
+  const moreAt = pro.indexOf('data-testid="pro-more-details"');
+  ok(exAt > moreAt && exAt < pro.indexOf('data-testid="pro-terms-accordion"', exAt), '효용 예시가 접이식 상세 안에 없다(v23.150)');
+  const line = pro.slice(exAt, pro.indexOf('data-testid="pro-sample-previews"', exAt));
+  ok(/data-testid="pro-pass-paid-box"/.test(line), '팀 패스 칸(pro-pass-paid-box)이 없다');
+  ok(/계속 무료/.test(pro.slice(pro.indexOf('data-testid="pro-pass-free-box"'), moreAt)), "'계속 무료'이 없다");
   ok(/마지막 날 정산/.test(line), "'마지막 날 정산'이 없다");
   ok(/총무/.test(line), "장면('총무')이 없다");
   ok(!/3,900원/.test(line), '효용 칸에 금액이 들어갔다(3,900원 1회 계약)');

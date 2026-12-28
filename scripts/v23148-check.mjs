@@ -222,7 +222,7 @@ try {
       });
       await shot(p, `03-detail-top-density-${w}`);
       record(
-        `②-${w} 상세 상단 여백 — 헤더 101 유지 · Day 탭 줄 −4(탭 자체 44px 유지) · 요약 카드 46 · v23.149 ① 접이식 ⓘ 로 카드 밖 안내 줄 0 · 요약 바닥 230(≤${noteBottomMax} · 전 257) · 넘침 0`,
+        `②-${w} 상세 상단 여백 — 헤더 101 유지 · Day 탭 줄 −4(탭 자체 44px 유지) · 요약 카드 46 · v23.150 ① 접이식 ⓘ 로 카드 밖 안내 줄 0 · 요약 바닥 230(≤${noteBottomMax} · 전 257) · 넘침 0`,
         (d.header?.h ?? 999) <= headerMax && d.dayTabH === 44 && (d.summary?.h ?? 999) <= 46 && d.note === null && (d.summary?.b ?? 9999) <= noteBottomMax && Boolean(d.toggle) && (d.scrollW ?? 999) <= w,
         d ? `header h=${d.header?.h} · dayTab b=${d.dayTab?.b} h=${d.dayTabH} · summary ${d.summary?.t}~${d.summary?.b} h=${d.summary?.h} · note ${d.note ? '있음' : '0'} · toggle ${d.toggle ? d.toggle.w + '×' + d.toggle.h : '없음'} · scrollW=${d.scrollW}` : '상세 상단 없음',
       );

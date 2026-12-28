@@ -143,8 +143,9 @@ try {
     });
     record(
       `① ${w}px — 팀 패스 효용 한 줄이 경계 카드 안 맨 위에 있고(v23.144 구조 통합) '무료로 충분 / 정산에 필요'를 가른다`,
-      Boolean(pay.line) && Boolean(pay.card) && (pay.line?.top ?? 0) >= (pay.card?.top ?? 0) - 1 && (pay.line?.top ?? 9999) <= (pay.card?.top ?? 0) + 16 &&
-        /계속 무료/.test(pay.line?.text ?? '') && /마지막 날 정산/.test(pay.line?.text ?? '') && /총무/.test(pay.line?.text ?? ''),
+      /* v23.150 ① 계약 갱신 — 혜택 카드 맨 위는 상태 띠(기준 줄), 효용 예시(마지막 날 정산)는 접이식 상세 안으로. */
+      Boolean(pay.baseline) && Boolean(pay.card) && (pay.baseline?.top ?? 0) >= (pay.card?.top ?? 0) - 1 && (pay.baseline?.top ?? 9999) <= (pay.card?.top ?? 0) + 16 &&
+        /지금 베타 · 이 기기만/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제 · 최대 10명/.test(pay.baseline?.text ?? '') && /마지막 날 정산/.test(pay.line?.text ?? '') && /총무/.test(pay.line?.text ?? ''),
       `줄 ${pay.line?.top}~${pay.line?.bottom} ⊂ 카드 ${pay.card?.top}~${pay.card?.bottom} · \"${(pay.line?.text ?? '').slice(0, 60)}\"`,
     );
     record(

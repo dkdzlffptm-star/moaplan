@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.149', BUILD_TAG);
-  ok(pkg.version === '0.8.149', pkg.version);
+  ok(BUILD_TAG === 'v23.150', BUILD_TAG);
+  ok(pkg.version === '0.8.150', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -53,11 +53,14 @@ check("② ProModal — 팀 패스 효용 한 줄('계속 무료 / 마지막 날
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
   ok(glanceAt > 0, '경계 카드(pro-compare-glance)가 없다');
   /* v23.62 ① 계약 갱신 — 장면 한 줄을 카드 **아래에서 위로** 옮기고 문장을 '무료로 충분 / 정산에 필요'의 대비로 다시 썼다. */
+  /* v23.150 ① — 효용 예시(마지막 날 정산)는 접이식 pro-more-details 안 pro-pass-example·pro-pass-paid-box 로 이동. */
   const exAt = pro.indexOf('data-testid="pro-pass-example"');
-  ok(exAt > glanceAt && exAt < pro.indexOf('data-testid="pro-free-baseline"', glanceAt), '효용 한 줄(pro-pass-example)이 경계 카드 안 맨 위에 없다(v23.144)');
-  const example = pro.slice(exAt, pro.indexOf('data-testid="pro-free-baseline"', exAt));
-  ok(/계속 무료/.test(example), "'계속 무료'이 없다");
+  const moreAt = pro.indexOf('data-testid="pro-more-details"');
+  ok(exAt > moreAt && exAt < pro.indexOf('data-testid="pro-terms-accordion"', exAt), '효용 예시(pro-pass-example)가 접이식 상세 안에 없다(v23.150)');
+  const example = pro.slice(exAt, pro.indexOf('data-testid="pro-sample-previews"', exAt));
+  ok(/계속 무료/.test(pro.slice(pro.indexOf('data-testid="pro-pass-free-box"'), moreAt)), "'계속 무료'이 없다");
   ok(/마지막 날 정산/.test(example), "'마지막 날 정산'이 없다");
+  ok(/pro-pass-paid-box/.test(example), '팀 패스 정산 칸이 없다');
   ok(/총무/.test(example), `예시가 실제 장면을 말하지 않는다('총무' 없음)`);
   ok(!/3,900원/.test(example), '효용 줄에 금액이 들어가 3,900원 표기가 두 번이 된다(v23.43 ④ 계약)');
   const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-terms-accordion"', glanceAt));
@@ -65,7 +68,7 @@ check("② ProModal — 팀 패스 효용 한 줄('계속 무료 / 마지막 날
   ok(!/data-testid="pro-free-forever"/.test(pro), "중복 '계속 무료' 줄(pro-free-forever)이 남았다");
   const freeAt = pro.indexOf('data-testid="pro-pass-free-box"');
   const freeBox = pro.slice(freeAt, pro.indexOf('data-testid="pro-pass-paid-box"', freeAt));
-  ok(freeAt > glanceAt && freeAt < pro.indexOf('data-testid="pro-free-baseline"', glanceAt) && /계속 무료/.test(freeBox), "'계속 무료'가 2열 무료 칸에 없다");
+  ok(freeAt > pro.indexOf('data-testid="pro-pass-unlocks"', glanceAt) && freeAt < moreAt && /계속 무료/.test(freeBox), "'계속 무료' 한 줄이 혜택 격자 아래에 없다(v23.150)");
   for (const word of ['약속 라이브', '일정 공유', '기본 지도', 'N빵 정산']) ok(freeBox.includes(word), `계속 무료 '${word}' 없음`);
   ok(/data-testid="pro-pass-unlocks"/.test(glance), "'패스에서 열려요' 줄이 사라졌다");
   /* 효용 줄은 5행 상세(details) 밖에 있어야 한다 — 접으면 사라지면 명분이 안 보인다. */

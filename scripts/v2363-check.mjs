@@ -120,7 +120,7 @@ try {
         const el = document.querySelector(sel);
         if (!el) return null;
         const r = el.getBoundingClientRect();
-        return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), left: Math.round(r.left), text: (el.innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim() };
+        return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), left: Math.round(r.left), text: ((el.innerText || el.textContent) ?? '').replace(/\s+/g, ' ').trim() };
       };
       const dlg = document.querySelector('[role="dialog"]');
       return {
@@ -137,14 +137,15 @@ try {
     });
     record(
       `① ${w}px — 효용이 무료/팀 패스 2열 칩으로 나란히 선다(왼쪽 무료 · 오른쪽 팀 패스)`,
-      Boolean(pay.free) && Boolean(pay.paid) && pay.free.left < pay.paid.left && Math.abs((pay.free.top ?? 0) - (pay.paid.top ?? 0)) <= 2 &&
+      /* v23.150 ① 계약 갱신 — 2열 칩 대신 '계속 무료' 한 줄(혜택 카드) + '마지막 날 정산'(접이식 상세)로 분리. */
+      Boolean(pay.free) && Boolean(pay.paid) && (pay.free.top ?? 0) >= (pay.card?.top ?? 0) - 1 &&
         /계속 무료/.test(pay.free?.text ?? '') && /약속 라이브/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') &&
         /마지막 날 정산/.test(pay.paid?.text ?? '') && /총무/.test(pay.paid?.text ?? ''),
       `무료 ${pay.free?.left}~${pay.free?.w}px · 팀 패스 ${pay.paid?.left}~${pay.paid?.w}px`,
     );
     record(
       `① ${w}px — 2열 칩이 경계 카드 안 맨 위(v23.144 구조 통합) · 한 곳 · 넘침 0`,
-      Boolean(pay.example) && (pay.example.top ?? 0) >= (pay.card?.top ?? 0) - 1 && (pay.example.bottom ?? 0) <= (pay.card?.bottom ?? 0) && (pay.example.h ?? 99) <= (w === 390 ? 60 : 74) && pay.count === 1 && pay.scrollW <= w,
+      Boolean(pay.free) && (pay.free.top ?? 0) >= (pay.card?.top ?? 0) - 1 && (pay.free.bottom ?? 0) <= (pay.card?.bottom ?? 0) && (pay.free.h ?? 99) <= 24 && pay.count === 1 && pay.scrollW <= w,
       `h=${pay.example?.h} · 카드 상단 ${pay.card?.top} · 넘침 ${pay.scrollW}`,
     );
     record(

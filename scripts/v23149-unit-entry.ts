@@ -1,5 +1,5 @@
 /**
- * v23.149 단위 검증 — 디자인·UI 개편 17탄 (직전 v23.148 3자 평가 후보 반영 · 무료·웹 범위).
+ * v23.150 단위 검증 — 디자인·UI 개편 17탄 (직전 v23.148 3자 평가 후보 반영 · 무료·웹 범위).
  *   ① 상세 화면 상단 5단 스택 구조 완화 1단계 — 요약 카드 밖 별도 줄을 차지하던 '장소 데이터 안내'(timeline-data-note)를
  *      요약 카드 안 접이식 ⓘ(timeline-data-note-toggle · Info · 24px 원/32px 손가락 영역)로 흡수한다(기본 접힘).
  *      펼치면 카드 안 구분선 아래에 같은 문구 3종 · Info 아이콘 · 12px ink-mute · leading-snug 그대로.
@@ -10,7 +10,7 @@
  *   ④ 점검(변경 없음 · 근거 기록) — 첫 저장 직후 3단계 안내는 이미 '1/2 백업 저장 → 2/2 로그인·복원' 진행 막대 한 곳으로
  *      통합돼 있다(GuestSaveSheet · v23188 ③·v23191 ②·v23144 ①). '외부 지도 길찾기' 클릭 익명 카운트는 서버 이벤트
  *      카운터/RPC 가 없고(공개 Edge Function 8개는 AI 전용), 새 엔드포인트·테이블·레이트리밋 없이는 신뢰할 수 없어 보류.
- *   ⑤ 버전·서비스 워커 표기 일치(0.8.149 / v23.149) · 검사 3종 등록
+ *   ⑤ 버전·서비스 워커 표기 일치(0.8.150 / v23.150) · 검사 3종 등록
  *
  *   npm run verify:v23149:unit
  */
@@ -130,21 +130,21 @@ check("④ 점검(변경 없음 · 근거 기록) — 첫 저장 직후 3단계 
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.149 (v23.149) · 검사 3종 등록 · v23149 스크립트 등록', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.150 (v23.150) · 검사 3종 등록 · v23149 스크립트 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.149', BUILD_TAG);
-  ok(pkg.version === '0.8.149', pkg.version);
+  ok(BUILD_TAG === 'v23.150', BUILD_TAG);
+  ok(pkg.version === '0.8.150', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23149:unit') && scripts.includes('verify:v23149') && scripts.includes('v23149-live-shots'), 'v23149 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23149:unit'].includes('v23149-unit-entry.ts'), 'unit 엔트리가 다르다');
-  return `0.8.149 (v23.149) · sw ${SW_CACHE_VERSION} · verify:v23149:unit / verify:v23149 / v23149-live-shots 등록`;
+  return `0.8.150 (v23.150) · sw ${SW_CACHE_VERSION} · verify:v23149:unit / verify:v23149 / v23149-live-shots 등록`;
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.149 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.150 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

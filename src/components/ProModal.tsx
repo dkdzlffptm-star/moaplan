@@ -240,69 +240,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 두 번 말하지 않고, 카드의 첫 줄이 곧 답이 된다. 카드 높이는 그대로(아래 한 줄이 빠지고
        * 위 한 줄이 들어왔다), 금액은 여기에 쓰지 않는다(3,900원 화면 1회 · v23.43 ④ 계약).
        */}
+      {/* v23.150 ① — 05 페이월 기본 모달 정보 과밀 다이어트(디자인·UI 개편 18탄).
+          기본 화면은 '혜택 핵심 3~4줄 + 단일 CTA'만 남기고, 무료 비교·베타 조건·견본 버튼은
+          접이식 '무료 비교 · 베타 조건 · 견본 보기' 안으로 접는다. 법적 고지 12문장은 그대로. */}
       {!pro && (
-        <div className="mt-0.5 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
-          {/* v23.144 ② — 페이월 중첩 박스 구조 통합: 예시 2열을 경계 카드 안 맨 위로 들여 카드 하나로 묶고,
-              초록/파랑 틴트 박스를 걷어(라벨 색만 유지) 카드 안 상자를 없앤다. */}
-          <div className="grid grid-cols-[1fr_1.18fr] gap-1.5 px-2 pb-1 pt-1.5" data-testid="pro-pass-example">
-            {/* v23.143 ② — 중점 박스 다이어트: 박스 안 안쪽 여백을 걷어 박스 수·높이를 줄인다(예시 2열 51→49 · 경계 카드 174→~163). */}
-            <div className="pr-1.5" data-testid="pro-pass-free-box">
-              {/* v23.110 ① — '무료로 충분한 것'과 경계 카드의 '계속 무료' 줄이 같은 네 가지를 두 번 적던 중복을 합친다.
-                  무료 목록은 여기 한 곳(계속 무료 · 약속 라이브·일정 공유·기본 지도·N빵 정산)만 말한다. */}
-              <p className="text-[12px] font-extrabold leading-tight text-[#12724B]">
-                {tr('계속 무료', 'Always free')}
-              </p>
-              <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
-                {/* v23.118 ⑥ — '실시간 위치 공유'는 실제 좌표 전송이 아니다 — 기능 이름(약속 라이브)대로 적는다.
-                    v23.120 ① — Gemini: 2열 예시 카드가 360px 에서 3줄로 넘쳐 밀도가 높았다. 가운뎃점 앞뒤 공백을 걷어
-                    네 가지 뜻은 그대로 두고 360px 2줄 이내로 맞춘다. */}
-                {tr('약속 라이브·일정 공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')}
-              </p>
-            </div>
-            <div className="border-l border-[#EEF1F5] pl-2" data-testid="pro-pass-paid-box">
-              <p className="text-[12px] font-extrabold leading-tight text-brand-700">
-                {/* v23.120 ① — 360px 에서 제목이 두 줄로 넘쳐 예시 카드가 66px 로 자라던 것을 한 줄(7자)로 줄인다. */}
-                {tr('마지막 날 정산', 'Last-day settlement')}
-              </p>
-              {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩.
-                  v23.125 ⑤ — 항목 이름(PDF·CSV·오프라인팩)은 바로 아래 '무료 → 팀 패스' 격자가 이미 말한다. 이 칸은 장면 한 줄만 남긴다(중복 다이어트). */}
-              <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
-                {tr('총무 정산을 파일로 남겨요', 'Save the treasurer\'s settlement as files')}
-              </p>
-            </div>
-          </div>
-      
-          {/*
-           * v23.58 ① — **무료/유료 경계를 접지 않은 한 카드로 고정**(3자 공통 최다 지적: Claude 4.0).
-           *   위: 계속 무료인 네 가지(실시간 위치 공유·일정 공유·기본 지도·N빵 정산) — '왜 돈을 내야 하지'의 답.
-           *   아래: 팀 패스에서 열리는 다섯 경계(AI 2회 이후·영수증 3장 이후·정산 CSV·PDF·복사·
-           *         오프라인 팩 저장·열람·포토북 30장 이후) — '무엇이 잠기는지'의 답.
-           * 3행 표·기준 줄(3,900원 1회)·접힌 5행 상세는 그대로 둔다(v23.56 ④·v23.43 ④·v23.47 ② 계약).
-           */}
-          {/*
-           * v23.64 ① — 가격의 시간 기준(지금/출시 후) 줄을 카드 **맨 위**로 올린다.
-           * v23.62~v23.63 에서는 이 줄이 카드 마지막 행이라, 시트를 맨 위에서 열었을 때 고정 CTA 띠
-           * (390 에서 top 646) 아래로 반쯤(390)~전부(360) 가려졌다(3자 공통 지적 · Gemini 1순위).
-           * 카드 안 행 순서만 바꾸고 금액은 여전히 이 화면 1곳(v23.43 ④)·접히지 않는 한 줄(v23.44 ②)이다.
-           * 아래 행 간격(py)도 1px씩 줄여 카드 높이를 12px 낮췄다 — 390×844 에서는 카드 전체가
-           * CTA 위에 들어오고, 360×800 에서는 적어도 이 기준 줄이 첫 화면에 온전히 보인다.
-           */}
-          {/*
-            * v23.85 ② — '지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원' 한 줄이 현재 상태(베타 무료 체험)와
-            * 출시 후 가격을 한 문장에 섞어 GPT 평가에서 혼동 지적을 받았다. 두 상태를 지금/출시 후 라벨로
-            * 분리해 두 줄로 읽히게 한다(금액은 여전히 이 화면 1곳 · v23.43 ④ 계약 유지).
-            */}
-          {/*
-           * v23.104 ② — '현재 무료 활성화(지금)'와 '출시 후 결제 조건'을 서로 다른 영역으로 나눈다(GPT-6 Luna).
-           * 한 상자 안 두 줄이던 기준 줄을 왼쪽 초록(지금) 띠 · 아래 호박(출시 후) 띠로 갈라 두 상태가 섞여 읽히지 않게 한다.
-           * 문구·testid(pro-free-baseline / pro-status-now / pro-status-launch)는 그대로다.
-           */}
-          <div className="border-t border-[#EEF1F5] text-center text-[12px]" data-testid="pro-free-baseline">
-            {/* v23.114 ② — v23.104 ② 이래 초록·호박 두 띠로 나눠 두었던 상태 줄을 **한 줄 띠**로 합친다(Gemini·GPT·Haiku 공통 지적:
-                접힌 페이월의 띠·박스·칩 밀도). 요지는 그대로 — 지금은 베타(이 기기만) → 출시 후 1명 결제로 최대 10명.
-                '유료 전환 예정'은 바로 위 옵션 카드 '출시 후 3,900원'과 같은 말이라 걷어내고,
-                가격 3,900원 표기 1곳(v23.43 ④)·두 사실·testid(pro-status-now / pro-status-launch)는 유지한다.
-                초록·호박 글자색 대비는 4.5:1 이상(4.70·4.83) 그대로다. */}
+        <div className="mt-1 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
+          <div className="border-b border-[#EEF1F5] bg-[#F4F7FB] text-center text-[12px]" data-testid="pro-free-baseline">
             <div className="flex items-center justify-center gap-1 px-1 py-[1px]" data-testid="pro-status-now-row">
               <p className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-bold leading-4 text-[#3A7B64]" data-testid="pro-status-now">
                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#3A7B64]" aria-hidden="true" />
@@ -315,47 +258,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               </p>
             </div>
           </div>
-          {/* v23.83 ③ — '한눈에' 3행 표는 아래 '패스에서 열려요' 칸과 같은 사실(AI 2회·영수증 3장·30일·10명)을
-              두 번 말하고 카드를 60px 키웠다. 표를 걷어내고, 무료 한도 → 팀 패스 대비는 아래 칸 한 곳이 맡는다. */}
-          {/*
-            * v23.70 ④ — 경계 카드의 '패스에서 열려요'를 **기능 단위 대비**로 정리한다(GPT 1순위:
-            * "무료 한도·잠금 범위를 더 구체적인 기능/숫자 대비로"). 한 문단 나열 대신 왼쪽에 라벨,
-            * 오른쪽에 기능별 2열 항목 — 각 항목이 '무료 한도 → 팀 패스에서 열리는 것'을 그 자리에서 말한다.
-            * 기존 문구 조각(AI 10초 코스 2회 이후 등)과 카드 높이 예산(v2344 ≤260 · v2364 CTA 위)은 그대로.
-            */}
-          {/*
-           * v23.83 ③ — '패스에서 열려요'를 **정렬된 2열 표**로 정돈한다(Gemini 실측: 기능 5개와 '미리보기 ↗'
-           * 알약 2개가 한 상자에서 제각각 줄바꿈돼 어수선했다). 이제 제목 한 줄 + 2열 칸(높이·여백 동일)으로
-           * 맞추고, 정산 리포트·오프라인팩 칸은 이름 왼쪽·미리보기 알약 오른쪽으로 고정한다.
-           * 항목 문구·testid(pro-sample-report/offline)·카드 높이 예산(≤260 · CTA 위)은 그대로다.
-           */}
           <div className="border-t border-[#EEF1F5] px-2 py-0" data-testid="pro-pass-unlocks">
-            {/*
-             * v23.102 ④ — '패스에서 열려요' 제목 줄 오른쪽에 '무료 → 팀 패스' 범례를 같은 줄에 둔다(높이 증가 0).
-             * 아래 각 칸의 왼쪽 숫자는 회색(무료 한도), 오른쪽은 파랑(패스에서 열리는 범위)으로 나눠 색만으로
-             * "2회↑ 무제한"의 방향이 읽히게 한다 — 문구·innerText 계약은 그대로다.
-             */}
             <div className="flex items-center justify-between gap-1">
               <p className="text-[12px] font-extrabold leading-4 text-brand-700">{tr('패스에서 열려요', 'Unlocked with a pass')}</p>
               <p className="shrink-0 whitespace-nowrap text-[12px] font-bold leading-4 text-ink-mute" data-testid="pro-unlock-legend">
                 <span className="font-bold text-ink-soft">{tr('무료', 'Free')}</span>
                 <span aria-hidden="true"> → </span>
                 <span className="font-extrabold text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
-              </p>
-            </div>
-            {/*
-             * v23.104 ② — 상단 회색 상자의 무료 한도 문장을 이 표 카드 안으로 합친다(Gemini Pro: 상단 안내 통합).
-             * 항목별 한도는 바로 아래 '무료 → 팀 패스' 격자 한 곳이 말하고, 이 줄은 '이 기기에서 세요'라는
-             * 기준(누가 세는지)만 짧게 밝힌다(v23.31 '한 곳에서만' 계약 유지) — 숫자를 두 번 적지 않는다.
-             */}
-            <div className="mt-0" data-testid="pro-free-note">
-              {/* v23.114 ④ — Gemini(1차): 접힌 페이월의 수직 층수가 많아 '패스에서 열려요' 설명문이 한 줄을 더 차지했다.
-                  360px 에서 두 줄로 넘어가던 문장을 한 줄로 압축한다(기준은 그대로 '이 기기'). 항목별 한도는 바로 아래 표가 말한다. */}
-              <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
-                {tr(
-                  '무료 한도는 이 기기 기준 · 항목별 한도는 아래 표',
-                  'Free caps count on this device · per-item limits below.',
-                )}
               </p>
             </div>
             <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[2px] text-[12px]">
@@ -385,12 +294,6 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <span className="truncate font-semibold text-ink-soft">{tr('오프라인팩', 'Offline')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
               </li>
-              {/*
-               * v23.96 ④ — 홀로 가로 행으로 떨어지던 '포토북 사진 담기 30장↑ 무제한'을 2열 규격에 맞춘다.
-               * v23.103 ② — 그 2열 분할이 오히려 왼쪽에 값 없는 빈 칸을 남겼다(Gemini Pro: '포토북 행 정렬이
-               * 다른 항목과 다르다'). 다른 칸과 **같은 한 칸 구조**(라벨 왼쪽 · 값 오른쪽 · 같은 24px 테두리)로
-               * 되돌리되, 가로 전체(col-span-2) 한 칸 안에서 라벨은 첫 열 왼쪽 선에, 값은 둘째 열 오른쪽 선에 앉는다.
-               */}
               <li className="col-span-2" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
                 <span className="flex h-6 items-center justify-between gap-1 px-1">
                   <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
@@ -400,38 +303,68 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 </span>
               </li>
             </ul>
-          </div>
-          {/*
-            v23.84 ④ — 접힌 5행 비교표('무료와 팀 패스, 항목별로 비교')는 위 2열 격자와 같은 5개 항목·같은 숫자를
-            두 번 말해 정보 중복·스크롤 부담이었다(Gemini). 격자 한 곳이 '무료 한도 → 패스에서 열리는 것'을
-            모두 말하도록 칸을 채우고(정산 리포트 CSV·PDF · 오프라인팩 저장·열람), 견본 미리보기 두 버튼은
-            격자 밖 한 줄로 분리한다. 같은 사실을 두 번 적지 않는다.
-          */}
-          {/* v23.143 ② — 견본 줄을 별도 띠(구분선·배경)로 나누지 않고 같은 면에 앉힌다(중점 박스 1개 덜어냄 · 37→34px). */}
-          <div className="flex flex-wrap items-center justify-between gap-1 px-2 pb-1 pt-0.5" data-testid="pro-sample-previews">
-            <span className="text-[12px] font-bold text-ink-soft">{tr('견본 먼저 보기', 'Preview samples')}</span>
-            <span className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setSampleOpen('report')}
-                className="relative inline-flex h-[28px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
-                data-testid="pro-sample-report"
-                aria-label={tr('정산 리포트 CSV·PDF·복사 무료 미리보기 견본 열기', 'Open a free preview sample of the settlement report')}
-              >
-                {tr('정산 리포트', 'Report')} <span aria-hidden="true">↗</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSampleOpen('offline')}
-                className="relative inline-flex h-[28px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
-                data-testid="pro-sample-offline"
-                aria-label={tr('오프라인 팩 저장·열람 무료 미리보기 견본 열기', 'Open a free preview sample of the offline pack')}
-              >
-                {tr('오프라인 팩', 'Offline pack')} <span aria-hidden="true">↗</span>
-              </button>
-            </span>
+            {/* v23.150 ① — '계속 무료' 네 가지를 격자 아래 한 줄로(이전에는 접힌 비교 예시 카드 안에만 있었다). */}
+            <p className="mt-1 flex items-center gap-1 border-t border-[#EEF1F5] pt-1 text-[12px] leading-4" data-testid="pro-pass-free-box">
+              <span className="shrink-0 font-extrabold text-[#12724B]">{tr('계속 무료', 'Always free')}</span>
+              <span className="min-w-0 truncate font-semibold text-ink-soft">
+                {tr('약속 라이브·일정 공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')}
+              </span>
+            </p>
           </div>
         </div>
+      )}
+      {!pro && (
+        <details className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5" data-testid="pro-more-details">
+          <summary className="cursor-pointer list-none text-[12px] font-bold text-ink-soft">
+            <span className="inline-flex items-center gap-1">
+              {tr('무료 비교 · 베타 조건 · 견본 보기', 'Compare · beta terms · samples')}
+              <span className="text-ink-mute transition-transform group-open:rotate-180">▾</span>
+            </span>
+          </summary>
+          <div className="mb-0.5 mt-0.5 space-y-1 text-[12px]" data-testid="pro-more-body">
+            <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-free-note">
+              <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
+                {tr(
+                  '무료 한도는 이 기기 기준 · 항목별 한도는 위 표',
+                  'Free caps count on this device · per-item limits above.',
+                )}
+              </p>
+            </div>
+            <div data-testid="pro-pass-example">
+              <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-pass-paid-box">
+                <p className="text-[12px] font-extrabold leading-tight text-brand-700">
+                  {tr('마지막 날 정산', 'Last-day settlement')}
+                </p>
+                <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
+                  {tr('총무 정산을 파일로 남겨요', 'Save the treasurer\'s settlement as files')}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-1 px-1 pb-0.5 pt-0.5" data-testid="pro-sample-previews">
+              <span className="text-[12px] font-bold text-ink-soft">{tr('견본 먼저 보기', 'Preview samples')}</span>
+              <span className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSampleOpen('report')}
+                  className="relative inline-flex h-[28px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
+                  data-testid="pro-sample-report"
+                  aria-label={tr('정산 리포트 CSV·PDF·복사 무료 미리보기 견본 열기', 'Open a free preview sample of the settlement report')}
+                >
+                  {tr('정산 리포트', 'Report')} <span aria-hidden="true">↗</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSampleOpen('offline')}
+                  className="relative inline-flex h-[28px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
+                  data-testid="pro-sample-offline"
+                  aria-label={tr('오프라인 팩 저장·열람 무료 미리보기 견본 열기', 'Open a free preview sample of the offline pack')}
+                >
+                  {tr('오프라인 팩', 'Offline pack')} <span aria-hidden="true">↗</span>
+                </button>
+              </span>
+            </div>
+          </div>
+        </details>
       )}
       {/*
        * 결제 조건 8줄을 그대로 펼쳐 두면 구매 모달이 아니라 법무 고지서처럼 읽힌다(v23.30 평가).

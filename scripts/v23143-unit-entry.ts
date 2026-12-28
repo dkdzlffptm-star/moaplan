@@ -144,12 +144,13 @@ check('② 상태 글자색 토큰화 — ok.ink #0B6E3B(#E8F7EF 5.74:1) · warn
 /* ③ */
 check('③ 페이월(05·05b) 중첩 박스 다이어트 — 예시 2열 py-[1px] · 격자 px-2 py-0(안쪽 여백 4px↓) · 견본 줄 구분선·배경 제거(px-2 pb-1 pt-0.5) · 실측 대화상자 601→592 · 경계 카드 174→167 · 견본 줄 37→34', () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/grid grid-cols-\[1fr_1\.18fr\] gap-1\.5 px-2 pb-1 pt-1\.5" data-testid="pro-pass-example"/.test(pro) && /data-testid="pro-pass-free-box"/.test(pro) && /border-l border-\[#EEF1F5\] pl-2" data-testid="pro-pass-paid-box"/.test(pro), '예시 2열이 경계 카드 안 평평한 2열이 아니다(v23.144)');
+  /* v23.150 ① 계약 갱신 — 예시 2열은 '계속 무료' 한 줄(pro-pass-free-box) + '마지막 날 정산'(pro-pass-paid-box · 접이식 상세)로 분리. */
+  ok(/<div data-testid="pro-pass-example">/.test(pro) && /data-testid="pro-pass-free-box"/.test(pro) && /rounded-\[12px\] bg-\[#F4F7FB\] px-2 py-\[3px\]" data-testid="pro-pass-paid-box"/.test(pro), '혜택 한 줄·효용 예시 블록이 없다(v23.150)');
   ok(/border-t border-\[#EEF1F5\] px-2 py-0" data-testid="pro-pass-unlocks"/.test(pro) && !/bg-\[#FBFCFD\]/.test(pro), '해금 격자 배경을 걷은 같은 면(px-2 py-0)이 아니다');
   const prevAt = pro.indexOf('data-testid="pro-sample-previews"');
   ok(prevAt > 0, '견본 줄이 없다');
   const prev = pro.slice(prevAt - 260, prevAt + 80);
-  ok(/flex flex-wrap items-center justify-between gap-1 px-2 pb-1 pt-0\.5" data-testid="pro-sample-previews"/.test(prev), '견본 줄이 같은 면(구분선·배경 없음 · px-2 pb-1 pt-0.5)이 아니다');
+  ok(/flex flex-wrap items-center justify-between gap-1 px-1 pb-0\.5 pt-0\.5" data-testid="pro-sample-previews"/.test(prev), '견본 줄이 같은 면(구분선·배경 없음 · 접이식 상세 안 px-1)이 아니다(v23.150)');
   ok(!/border-t border-\[#F2F4F6\] bg-\[#FBFCFD\] px-2\.5 py-1/.test(prev), '견본 줄에 옛 구분선·배경이 남아 있다');
   return '예시 2열 py 2→1px(51→49) · 격자 py 0.5→0(116→112) · 견본 줄 border-t·bg 제거 + py-1→pt-0.5/pb-1(37→34) · 경계 카드 174→167 · 대화상자 601→592';
 });
@@ -184,8 +185,8 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.149$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.149', pkg.version);
+  ok(/^v23\.150$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.150', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23143:unit') && scripts.includes('verify:v23143') && scripts.includes('v23143-live-shots'), 'v23143 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23143:unit'].includes('v23143-unit-entry.ts'), 'unit 엔트리가 다르다');

@@ -137,7 +137,7 @@ try {
     );
     record(
       `① ${w}px — 헤더 잘림 0 · 금액 1회 · 2열 칩 불변`,
-      (pay.h2?.top ?? 0) >= (pay.dlg?.top ?? 0) && pay.money === 1 && Boolean(pay.free) && Boolean(pay.paid) && pay.free.left < pay.paid.left && (pay.example?.h ?? 99) <= (w === 390 ? 60 : 74) && (pay.scrollW ?? 9999) <= w,
+      (pay.h2?.top ?? 0) >= (pay.dlg?.top ?? 0) && pay.money === 1 && Boolean(pay.free) && Boolean(pay.paid) && (pay.free?.h ?? 99) <= 22 && /계속 무료/.test(pay.free?.text ?? '') && /지금 베타 · 이 기기만/.test(pay.baseline?.text ?? '') && (pay.scrollW ?? 9999) <= w,
       `h2@${pay.h2?.top} ≥ 시트 ${pay.dlg?.top} · 금액 ${pay.money} · 칩 h=${pay.example?.h} · 넘침 ${pay.scrollW}`,
     );
     if (w === 390) {

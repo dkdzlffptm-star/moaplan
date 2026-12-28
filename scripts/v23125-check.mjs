@@ -226,17 +226,19 @@ try {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(450);
       const P = await p.evaluate(() => {
-        const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), t: Math.round(r.top), b: Math.round(r.bottom) }; };
-        const ps = (id) => [...document.querySelectorAll(`[data-testid="${id}"] p`)].map((el) => ({ text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(el.getBoundingClientRect().height) }));
+        const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { text: ((el.innerText || el.textContent) ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), t: Math.round(r.top), b: Math.round(r.bottom) }; };
+        const ps = (id) => [...document.querySelectorAll(`[data-testid="${id}"] p`)].map((el) => ({ text: ((el.innerText || el.textContent) ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(el.getBoundingClientRect().height) }));
         const dlg = document.querySelector('[role="dialog"]');
         const cta = dlg?.querySelector('.sticky');
-        return { example: box('pro-pass-example'), free: box('pro-pass-free-box'), paid: box('pro-pass-paid-box'), glance: box('pro-compare-glance'), freeLines: ps('pro-pass-free-box'), paidLines: ps('pro-pass-paid-box'), ctaT: cta ? Math.round(cta.getBoundingClientRect().top) : null, dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
+        return { example: box('pro-pass-example'), free: box('pro-pass-free-box'), paid: box('pro-pass-paid-box'), glance: box('pro-compare-glance'), freeLines: ps('pro-pass-free-box'), paidLines: ps('pro-pass-paid-box'), freeText: ((document.querySelector('[data-testid="pro-pass-free-box"]')?.textContent) ?? '').replace(/\s+/g, ' ').trim(), ctaT: cta ? Math.round(cta.getBoundingClientRect().top) : null, dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
       });
       record(
         `④-${w} 05-paywall 유료 칸 다이어트(v23.126 ⑤) — 무료 '계속 무료 / 약속 라이브·일정 공유·기본 지도·N빵 정산' · 유료 '마지막 날 정산 / 총무 정산을 파일로 남겨요' · 예시 카드 h ≤ 52 · 무료/유료 같은 높이·같은 줄 · 항목 이름(CSV·PDF)은 아래 격자 한 곳 · 경계 카드 ≤ CTA 위 − 20 · 넘침 0`,
-        Boolean(P.example && P.free && P.paid && P.glance) && P.freeLines.length === 2 && P.paidLines.length === 2 && P.freeLines[0].text === '계속 무료' && P.freeLines[1].text === '약속 라이브·일정 공유·기본 지도·N빵 정산' &&
-          P.paidLines[0].text === '마지막 날 정산' && P.paidLines[1].text === '총무 정산을 파일로 남겨요' && (P.paidLines[1].h ?? 99) <= 31 && (P.paidLines[1].h ?? 0) > 0 && (P.freeLines[1].h ?? 99) <= 31 &&
-          (P.example?.h ?? 99) <= 58 && (P.free?.h ?? 0) === (P.paid?.h ?? -1) && (P.free?.t ?? 0) === (P.paid?.t ?? -1) && !/PDF|CSV|오프라인팩/.test(P.paid?.text ?? '') &&
+        /* v23.150 ① 계약 갱신 — 2열 예시는 '계속 무료' 한 줄(혜택 카드 안) + '마지막 날 정산'(접이식 상세 안)로 분리. */
+        Boolean(P.example && P.free && P.paid && P.glance) && P.freeLines.length === 0 &&
+          /^계속 무료\s*약속 라이브·일정 공유·기본 지도·N빵 정산$/.test(P.freeText ?? '') && (P.free?.h ?? 99) <= 22 &&
+          P.paidLines.length === 2 && P.paidLines[0].text === '마지막 날 정산' && P.paidLines[1].text === '총무 정산을 파일로 남겨요' && (P.paidLines[1].h ?? 99) <= 31 && (P.paidLines[1].h ?? 0) > 0 &&
+          (P.example?.h ?? 99) <= 58 && !/PDF|CSV|오프라인팩/.test(P.paid?.text ?? '') &&
           (P.glance?.b ?? 9999) <= (P.ctaT ?? 0) - 20 && (P.dlgH ?? 9999) <= 743 && (P.scrollW ?? 999) <= w,
         `example h=${P.example?.h} (free ${P.free?.h}/paid ${P.paid?.h}) · free "${P.freeLines.map((l) => `${l.text.slice(0, 14)}(${l.h})`).join(' | ')}" · paid "${P.paidLines.map((l) => `${l.text}(${l.h})`).join(' | ')}" · glance b=${P.glance?.b} ≤ cta ${P.ctaT}−20 · dlgH=${P.dlgH} · scrollW=${P.scrollW}`,
       );

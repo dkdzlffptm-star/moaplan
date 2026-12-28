@@ -1,5 +1,5 @@
 /**
- * v23.149 라이브 검사(v23.149 회차 — 디자인·UI 개편 17탄: ① 상세 상단 5단 스택 완화 1단계(요약 카드 안 접이식 ⓘ 데이터 안내) ② 05b 페이월 텍스트 과밀 다이어트(중복 칩 행 제거·숫자 강조 6곳) ③ 홈 카드 스트레스 상태 캡처(④d) ④ 분할 누적·DB 보호) (Vercel 390×844 · 360×800) — 배포본이 0.8.149 (v23.149) 인지 실측하고, 평가용 화면을 촬영한다. (v23.134~ 이하 전체 계약 유지)
+ * v23.150 라이브 검사(v23.150 회차 — 디자인·UI 개편 17탄: ① 상세 상단 5단 스택 완화 1단계(요약 카드 안 접이식 ⓘ 데이터 안내) ② 05b 페이월 텍스트 과밀 다이어트(중복 칩 행 제거·숫자 강조 6곳) ③ 홈 카드 스트레스 상태 캡처(④d) ④ 분할 누적·DB 보호) (Vercel 390×844 · 360×800) — 배포본이 0.8.150 (v23.150) 인지 실측하고, 평가용 화면을 촬영한다. (v23.134~ 이하 전체 계약 유지)
  *   v23.134 — ① 07-second-plan-nudge 토스트 1줄 + 하단 칩 줄 바로 위 앵커(anchorAbove) → AI 코스 버튼·칩 겹침 0 ② 06b 복원 완료 배너 임시 .json 정리 팁 한 줄 ③ 해외 장소 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' ④ 360 대역 상단 제목 15px 한 줄 ⑤ 지도 출처 배지 '지도 · 구글/카카오' 한글화 한 줄 여유
  *   v23.126 — ① 05·05i 게스트 시트 색상 다이어트(중립 회색 틴트 · 옛 노랑/초록/파랑 틴트 0 · 포인트 CTA·카카오) ② 05h 상단 '지도 보기' 제거 → [다음 장소 추가] 브랜드 주 버튼 ③ 06a 보관 기간 노트 ink(15.3:1) ④ '구글맵 대체' 탭 aria-disabled·title·대비 실측(5.01:1 · 5.46:1) ⑤ 페이월 CTA '결제 없이 30일 체험 켜기' ⑥ 날씨 정상 카드 캡처(서울 · Open-Meteo 실측)
  *   ① 번들·SW 버전(Vercel · Pages) · 구글맵 데모 키 한도 실측(콘솔·data-map-active)
@@ -2168,7 +2168,7 @@ try {
     return { open: Boolean(d.open), top: Math.round(r.top), bottom: Math.round(r.bottom), ctaTop: foot ? Math.round(foot.getBoundingClientRect().top) : null, text: (d.innerText ?? '').replace(/\s+/g, ' ').trim() };
   });
   rec(
-    "⑦-2 라이브 05b — '자세한 이용 안내' 펼침: 지금 (베타) / 정식 출시 후 / 데이터·복원 3묶음(12px · 12 불릿) · 본문 text-ink rgb(25,31,40) · 약관 사실 유지 · h ≤ 420(v23.149 ② 칩 행 제거로 429→407) · 06 컷(맨 위 상태)과 구분 · 가로 넘침 0",
+    "⑦-2 라이브 05b — '자세한 이용 안내' 펼침: 지금 (베타) / 정식 출시 후 / 데이터·복원 3묶음(12px · 12 불릿) · 본문 text-ink rgb(25,31,40) · 약관 사실 유지 · h ≤ 420(v23.150 ② 칩 행 제거로 429→407) · 06 컷(맨 위 상태)과 구분 · 가로 넘침 0",
     Boolean(termsOpen) && termsOpen.open === true && termsOpen.groups?.length === 3 && termsOpen.groups.every((g) => g.fs === 12) && termsOpen.liColor === 'rgb(25, 31, 40)' && termsOpen.groupColor === 'rgb(25, 31, 40)' && termsOpen.liLh === '17px' &&
       /^지금 \(베타\)/.test(termsOpen.groups?.[0]?.text ?? '') && /^정식 출시 후/.test(termsOpen.groups?.[1]?.text ?? '') && /^데이터 · 복원/.test(termsOpen.groups?.[2]?.text ?? '') &&
       /일정 1건 3,900원/.test(termsOpen.text ?? '') && /VAT가 포함된 금액/.test(termsOpen.text ?? '') && /Google Play에서 결제·해지·환불/.test(termsOpen.text ?? '') && /청약철회는 결제 후 7일 이내/.test(termsOpen.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(termsOpen.text ?? '') && /패스 복원/.test(termsOpen.text ?? '') &&
@@ -2183,7 +2183,7 @@ try {
     return { chips, groups, strongCount: d.querySelectorAll('li strong').length, summary: (d.querySelector('summary')?.innerText ?? '').replace(/\s+/g, ' ').trim(), liCount: d.querySelectorAll('li').length, h: Math.round(d.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "⑦-2b 라이브 05b 페이월 텍스트 과밀 다이어트(v23.149 ②) — 중복 요약 칩 행 0 · 12 불릿(4/6/2) 문장 그대로 · 구분 카드 3장(rgb(244,247,251)·r 12·pt 3px·막대 3px) · 라벨 '자세한 이용 안내 (가격·결제·환불)' · h ≤ 420(전 429) · 넘침 0",
+    "⑦-2b 라이브 05b 페이월 텍스트 과밀 다이어트(v23.150 ②) — 중복 요약 칩 행 0 · 12 불릿(4/6/2) 문장 그대로 · 구분 카드 3장(rgb(244,247,251)·r 12·pt 3px·막대 3px) · 라벨 '자세한 이용 안내 (가격·결제·환불)' · h ≤ 420(전 429) · 넘침 0",
     Boolean(termsCards) && termsCards.chips === 0 && termsCards.liCount === 12 && termsCards.groups?.length === 3 && termsCards.groups.map((g) => g.li).join('/') === '4/6/2' &&
       termsCards.groups.every((g) => g.bg === 'rgb(244, 247, 251)' && g.radius === 12 && g.pt === '3px' && g.bar === 3) &&
       termsCards.strongCount === 0 &&
@@ -4098,7 +4098,7 @@ try {
     };
     const d390 = await headerDate();
     await shot(wp, '01-plan-header-v23149-390');
-    /* v23.149 ① — 국내 타임라인: 장소 데이터 안내가 요약 카드 안 접이식 ⓘ 로 (기본 접힘 · 카드 밖 줄 0) */
+    /* v23.150 ① — 국내 타임라인: 장소 데이터 안내가 요약 카드 안 접이식 ⓘ 로 (기본 접힘 · 카드 밖 줄 0) */
     const domNoteCollapsed = await wp.evaluate(() => {
       const el = document.querySelector('[data-testid="timeline-data-note"]');
       const sm = document.querySelector('[data-testid="timeline-summary"]');
@@ -4111,7 +4111,7 @@ try {
     });
     await shot(wp, '01b-plan-seongsu-note-v23149-390');
     rec(
-      '⑰-c 라이브 국내 타임라인(v23.149 ①) — 접힘 기본: 카드 밖 timeline-data-note 0 · 요약 카드 46px · ⓘ 토글 24px 카드 안(히트 32) aria=false · 요약 바닥 ≤ 231 · 국내 장소 카드 item-data-source 0 · 넘침 0',
+      '⑰-c 라이브 국내 타임라인(v23.150 ①) — 접힘 기본: 카드 밖 timeline-data-note 0 · 요약 카드 46px · ⓘ 토글 24px 카드 안(히트 32) aria=false · 요약 바닥 ≤ 231 · 국내 장소 카드 item-data-source 0 · 넘침 0',
       domNoteCollapsed.notePresent === false && domNoteCollapsed.summary?.h === 46 && domNoteCollapsed.summary?.b <= 231 && Boolean(domNoteCollapsed.toggle) && domNoteCollapsed.toggle.w === 24 && domNoteCollapsed.toggle.h === 24 && domNoteCollapsed.toggle.aria === 'false' && domNoteCollapsed.toggle.inSummary === true && domNoteCollapsed.toggle.hit === true && domNoteCollapsed.cards >= 3 && domNoteCollapsed.srcCards === 0 && domNoteCollapsed.scrollW <= 390,
       `note=${domNoteCollapsed.notePresent ? '있음' : '0'} · summary ${domNoteCollapsed.summary?.t}~${domNoteCollapsed.summary?.b} h=${domNoteCollapsed.summary?.h} · toggle ${domNoteCollapsed.toggle?.w}×${domNoteCollapsed.toggle?.h} aria=${domNoteCollapsed.toggle?.aria} inSummary=${domNoteCollapsed.toggle?.inSummary} hit=${domNoteCollapsed.toggle?.hit} · cards=${domNoteCollapsed.cards} srcCards=${domNoteCollapsed.srcCards} · scrollW=${domNoteCollapsed.scrollW}`,
     );
@@ -4130,7 +4130,7 @@ try {
     });
     await shot(wp, '01c-data-note-open-v23149-390');
     rec(
-      '⑰-c2 라이브 국내 타임라인 펼침(v23.149 ①) — ⓘ 토글 → 카드 안 timeline-data-note(국내 문구 · 12px ink-mute · Info · 2줄 이하 · 카드 안) · aria=true · 넘침 0',
+      '⑰-c2 라이브 국내 타임라인 펼침(v23.150 ①) — ⓘ 토글 → 카드 안 timeline-data-note(국내 문구 · 12px ink-mute · Info · 2줄 이하 · 카드 안) · aria=true · 넘침 0',
       Boolean(domNote390) && domNote390.text === '장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정' && domNote390.fs === 12 && domNote390.color === 'rgb(87, 99, 114)' && domNote390.svg === true && domNote390.inSummary === true && domNote390.lines <= 2 && domNote390.aria === 'true' && domNote390.scrollW <= 390,
       domNote390 ? `note "${domNote390.text}" h=${domNote390.h} lines=${domNote390.lines} fs=${domNote390.fs} color=${domNote390.color} inSummary=${domNote390.inSummary} aria=${domNote390.aria} · scrollW=${domNote390.scrollW}` : '펼침 note 없음',
     );
@@ -4199,7 +4199,7 @@ try {
     if (osm) await wp.evaluate(() => document.querySelector('[data-testid="item-data-source-osm"]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
     await wp.waitForTimeout(500);
     await shot(wp, '02-osaka-osm-card-link-v23149');
-    /* v23.149 ① — 해외 타임라인: 접힘 기본 → ⓘ 펼침 안내(OSM) + 카드는 'OSM · 구글맵에서 확인' 링크 두 개만 */
+    /* v23.150 ① — 해외 타임라인: 접힘 기본 → ⓘ 펼침 안내(OSM) + 카드는 'OSM · 구글맵에서 확인' 링크 두 개만 */
     await wp.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
     await wp.waitForTimeout(300);
     const osakaCollapsed = await wp.evaluate(() => Boolean(document.querySelector('[data-testid="timeline-data-note"]')) || Boolean(document.querySelector('[data-testid="timeline-data-note-toggle"]')));
@@ -4217,7 +4217,7 @@ try {
     });
     await shot(wp, '02-osaka-note-open-v23149-390');
     rec(
-      '⑰-d 라이브 해외 타임라인(v23.149 ①) — 접힘 기본(토글 있음) → ⓘ 펼침 timeline-data-note(\'해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정\' · 카드 안 · 2줄 이하) · 모든 해외 장소 카드 출처 줄 = \'OSM · 구글맵에서 확인\'(방어 문구 0) · 넘침 0',
+      '⑰-d 라이브 해외 타임라인(v23.150 ①) — 접힘 기본(토글 있음) → ⓘ 펼침 timeline-data-note(\'해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정\' · 카드 안 · 2줄 이하) · 모든 해외 장소 카드 출처 줄 = \'OSM · 구글맵에서 확인\'(방어 문구 0) · 넘침 0',
       osakaCollapsed === true && Boolean(osakaNote390) && osakaNote390.text === '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정' && osakaNote390.fs === 12 && osakaNote390.lines <= 2 && osakaNote390.inSummary === true && osakaNote390.cards >= 3 && osakaNote390.srcCount === osakaNote390.cards && osakaNote390.srcTexts.length === 1 && osakaNote390.srcTexts[0] === 'OSM · 구글맵에서 확인' && osakaNote390.scrollW <= 390,
       osakaNote390 ? `note "${osakaNote390.text}" h=${osakaNote390.h} lines=${osakaNote390.lines} inSummary=${osakaNote390.inSummary} · src ${osakaNote390.srcCount}/${osakaNote390.cards} = ${JSON.stringify(osakaNote390.srcTexts)} · scrollW=${osakaNote390.scrollW}` : 'timeline-data-note 없음(오사카)',
     );
@@ -4289,7 +4289,7 @@ try {
         return { header: bx('header'), tabH: tab ? Math.round(tab.getBoundingClientRect().height) : null, summary: bx('[data-testid="timeline-summary"]'), note: bx('[data-testid="timeline-data-note"]'), toggle: tr ? { w: Math.round(tr.width), h: Math.round(tr.height) } : null, scrollW: document.documentElement.scrollWidth };
       });
       rec(
-        `⑰-h-${w} 라이브 상세 상단 5단→4단 완화(v23.149 ①) — 헤더 101px 유지 · Day 탭 44px 유지 · 요약 카드 46px · 카드 밖 안내 줄 0 · 요약 바닥 ≤ ${summaryBottomMax}(전 257) · ⓘ 토글 카드 안 24px · 넘침 0`,
+        `⑰-h-${w} 라이브 상세 상단 5단→4단 완화(v23.150 ①) — 헤더 101px 유지 · Day 탭 44px 유지 · 요약 카드 46px · 카드 밖 안내 줄 0 · 요약 바닥 ≤ ${summaryBottomMax}(전 257) · ⓘ 토글 카드 안 24px · 넘침 0`,
         (gt.header?.h ?? 999) <= headerMax && gt.tabH === 44 && (gt.summary?.h ?? 999) <= 46 && gt.note === null && (gt.summary?.b ?? 9999) <= summaryBottomMax && Boolean(gt.toggle) && gt.toggle?.w === 24 && gt.toggle?.h === 24 && (gt.scrollW ?? 999) <= w,
         `header h=${gt.header?.h} · tab h=${gt.tabH} · summary ${gt.summary?.t}~${gt.summary?.b} h=${gt.summary?.h} · note ${gt.note ? '있음' : '0'} · toggle ${gt.toggle ? gt.toggle.w + '×' + gt.toggle.h : '없음'} · scrollW=${gt.scrollW}`,
       );
@@ -4338,7 +4338,7 @@ try {
       await wp.getByTestId('map-meta-toggle').first().click().catch(() => undefined);
       await wp.waitForTimeout(350);
     }
-    /* v23.149 ③ — 라이브 홈 카드 배지 실측(+ 스트레스 상태 컷은 데모 상태 주입 v23149-check ③ 04d-home-stress-390/360 → 1x 04d-home-stress-demo) */
+    /* v23.150 ③ — 라이브 홈 카드 배지 실측(+ 스트레스 상태 컷은 데모 상태 주입 v23149-check ③ 04d-home-stress-390/360 → 1x 04d-home-stress-demo) */
     await wp.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
     await wp.waitForTimeout(1400);
     await waitHome(wp);
@@ -4358,7 +4358,7 @@ try {
     });
     await shot(wp, '04d-home-badges-v23149-390');
     rec(
-      '⑰-j 라이브 홈 카드 배지(v23.149 ③) — 공유받음+투표+일행 스트레스 상태 컷은 04d-home-stress-demo_390x844.png(v23149-check ③ 데모 상태 주입 · 같은 컴포넌트)로 포함 · 라이브 카드 배지(투표·일행) 한 줄(h 18) · overflow 0 · 넘침 0',
+      '⑰-j 라이브 홈 카드 배지(v23.150 ③) — 공유받음+투표+일행 스트레스 상태 컷은 04d-home-stress-demo_390x844.png(v23149-check ③ 데모 상태 주입 · 같은 컴포넌트)로 포함 · 라이브 카드 배지(투표·일행) 한 줄(h 18) · overflow 0 · 넘침 0',
       liveBadges.out.length >= 1 && liveBadges.out.every((c) => c.overflow === 0 && (c.sameRow === null || c.sameRow === true)) && liveBadges.scrollW <= 390,
       `cards=${liveBadges.out.length} ${liveBadges.out.map((c) => `"${c.title}" poll=${c.poll?.w}×${c.poll?.h}${c.poll?.t} people=${c.people?.w}×${c.people?.h}${c.people?.t} shared=${c.shared ? 'y' : 'n'} same=${c.sameRow} ov=${c.overflow}`).join(' | ')} · scrollW=${liveBadges.scrollW}`,
     );
@@ -4405,6 +4405,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.149 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.150 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;

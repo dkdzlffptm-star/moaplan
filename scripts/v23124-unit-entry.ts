@@ -117,9 +117,10 @@ check("③ 지도 폴백 상자(v23.148 ① — 헤더 추정 칩을 지도 안�
 /* ④ */
 check('④ 무료 한도 vs 팀 패스 가치 비교 한 카드(코드 변경 없음 확인) — pro-compare-glance 한 카드 안에 무료 → 팀 패스 범례 · AI 2회↑ 무제한 · 영수증 3장↑ 무제한 · CSV·PDF · 포토북 30장↑ 무제한 · 출시 후 최대 10명', () => {
   const pro = code('src/components/ProModal.tsx');
-  const a = pro.indexOf('data-testid="pro-pass-example"');
+  /* v23.150 ① — 무료 비교·조건·견본은 접이식 상세(pro-more-details)로 접혔지만, 한 카드(pro-compare-glance) 안에 남는다. */
+  const a = pro.indexOf('data-testid="pro-compare-glance"');
   const b = pro.indexOf('data-testid="pro-terms-accordion"');
-  ok(a > 0 && b > a && a > pro.indexOf('data-testid="pro-compare-glance"'), 'pro-pass-example 이 경계 카드 안에 없다(v23.144 구조 통합)');
+  ok(a > 0 && b > a && pro.indexOf('data-testid="pro-pass-example"') > a, '비교 카드(pro-compare-glance)가 없다(v23.150)');
   const card = pro.slice(a, b);
   ok(card.includes("tr('무료', 'Free')") && card.includes("tr('팀 패스', 'Team Pass')"), '무료 → 팀 패스 범례가 같은 카드에 없다');
   ok(card.includes("tr('2회↑', '2+')") && card.includes("tr('무제한', 'unlimited')"), 'AI 2회↑ 무제한 대비가 없다');
@@ -177,11 +178,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23124-live-shots(로그인 캡처 �
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.149' && BUILD_TAG === 'v23.149', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.150' && BUILD_TAG === 'v23.150', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.149', pkg.version);
+  ok(pkg.version === '0.8.150', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 
