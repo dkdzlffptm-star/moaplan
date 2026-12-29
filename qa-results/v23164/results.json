@@ -1,0 +1,66 @@
+{
+ "version": "0.8.164 (v23.164)",
+ "at": "2026-12-29T17:07:14.392Z",
+ "results": [
+  {
+   "name": "② 05b 390 — 대화상자 549 · 5째 칸(포토북) col-span-2(1열 폭의 2배) · 5칸 두 줄 h34 · '계속 무료' 말줄임 0 · 넘침 0",
+   "ok": true,
+   "detail": "dlg {\"top\":148,\"h\":549,\"sw\":350,\"cw\":350} · rows h=34,34,34,34,34 w=142,142,142,142,292 · free \"계속 무료 약속 라이브·공유·기본 지도·N빵 정산\" trunc=false · scrollW=390"
+  },
+  {
+   "name": "② 05b 360 — 대화상자 549 · 5째 칸(포토북) col-span-2(1열 폭의 2배) · 5칸 두 줄 h34 · '계속 무료' 말줄임 0 · 넘침 0",
+   "ok": true,
+   "detail": "dlg {\"top\":126,\"h\":549,\"sw\":320,\"cw\":320} · rows h=34,34,34,34,34 w=127,127,127,127,262 · free \"계속 무료 약속 라이브·공유·기본 지도·N빵 정산\" trunc=false · scrollW=360"
+  },
+  {
+   "name": "① 05b 320 — 가치 한 줄 의미 단위 두 줄('카톡 투표·구글 시트 대신 —' / '한도 없이, 정산 파일까지') · '계속 무료' 말줄임 0 · 5행 h18 전부 노출 · 대화상자 544 · 1열(5째 칸 1열 폭) · 넘침 0",
+   "ok": true,
+   "detail": "dlg {\"top\":12,\"h\":544,\"sw\":280,\"cw\":280} · vs [\"카톡투표·구글시트대신—\",\"한도없이,정산파일까지\"] vis=true · free \"계속 무료 약속 라이브·공유·기본 지도·N빵 정산\" trunc=false vis=false h=21 · rows 5/5 w=222,222,222,222,222 · scrollW=320"
+  },
+  {
+   "name": "④ 06a 카드(데모) — 1 → (안내 줄, 버튼 모양 아님: 배경 투명 · ring none) → 2 · 배너 1 백업 저장 · 본문 1→2→3 · 넘침 0",
+   "ok": true,
+   "detail": "flow=[[\"me-backup-export\",\"1\",\"1\"],[\"me-backup-login-demo-note\",null,null],[\"me-restore-file\",\"2\",\"2\"]] · demoNote={\"text\":\"로그인은 데모에서 꺼져 있어요\",\"bg\":\"rgba(0, 0, 0, 0)\",\"ring\":\"none\",\"h\":32} · body=\"이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요. 1 백업 저장 → 2…\""
+  },
+  {
+   "name": "③ 06a↔게스트 저장 시트 — 단계 3칩(1 백업 저장 → 2 로그인 → 3 복원 · data-step 1·2·3) · 막대 3칸 · 한 줄 h18 · 분수 0 · 넘침 0",
+   "ok": true,
+   "detail": "steps \"1단계 1 백업 저장 → 2단계 2 로그인 → 3단계 3 복원\" h=18 · kids=[[\"1\",18],[\"2\",18],[\"3\",18]] · bar=3 · scrollW=390"
+  },
+  {
+   "name": "⑤ 06 로그아웃↔삭제 — 두 줄(화면 나가기 — 데이터는 남지만 다시 열 수 없어요 / 일정·장소·임시 계정을 지금 영구 삭제) · h 50 · 행 2개 · 넘침 0",
+   "ok": true,
+   "detail": "lines=[\"로그아웃·화면나가기—데이터는남지만다시열수없어요\",\"삭제·일정·장소·임시계정을지금영구삭제\"] h=50 rows=[\"로그아웃\",\"게스트 데이터·임시 계정 삭제\"]"
+  },
+  {
+   "name": "⑥-a 06b 1단계 — 제목 '임시 계정 삭제 전 확인해 주세요' 1줄 · 삭제 전 백업 바로가기 '지우기 전에 백업 파일 저장' 36px · [계속] 비활성 중립 회색(rgb(242,244,246)/rgb(78,89,104))",
+   "ok": true,
+   "detail": "h2 \"임시 계정 삭제 전 확인해 주세요\" lines=1 · bk={\"text\":\"지우기 전에 백업 파일 저장\",\"h\":36} · cont={\"disabled\":true,\"bg\":\"rgb(242, 244, 246)\",\"color\":\"rgb(78, 89, 104)\"} · dlgH=417"
+  },
+  {
+   "name": "⑥-b 06b 2단계 — 제목 '임시 계정 삭제 — 마지막 확인이에요' 1줄 · [게스트 데이터 영구 삭제] 비활성 회색(안내 \"위에 '삭제'를 입력하면 버튼이 켜져요\") → '삭제' 입력하면 빨간 활성(rgb(185,47,47))",
+   "ok": true,
+   "detail": "h2 \"임시 계정 삭제 — 마지막 확인이에요\" · btn={\"disabled\":true,\"bg\":\"rgb(242, 244, 246)\",\"color\":\"rgb(78, 89, 104)\"} hint=\"위에 '삭제'를 입력하면 버튼이 켜져요\" → typed={\"disabled\":false,\"bg\":\"rgb(185, 47, 47)\"}"
+  },
+  {
+   "name": "⑦ 마이 버전 0.8.164 (v23.164) · pageerror 0",
+   "ok": true,
+   "detail": "version=true · pageerror=0 "
+  },
+  {
+   "name": "⑧ pageerror 0 · 콘솔 오류 0",
+   "ok": true,
+   "detail": "pageerror=0"
+  }
+ ],
+ "errors": [],
+ "shots": [
+  "/workspace/work/moaplan/qa-results/v23164/01-paywall-390.png",
+  "/workspace/work/moaplan/qa-results/v23164/02-paywall-320.png",
+  "/workspace/work/moaplan/qa-results/v23164/03-me-guest-banner-390.png",
+  "/workspace/work/moaplan/qa-results/v23164/04-guest-save-sheet-390.png",
+  "/workspace/work/moaplan/qa-results/v23164/05-me-account-actions-390.png",
+  "/workspace/work/moaplan/qa-results/v23164/06-me-guest-delete-step1-390.png",
+  "/workspace/work/moaplan/qa-results/v23164/07-me-guest-delete-step2-390.png"
+ ]
+}

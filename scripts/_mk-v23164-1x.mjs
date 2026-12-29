@@ -3,7 +3,7 @@ import { mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-/* v23.164 — RAW 입력 경로 고정: v23164-live/raw (라이브 18 + 데모 보조 6 = 24장 중 대표 20장 전달) */
+/* v23.164 — RAW 입력 경로 고정: v23164-live/raw (22장 중 대표 20장 전달) */
 const RAW = path.join(ROOT, 'qa-results/v23164-live/raw');
 const ONE = path.join(ROOT, 'qa-results/v23164-live-1x');
 const JPG = path.join(ROOT, 'qa-results/v23164-live-1x-jpg');
@@ -12,8 +12,7 @@ mkdirSync(JPG, { recursive: true });
 const S390 = [
   '00-home', '05h-landmark-followup', '03-map-basic', '03d-multi-title-390', '03-map-multi-390',
   '05-paywall-boundary', '05b-paywall-example', '06a-me-top', '06a-me-guest-banner-open', '05-guest-save-sheet',
-  '05c-sample-report', '04b-home-density', '04b-home-backup-login', '06-me-version', '06b-me-guest-delete-live',
-  'demo-02-me-backup-flow-123-390',
+  '05c-sample-report', '04b-home-density', '04b-home-backup-login', '06-me-version', '06b-me-guest-delete-live', '06-me-account-actions',
 ];
 const S360 = ['05h-landmark-followup-360', '05b-paywall-360-top', '03-map-multi-360'];
 for (const name of S390) {

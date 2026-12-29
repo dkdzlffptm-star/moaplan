@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-29T14:32:58.000Z",
- "version": "0.8.163 (v23.163)",
+ "updated_at": "2026-12-29T17:35:00.000Z",
+ "version": "0.8.164 (v23.164)",
  "total": 23441,
  "completed": 23441,
  "passed": 23365,
@@ -7336,5 +7336,71 @@
  "note_v23160": "v23.160(0.8.160) — 2026-12-29 13:33 정기 회차 · 디자인·UI 개편 28탄. ① 03-map-multi 총 거리 표기 390/360 통일 — 360 머리말 숨김 제거(RouteMap data-testid route-map-stat-prefix) · 390 '총 753m'·'지도에 1곳' = 360 동일 · 360 지도 추가 버튼 라벨 '추가'(max-[380px]:hidden '지도에서 추가' / hidden max-[380px]:inline '추가' · aria-label '지도에서 장소 고르기' 유지) · 제목 81/81 말줄임 0 ② 06 고객센터 이메일 복사 줄 꺾쇠 제거 — MenuRow trailing='none'(SettingsScreen 이 줄만 · 왼쪽 복사 아이콘 · '탭해서 복사' · 다른 줄 '>' 유지) ③ 05b 페이월 비교표 두 줄 칸 — 5칸 모두 윗줄 이름/아랫줄 '무료 → 패스 값'(AI 코스 2회→무제한 · 영수증 3장→무제한 · 정산 리포트 미리보기→CSV·PDF · 오프라인 팩 미리보기→저장·열람 · 포토북 사진 담기 30장→무제한 · 390 142px/360 127px · 높이 34 · li px-1 · gap-x-2 gap-y-1.5 · text-[12px] · whitespace-nowrap) · 포토북 1열 칸(홀수 중앙정렬 제거) · 고정 CTA 바 위 20px 흰 그라데이션 페이드(::before · hasMoreBelow 때만) · 대화상자 549px(390·360) · 가시 글자 394/400자 ④ demo-02 중복 정리 — 이름이 '게스트'면 게스트 칩 숨김(실서버 '게스트6780' 유지) · 데모 첫 줄 '게스트 일정: 백업 저장 → 여기서 복원' · 데모 통계 '데모 예시 일정 3개(장소 29곳)는 빼고 셌어요' · 05d 라이브(고지 '누르면 바로 켜져요' · 743px) ⑤ 검증 — 단위 126종 실패 0(신규 verify:v23160:unit 11/11) · 화면 회귀 123/123(신규 verify:v23160 23/23) · 라이브 40/40(v23160-live-shots · 게스트 204 · Vercel assets/index-pb69a4Xu.js · Pages assets/index-CxSWv0Aa.js · SW moaplan-v23.160) · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · directions 26/26 · directions:live 17/17 · invite 47/47 · typecheck 통과 ⑥ 분할 — 단위 17r1 1,900/1,900(475×4 · seed 0x17a1 · 16r 22,437 완주 뒤 새 순환 · A01 303·A02 125·A03 113·A04 18·A05 568·A06 166·A07 100·A08 64·A09 82·A11 36·A12 40·A13 285) · A10 26r2 180/180(91+89 · 143s·164s · rls 125·rpc 26·limit 29 · seed 0x26a2 · 겹침 0 → 26r 360/1,004) · auth.users 7계정 보호 7/7 ⑦ 배포 소스 86716b3 → Vercel assets/index-pb69a4Xu.js · gh-pages assets/index-CxSWv0Aa.js · SW moaplan-v23.160 ⑧ 3자 외부 평가(라이브 v23.160) — Gemini Pro 7.6(7.7/8.1/7.5/7.3/7.3 · 1차 7.5 → 2차 7.6 · 전회 7.6 → 0.0) · GPT-6 Luna 7.9(8.1/8.5/8.2/7.8/6.8 · 재확보) · Claude Haiku 5.5 7.6(7.4/8.3/7.8/7.6/5.9 · 전회 7.8 → −0.2) → 공식 가중 7.72(직전 2모델 정규화 7.73 대비 −0.01) · 단순 7.70(0.00) · 목표 9.5까지 −1.78 · 참고 Gemma 4 31B 8.1(공식 제외) ⑨ 교차 코드리뷰 gemini-3.8-flash(5,019자 · 196s) 지적 4건은 실측 확인 결과 실제 결함 0(오탐 2 · 320px 계약 밖 1 · 영문 로케일 게스트 이름 비교는 v23.161 후보)",
  "note_v23161": "v23.161(0.8.161) — 2026-12-29 18:xx 정기 회차 · 디자인·UI 개편 29탄. ① 06 게스트 마이 용어 충돌 해소 — 게스트 삭제 행 '게스트 데이터·임시 계정 삭제'(계정 사용자는 '회원 탈퇴' 유지) · 모달 제목 '게스트 데이터 삭제' · 확인 제목 '게스트 데이터 삭제 전 확인해 주세요' · 동의 '게스트 데이터와 임시 계정이 영구 삭제되는 것에 동의합니다.' · 입력 단어 '삭제'(계정 '탈퇴') · 버튼 '게스트 데이터 영구 삭제'. ② 06 고급 '데이터 저장 방식'·'앱 버전' 행 trailing='none'(꺾쇠 제거 · 토스트 동작 유지). ③ 04b 홈 통계 중복 정리 — 다가오는=전체면 '다가오는 일정 1개 · 예시 2개' 하나만(data-dedup=1). ④ 05b 페이월 — 약관 펼침 시 자동 스크롤(390 scrollGap 0·힌트 0·페이드 띠 글줄 0) · 340px 이하 비교표 1열·상태 줄 wrap(320 실측 칸 214px cw=sw · 넘침 0 · 수정 전 16px/5px 넘침) · 약관 '안드로이드는 Google Play에서 결제와 환불을 처리해요.'('해지' 0) · 아이폰 불릿 '지금 (베타)' 구획으로 → 12불릿 5/5/2. ⑤ 영문 로케일 게스트 칩 — ['게스트','Guest'] 비교. 검증: typecheck · verify:directions 26/26 · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/0 · verify:v2334 13/13 · verify:invite 47/47 · 단위 회귀 127종 실패 0 · 화면 회귀 124/124 · v23161 단위 16/16·체크 28/28·라이브 41/41 · directions:live 17/17 · verify:accounts --sweep 7/7. 분할 누적: 단위 17라운드 2차 **1,900/1,900**(seed 0x17a2 · 475×4 · 17r 누적 3,800/22,437) · A10 26라운드 3차 **180/180**(seed 0x26a3 · 90+90 · 26r 누적 540/1,004 · 게스트 204 · auth.users 7/7). 교차검토(gemini-3.8-flash) 지적 3건 전부 유효·수정. 배포: main 8770fd8(+리뷰 수정 커밋) · Vercel assets/index-DMuhHoP1.js · Pages assets/index-C3wpMbBI.js · SW moaplan-v23.161. 3자 외부 평가(라이브 v23.161): Gemini Pro 이미지 20장 **7.7** · GPT-6 Luna 8.0 · Claude Haiku 5.5 8.0 → 공식 가중(20/40/40) **7.94** · 단순 7.90 (직전 7.72 → +0.22). 목표 9.5까지 −1.56.",
  "note_v23162": "v23.162(0.8.162) — 2026-12-29 19:32 정기 회차 · 디자인·UI 개편 30탄. ① 고객센터 '환불·구독 정책'→'결제·환불 정책'(me.refund · EN 'Payment and refund policy') · 06 고급 화살표 ChevronDown 닫힘 ▼ / 펼침 ▲(rotate-180). ② 05b 페이월 헤더 `sticky -top-5`(-mx-5 -mt-5 px-5 pt-5 · headerStuck 8px 그라데이션 · data-testid pro-sticky-header) → 390 펼침 헤더 top=대화상자 top · 닫기 X 67~101 · 12불릿 전부 노출 · 549/743 유지. 320: h2 text-balance max-[340px]:text-[17px] 1줄('이 일정 하나, 팀 패스 30일') · 보조문 2줄 균형 · 비교표 max-[340px]:flex justify-between 한 줄 칸 h16 · gap-y-1 → 라이브 5행 완전 노출(데모 4행) · 넘침 0. 03map-multi 합계 '총 '→'직선 약 '(aria 동일 · gap-1 · before:mr-0.5 · 알약 px-2 → 제목 81/81 유지). ④ 06b 비활성 [계속]·[영구 삭제] disabled bg #F6E3E4 · text #7A2A2A · ring #E6C2C5(7.77:1 · 옛 1.3:1) · 06a 배너 본문 첫 문장 = 저장 시트 요약 문장 글자 그대로(me.guestWarnBody 103자 · 3줄 63px). 검증: typecheck · verify:directions 26/26 · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/0 · verify:v2334 13/13 · verify:invite 47/47 · 단위 회귀 128종 실패 0 · 화면 회귀 125/125 · v23162 단위 19/19·체크 12/12·라이브 42/42 · directions:live 17/17 · verify:accounts --sweep 7/7. 분할 누적: 단위 17라운드 3차 **1,900/1,900**(seed 0x17a3 · 475×4 · 17r 누적 5,700/22,437) · A10 26라운드 4차 **180/180**(seed 0x26a4 · 91+89 · 26r 누적 720/1,004 · 게스트 204 · auth.users 7/7). 교차검토(gemini-3.8-flash 503×3 → 3.5-flash-lite 폴백) 지적 4건 전부 실측 오탐. 배포: main b6cfa57 · Vercel assets/index-QqovxqRf.js · Pages assets/index-NKBqFd-i.js · SW moaplan-v23.162. 3자 외부 평가(라이브 v23.162): Gemini 7.8(+0.1 · 이미지 20장) · GPT-6 Luna 8.1(+0.1) · Claude Haiku 5.5 7.1(−0.9) → 공식 가중(20/40/40) **7.64** · 단순 7.67 (직전 7.94 → −0.30). 목표 9.5까지 −1.86.",
- "note_v23163": "v23.163(0.8.163) — 2026-12-29 21:33 정기 회차 · 디자인·UI 개편 31탄. ① 06b 비활성 [계속]·[게스트 데이터 영구 삭제] 옅은 장미(#F6E3E4/#7A2A2A 7.77:1) → 중립 회색 #F2F4F6/#4E5968(6.45:1) · ring #DDE1E6 · cursor-not-allowed + 체크 전 안내 '위 동의 항목을 체크하면 계속할 수 있어요'(delete-agree-hint · min-h 16) · 입력 전 안내(delete-confirm-hint) · 활성 시에만 #B92F2F(5.98:1). ② 05b: (a) sticky 헤더 8px 흰 페이드 → 스크롤 시 1px 구분선 #DDE1E6 + 옅은 그림자(390 펼침 743 · gap 0 · 12불릿 5/5/2). (b) 320: Modal dialogClassName → 페이월 max-[340px]:max-h-[calc(100dvh-24px)] 대화상자 500→544(12~556) · 상태 줄 화살표→ 를 '출시 후 1명 결제 · 최대 10명' 과 한 묶음(pro-status-launch-group · 꼬리 0) · 행 leading 18px·gap-y-0.5 · footer/hint/note/meta 압축·하단 페이드 8px → 5행 h18 전부 + '카톡 투표·구글 시트' 가치 한 줄(2줄) 완전 노출 + '계속 무료' 줄까지 · 넘침 0. ③ 06a 번호 충돌 해소: 배너 배지 1/2·2/2 → 1·2 · 본문 '1 백업 저장 → 2 Google 로그인 → 3 복원'(첫 문장 시트 요약 유지) · '로그인 전에 1 백업 저장을 먼저' · demo-02 안내 줄 번호 배지 제거(Info 아이콘)·복원 배지 2(1 저장 → 안내 → 2 복원 = '백업 저장 → 여기서 복원' 정합). ④ 06 로그아웃↔삭제 두 줄(로그아웃 · 로그인 화면으로 나가기 — 다시 열 수 없어요 / 삭제 · 일정·장소·임시 계정을 지금 영구 삭제) · 05c 표 헤더 지출(₩)·부담(₩)·잔액(₩) · RouteMap 각주 text-balance. 검증: typecheck · verify:directions 26/26 · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/0 · verify:v2334 13/13 · verify:invite 47/47 · directions:live 17/17(게스트 204) · 단위 회귀 129종 실패 0 · 화면 회귀 126종 126/126 · v23163 단위 6/6·화면 13/13·라이브 44/44 · 단위 17r4 1,900/1,900(7,600/22,437) · A10 26r5 180/180(900/1,004 · 7/7) · 교차리뷰 Gemini(3.8-flash 503×3 → 3.5-flash-lite 폴백 199.5s) 결함 0 · 외부 3자: Gemini 7.8(±0) · GPT-6 Luna 7.8(−0.3) · Haiku 5.5 7.5(+0.4) → 공식 가중 7.68(+0.04) · 단순 7.70(+0.03) · 목표 9.5까지 −1.82."
+ "note_v23163": "v23.163(0.8.163) — 2026-12-29 21:33 정기 회차 · 디자인·UI 개편 31탄. ① 06b 비활성 [계속]·[게스트 데이터 영구 삭제] 옅은 장미(#F6E3E4/#7A2A2A 7.77:1) → 중립 회색 #F2F4F6/#4E5968(6.45:1) · ring #DDE1E6 · cursor-not-allowed + 체크 전 안내 '위 동의 항목을 체크하면 계속할 수 있어요'(delete-agree-hint · min-h 16) · 입력 전 안내(delete-confirm-hint) · 활성 시에만 #B92F2F(5.98:1). ② 05b: (a) sticky 헤더 8px 흰 페이드 → 스크롤 시 1px 구분선 #DDE1E6 + 옅은 그림자(390 펼침 743 · gap 0 · 12불릿 5/5/2). (b) 320: Modal dialogClassName → 페이월 max-[340px]:max-h-[calc(100dvh-24px)] 대화상자 500→544(12~556) · 상태 줄 화살표→ 를 '출시 후 1명 결제 · 최대 10명' 과 한 묶음(pro-status-launch-group · 꼬리 0) · 행 leading 18px·gap-y-0.5 · footer/hint/note/meta 압축·하단 페이드 8px → 5행 h18 전부 + '카톡 투표·구글 시트' 가치 한 줄(2줄) 완전 노출 + '계속 무료' 줄까지 · 넘침 0. ③ 06a 번호 충돌 해소: 배너 배지 1/2·2/2 → 1·2 · 본문 '1 백업 저장 → 2 Google 로그인 → 3 복원'(첫 문장 시트 요약 유지) · '로그인 전에 1 백업 저장을 먼저' · demo-02 안내 줄 번호 배지 제거(Info 아이콘)·복원 배지 2(1 저장 → 안내 → 2 복원 = '백업 저장 → 여기서 복원' 정합). ④ 06 로그아웃↔삭제 두 줄(로그아웃 · 로그인 화면으로 나가기 — 다시 열 수 없어요 / 삭제 · 일정·장소·임시 계정을 지금 영구 삭제) · 05c 표 헤더 지출(₩)·부담(₩)·잔액(₩) · RouteMap 각주 text-balance. 검증: typecheck · verify:directions 26/26 · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/0 · verify:v2334 13/13 · verify:invite 47/47 · directions:live 17/17(게스트 204) · 단위 회귀 129종 실패 0 · 화면 회귀 126종 126/126 · v23163 단위 6/6·화면 13/13·라이브 44/44 · 단위 17r4 1,900/1,900(7,600/22,437) · A10 26r5 180/180(900/1,004 · 7/7) · 교차리뷰 Gemini(3.8-flash 503×3 → 3.5-flash-lite 폴백 199.5s) 결함 0 · 외부 3자: Gemini 7.8(±0) · GPT-6 Luna 7.8(−0.3) · Haiku 5.5 7.5(+0.4) → 공식 가중 7.68(+0.04) · 단순 7.70(+0.03) · 목표 9.5까지 −1.82.",
+ "note_v23164": {
+  "version": "0.8.164 (v23.164)",
+  "at": "2026-12-29T17:35:00.000Z",
+  "summary": "v23.164 디자인·UI 개편 32탄 — ① 05b-320 가치 한 줄 의미 단위 두 줄(≤340 block)·계속 무료 압축(약속 라이브·공유·기본 지도·N빵 정산)·비교표 5째 칸 col-span-2 ② 단계 표기 전역 정수 통일(05 시트 3칩 1 백업 저장→2 로그인→3 복원·3칸 막대 · 04b 분수 제거·점 3개 #9AA5B3) ③ 06 로그아웃 데이터 처리 명시·계정 사용자 안내·06b 제목 임시 계정·삭제 전 백업 바로가기 ④ 05h 여행 토글 여행 라벨(min-w 70)·일반 띠 현재·03-map 짧은 구간 라벨(shortRouteGapLabel) ⑤ 05c 내보내기 안내 두 줄·demo 안내 줄 보조문.",
+  "unit_round17": {
+   "batch": "r17b5",
+   "size": 1900,
+   "passed": 1900,
+   "failed": 0,
+   "seed": "0x17a5",
+   "cumulative": "9,500/22,437",
+   "chunks": [
+    "round17b5-c1.json",
+    "round17b5-c2.json",
+    "round17b5-c3.json",
+    "round17b5-c4.json"
+   ]
+  },
+  "a10_round26": {
+   "batch": "r26b6",
+   "size": 104,
+   "passed": 104,
+   "failed": 0,
+   "seed": "0x26a6",
+   "cumulative": "1,004/1,004 완주",
+   "files": [
+    "a10-r26b6-c1.json",
+    "a10-r26b6-c2.json"
+   ],
+   "accounts_cleanup": "204×3 → auth.users 7"
+  },
+  "checks": {
+   "v23164:unit": "6/6",
+   "verify:v23164": "10/10",
+   "v23164-live-shots": "44/44",
+   "screen_regression": "126/126",
+   "unit_regression": "129종 실패 0",
+   "verify:ui": "42/0",
+   "verify:qa": "49/0",
+   "verify:pages": "44/0",
+   "verify:invite": "47/47",
+   "verify:v2334": "13/13",
+   "verify:directions": "26/26",
+   "directions:live": "17/17"
+  },
+  "external_eval": {
+   "gemini": 7.7,
+   "gpt6_luna": 7.8,
+   "haiku55": 7.4,
+   "weighted": 7.62,
+   "simple": 7.63,
+   "prev_weighted": 7.68,
+   "gap_to_95": -1.88
+  },
+  "cross_review": {
+   "model": "gemini-3.8-flash",
+   "chars": 2953,
+   "findings": "[중]1(home-guest-import-bar 2단계 색) + [하]2(GuestRestorePrompt data-step 2·GuestSaveSheet 3째 칸 중복 삼항) → v23.165 반영 후보"
+  },
+  "deploy": {
+   "source": "c027b03",
+   "vercel": "assets/index-C2t8yzoj.js",
+   "pages": "assets/index-6Armq_vi.js",
+   "sw": "moaplan-v23.164"
+  }
+ }
 }
