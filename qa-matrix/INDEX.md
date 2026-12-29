@@ -854,6 +854,27 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.166 (0.8.166) — 2026-12-30 08:32 정기 회차 · **디자인·UI 개편 34탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-29 21:32 UTC(12-30 06:32 KST) 정기 회차 `runs/20261229T213241Z` · handoff `🎨-모아플랜-디자인-ui-개편-34탄-v23-166` · 사용자 12-26 05:28 · 목표 9.5 · 가중 20/40/40 · 무료·웹 범위 |
+| 기준선 | v23.165(0.8.165) 3자 가중 7.48 · 단순 7.50 · Gemini 7.6 / GPT-6 Luna 7.8 / Haiku 5.5 7.1 · 목표 9.5까지 −2.02 |
+| ① 06b 삭제 모달 카운트 실측·문장·버튼 | **SettingsScreen.tsx** 1단계 안내 `delete-count-line` = 내 일정만 `내 일정 ${ownPlans}개와 장소 ${ownItems}곳이 모두 삭제돼요.`(0곳이면 `내 일정 ${ownPlans}개가 모두 삭제돼요.` · 옛 '내 일정 3개와 장소 10곳'=내 1·1+예시 2·9 합산 버그) + `delete-sample-line` `예시 일정 ${samplePlans}개(장소 ${sampleItems}곳)도 함께 지워져요.` · 2단계 `삭제`를 입력해 주세요.('삭제 를' 공백 0) · `delete-confirm-btn` `min-w-0 flex-1 whitespace-nowrap`, [이전] `btn-ghost shrink-0 px-4`(60px) → 한 줄 h46 w242/212/172(390/360/320) |
+| ② 05b 페이월 320 대시·5째 칸·'추정' 정합 | **ProModal.tsx** 부제목 `whitespace-nowrap` span('링크 하나로 일행과 함께 —') + '팀 패스는 한도 없이' → 320 줄 = ['링크하나로일행과함께—','팀패스는한도없이'] · 5째 칸 `col-span-2 flex items-baseline justify-center gap-1.5 px-1`(h23 · 390 li 49~341 중앙 118~194/200~273 · 360 262px) · 칩·aria·title '추정' 관계는 현행 유지(화면 '직선 약'·'도보 약', aria '추정 직선 약 450m · 도보 약 7~8분…') |
+| ③ 06a 펼침 배너 정리 | 버튼 라벨 '백업 저장'→**'백업 파일 저장'**(카드와 통일) · 배너 내 `guest-link-google`·`guest-warn-later` 제거 · 실서버 `guest-warn-next` 한 줄 "2 로그인(Google·카카오) → 3 복원은 아래 '백업·복원' 카드에서 이어서 해요"(scrollIntoView + 카드 첫 버튼 focus preventScroll) · 백업 카드 `<section id="me-backup-section">` · `me.guestWarnBody` '1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원. 카카오 로그인은 새 계정으로 시작돼요.' · demo `guest-link-demo-note` 유지 |
+| ④ 04b 진행 점 접근성·터치 | **HomeScreen.tsx** `home-guest-backup-bar` `role="img"` + 상태별 aria-label 3종('진행 3단계 중 1 백업 파일 저장 차례' / '…1 백업 저장 확인 전' / '…1 백업 확인됨 · 2 로그인 · 3 복원 남음') · 띠 보이는 높이 32 + `::after` ±6px 누름 44px |
+| ⑥ 버전 | `0.8.166 (v23.166)` · SW `moaplan-v23.166` |
+| 구계약 갱신 | 버전 리터럴 일괄 · 05b 5째 칸(justify-between→justify-center gap-1.5) · 배너 문구/흐름 · 06b 카운트·조사 |
+| 검증 | typecheck · build:demo+verify:directions **26/26** · verify:ui **42/0** · verify:qa **49/0** · 단위 회귀 **132종 실패 0** · 화면 회귀 **130종 130/130** · build:pages:demo+verify:pages **44/0** · prod build+verify:v2334 **13/13** · verify:invite **47/47** · directions:live **17/17** · 신규 verify:v23166:unit **5/5** · verify:v23166 **16/16** · v23166-live-shots **47/47**(게스트 204) |
+| 분할 누적 | 단위 **17r7 1,900/1,900**(317×6 · seed 0x17a7 · 17r1~6 12,500 제외 풀 9,937 · A01 303·A02 125·A03 113·A04 18·A05 569·A06 166·A07 100·A08 64·A09 82·A11 36·A12 39·A13 285 → 17r 누적 **14,400/22,437**) · A10 **27r2 180/180**(rls 125·rpc 26·limit 29 · c1 91 182s · c2 89 157s · seed 0x27a2 → 27r 누적 **360/1,004** · 게스트 3개 204 · DB 10→7) |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 27r2·라이브 47건·directions:live 게스트 204 → `verify:accounts --sweep` |
+| 배포 | 소스 `4c7848e` + 교차리뷰 반영 `52f4873` → Vercel `assets/index-CnT9EKxh.js` · gh-pages `assets/index-LShqm0pz.js` · 둘 다 0.8.166 (v23.166) · SW `moaplan-v23.166` |
+| 교차검증 | Gemini 코드 리뷰(gemini-3.8-flash 503×3 → 3.5-flash-lite 폴백 · 167.5s · 3,283자) — [하]1(스크롤 후 초점 이동) 채택 · 3건 오탐 판별 |
+| 외부 평가 | Gemini **7.6**(8.0/8.3/7.6/7.2/6.7 · 1차 7.5 → 최종 7.6 · ±0.0) · GPT-6 Luna **8.2**(8.3/8.7/8.5/7.8/7.6 · +0.4) · Claude Haiku 5.5 **7.2**(7.6/8.0/7.4/7.0/5.8 · +0.1) → **공식 가중 7.68**(7.48 → +0.20) · 단순 **7.67**(7.50 → +0.17) · 목표 9.5까지 −1.82 |
+| 다음 후보 | v23.167: ① (Gemini) 05b-320 5째 칸 가운데 정렬이 1열 320에서만 열 불일치 ② (3자) 04b CTA '백업 저장'·카드 소제목 '백업 저장' 잔존 → '백업 파일 저장' 통일, '백업 확인됨/백업 저장 완료/파일 저장 확인됨' 용어 ③ (Gemini) 06a 배너 길이·고아 줄('이어서 해요') ④ (Gemini·Haiku) 05h 슬림 띠 D-21·예보 밖 맥락, 00-home↔04b '홈 화면에 추가' 정렬, 00-home 예시 카드 1·2 레이아웃 통일, 03d AI 코스 무료 횟수, '카카오는 새 계정'·'여행' 토글 문구 |
+| 산출물 | `qa-results/external_ai_evaluation_v23166.md` · `.v23166_eval_prompt_b1/b2/text.md(+.pdf)` · `.v23166_eval_gemini.md`/`_gpt6luna.md`/`_haiku55.md` · `.v23166_review_out.md` · `qa-results/v23166-live-1x/`(20장) · `v23166-live/raw/`(23장) · `v23166-live-1x-jpg/`(20장) · `round17b7-c1~c6.json` · `a10-r27b2-c1/c2.json` |
+
 ## v23.163 (0.8.163) — 2026-12-29 21:32 정기 회차 · **디자인·UI 개편 31탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
