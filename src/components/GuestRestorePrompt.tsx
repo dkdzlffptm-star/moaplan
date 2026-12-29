@@ -69,11 +69,13 @@ export function GuestRestorePrompt({
         </p>
 
         {/* v23.88 ③ — 3단계 칩을 2단계 흐름 '1/2 백업 저장 → 2/2 로그인·복원'으로 정리(3자 공통: '1/2 → 2/2'). */}
+        {/* v23.165 ① — 교차리뷰 [하]: 단계 칩은 1 저장 완료 → 2 로그인 완료 → 3 복원 남음(정수 3단계)인데
+            data-step 만 2(옛 2단계 기준)로 남아 있었다. 칩과 같은 기준으로 data-step="3". */}
         <p
           className="mt-2 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-5 text-brand-700"
           data-testid="guest-restore-steps"
           role="status"
-          data-step="2"
+          data-step="3"
         >
           <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F7EF] px-2 py-[1px] text-[#0B6B4F] ring-1 ring-[#BFE3D2]">
             <CheckCircle2 size={12} /> {tr('1 백업 저장 완료', '1 Backup saved')}

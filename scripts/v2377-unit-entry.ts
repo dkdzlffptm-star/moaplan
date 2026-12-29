@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
-  ok(pkg.version === '0.8.164', pkg.version);
+  ok(BUILD_TAG === 'v23.165', BUILD_TAG);
+  ok(pkg.version === '0.8.165', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -115,7 +115,7 @@ check('④ 게스트 시트 백업 버튼 — 그 자리에서 exportBackupFile(
   const openGroup = g.slice(openGroupAt, openGroupAt + 1500);
   const foldAt2 = g.indexOf('data-testid="guest-sheet-login-fold"');
   const foldBlock = g.slice(foldAt2, foldAt2 + 2600);
-  ok(openGroupAt > 0 && /className="flex min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-box bg-white px-2 py-2\.5 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(openGroup) && !/className="btn-primary disabled:opacity-60"/.test(openGroup) && /data-testid="guest-sheet-link-google"/.test(openGroup) && /data-emphasis="primary"/.test(openGroup), '백업 완료 뒤 Google 버튼(2단계)이 흰 바탕 주 버튼(ring-brand-200 · data-emphasis=primary)이 아니다(v23.164 ①)');
+  ok(openGroupAt > 0 && /className="flex min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-box bg-white px-2 py-2\.5 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(openGroup) && !/className="btn-primary disabled:opacity-60"/.test(openGroup) && /data-testid="guest-sheet-link-google"/.test(openGroup) && /data-emphasis="primary"/.test(openGroup), '백업 완료 뒤 Google 버튼(2단계)이 흰 바탕 주 버튼(ring-brand-200 · data-emphasis=primary)이 아니다(v23.165 ①)');
   ok(/data-emphasis="outline"/.test(foldBlock) && !/btn-primary/.test(foldBlock.split('guest-sheet-link-google')[1]?.split("</button>")[0] ?? ''), '접힌 상태의 Google 버튼이 보조(outline)가 아니다(v23.88 ②)');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(g), '백업 버튼 data-emphasis 전환이 없다');
   ok(/const nextStep = backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 바뀌었다');
@@ -146,7 +146,7 @@ check('⑤ 백업 내보내기 공용화(lib/backupExport) — 마이 › 고급
 /* ⑥ */
 check('⑥ 홈 0 상태 힌트 대비 상향 — ink-soft (카드·히어로) · 11.5px 유지 (v23.80 ③ 계약 갱신)', () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '카드 0 상태 힌트가 ink-soft 12px 가 아니다(v23.84 ② · v23.148 ③)');
+  ok(/gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(hs) && /font-medium (?:leading-4 )?text-ink-soft/.test(hs), '카드 0 상태 힌트가 ink-soft 12px 가 아니다(v23.84 ② · v23.148 ③)');
   ok(/heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 투표 0 흐림이 ink-soft 가 아니다');
   ok(/heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 일행 0 흐림이 ink-soft 가 아니다(v23.84 ② 활성=brand-700)');
   ok(!/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-mute/.test(hs), '카드 0 힌트에 ink-mute 가 남았다');

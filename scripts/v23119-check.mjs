@@ -264,11 +264,11 @@ try {
       });
       const exLimit = w === 390 ? 58 : 68;
       record(
-        `③-${w} 05-paywall-boundary 상단 요약 다이어트(v23.126 ②) — 배지 h 22 · 옵션 카드 h ≤ 64 · 예시 2열 h ≤ ${exLimit} · 무료/유료 같은 높이 · 격자 2줄 칸 h 34(v23.164) 유지 · 경계 카드 아래 ≤ CTA 위 − 20 · 문구·금액 그대로 · 넘침 0`,
+        `③-${w} 05-paywall-boundary 상단 요약 다이어트(v23.126 ②) — 배지 h 22 · 옵션 카드 h ≤ 64 · 예시 2열 h ≤ ${exLimit} · 무료/유료 같은 높이 · 격자 2줄 칸 h 34(v23.165) 유지 · 경계 카드 아래 ≤ CTA 위 − 20 · 문구·금액 그대로 · 넘침 0`,
         Boolean(P.option && P.example && P.free && P.paid && P.glance && P.baseline && P.unlocks && P.previews && P.terms && P.ctaWrap) &&
           /* v23.150 ① 계약 갱신 — 무료/유료 2열(같은 높이·같은 줄)은 '계속 무료' 한 줄(≤22px) + 접이식 상세 안 효용 예시로 분리. */
           P.badgeH === 22 && (P.option?.h ?? 99) <= 64 && (P.example?.h ?? 99) <= exLimit && (P.free?.h ?? 99) <= 22 && (P.free?.t ?? 0) >= (P.glance?.t ?? 0) &&
-          P.lis.length === 5 && P.lis.every((x) => x === 34) && (P.glance?.b ?? 9999) <= (P.ctaWrap?.t ?? 0) - 20 &&
+          P.lis.length === 5 && P.lis.slice(0, 4).every((x) => x === 34) && P.lis[4] === 23 && (P.glance?.b ?? 9999) <= (P.ctaWrap?.t ?? 0) - 20 &&
           (P.baseline?.b ?? 9999) <= (P.unlocks?.t ?? 0) + 1 && (P.unlocks?.b ?? 9999) <= (P.previews?.t ?? 0) + 1 && (P.terms?.b ?? 9999) <= (P.ctaWrap?.t ?? 0) &&
           P.money === 1 && P.freeText === '계속 무료 약속 라이브·공유·기본 지도·N빵 정산' && /팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일/.test(P.optionText ?? '') && (P.scrollW ?? 999) <= w,
         `dlg h=${P.dlgH} · badge=${P.badgeH} · option=${P.option?.h} · example=${P.example?.h} · free/paid=${P.free?.h}/${P.paid?.h} · glance bottom=${P.glance?.b} ≤ CTAwrap ${P.ctaWrap?.t}−20=${(P.ctaWrap?.t ?? 0) - 20} · lis=${P.lis.join(',')} · money=${P.money} · scrollW=${P.scrollW}`,
@@ -303,9 +303,9 @@ try {
         return { h: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollH: dlg?.scrollHeight, clientH: dlg?.clientHeight, path: one('guest-sheet-backup-path'), help: one('guest-sheet-path-help'), steps: one('guest-sheet-steps'), next: one('guest-sheet-next-step'), backup: one('guest-sheet-backup'), spans, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `④-${w} 05-guest-save-sheet 단계별 안내(v23.164 ② — 경로 줄 번호 배지 0 · 아이콘 두 줄 · ::before 1·2 없음) — help 줄 0(자세히 보기로 이동) · 다음 단계 아래 · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
+        `④-${w} 05-guest-save-sheet 단계별 안내(v23.165 ② — 경로 줄 번호 배지 0 · 아이콘 두 줄 · ::before 1·2 없음) — help 줄 0(자세히 보기로 이동) · 다음 단계 아래 · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
         Boolean(S.path && !S.help && !S.next && S.backup) && S.spans.length === 2 &&
-          /* v23.164 ④ — ::before 1·2 그림 번호 → 경로 줄 1/2·2/2 통일 배지 */
+          /* v23.165 ④ — ::before 1·2 그림 번호 → 경로 줄 1/2·2/2 통일 배지 */
           S.spans[0].content === 'none' && S.spans[1].content === 'none' &&
           S.spans[0].text === '다운로드 › moaplan-backup-날짜.json' && S.spans[1].text === "마이 › '백업 파일에서 복원'" &&
           S.path?.text === "다운로드 › moaplan-backup-날짜.json 마이 › '백업 파일에서 복원'" &&

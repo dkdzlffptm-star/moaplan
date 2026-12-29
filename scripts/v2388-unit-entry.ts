@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
-  ok(pkg.version === '0.8.164', pkg.version);
+  ok(BUILD_TAG === 'v23.165', BUILD_TAG);
+  ok(pkg.version === '0.8.165', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -116,12 +116,12 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
   ok(!/guest-sheet-backup-status/.test(g) && !/guest-sheet-next-step/.test(g), '상태 줄·다음 단계 띠가 남았다(v23.144: 단계 칩이 맡는다)');
   ok(/다운로드 › moaplan-backup-날짜\.json/.test(g) && /마이 › '백업 파일에서 복원'/.test(g), '경로 줄이 1/2 → 2/2 가 아니다');
   /* Gemini Pro 교차검증 [하] — 단계 배지 1/2·2/2 를 aria-hidden 으로 숨기면 스크린리더가 단계 숫자를 못 읽는다. */
-  /* v23.164 ② — 시트 번호는 단계 칩 한 곳만. 경로 두 줄은 번호 배지 대신 아이콘(Download · FolderOpen)으로 구분한다. */
-  ok(!/>\s*\n?\s*(1\/2|2\/2)\s*\n?\s*<\/span>/.test(g), '경로 줄에 1/2·2/2 번호 배지가 남았다(v23.164 02)');
+  /* v23.165 ② — 시트 번호는 단계 칩 한 곳만. 경로 두 줄은 번호 배지 대신 아이콘(Download · FolderOpen)으로 구분한다. */
+  ok(!/>\s*\n?\s*(1\/2|2\/2)\s*\n?\s*<\/span>/.test(g), '경로 줄에 1/2·2/2 번호 배지가 남았다(v23.165 02)');
   const pathAt = g.indexOf('data-testid="guest-sheet-backup-path"');
   const pathEnd = g.indexOf('</p>', pathAt);
   const pathBlock = g.slice(pathAt, pathEnd);
-  ok(pathAt > 0 && /<Download size=\{12\}/.test(pathBlock) && /<FolderOpen size=\{12\}/.test(pathBlock) && !/1\/2|2\/2/.test(pathBlock), '경로 줄이 아이콘 두 줄 · 번호 0 으로 정리되지 않았다(v23.164 02)');
+  ok(pathAt > 0 && /<Download size=\{12\}/.test(pathBlock) && /<FolderOpen size=\{12\}/.test(pathBlock) && !/1\/2|2\/2/.test(pathBlock), '경로 줄이 아이콘 두 줄 · 번호 0 으로 정리되지 않았다(v23.165 02)');
 
   const rp = code('src/components/GuestRestorePrompt.tsx');
   ok(/1 백업 저장 완료/.test(rp) && /2 로그인 완료/.test(rp) && /3 복원 남음/.test(rp), '복원 안내 시트가 1 → 2 → 3 이 아니다');
@@ -130,7 +130,7 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
   const hs = code('src/components/HomeScreen.tsx');
   const nudge = hs.slice(hs.indexOf('data-testid="home-guest-backup-status"') - 200, hs.indexOf('data-testid="home-guest-backup-status"') + 1400);
   /* v23.126 ③ — 보이는 줄은 지금 단계(1/2)만, 다음 단계(2/2 로그인 → 복원)는 aria-label 이 맡는다. */
-  for (const word of ['백업 완료', '백업 확인 전', '백업 전']) {
+  for (const word of ['백업 확인됨', '백업 확인 전', '백업 전']) {
     ok(nudge.includes(word), `홈 백업 상태 줄에 '${word}' 가 없다`);
   }
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 저장 → 2 로그인 → 3 복원`/.test(hs), '홈 백업 다음 단계(2 로그인) 안내가 사라졌다');

@@ -86,7 +86,7 @@ try {
     const card = note?.closest('.card') ?? note?.parentElement;
     return (card?.innerText ?? '').replace(/\n/g, ' | ');
   });
-  record('② 지도 카드 구간 목록도 공항 구간을 짚는다', /1→2 직선 약 34\.9km · 공항 ↔ 시내 이동/.test(mapCardText) && !/34\.9km · 차로/.test(mapCardText), (mapCardText.match(/1→2[^|]{0,40}/) ?? ['(없음)'])[0]);
+  record('② 지도 카드 구간 목록도 공항 구간을 짚는다', /1→2 직선 약 34\.9km/.test(mapCardText) && /공항 ↔ 시내 이동/.test(mapCardText) && !/34\.9km · 차로/.test(mapCardText), (mapCardText.match(/1→2[^|]{0,40}/) ?? ['(없음)'])[0]);
   await shot('c01-plan-gaps');
   await page.getByTestId('plan-map-card').scrollIntoViewIfNeeded().catch(() => undefined);
   await page.waitForTimeout(1500);

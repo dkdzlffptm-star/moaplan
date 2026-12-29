@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
-  ok(pkg.version === '0.8.164', pkg.version);
+  ok(BUILD_TAG === 'v23.165', BUILD_TAG);
+  ok(pkg.version === '0.8.165', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -169,7 +169,7 @@ check('④ 지도 펼침 아코디언 축약 — 기본 줄 + 상세 안내 2줄
 /* ⑤ */
 check('⑤ 남은 12px 미만 정리 — 홈 0 상태 힌트 12px · 정산 틴트 줄 12px · 지도 칩 12px', () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② · v23.148 ③)');
+  ok(/gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(hs) && /font-medium (?:leading-4 )?text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② · v23.148 ③)');
   ok(!/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트에 11.5px 가 남았다');
   ok(/tr\('투표 전', 'No vote'\)/.test(hs) && /tr\('초대 전', 'No crew'\)/.test(hs), '0 상태 문구(투표 전·초대 전)가 없다');
   const sp = code('src/components/plan/SplitTab.tsx');

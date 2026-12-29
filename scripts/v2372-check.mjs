@@ -356,8 +356,8 @@ try {
     };
   });
   record(
-    "③ 백업 확인 뒤 첫 단계가 '1 백업 저장 완료' · 진행 막대 첫 칸 브랜드(rgb(23, 95, 214) · v23.126 ① 중립 회색 통일)",
-    sheet2.dlg && /1 백업 저장 완료/.test(sheet2.text ?? '') && /2 로그인 → 3단계 3 복원/.test(sheet2.text ?? '') && (sheet2.h ?? 99) <= 26 && sheet2.barColor === 'rgb(23, 95, 214)',
+    "③ 백업 확인 뒤 첫 단계가 '1 백업 저장 완료' · 진행 막대 첫 칸 완료 초록(rgb(46, 158, 107) · v23.165 ② 완료=초록)",
+    sheet2.dlg && /1 백업 저장 완료/.test(sheet2.text ?? '') && /2 로그인 → 3단계 3 복원/.test(sheet2.text ?? '') && (sheet2.h ?? 99) <= 26 && sheet2.barColor === 'rgb(46, 158, 107)',
     sheet2.dlg ? `"${sheet2.text}" h=${sheet2.h} bar=${sheet2.barColor}` : '시트 없음',
   );
   await p.keyboard.press('Escape').catch(() => undefined);

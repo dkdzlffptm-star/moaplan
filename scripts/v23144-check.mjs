@@ -180,7 +180,7 @@ try {
         `②-${w} 페이월(05) 중첩 박스 구조 통합(v23.144 ②) — 예시 2열이 경계 카드 안 평평한 2열(≤58 · 틴트 0 · 유료 칸 세로 구분선) · 해금 격자 흰 알약 0(평평한 두 줄 칸 h 34 5개) · 격자 배경 투명 · 상태 띠 배경 투명(상단 구분선) · CTA 고지 상자 0 · 카드 박스 4개 이하(옵션·경계 카드 + 견본 미리보기 타일 2 · 새 박스 0) · 대화상자 ≤ 596(390 · 588)/612(360 · 604) · CTA 위 · 스크롤 0 · 넘침 0`,
         /* v23.150 ① 계약 갱신 — 상태 띠는 혜택 카드 맨 위(연회색 바탕 · 아래 구분선), 효용 예시는 접이식 상세 안 틴트 상자로 이동. */
         Boolean(P) && P.dlgH <= (w === 390 ? 596 : 612) && P.scrollH <= P.clientH + 1 && P.scrollW <= w && P.exInGlance === false && (P.example?.h ?? 99) <= 58 && P.free?.bg === 'rgba(0, 0, 0, 0)' && P.paid?.bg !== 'rgba(0, 0, 0, 0)' &&
-          P.cells.length === 5 && P.cells.every((c) => c.h === 34 && c.bg === 'rgba(0, 0, 0, 0)' && c.radius === 0) &&
+          P.cells.length === 5 && P.cells.slice(0, 4).every((c) => c.h === 34 && c.bg === 'rgba(0, 0, 0, 0)' && c.radius === 0) && P.cells[4].h === 23 && P.cells[4].bg === 'rgba(0, 0, 0, 0)' && P.cells[4].radius === 0 &&
           P.unlocks?.bg === 'rgba(0, 0, 0, 0)' && P.unlocks?.bt === 1 && P.baseline?.bg === 'rgb(244, 247, 251)' && P.baseline?.bt === 0 && P.baseline?.bb === 1 && P.nowRow?.bg === 'rgba(0, 0, 0, 0)' &&
           P.noteRow?.bg === 'rgba(0, 0, 0, 0)' && P.noteRow?.bt === 0 && P.noteRow?.radius === 0 &&
           P.boxes.length <= 4 && P.boxes.includes('pro-option-team') && P.boxes.includes('pro-compare-glance') && P.glanceBottom <= (P.ctaTop ?? 0),

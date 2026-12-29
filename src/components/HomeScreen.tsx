@@ -289,6 +289,9 @@ export function HomeScreen({
   const offerGuestImport = shouldOfferGuestImport(user, guestImportHint);
   /* v23.70 ① — 로그인 직후 '복원 남음/완료'를 구분해 보여 주기 위한 기기 기억. */
   const restoreComplete = offerGuestImport ? readRestoreComplete() : null;
+  /* v23.165 ① — 교차리뷰 [중]1: 복원 완료(restoreComplete)인데 백업 기억(deviceBackupAt)이 비어 있으면
+     1단계가 '저장 전'으로 남아 3칸 색·문구가 어긋났다. 복원까지 끝났으면 1·2·3 모두 완료로 본다. */
+  const importBackupDone = Boolean(deviceBackupAt || restoreComplete);
   /*
    * v23.81 ① — 로그인 직후 1회성 복원 안내 시트. 전환 상황(다른 게스트 uid → 로그인 계정)에서
    * 기기에 백업 파일이 있고 아직 복원을 마치지 않았을 때, 홈 위에 한 번만 띄운다(자동 이관 아님).
@@ -847,11 +850,18 @@ export function HomeScreen({
                 v23.120 ③ — Gemini: 04b 홈 게스트 띄가 한 줄에 정보 과다 — 보이는 글자는 배지 + 지금 단계 + [백업 저장] 알약 버튼만 남기고,
                 다음 단계(2/2 로그인 → 복원)는 접근성 이름(aria-label)과 게스트 시트 안에서 말한다. */}
             <span className="flex min-w-0 flex-1 items-center gap-1" data-testid="home-guest-backup-progress">
-              {/* v23.164 ① — 진행 표시를 3단계 점(1 저장 · 2 로그인 · 3 복원)으로 맞추고, 안 채워진 점 대비를 #9AA5B3(휠 대비)로 올린다. */}
-              <span className="flex w-[15px] shrink-0 items-center gap-[1.5px]" aria-hidden="true" data-testid="home-guest-backup-bar">
-                <span className={`h-[4px] w-[4px] flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#B07A00]') : 'bg-brand'}`} />
-                <span className={`h-[4px] w-[4px] flex-1 rounded-full ${lastBackupConfirmed ? 'bg-brand/70' : 'bg-[#9AA5B3]'}`} />
-                <span className={`h-[4px] w-[4px] flex-1 rounded-full ${lastBackupConfirmed ? 'bg-brand/30' : 'bg-[#9AA5B3]'}`} />
+              {/* v23.164 ① — 진행 표시를 3단계 점(1 저장 · 2 로그인 · 3 복원)으로 맞추고, 안 채워진 점 대비를 #9AA5B3(휠 대비)로 올린다.
+                  v23.165 ② — 4px 점이 너무 작아 세 상태(초록·브랜드·회색)가 구분되지 않았다(3자 2차 평가 · Gemini):
+                  점을 6px 로 키우고 — 1 저장: 완료 초록 #2E9E6B / 확인 전 노랑 #B07A00 / 전 브랜드(지금 할 일),
+                  2 로그인: 백업 확인 뒤 브랜드(다음 할 일) 아니면 회색 #9AA5B3,
+                  3 복원: 항상 회색 #9AA5B3(게스트 화면에서는 남은 단계). */}
+              <span className="flex w-[24px] shrink-0 items-center gap-[3px]" aria-hidden="true" data-testid="home-guest-backup-bar">
+                <span
+                  data-seg="1"
+                  className={`h-[6px] w-[6px] flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#B07A00]') : 'bg-brand'}`}
+                />
+                <span data-seg="2" className={`h-[6px] w-[6px] flex-1 rounded-full ${lastBackupConfirmed ? 'bg-brand' : 'bg-[#9AA5B3]'}`} />
+                <span data-seg="3" className="h-[6px] w-[6px] flex-1 rounded-full bg-[#9AA5B3]" />
               </span>
               <span className="min-w-0 truncate text-[12px] font-bold leading-4" data-testid="home-guest-backup-status">
                 <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#7A5200] dark:text-amber-300') : 'text-ink-soft'}>
@@ -861,9 +871,11 @@ export function HomeScreen({
                       v23.159 ③ — '백업 전 (1/2)' 과 '백업 완료 (1/2)' 가 같은 (1/2) 를 써서 어느 쪽이 진행된 것인지
                       헷갈렸다(디자인·UI 개편 27탄 · Gemini·GPT·Haiku). 괄호 대신 **마친 단계 수 / 전체 2단계**로 적는다 —
                       백업 전·확인 전 = 0/2, 백업 완료 = 1/2. 한눈에 진행 정도가 읽힌다. */}
+                  {/* v23.165 ② — '백업 완료'가 전체 흐름(저장·로그인·복원)이 끝난 것처럼 읽힌다는 지적(3자 2차 평가 · Gemini)을 반영해
+                      '백업 확인됨'으로 바꾼다. 바로 옆 CTA '로그인 · 복원'과 2·3점(회색/브랜드)이 남은 단계를 말한다. */}
                   {lastBackupAt
                     ? lastBackupConfirmed
-                      ? tr('백업 완료', 'Backed up')
+                      ? tr('백업 확인됨', 'Backup confirmed')
                       : tr('백업 확인 전', 'Backup unconfirmed')
                     : tr('백업 전', 'Backup due')}
                 </span>
@@ -932,16 +944,19 @@ export function HomeScreen({
             {/* v23.71 ④ — 3단계 칩을 진행 막대 + 한 줄 상태로 단순화(토큰은 그대로).
                 v23.88 ③ — 로그인 뒤에는 '1/2 백업 저장 → 2/2 복원' 2단계로 줄여 남은 일이 한눈에 보이게. */}
             <span className="mt-1.5 flex items-center gap-1" aria-hidden="true" data-testid="home-guest-import-bar">
-              <span className={`h-1 flex-1 rounded-full ${deviceBackupAt ? 'bg-[#2E9E6B]' : 'bg-[#9AA5B3]'}`} />
-              <span className={`h-1 flex-1 rounded-full ${deviceBackupAt ? 'bg-brand/70' : 'bg-[#9AA5B3]'}`} />
-              <span className={`h-1 flex-1 rounded-full ${restoreComplete ? 'bg-[#2E9E6B]' : 'bg-[#9AA5B3]'}`} />
+              {/* v23.165 ① — 교차리뷰 [중]1: 2단계(로그인 완료) 색이 deviceBackupAt 에 기대 있어 복원 완료인데도
+                  둘째 칸이 회색/옅은색으로 남았다. 이 카드는 로그인 뒤에만 뜨므로 2단계는 항상 완료(초록)로 두고,
+                  복원까지 끝났으면(restoreComplete) 1·2·3 세 칸 모두 완료(초록)로 맞춘다. */}
+              <span data-seg="1" className={`h-1 flex-1 rounded-full ${importBackupDone ? 'bg-[#2E9E6B]' : 'bg-[#9AA5B3]'}`} />
+              <span data-seg="2" className="h-1 flex-1 rounded-full bg-[#2E9E6B]" />
+              <span data-seg="3" className={`h-1 flex-1 rounded-full ${restoreComplete ? 'bg-[#2E9E6B]' : 'bg-[#9AA5B3]'}`} />
             </span>
             <p
               className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-brand-700"
               data-testid="home-guest-import-steps"
             >
-              <span className={deviceBackupAt ? 'text-[#0B6B4F]' : 'text-ink-soft'}>
-                {deviceBackupAt ? tr('1 백업 저장 완료', '1 Backup saved') : tr('1 백업 저장 전', '1 Save backup')}
+              <span className={importBackupDone ? 'text-[#0B6B4F]' : 'text-ink-soft'}>
+                {importBackupDone ? tr('1 백업 저장 완료', '1 Backup saved') : tr('1 백업 저장 전', '1 Save backup')}
               </span>
               <span aria-hidden="true" className="text-ink-faint">→</span>
               <span className="text-[#0B6B4F]">{tr('2 로그인 완료', '2 Signed in')}</span>
@@ -1253,9 +1268,24 @@ export function HomeScreen({
                 >
                   {hero.title}
                 </h3>
-                <span className="mt-0.5 block truncate text-[13px] font-medium text-ink-soft">
-                  {planDateLine(hero)}
-                  {hero.destination ? ` · ${planDestinationLabel(hero)}` : ''}
+                {/*
+                 * v23.165 ② — 04b 히어로 날짜 줄에서 지역명이 '· 일본 오...'로 잘리던 문제(3자 2차 평가 · Gemini).
+                 * 한 줄 truncate 안에 날짜와 목적지를 욱여넣지 않고, 목적지는 핀 아이콘과 함께 떨어질 수 있게
+                 * flex-wrap 으로 둔다 — 들어가면 한 줄, 넘치면 둘째 줄에 통째로 보여 잘림이 없다.
+                 */}
+                <span
+                  className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] font-medium leading-[18px] text-ink-soft"
+                  data-testid="home-hero-sub"
+                >
+                  <span className="whitespace-nowrap">{planDateLine(hero)}</span>
+                  {hero.destination && (
+                    <span className="inline-flex min-w-0 max-w-full items-center gap-0.5 whitespace-nowrap font-semibold">
+                      <MapPin size={11} className="shrink-0 text-brand" aria-hidden="true" />
+                      <span className="min-w-0 truncate" data-testid="home-hero-destination">
+                        {planDestinationLabel(hero)}
+                      </span>
+                    </span>
+                  )}
                 </span>
               </span>
               {/* v23.157 ④ — 목록 카드와 같은 '>' 진입 화살표를 히어로에도 둔다(Gemini Pro: 히어로는 화살표 없이

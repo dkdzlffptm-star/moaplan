@@ -156,24 +156,39 @@ export function routeGapLabel(km: number, titleA = '', titleB = ''): string {
  * v23.164 — 지도 구간 칩용 짧은 거리 라벨.
  * 360px 구간 칩에서 '2→3 직선' 뒤 거리 숫자가 페이드·힌트 버튼에 가리던 문제를 풀기 위해
  * 칩에는 '450m · 도보 7~8분' 처럼 거리와 이동 시간만 남긴다(직선·도심·약은 헤더 합계와 각주, aria·title 이 말한다).
+ *
+ * v23.165 ③ — 그때 뺐던 한정어 '직선'이 화면에서 사라져 확정 도보 시간처럼 보인다는 지적(Haiku 5.5)과
+ * 360px 에서 둘째 칩 끝자락이 힌트 버튼에 가리던 문제(Gemini)를 함께 푼다:
+ *   · 칩을 두 줄(윗줄 '직선 약 450m' · 아랫줄 '도보 약 7~8분')로 나눠 폭을 157px→약 128px 로 줄인다.
+ *     두 구간이 360px 한 줄에 모두 들어가(2×128+6=262 ≤ 302) 페이드·힌트가 둘째 칩을 가리지 않는다.
+ *   · 거리 앞에 '직선', 시간 앞에 '약'을 다시 붙여 어림값임을 화면에 직접 말한다.
+ *   · 전체 문구(aria·title)는 routeGapLabel 그대로라 추정 근거는 접근성 이름과 지도 안내가 맡는다.
  */
-export function shortRouteGapLabel(km: number, titleA = '', titleB = ''): string {
-  if (airportLegKind(titleA, titleB) !== 'none') return routeGapLabel(km, titleA, titleB);
+export function shortRouteGapParts(km: number, titleA = '', titleB = ''): { main: string; sub: string } {
   const en = getLang() === 'en';
-  if (!Number.isFinite(km) || km <= 0) return en ? 'next to' : '바로 인접';
+  if (!Number.isFinite(km) || km <= 0) return { main: en ? 'Right next to each other' : '바로 인접', sub: '' };
   const meters = km * 1000;
   const dist = km < 1 ? `${meters < 100 ? Math.round(meters) : Math.round(meters / 10) * 10}m` : `${km.toFixed(1)}km`;
-  if (km < 0.12) return en ? `${dist} · short walk` : `${dist} · 바로`;
+  const main = en ? `Straight ~${dist}` : `직선 약 ${dist}`;
+  const kind = airportLegKind(titleA, titleB);
+  if (kind === 'flight') return { main, sub: en ? 'by air' : '항공편 이동' };
+  if (kind === 'to-city') return { main, sub: en ? 'airport transfer' : '공항 ↔ 시내 이동' };
+  if (km < 0.12) return { main, sub: en ? 'short walk' : '걸어서 바로' };
   const shownKm = km < 1 ? km : Math.round(km * 10) / 10;
   if (shownKm <= 1.5) {
     const lo = Math.max(2, Math.round(km * 15));
     const hi = lo + Math.max(1, Math.round(lo * 0.18));
-    return en ? `${dist} · ~${lo}–${hi} min walk` : `${dist} · 도보 ${lo}~${hi}분`;
+    return { main, sub: en ? `~${lo}–${hi} min walk` : `도보 약 ${lo}~${hi}분` };
   }
-  if (km < 8) return en ? `${dist} · ~${Math.max(5, Math.round(km * 3.5))} min drive` : `${dist} · 차로 ${Math.max(5, Math.round(km * 3.5))}분`;
-  if (km < 30) return en ? `${dist} · ~${Math.max(10, Math.round(km * 2.5))} min transit` : `${dist} · 대중교통 ${Math.max(10, Math.round(km * 2.5))}분`;
-  if (km >= 100) return en ? `${dist} · long-distance` : `${dist} · 장거리`;
-  return en ? `${dist} · ~${Math.max(20, Math.round(km * 1.5))} min drive` : `${dist} · 차로 ${Math.max(20, Math.round(km * 1.5))}분`;
+  if (km < 8) return { main, sub: en ? `~${Math.max(5, Math.round(km * 3.5))} min drive` : `차로 약 ${Math.max(5, Math.round(km * 3.5))}분` };
+  if (km < 30) return { main, sub: en ? `~${Math.max(10, Math.round(km * 2.5))} min transit` : `대중교통 약 ${Math.max(10, Math.round(km * 2.5))}분` };
+  if (km >= 100) return { main, sub: en ? 'long-distance' : '장거리' };
+  return { main, sub: en ? `~${Math.max(20, Math.round(km * 1.5))} min drive` : `차로 약 ${Math.max(20, Math.round(km * 1.5))}분` };
+}
+
+export function shortRouteGapLabel(km: number, titleA = '', titleB = ''): string {
+  const p = shortRouteGapParts(km, titleA, titleB);
+  return p.sub ? `${p.main} · ${p.sub}` : p.main;
 }
 
 export function optimizeRoute(_plan: { destination: string }, items: PlanItem[]): PlanItem[] {

@@ -210,7 +210,7 @@ try {
     await p.waitForTimeout(400);
     const first = await mapMeasure(p);
     await shot(p, `03-map-segs-hint-${w}`);
-    const firstOk = Boolean(first.segs && first.fade && first.hint) && first.segs.h === 45 && (first.segs.h ?? 99) >= 38 && first.segs.sw > first.segs.cw && first.segs.more === 'true' &&
+    const firstOk = Boolean(first.segs && first.fade && first.hint) && first.segs.h === 55 && (first.segs.h ?? 99) >= 38 && first.segs.sw > first.segs.cw && first.segs.more === 'true' &&
       first.fade.visible === 'true' && Number(first.fade.opacity) === 1 && first.fade.pe === 'none' && /gradient/.test((await p.evaluate(() => getComputedStyle(document.querySelector('[data-testid="route-map-segments-fade"]')).backgroundImage))) &&
       first.hint.text === '' && /옆으로 넘겨 보기/.test(first.hint.aria ?? '') && first.hint.r <= w && first.hint.l >= 0 && first.hint.h <= 45 && first.hint.w <= 40 && first.hint.l >= (first.badgeR ?? 0) - 1 && first.chips[0].l >= 0 && first.chips[0].r <= w && first.chips.some((c) => c.r > w) && (first.cardH ?? 9999) <= 620 && first.scrollW <= w;
     record(
@@ -247,7 +247,7 @@ try {
     const revisit = await mapMeasure(p);
     record(
       `②-d-${w} 재방문 — 1회 힌트는 다시 뜨지 않고 페이드·넘김 신호만 남는다(힌트 0 · 페이드 1 · 행 45px)`,
-      revisit.hint === null && revisit.fade?.visible === 'true' && revisit.segs?.h === 45 && revisit.scrollW <= w,
+      revisit.hint === null && revisit.fade?.visible === 'true' && revisit.segs?.h === 55 && revisit.scrollW <= w,
       `hint=${revisit.hint ? '있음' : '없음'} · fade=${revisit.fade?.visible} · h=${revisit.segs?.h} · more=${revisit.segs?.more}`,
     );
     await ctx.close();

@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
-  ok(pkg.version === '0.8.164', pkg.version);
+  ok(BUILD_TAG === 'v23.165', BUILD_TAG);
+  ok(pkg.version === '0.8.165', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -54,7 +54,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   ok(/className=\{`rounded-full px-1\.5 py-\[1px\] \$\{backupConfirmed \? 'bg-brand text-white' : 'text-ink-mute ring-1 ring-\[#B8C2CE\]'\}`\}/.test(g), '2단계 활성 칩 스타일이 아니다(v23.126 ⑤ 다음 단계 옅은 링)');
   /* v23.126 ⑤ — 완료 1단계는 흰 배경·ink·회색 링, 현재 1단계는 흰 배경·브랜드 글자·브랜드 링 2px(대비 강화). */
   ok(/backupConfirmed\s*\n?\s*\? 'bg-white text-ink ring-1 ring-\[#8B95A1\]'\s*\n?\s*: 'bg-white text-brand ring-2 ring-brand'/.test(g), '1단계 완료/현재 칩 대비가 아니다(v23.126 ⑤)');
-  ok(/bg-brand\/70/.test(g), '2번째 진행 막대가 완료 시 브랜드로 바뀌지 않는다');
+  ok(/backupConfirmed \? 'bg-brand' : 'bg-\[#D5DBE3\]'/.test(g), '2번째 진행 막대가 완료 시 브랜드로 바뀌지 않는다');
   /* v23.144 ① — '지금 할 일' 줄(next-step)을 걷고 단계 칩 한 줄이 data-step·role=status 를 맡는다. */
   const stepsAt = g.indexOf('data-testid="guest-sheet-steps"');
   ok(stepsAt > 0, 'guest-sheet-steps 가 없다');
@@ -91,7 +91,7 @@ check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 �
   ok(/장소 추가/.test(tl) && /지도 핀/.test(tl) && /N빵 정산/.test(tl), '흐름 세 단계 문구가 사라졌다');
   const hs = code('src/components/HomeScreen.tsx');
   /* v23.80 ③ — 0 상태 힌트 대비를 ink-mute → ink-soft 로 한 단계 더 올렸다. */
-  ok(/gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② · v23.148 ③ 클러스터 nowrap)');
+  ok(/gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(hs) && /font-medium (?:leading-4 )?text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② · v23.148 ③ 클러스터 nowrap)');
   /* 지도 메타 안내·빈 일정 흐름에 11px 이하가 남지 않았는지 */
   ok(!/text-\[11px\][^"`]*data-testid="map-note-detail"/.test(rm), "'자세히' 본문에 11px 이 남았다");
   ok(!/text-\[11px\][^"`]*data-testid="empty-flow"/.test(tl), 'empty-flow 에 11px 이 남았다');

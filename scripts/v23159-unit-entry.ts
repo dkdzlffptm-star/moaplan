@@ -1,12 +1,12 @@
 /**
- * v23.164 단위 검증 — 디자인·UI 개편 27탄 (무료·웹 범위).
+ * v23.165 단위 검증 — 디자인·UI 개편 27탄 (무료·웹 범위).
  *   ① 통계 잔여 혼선 완전 해소 — 홈 필터 탭 숫자=내 일정만 · 예시는 아래 줄 '예시 N개' · 06a 내 일정/모은 장소 own 만 + note 줄 · 로그아웃 가드 ownPlans
  *   ② 05-guest-save-sheet 번호 배지 정리 — Google '2' 배지 제거(카카오와 대칭) · 경로 줄 1/2·2/2 배지 제거 → Download·FolderOpen 아이콘 · 번호는 단계 칩 한 줄만
  *   ③ 04b 홈 백업 띠 (1/2) 상태 구분 — '백업 전 · 0/2' · '백업 확인 전 · 0/2' · '백업 완료 · 1/2'
  *   ④ 05h 지구본 토글 분리 — 위치 공유와 세로 구분선(h-4 w-px) · 여행 토글 rounded-[11px] · gap-1 · pl-1 pr-0.5
  *   ⑤ 05b 페이월 — 2열 격자 gap-x-2 · 범례 두 칩(무료/팀 패스) · 펼침 스크롤 힌트(pro-scroll-hint)
  *   ⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노출 0(복사 줄 '탭해서 복사' · 푸터 '문의: 고객센터' · 연락 창구 유지)
- *   ⑦ 버전·서비스 워커 0.8.164 / v23.164 / moaplan-v23.164 · 검사 3종 등록 · 이전 회차 스크립트 유지
+ *   ⑦ 버전·서비스 워커 0.8.165 / v23.165 / moaplan-v23.165 · 검사 3종 등록 · 이전 회차 스크립트 유지
  *
  *   npm run verify:v23159:unit
  */
@@ -78,7 +78,7 @@ check("③ 04b 홈 백업 띠 (1/2) 상태 구분 — '백업 전 · 0/2' · '�
   const hs = code('src/components/HomeScreen.tsx');
   const at = hs.indexOf('data-testid="home-guest-backup-status"');
   const block = hs.slice(at - 200, at + 1400);
-  ok(block.includes("tr('백업 완료', 'Backed up')"), "'백업 완료 · 1/2' 가 없다");
+  ok(block.includes("tr('백업 확인됨', 'Backup confirmed')"), "'백업 완료 · 1/2' 가 없다");
   ok(block.includes("tr('백업 확인 전', 'Backup unconfirmed')"), "'백업 확인 전 · 0/2' 가 없다");
   ok(block.includes("tr('백업 전', 'Backup due')"), "'백업 전 · 0/2' 가 없다");
   ok(!/백업 (전|완료|확인 전) \(1\/2\)/.test(hs), '옛 (1/2) 상태 문구가 남았다');
@@ -93,7 +93,7 @@ check('④ 05h 지구본 토글 분리 — 위치 공유와 세로 구분선(h-4
   const block = ps.slice(anchor - 300, anchor + 4200);
   ok(/data-testid="plan-controls-divider"/.test(block) && /h-4 w-px shrink-0 bg-\[#D5DBE3\]/.test(block), '세로 구분선(plan-controls-divider)이 없다');
   ok(/flex shrink-0 items-center gap-1 rounded-full py-\[1px\] pl-0 pr-0/.test(block), '컨트롤 컨테이너 gap-1 이 아니다');
-  ok(/className=\{`flex min-h-\[32px\] shrink-0 items-center gap-0\.5 whitespace-nowrap rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\] font-semibold text-ink-soft ring-1 \$\{/.test(block), '여행 토글 rounded-[11px] · gap-1.5 · pl-1 pr-1 이 아니다');
+  ok(/className=\{`flex min-h-\[32px\] shrink-0 min-w-\[70px\] justify-center items-center gap-0\.5 whitespace-nowrap rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\] font-semibold text-ink-soft ring-1 \$\{/.test(block), '여행 토글 rounded-[11px] · gap-1.5 · pl-1 pr-1 이 아니다');
   ok(block.includes("plan.travel_mode ? 'bg-brand-50 ring-brand-200' : 'bg-white ring-[#E5E8EB]'"), '켜짐/꺼짐 틴트 분기가 바뀌었다');
   ok(/data-testid="plan-travel-toggle"/.test(block) && /data-on=\{plan\.travel_mode \? 'true' : 'false'\}/.test(block), 'plan-travel-toggle data-on 이 없다');
   ok(/<span aria-hidden data-testid="plan-travel-icon" className=\{`text-\[10px\]/.test(block), '지구본 아이콘 계약이 바뀌었다');
@@ -141,14 +141,14 @@ check("⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노�
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치 · 0.8.164 (v23.164) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑦ 버전·서비스 워커 표기 일치 · 0.8.165 (v23.165) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.164' && pkg.version === '0.8.164', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.165' && pkg.version === '0.8.165', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23159:unit'] === 'string', 'verify:v23159:unit 미등록');
   ok(typeof scripts['verify:v23159'] === 'string', 'verify:v23159 미등록');
@@ -159,5 +159,5 @@ check('⑦ 버전·서비스 워커 표기 일치 · 0.8.164 (v23.164) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.164 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.165 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

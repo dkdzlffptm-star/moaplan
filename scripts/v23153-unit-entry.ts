@@ -1,5 +1,5 @@
 /**
- * v23.164 단위 검증 — 디자인·UI 개편 21탄 (무료·웹 범위).
+ * v23.165 단위 검증 — 디자인·UI 개편 21탄 (무료·웹 범위).
  *   ① 05h 지도 1곳(구간 0개) 상태 분기 — 도크 문구 '구간 길찾기는 2곳부터' · 알약은 보조 톤(흰 바탕·브랜드 글자)
  *      '구글맵에서 보기'(data-single=true · 36px) · 2곳 이상일 때만 '구간 탭 시 길찾기' + 브랜드 채움 알약.
  *      해외 알약 단서 — 구간 있음(해외)은 '구글맵 길찾기', 국내는 '외부 지도 길찾기' 그대로 · aria/title 도 분기.
@@ -8,7 +8,7 @@
  *      접힘 화면에서 걷고, 두 사실은 약관 12사실(글자 그대로)에만 남긴다. 용어 '오프라인 팩' 통일(접힘 격자).
  *   ③ 06a 마이 백업·복원 카드 위계 — 게스트인 동안은 백업 전·후 모두 '백업 파일 저장'이 주 버튼(1단계),
  *      로그인 계정(게스트 이전 포함)에서만 '백업 파일에서 복원'이 주 버튼(3단계) — data-backup-primary=save|restore.
- *   ④ 버전·서비스 워커 표기 일치(0.8.164 / v23.164) · 검사 3종 등록(verify:v23153:unit · verify:v23153 · v23153-live-shots)
+ *   ④ 버전·서비스 워커 표기 일치(0.8.165 / v23.165) · 검사 3종 등록(verify:v23153:unit · verify:v23153 · v23153-live-shots)
  *
  *   npm run verify:v23153:unit
  */
@@ -66,7 +66,7 @@ check("② 05 페이월 가치 한 줄·서사 — pro-vs-alt 기본(접힘) 화
   ok(iUnlocks > 0 && iVs > iUnlocks && iVs < iFree, '가치 한 줄이 기본(접힘) 화면 격자 아래 · 계속 무료 위에 없다');
   ok(!/data-testid="pro-vs-alt"/.test(inside), '가치 한 줄이 접이식 안에도 남아 있다(중복)');
   const block = outside.slice(iVs - 700, iVs + 420);
-  ok(/tr\('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — '\)/.test(block), '가치 한 줄 앞 문구가 다르다');
+  ok(/tr\('카톡 투표·구글 시트 대신', 'Instead of Kakao polls · Sheets'\)/.test(block), '가치 한 줄 앞 문구가 다르다');
   ok(/tr\('한도 없이, 정산 파일까지', 'no limits, settlement files'\)/.test(block), '가치 한 줄 강조 문구가 다르다');
   ok(/className="mt-0\.5 px-1 text-\[12px\] leading-4 text-ink-soft" data-testid="pro-vs-alt"/.test(outside), '가치 한 줄 12px 한 줄 클래스가 바뀌었다');
   /* 중복 베타 고지 2줄은 접힘 화면에서 걷었다(약관 12사실에는 그대로) */
@@ -115,14 +115,14 @@ check("③ 06a 마이 백업·복원 카드 위계 — backupSavePrimary = user.
 });
 
 /* ④ */
-check('④ 버전·서비스 워커 표기 일치 · 0.8.164 (v23.164) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('④ 버전·서비스 워커 표기 일치 · 0.8.165 (v23.165) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.164' && pkg.version === '0.8.164', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.165' && pkg.version === '0.8.165', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23153:unit'] === 'string', 'verify:v23153:unit 미등록');
   ok(typeof scripts['verify:v23153'] === 'string', 'verify:v23153 미등록');
@@ -133,5 +133,5 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.164 (v23.164) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.164 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.165 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

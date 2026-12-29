@@ -126,11 +126,11 @@ try {
       const terms = P.details.find((d) => d.id === 'pro-terms-accordion');
       /* v23.151 ① 계약 갱신 — 접이식 두 줄이 한 줄(pro-terms-accordion · '견본 · 무료 비교 · 이용 안내')로 합쳐졌다. */
       record(
-        `①-${w} 05 페이월 기본(접힘) — 대화상자 h ≤ ${w === 390 ? 560 : 580}(v23.164 두 줄 칸 → ${P.dialog?.h}) · 가시 글자 ≤ 430자(v23.150 397 → ${P.visTextLen}) · 접이식 1개 닫힘 · 상태 띠 연회색·아래 구분선 h ≤ 24 · 격자 5칸 두 줄 h 34 · 계속 무료 한 줄 h ≤ 22 · 가시 베타 1곳 · 3,900원 1곳 · 넘침 0`,
+        `①-${w} 05 페이월 기본(접힘) — 대화상자 h ≤ ${w === 390 ? 560 : 580}(v23.165 두 줄 칸 → ${P.dialog?.h}) · 가시 글자 ≤ 430자(v23.150 397 → ${P.visTextLen}) · 접이식 1개 닫힘 · 상태 띠 연회색·아래 구분선 h ≤ 24 · 격자 5칸 두 줄 h 34 · 계속 무료 한 줄 h ≤ 22 · 가시 베타 1곳 · 3,900원 1곳 · 넘침 0`,
         Boolean(P.dialog) && (P.dialog?.h ?? 999) <= (w === 390 ? 560 : 580) && P.visTextLen <= 430 && P.details.length === 1 && P.details.every((d) => d.open === false) &&
           /견본 · 무료 비교 · 이용 안내/.test(terms?.summary ?? '') && more === undefined &&
           P.baseline?.bg === 'rgb(244, 247, 251)' && P.baseline?.bb === '1px' && P.baseline?.bt === '0px' && (P.baseline?.h ?? 99) <= 24 &&
-          P.cells.length === 5 && P.cells.every((c) => c.h === 34) && (P.free?.h ?? 99) <= 22 && /계속 무료/.test(P.free?.text ?? '') &&
+          P.cells.length === 5 && P.cells.slice(0, 4).every((c) => c.h === 34) && P.cells[4].h === 23 && (P.free?.h ?? 99) <= 22 && /계속 무료/.test(P.free?.text ?? '') &&
           P.betaVisible === 1 && P.money === 1 && P.baseline?.b && P.cta?.t && (P.baseline?.b ?? 9999) <= (P.cta?.t ?? 0) && P.scrollW <= w,
         P.dialog ? `dlg h=${P.dialog.h} (${P.dialog.t}~${P.dialog.b}) · 글자 ${P.visTextLen}자 · details=${P.details.map((d) => `${d.id.replace('pro-', '')}:${d.open ? 'open' : 'closed'}`).join(',')} · 띠 ${P.baseline?.h}px ${P.baseline?.bg} · 칸 ${P.cells.map((c) => c.h).join('/')} · 무료줄 ${P.free?.h}px · 베타 ${P.betaVisible} · 3,900원 ${P.money} · scrollW=${P.scrollW}` : '페이월 없음',
       );
@@ -264,7 +264,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`④ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.164' && PKG_TAG === 'v23.164' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`④ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.165' && PKG_TAG === 'v23.165' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 

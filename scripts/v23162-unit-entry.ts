@@ -1,11 +1,11 @@
 /**
- * v23.164 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
+ * v23.165 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
  *   ① 06-me 게스트 용어 — '회원 탈퇴' → '게스트 데이터·임시 계정 삭제' · 모달·동의·확인 단어 · 계정은 '회원 탈퇴' 유지
  *   ② 06 고급 — '데이터 저장 방식'·'앱 버전' 행 꺾쇠 0(trailing="none")
  *   ③ 04b 홈 통계 중복 정리 — 다가오는 수 = 전체 수면 '다가오는 일정 N개' 한 번만(data-dedup) · 다를 때만 둘 다
  *   ④ 05b 페이월 — 펼침 자동 스크롤(onToggle) · 320px 비교표 1열(grid-cols-1) + 상태 줄 wrap · 약관 '해지' 제거 · 아이폰 불릿 '지금 (베타)'로 이동(5/5/2=12)
  *   ⑤ 영문 로케일 게스트 이름 비교 ['게스트', 'Guest']
- *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.164 / v23.164 / moaplan-v23.164
+ *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.165 / v23.165 / moaplan-v23.165
  *
  *   npm run verify:v23161:unit
  */
@@ -77,7 +77,7 @@ check("③ 04b 홈 백업 띠 (1/2) 상태 구분 — '백업 전 · 0/2' · '�
   const hs = code('src/components/HomeScreen.tsx');
   const at = hs.indexOf('data-testid="home-guest-backup-status"');
   const block = hs.slice(at - 200, at + 1400);
-  ok(block.includes("tr('백업 완료', 'Backed up')"), "'백업 완료 · 1/2' 가 없다");
+  ok(block.includes("tr('백업 확인됨', 'Backup confirmed')"), "'백업 완료 · 1/2' 가 없다");
   ok(block.includes("tr('백업 확인 전', 'Backup unconfirmed')"), "'백업 확인 전 · 0/2' 가 없다");
   ok(block.includes("tr('백업 전', 'Backup due')"), "'백업 전 · 0/2' 가 없다");
   ok(!/백업 (전|완료|확인 전) \(1\/2\)/.test(hs), '옛 (1/2) 상태 문구가 남았다');
@@ -92,7 +92,7 @@ check('④ 05h 지구본 토글 분리 — 위치 공유와 세로 구분선(h-4
   const block = ps.slice(anchor - 300, anchor + 4200);
   ok(/data-testid="plan-controls-divider"/.test(block) && /h-4 w-px shrink-0 bg-\[#D5DBE3\]/.test(block), '세로 구분선(plan-controls-divider)이 없다');
   ok(/flex shrink-0 items-center gap-1 rounded-full py-\[1px\] pl-0 pr-0/.test(block), '컨트롤 컨테이너 gap-1 이 아니다');
-  ok(/className=\{`flex min-h-\[32px\] shrink-0 items-center gap-0\.5 whitespace-nowrap rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\] font-semibold text-ink-soft ring-1 \$\{/.test(block), '여행 토글 rounded-[11px] · gap-1.5 · pl-1 pr-1 이 아니다');
+  ok(/className=\{`flex min-h-\[32px\] shrink-0 min-w-\[70px\] justify-center items-center gap-0\.5 whitespace-nowrap rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\] font-semibold text-ink-soft ring-1 \$\{/.test(block), '여행 토글 rounded-[11px] · gap-1.5 · pl-1 pr-1 이 아니다');
   ok(block.includes("plan.travel_mode ? 'bg-brand-50 ring-brand-200' : 'bg-white ring-[#E5E8EB]'"), '켜짐/꺼짐 틴트 분기가 바뀌었다');
   ok(/data-testid="plan-travel-toggle"/.test(block) && /data-on=\{plan\.travel_mode \? 'true' : 'false'\}/.test(block), 'plan-travel-toggle data-on 이 없다');
   ok(/<span aria-hidden data-testid="plan-travel-icon" className=\{`text-\[10px\]/.test(block), '지구본 아이콘 계약이 바뀌었다');
@@ -140,14 +140,14 @@ check("⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노�
 });
 
 /* ⑦ */
-check('⑧ 버전·서비스 워커 표기 일치 · 0.8.164 (v23.164) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑧ 버전·서비스 워커 표기 일치 · 0.8.165 (v23.165) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.164' && pkg.version === '0.8.164', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.165' && pkg.version === '0.8.165', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23162:unit'] === 'string', 'verify:v23162:unit 미등록');
   ok(typeof scripts['verify:v23162'] === 'string', 'verify:v23162 미등록');
@@ -157,7 +157,7 @@ check('⑧ 버전·서비스 워커 표기 일치 · 0.8.164 (v23.164) · 검사
 });
 
 
-/* ── v23.164 신규 ── */
+/* ── v23.165 신규 ── */
 check('① 06-me 게스트 용어 해소 — 게스트는 \'게스트 데이터·임시 계정 삭제\' · 모달 \'게스트 데이터 삭제\' · 동의 문구 · 확인 단어 \'삭제\' · 계정 사용자는 \'회원 탈퇴\' 유지', () => {
   const i18n = read('src/lib/i18n.ts');
   ok(i18n.includes("'me.deleteGuestAccount': { ko: '게스트 데이터·임시 계정 삭제', en: 'Delete guest data & temp account' }"), '게스트 삭제 라벨 i18n 키가 없다');
@@ -224,7 +224,7 @@ check("⑤ 영문 로케일 게스트 이름 비교 — ['게스트', 'Guest'] �
   return "['게스트', 'Guest'] 포함 시 칩 숨김";
 });
 
-/* ── v23.164 신규 (디자인·UI 개편 30탄) ── */
+/* ── v23.165 신규 (디자인·UI 개편 30탄) ── */
 check("① 고객센터 행 — '환불·구독 정책' → '결제·환불 정책' (단건 30일 상품과 정합)", () => {
   const i18n = read('src/lib/i18n.ts');
   ok(i18n.includes("'me.refund': { ko: '결제·환불 정책', en: 'Payment and refund policy' }"), 'me.refund 키가 결제·환불 정책이 아니다');
@@ -254,8 +254,8 @@ check('④ 05b 320px 가독성 — 제목·보조문 text-balance · 340px 이�
   ok(/<h2 className="break-keep pr-8 text-balance text-\[19px\] font-extrabold leading-snug tracking-tight text-ink max-\[340px\]:text-\[17px\]">/.test(pm), '제목 text-balance/17px 분기가 없다');
   ok(/<p className="mt-0 text-balance text-\[12px\] leading-snug text-ink-soft" data-testid="pro-positioning">/.test(pm), '보조문 text-balance 가 없다');
   ok(/max-\[340px\]:grid-cols-1 max-\[340px\]:gap-y-0\.5/.test(pm), '320 격자 gap-y-0.5 가 없다');
-  ok((pm.match(/max-\[340px\]:flex max-\[340px\]:items-baseline max-\[340px\]:justify-between max-\[340px\]:gap-1/g) ?? []).length === 5, '320 한 줄 칸 5개가 아니다');
-  ok((pm.match(/whitespace-nowrap leading-4 max-\[340px\]:mt-0/g) ?? []).length === 5, '320 값 줄 mt-0 이 5개가 아니다');
+  ok((pm.match(/max-\[340px\]:flex max-\[340px\]:items-baseline max-\[340px\]:justify-between max-\[340px\]:gap-1/g) ?? []).length === 4 && /col-span-2 flex items-baseline justify-between gap-1 px-1/.test(pm), '320 한 줄 칸 4 + 5째 칸 전폭 좌우 분할이 아니다');
+  ok((pm.match(/whitespace-nowrap leading-4 max-\[340px\]:mt-0/g) ?? []).length === 4, '320 값 줄 mt-0 이 4개(앞 4칸)가 아니다');
   return 'text-balance 제목·보조문 · 320 17px · 한 줄 칸 5 · gap-y-1';
 });
 check("⑤ 03-map-multi 합계 — '총' → '직선 약'(aria 포함) · 하단 구간 칩과 같은 기준", () => {
@@ -283,5 +283,5 @@ check('⑦ 06a↔게스트 저장 시트 문구 일치 — 첫 문장 글자 그
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.164 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.165 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

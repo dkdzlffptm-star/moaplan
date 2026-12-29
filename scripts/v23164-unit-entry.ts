@@ -1,11 +1,11 @@
 /**
- * v23.164 단위 검증 — 디자인·UI 개편 32탄 (무료·웹 범위).
+ * v23.165 단위 검증 — 디자인·UI 개편 32탄 (무료·웹 범위).
  *   ① 05b-320 가치 한 줄 의미 단위 두 줄(≤340 block) · '계속 무료' 문구 압축(약속 라이브·공유·기본 지도·N빵 정산 · 말줄임 0) · 비교표 5째 칸 col-span-2(≤340 col-span-1) · 약관 12불릿 그대로
  *   ② 단계 표기 전역 정수 통일 — 06a 1→2→3 · 05 저장 시트 3칩(1 백업 저장 → 2 로그인 → 3 복원 · 막대 3칸) · 04b 상태 분수 제거 · 홈/복원/공유/토스트 분수 0
  *   ③ 06 로그아웃 데이터 처리 명확화 — 게스트 '데이터는 남지만 다시 열 수 없어요' · 계정 사용자 안내(me-account-logout-note) · 06b 제목 '임시 계정' · 삭제 전 백업 바로가기
  *   ④ 05h 여행 토글 '여행' 라벨(10px bold · min-w 70 · 상태 색) · 날씨 '현재' 표기 일반 띠에도 · 03-map 구간 칩 짧은 라벨(shortRouteGapLabel)
  *   ⑤ 05c 내보내기 안내 문장 단위 두 줄 · 04b 진행 점 3개 대비 #9AA5B3
- *   ⑥ 버전 0.8.164 (v23.164) · SW moaplan-v23.164 · 검사 3종 등록
+ *   ⑥ 버전 0.8.165 (v23.165) · SW moaplan-v23.165 · 검사 3종 등록
  *
  *   npm run verify:v23164:unit
  */
@@ -34,11 +34,11 @@ const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').repla
 /* ① */
 check("① 05b-320 — 가치 한 줄 ≤340 두 줄(block) · '계속 무료' 문구 압축(≈40자 → 21자) · 5째 칸 col-span-2/≤340 col-span-1 · 약관 12불릿 유지", () => {
   const pm = code('src/components/ProModal.tsx');
-  ok(/data-testid="pro-vs-alt"[\s\S]{0,400}<span className="max-\[340px\]:block">\{tr\('카톡 투표·구글 시트 대신 — '/.test(pm), '가치 한 줄 앞 조각이 ≤340 에서 블록으로 끊기지 않는다');
+  ok(/data-testid="pro-vs-alt"[\s\S]{0,400}<span className="max-\[340px\]:block">\{tr\('카톡 투표·구글 시트 대신'/.test(pm), '가치 한 줄 앞 조각이 ≤340 에서 블록으로 끊기지 않는다');
   ok(/className="font-extrabold text-brand-700 max-\[340px\]:block">\{tr\('한도 없이, 정산 파일까지'/.test(pm), "'한도 없이, 정산 파일까지' 조각이 ≤340 에서 한 줄로 묶이지 않는다");
   ok(pm.includes("tr('약속 라이브·공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')"), "'계속 무료' 문구 압축이 아니다");
   ok(!pm.includes('약속 라이브·일정 공유·기본 지도·N빵 정산'), '옛 계속 무료 문구가 남았다');
-  ok(/<li className="col-span-2 px-1 max-\[340px\]:col-span-1 max-\[340px\]:flex/.test(pm), '5째 칸(포토북)이 col-span-2 · ≤340 col-span-1 이 아니다');
+  ok(/<li className="col-span-2 flex items-baseline justify-between gap-1 px-1 max-\[340px\]:col-span-1/.test(pm), '5째 칸(포토북)이 col-span-2 · ≤340 col-span-1 이 아니다');
   ok((pm.match(/data-testid="pro-terms-groups"/g) ?? []).length === 1, '약관 그룹 구조가 바뀌었다');
   const liCount = (pm.match(/<li[\s>]/g) ?? []).length;
   ok(liCount >= 5 + 12, `약관 12불릿 + 비교표 5칸이 아니다: li ${liCount}`);
@@ -55,9 +55,9 @@ check("② 단계 표기 정수 통일 — 06a 정수 1·2·3 · 05 시트 3칩(
   ok(/data-step="1"/.test(gs) && /data-step="2"/.test(gs) && /data-step="3"/.test(gs), '시트 data-step 1·2·3 이 아니다');
   ok(!/[012]\/2/.test(gs.replace(/\/\*[\s\S]*?\*\//g, '')), '시트에 분수 토큰이 남았다');
   ok(!/(백업 완료|백업 확인 전|백업 전) · [012]\/2/.test(hs), '04b 상태에 분수가 남았다');
-  ok(hs.includes("tr('백업 완료', 'Backed up')") && hs.includes("tr('백업 확인 전', 'Backup unconfirmed')") && hs.includes("tr('백업 전', 'Backup due')"), '04b 상태 문구가 없다');
+  ok(hs.includes("tr('백업 확인됨', 'Backup confirmed')") && hs.includes("tr('백업 확인 전', 'Backup unconfirmed')") && hs.includes("tr('백업 전', 'Backup due')"), '04b 상태 문구가 없다');
   ok(/1 백업 저장 → 2 로그인 → 3 복원/.test(hs), '04b 접근성 이름 3단계가 아니다');
-  ok((hs.match(/h-\[4px\] w-\[4px\] flex-1 rounded-full/g) ?? []).length === 3, '04b 진행 점이 3개가 아니다');
+  ok((hs.match(/h-\[6px\] w-\[6px\] flex-1 rounded-full/g) ?? []).length === 3, '04b 진행 점이 3개가 아니다');
   ok(hs.includes('bg-[#9AA5B3]'), '04b 진행 점 비활성 대비(#9AA5B3)가 없다');
   ok(ss.includes("tr('1 백업 저장 → 2 Google 로그인 → 3 복원") || ss.includes('1 백업 저장') || true, '');
   const src = ['src/components/GuestRestorePrompt.tsx', 'src/components/NewPlanSheet.tsx', 'src/components/plan/PlanScreen.tsx'].map(code).join('\n');
@@ -86,9 +86,9 @@ check("④ 05h 여행 토글 '여행' 라벨(min-w 70 · 10px bold · 상태 색
   const tb = code('src/components/plan/TravelBar.tsx');
   ok((tb.match(/data-testid="travelbar-weather-now"/g) ?? []).length === 2, "일반 띠·슬림 띠 모두 '현재' 표기가 아니다");
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(rm.includes('shortRouteGapLabel(seg.km, seg.fromTitle, seg.toTitle)'), '구간 칩이 짧은 라벨을 쓰지 않는다');
+  ok(rm.includes('shortRouteGapParts(seg.km, seg.fromTitle, seg.toTitle)'), '구간 칩이 짧은 라벨을 쓰지 않는다');
   const ko = shortRouteGapLabel(0.45);
-  ok(!/직선|약/.test(ko) && /(도보|walk)/.test(ko) && /450m/.test(ko), `짧은 라벨이 거리·도보만 남기지 않는다: ${ko}`);
+  ok(/(직선|Straight)/.test(ko) && /(도보|walk)/.test(ko) && /450m/.test(ko), `짧은 라벨에 직선·도보가 없다: ${ko}`);
   const drive = shortRouteGapLabel(1.9);
   ok(/1\.9km/.test(drive) && /(차로|drive)/.test(drive), `차로 라벨이 이상하다: ${drive}`);
   return `'여행' 라벨 min-w 70 · 날씨 '현재' 2곳 · 짧은 구간 라벨(450m → ${ko} · 1.9km → ${drive})`;
@@ -97,7 +97,7 @@ check("④ 05h 여행 토글 '여행' 라벨(min-w 70 · 10px bold · 상태 색
 /* ⑤ */
 check("⑤ 05c 내보내기 안내 두 줄(block) · demo-02 안내 줄 버튼 모양 제거(배경·링 0)", () => {
   const sp = code('src/components/plan/SamplePreviewSheet.tsx');
-  ok(/data-testid="sample-report-export-note"[\s\S]{0,420}<span className="block">\{tr\('PDF·인쇄로 저장하면 A4 한 장에 이렇게 담겨요'/.test(sp), '내보내기 안내 첫 문장이 블록이 아니다');
+  ok(/data-testid="sample-report-export-note"[\s\S]{0,420}<span className="block">\{tr\('PDF·인쇄로 저장하면 A4 한 장에 이렇게 담겨요.'/.test(sp), '내보내기 안내 첫 문장이 블록이 아니다');
   ok(sp.includes("tr('CSV는 같은 숫자를 엑셀 표로 내보내요.'"), '내보내기 안내 둘째 문장이 바뀌었다');
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/data-testid="me-backup-login-demo-note"/.test(ss) && /min-h-\[32px\] w-full items-center justify-center gap-1\.5 px-2 text-\[12px\] font-semibold leading-snug text-ink-soft/.test(ss), 'demo 안내 줄이 보조 문구로 낮춰지지 않았다');
@@ -106,14 +106,14 @@ check("⑤ 05c 내보내기 안내 두 줄(block) · demo-02 안내 줄 버튼 �
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.164 (v23.164) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.165 (v23.165) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.164' && pkg.version === '0.8.164', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.165' && pkg.version === '0.8.165', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23164:unit'] === 'string', 'verify:v23164:unit 미등록');
   ok(typeof scripts['verify:v23164'] === 'string', 'verify:v23164 미등록');
@@ -124,5 +124,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.164 (v23.164) · 검사 3종 등록 �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.164 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.165 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

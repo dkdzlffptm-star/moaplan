@@ -130,9 +130,9 @@ try {
       const secondPeek = M.chips.some((c) => c.r > w); /* 다음 칩이 오른쪽에 살짝 걸쳐 넘길 수 있다는 신호 */
       record(
         `①-${w} 지도 세로 밀도 다이어트 — 지도 캔버스 300px(전 248) · 카드 ≤ 620px(전 671) · 지도 비율 ≥ 0.48(전 0.37) · 구간 칩 가로 스크롤 한 줄(h ≤ 50 · 전 173) · 스크롤바 숨김 · 첫 칩 뷰포트 안·다음 칩 살짝 걸침 · 스냅 · 누름 띠 위아래 5px 안 잘림 · map-note ≤ 115 · 도크 64 · 넘침 0`,
-        (M.mapH ?? 0) >= 290 && (M.mapH ?? 0) <= 310 && (M.cardH ?? 9999) <= 620 && (M.ratio ?? 0) >= 0.48 && Boolean(M.segs) && (M.segs?.h ?? 99) <= 50 && (M.segs?.h ?? 0) >= 38 &&
+        (M.mapH ?? 0) >= 290 && (M.mapH ?? 0) <= 310 && (M.cardH ?? 9999) <= 620 && (M.ratio ?? 0) >= 0.48 && Boolean(M.segs) && (M.segs?.h ?? 99) <= 58 && (M.segs?.h ?? 0) >= 38 &&
           M.segs?.sw > M.segs?.cw && (M.segs?.oh ?? 0) - (M.segs?.ch ?? 0) <= 1 && (M.segs?.overflowX === 'auto' || M.segs?.overflowX === 'scroll') && /(^|\s)x(\s|$)|snap-x/.test(M.segs?.snapType ?? '') &&
-          sameRow && firstIn && secondPeek && M.chips.every((c) => c.h === 32 && c.ws === 'nowrap' && c.shrink === '0' && c.snap === 'start') && M.hitTop === true && M.hitBottom === true &&
+          sameRow && firstIn && secondPeek && M.chips.every((c) => c.h === 38 && c.ws === 'nowrap' && c.shrink === '0' && c.snap === 'start') && M.hitTop === true && M.hitBottom === true &&
           (M.noteH ?? 999) <= 115 && M.dockH === 64 && (M.scrollW ?? 999) <= w && (M.aria ?? '').includes('옆으로 넘겨 보기'),
         `card ${M.cardH} · map ${M.mapH}(${M.mapAttr}) · ratio ${M.ratio} · note ${M.noteH} dock ${M.dockH} · segs h=${M.segs?.h} sw/cw=${M.segs?.sw}/${M.segs?.cw} oh/ch=${M.segs?.oh}/${M.segs?.ch} snap=${M.segs?.snapType} · chips ${M.chipCount} sameRow=${sameRow} first ${M.chips[0]?.l}~${M.chips[0]?.r} secondRight=${M.chips[1]?.r} · hit ${M.hitTop}/${M.hitBottom} · scrollW=${M.scrollW}`,
       );

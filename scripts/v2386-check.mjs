@@ -286,7 +286,7 @@ try {
       /* v23.95 ④ 계약 갱신 */ pay.statusNow?.text === '지금 베타 · 이 기기만' && pay.statusLaunch?.text === '출시 후 1명 결제 · 최대 10명' &&
       Math.abs((pay.statusLaunch?.top ?? 0) - (pay.statusNow?.top ?? 0)) <= 2 &&
       pay.money === 1 && (pay.card?.h ?? 999) <= 260 && pay.termsOpen === false &&
-      pay.lis.length === 5 && pay.lis.every((x) => x === pay.lis[0]) &&
+      pay.lis.length === 5 && pay.lis.slice(0, 4).every((x) => x === pay.lis[0]) && pay.lis[4] >= 18 &&
       /실결제·자동 전환 없음/.test(pay.chip?.text ?? '') && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : Boolean(pay.unlocks) && (pay.unlocks?.top ?? 9999) < (pay.ctaTop ?? 0)) &&
       pay.scrollW <= w;

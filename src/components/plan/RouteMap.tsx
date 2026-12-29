@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
-import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel, shortRouteGapLabel } from '../../lib/geo';
+import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel, shortRouteGapParts } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
 import { MapView } from '../map/MapView';
 import { MapResizeHandle, useMapHeight } from '../map/MapResizeHandle';
@@ -1148,12 +1148,16 @@ export function RouteMap({
         <div className="relative" data-testid="route-map-segments-wrap">
           <div
             ref={segsRef}
-            className="flex snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain border-t border-[#F2F4F6] px-3 py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain border-t border-[#F2F4F6] px-3 py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             data-testid="route-map-segments"
             data-seg-more={segMore ? 'true' : 'false'}
             aria-label={trText('구간별 거리와 길찾기 — 옆으로 넘겨 보기', 'Leg distances and directions — swipe sideways')}
           >
-            {segments.map((seg) => (
+            {segments.map((seg) => {
+              /* v23.165 ③ — 구간 칩을 두 줄로: 윗줄 '1→2 직선 약 450m'(한정어 '직선' 복원) · 아랫줄 '도보 약 7~8분'.
+                 폭이 157px→약 128px 로 줄어 360px 한 줄에 두 구간이 들어가고 페이드·힌트가 둘째 칩을 가리지 않는다. */
+              const gp = shortRouteGapParts(seg.km, seg.fromTitle, seg.toTitle);
+              return (
             <a
               key={`${seg.from}-${seg.to}`}
               href={directionsUrl(
@@ -1163,23 +1167,26 @@ export function RouteMap({
               )}
               target="_blank"
               rel="noreferrer"
-              className="relative inline-flex min-h-[32px] shrink-0 snap-start items-center gap-1 whitespace-nowrap rounded-full bg-brand-50/70 px-2 py-0.5 text-[12px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+              className="relative inline-flex min-h-[32px] shrink-0 snap-start items-center gap-1 whitespace-nowrap rounded-full bg-brand-50/70 px-2 py-1 text-[12px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
               data-testid="route-map-seg"
+              data-gap-main={gp.main}
               aria-label={trText(
                 `${seg.fromTitle}에서 ${seg.toTitle}까지 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 실제 길찾기 열기`,
                 `Estimated ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} from ${seg.fromTitle} to ${seg.toTitle} · open real directions`,
               )}
               title={trText('실제 이동시간 아님 · 직선거리 추정(도보 시속 4km 기준) · 실제와 다를 수 있음 · 눌러서 실제 길찾기 열기', 'Not a real travel time · Straight-line estimate at 4 km/h walking · may differ from the real route · tap to open real directions')}
             >
-              <span>
-                {/* v23.164 ⑤ — 360px 에서도 구간 거리가 힌트 버튼·페이드에 가리지 않게 짧은 라벨(거리 · 도보 분)을 쓴다. 전체 문구는 aria·title. */}
-                {seg.from}→{seg.to} {shortRouteGapLabel(seg.km, seg.fromTitle, seg.toTitle)}
+              <span className="flex flex-col items-start leading-[15px]">
+                {/* v23.164 ⑤ — 360px 에서도 구간 거리가 힌트 버튼·페이드에 가리지 않게 짧은 라벨을 쓴다. 전체 문구는 aria·title. */}
+                <span className="text-[12px] font-bold" data-testid="route-map-seg-main">{seg.from}→{seg.to} {gp.main}</span>
+                {gp.sub && <span className="text-[12px] font-semibold leading-[15px] text-brand-700" data-testid="route-map-seg-sub">{gp.sub}</span>}
               </span>
               {/* v23.148 ① — 구간마다 붙던 점선 '4km/h 추정' 배지를 걷었다(칩마다 반복 → 지도 안내 한 곳으로 통합).
                   추정 근거는 칩의 title·aria 와 '지도 안내'의 map-note-estimate 가 그대로 말한다. */}
               <CornerUpRight size={10} aria-hidden />
             </a>
-            ))}
+              );
+            })}
           </div>
           {/* v23.142 ② — 오른쪽 페이드 마스크(더 넘길 구간이 있을 때만 · 지도 조작을 가로채지 않는다).
               v23.157 ④ — 힌트 버튼(32px)이 가리던 36px 마스크를 64px(w-16)로 넓혀, 완전히 안 보이던

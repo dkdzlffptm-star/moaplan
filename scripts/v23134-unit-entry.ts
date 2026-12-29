@@ -42,7 +42,7 @@ check('① 03c 지도 펼침 밀도 다이어트 — map-note py-1 · 펼침 안
   ok(/className="mt-0 flex items-center gap-x-1"/.test(rm), '각주 행 mt-0 이 아니다');
   ok(/className="mt-0 flex items-center gap-1 leading-none" data-testid="map-directions-apps"/.test(rm), '앱 줄 mt-0 가 아니다(v23.143 ②)');
   /* v23.143 ① — 구간 칩 4줄 → 가로 스크롤 한 줄(py-1.5 · 44px · 129px 절감)로 갱신. */
-  ok(/flex snap-x snap-proximity gap-1\.5 overflow-x-auto overscroll-x-contain border-t border-\[#F2F4F6\] px-3 py-1\.5 /.test(rm) && /data-testid="route-map-segments"/.test(rm), '구간 줄이 가로 스크롤 한 줄(py-1.5)이 아니다');
+  ok(/flex snap-x snap-proximity gap-1\.5 overflow-x-auto overscroll-x-contain border-t border-\[#F2F4F6\] px-3 py-2 /.test(rm) && /data-testid="route-map-segments"/.test(rm), '구간 줄이 가로 스크롤 한 줄(py-1.5)이 아니다');
   ok(/shrink-0 snap-start items-center gap-1 whitespace-nowrap/.test(rm), '구간 칩 한 줄 계약(shrink-0·snap-start·nowrap)이 사라졌다');
   return 'note py-0.5 · block justify-between/mb-1 · dock mt-0 px-1 pb-0 · lines mt-0 · apps mt-0 · segs 가로 스크롤 한 줄 py-1.5';
 });
@@ -94,8 +94,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.134 (v23.134) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.164$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.164', pkg.version);
+  ok(/^v23\.165$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.165', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23134"/.test(scripts) && /"verify:v23134:unit"/.test(scripts) && /"v23134-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23134-live-shots.mjs'), 'v23134-live-shots 스크립트 파일이 없다');

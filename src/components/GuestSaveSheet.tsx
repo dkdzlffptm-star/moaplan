@@ -251,10 +251,22 @@ export function GuestSaveSheet({
              */}
             {/* v23.164 ① — 단계 표기를 앱 전역 정수 체계(1 백업 저장 → 2 로그인 → 3 복원 · 06a 카드와 같은 번호)로 통일한다.
                 분수(1/2·2/2)를 없애고 막대도 3칸(저장·로그인·복원)으로 맞춘다. */}
+            {/* v23.165 ② — 세 칸의 상태 색을 분명히 나눈다(3자 2차 평가 · Gemini: 1·2칸 색 구분이 약함):
+                1칸 완료 = 초록 #2E9E6B · 지금 단계 = 브랜드 #3186FF · 남은 단계 = 회색 #D5DBE3.
+                백업 확인 전에는 1칸이 브랜드(지금), 확인 뒤에는 1칸 초록(완료) · 2칸 브랜드(지금 로그인) · 3칸 회색(남음).
+                교차리뷰 [하] — 3째 칸에 남아 있던 중복 삼항(`confirmed ? A : A`)도 함께 정리한다. */}
             <span className="flex items-center gap-1" aria-hidden="true" data-testid="guest-sheet-steps-bar">
-              <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand' : lastBackupAt ? 'bg-brand/55' : 'bg-brand'}`} />
-              <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#B8C2CE]'}`} />
-              <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-[#D5DBE3]' : 'bg-[#D5DBE3]'}`} />
+              <span
+                data-seg="1"
+                data-state={backupConfirmed ? 'done' : 'current'}
+                className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-[#2E9E6B]' : 'bg-brand'}`}
+              />
+              <span
+                data-seg="2"
+                data-state={backupConfirmed ? 'current' : 'todo'}
+                className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand' : 'bg-[#D5DBE3]'}`}
+              />
+              <span data-seg="3" data-state="todo" className="h-1.5 flex-1 rounded-full bg-[#D5DBE3]" />
             </span>
             {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 현재, 완료 = 체크, 2 로그인 차례 = 브랜드 채움). */}
             <p

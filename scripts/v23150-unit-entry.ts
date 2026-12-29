@@ -54,9 +54,9 @@ check('① 05 페이월 기본 모달 — 상태 띠 → 혜택 2열 5칸 + 가�
   /* v23.151 ① — 접이식 두 줄(pro-more-details + pro-terms-accordion)을 한 줄(pro-terms-accordion)로 합쳤다. */
   ok(!/data-testid="pro-more-details"/.test(pro), 'v23.150 의 두 번째 접이식(pro-more-details)이 남았다');
   ok((pro.match(/<details/g) ?? []).length === 1, `접이식이 ${(pro.match(/<details/g) ?? []).length}개 — 한 개여야 한다`);
-  /* v23.164 ② 계약 갱신 — 가치 한 줄(pro-vs-alt)을 기본(접힘)에서 접이식 안(견본 버튼 바로 아래·기준 문단 위)으로 내렸다. */
-  ok(glanceAt < baseAt && baseAt < unlocksAt && unlocksAt < vsAt && vsAt < freeAt && freeAt < termsAt, '혜택 카드 순서가 상태 띠 → 패스에서 열려요 → 가치 한 줄 → 계속 무료 한 줄 → 접이식 이 아니다(v23.164 ②)');
-  ok(vsAt < termsAt, '가치 한 줄(pro-vs-alt)이 접이식(pro-terms-accordion) 안으로 들어갔다(v23.164 ② 기본 화면 복원)');
+  /* v23.165 ② 계약 갱신 — 가치 한 줄(pro-vs-alt)을 기본(접힘)에서 접이식 안(견본 버튼 바로 아래·기준 문단 위)으로 내렸다. */
+  ok(glanceAt < baseAt && baseAt < unlocksAt && unlocksAt < vsAt && vsAt < freeAt && freeAt < termsAt, '혜택 카드 순서가 상태 띠 → 패스에서 열려요 → 가치 한 줄 → 계속 무료 한 줄 → 접이식 이 아니다(v23.165 ②)');
+  ok(vsAt < termsAt, '가치 한 줄(pro-vs-alt)이 접이식(pro-terms-accordion) 안으로 들어갔다(v23.165 ② 기본 화면 복원)');
   ok(termsAt < prevAt && prevAt < noteAt && noteAt < exampleAt && exampleAt < paidAt && paidAt < groupsAt, '접이식(pro-terms-accordion) 안 순서가 견본 버튼 → 기준 문단 → 효용 예시 → 약관 3묶음 이 아니다');
   ok(/<details[^>]*data-testid="pro-terms-accordion"/.test(pro), 'pro-terms-accordion 이 details 가 아니다');
   const more = pro.slice(pro.lastIndexOf('<details', termsAt), pro.indexOf('</details>', termsAt));
@@ -64,10 +64,10 @@ check('① 05 페이월 기본 모달 — 상태 띠 → 혜택 2열 5칸 + 가�
   ok(/견본 · 무료 비교 · 이용 안내 \(가격·결제·환불\)/.test(more), "접이식 요약 라벨이 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)' 이 아니다");
   ok(/border-b border-\[#EEF1F5\] bg-\[#F4F7FB\] text-center text-\[12px\]" data-testid="pro-free-baseline"/.test(pro), '상태 띠(pro-free-baseline)가 혜택 카드 맨 위 띠가 아니다');
   ok(/grid-cols-2/.test(pro.slice(unlocksAt, vsAt)), '해금 격자 2열이 아니다');
-  ok((pro.slice(unlocksAt, vsAt).match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length === 5, '해금 격자 5칸(두 줄 칸 · v23.164)이 아니다');
+  ok((pro.slice(unlocksAt, vsAt).match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length === 5, '해금 격자 5칸(두 줄 칸 · v23.165)이 아니다');
   /* v23.151 ② — 5칸 중 마지막 홀수 칸(포토북)은 가운데 정렬 · v23.151 ③ — 카톡 투표·구글 시트 대신 가치 한 줄 */
-  ok(/<li className="col-span-2 px-1/.test(pro.slice(unlocksAt, vsAt)) && /tr\('미리보기 →', 'Preview →'\)/.test(pro.slice(unlocksAt, vsAt)), '포토북 칸이 두 칸 폭으로 바뀌지 않았다');
-  ok(/카톡 투표·구글 시트 대신 — /.test(pro) && /한도 없이, 정산 파일까지/.test(pro), '무료 대안 대비 가치 한 줄이 없다(v23.151)');
+  ok(/<li className="col-span-2 (?:flex items-baseline justify-between gap-1 )?px-1/.test(pro.slice(unlocksAt, vsAt)) && /tr\('미리보기 →', 'Preview →'\)/.test(pro.slice(unlocksAt, vsAt)), '포토북 칸이 두 칸 폭으로 바뀌지 않았다');
+  ok(pro.includes("tr('카톡 투표·구글 시트 대신', 'Instead of Kakao polls · Sheets')") && /' — '/.test(pro) && /한도 없이, 정산 파일까지/.test(pro), '무료 대안 대비 가치 한 줄이 없다(v23.151)');
   ok(/data-testid="pro-pass-free-box"/.test(pro) && /tr\('계속 무료', 'Always free'\)/.test(pro) && /tr\('약속 라이브·공유·기본 지도·N빵 정산'/.test(pro), '계속 무료 한 줄이 없다');
   ok(/무료 한도는 이 기기 기준 · 항목별 한도는 위 표/.test(pro) && /Free caps count on this device · per-item limits above\./.test(pro), '기준 문단 문구(위 표)가 아니다');
   ok(/tr\('마지막 날 정산', 'Last-day settlement'\)/.test(pro) && /총무 정산을 파일로 남겨요/.test(pro), '마지막 날 정산 칸이 없다');
@@ -141,7 +141,7 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.164' && pkg.version === '0.8.164', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.165' && pkg.version === '0.8.165', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23150:unit'] === 'string', 'verify:v23150:unit 미등록');
   ok(typeof scripts['verify:v23150'] === 'string', 'verify:v23150 미등록');

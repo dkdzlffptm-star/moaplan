@@ -1,11 +1,11 @@
 /**
- * v23.164 단위 검증 — 디자인·UI 개편 31탄 (무료·웹 범위).
+ * v23.165 단위 검증 — 디자인·UI 개편 31탄 (무료·웹 범위).
  *   ① 06b 비활성 [계속]·[영구 삭제] — 중립 회색 톤(#F2F4F6/#4E5968 6.46:1 · ring #DDE1E6) · cursor-not-allowed · 활성 시에만 빨강 · 체크/입력 전 안내 한 줄
  *   ② 05b sticky 헤더 경계 — 스크롤 시 1px 구분선(#DDE1E6)+옅은 그림자(흰 페이드 제거) · 320 대화상자 max-h 확대(dialogClassName)
  *   ③ 05b 320px — 상태 줄 화살표를 '출시 후' 문장 안으로(꼬리 0) · 비교표 행 leading 18px · gap-y-0.5 · footer/hint/note/meta 압축 · 약관 12불릿 그대로
  *   ④ 06a 번호 충돌 해소 — 배너 1·2(1/2·2/2 제거) · 본문 '1 백업 저장 → 2 Google 로그인 → 3 복원' · demo-02 두 단계(1 저장 → 2 복원, 안내 줄 번호 배지 제거)
  *   ⑤ 06 로그아웃↔임시 계정 삭제 구분 · 05c 정산 표 헤더 ₩ 단위
- *   ⑥ 버전 0.8.164 (v23.164) · SW moaplan-v23.164 · 검사 3종 등록
+ *   ⑥ 버전 0.8.165 (v23.165) · SW moaplan-v23.165 · 검사 3종 등록
  *
  *   npm run verify:v23163:unit
  */
@@ -76,7 +76,7 @@ check('③ 05b 320px — 화살표(→)가 pro-status-launch 안 · 행 leading 
   ok(!/>\s*→\s*<\/span>/.test(rowBlock), '화살표가 상태 줄 밖(꼬리)에 남았다');
   ok(/max-\[340px\]:grid-cols-1 max-\[340px\]:gap-y-0\.5/.test(pm), '320 격자 gap-y-0.5 가 아니다');
   ok((pm.match(/leading-4 text-ink-soft max-\[340px\]:leading-\[18px\]/g) ?? []).length === 5, '라벨 5칸 leading 18px 이 아니다');
-  ok((pm.match(/whitespace-nowrap leading-4 max-\[340px\]:mt-0 max-\[340px\]:leading-\[18px\]/g) ?? []).length === 5, '값 5칸 leading 18px 이 아니다');
+  ok((pm.match(/whitespace-nowrap leading-4 max-\[340px\]:mt-0 max-\[340px\]:leading-\[18px\]/g) ?? []).length === 4, '값 4칸(+5째 칸 전폭) leading 18px 이 아니다');
   ok(/max-\[340px\]:pb-3 max-\[340px\]:pt-2/.test(pm), 'footer 320 패딩 압축이 없다');
   ok(/max-\[340px\]:before:-top-2 max-\[340px\]:before:h-2/.test(pm), '320 하단 페이드 8px 이 아니다');
   ok(/max-\[340px\]:py-\[1px\]/.test(pm) && /max-\[340px\]:mb-0\.5/.test(pm), '320 힌트 알약 압축이 없다');
@@ -84,7 +84,7 @@ check('③ 05b 320px — 화살표(→)가 pro-status-launch 안 · 행 leading 
   ok(/max-\[340px\]:mt-0" data-testid="pro-footer-meta"/.test(pm), '320 footerMeta mt-0 이 없다');
   ok(/max-\[340px\]:mt-2\.5"/.test(pm), '320 약관 접이식 간격이 없다');
   ok((pm.match(/<li>\{tr\(/g) ?? []).length === 12, '약관 12불릿이 유지되지 않았다');
-  ok(pm.includes('카톡 투표·구글 시트 대신 — ') && pm.includes('한도 없이, 정산 파일까지'), '가치 한 줄 문구가 바뀌었다');
+  ok(pm.includes('카톡 투표·구글 시트 대신') && pm.includes('한도 없이, 정산 파일까지'), '가치 한 줄 문구가 바뀌었다');
   return '화살표=출시 후 문장 안 · 행 h18 ×5 · gap-y-0.5 · footer pt2/pb3 · 페이드 8px · 힌트 h18 · 12불릿 유지';
 });
 
@@ -126,14 +126,14 @@ check("⑤ 06 로그아웃↔삭제 구분 두 줄 · 05c 정산 표 헤더 ₩ 
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.164 (v23.164) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.165 (v23.165) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.164' && pkg.version === '0.8.164', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.165' && pkg.version === '0.8.165', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23163:unit'] === 'string', 'verify:v23163:unit 미등록');
   ok(typeof scripts['verify:v23163'] === 'string', 'verify:v23163 미등록');
@@ -144,5 +144,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.164 (v23.164) · 검사 3종 등록 �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.164 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.165 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

@@ -235,7 +235,7 @@ try {
     await shot(p, '05-restore-prompt-v23146-390');
     record(
       '②-a 390 게스트 복원 안내 시트 다이어트(v23.146 ②) — 분류 알약(게스트 일정 가져오기) 0 · 별도 확인 상자(guest-restore-check) 0 · 단계 칩 role=status data-step=2 · 노트 \'누르면 마이로 이동해 파일 선택 창이 바로 열려요.\' 13px · howto 2단계(확인 문장 합침) · 대화상자 ≤ 440(404 · 전 522) · 스크롤 0 · 넘침 0',
-      Boolean(g390) && g390.badge === false && g390.check === null && g390.stepsRole === 'status' && g390.stepsData === '2' &&
+      Boolean(g390) && g390.badge === false && g390.check === null && g390.stepsRole === 'status' && g390.stepsData === '3' &&
         g390.note?.text === '누르면 마이로 이동해 파일 선택 창이 바로 열려요.' && g390.note?.fs === 13 &&
         g390.items.length === 2 && g390.items[0].num === '1' && g390.items[1].num === '2' && (g390.items[0].text ?? '').includes("창이 안 열리면 마이 맨 위 '백업 파일에서 복원'을 누르세요.") && (g390.items[1].text ?? '').includes('위 백업 파일을 고르면 이 계정으로 불러와요 — 홈에 새 일정이 보이면 완료예요.') &&
         /moaplan-backup-날짜\.json/.test(g390.file?.text ?? '') && /^백업 /.test(g390.file?.text ?? '') && !/다운로드 ›/.test(g390.file?.text ?? '') &&

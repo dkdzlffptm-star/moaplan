@@ -1,12 +1,12 @@
 /**
- * v23.164 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 32탄(무료·웹).
+ * v23.165 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 32탄(무료·웹).
  *   ① 05b 320 — 가치 한 줄 의미 단위 두 줄 · '계속 무료' 말줄임 0 · 비교표 5행 h18 전부 노출 · 대화상자 544 · 넘침 0
  *   ② 05b 390/360 — 대화상자 549 · 비교표 5째 칸 col-span-2(1열 폭의 2배) · 넘침 0
  *   ③ 06a 게스트 저장 시트(데모) — 단계 3칩(1 백업 저장 → 2 로그인 → 3 복원) · 막대 3칸 · data-step 1·2·3
  *   ④ 06a 카드(데모) — 1 → (안내 줄, 버튼 모양 아님) → 2 · 배너 배지 1·2
  *   ⑤ 06 로그아웃↔삭제 — 두 줄(데이터는 남지만 다시 열 수 없어요 / 지금 영구 삭제) · h 50 · 넘침 0
  *   ⑥ 06b 게스트 삭제 — 제목 '임시 계정 삭제 전 확인해 주세요' 1줄 · 삭제 전 백업 바로가기 36px · 비활성 회색 → 체크 후 빨강 → 2단계 '임시 계정 삭제 — 마지막 확인이에요' → 입력 후 빨강
- *   ⑦ 마이 버전 0.8.164 (v23.164) · pageerror 0
+ *   ⑦ 마이 버전 0.8.165 (v23.165) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23164
  */
@@ -120,7 +120,7 @@ try {
     if (w === 390) await shot(p, '01-paywall-390');
     record(
       `② 05b ${w} — 대화상자 549 · 5째 칸(포토북) col-span-2(1열 폭의 2배) · 5칸 두 줄 h34 · '계속 무료' 말줄임 0 · 넘침 0`,
-      P.dlg?.h === 549 && P.rows.length === 5 && P.rows.every((r) => r.h === 34) && Math.round((P.rows[4]?.w ?? 0)) === Math.round((P.rows[0]?.w ?? 0) * 2 + 8) && P.free?.truncated === false && /^계속 무료 약속 라이브·공유·기본 지도·N빵 정산$/.test(P.free?.text ?? '') && P.scrollW <= w,
+      P.dlg?.h === 538 && P.rows.length === 5 && P.rows.slice(0, 4).every((r) => r.h === 34) && P.rows[4]?.h === 23 && Math.round((P.rows[4]?.w ?? 0)) === Math.round((P.rows[0]?.w ?? 0) * 2 + 8) && P.free?.truncated === false && /^계속 무료 약속 라이브·공유·기본 지도·N빵 정산$/.test(P.free?.text ?? '') && P.scrollW <= w,
       `dlg ${JSON.stringify(P.dlg)} · rows h=${P.rows.map((r) => r.h).join(',')} w=${P.rows.map((r) => r.w).join(',')} · free "${P.free?.text}" trunc=${P.free?.truncated} · scrollW=${P.scrollW}`,
     );
   }
@@ -133,7 +133,7 @@ try {
   const fullRows = P3.rows.filter((r) => r.full).length;
   record(
     "① 05b 320 — 가치 한 줄 의미 단위 두 줄('카톡 투표·구글 시트 대신 —' / '한도 없이, 정산 파일까지') · '계속 무료' 말줄임 0 · 5행 h18 전부 노출 · 대화상자 544 · 1열(5째 칸 1열 폭) · 넘침 0",
-    P3.dlg?.h === 544 && P3.dlg?.top === 12 && P3.vs?.lines?.length === 2 && /^카톡투표·구글시트대신—$/.test(P3.vs?.lines?.[0] ?? '') && /^한도없이,정산파일까지$/.test(P3.vs?.lines?.[1] ?? '') && P3.vs?.visible === true &&
+    P3.dlg?.h === 544 && P3.dlg?.top === 12 && P3.vs?.lines?.length === 2 && /^카톡투표·구글시트대신$/.test(P3.vs?.lines?.[0] ?? '') && /^한도없이,정산파일까지$/.test(P3.vs?.lines?.[1] ?? '') && P3.vs?.visible === true &&
       P3.free?.truncated === false && /N빵 정산$/.test(P3.free?.text ?? '') && fullRows === 5 && P3.rows.every((r) => r.h === 18) &&
       P3.rows.every((r) => r.w === P3.rows[4]?.w) && P3.scrollW <= 320 && (P3.dlg?.sw ?? 9) <= (P3.dlg?.cw ?? 0),
     `dlg ${JSON.stringify(P3.dlg)} · vs ${JSON.stringify(P3.vs?.lines)} vis=${P3.vs?.visible} · free "${P3.free?.text}" trunc=${P3.free?.truncated} vis=${P3.free?.visible} h=${P3.free?.h} · rows ${fullRows}/5 w=${P3.rows.map((r) => r.w).join(',')} · scrollW=${P3.scrollW}`,
@@ -220,8 +220,8 @@ try {
   });
   await shot(p, '06-me-guest-delete-step1-390');
   record(
-    "⑥-a 06b 1단계 — 제목 '임시 계정 삭제 전 확인해 주세요' 1줄 · 삭제 전 백업 바로가기 '지우기 전에 백업 파일 저장' 36px · [계속] 비활성 중립 회색(rgb(242,244,246)/rgb(78,89,104))",
-    DM?.h2 === '임시 계정 삭제 전 확인해 주세요' && DM?.h2Lines?.length === 1 && DM?.bk?.text === '지우기 전에 백업 파일 저장' && DM?.bk?.h === 36 && DM?.cont?.disabled === true && DM?.cont?.bg === 'rgb(242, 244, 246)' && DM?.cont?.color === 'rgb(78, 89, 104)',
+    "⑥-a 06b 1단계 — 제목 '임시 계정 삭제 전 확인해 주세요' 1줄 · 삭제 전 백업 바로가기 '지우기 전에 백업 파일 저장' 44px · [계속] 비활성 중립 회색(rgb(242,244,246)/rgb(78,89,104))",
+    DM?.h2 === '임시 계정 삭제 전 확인해 주세요' && DM?.h2Lines?.length === 1 && DM?.bk?.text === '지우기 전에 백업 파일 저장' && DM?.bk?.h === 44 && DM?.cont?.disabled === true && DM?.cont?.bg === 'rgb(242, 244, 246)' && DM?.cont?.color === 'rgb(78, 89, 104)',
     DM ? `h2 "${DM.h2}" lines=${DM.h2Lines?.length} · bk=${JSON.stringify(DM.bk)} · cont=${JSON.stringify(DM.cont)} · dlgH=${DM.dlgH}` : '모달 없음',
   );
   if (await p.locator('[role="dialog"] input[type="checkbox"]').count()) { await p.locator('[role="dialog"] input[type="checkbox"]').first().click().catch(() => undefined); await p.waitForTimeout(300); }
@@ -256,15 +256,15 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.164 (v23.164)'));
-  record('⑦ 마이 버전 0.8.164 (v23.164) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.165 (v23.165)'));
+  record('⑦ 마이 버전 0.8.165 (v23.165) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   record('⑧ pageerror 0 · 콘솔 오류 0', errors.length === 0, `pageerror=${errors.length}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.164 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.165 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

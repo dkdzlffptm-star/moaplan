@@ -1933,13 +1933,14 @@ export function SettingsScreen({
               <li>· {tr('공유 링크가 즉시 만료되어 친구도 볼 수 없어요.', 'Share links expire immediately, so friends lose access.')}</li>
               <li>· {tr('삭제된 데이터는 어떤 방법으로도 복구할 수 없어요.', 'Deleted data cannot be recovered in any way.')}</li>
             </ul>
-            {/* v23.164 ③ — 되돌릴 수 없는 삭제 전에 백업 파일을 먼저 받아 둘 바로가기를 둔다(게스트 · 일정이 있을 때만). */}
+            {/* v23.164 ③ — 되돌릴 수 없는 삭제 전에 백업 파일을 먼저 받아 둘 바로가기를 둔다(게스트 · 일정이 있을 때만).
+                v23.165 ④ — 터치 타깃 36px→44px(3자 2차 평가 · Gemini: 44px 미달). */}
             {user.is_guest && stats.plans > 0 && (
               <button
                 type="button"
                 disabled={backupBusy === 'export'}
                 onClick={() => void exportBackup()}
-                className="mt-2 flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[12px] font-bold text-brand ring-1 ring-brand-200 active:bg-brand-50 disabled:opacity-60"
+                className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 py-2 text-[12.5px] font-bold text-brand ring-1 ring-brand-200 active:bg-brand-50 disabled:opacity-60"
                 data-testid="delete-backup-first"
               >
                 <Download size={14} aria-hidden="true" />

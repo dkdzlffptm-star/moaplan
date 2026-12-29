@@ -173,7 +173,8 @@ export function SamplePreviewSheet({
             </div>
             {/* v23.164 ⑥ — '엑셀 / 표로 내보내요.' 어색한 줄바꿈을 문장 단위 두 줄로 정리한다(가운뎃점 제거 · 사실 그대로). */}
             <p className="mt-2 rounded-lg bg-[#F7F8FA] px-2 py-1.5 text-[9.5px] leading-relaxed text-ink-mute" data-testid="sample-report-export-note">
-              <span className="block">{tr('PDF·인쇄로 저장하면 A4 한 장에 이렇게 담겨요', 'Save as PDF or print and this lands on one A4 page')}</span>
+              {/* v23.165 ④ — 두 문장 마침표 통일(Gemini: 첫 줄만 마침표가 없었다). */}
+              <span className="block">{tr('PDF·인쇄로 저장하면 A4 한 장에 이렇게 담겨요.', 'Save as PDF or print and this lands on one A4 page.')}</span>
               <span className="block">{tr('CSV는 같은 숫자를 엑셀 표로 내보내요.', 'CSV exports the same numbers as a spreadsheet.')}</span>
             </p>
             {/* v23.158 ⑤ — '≈' 환산의 천 원 반올림 주석(GPT·Haiku·Gemini). ¥98,400 × 9.27 = ₩912,168 → ≈ ₩912,000. */}

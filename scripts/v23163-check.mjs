@@ -1,5 +1,5 @@
 /**
- * v23.164 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 31탄(무료·웹).
+ * v23.165 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 31탄(무료·웹).
  *   ① 06b 게스트 삭제 모달 — 비활성 [계속] 중립 회색(rgb(242,244,246) · rgb(78,89,104) · 대비 ≥ 4.5) · ring #DDE1E6 · cursor not-allowed · 체크 전 안내
  *      → 체크하면 빨간 활성(rgb(185,47,47)) · step2 비활성 + 입력 전 안내 → '삭제' 입력하면 활성
  *   ② 06a 번호 — 배너 1·2(1/2·2/2 0) · 본문 '1 백업 저장 → 2 Google 로그인 → 3 복원' · 카드 1 → (데모 안내, 배지 0) → 2 · 게스트 일정 안내 문구와 정합
@@ -9,7 +9,7 @@
  *   ⑥ 05b 360 — 헤더 sticky · 대화상자 ≤ 576 · 제목 1줄
  *   ⑦ 05b 320 — 대화상자 544(12~556) · 제목 1줄 17px · 보조문 2줄 · 화살표가 '출시 후' 줄에 붙음 · 비교표 5행 h18 전부 노출 · 가치 한 줄 완전 노출(절단 0) · 8px 페이드 · 넘침 0
  *   ⑧ 05c 정산 리포트 표 헤더 — 지출(₩) · 부담(₩) · 잔액(₩)
- *   ⑨ 마이 버전 0.8.164 (v23.164) · pageerror 0
+ *   ⑨ 마이 버전 0.8.165 (v23.165) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23163
  */
@@ -262,8 +262,8 @@ try {
     const C = await readPay();
     if (w === 390) await shot(p, '05a-paywall-closed-390');
     record(
-      `⑥-${w} 05b 접힘 — 헤더 sticky(top==dialog top) · 닫기 X 대화상자 안 · 대화상자 ${w === 390 ? '549' : '≤ 576'}(${C.dlg?.h}) · 제목 1줄 · 넘침 0`,
-      C.head?.pos === 'sticky' && C.head?.top === C.dlg?.top && C.x?.inDialog === true && (w === 390 ? C.dlg?.h === 549 : (C.dlg?.h ?? 999) <= 576) && (C.h2?.lines.length ?? 9) === 1 && C.sub?.fs === '12px' && C.scrollW <= w,
+      `⑥-${w} 05b 접힘 — 헤더 sticky(top==dialog top) · 닫기 X 대화상자 안 · 대화상자 ${w === 390 ? '538' : '≤ 576'}(${C.dlg?.h}) · 제목 1줄 · 넘침 0`,
+      C.head?.pos === 'sticky' && C.head?.top === C.dlg?.top && C.x?.inDialog === true && (w === 390 ? C.dlg?.h === 538 : (C.dlg?.h ?? 999) <= 576) && (C.h2?.lines.length ?? 9) === 1 && C.sub?.fs === '12px' && C.scrollW <= w,
       `head ${JSON.stringify(C.head)} · X ${JSON.stringify(C.x)} · dlg ${C.dlg?.h} · h2 ${JSON.stringify(C.h2?.lines)} · scrollW=${C.scrollW}`,
     );
   }
@@ -368,8 +368,8 @@ try {
   await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1200);
   { const a2 = p.getByTestId('me-advanced-toggle').first(); if (await a2.count()) { await a2.click().catch(() => undefined); await p.waitForTimeout(600); } }
-  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.164 (v23.164)');
-  record(`⑨ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.164' && PKG_TAG === 'v23.164' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
+  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.165 (v23.165)');
+  record(`⑨ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.165' && PKG_TAG === 'v23.165' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
   record('⑩ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
   await ctx.close();
 } catch (error) {
@@ -380,5 +380,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.164 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.165 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

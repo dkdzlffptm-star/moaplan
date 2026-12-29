@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
-  ok(pkg.version === '0.8.164', pkg.version);
+  ok(BUILD_TAG === 'v23.165', BUILD_TAG);
+  ok(pkg.version === '0.8.165', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -78,7 +78,7 @@ check('② 빈 일정 화면 정보 밀도 정리 — Day 탭 안내 줄 제거 
 /* ③ */
 check('③ 접근성 대비 — 홈 0 상태 힌트 ink-soft(#4E5968, 약 7:1) · 11.5px 유지 · 색 아닌 문구(투표 전/초대 전)로도 구분', () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '카드 0 상태 힌트 컨테이너가 12px ink-soft 가 아니다(v23.84 ② · v23.148 ③)');
+  ok(/gap-x-1\.5 whitespace-nowrap text-\[12px\]/.test(hs) && /font-medium (?:leading-4 )?text-ink-soft/.test(hs), '카드 0 상태 힌트 컨테이너가 12px ink-soft 가 아니다(v23.84 ② · v23.148 ③)');
   ok(!/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-mute/.test(hs), '카드 0 힌트에 ink-mute 가 남았다');
   ok(/heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 투표 0 배지가 ink-soft 가 아니다');
   ok(/heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 일행 0 배지가 ink-soft 가 아니다(v23.84 ② 활성=brand-700)');
@@ -99,7 +99,7 @@ check('④ 게스트 시트 — 백업 완료 뒤 2단계(Google) 주 버튼(btn
   const googleBtn = g.slice(g.lastIndexOf('<button', googleAt), g.indexOf('</button>', googleAt));
   ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-box bg-white py-2\.5 text-\[13px\] font-bold text-ink-soft ring-1 ring-\[#E5E8EB\][^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn), '백업 버튼이 완료 시 보조(흰 테두리)로 물러나지 않는다');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(backupBtn), '백업 버튼 data-emphasis 가 없다');
-  ok(/className="flex min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-box bg-white px-2 py-2\.5 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(googleBtn) && !/btn-primary/.test(googleBtn), 'Google 버튼이 완료 시 흰 바탕 주 버튼(ring-brand-200)이 되지 않는다(v23.164 ①)');
+  ok(/className="flex min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-box bg-white px-2 py-2\.5 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(googleBtn) && !/btn-primary/.test(googleBtn), 'Google 버튼이 완료 시 흰 바탕 주 버튼(ring-brand-200)이 되지 않는다(v23.165 ①)');
   ok(/data-emphasis="primary"/.test(googleBtn), 'Google 버튼 data-emphasis=primary 가 없다');
   const foldBlockG = g.slice(g.indexOf('data-testid="guest-sheet-login-fold"'), g.indexOf('data-testid="guest-sheet-login-fold"') + 2600);
   ok(/data-emphasis="outline"/.test(foldBlockG), '접힌 상태의 Google 버튼 data-emphasis=outline 이 없다(v23.88 ②)');

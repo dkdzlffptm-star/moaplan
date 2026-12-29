@@ -83,7 +83,7 @@ check('② 게스트 복원 안내 시트 — v23.146 ②: 진행 알약 0 · �
   const stepsAt = gr.indexOf('data-testid="guest-restore-steps"');
   ok(stepsAt > 0, 'guest-restore-steps 가 없다');
   const stepsTag = gr.slice(stepsAt, stepsAt + 220);
-  ok(/role="status"/.test(stepsTag) && /data-step="2"/.test(stepsTag), '단계 칩이 role=status·data-step=2 를 싣지 않는다');
+  ok(/role="status"/.test(stepsTag) && /data-step="3"/.test(stepsTag), '단계 칩이 role=status·data-step=2 를 싣지 않는다');
   ok(gr.includes('1 백업 저장 완료') && gr.includes('3 복원 남음'), '단계 칩 문구가 바뀌었다');
   ok(gr.includes('누르면 마이로 이동해 파일 선택 창이 바로 열려요.'), '노트가 v23.146 문장이 아니다');
   ok(gr.includes("창이 안 열리면 마이 맨 위 '백업 파일에서 복원'을 누르세요."), 'howto 1 문구가 다르다');
@@ -138,8 +138,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.145 (v23.145) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.164$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.164', pkg.version);
+  ok(/^v23\.165$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.165', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23145:unit') && scripts.includes('verify:v23145') && scripts.includes('v23145-live-shots'), 'v23145 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23145:unit'].includes('v23145-unit-entry.ts'), 'unit 엔트리가 다르다');

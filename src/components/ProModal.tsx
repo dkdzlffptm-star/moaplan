@@ -388,9 +388,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                   <span className="font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
                 </span>
               </li>
-              <li className="col-span-2 px-1 max-[340px]:col-span-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
-                <span className="block truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('포토북 사진 담기', 'Photo book')}</span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0 max-[340px]:leading-[18px]">
+              {/* v23.165 ④ — 5째 칸(포토북)이 2열 폭을 쓰고도 오른쪽 절반이 비어 보이던 문제(Gemini):
+                  라벨은 왼쪽 · 값은 오른쪽 끝에 두는 전폭 한 줄 행으로 분할하고(≤340 도 같음 · 320 은 원래 이 모양),
+                  위 4칸과 구분되는 머리줄을 >340 에서만 옅은 실선으로 그어 준다(320 높이 544 계약 유지). */}
+              <li className="col-span-2 flex items-baseline justify-between gap-1 px-1 max-[340px]:col-span-1 min-[341px]:border-t min-[341px]:border-[#EEF1F5] min-[341px]:pt-1.5" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
+                <span className="block shrink-0 truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('포토북 사진 담기', 'Photo book')}</span>
+                <span className="flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:leading-[18px]">
                   <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
@@ -403,9 +406,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 대신 접힘 화면에 중복으로 겹치던 베타 고지 두 줄을 걷었다(약관 12사실 글자 그대로 보존):
                   ① CTA 아래 '30일 뒤 자동으로 무료 플랜으로 돌아가요'(pro-cta-after) — 약관 '지금(베타)' 2번째 불릿과 같은 사실
                   ② 푸터 '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요'(pro-iphone-webapp-hint) — 약관 '정식 출시 후' 6번째 불릿과 같은 사실. */}
-            {/* v23.164 ② — 320px 에서 '정산 / 파일까지'로 어중간하게 끊기던 가치 한 줄을 의미 단위로 나눈다(≤340px 만 두 줄). */}
+            {/* v23.164 ② — 320px 에서 '정산 / 파일까지'로 어중간하게 끊기던 가치 한 줄을 의미 단위로 나눈다(≤340px 만 두 줄).
+                v23.165 ④ — 320px 둘째 줄 앞에 붙어 있던 '—'를 걷는다: >340 에서는 문장 사이 구분 기호로 남기고,
+                ≤340 두 줄에서는 첫 줄 끝·둘째 줄 머리 어느 쪽에도 기호가 걸리지 않는다('카톡 투표·구글 시트 대신' / '한도 없이, 정산 파일까지'). */}
             <p className="mt-0.5 px-1 text-[12px] leading-4 text-ink-soft" data-testid="pro-vs-alt">
-              <span className="max-[340px]:block">{tr('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — ')}</span>
+              <span className="max-[340px]:block">{tr('카톡 투표·구글 시트 대신', 'Instead of Kakao polls · Sheets')}</span>
+              <span aria-hidden="true" className="max-[340px]:hidden">{' — '}</span>
               <span className="font-extrabold text-brand-700 max-[340px]:block">{tr('한도 없이, 정산 파일까지', 'no limits, settlement files')}</span>
             </p>
             {/* v23.150 ① — '계속 무료' 네 가지를 격자 아래 한 줄로(이전에는 접힌 비교 예시 카드 안에만 있었다). */}
