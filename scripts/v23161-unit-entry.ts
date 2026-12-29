@@ -192,7 +192,7 @@ check('③ 04b 홈 통계 중복 — 다가오는 수 = 전체 수면 \'다가�
   ok(/const statsTotal = statsMode === 'own' \? ownPlanCount : \(plans\?\.length \?\? 0\);/.test(hs), 'statsTotal 계산이 없다');
   ok(/const statsDedup = statsUpcoming === statsTotal;/.test(hs), 'statsDedup 조건이 없다');
   ok(/data-testid="home-stats" data-mode=\{statsMode\} data-dedup=\{statsDedup \? '1' : '0'\}/.test(hs), 'home-stats data-dedup 이 없다');
-  ok(/statsDedup \? \(\s*tr\('다가오는 일정 \{n\}개', 'Upcoming \{n\}', \{ n: statsUpcoming \}\)/.test(hs), '중복 시 한 번만 적는 분기가 없다');
+  ok(/statsDedup \? \(\s*t\('home\.statsUpcomingOnly', \{ n: statsUpcoming \}\)/.test(hs), '중복 시 한 번만 적는 분기가 없다');
   ok(/t\('home\.statsPrefix'\)/.test(hs) && /t\('home\.statsSuffix', \{ total: statsTotal \}\)/.test(hs), '다를 때의 두 수 표시가 없다');
   ok(/statsMode === 'own' && samplePlanCount > 0 && \(\s*<span data-testid="home-stats-sample">/.test(hs), '예시 수 붙임이 유지되지 않았다');
   return 'statsDedup==(upcoming===total) · 같으면 한 번 · 다르면 둘 다 · 예시 수는 따로';

@@ -739,7 +739,7 @@ export function HomeScreen({
               ) : (
                 <>
                   {statsDedup ? (
-                    tr('다가오는 일정 {n}개', 'Upcoming {n}', { n: statsUpcoming })
+                    t('home.statsUpcomingOnly', { n: statsUpcoming })
                   ) : (
                     <>
                       {t('home.statsPrefix')}

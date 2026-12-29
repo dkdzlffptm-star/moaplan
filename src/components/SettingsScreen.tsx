@@ -1946,7 +1946,9 @@ export function SettingsScreen({
           <div>
             <h2 className="text-[17px] font-bold text-ink">{tr('마지막 확인이에요', 'One last check')}</h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">
-              {tr('계정을 영구 삭제하려면 아래에', 'To delete your account for good, type')}{' '}
+              {user.is_guest
+                ? tr('게스트 데이터를 영구 삭제하려면 아래에', 'To delete guest data for good, type')
+                : tr('계정을 영구 삭제하려면 아래에', 'To delete your account for good, type')}{' '}
               <strong className="text-[#B92F2F]">{user.is_guest ? tr('삭제', 'DELETE') : tr('탈퇴', 'DELETE')}</strong>{' '}
               {tr('를 입력해 주세요.', 'below.')}
             </p>
@@ -1967,7 +1969,7 @@ export function SettingsScreen({
                 onClick={doDelete}
                 className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:opacity-40"
               >
-                <Trash2 size={15} /> {deleting ? '삭제 중…' : user.is_guest ? tr('게스트 데이터 영구 삭제', 'Delete guest data for good') : tr('계정 영구 삭제', 'Delete account for good')}
+                <Trash2 size={15} /> {deleting ? tr('삭제 중…', 'Deleting…') : user.is_guest ? tr('게스트 데이터 영구 삭제', 'Delete guest data for good') : tr('계정 영구 삭제', 'Delete account for good')}
               </button>
             </div>
           </div>
