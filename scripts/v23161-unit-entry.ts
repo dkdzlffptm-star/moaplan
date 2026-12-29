@@ -1,11 +1,11 @@
 /**
- * v23.165 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
+ * v23.166 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
  *   ① 06-me 게스트 용어 — '회원 탈퇴' → '게스트 데이터·임시 계정 삭제' · 모달·동의·확인 단어 · 계정은 '회원 탈퇴' 유지
  *   ② 06 고급 — '데이터 저장 방식'·'앱 버전' 행 꺾쇠 0(trailing="none")
  *   ③ 04b 홈 통계 중복 정리 — 다가오는 수 = 전체 수면 '다가오는 일정 N개' 한 번만(data-dedup) · 다를 때만 둘 다
  *   ④ 05b 페이월 — 펼침 자동 스크롤(onToggle) · 320px 비교표 1열(grid-cols-1) + 상태 줄 wrap · 약관 '해지' 제거 · 아이폰 불릿 '지금 (베타)'로 이동(5/5/2=12)
  *   ⑤ 영문 로케일 게스트 이름 비교 ['게스트', 'Guest']
- *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.165 / v23.165 / moaplan-v23.165
+ *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.166 / v23.166 / moaplan-v23.166
  *
  *   npm run verify:v23161:unit
  */
@@ -47,7 +47,7 @@ check('① 통계 잔여 혼선 완전 해소 — 홈 필터 탭 숫자=내 일�
   ok(/data-testid="me-stat-plans" data-own=\{stats\.ownPlans\} data-sample=\{stats\.samplePlans\}/.test(ss), 'me-stat-plans data 속성이 없다');
   ok(/data-testid="me-stats-note"/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)는 빼고 셌어요/.test(ss), "06a note 줄('예시 …는 빼고 셌어요')이 없다");
   ok(/user\.is_guest && stats\.ownPlans > 0 && !readLastBackupAt\(\)/.test(ss), '로그아웃 가드가 ownPlans 를 쓰지 않는다');
-  ok(/내 일정 \$\{stats\.plans\}개와 장소 \$\{stats\.items\}곳이 모두 삭제돼요\./.test(ss), '탈퇴 안내는 예시 포함 전체(실제 삭제량)를 유지해야 한다');
+  ok(/stats\.ownPlans > 0 && \(/.test(ss) && /내 일정 \$\{stats\.ownPlans\}개/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)도 함께 지워져요\./.test(ss), '탈퇴 안내는 내 일정(own)만 세고 예시는 별도 줄로 분리한다(v23.166)');
   return '탭 own/예시 분리 · 06a ownPlans/ownItems + note 줄 · 로그아웃 가드 ownPlans · 탈퇴 안내는 전체 유지';
 });
 
@@ -140,14 +140,14 @@ check("⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노�
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치 · 0.8.165 (v23.165) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑦ 버전·서비스 워커 표기 일치 · 0.8.166 (v23.166) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.165' && pkg.version === '0.8.165', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.166' && pkg.version === '0.8.166', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23161:unit'] === 'string', 'verify:v23161:unit 미등록');
   ok(typeof scripts['verify:v23161'] === 'string', 'verify:v23161 미등록');
@@ -157,7 +157,7 @@ check('⑦ 버전·서비스 워커 표기 일치 · 0.8.165 (v23.165) · 검사
 });
 
 
-/* ── v23.165 신규 ── */
+/* ── v23.166 신규 ── */
 check('① 06-me 게스트 용어 해소 — 게스트는 \'게스트 데이터·임시 계정 삭제\' · 모달 \'게스트 데이터 삭제\' · 동의 문구 · 확인 단어 \'삭제\' · 계정 사용자는 \'회원 탈퇴\' 유지', () => {
   const i18n = read('src/lib/i18n.ts');
   ok(i18n.includes("'me.deleteGuestAccount': { ko: '게스트 데이터·임시 계정 삭제', en: 'Delete guest data & temp account' }"), '게스트 삭제 라벨 i18n 키가 없다');
@@ -224,7 +224,7 @@ check("⑤ 영문 로케일 게스트 이름 비교 — ['게스트', 'Guest'] �
   return "['게스트', 'Guest'] 포함 시 칩 숨김";
 });
 
-/* ── v23.165 신규 ── */
+/* ── v23.166 신규 ── */
 check('① 03-map-multi 총 거리 표기 390/360 통일 — 머리말 숨김 클래스 0 · route-map-stat-prefix · 360 좁은 라벨 추가', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(!/hidden min-\[380px\]:inline/.test(rm), '좁은 폭 머리말 숨김이 남았다');
@@ -243,7 +243,7 @@ check('② 06 고객센터 이메일 복사 줄 꺾쇠 0 — MenuRow trailing �
 });
 check('③ 05b 비교표 두 줄 칸 — 5칸 라벨 위/값 아래 · 정산 리포트·오프라인 팩 미리보기 → · 포토북도 같은 칸 · 고정 CTA 페이드', () => {
   const pm = code('src/components/ProModal.tsx');
-  ok((pm.match(/className="(?:col-span-2 (?:flex items-baseline justify-between gap-1 )?)?px-1(?: max-\[340px\]:[^"]*)?"/g) ?? []).length === 5, '2열 5칸 두 줄 칸이 아니다');
+  ok((pm.match(/className="(?:col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?)?px-1(?: max-\[340px\]:[^"]*)?"/g) ?? []).length === 5, '2열 5칸 두 줄 칸이 아니다');
   ok(/tr\('미리보기 →', 'Preview →'\)/.test(pm), '미리보기 → 가 없다');
   ok(/before:-top-5 before:h-5 max-\[340px\]:before:-top-2 max-\[340px\]:before:h-2 before:bg-gradient-to-t before:from-white/.test(pm) && /hasMoreBelow \?/.test(pm), 'CTA 띠 위 페이드가 없다');
   return '두 줄 칸 5 · 미리보기 → · 페이드';
@@ -258,5 +258,5 @@ check('④ demo-02 중복 정리 — 게스트 이름과 같은 칩 숨김 · �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.165 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.166 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

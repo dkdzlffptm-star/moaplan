@@ -1,5 +1,5 @@
 /**
- * v23.165 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 31탄(무료·웹).
+ * v23.166 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 31탄(무료·웹).
  *   ① 06b 게스트 삭제 모달 — 비활성 [계속] 중립 회색(rgb(242,244,246) · rgb(78,89,104) · 대비 ≥ 4.5) · ring #DDE1E6 · cursor not-allowed · 체크 전 안내
  *      → 체크하면 빨간 활성(rgb(185,47,47)) · step2 비활성 + 입력 전 안내 → '삭제' 입력하면 활성
  *   ② 06a 번호 — 배너 1·2(1/2·2/2 0) · 본문 '1 백업 저장 → 2 Google 로그인 → 3 복원' · 카드 1 → (데모 안내, 배지 0) → 2 · 게스트 일정 안내 문구와 정합
@@ -9,7 +9,7 @@
  *   ⑥ 05b 360 — 헤더 sticky · 대화상자 ≤ 576 · 제목 1줄
  *   ⑦ 05b 320 — 대화상자 544(12~556) · 제목 1줄 17px · 보조문 2줄 · 화살표가 '출시 후' 줄에 붙음 · 비교표 5행 h18 전부 노출 · 가치 한 줄 완전 노출(절단 0) · 8px 페이드 · 넘침 0
  *   ⑧ 05c 정산 리포트 표 헤더 — 지출(₩) · 부담(₩) · 잔액(₩)
- *   ⑨ 마이 버전 0.8.165 (v23.165) · pageerror 0
+ *   ⑨ 마이 버전 0.8.166 (v23.166) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23163
  */
@@ -123,7 +123,7 @@ try {
   record(
     '② 06a 배너 번호 — 저장 배지 1(1/2 0) · 본문 1→2→3 · 로그인 전 1 백업 저장 안내 · 카드 1→(안내, 배지 0)→2 · 게스트 일정 문구와 정합',
     BANNER.backup?.badge === '1' && BANNER.google === null && BANNER.bannerText === false &&
-      /1 백업 저장 → 2 Google 로그인 → 3 복원/.test(BANNER.body) && /1\/2|2\/2/.test(BANNER.body) === false &&
+      /1 백업 파일 저장 → 2 로그인\(Google·카카오\) → 3 복원/.test(BANNER.body) && /1\/2|2\/2/.test(BANNER.body) === false &&
       BANNER.note === '' && // 데모에서는 로그인 전 안내(supabase 전용)가 없다 — 문구는 v23163 단위 ④가 검사
       BANNER.flow?.[0]?.badge === '1' && BANNER.flow?.[0]?.step === '1' && BANNER.flow?.[1]?.testid === 'me-backup-login-demo-note' && BANNER.flow?.[1]?.badge === null && BANNER.flow?.[1]?.step === null && BANNER.flow?.[2]?.badge === '2' && BANNER.flow?.[2]?.step === '2' &&
       BANNER.guestLine === '게스트 일정: 백업 저장 → 여기서 복원',
@@ -368,8 +368,8 @@ try {
   await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1200);
   { const a2 = p.getByTestId('me-advanced-toggle').first(); if (await a2.count()) { await a2.click().catch(() => undefined); await p.waitForTimeout(600); } }
-  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.165 (v23.165)');
-  record(`⑨ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.165' && PKG_TAG === 'v23.165' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
+  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.166 (v23.166)');
+  record(`⑨ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.166' && PKG_TAG === 'v23.166' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
   record('⑩ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
   await ctx.close();
 } catch (error) {
@@ -380,5 +380,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.165 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.166 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

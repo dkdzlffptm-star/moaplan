@@ -705,15 +705,16 @@ export function SettingsScreen({
             <div className="mt-2.5 space-y-1.5" data-testid="guest-warn-actions">
               {/* v23.99 ⑤ — 로그인 직전(마이 › 게스트 경고 카드)에 백업 먼저 안내를 한 줄로 고정한다. */}
               {/* v23.103 ④ — '로그인만으로는 안 옮겨진다'만 말하던 줄에 '기존 일정은 백업 파일로 옮길 수 있어요'라는
-                  긍정 경로를 붙여, 로그인 버튼(2/2 Google로 로그인) 바로 위에서 늘 같은 안내를 본다(Haiku 5.5). */}
+                  긍정 경로를 붙여, 로그인 버튼 바로 위에서 늘 같은 안내를 본다(Haiku 5.5). */}
+              {/* v23.166 ③ — 버튼 이름을 아래 카드와 같은 '백업 파일 저장'으로 통일한다(옛 '백업 저장'). */}
               {dataMode === 'supabase' && (
                 <p
                   className="rounded-lg bg-white/70 px-2 py-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
                   data-testid="guest-warn-login-note"
                 >
                   {tr(
-                    '로그인 전에 1 백업 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요',
-                    'Save a 1 backup first — the backup file is how existing plans move over',
+                    '로그인 전에 1 백업 파일 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요',
+                    'Save a 1 backup file first — the backup file is how existing plans move over',
                   )}
                 </p>
               )}
@@ -730,43 +731,34 @@ export function SettingsScreen({
                   1
                 </span>
                 <Download size={15} aria-hidden="true" />
-                {backupBusy === 'export' ? tr('백업 만드는 중…', 'Preparing backup…') : tr('백업 저장', 'Save backup')}
+                {backupBusy === 'export' ? tr('백업 만드는 중…', 'Preparing backup…') : tr('백업 파일 저장', 'Save backup')}
               </button>
-              <div className="flex gap-1.5">
-                {dataMode === 'supabase' ? (
-                  <button
-                    type="button"
-                    disabled={linking}
-                    onClick={() => void linkGoogle()}
-                    className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-white py-2 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60"
-                    data-testid="guest-link-google"
-                    data-emphasis="secondary"
-                  >
-                    <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200">
-                      2
-                    </span>
-                    <GoogleGIcon size={15} />
-                    {linking ? tr('연결 중…', 'Linking…') : t('me.guestWarnCta')}
-                  </button>
-                ) : (
-                  <p
-                    className="flex flex-1 items-center px-0.5 text-[12px] font-semibold leading-snug text-[#7A5A12]"
-                    data-testid="guest-link-demo-note"
-                  >
-                    {/* v23.46 — 흰 상자에 두 줄로 들어가며 바로 위 본문('Google로 연결하면 이어지고…')과 같은 말을
-                        되풀이했다. 데모에서만 다른 사실(연결이 꺼져 있다)만 한 줄로 남긴다. */}
-                    {tr('데모에서는 계정 연결이 꺼져 있어요', 'Linking is off in this demo')}
-                  </p>
-                )}
+              {/* v23.166 ③ — 06a 펼침 배너 ↔ 아래 '백업·복원' 카드 동선 중복 정리(디자인·UI 개편 34탄 · Gemini·GPT).
+                  전에는 배너 안에 [2 Google로 로그인] 버튼을 따로 두어 아래 카드의 1→2→3 흐름과 겹쳤고, 카드에 있는 카카오 로그인은
+                  배너에 없었다. 이제 배너는 1단계 저장만 직접 맡고, 2 로그인(Google·카카오)·3 복원은 바로 아래 카드가 맡는다는 것을
+                  한 줄(누르면 카드로 이동)로 잇는다. 중복 버튼이 사라져 펼침 높이도 줄고 '나중에'는 위 '접기' 토글이 대신한다. */}
+              {dataMode === 'supabase' ? (
                 <button
                   type="button"
-                  onClick={() => setGuestWarnOpen(false)}
-                  className="min-h-[44px] rounded-xl bg-white px-3 py-2 text-[12px] font-bold text-[#7A5A12] ring-1 ring-[#F3D9A4]"
-                  data-testid="guest-warn-later"
+                  onClick={() => {
+                    document.getElementById('me-backup-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                  className="flex min-h-[32px] w-full items-center justify-center gap-1 px-1 text-center text-[12px] font-bold leading-snug text-[#7A5A12] underline underline-offset-2"
+                  data-testid="guest-warn-next"
                 >
-                  {t('me.guestWarnLater')}
+                  {tr("2 로그인(Google·카카오) → 3 복원은 아래 '백업·복원' 카드에서 이어서 해요", "Continue with 2 sign-in (Google · Kakao) → 3 restore in the 'Backup & restore' card below")}
                 </button>
-              </div>
+              ) : (
+                <p
+                  className="flex min-h-[32px] w-full items-center justify-center gap-1.5 px-0.5 text-[12px] font-semibold leading-snug text-[#7A5A12]"
+                  data-testid="guest-link-demo-note"
+                >
+                  {/* v23.46 — 흰 상자에 두 줄로 들어가며 바로 위 본문('Google로 연결하면 이어지고…')과 같은 말을
+                      되풀이했다. 데모에서만 다른 사실(연결이 꺼져 있다)만 한 줄로 남긴다. */}
+                  <Info size={13} className="shrink-0 text-[#7A5A12]" aria-hidden="true" />
+                  {tr('데모에서는 계정 연결이 꺼져 있어요', 'Linking is off in this demo')}
+                </p>
+              )}
             </div>
               </div>
             )}
@@ -871,7 +863,7 @@ export function SettingsScreen({
          * '백업 파일에서 복원'을 마이 상단 '백업·복원' 카드로 꺼내 노출한다. 게스트 저장 시트·
          * 로그인 직후 1회성 복원 안내가 가리키는 곳도 이 카드다(자동 이관은 계속 보류).
          */}
-        <section className="card p-3.5" data-testid="me-backup-card">
+        <section id="me-backup-section" className="card p-3.5" data-testid="me-backup-card">
           <div className="flex items-start gap-2.5">
             <span className="mt-0.5 shrink-0 text-brand">
               <Database size={17} />
@@ -1928,7 +1920,21 @@ export function SettingsScreen({
               </h2>
             </div>
             <ul className="mt-3 space-y-1.5 rounded-xl bg-[#FFF7F7] p-3 text-[12px] leading-relaxed text-[#8A2B2B]">
-              <li>· {tr(`내 일정 ${stats.plans}개와 장소 ${stats.items}곳이 모두 삭제돼요.`, `All ${stats.plans} plans and ${stats.items} places are deleted.`)}</li>
+              {/* v23.166 ① — 06b 1단계 카운트 실측(디자인·UI 개편 34탄 · Gemini): 전에는 stats.plans/items(예시 일정까지 합산한 전체)를
+                  '내 일정 3개와 장소 10곳'으로 적어, 06a 의 '내 일정 1개 · 모은 장소 1곳 + 예시 2개(장소 9곳)'와 어긋났다.
+                  이제 '내 일정' 줄은 ownPlans/ownItems 만 세고, 실제로 함께 지워지는 예시 일정은 별도 줄로 분명히 적는다. */}
+              {stats.ownPlans > 0 && (
+                <li data-testid="delete-count-line">
+                  · {stats.ownItems > 0
+                    ? tr(`내 일정 ${stats.ownPlans}개와 장소 ${stats.ownItems}곳이 모두 삭제돼요.`, `Your ${stats.ownPlans} ${stats.ownPlans === 1 ? 'plan' : 'plans'} and ${stats.ownItems} ${stats.ownItems === 1 ? 'place' : 'places'} are deleted.`)
+                    : tr(`내 일정 ${stats.ownPlans}개가 모두 삭제돼요.`, `Your ${stats.ownPlans} ${stats.ownPlans === 1 ? 'plan is' : 'plans are'} deleted.`)}
+                </li>
+              )}
+              {stats.samplePlans > 0 && (
+                <li data-testid="delete-sample-line">
+                  · {tr(`예시 일정 ${stats.samplePlans}개(장소 ${stats.sampleItems}곳)도 함께 지워져요.`, `Sample plans (${stats.samplePlans} · ${stats.sampleItems} places) are deleted too.`)}
+                </li>
+              )}
               <li>· {tr('체크리스트, N빵 정산 내역도 함께 사라져요.', 'Checklists and split-the-bill records go too.')}</li>
               <li>· {tr('공유 링크가 즉시 만료되어 친구도 볼 수 없어요.', 'Share links expire immediately, so friends lose access.')}</li>
               <li>· {tr('삭제된 데이터는 어떤 방법으로도 복구할 수 없어요.', 'Deleted data cannot be recovered in any way.')}</li>
@@ -1990,8 +1996,9 @@ export function SettingsScreen({
               {user.is_guest
                 ? tr('게스트 데이터를 영구 삭제하려면 아래에', 'To delete guest data for good, type')
                 : tr('계정을 영구 삭제하려면 아래에', 'To delete your account for good, type')}{' '}
-              <strong className="text-[#B92F2F]">{user.is_guest ? tr('삭제', 'DELETE') : tr('탈퇴', 'DELETE')}</strong>{' '}
-              {tr('를 입력해 주세요.', 'below.')}
+              {/* v23.166 ① — '삭제 를' 조사 앞 공백 제거(한국어는 조사를 붙여 쓴다 · 영어는 앞 공백을 영어 문자열에 둔다). */}
+              <strong className="text-[#B92F2F]">{user.is_guest ? tr('삭제', 'DELETE') : tr('탈퇴', 'DELETE')}</strong>
+              {tr('를 입력해 주세요.', ' below.')}
             </p>
             <input
               className="input mt-3"
@@ -2001,14 +2008,17 @@ export function SettingsScreen({
               autoComplete="off"
             />
             <div className="mt-4 flex gap-2">
-              <button type="button" className="btn-ghost flex-1" onClick={() => setStep(1)} disabled={deleting}>
+              {/* v23.166 01 — 2단계 빨간 버튼 '게스트 데이터 영구 / 삭제' 줄바꿈 해소(디자인·UI 개편 34탄 · Gemini):
+                  '이전'을 글자 폭만큼(px-4) 줄여 빨간 버튼에 폭을 넘기고, 빨간 버튼은 한 줄(whitespace-nowrap)로 둔다. */}
+              <button type="button" className="btn-ghost shrink-0 px-4" onClick={() => setStep(1)} disabled={deleting}>
                 {tr('이전', 'Back')}
               </button>
               <button
                 type="button"
                 disabled={confirmText.trim() !== (user.is_guest ? tr('삭제', 'DELETE') : tr('탈퇴', 'DELETE')) || deleting}
                 onClick={doDelete}
-                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#F2F4F6] disabled:text-[#4E5968] disabled:ring-1 disabled:ring-inset disabled:ring-[#DDE1E6]"
+                data-testid="delete-confirm-btn"
+                className="flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#F2F4F6] disabled:text-[#4E5968] disabled:ring-1 disabled:ring-inset disabled:ring-[#DDE1E6]"
               >
                 <Trash2 size={15} /> {deleting ? tr('삭제 중…', 'Deleting…') : user.is_guest ? tr('게스트 데이터 영구 삭제', 'Delete guest data for good') : tr('계정 영구 삭제', 'Delete account for good')}
               </button>

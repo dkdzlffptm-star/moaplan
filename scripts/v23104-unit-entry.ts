@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.165', BUILD_TAG);
-  ok(pkg.version === '0.8.165', pkg.version);
+  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
+  ok(pkg.version === '0.8.166', pkg.version);
   for (const name of ['verify:v23104:unit', 'verify:v23104', 'v23104-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

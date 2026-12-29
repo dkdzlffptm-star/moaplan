@@ -185,10 +185,11 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
              * v23.114 ② — 상단 보조문 1줄 압축(3자 공통: 접힌 페이월 밀도 높음). 혜택 목록은 바로 아래
              * 경계 상자·격자가 맡고, 여기서는 위치 한 줄(링크 하나로 일행과 함께)과 차이 한 단어(한도 없이)만 말한다.
              */}
-            {tr(
-              '링크 하나로 일행과 함께 — 팀 패스는 한도 없이',
-              'One link for your crew — Team Pass has no limits',
-            )}
+            {/* v23.166 ② — 320px 둘째 줄이 '— 팀 패스는 한도 없이'로 시작하던 대시 첫머리(Gemini) 정리:
+                앞 절과 대시를 한 덩어리(whitespace-nowrap)로 묶어 줄바꿈이 대시 뒤('—' / '팀 패스는 한도 없이')에서만 일어나게 한다.
+                innerText 는 그대로 '링크 하나로 일행과 함께 — 팀 패스는 한도 없이'. */}
+            <span className="whitespace-nowrap">{tr('링크 하나로 일행과 함께', 'One link for your crew')} —</span>{' '}
+            {tr('팀 패스는 한도 없이', 'Team Pass has no limits')}
           </p>
         </div>
         <button
@@ -391,7 +392,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {/* v23.165 ④ — 5째 칸(포토북)이 2열 폭을 쓰고도 오른쪽 절반이 비어 보이던 문제(Gemini):
                   라벨은 왼쪽 · 값은 오른쪽 끝에 두는 전폭 한 줄 행으로 분할하고(≤340 도 같음 · 320 은 원래 이 모양),
                   위 4칸과 구분되는 머리줄을 >340 에서만 옅은 실선으로 그어 준다(320 높이 544 계약 유지). */}
-              <li className="col-span-2 flex items-baseline justify-between gap-1 px-1 max-[340px]:col-span-1 min-[341px]:border-t min-[341px]:border-[#EEF1F5] min-[341px]:pt-1.5" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
+              {/* v23.166 02 — 5째 칸 가운데가 비어 보이던 리듬(Gemini)을 맞춘다: 라벨과 값을 양끝(justify-between)이 아니라
+                  가운데에 붙여(justify-center gap-1.5) 한 줄로 읽히게 한다. 320px 은 원래 모양 그대로. */}
+              <li className="col-span-2 flex items-baseline justify-center gap-1.5 px-1 max-[340px]:col-span-1 min-[341px]:border-t min-[341px]:border-[#EEF1F5] min-[341px]:pt-1.5" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
                 <span className="block shrink-0 truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('포토북 사진 담기', 'Photo book')}</span>
                 <span className="flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:leading-[18px]">
                   <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span>{' '}

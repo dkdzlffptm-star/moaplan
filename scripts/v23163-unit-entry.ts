@@ -1,11 +1,11 @@
 /**
- * v23.165 단위 검증 — 디자인·UI 개편 31탄 (무료·웹 범위).
+ * v23.166 단위 검증 — 디자인·UI 개편 31탄 (무료·웹 범위).
  *   ① 06b 비활성 [계속]·[영구 삭제] — 중립 회색 톤(#F2F4F6/#4E5968 6.46:1 · ring #DDE1E6) · cursor-not-allowed · 활성 시에만 빨강 · 체크/입력 전 안내 한 줄
  *   ② 05b sticky 헤더 경계 — 스크롤 시 1px 구분선(#DDE1E6)+옅은 그림자(흰 페이드 제거) · 320 대화상자 max-h 확대(dialogClassName)
  *   ③ 05b 320px — 상태 줄 화살표를 '출시 후' 문장 안으로(꼬리 0) · 비교표 행 leading 18px · gap-y-0.5 · footer/hint/note/meta 압축 · 약관 12불릿 그대로
  *   ④ 06a 번호 충돌 해소 — 배너 1·2(1/2·2/2 제거) · 본문 '1 백업 저장 → 2 Google 로그인 → 3 복원' · demo-02 두 단계(1 저장 → 2 복원, 안내 줄 번호 배지 제거)
  *   ⑤ 06 로그아웃↔임시 계정 삭제 구분 · 05c 정산 표 헤더 ₩ 단위
- *   ⑥ 버전 0.8.165 (v23.165) · SW moaplan-v23.165 · 검사 3종 등록
+ *   ⑥ 버전 0.8.166 (v23.166) · SW moaplan-v23.166 · 검사 3종 등록
  *
  *   npm run verify:v23163:unit
  */
@@ -96,12 +96,12 @@ check('④ 06a 번호 충돌 해소 — 배너 1·2(1/2·2/2 0) · 본문 1→2�
   const bAt = ss.indexOf('data-testid="guest-warn-backup"');
   const bBlock = ss.slice(bAt - 700, bAt + 500);
   ok(/>\s*\n\s*1\s*\n\s*<\/span>/.test(bBlock), '배너 저장 배지가 1 이 아니다');
-  const gAt = ss.indexOf('data-testid="guest-link-google"');
-  const gBlock = ss.slice(gAt - 700, gAt + 500);
-  ok(/>\s*\n\s*2\s*\n\s*<\/span>/.test(gBlock), '배너 Google 배지가 2 가 아니다');
-  ok(ss.includes("'로그인 전에 1 백업 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요'"), "로그인 전 안내가 '1 백업 저장' 이 아니다");
-  ok(i18n.includes('1 백업 저장 → 2 Google 로그인 → 3 복원.') && i18n.includes('1 Save a backup → 2 sign in with Google → 3 restore.') && !i18n.includes('1/2 백업 저장 → 2/2 Google 로그인 → 복원. 카카오'), '06a 본문 흐름이 1→2→3 이 아니다');
-  ok(i18n.includes('이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요. 1 백업 저장'), '본문 첫 문장(시트 요약 일치)이 깨졌다');
+  /* v23.166 ③ — 배너 2단계 Google 버튼은 카드와 중복이라 걷고, 2 로그인(Google·카카오) → 3 복원은 아래 카드 안내 한 줄이 맡는다. */
+  ok(!ss.includes('data-testid="guest-link-google"') && !ss.includes('data-testid="guest-warn-later"'), '배너에 중복 Google·나중에 버튼이 남았다');
+  ok(/data-testid="guest-warn-next"/.test(ss) && ss.includes("2 로그인(Google·카카오) → 3 복원은 아래 '백업·복원' 카드에서 이어서 해요"), '배너 2·3단계 안내 한 줄이 없다');
+  ok(ss.includes("'로그인 전에 1 백업 파일 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요'"), "로그인 전 안내가 '1 백업 파일 저장' 이 아니다");
+  ok(i18n.includes('1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원.') && i18n.includes('1 Save a backup file → 2 sign in (Google · Kakao) → 3 restore.') && !i18n.includes('1/2 백업 저장 → 2/2 Google 로그인 → 복원. 카카오'), '06a 본문 흐름이 1→2→3 이 아니다');
+  ok(i18n.includes('이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요. 1 백업 파일 저장'), '본문 첫 문장(시트 요약 일치)이 깨졌다');
   const dAt = ss.indexOf('data-testid="me-backup-login-demo-note"');
   const dBlock = ss.slice(dAt, dAt + 520);
   ok(!/>\s*\n\s*2\s*\n\s*<\/span>/.test(dBlock) && !/data-step/.test(dBlock), '데모 안내 줄에 번호 배지·data-step 이 남았다');
@@ -126,14 +126,14 @@ check("⑤ 06 로그아웃↔삭제 구분 두 줄 · 05c 정산 표 헤더 ₩ 
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.165 (v23.165) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.166 (v23.166) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.165' && pkg.version === '0.8.165', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.166' && pkg.version === '0.8.166', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23163:unit'] === 'string', 'verify:v23163:unit 미등록');
   ok(typeof scripts['verify:v23163'] === 'string', 'verify:v23163 미등록');
@@ -144,5 +144,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.165 (v23.165) · 검사 3종 등록 �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.165 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.166 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

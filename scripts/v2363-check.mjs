@@ -247,7 +247,7 @@ try {
     };
   });
   record(
-    "③ 확인 뒤 다시 저장 입구 하나(v23.165 ④ 계약 갱신) — '파일이 없으면 다시 저장' 링크 0 · '파일 저장 확인됨' 유지 · 주 버튼 '백업 파일 다시 저장' ≥44px · 넘침 0",
+    "③ 확인 뒤 다시 저장 입구 하나(v23.166 ④ 계약 갱신) — '파일이 없으면 다시 저장' 링크 0 · '파일 저장 확인됨' 유지 · 주 버튼 '백업 파일 다시 저장' ≥44px · 넘침 0",
     Boolean(again.confirmed) && /파일 저장 확인됨/.test(again.confirmed ?? '') && again.again === false && /백업 파일 다시 저장/.test(again.btn ?? '') && (again.btnH ?? 0) >= 44 && again.scrollW <= 390,
     `confirmed "${again.confirmed}" · again=${again.again} · btn "${again.btn}" ${again.btnH}px · scrollW=${again.scrollW}`,
   );
@@ -333,7 +333,7 @@ try {
   await enterGuest(pFb);
   await openMapOnPlan(pFb, /오사카/);
   await pFb.waitForTimeout(900);
-  /* v23.165 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
+  /* v23.166 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
      동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약(map-external-directions · googleRoute · 경유지 포함) 하나가 맡는다. */
   const fb = await pFb.evaluate(() => {
     const a = document.querySelector('[data-testid="map-external-directions"]');

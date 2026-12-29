@@ -137,7 +137,7 @@ try {
 
   await expandWarn(p);
   const open = await readBanner();
-  record('① 펼치면 본문·버튼이 나온다', open.body === true && /1 백업 저장 → 2 Google 로그인 → 3 복원/.test(open.bodyText ?? ''), (open.bodyText ?? '없음').slice(0, 60));
+  record('① 펼치면 본문·버튼이 나온다', open.body === true && /1 백업 파일 저장 → 2 로그인\(Google·카카오\) → 3 복원/.test(open.bodyText ?? ''), (open.bodyText ?? '없음').slice(0, 60));
   record('① 펼친 본문에 "카카오는 새 계정" 고지', /카카오 로그인은 새 계정으로 시작돼요/.test(open.bodyText ?? ''), (open.bodyText ?? '').slice(-40));
   record('① 펼친 데모 안내 한 줄', /데모에서는 계정 연결이 꺼져 있어요/.test(open.demoNote ?? ''), open.demoNote ?? '없음');
   /* v23.98 ① 계약 갱신 — 펼친 본문에 '1 백업 저장' 주 버튼(44px) 행이 생겨 265px → 285px 이하 */

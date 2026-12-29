@@ -837,7 +837,7 @@ export function HomeScreen({
             /* v23.114 ④ — 04b 홈 밀도: 3줄(제목+CTA / 상태 / 막대+3단계)이던 백업 카드를 1줄 인라인 띠로 슬림화.
                보이는 문구는 '게스트 일정 · 1/2 백업 저장 → 2/2 로그인 → 복원 · 백업 저장'으로 줄이고,
                자세한 상태 문구(아직 백업·마지막 백업)는 접근성 이름(aria-label·title)과 sr-only 로 그대로 유지한다. */
-            className="mt-2 flex w-full items-center gap-1 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1 text-left active:bg-[#F4F6F8] dark:border-white/10 dark:bg-white/5 dark:active:bg-white/10"
+            className="mt-2 flex w-full items-center gap-1 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1 text-left active:bg-[#F4F6F8] dark:border-white/10 dark:bg-white/5 dark:active:bg-white/10 relative after:absolute after:-inset-y-[6px] after:inset-x-0 after:content-['']"
             data-testid="home-guest-backup-nudge"
             aria-label={tr(`게스트 일정, 백업해 두면 안심이에요 — ${guestBackupStateText} · 1 백업 저장 → 2 로그인 → 3 복원`, `Guest plans — a backup keeps them safe — ${guestBackupStateText} · 1 save backup → 2 sign in → 3 restore`)}
             title={guestBackupStateText}
@@ -855,7 +855,20 @@ export function HomeScreen({
                   점을 6px 로 키우고 — 1 저장: 완료 초록 #2E9E6B / 확인 전 노랑 #B07A00 / 전 브랜드(지금 할 일),
                   2 로그인: 백업 확인 뒤 브랜드(다음 할 일) 아니면 회색 #9AA5B3,
                   3 복원: 항상 회색 #9AA5B3(게스트 화면에서는 남은 단계). */}
-              <span className="flex w-[24px] shrink-0 items-center gap-[3px]" aria-hidden="true" data-testid="home-guest-backup-bar">
+              {/* v23.166 ④ — 04b 진행 점 3개 무라벨(Gemini) 보완: 점 무리는 시각 장식이지만 지금 몇 단계인지 접근성 이름으로 말한다.
+                  보이는 높이는 그대로 두고 after ±6px 로 누름 영역을 44px 이상으로 넓혔다. */}
+              <span
+                className="flex w-[24px] shrink-0 items-center gap-[3px]"
+                role="img"
+                data-testid="home-guest-backup-bar"
+                aria-label={
+                  lastBackupAt
+                    ? lastBackupConfirmed
+                      ? tr('진행 3단계 중 1 백업 확인됨 · 2 로그인 · 3 복원 남음', 'Step 1 of 3 confirmed · 2 sign in · 3 restore left')
+                      : tr('진행 3단계 중 1 백업 저장 확인 전', 'Step 1 of 3 backup saved — unconfirmed')
+                    : tr('진행 3단계 중 1 백업 파일 저장 차례', 'Step 1 of 3 — save a backup next')
+                }
+              >
                 <span
                   data-seg="1"
                   className={`h-[6px] w-[6px] flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#B07A00]') : 'bg-brand'}`}

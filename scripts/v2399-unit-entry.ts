@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.165', BUILD_TAG);
-  ok(pkg.version === '0.8.165', pkg.version);
+  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
+  ok(pkg.version === '0.8.166', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -148,7 +148,7 @@ check("⑦ 게스트 이전 안내 재노출 — 공유 시트 share-guest-trans
   ok(/inline-flex min-h-\[32px\] shrink-0 items-center gap-0\.5 rounded-full bg-white px-2\.5 text-\[12px\] font-bold text-brand ring-1 ring-brand-200 active:bg-brand-50"[\s\S]*?data-testid="share-store-reopen"/.test(ps), '공유 시트 재진입 버튼이 32px 로 바뀌지 않았다');
   ok(/flex min-w-0 flex-1 items-start gap-1 text-\[12px\] font-semibold leading-snug text-\[#7A5A12\]"[\s\S]{0,80}data-testid="share-store-note"/.test(ps), 'share-store-note(v23.100 통합 상자)가 없다');
   const st = code('src/components/SettingsScreen.tsx');
-  ok(/data-testid="guest-warn-login-note"/.test(st) && /로그인 전에 1 백업 저장을 먼저/.test(st), '마이 로그인 직전 안내가 없다');
+  ok(/data-testid="guest-warn-login-note"/.test(st) && /로그인 전에 1 백업 파일 저장을 먼저/.test(st), '마이 로그인 직전 안내가 없다');
   return 'share-guest-transfer(통합 상자·백업 전/후) + 32px 백업·복원 안내(share-store-reopen) · share-store-note 12px · guest-warn-login-note';
 });
 

@@ -145,7 +145,7 @@ try {
   const meBody = await p.evaluate(() => (document.querySelector('[data-testid="guest-warning-body"]')?.innerText ?? '').replace(/\s+/g, ' ').trim());
   record(
     "① 마이 배너 — 로그인 안내가 '1/2 백업 파일을 저장하고 2/2 Google로 로그인한 뒤 … 복원' 흐름과 일치 · 카카오 새 계정 · 자동 이관 표현 0",
-    /1 백업 저장 → 2 Google 로그인 → 3 복원/.test(meBody) &&
+    /1 백업 파일 저장 → 2 로그인\(Google·카카오\) → 3 복원/.test(meBody) &&
       /카카오 로그인은 새 계정으로 시작돼요/.test(meBody) && !/지금 일정 그대로 이어지고/.test(meBody), /* v23.90 ② 슬림화 문구 */
     meBody.slice(0, 120),
   );
@@ -208,7 +208,7 @@ try {
     }
     const s = await readSheet();
     const foldOk = s.fold === null || (s.foldText === '로그인 — 백업 파일을 저장한 뒤에 눌러요' && !/[12]\/2/.test(s.foldText));
-    /* v23.165 ④ — 경로 줄 번호 표식도 1/2·2/2 로 통일(::before 1·2 제거). */
+    /* v23.166 ④ — 경로 줄 번호 표식도 1/2·2/2 로 통일(::before 1·2 제거). */
     const pathOk = /^다운로드 › moaplan-backup-날짜\.json 마이 › '백업 파일에서 복원'$/.test(s.pathText ?? '');
     const okSheet =
       Boolean(s) && s.barSegs === 3 &&
@@ -220,10 +220,10 @@ try {
       /^백업 파일 저장$/.test(s.backup?.text ?? '') &&
       foldOk && pathOk &&
       /복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료/.test(s.bodyText) &&
-      s.count12 === 0 && s.count22 === 0 && /* v23.165 02 — 단계 칩 한 곳만(경로·버튼 번호 배지 0 · 경로는 아이콘 두 줄) */
+      s.count12 === 0 && s.count22 === 0 && /* v23.166 02 — 단계 칩 한 곳만(경로·버튼 번호 배지 0 · 경로는 아이콘 두 줄) */
       s.scrollH <= s.clientH + 1 && s.h <= 743 && s.scrollW <= w;
     record(
-      `② ${w}px — 게스트 시트 토큰 압축: 보이는 1/2 1곳(단계 칩) · 2/2 1곳(단계 칩) — v23.165 02 번호 배지 정리 · 다음 할 일 숫자 배지 0 · 접기 요약 토큰 0 · h ≤ 743 · 스크롤 0 · 넘침 0`,
+      `② ${w}px — 게스트 시트 토큰 압축: 보이는 1/2 1곳(단계 칩) · 2/2 1곳(단계 칩) — v23.166 02 번호 배지 정리 · 다음 할 일 숫자 배지 0 · 접기 요약 토큰 0 · h ≤ 743 · 스크롤 0 · 넘침 0`,
       okSheet,
       s ? `h=${s.h} scroll=${s.scrollH}/${s.clientH} · 1/2×${s.count12} · 2/2×${s.count22} · steps "${s.steps?.text}" · next "${s.next?.text}" (step=${s.next?.step} icon=${s.nextHasIcon}) · fold "${s.foldText}" · path "${s.pathText}" · scrollW=${s.scrollW}` : '시트 없음',
     );

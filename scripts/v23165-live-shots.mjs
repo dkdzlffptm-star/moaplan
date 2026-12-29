@@ -388,7 +388,6 @@ try {
       MM.title?.text === 'Day 1 동선 지도' && MM.title?.cw === 81 && MM.title?.sw === 81 && /^직선 약 \d+(\.\d+)?(km|m)$/.test(MM.stat?.aria ?? '') && MM.segs >= 1 && MM.fade?.w === 64 && (MM.segs <= 1 || MM.fade?.visible === 'true' || MM.fade?.visible === 'false') && MM.scrollW <= w,
       `title cw/sw ${MM.title?.cw}/${MM.title?.sw} · stat "${MM.stat?.text}" aria "${MM.stat?.aria}" · segs ${MM.segs} · fade=${JSON.stringify(MM.fade)} hintRight=${MM.hintRight} · scrollW=${MM.scrollW}`,
     );
-  }
 
     /* v23.165 ③ — 구간 칩 두 줄('직선 약 450m' / '도보 약 7~8분') · 360 에서 두 칩 모두 힌트·페이드에 가리지 않음 */
     rec(

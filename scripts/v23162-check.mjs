@@ -1,5 +1,5 @@
 /**
- * v23.165 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 30탄(무료·웹).
+ * v23.166 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 30탄(무료·웹).
  *   ① 06a — 고객센터 '결제·환불 정책'(옛 '환불·구독 정책' 0) · 고급 펼침 화살표 ▲(rotate-180 · 180°)
  *   ② 06b 게스트 삭제 모달 — 비활성 [계속] opacity 1 · #F6E3E4 바탕 · #7A2A2A 글씨 · 대비 ≥ 7:1
  *   ③ 06a↔게스트 저장 시트 — 게스트 안내 첫 문장 글자 그대로 일치
@@ -7,7 +7,7 @@
  *   ⑤ 05b 320px — 제목 1줄(외톨이 0) · 보조문 2줄 균형 · 비교표 4행 완전 노출(전 1행) · 한 줄 칸(h16) · 넘침 0 · '데모용' 고지
  *   ⑥ 03-map-multi — '직선 약 37.8km'(390·360 · aria 동일) · 제목 81/81 · 행 넘침 0
  *   ⑦ 영문 로케일 — 'Payment and refund policy'
- *   ⑧ 마이 버전 0.8.165 (v23.165) · pageerror 0
+ *   ⑧ 마이 버전 0.8.166 (v23.166) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23162
  */
@@ -150,7 +150,7 @@ try {
   const SENT = '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요';
   record(
     '③ 06a↔게스트 저장 시트 문구 일치 — 배너 본문 첫 문장 = 시트 요약 문장(글자 그대로) · 1/12→2/2 흐름·카카오 한 줄 유지',
-    T.body.startsWith(SENT) && SH.summary === SENT && /1 백업 저장 → 2 Google 로그인 → 3 복원/.test(T.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(T.body) && SH.scrollW <= 390,
+    T.body.startsWith(SENT) && SH.summary === SENT && /1 백업 파일 저장 → 2 로그인\(Google·카카오\) → 3 복원/.test(T.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(T.body) && SH.scrollW <= 390,
     `banner "${T.body.slice(0, 60)}…" · sheet "${SH.summary}"`,
   );
   await p.keyboard.press('Escape').catch(() => undefined);
@@ -174,7 +174,7 @@ try {
   });
   await shot(p, '02-me-guest-delete-modal-390');
   record(
-    '② 06b 비활성 [계속] — v23.165 ① 계약 갱신: 중립 회색 rgb(242,244,246) · rgb(78,89,104) · 대비 ≥ 4.5(6.45) · ring #DDE1E6 · h 46',
+    '② 06b 비활성 [계속] — v23.166 ① 계약 갱신: 중립 회색 rgb(242,244,246) · rgb(78,89,104) · 대비 ≥ 4.5(6.45) · ring #DDE1E6 · h 46',
     Boolean(DM) && DM.disabled === true && DM.opacity === 1 && DM.bg === 'rgb(242, 244, 246)' && DM.color === 'rgb(78, 89, 104)' && (DM.contrast ?? 0) >= 4.5 && /rgb\(221, 225, 230\)/.test(DM.ring ?? '') && DM.h === 46,
     DM ? `disabled=${DM.disabled} bg=${DM.bg} color=${DM.color} opacity=${DM.opacity} contrast=${DM.contrast} h=${DM.h}` : '모달 없음',
   );
@@ -255,9 +255,9 @@ try {
   await shot(p, '05-paywall-320-firstscreen');
   const fullRows = P3.rows.filter((r) => r.full).length;
   record(
-    "⑤ 05b 320px 첫 화면 — 제목 1줄('이 일정 하나, 팀 패스 30일' · 외톨이 0) · 보조문 2줄 균형('—' 시작 줄 · 외톨이 0) · 비교표 4행 완전 노출(전 1행 · h16 한 줄 칸) · 넘침 0",
+    "⑤ 05b 320px 첫 화면 — 제목 1줄('이 일정 하나, 팀 패스 30일' · 외톨이 0) · 보조문 2줄 균형(v23.166 ②: 첫 줄 '…함께 —' 끝 대시 · 둘째 줄 '팀 패스는 한도 없이' · 대시 첫머리 0) · 비교표 4행 완전 노출(전 1행 · h16 한 줄 칸) · 넘침 0",
     (P3.h2?.lines.length ?? 0) === 1 && /팀패스30일/.test(((P3.h2?.lines ?? [''])[0] ?? '').replace(/\s+/g, '')) && P3.h2?.fs === '17px' &&
-      P3.sub?.lines.length === 2 && (P3.sub?.lines[1] ?? '').length >= 6 && !/^[^—]+$/.test(P3.sub?.lines[1] ?? '') &&
+      P3.sub?.lines.length === 2 && /—$/.test(P3.sub?.lines[0] ?? '') && (P3.sub?.lines[1] ?? '').length >= 6 && !/—/.test(P3.sub?.lines[1] ?? '') &&
       fullRows === 5 && P3.rows[0]?.h === 18 && P3.rows.every((r) => r.h === 18) && P3.scrollW <= 320 && (P3.dlgSW ?? 9) <= (P3.dlgCW ?? 0) && /누르면 바로 켜져요 · 데모용/.test(P3.note ?? ''),
     `h2 ${JSON.stringify(P3.h2?.lines)} fs=${P3.h2?.fs} · sub ${JSON.stringify(P3.sub?.lines)} · rows full ${fullRows}/5 h=${P3.rows.map((r) => r.h).join(',')} · note "${P3.note}" · scrollW=${P3.scrollW}`,
   );
@@ -310,8 +310,8 @@ try {
   await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1200);
   { const a2 = p.getByTestId('me-advanced-toggle').first(); if (await a2.count()) { await a2.click().catch(() => undefined); await p.waitForTimeout(600); } }
-  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.165 (v23.165)');
-  record(`⑧ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.165' && PKG_TAG === 'v23.165' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
+  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.166 (v23.166)');
+  record(`⑧ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.166' && PKG_TAG === 'v23.166' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
   record('⑨ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
   await ctx.close();
 
@@ -351,5 +351,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.165 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.166 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
