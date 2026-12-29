@@ -854,6 +854,26 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.162 (0.8.162) — 2026-12-29 19:32 정기 회차 · **디자인·UI 개편 30탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-29 10:32 UTC(19:32 KST) 정기 회차 `runs/20261229T103241Z` · handoff `🎨-모아플랜-디자인-ui-개편-30탄-v23-162` · 사용자 12-26 05:28 · 목표 9.5 · 가중 20/40/40 · 무료·웹 범위 |
+| 기준선 | v23.161(0.8.161) 3자 가중 7.94 · 단순 7.90 · Gemini 7.7 / GPT-6 Luna 8.0 / Haiku 5.5 8.0 · 목표 9.5까지 −1.56 |
+| ① 고객센터 '결제·환불 정책' + 고급 화살표 ▲ | **i18n.ts** `me.refund` '결제·환불 정책' / EN 'Payment and refund policy' · **SettingsScreen.tsx** ChevronDown + `advancedOpen ? 'rotate-180'`(닫힘 ▼ · 펼침 ▲) |
+| ② 05b 페이월 닫기(X) 고정 + 320px | **ProModal.tsx** 헤더 `sticky -top-5 z-10 -mx-5 -mt-5 ... px-5 pt-5`(+ `headerStuck` scrollTop>2 8px 그라데이션 · `data-testid="pro-sticky-header"`) → 390 펼침 헤더 top = 대화상자 top · X 67~101 · 12불릿 전부 노출 · 549/743 유지. 320: h2 `text-balance max-[340px]:text-[17px]` 1줄 · 보조문 text-balance 2줄 · `max-[340px]:flex justify-between` 한 줄 칸 h16 · `max-[340px]:gap-y-1` → 라이브 320 5행 완전 노출 |
+| ③ 03-map-multi '직선 약 753m' | **RouteMap.tsx** stat prefix '총 '→'직선 약 ' · aria 동일 · gap-1.5→gap-1 · before:mr-1→before:mr-0.5 · 알약 px-2.5→px-2 → 제목 81/81(390·360) 말줄임 0 |
+| ④ 06b 비활성 대비 + 06a↔시트 문구 | disabled `bg-[#F6E3E4] text-[#7A2A2A] ring-1 ring-inset ring-[#E6C2C5]`(7.77:1 · 옛 opacity-40 1.3:1) ×2(계속·영구 삭제) · `me.guestWarnBody` 첫 문장 = 저장 시트 요약 문장(글자 그대로 · ko 103자 3줄 63px) |
+| ⑥ 버전 | `0.8.162 (v23.162)` · SW `moaplan-v23.162` |
+| 검증 | typecheck · build:demo+verify:directions **26/26** · verify:ui **42/0** · verify:qa **49/0** · 단위 회귀 **128종 실패 0**(신규 verify:v23162:unit 19/19) · 화면 회귀 **125종 125/125**(신규 verify:v23162 12/12) · build:pages:demo+verify:pages **44/0** · prod build+verify:v2334 **13/13** · verify:invite **47/47** · 라이브 v23162-live-shots **42/42**(게스트 204) · directions:live **17/17** · verify:accounts --sweep **7/7** |
+| 분할 누적 | 단위 **17r3 1,900/1,900**(475×4 · seed 0x17a3 · 1·2차 3,800 제외 풀 18,637 · A01 303·A02 124·A03 113·A04 19·A05 568·A06 166·A07 100·A08 64·A09 82·A11 36·A12 40·A13 285 → 17r 누적 5,700/22,437) · A10 **26r4 180/180**(91+89 · 141s·142s · rls 126·rpc 25·limit 29 · seed 0x26a4 · 1~3차 540 제외 잔여 464 중 180 → 26r 누적 720/1,004) |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 26r4·라이브 42건 게스트 204 · sweep |
+| 배포 | 소스 `b6cfa57` → Vercel `assets/index-QqovxqRf.js` · gh-pages `assets/index-NKBqFd-i.js` · 둘 다 0.8.162 (v23.162) · SW `moaplan-v23.162` |
+| 교차검증 | Gemini 코드 리뷰(gemini-3.8-flash 503×3 → 3.5-flash-lite 폴백 · 43.9s · 3,116자) 지적 4건 — 실측 확인 후 실제 결함 0(헤더 pb 누락 주장: 높이 549/743 불변 · 대비 주장: 실측 7.77:1 ≥4.5 · 320 한 줄 칸 넘침 주장: scrollW 320·cw=sw · aria 공백 주장: aria == 표시 == '직선 약 753m') |
+| 외부 평가 | Gemini **7.8**(8.2/8.3/7.7/7.5/7.3 · 1차 7.7 → 2차 확정 7.8 · +0.1) · GPT-6 Luna **8.1**(8.1/8.5/8.4/7.8/7.2 · +0.1) · Claude Haiku 5.5 **7.1**(7.2/7.5/7.8/7.6/5.5 · −0.9) → **공식 가중 7.64**(7.94 → −0.30) · 단순 7.67(−0.23) · 목표 9.5까지 −1.86 |
+| 다음 후보 | v23.163: ① (Gemini) 06b 비활성 [계속]이 활성 버튼처럼 보임 → 중립 회색 톤·체크 전 안내 ② (Gemini) 05b-320 하단 '카톡 투표…' 줄 페이드 절단·상태 줄 화살표 꼬리 ③ (Gemini) 05b sticky 아래 견본 버튼 줄 잘림 → 1px 구분선/넓은 페이드 ④ (Gemini) 위치 공유 옆 무라벨 지구본 토글 오독 ⑤ (Gemini) 06a 펼침 배너(1/2·2/2)↔카드(1·2·2·3) 번호 충돌 ⑥ (Gemini) 05c 표 헤더 ₩ 단위 · 06 로그아웃 문구와 삭제 차이 |
+| 산출물 | `qa-results/external_ai_evaluation_v23162.md` · `.v23162_eval_prompt_b1/b2/text.md(+.pdf)` · `.v23162_eval_gemini_b1.md`/`_b2.md` · `_gpt6luna.md` · `_haiku55.md` · `.v23162_review_out.md` · `qa-results/v23162-live-1x/`(20장) · `qa-results/v23162-live/raw/`(26장) · `v23162-live-1x-jpg/`(20장) · `round17b3-c1..c4.json` · `a10-r26b4-c1/c2.json` |
+
 ## v23.161 (0.8.161) — 2026-12-29 16:32 정기 회차 · **디자인·UI 개편 29탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
