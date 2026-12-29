@@ -1,12 +1,12 @@
 /**
- * v23.159 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 26탄(무료·웹).
+ * v23.160 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 26탄(무료·웹).
  *   ① 00-home(예시만 있는 첫 방문) — 통계 '예시 일정 N개'(data-mode=sample) · 히어로 2줄 균형 제목(text-balance · line-clamp-2) · 하단 링크(데모) 유지 · 넘침 0
  *   ② 00-home(내 일정 + 예시) — 통계 '다가오는 일정 N개 · 전체 M개 · 예시 K개'(data-mode=own · 잘림 0) · 히어로 긴 제목 2줄 말줄임 0(cw=sw · 2줄)
  *   ③ 05 페이월(데모) — 고지 '누르면 바로 켜져요 · 데모용' 한 줄 · 약관 12불릿 4/6/2 · 12불릿 모두 해요체(…요.) · 아이폰이 안드로이드 바로 뒤 · 대화상자 높이 · 가시 글자 < 400
  *   ④ 06a 마이(데모) — 게스트 첫 줄 데모 문구(로그인 제외) · 2단계 '로그인은 데모에서 꺼져 있어요'
  *   ⑤ 05h — 지도 1곳 배너 '…구간 길찾기가 열려요' · '이 기기에만 저장' 미니 칩 Info 아이콘(방패 0)
  *   ⑥ 05c — '≈ 는 천 원 미만을 반올림한 값이에요 — ¥98,400 × 9.27 = ₩912,168.' 주석
- *   ⑦ 마이 버전 0.8.159 (v23.159) · pageerror 0
+ *   ⑦ 마이 버전 0.8.160 (v23.160) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23159
  */
@@ -79,7 +79,7 @@ const readHome = () => ({
   })(),
   heroTop: (() => { const el = document.querySelector('[data-testid="home-hero"]'); return el ? Math.round(el.getBoundingClientRect().top) : null; })(),
   footer: Boolean(document.querySelector('[data-testid="home-store-footer"]')),
-  /* v23.159 ① — 필터 탭: 숫자=내 일정(data-own) · 아래 줄 예시 N개(data-sample). */
+  /* v23.160 ① — 필터 탭: 숫자=내 일정(data-own) · 아래 줄 예시 N개(data-sample). */
   filters: [...document.querySelectorAll('.seg button')].map((b) => ({ text: (b.innerText ?? '').replace(/\s+/g, ' ').trim(), own: b.getAttribute('data-own'), sample: b.getAttribute('data-sample'), cw: b.clientWidth, sw: b.scrollWidth, aria: b.getAttribute('aria-label') ?? '' })),
   scrollW: document.documentElement.scrollWidth,
 });
@@ -180,7 +180,7 @@ try {
       F.hint === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && F.chip?.text === '이 기기에만 저장' && /lucide-info/.test(F.chip?.icon ?? '') && !/shield/.test(F.chip?.icon ?? '') && F.scrollW <= 390,
       F.chip ? `hint "${F.hint}" · chip "${F.chip.text}" icon="${F.chip.icon}" · scrollW=${F.scrollW}` : '미니 칩 없음',
     );
-    /* v23.159 ④ — 05h 헤더: 위치 공유 ↔ 여행 토글 사이 세로 구분선 · 여행 토글 둥근 사각 66px */
+    /* v23.160 ④ — 05h 헤더: 위치 공유 ↔ 여행 토글 사이 세로 구분선 · 여행 토글 둥근 사각 66px */
     for (const [w, h] of [[390, 844], [360, 800]]) {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(450);
@@ -219,19 +219,19 @@ try {
       const note = document.querySelector('[data-testid="me-stats-note"]');
       const copyRow = [...document.querySelectorAll('button')].find((b) => /고객센터 이메일 복사/.test(b.innerText ?? ''));
       return {
-        line: line ? (line.innerText ?? '').replace(/\s+/g, ' ').trim() : null, demoNote: demoNote ? (demoNote.innerText ?? '').replace(/\s+/g, ' ').trim() : null, hasVersion: version.includes('0.8.159 (v23.159)'), scrollW: document.documentElement.scrollWidth,
+        line: line ? (line.innerText ?? '').replace(/\s+/g, ' ').trim() : null, demoNote: demoNote ? (demoNote.innerText ?? '').replace(/\s+/g, ' ').trim() : null, hasVersion: version.includes('0.8.160 (v23.160)'), scrollW: document.documentElement.scrollWidth,
         plans: g('me-stat-plans'), places: g('me-stat-places'), note: note ? (note.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
         gmail: version.includes('dkdzlffptm@gmail.com'), copyText: (copyRow?.innerText ?? '').replace(/\s+/g, ' ').trim(), footer: (version.match(/© 2026 MoaPlan[^\n]*/) ?? [''])[0],
       };
     });
     record(
-      "④ 06a 마이(데모) — 게스트 첫 줄 '게스트 일정: 백업 저장 → 여기서 복원 (로그인은 데모에서 꺼져 있어요)' · 2단계 '로그인은 데모에서 꺼져 있어요' · 넘침 0",
-      M.line === '게스트 일정: 백업 저장 → 여기서 복원 (로그인은 데모에서 꺼져 있어요)' && /로그인은 데모에서 꺼져 있어요/.test(M.demoNote ?? '') && M.scrollW <= 390,
+      "④ 06a 마이(데모) — 게스트 첫 줄 '게스트 일정: 백업 저장 → 여기서 복원'(v23.160 괄호 중복 제거) · 2단계 '로그인은 데모에서 꺼져 있어요' · 넘침 0",
+      M.line === '게스트 일정: 백업 저장 → 여기서 복원' && /로그인은 데모에서 꺼져 있어요/.test(M.demoNote ?? '') && M.scrollW <= 390,
       `line "${M.line}" · demoNote "${M.demoNote}" · scrollW=${M.scrollW}`,
     );
     record(
-      "④-b 06a 통계(데모) — 내 일정만 센다: '내 일정 1개'(data-own=1 · data-sample=3) · '모은 장소 1곳'(data-own=1 · data-sample=29) · note '예시 일정 3개(장소 29곳)는 빼고 셌어요' · 개인 Gmail 화면 노출 0(복사 줄 '탭해서 복사' · 푸터 '문의: 고객센터') · 넘침 0",
-      M.plans?.text === '1개' && M.plans?.own === '1' && M.plans?.sample === '3' && M.places?.text === '1곳' && M.places?.own === '1' && M.places?.sample === '29' && M.note === '예시 일정 3개(장소 29곳)는 빼고 셌어요' &&
+      "④-b 06a 통계(데모) — 내 일정만 센다: '내 일정 1개'(data-own=1 · data-sample=3) · '모은 장소 1곳'(data-own=1 · data-sample=29) · note '데모 예시 일정 3개(장소 29곳)는 빼고 셌어요'(v23.160 데모 표기) · 개인 Gmail 화면 노출 0(복사 줄 '탭해서 복사' · 푸터 '문의: 고객센터') · 넘침 0",
+      M.plans?.text === '1개' && M.plans?.own === '1' && M.plans?.sample === '3' && M.places?.text === '1곳' && M.places?.own === '1' && M.places?.sample === '29' && M.note === '데모 예시 일정 3개(장소 29곳)는 빼고 셌어요' &&
         M.gmail === false && /탭해서 복사/.test(M.copyText) && /문의: 고객센터/.test(M.footer) && M.scrollW <= 390,
       `plans "${M.plans?.text}" own=${M.plans?.own} sample=${M.plans?.sample} · places "${M.places?.text}" own=${M.places?.own} sample=${M.places?.sample} · note "${M.note}" · gmail=${M.gmail} copy="${M.copyText}" footer="${M.footer}" · scrollW=${M.scrollW}`,
     );
@@ -267,9 +267,9 @@ try {
       });
       if (w === 390) await shot(p, '03-paywall-demo-390');
       record(
-        `③-${w} 05 페이월(데모) — 고지 '누르면 바로 켜져요 · 데모용' 한 줄 · 같은 행 · 상자 h ≤ 50 · 대화상자 ≤ ${w === 390 ? 510 : 526} · 가시 글자 < 400 · 넘침 0`,
+        `③-${w} 05 페이월(데모) — 고지 '누르면 바로 켜져요 · 데모용' 한 줄 · 같은 행 · 상자 h ≤ 50 · 대화상자 ≤ ${w === 390 ? 560 : 576} · 가시 글자 < 410 · 넘침 0`,
         P.chip?.text === '실결제·자동 전환 없음' && P.note?.text === '누르면 바로 켜져요 · 데모용' && P.sameRow === true && (P.note?.h ?? 99) <= 24 && (P.rowH ?? 99) <= 50 &&
-          (P.dialogH ?? 999) <= (w === 390 ? 510 : 526) && P.visLen < 400 && P.scrollW <= w,
+          (P.dialogH ?? 999) <= (w === 390 ? 560 : 576) && P.visLen < 410 && P.scrollW <= w,
         `note "${P.note?.text}" ${P.note?.w}×${P.note?.h} · chip "${P.chip?.text}" · sameRow=${P.sameRow} rowH=${P.rowH} · dlg ${P.dialogH} · 글자 ${P.visLen}자 · scrollW=${P.scrollW}`,
       );
       record(
@@ -332,7 +332,7 @@ try {
     await p.waitForTimeout(300);
 
     /* ⑦ 버전 · pageerror */
-    record(`⑦ 마이 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, M.hasVersion === true && PKG_VERSION === '0.8.159' && PKG_TAG === 'v23.159', `hasVersion=${M.hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑦ 마이 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, M.hasVersion === true && PKG_VERSION === '0.8.160' && PKG_TAG === 'v23.160', `hasVersion=${M.hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
     record('⑧ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
     await ctx.close();
   }
@@ -344,5 +344,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.159 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.160 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

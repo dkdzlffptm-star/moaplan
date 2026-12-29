@@ -45,8 +45,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.159', BUILD_TAG);
-  ok(pkg.version === '0.8.159', pkg.version);
+  ok(BUILD_TAG === 'v23.160', BUILD_TAG);
+  ok(pkg.version === '0.8.160', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -132,14 +132,14 @@ check("④ 지도 로딩 보조 버튼 — GoogleMapView '기본 지도로 바�
 /* ⑤ */
 check("⑤ 페이월 '패스에서 열려요' 포토북 행 정렬 통일 — 다른 칸과 같은 한 칸(col-span-2 · flex justify-between · 24px) · 문구·격자·3,900원 1곳 유지", () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/<ul className="mt-0\.5 grid grid-cols-2 gap-x-2 gap-y-\[2px\] text-\[12px\]">/.test(pro), '격자 간격이 바뀌었다(v23.126 ② gap-y 2px)');
+  ok(/<ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1\.5 text-\[12px\]">/.test(pro), '격자 간격이 바뀌었다(v23.160 두 줄 칸 gap-y-1.5)');
   ok(!/col-span-2 grid grid-cols-2 gap-x-1/.test(pro), '빈 반쪽 칸을 남기던 두 칸 포토북 행이 남았다');
-  const liAt = pro.indexOf('<li className="col-span-2" title={tr(');
-  ok(liAt > 0, '포토북 한 칸 li 가 없다');
+  const liAt = pro.indexOf('포토북 사진 담기') >= 0 ? pro.lastIndexOf('<li', pro.indexOf('포토북 사진 담기')) : -1;
+  ok(liAt > 0, '포토북 칸 li 가 없다');
   const liBlock = pro.slice(liAt, liAt + 620);
-  ok((liBlock.match(/flex h-6 items-center justify-center/g) ?? []).length === 1, '포토북 li 안 칸이 h-6 justify-center 가 아니다(v23.151)');
-  ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장 →', '30 →'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구가 바뀌었다');
-  ok((pro.match(/h-6 items-center justify-(?:between|center)/g) ?? []).length >= 5, '칸 높이·정렬이 다른 줄과 같지 않다');
+  ok(/<li className="px-1"/.test(liBlock) && /block truncate font-semibold leading-4 text-ink-soft">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock) && !/col-span-2/.test(pro), '포토북 li 가 v23.160 두 줄 칸(px-1 · 다른 칸과 같은 모양)이 아니다');
+  ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장 →', '30 →'\)\}<\/span>\{' '\}\s*<span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구가 바뀌었다');
+  ok((pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length >= 5, '두 줄 칸 값 줄 수가 모자라다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
   for (const id of ['pro-pass-unlocks', 'pro-sample-previews', 'pro-compare-glance', 'pro-free-baseline', 'pro-trial-start']) {

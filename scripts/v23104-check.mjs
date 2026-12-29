@@ -139,7 +139,7 @@ try {
       const stripOk = !H.strip || ((H.strip?.bottom ?? 9999) <= (H.filter?.top ?? 0) + 2);
       record(
         (w === 390 ? '①-1 390px' : '①-2 360px') + " — 00-home 헤더 다이어트: 날짜·일정 수 한 줄(같은 줄) → 제목 → 부제(h≤16) → (라이브)예시 안내 → 필터, 히어로 카드가 첫 화면 위쪽(top≤300) · 넘침 0",
-        Boolean(H.dateText && H.stats && H.h1 && H.purpose && H.hero) && sameRow && /월|일/.test(H.dateText?.text ?? '') && (/* v23.159 ② — 예시만 있는 첫 방문은 '예시 일정 N개' 로 따로 센다. */ (/^예시 일정 \d+개$/.test(H.stats?.text ?? '') && H.statsMode === 'sample') || (/다가오는/.test(H.stats?.text ?? '') && /전체/.test(H.stats?.text ?? ''))) &&
+        Boolean(H.dateText && H.stats && H.h1 && H.purpose && H.hero) && sameRow && /월|일/.test(H.dateText?.text ?? '') && (/* v23.160 ② — 예시만 있는 첫 방문은 '예시 일정 N개' 로 따로 센다. */ (/^예시 일정 \d+개$/.test(H.stats?.text ?? '') && H.statsMode === 'sample') || (/다가오는/.test(H.stats?.text ?? '') && /전체/.test(H.stats?.text ?? ''))) &&
           (H.purpose?.top ?? 0) >= (H.h1?.bottom ?? 0) - 1 && (H.purpose?.h ?? 99) <= 16 && stripOk && (H.filter?.bottom ?? 9999) <= (H.hero?.top ?? 0) + 8 &&
           (H.hero?.top ?? 9999) <= 300 && (!H.strip || /예시 일정 둘러보는 중/.test(H.strip?.text ?? '')) && (H.scrollW ?? 999) <= w &&
           (H.statsClip?.sw ?? 0) <= (H.statsClip?.cw ?? 0) + 1,

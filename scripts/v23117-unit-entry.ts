@@ -94,9 +94,9 @@ check("⑤ 360px 홈 하단 버튼 한 줄 배치 — 한 줄(start) · gap 6px 
 });
 
 /* ⑥ */
-check('⑥ 페이월 아이폰 웹앱 체험 힌트 — v23.159 ② 계약 갱신: 접힘 화면에서 걷어냄(중복 베타 고지) · 약관 불릿에 사실 그대로 · 패스 복원 유지', () => {
+check('⑥ 페이월 아이폰 웹앱 체험 힌트 — v23.160 ② 계약 갱신: 접힘 화면에서 걷어냄(중복 베타 고지) · 약관 불릿에 사실 그대로 · 패스 복원 유지', () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(!/data-testid="pro-iphone-webapp-hint"/.test(pro), '아이폰 힌트가 접힘 화면에 남아 있다(v23.159 ②)');
+  ok(!/data-testid="pro-iphone-webapp-hint"/.test(pro), '아이폰 힌트가 접힘 화면에 남아 있다(v23.160 ②)');
   ok(pro.includes("'아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.'"), '약관 아이폰 불릿이 사라졌다');
   ok(/data-testid="pro-restore"/.test(pro), '패스 복원 버튼이 없다');
   return "아이폰 힌트 접힘 화면 제거(약관 불릿에 사실 유지) · 패스 복원 유지";
@@ -106,11 +106,11 @@ check('⑥ 페이월 아이폰 웹앱 체험 힌트 — v23.159 ② 계약 갱�
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.159' && BUILD_TAG === 'v23.159', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.160' && BUILD_TAG === 'v23.160', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.159', pkg.version);
+  ok(pkg.version === '0.8.160', pkg.version);
   for (const name of ['verify:v23117:unit', 'verify:v23117', 'v23117-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

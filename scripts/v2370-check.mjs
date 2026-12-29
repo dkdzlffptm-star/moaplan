@@ -369,7 +369,7 @@ try {
   });
   record(
     "⑤ 경계 카드 '패스에서 열려요' — 기능 단위 2열 대비(무료 한도 → 팀 패스)",
-    passDetail.grid && passDetail.items.length === 5 && [/^AI 코스\s*2회 → 무제한$/, /^영수증\s*3장 → 무제한$/, /^정산 리포트\s*CSV·PDF$/, /^오프라인 팩\s*저장·열람$/, /^포토북 사진 담기\s*30장 → 무제한$/].every((re) => passDetail.items.some((t) => re.test(t))),
+    passDetail.grid && passDetail.items.length === 5 && [/^AI 코스\s*2회 → 무제한$/, /^영수증\s*3장 → 무제한$/, /^정산 리포트\s*미리보기 → CSV·PDF$/, /^오프라인 팩\s*미리보기 → 저장·열람$/, /^포토북 사진 담기\s*30장 → 무제한$/].every((re) => passDetail.items.some((t) => re.test(t))),
     `항목 ${passDetail.items.length}개 · ${passDetail.items.join(' / ').slice(0, 120)}`,
   );
   record(

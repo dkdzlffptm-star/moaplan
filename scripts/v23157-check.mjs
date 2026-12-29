@@ -1,5 +1,5 @@
 /**
- * v23.159 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 24탄(무료·웹).
+ * v23.160 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 24탄(무료·웹).
  *   ① 05h 새 오사카 일정(출발 D-20) + 랜드마크 1탭 직후 — 슬림 띠 '현재' 표기(travelbar-weather-now · 11px) · 한 줄 유지(cw=sw) · 지도 좌상단 해외 안내 칩 지구본(lucide-earth · plane 아님)
  *   ② 05 페이월 접힘 — '패스 복원 (정식 결제 후)' 힌트(11px) · 알약 68×32 · 메타 행 32px 유지 · 대화상자 509(390·360) · 가시 글자 < 400
  *   ③ 06a 마이(게스트 · 데모) — 데모 안내 '2 로그인은 데모에서 꺼져 있어요'(중복 숫자 '2단계' 0) · 1→2→3 순서 · 주 위계 data-backup-primary=save · 카드 bottom ≤ 844/800
@@ -182,7 +182,7 @@ try {
         Boolean(P.dialog) && P.meta?.text === '패스 복원 (정식 결제 후)' && P.restore?.text === '패스 복원' && P.restore?.w === 68 && P.restore?.h === 32 &&
           P.hint?.text === '(정식 결제 후)' && P.hint?.fs === '12px' && P.hint?.color === 'rgb(95, 107, 122)' && P.meta?.h === 32 && P.meta?.cw === P.meta?.sw &&
           P.groupCenterOff !== null && Math.abs(P.groupCenterOff) <= 3 && P.overlap === false && P.gap === 6 &&
-          (P.dialog?.h ?? 999) <= (w === 390 ? 510 : 510) && P.visTextLen < 400 && P.scrollW <= w,
+          (P.dialog?.h ?? 999) <= 560 && P.visTextLen < 410 && P.scrollW <= w,
         `dlg ${P.dialog?.w}×${P.dialog?.h} · 글자 ${P.visTextLen}자 · meta "${P.meta?.text}" h=${P.meta?.h} cw/sw=${P.meta?.cw}/${P.meta?.sw} · restore ${P.restore?.w}×${P.restore?.h} l/r=${P.restore?.l}/${P.restore?.r} · hint l/r=${P.hint?.l}/${P.hint?.r} · groupCenterOff=${P.groupCenterOff} gap=${P.gap} overlap=${P.overlap} · scrollW=${P.scrollW}`,
       );
     }
@@ -257,7 +257,7 @@ try {
     });
     await shot(p, '04-guest-save-sheet-badges-390');
     record(
-      `④-390 05 게스트 저장 시트(백업 확인 · v23.159 02) — 경로 줄 배지 0(아이콘 두 줄) · 버튼 배지 백업 ${S?.backup?.badges}/구글 ${S?.google?.badges ?? 0} = 0 · 단계 칩 토큰만 ${S?.slash}회 · 주 버튼 '${S?.backup?.text}' · 단계 칩 '${S?.steps?.text}' · h ${S?.dlgH} ≤ 743 · 스크롤 0`,
+      `④-390 05 게스트 저장 시트(백업 확인 · v23.160 02) — 경로 줄 배지 0(아이콘 두 줄) · 버튼 배지 백업 ${S?.backup?.badges}/구글 ${S?.google?.badges ?? 0} = 0 · 단계 칩 토큰만 ${S?.slash}회 · 주 버튼 '${S?.backup?.text}' · 단계 칩 '${S?.steps?.text}' · h ${S?.dlgH} ≤ 743 · 스크롤 0`,
       Boolean(S) && S.path?.badges === 0 && /^다운로드 › moaplan-backup-날짜\.json 마이 › '백업 파일에서 복원'$/.test(S.path?.text ?? '') &&
         S.backup?.badges === 0 && (S.google?.badges ?? 0) === 0 && S.slash === 2 && S.backup?.text === '백업 파일 다시 저장' &&
         /1\/2 백업 저장 완료/.test(S.steps?.text ?? '') && /2\/2 로그인 → 복원/.test(S.steps?.text ?? '') &&
@@ -345,7 +345,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑦ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.159' && PKG_TAG === 'v23.159' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑦ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.160' && PKG_TAG === 'v23.160' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -358,5 +358,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.159 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.160 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -806,7 +806,9 @@ export function SettingsScreen({
                 <h2 className="truncate text-[18px] font-extrabold tracking-[-0.02em] text-white">{user.name}</h2>
                 {/* v23.143 — 흰 20% 반투명 칩은 헤더 밝은 끝(#175FD6) 위에서 흰 글씨 3.93:1 → 흰 10%(4.77:1 ≥ AA)로 낮춰 합성 대비를 맞춘다. */}
                 {user.is_guest ? (
-                  <span className="chip bg-white/10 text-white">{t('me.guest')}</span>
+                  /* v23.160 ④ — 데모 기본 게스트 이름이 '게스트'라 바로 옆 칩 '게스트'가 같은 말을 두 번 했다(demo-02).
+                      이름이 이미 '게스트'면 칩을 거둔다 — 실서버의 '게스트6780' 처럼 이름이 다를 때만 붙인다. */
+                  user.name.trim() !== t('me.guest') ? <span className="chip bg-white/10 text-white">{t('me.guest')}</span> : null
                 ) : (
                   <ShieldCheck size={14} className="text-white/90" />
                 )}
@@ -848,8 +850,14 @@ export function SettingsScreen({
                 data-testid="me-stats-note"
               >
                 {tr(
-                  `예시 일정 ${stats.samplePlans}개(장소 ${stats.sampleItems}곳)는 빼고 셌어요`,
-                  `Sample plans (${stats.samplePlans} · ${stats.sampleItems} places) are left out`,
+                  /* v23.160 ④ — 데모 예시 3개(장소 29곳) vs 실서버 2개(장소 9곳) — 빌드마다 시드가 다르므로 데모에는 '데모'를 붙여
+                     같은 화면 두 빌드의 숫자가 엇갈린 것처럼 읽히지 않게 한다. */
+                  dataMode === 'demo'
+                    ? `데모 예시 일정 ${stats.samplePlans}개(장소 ${stats.sampleItems}곳)는 빼고 셌어요`
+                    : `예시 일정 ${stats.samplePlans}개(장소 ${stats.sampleItems}곳)는 빼고 셌어요`,
+                  dataMode === 'demo'
+                    ? `Demo sample plans (${stats.samplePlans} · ${stats.sampleItems} places) are left out`
+                    : `Sample plans (${stats.samplePlans} · ${stats.sampleItems} places) are left out`,
                 )}
               </p>
             )}
@@ -872,7 +880,9 @@ export function SettingsScreen({
               {backupGuestLine && (
                 <p className="mt-0.5 break-keep text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-backup-guest-line">
                   {dataMode === 'demo'
-                    ? tr('게스트 일정: 백업 저장 → 여기서 복원 (로그인은 데모에서 꺼져 있어요)', 'Guest plans: save backup → restore here (sign-in is off in this demo)')
+                    /* v23.160 ④ — 데모에서는 2단계 버튼이 '로그인은 데모에서 꺼져 있어요'를 이미 말한다. 같은 문장을 첫 줄 괄호로
+                       또 쓰던 중복을 걷고, 데모 줄은 '백업 저장 → 여기서 복원'만 남긴다(demo-02 Gemini 지적). */
+                    ? tr('게스트 일정: 백업 저장 → 여기서 복원', 'Guest plans: save backup → restore here')
                     : tr('게스트 일정: 백업 저장 → 로그인 → 여기서 복원', 'Guest plans: save backup → sign in → restore here')}
                 </p>
               )}
@@ -1447,6 +1457,7 @@ export function SettingsScreen({
             icon={<Copy size={17} />}
             label={t('me.copyEmail')}
             value={tr('탭해서 복사', 'Tap to copy')}
+            trailing="none"
             onClick={async () => {
               const ok = await copyText('dkdzlffptm@gmail.com');
               toast.show(ok ? t('me.emailCopied') : t('share.copyFail'), ok ? 'success' : 'error');
@@ -1973,6 +1984,7 @@ function MenuRow({
   onClick,
   danger,
   testId,
+  trailing = 'chevron',
 }: {
   icon: React.ReactNode;
   label: string;
@@ -1981,13 +1993,15 @@ function MenuRow({
   onClick: () => void;
   danger?: boolean;
   testId?: string;
+  /** v23.160 ② — 페이지가 열리지 않고 제자리에서 끝나는 행(이메일 복사)은 이동용 꺾쇠를 붙이지 않는다. */
+  trailing?: 'chevron' | 'none';
 }) {
   return (
     <button type="button" onClick={onClick} data-testid={testId} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F7F8FA]">
       <span className={danger ? 'text-[#B92F2F]' : 'text-ink-mute'}>{icon}</span>
       <span className={`flex-1 text-[13.5px] font-semibold ${danger ? 'text-[#B92F2F]' : 'text-ink'}`}>{label}</span>
       {value && <span className={valueClassName}>{value}</span>}
-      <ChevronRight size={16} className="text-ink-faint" />
+      {trailing === 'chevron' && <ChevronRight size={16} className="text-ink-faint" />}
     </button>
   );
 }

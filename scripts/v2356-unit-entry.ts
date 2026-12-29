@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.159$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.159', pkg.version);
+  ok(/^v23\.160$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.160', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -73,7 +73,7 @@ check("③ PlanScreen — '위치 공유'(4자) 라벨 · 읽기 이름 · 띠 �
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(p), '여행 모드 스위치 계약이 바뀌었다');
   /* 4자를 넣고 목적지 240px 를 지키려고 띠의 좌우 여백 2px×2 를 회수했다(실측 239 → 243). */
   /* v23.132 ② 계약 갱신 — 한 띠(테두리 1개) → 두 알약(각자 ring-1) · 사이 간격 gap-1.5 · 컨테이너 여백 pl-0 pr-0 유지 */
-  ok(/flex shrink-0 items-center gap-1 rounded-full py-\[1px\] pl-0 pr-0/.test(p) && /data-testid="plan-controls-divider"/.test(p), '컨트롤 간격·구분선이 바뀌어 목적지가 240px 아래로 내려간다(v23.159 04)');
+  ok(/flex shrink-0 items-center gap-1 rounded-full py-\[1px\] pl-0 pr-0/.test(p) && /data-testid="plan-controls-divider"/.test(p), '컨트롤 간격·구분선이 바뀌어 목적지가 240px 아래로 내려간다(v23.160 04)');
   /* v23.83 ④ — 말풍선을 한 문장으로 줄였다. */
   ok(/'위치 공유'를 켜면 일행 상태\(출발·도착\)가 함께 보여요/.test(p), '말풍선이 새 라벨을 부르지 않는다');
   const tl = code('src/components/plan/TimelineTab.tsx');
@@ -131,7 +131,7 @@ check('⑤ ProModal — 무료 한도와 팀 패스(3,900원/30일/최대 10명)
   const details = pro.slice(pro.lastIndexOf('<details', termsAt), termsAt + 200);
   ok(!/\sopen\b/.test(details), '자세한 이용 안내가 기본 펼침이다');
   const grid = pro.slice(pro.indexOf('data-testid="pro-pass-unlocks"'), pro.indexOf('data-testid="pro-sample-previews"'));
-  ok((grid.match(/flex h-6 items-center justify-(?:between|center)/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
+  ok((grid.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
   const money = [...pro.matchAll(/[^\n]{0,60}3,900원[^\n]{0,30}/g)].map((m) => m[0].trim());
   ok(money.length <= 3, `3,900원 표기가 ${money.length}곳 — 화면이 시끄럽다`);
   for (const line of money) ok(/출시 후|일정 1건|정식/.test(line), `'출시 후' 맥락 없는 3,900원: ${line}`);

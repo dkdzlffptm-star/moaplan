@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.159', BUILD_TAG);
-  ok(pkg.version === '0.8.159', pkg.version);
+  ok(BUILD_TAG === 'v23.160', BUILD_TAG);
+  ok(pkg.version === '0.8.160', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -89,7 +89,7 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   const block = pro.slice(at, at + 5200); /* v23.110 ② 무료 한도 기준 줄이 격자 안으로 들어와 창을 넓힌다 */
   ok(/grid-cols-2/.test(block), '2열 격자가 아니다');
   ok(/패스에서 열려요/.test(block), "'패스에서 열려요' 제목 한 줄이 없다");
-  const cells = (block.match(/flex h-6 items-center justify-(?:between|center)/g) ?? []).length;
+  const cells = (block.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length;
   ok(cells === 5, `정렬된 칸이 ${cells}개다(5개 기대)`);
   /* v23.84 ④ — 미리보기 알약은 격자 밖 '견본 먼저 보기' 한 줄(28px)로 나갔다. */
   ok(/CSV·PDF/.test(block) && /저장·열람/.test(block), '칸이 패스 값을 말하지 않는다(v23.84 ④)');
@@ -98,7 +98,7 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인 팩', '포토북 사진 담기']) {
     ok(block.includes(word), `칸 이름 '${word}' 가 없다`);
   }
-  ok(/\{tr\('2회 →', '2 →'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('3장 →', '3 →'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('30장 →', '30 →'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block), '무료 한도 → 무제한 대비가 없다');
+  ok(/\{tr\('2회 →', '2 →'\)\}<\/span>\{' '\}\s*<span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('3장 →', '3 →'\)\}<\/span>\{' '\}\s*<span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('30장 →', '30 →'\)\}<\/span>\{' '\}\s*<span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block), '무료 한도 → 무제한 대비가 없다');
   ok(/data-testid="pro-sample-report"/.test(previews) && /data-testid="pro-sample-offline"/.test(previews), '미리보기 알약 2개가 견본 줄에 없다');
   ok(!/pro-glance-row/.test(pro), "중복 '한눈에' 3행 표가 남았다");
   ok(/data-testid="pro-compare-glance"/.test(pro) && /data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-pass-free-box"/.test(pro) && !/pro-free-forever/.test(pro), '경계 카드 구조(기준 줄·계속 무료 2열 무료 칸)가 사라졌다');

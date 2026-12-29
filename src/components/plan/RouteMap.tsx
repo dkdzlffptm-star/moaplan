@@ -612,17 +612,16 @@ export function RouteMap({
                 : `${trText('총', 'Total')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`
             }
           >
-            {/* v23.151 ② — 360px 에서 제목 'Day 1 동선 지도' 가 '…동선…' 으로 잘리던 것(전 실측 81px 필요 · 73px 제공).
-                좁은 폭(<380px)에서는 수치 앞 머리말('지도에 '/'총 ')만 숨겨 제목에 자리를 준다 —
-                '· 1곳' · '· 3.2km' 로 읽히고, 같은 문장은 aria-label 이 온전히 읽는다. 390px 이상은 그대로. */}
+            {/* v23.160 ① — 390px '총 753m' vs 360px '753m' 표기 불일치 해소: 좁은 폭(<380px)에서도 머리말('총 '/'지도에 ')을 숨기지 않는다.
+                대신 그 자리를 '지도에서 추가' 버튼의 좁은 라벨('추가')이 내어 준다 — 제목 'Day 1 동선 지도' 는 두 폭 모두 81/81 로 잘리지 않는다. */}
             {located.length < 2 ? (
               <>
-                <span className="hidden min-[380px]:inline">{trText('지도에 ', '')}</span>
+                <span data-testid="route-map-stat-prefix">{trText('지도에 ', '')}</span>
                 {located.length === 1 ? trText('1곳', '1 on map') : trText(`${located.length}곳`, `${located.length} on map`)}
               </>
             ) : (
               <>
-                <span className="hidden min-[380px]:inline">{trText('총 ', 'Total ')}</span>
+                <span data-testid="route-map-stat-prefix">{trText('총 ', 'Total ')}</span>
                 {totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}
               </>
             )}
@@ -638,8 +637,10 @@ export function RouteMap({
               aria-label={trText('지도에서 장소 고르기', 'Pick a place on the map')}
             >
               <Plus size={13} strokeWidth={2.5} className="shrink-0" />
-              {/* '무엇을' 추가하는지 드러나게 — 지도에서 장소를 고른다(v23.29). */}
-              {trText('지도에서 추가', 'Add on map')}
+              {/* '무엇을' 추가하는지 드러나게 — 지도에서 장소를 고른다(v23.29).
+                  v23.160 ① — 360px 에서는 머리말('총 ')과 제목을 함께 넣도록 라벨을 '추가' 로 줄인다(읽는 이름은 그대로). */}
+              <span className="max-[380px]:hidden">{trText('지도에서 추가', 'Add on map')}</span>
+              <span className="hidden max-[380px]:inline">{trText('추가', 'Add')}</span>
             </button>
           )}
           <button

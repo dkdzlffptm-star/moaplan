@@ -308,41 +308,50 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <span className="rounded-[5px] bg-brand-50 px-1 font-extrabold leading-4 text-brand-700 ring-1 ring-brand-200">{tr('팀 패스', 'Team Pass')}</span>
               </p>
             </div>
-            <ul className="mt-0.5 grid grid-cols-2 gap-x-2 gap-y-[2px] text-[12px]">
-              <li className="flex h-6 items-center justify-between gap-1 px-1">
-                <span className="truncate font-semibold text-ink-soft">{tr('AI 코스', 'AI course')}</span>
-                <span className="shrink-0">
-                  <span className="font-bold text-ink-soft">{tr('2회 →', '2 →')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+            {/* v23.160 ③ — 05b 비교표 2열 리듬·화살표 통일: 모든 칸을 '라벨(위) / 무료 → 팀 패스 값(아래)' 두 줄 칸으로 맞춘다.
+                - 정산 리포트·오프라인 팩에도 무료 측 상태('미리보기 →')와 화살표가 생겼다(Gemini: 무료 표기·화살표 누락).
+                - 홀수였던 포토북 칸을 두 열을 다 쓰는 가운데 한 줄에서 같은 모양의 칸으로 옮겼다(Gemini: 2열 리듬 끊김).
+                문구·색·순서는 그대로이고, 두 줄이라 좁은 칸에서도 넘침이 없다. */}
+            <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[12px]">
+              <li className="px-1">
+                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('AI 코스', 'AI course')}</span>
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
+                  <span className="font-bold text-ink-soft">{tr('2회 →', '2 →')}</span>{' '}
+                  <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
               </li>
-              <li className="flex h-6 items-center justify-between gap-1 px-1">
-                <span className="truncate font-semibold text-ink-soft">{tr('영수증', 'Receipts')}</span>
-                <span className="shrink-0">
-                  <span className="font-bold text-ink-soft">{tr('3장 →', '3 →')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+              <li className="px-1">
+                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('영수증', 'Receipts')}</span>
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
+                  <span className="font-bold text-ink-soft">{tr('3장 →', '3 →')}</span>{' '}
+                  <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
               </li>
               <li
-                className="flex h-6 items-center justify-between gap-1 px-1"
+                className="px-1"
                 title={tr('무료는 미리보기까지 · 팀 패스는 CSV·PDF·복사', 'Preview for free · CSV·PDF·copy with a pass')}
               >
-                <span className="truncate font-semibold text-ink-soft">{tr('정산 리포트', 'Report')}</span>
-                <span className="shrink-0 font-extrabold text-brand-700">{tr('CSV·PDF', 'CSV·PDF')}</span>
+                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('정산 리포트', 'Report')}</span>
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
+                  <span className="font-bold text-ink-soft">{tr('미리보기 →', 'Preview →')}</span>{' '}
+                  <span className="font-extrabold text-brand-700">{tr('CSV·PDF', 'CSV·PDF')}</span>
+                </span>
               </li>
               <li
-                className="flex h-6 items-center justify-between gap-1 px-1"
+                className="px-1"
                 title={tr('무료는 미리보기까지 · 팀 패스는 저장·열람', 'Preview for free · save·view with a pass')}
               >
-                <span className="truncate font-semibold text-ink-soft">{tr('오프라인 팩', 'Offline')}</span>
-                <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
+                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('오프라인 팩', 'Offline')}</span>
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
+                  <span className="font-bold text-ink-soft">{tr('미리보기 →', 'Preview →')}</span>{' '}
+                  <span className="font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
+                </span>
               </li>
-              <li className="col-span-2" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
-                {/* v23.151 ② — 2열 5칸 리듬: 마지막 홀수 칸은 두 열에 걸쳐 라벨과 값이 좌우 끝으로 멀어지던 것을
-                    가운데 정렬 한 줄로 묶어 시선 이동을 없앤다(라벨·값·24px 높이·문구는 그대로). */}
-                <span className="flex h-6 items-center justify-center gap-1.5 px-1">
-                  <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
-                  <span className="shrink-0">
-                    <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
-                  </span>
+              <li className="px-1" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
+                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
+                  <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span>{' '}
+                  <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
               </li>
             </ul>
@@ -475,8 +484,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
 
       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다.
           v23.106 ① — 360px 아코디언 펼침에서 답답하다는 지적: 스크롤 본문 아래 여유를 mt-3→mt-4 로 넓히고,
-          고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다. */}
-      <div className="sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5">
+          고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다.
+          v23.160 ③ — 위쪽 본문이 고정 CTA 띠 경계에서 글자 중간이 수평으로 잘려 보이던 것('정식 출시 후' 절단 · Gemini)을
+          띠 바로 위 20px 페이드(−top-5 그라데이션)로 덮는다. 더 내려갈 내용이 있을 때(hasMoreBelow)만 보인다. */}
+      <div className={`sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5 ${hasMoreBelow ? 'before:pointer-events-none before:absolute before:inset-x-0 before:-top-5 before:h-5 before:bg-gradient-to-t before:from-white before:to-transparent before:content-\[\'\']' : ''}`}>
         {/* v23.159 ⑤ — 펼친 내용이 화면 아래로 더 이어질 때만 보이는 스크롤 힌트(끝까지 내리면 사라진다).
             본문을 가리지 않도록 고정 CTA 바 안쪽 맨 위에 한 줄로 둔다. */}
         {hasMoreBelow && (

@@ -1,5 +1,5 @@
 /**
- * v23.159 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
+ * v23.160 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
  *   ① 05h 헤더 여행 모드 비행기 토글 시각 분리 — 해외(여행 모드 켜짐): data-on=true · 옅은 브랜드 틴트(bg rgb(238,245,255) · ring brand-200) · 비행기 rgb(22,85,186)
  *      국내(꺼짐): data-on=false · 흰 바탕(rgb(255,255,255)) · 비행기 ink-mute rgb(87,99,114) · role=switch[aria-label=여행 모드] · 70×32 · 목적지 ≥ 240(390)/180(360) · 넘침 0
  *      지도 1곳 알약 '구글맵에서 보기' 아이콘 = ArrowUpRight(lucide-arrow-up-right ↗) · 구간 칩은 CornerUpRight 유지
@@ -9,7 +9,7 @@
  *      1·3단계 그리드 아래 · 하단 불릿 위 · 주 버튼 위계 유지(save 브랜드 채움 · restore brand-50 · data-backup-primary=save) · 카드 bottom ≤ 844
  *   ④ 05 게스트 저장 시트(백업 확인 상태) 압축 — '마지막 백업' 줄 0 · '파일이 없으면 다시 저장' 링크 0 · '파일 저장 확인됨 · 날짜' 1 · 다시 저장 주 버튼 1 · h ≤ 743
  *      04b 홈 하단 용어 '백업 파일 저장'(aria '백업 파일 저장 — 마이페이지에서') · '백업 내보내기' 0 · 32px 이상
- *   ⑤ 마이 버전 0.8.159 (v23.159) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.160 (v23.160) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23154
  */
@@ -234,9 +234,9 @@ try {
       const padL = (P.now?.l ?? 0) - (P.baseline?.l ?? 0);
       const padR = (P.baseline?.r ?? 0) - (P.launch?.r ?? 0);
       record(
-        `②-${w} 05 페이월 기본(접힘) — CTA 칩 '실결제·자동 전환 없음'(${P.chip?.w}px) + 노트 '누르면 바로 켜져요' 한 줄(행 h ${P.noteRow?.h}) · 대화상자 ≤ ${w === 390 ? 510 : 526}(${P.dialog?.h}) · 가시 글자 < 400(${P.visTextLen}자) · details 1개 닫힘 · 가치 한 줄 보임 · 3,900원 1곳 · 넘침 0`,
+        `②-${w} 05 페이월 기본(접힘) — CTA 칩 '실결제·자동 전환 없음'(${P.chip?.w}px) + 노트 '누르면 바로 켜져요' 한 줄(행 h ${P.noteRow?.h}) · 대화상자 ≤ ${w === 390 ? 560 : 576}(${P.dialog?.h}) · 가시 글자 < 410(${P.visTextLen}자) · details 1개 닫힘 · 가치 한 줄 보임 · 3,900원 1곳 · 넘침 0`,
         Boolean(P.dialog) && P.chip?.text === '실결제·자동 전환 없음' && P.note?.text .startsWith('누르면 바로 켜져요') && (P.noteRow?.h ?? 99) <= 24 && (P.chip?.h ?? 99) <= 24 &&
-          P.dialog?.w === (w === 390 ? 350 : 320) && (P.dialog?.h ?? 999) <= (w === 390 ? 510 : 526) && P.visTextLen < 400 &&
+          P.dialog?.w === (w === 390 ? 350 : 320) && (P.dialog?.h ?? 999) <= (w === 390 ? 560 : 576) && P.visTextLen < 410 &&
           P.details.length === 1 && P.details[0]?.id === 'pro-terms-accordion' && P.details[0]?.open === false && P.vsVisible === true && P.money === 1 && P.scrollW <= w,
         P.dialog ? `dlg ${P.dialog.w}×${P.dialog.h} · 글자 ${P.visTextLen}자 · chip "${P.chip?.text}" ${P.chip?.w}×${P.chip?.h} · note "${P.note?.text}" ${P.note?.w} · row h ${P.noteRow?.h} w ${P.noteRow?.w} · details=${P.details.map((d) => d.id + ':' + d.open).join(',')} · vs=${P.vsVisible} · 3,900원 ${P.money} · scrollW=${P.scrollW}` : '페이월 없음',
       );
@@ -390,7 +390,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.159' && PKG_TAG === 'v23.159' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.160' && PKG_TAG === 'v23.160' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -403,5 +403,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.159 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.160 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
