@@ -741,7 +741,11 @@ export function SettingsScreen({
                 <button
                   type="button"
                   onClick={() => {
-                    document.getElementById('me-backup-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    /* v23.166 교차리뷰 반영 [하] — 스크롤만 움직이면 키보드·스크린리더의 초점은 배너에 남는다.
+                       카드로 내려가면서 카드의 첫 버튼(1 백업 파일 저장)으로 초점도 옮겨 시야와 초점을 맞춥니다. */
+                    const card = document.getElementById('me-backup-section');
+                    card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    card?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
                   }}
                   className="flex min-h-[32px] w-full items-center justify-center gap-1 px-1 text-center text-[12px] font-bold leading-snug text-[#7A5A12] underline underline-offset-2"
                   data-testid="guest-warn-next"

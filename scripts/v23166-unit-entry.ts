@@ -97,7 +97,7 @@ check("③ 06a 펼침 배너 — 버튼 '백업 파일 저장' 통일 · 중복 
   ok(nAt > 0, 'guest-warn-next 안내가 없다');
   const nBlock = ss.slice(nAt - 500, nAt + 600);
   ok(/2 로그인\(Google·카카오\) → 3 복원은 아래 '백업·복원' 카드에서 이어서 해요/.test(nBlock), '2·3단계 안내 문구가 없다');
-  ok(/getElementById\('me-backup-section'\)\?\.scrollIntoView/.test(nBlock), '카드로 이동하는 동작이 없다');
+  ok(/getElementById\('me-backup-section'\)/.test(nBlock) && /\.scrollIntoView\(\{ behavior: 'smooth', block: 'center' \}\)/.test(nBlock) && /querySelector<HTMLButtonElement>\('button'\)\?\.focus\(\{ preventScroll: true \}\)/.test(nBlock), '카드로 이동하는 동작·초점 이동이 없다');
   ok(/<section id="me-backup-section" className="card p-3\.5" data-testid="me-backup-card">/.test(ss), '백업·복원 카드 id 가 없다');
   ok(ss.includes("'로그인 전에 1 백업 파일 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요'"), '로그인 전 안내 문구가 백업 파일 저장으로 통일되지 않았다');
   ok(i18n.includes('1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원.') && i18n.includes('1 Save a backup file → 2 sign in (Google · Kakao) → 3 restore.'), '06a 본문 흐름이 1→2→3 이 아니다');
