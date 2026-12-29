@@ -635,7 +635,7 @@ export function HomeScreen({
   const ownPlanCount = (plans ?? []).length - samplePlanCount;
   const ownUpcomingCount = allGroups.upcoming.filter((p) => !isStarterPlan(p)).length;
   const statsMode: 'own' | 'sample' | 'empty' = ownPlanCount > 0 ? 'own' : samplePlanCount > 0 ? 'sample' : 'empty';
-  /* v23.161 ② — 홈 통계 중복 정리: 다가오는 수 = 전체 수면 '다가오는 일정 1개 · 전체 1개' 대신 '다가오는 일정 1개'로 한 번만 적는다(다를 때만 둘 다). */
+  /* v23.162 ② — 홈 통계 중복 정리: 다가오는 수 = 전체 수면 '다가오는 일정 1개 · 전체 1개' 대신 '다가오는 일정 1개'로 한 번만 적는다(다를 때만 둘 다). */
   const statsUpcoming = statsMode === 'own' ? ownUpcomingCount : upcomingCount;
   const statsTotal = statsMode === 'own' ? ownPlanCount : (plans?.length ?? 0);
   const statsDedup = statsUpcoming === statsTotal;

@@ -4,6 +4,7 @@ import {
   AtSign,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -1393,7 +1394,9 @@ export function SettingsScreen({
                 {tr('저장소, 앱 버전', 'Storage, app version')}
               </span>
             </span>
-            <ChevronRight size={16} className={`shrink-0 text-ink-faint transition-transform ${advancedOpen ? 'rotate-90' : ''}`} />
+            {/* v23.162 ① — 펼침 화살표 방향: 닫힘 ▼(아래) → 펼침 ▲(rotate-180 · 위). v23.162 까지는 닫힘 > · 펼침 v(rotate-90)로
+                펼친 상태가 '더 내려간다'처럼 보였다. */}
+            <ChevronDown size={16} className={`shrink-0 text-ink-faint transition-transform ${advancedOpen ? 'rotate-180' : ''}`} />
           </button>
           {advancedOpen && (
             <div className="border-t border-[#F2F4F6]" data-testid="me-advanced-body">
@@ -1413,7 +1416,7 @@ export function SettingsScreen({
                       : tr('클라우드 동기화됨', 'Cloud sync on')
                     : modeLabel
                 }
-                /* v23.161 ① — 이 행은 상세 화면으로 가지 않고 제자리에서 설명 토스트만 띄운다('앱 버전' 행도 정적 값).
+                /* v23.162 ① — 이 행은 상세 화면으로 가지 않고 제자리에서 설명 토스트만 띄운다('앱 버전' 행도 정적 값).
                    이동을 뜻하는 꺾쇠(>)를 빼 고객센터 복사 줄(v23.160 ②)과 같은 규칙으로 맞춘다. */
                 trailing="none"
                 onClick={() =>
@@ -1435,7 +1438,7 @@ export function SettingsScreen({
                 valueClassName="text-[12.5px] font-semibold text-ink-soft"
                 onClick={() => undefined}
                 testId="me-version-row"
-                /* v23.161 ① — 앱 버전은 정적 표시(눌러도 이동 없음) → 꺾쇠 없음. */
+                /* v23.162 ① — 앱 버전은 정적 표시(눌러도 이동 없음) → 꺾쇠 없음. */
                 trailing="none"
               />
             </div>
@@ -1936,7 +1939,9 @@ export function SettingsScreen({
                 type="button"
                 disabled={!agreed}
                 onClick={() => setStep(2)}
-                className="flex flex-1 items-center justify-center rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:opacity-40"
+                /* v23.162 ④ — 비활성 [계속] 이 빨간 채움 40% 투명(연분홍 + 흰 글씨 · 대비 약 1.3:1)으로 흐릿했다.
+                   비활성은 옅은 장밋빛 바탕 + 진한 붉은 글씨(약 7.8:1)로 상태는 분명히, 글자는 읽히게 둔다. */
+                className="flex flex-1 items-center justify-center rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:bg-[#F6E3E4] disabled:text-[#7A2A2A] disabled:ring-1 disabled:ring-inset disabled:ring-[#E6C2C5]"
               >
                 {tr('계속', 'Continue')}
               </button>
@@ -1967,7 +1972,7 @@ export function SettingsScreen({
                 type="button"
                 disabled={confirmText.trim() !== (user.is_guest ? tr('삭제', 'DELETE') : tr('탈퇴', 'DELETE')) || deleting}
                 onClick={doDelete}
-                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:opacity-40"
+                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:bg-[#F6E3E4] disabled:text-[#7A2A2A] disabled:ring-1 disabled:ring-inset disabled:ring-[#E6C2C5]"
               >
                 <Trash2 size={15} /> {deleting ? tr('삭제 중…', 'Deleting…') : user.is_guest ? tr('게스트 데이터 영구 삭제', 'Delete guest data for good') : tr('계정 영구 삭제', 'Delete account for good')}
               </button>

@@ -124,7 +124,7 @@ try {
         paid: box('[data-testid="pro-pass-paid-box"]'),
         example: box('[data-testid="pro-pass-example"]'),
         h2: box('[role="dialog"] h2'),
-        ctaWrap: box('[role="dialog"] .sticky'),
+        ctaWrap: box('[role="dialog"] .sticky.-bottom-5'),
         note: box('[data-testid="pro-beta-note"]'),
         money: (dlg?.innerText.match(/3,900원/g) ?? []).length,
         scrollW: document.documentElement.scrollWidth,
@@ -160,7 +160,7 @@ try {
         const el = document.querySelector('[data-testid="pro-compare-toggle"]');
         const base = document.querySelector('[data-testid="pro-free-baseline"]');
         const rows = [...document.querySelectorAll('[data-testid="pro-compare-toggle"] .grid')];
-        const cta = document.querySelector('[role="dialog"] .sticky');
+        const cta = document.querySelector('[role="dialog"] .sticky.-bottom-5');
         const last = rows[rows.length - 1]?.getBoundingClientRect();
         const dlg = document.querySelector('[role="dialog"]');
         return {

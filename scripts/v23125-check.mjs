@@ -229,7 +229,7 @@ try {
         const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { text: ((el.innerText || el.textContent) ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), t: Math.round(r.top), b: Math.round(r.bottom) }; };
         const ps = (id) => [...document.querySelectorAll(`[data-testid="${id}"] p`)].map((el) => ({ text: ((el.innerText || el.textContent) ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(el.getBoundingClientRect().height) }));
         const dlg = document.querySelector('[role="dialog"]');
-        const cta = dlg?.querySelector('.sticky');
+        const cta = dlg?.querySelector('.sticky.-bottom-5');
         return { example: box('pro-pass-example'), free: box('pro-pass-free-box'), paid: box('pro-pass-paid-box'), glance: box('pro-compare-glance'), freeLines: ps('pro-pass-free-box'), paidLines: ps('pro-pass-paid-box'), freeText: ((document.querySelector('[data-testid="pro-pass-free-box"]')?.textContent) ?? '').replace(/\s+/g, ' ').trim(), ctaT: cta ? Math.round(cta.getBoundingClientRect().top) : null, dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
       });
       record(

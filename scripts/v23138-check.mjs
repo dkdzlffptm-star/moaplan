@@ -147,7 +147,7 @@ try {
         const dot = meta?.querySelector('span[aria-hidden]');
         const dr = dot ? dot.getBoundingClientRect() : null;
         const dlg = document.querySelector('[role="dialog"]');
-        const sticky = dlg?.querySelector('.sticky');
+        const sticky = dlg?.querySelector('.sticky.-bottom-5');
         return { meta: one('pro-footer-meta'), hint: one('pro-iphone-webapp-hint'), restoreHint: one('pro-restore-hint'), restore: one('pro-restore'), dot: dr ? { l: Math.round(dr.left), r: Math.round(dr.right), w: Math.round(dr.width), display: getComputedStyle(dot).display } : null, stickyH: sticky ? Math.round(sticky.getBoundingClientRect().height) : null, dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
       });
       const center = (a) => ((a?.t ?? 0) + (a?.b ?? 0)) / 2;

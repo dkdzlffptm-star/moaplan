@@ -120,7 +120,7 @@ check('⑤ 마이 — 백업·복원 카드가 상단(고급 밖)에 · 복원 �
   const me = read('src/components/SettingsScreen.tsx');
   const i = me.indexOf('data-testid="me-backup-card"');
   ok(i > 0, 'me-backup-card 없음');
-  const block = me.slice(i, i + 13000); /* v23.161 ① 게스트 1→2→3 흐름(저장·Google·카카오·복원)으로 카드가 길어져 창을 넓힌다 */
+  const block = me.slice(i, i + 13000); /* v23.162 ① 게스트 1→2→3 흐름(저장·Google·카카오·복원)으로 카드가 길어져 창을 넓힌다 */
   ok(/백업 파일에서 복원/.test(block) && /백업 파일 저장/.test(block), '저장·복원 두 버튼을 말하지 않는다');
   ok(/data-testid="me-backup-export"/.test(block) && /data-testid="me-restore-file"/.test(block), '저장·복원 버튼 testid 없음');
   const advAt = me.indexOf('data-testid="me-advanced"');

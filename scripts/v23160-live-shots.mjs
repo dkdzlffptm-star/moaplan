@@ -1,6 +1,6 @@
 /**
- * v23.161 라이브 검사 (모아플랜 디자인·UI 개편 23탄 — 06a 1→2→3 동선 + Google G·카카오 · 페이월 → 통일 + 베타 문맥 · 여행 모드 지구본 + 헤더 제목 balance · 저장 시트 번호 1/2·2/2 통일 — 무료·웹).
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.161 / v23.161 / moaplan-v23.161
+ * v23.162 라이브 검사 (모아플랜 디자인·UI 개편 23탄 — 06a 1→2→3 동선 + Google G·카카오 · 페이월 → 통일 + 베타 문맥 · 여행 모드 지구본 + 헤더 제목 balance · 저장 시트 번호 1/2·2/2 통일 — 무료·웹).
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.162 / v23.162 / moaplan-v23.162
  *   ② 00-home — 게스트 홈 · 목적 한 줄 · 샘플 일정 카드 · 넘침 0
  *   ③ 05h 해외 상세(새 오사카 일정 · 랜드마크 1탭 직후) — TravelBar 한 줄 슬림 띠 · 헤더 여행 모드 지구본(lucide-earth · tint · 색) · 03-map-basic 캡처
  *   ③-d 오사카 예시(다구간 · 긴 제목) — 헤더 h1 text-balance 2줄 외톨이 0(390·360) · 지도 카드 제목 81/81 말줄임 0 · 03-map-multi-390/360 캡처 · 구간 ≥ 1
@@ -144,7 +144,7 @@ try {
       heroChev: chev(hero), cardChev: chev(document.querySelector('[data-testid="plan-card"]')),
       toggle: (tg?.innerText ?? '').replace(/\s+/g, ' ').trim(), stats: (document.querySelector('[data-testid="home-stats"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
       statMode: document.querySelector('[data-testid="home-stats"]')?.getAttribute('data-mode') ?? null,
-      /* v23.161 ① — 필터 탭: 숫자=내 일정(data-own), 예시는 아래 줄(data-sample)에 따로. */
+      /* v23.162 ① — 필터 탭: 숫자=내 일정(data-own), 예시는 아래 줄(data-sample)에 따로. */
       filters: [...document.querySelectorAll('.seg button')].map((b) => ({ text: (b.innerText ?? '').replace(/\s+/g, ' ').trim(), own: b.getAttribute('data-own'), sample: b.getAttribute('data-sample'), cw: b.clientWidth, sw: b.scrollWidth, aria: b.getAttribute('aria-label') ?? '' })),
       scrollW: document.documentElement.scrollWidth,
     };
@@ -163,7 +163,7 @@ try {
     await p.waitForSelector('[data-testid="newplan-quickcity-osaka"]', { timeout: 8000 }).catch(() => undefined);
     if (await p.getByTestId('newplan-quickcity-osaka').count()) { await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined); }
     await p.waitForSelector('[data-testid="newplan-submit"]', { timeout: 10000 }).catch(() => undefined);
-    /* 긴 제목(2줄 외톨이 줄바꿈 검증용) — v23.161 ③ text-balance 확인 */
+    /* 긴 제목(2줄 외톨이 줄바꿈 검증용) — v23.162 ③ text-balance 확인 */
     if (await p.locator('#plan-title').count()) { await p.locator('#plan-title').fill(LONG_TITLE).catch(() => undefined); await p.waitForTimeout(250); }
     if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
     await p.waitForSelector('[data-testid="plan-travel-toggle"]', { timeout: 25000 }).catch(() => undefined);
@@ -179,7 +179,7 @@ try {
     await p.waitForTimeout(400);
   }
   await p.waitForTimeout(500);
-  /* v23.161 ⑤ — 03d 는 05h(랜드마크 1탭 뒤)와 다른 화면으로 따로 촬영: 새 일정 직후(장소 0곳 · Day 1/2/3 탭) 긴 제목 헤더. */
+  /* v23.162 ⑤ — 03d 는 05h(랜드마크 1탭 뒤)와 다른 화면으로 따로 촬영: 새 일정 직후(장소 0곳 · Day 1/2/3 탭) 긴 제목 헤더. */
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(400);
   await p.evaluate(() => window.scrollTo(0, 0));
@@ -222,7 +222,7 @@ try {
       dock: (() => { const el = document.querySelector('[data-testid="map-note-detail"]'); return el ? (el.innerText ?? '').replace(/\s+/g, ' ').trim() : null; })(),
       ext: (() => { const el = document.querySelector('[data-testid="map-external-directions"]'); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); const svg = el.querySelector('svg'); return { text: (el.innerText ?? '').trim(), h: Math.round(r.height), bg: cs.backgroundColor, single: el.getAttribute('data-single'), overseas: el.getAttribute('data-overseas'), aria: el.getAttribute('aria-label') ?? '', icon: svg ? String(svg.getAttribute('class') ?? '') : null }; })(),
       head: travel ? { liveW: w(live), travelW: w(travel), travelH: Math.round(travel.getBoundingClientRect().height), travelRadius: getComputedStyle(travel).borderRadius, divider: (() => { const el = document.querySelector('[data-testid="plan-controls-divider"]'); if (!el) return false; const r = el.getBoundingClientRect(); return Math.round(r.width) === 1 && Math.round(r.height) === 16; })(), destW: w(dest), on: travel.getAttribute('data-on'), bg: getComputedStyle(travel).backgroundColor, icon: icon ? String(icon.getAttribute('class') ?? '') : null, iconColor: icon ? getComputedStyle(icon).color : null, swAria: swi?.getAttribute('aria-label') ?? null, swChecked: swi?.getAttribute('aria-checked') ?? null } : null,
-      /* v23.161 ② — 슬림 띠 '현재' 표기 + 지도 좌상단 해외 안내 칩 지구본 */
+      /* v23.162 ② — 슬림 띠 '현재' 표기 + 지도 좌상단 해외 안내 칩 지구본 */
       rowText: (tbr?.innerText ?? '').replace(/\s+/g, ' ').trim(),
       weatherText: (() => { const el = document.querySelector('[data-testid="travelbar-weather-text"]'); if (!el) return null; const cs = getComputedStyle(el); return { display: cs.display, cw: el.clientWidth, sw: el.scrollWidth, text: (el.innerText ?? '').trim() }; })(),
       nowLabel: (() => { const el = document.querySelector('[data-testid="travelbar-weather-now"]'); return el ? { text: (el.innerText ?? '').trim(), fs: getComputedStyle(el).fontSize, color: getComputedStyle(el).color } : null; })(),
@@ -242,7 +242,7 @@ try {
       F.compact === '1' && (F.tbar?.h ?? 999) <= 40 && F.hasTime && F.hasRate && (F.rowH ?? 999) <= 28 && (F.header?.h ?? 0) >= 98 && (F.header?.h ?? 0) <= 120 && Boolean(F.banner) && (F.item?.t ?? 9999) <= 290 && (F.map?.t ?? 9999) <= 560 && F.scrollW <= w,
       `header ${F.header?.h} · tbar ${F.tbar?.h} compact=${F.compact} row=${F.rowH} · banner ${F.banner?.h} · first ${F.item?.t} · map ${F.map?.t} · scrollW=${F.scrollW}`,
     );
-    const wantStat = '지도에 1곳'; /* v23.161 ① — 360px 에서도 머리말(지도에 / 총 )을 숨기지 않는다 */
+    const wantStat = '지도에 1곳'; /* v23.162 ① — 360px 에서도 머리말(지도에 / 총 )을 숨기지 않는다 */
     rec(
       `③-${w} 지도 카드 제목 말줄임 0 + 수치('${wantStat}' · aria '지도에 1곳') — 제목 clientWidth = scrollWidth(${F.title?.cw}/${F.title?.sw}) · 'Day 1 동선 지도'`,
       F.title?.text === 'Day 1 동선 지도' && F.title?.cw === F.title?.sw && F.stat?.text === wantStat && F.stat?.aria === '지도에 1곳' && F.scrollW <= w,
@@ -376,7 +376,7 @@ try {
     await shot(p, w === 390 ? '03-map-multi-390' : '03-map-multi-360');
     rec(
       `③-d-m${w} 다구간 지도 카드 — 제목 'Day 1 동선 지도' 말줄임 0(cw=sw ${MM.title?.cw}/${MM.title?.sw} · 81/81) · 수치 '${MM.stat?.text}'(aria '${MM.stat?.aria}') · 구간 ${MM.segs} ≥ 1 · 페이드 w-16(64) · 넘침 0`,
-      MM.title?.text === 'Day 1 동선 지도' && MM.title?.cw === 81 && MM.title?.sw === 81 && /^총 \d+(\.\d+)?(km|m)$/.test(MM.stat?.aria ?? '') && MM.segs >= 1 && MM.fade?.w === 64 && (MM.segs <= 1 || MM.fade?.visible === 'true') && MM.scrollW <= w,
+      MM.title?.text === 'Day 1 동선 지도' && MM.title?.cw === 81 && MM.title?.sw === 81 && /^직선 약 \d+(\.\d+)?(km|m)$/.test(MM.stat?.aria ?? '') && MM.segs >= 1 && MM.fade?.w === 64 && (MM.segs <= 1 || MM.fade?.visible === 'true') && MM.scrollW <= w,
       `title cw/sw ${MM.title?.cw}/${MM.title?.sw} · stat "${MM.stat?.text}" aria "${MM.stat?.aria}" · segs ${MM.segs} · fade=${JSON.stringify(MM.fade)} hintRight=${MM.hintRight} · scrollW=${MM.scrollW}`,
     );
   }
@@ -427,7 +427,7 @@ try {
   rec("⑤-3 04b 홈 하단 — 실서버 게스트는 위 백업 띠와 중복이던 '백업 파일 저장' 링크 0(home-store-footer 없음) · '백업 내보내기' 0 · 화면에 '백업 파일 저장' 0 · 넘침 0",
     footer === null && !(await p.evaluate(() => (document.body.innerText ?? '').includes('백업 파일 저장'))) && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 390,
     footer ? `text "${footer.text}" aria "${footer.aria}" h=${footer.h} 옛용어=${footer.old}` : 'home-store-footer 없음(게스트)' );
-  /* v23.161 ①② — 04b 홈(내 일정 있는 게스트): 통계 own+예시 · 히어로 2줄 제목(말줄임 0) */
+  /* v23.162 ①② — 04b 홈(내 일정 있는 게스트): 통계 own+예시 · 히어로 2줄 제목(말줄임 0) */
   const home158 = await p.evaluate(() => {
     const st = document.querySelector('[data-testid="home-stats"]');
     const t = document.querySelector('[data-testid="home-hero-title"]');
@@ -456,7 +456,7 @@ try {
   await shot(p, '06a-me-top');
   const meTop = await p.evaluate(() => ({ head: Boolean(document.querySelector('[data-testid="me-profile-card"]')), backup: Boolean(document.querySelector('[data-testid="me-backup-card"], [data-testid="me-backup-trial-card"]')), scrollW: document.documentElement.scrollWidth }));
   rec('⑥-1 06a 마이 상단 캡처 — 헤더 · 백업 카드 · 넘침 0', meTop.head && meTop.backup && meTop.scrollW <= 390, `head=${meTop.head} backup=${meTop.backup} scrollW=${meTop.scrollW}`);
-  /* v23.161 ① — 06a 통계: 내 일정만 세고(내 일정 1개 · 모은 장소 1곳) 예시는 아래 note 줄로 분리. */
+  /* v23.162 ① — 06a 통계: 내 일정만 세고(내 일정 1개 · 모은 장소 1곳) 예시는 아래 note 줄로 분리. */
   const meStats = await p.evaluate(() => {
     const g = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); return el ? { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), own: el.getAttribute('data-own'), sample: el.getAttribute('data-sample'), cw: el.clientWidth, sw: el.scrollWidth } : null; };
     const note = document.querySelector('[data-testid="me-stats-note"]');
@@ -483,7 +483,7 @@ try {
     bk.flow === true && bk.primary === 'save' && bk.save?.bg === 'rgb(23, 95, 214)' && bk.restore?.bg === 'rgb(238, 245, 255)' && bk.save?.h === 44 && bk.login?.h === 44 && bk.kakao?.h === 44 && bk.restore?.h === 44 &&
       /^1\s/.test(bk.save?.text ?? '') && /^2\s*Google로 로그인/.test(bk.login?.text ?? '') && /^2\s*카카오로 로그인$/.test(bk.kakao?.text ?? '') && /^3\s/.test(bk.restore?.text ?? '') &&
       /새 계정으로 시작/.test(bk.kakao?.aria ?? '') && /또는 · Google은 기존 계정, 카카오는 새 계정이에요/.test(bk.or?.text ?? '') &&
-      /* v23.161 ⑤ — 06a Google 버튼도 시트와 같은 ring-brand-200 · text-ink (외형 일치) */ bk.login?.bg === 'rgb(255, 255, 255)' && bk.login?.color === 'rgb(25, 31, 40)' && /rgb\(185, 214, 255\)/.test(bk.login?.ring ?? '') && bk.login?.hasG === true && bk.login?.gPaths === 4 && bk.kakao?.bg === 'rgb(254, 229, 0)' && bk.kakao?.hasK === true && bk.kakao?.kPaths === 1 &&
+      /* v23.162 ⑤ — 06a Google 버튼도 시트와 같은 ring-brand-200 · text-ink (외형 일치) */ bk.login?.bg === 'rgb(255, 255, 255)' && bk.login?.color === 'rgb(25, 31, 40)' && /rgb\(185, 214, 255\)/.test(bk.login?.ring ?? '') && bk.login?.hasG === true && bk.login?.gPaths === 4 && bk.kakao?.bg === 'rgb(254, 229, 0)' && bk.kakao?.hasK === true && bk.kakao?.kPaths === 1 &&
       (bk.save?.b ?? 9999) <= (bk.login?.t ?? 0) + 1 && (bk.login?.b ?? 9999) <= (bk.or?.t ?? 0) + 1 && (bk.or?.b ?? 9999) <= (bk.kakao?.t ?? 0) + 1 && (bk.kakao?.b ?? 9999) <= (bk.restore?.t ?? 0) + 1 &&
       (bk.card?.b ?? 9999) <= 844 && bk.scrollW <= 390,
     `flow=${bk.flow} primary=${bk.primary} · save "${bk.save?.text}" ${bk.save?.w}×${bk.save?.h} bg=${bk.save?.bg} @${bk.save?.t}~${bk.save?.b} · login "${bk.login?.text}" ${bk.login?.w}×${bk.login?.h} bg=${bk.login?.bg} c=${bk.login?.color} ring=${(bk.login?.ring ?? '').slice(0, 45)} G=${bk.login?.hasG}/${bk.login?.gPaths} @${bk.login?.t}~${bk.login?.b} · or "${bk.or?.text}" @${bk.or?.t}~${bk.or?.b} · kakao "${bk.kakao?.text}" aria="${bk.kakao?.aria}" ${bk.kakao?.w}×${bk.kakao?.h} bg=${bk.kakao?.bg} K=${bk.kakao?.hasK}/${bk.kakao?.kPaths} @${bk.kakao?.t}~${bk.kakao?.b} · restore "${bk.restore?.text}" ${bk.restore?.w}×${bk.restore?.h} bg=${bk.restore?.bg} @${bk.restore?.t}~${bk.restore?.b} · card h=${bk.card?.h} bottom=${bk.card?.b} · scrollW=${bk.scrollW}`);
@@ -538,7 +538,7 @@ try {
       sheet.slash === 2 && sheet.pathNumbers === false && sheet.pathIcons === 2 && sheet.backupBtnBadges === 0 && sheet.googleBtnBadges === 0 && sheet.googleNumSpan === 0 && sheet.kakaoBtn === true && sheet.kakaoIcon === true &&
       sheet.gIcon === true && sheet.gPaths === 4 && /1\/2 백업 저장 완료/.test(sheet.stepsText ?? '') && /2\/2 로그인 → 복원/.test(sheet.stepsText ?? '') && /^백업 파일 다시 저장$/.test(sheet.backupText ?? '') && sheet.confirmed === true && sheet.last === false && sheet.again === false && sheet.confirmCount === 1 &&
       sheet.googleBg === 'rgb(255, 255, 255)' && sheet.googleColor === 'rgb(25, 31, 40)' && sheet.googleH === 48 && sheet.googleEmphasis === 'primary' && /rgb\(185, 214, 255\)/.test(sheet.googleRing ?? '') && /백업 파일로 옮겨요 · 카카오는 새 계정이에요/.test(sheet.noteText ?? '') &&
-      /* v23.161 02 — Google 버튼 '2' 배지 제거로 카카오와 대칭 (G 15px · ring-brand-200 · text-ink 유지) */
+      /* v23.162 02 — Google 버튼 '2' 배지 제거로 카카오와 대칭 (G 15px · ring-brand-200 · text-ink 유지) */
       sheet.googleGSize === 15 && sheet.googleSpans === 0,
     sheet ? `h=${sheet.h} path "${sheet.pathText}" icons=${sheet.pathIcons} pathNum=${sheet.pathNumbers} before=${sheet.beforeContent} standalone=${sheet.standalone} slash=${sheet.slash} btnBadges=${sheet.backupBtnBadges}/${sheet.googleBtnBadges} googleNumSpan=${sheet.googleNumSpan} googleSpans=${sheet.googleSpans} kakao=${sheet.kakaoBtn}/${sheet.kakaoIcon} · G ${sheet.gIcon}/${sheet.gPaths} · google bg=${sheet.googleBg} color=${sheet.googleColor} h=${sheet.googleH} emph=${sheet.googleEmphasis} ring=${sheet.googleRing} · note "${sheet.noteText}" · steps "${sheet.stepsText}" · backup "${sheet.backupText}" · confirmed=${sheet.confirmed} last=${sheet.last} again=${sheet.again} count=${sheet.confirmCount}` : '시트 없음');
   await p.keyboard.press('Escape').catch(() => undefined);
@@ -575,7 +575,7 @@ try {
     let betaVisible = null;
     if (dialog) { const clone = dialog.cloneNode(true); clone.querySelectorAll('details:not([open])').forEach((d) => d.remove()); betaVisible = ((clone.textContent ?? '').replace(/\s+/g, ' ').match(/베타/g) ?? []).length; }
     const cells = [...document.querySelectorAll('[data-testid="pro-pass-unlocks"] li')].map((li) => {
-      /* v23.161 ③ — 모든 칸이 '라벨 위 / 값 아래' 두 줄 칸이다. */
+      /* v23.162 ③ — 모든 칸이 '라벨 위 / 값 아래' 두 줄 칸이다. */
       const spans = [...li.querySelectorAll(':scope > span')];
       const label = spans[0]?.getBoundingClientRect(); const value = spans[1]?.getBoundingClientRect();
       return { text: (li.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(li.getBoundingClientRect().height), cw: li.clientWidth, sw: li.scrollWidth, lines: spans.length, stacked: Boolean(label && value) && label.bottom <= value.top + 1 };
@@ -618,7 +618,7 @@ try {
         P.vsVisible === true && P.vsText === '카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지' && P.ctaAfter === false && P.iphoneHint === false && (P.free?.h ?? 99) <= 22 && P.betaVisible === 1 && P.money === 1 &&
         P.restore?.h === 32 && P.restoreHint?.text === '(정식 결제 후)' && P.meta?.text === '패스 복원 (정식 결제 후)' && P.meta?.h === 32 &&
         P.groupCenterOff !== null && Math.abs(P.groupCenterOff) <= 3 && P.overlap === false && P.gap === 6 && P.scrollW <= w &&
-        /* v23.161 05 — 범례 두 칩(무료 회색 · 팀 패스 브랜드 틴트) + 접힘에는 스크롤 힌트 없음 · 격자 칸 cw=sw */
+        /* v23.162 05 — 범례 두 칩(무료 회색 · 팀 패스 브랜드 틴트) + 접힘에는 스크롤 힌트 없음 · 격자 칸 cw=sw */
         (P.legendChips ?? []).includes('rgb(242, 244, 246)') && (P.legendChips ?? []).includes('rgb(238, 245, 255)') && P.hint === false && P.cells.every((c) => c.cw === c.sw),
       P.dialog ? `dlg h=${P.dialog.h} 글자 ${P.visTextLen}자 ↑${P.arrowUp} legend "${P.legend}" 칸 ${P.cells.map((c) => `${c.text}[${c.cw}/${c.sw}]`).join(' | ')} details=${P.details.map((d) => `${d.id.replace('pro-', '')}:${d.open ? 'open' : 'closed'}`).join(',')} vsVisible=${P.vsVisible} 무료줄 ${P.free?.h} 베타 ${P.betaVisible} 3,900원 ${P.money} groupOff=${P.groupCenterOff} gap=${P.gap} overlap=${P.overlap} scrollW=${P.scrollW}` : '페이월 없음',
     );
@@ -645,7 +645,7 @@ try {
   rec('④-390 스크롤 힌트 — 펼침 직후(맨 위) 스크롤이 남았을 때만 고정 CTA 바 안쪽 위에 \'아래로 더 보기 ▾\' 알약(12px · 본문 비가림) · 끝까지 내리면 사라짐',
     hintAtTop === true && hintState.hint === true && hintState.text === '아래로 더 보기 ▾' && hintState.insideFooter === true && (hintState.scrollGap ?? 0) > 24 && hintAfterBottom === false,
     `top hint=${hintAtTop} text="${hintState.text}" inFooter=${hintState.insideFooter} gap=${hintState.scrollGap} afterBottom=${hintAfterBottom}`);
-  /* v23.161 ⑤ — 05d 약관 펼침(맨 아래)을 라이브 기준으로 촬영(고지에 '데모용' 없음). */
+  /* v23.162 ⑤ — 05d 약관 펼침(맨 아래)을 라이브 기준으로 촬영(고지에 '데모용' 없음). */
   await shot(p, '05d-paywall-terms-open');
   const liveTerms = await p.evaluate(() => {
     const d = document.querySelector('[role="dialog"]');
@@ -698,5 +698,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.161 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.162 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

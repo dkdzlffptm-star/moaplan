@@ -590,7 +590,7 @@ export function RouteMap({
   return (
     <div ref={rootRef} className="card overflow-hidden">
       <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F7] px-3 py-2">
-        <div className="flex min-w-0 items-center gap-1.5 max-[380px]:gap-1">
+        <div className="flex min-w-0 items-center gap-1">
           <MapIcon size={15} className="shrink-0 text-brand" />
           {/* v23.39: 390px 에서 `Day 1 이동 동…` 으로 단어 중간이 잘렸다 — 보이는 제목을 `Day 1 동선 지도`로 줄이고
               전체 문구는 title·aria-label 로 남긴다(지도 자체 라벨은 그대로 '이동 동선 지도'). */}
@@ -604,12 +604,13 @@ export function RouteMap({
           </span>
           {/* v23.135 ② — 상단 툴바 다이어트: 파란 알약 배지·테두리 박스를 걷어내고 가운뎃점으로 이어지는 작은 수치로 낮췄다. */}
           <span
-            className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-soft before:mr-1 before:text-ink-faint before:content-['·']"
+            className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-soft before:mr-0.5 before:text-ink-faint before:content-['·']"
             data-testid="route-map-stat"
             aria-label={
               located.length < 2
                 ? trText(`지도에 ${located.length}곳`, located.length === 1 ? '1 on map' : `${located.length} on map`)
-                : `${trText('총', 'Total')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`
+                /* v23.162 ③ — 상단 합계도 하단 구간 칩('직선 약 450m')과 같은 기준 표현으로 맞춘다 — 실제 도보·도로 거리로 오해하지 않게. */
+                : `${trText('직선 약', 'Straight ~')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`
             }
           >
             {/* v23.160 ① — 390px '총 753m' vs 360px '753m' 표기 불일치 해소: 좁은 폭(<380px)에서도 머리말('총 '/'지도에 ')을 숨기지 않는다.
@@ -621,7 +622,7 @@ export function RouteMap({
               </>
             ) : (
               <>
-                <span data-testid="route-map-stat-prefix">{trText('총 ', 'Total ')}</span>
+                <span data-testid="route-map-stat-prefix">{trText('직선 약 ', 'Straight ~')}</span>
                 {totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}
               </>
             )}
@@ -632,7 +633,7 @@ export function RouteMap({
             <button
               type="button"
               onClick={onAddPlace}
-              className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-brand-50 px-2.5 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#CFE0FF] active:bg-brand-100"
+              className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-brand-50 px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#CFE0FF] active:bg-brand-100"
               data-testid="map-add-place"
               aria-label={trText('지도에서 장소 고르기', 'Pick a place on the map')}
             >

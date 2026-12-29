@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.161', BUILD_TAG);
-  ok(pkg.version === '0.8.161', pkg.version);
+  ok(BUILD_TAG === 'v23.162', BUILD_TAG);
+  ok(pkg.version === '0.8.162', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -52,7 +52,7 @@ check("② 페이월 샘플 미리보기 — 알약형 '미리보기 ↗' 버튼
   const pro = code('src/components/ProModal.tsx');
   const unlocksAt = pro.indexOf('data-testid="pro-pass-unlocks"');
   /* v23.150 ① — 견본 버튼이 접이식 상세 안으로 내려가 탐색 창을 넓힌다(+6000 → +7400). */
-  const unlocks = pro.slice(unlocksAt, unlocksAt + 7400);
+  const unlocks = pro.slice(unlocksAt, unlocksAt + 9200);
   ok(unlocksAt > 0, 'pro-pass-unlocks 가 없다');
   ok(/grid-cols-2/.test(unlocks), '기능 단위 2열 대비가 아니다');
   for (const id of ['pro-sample-report', 'pro-sample-offline']) {

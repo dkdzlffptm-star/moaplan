@@ -81,7 +81,7 @@ const readPaywall = (p) =>
       return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), fs: cs.fontSize, text: (el.textContent ?? '').replace(/\s+/g, ' ').trim() };
     };
     const dlg = document.querySelector('[role="dialog"]');
-    const foot = dlg?.querySelector('.sticky');
+    const foot = dlg?.querySelector('.sticky.-bottom-5');
     const fb = foot ? foot.getBoundingClientRect() : null;
     const hint = document.querySelector('[data-testid="pro-free-baseline"]');
     const det = document.querySelector('[data-testid="pro-compare-toggle"]');

@@ -273,7 +273,7 @@ try {
   record('개인정보처리방침 모달', true);
   await page.getByRole('button', { name: '확인했습니다' }).click();
 
-  // 16) 게스트 데이터·임시 계정 삭제 2단계 확인 (v23.161 ① — 게스트는 회원이 아니라 '회원 탈퇴' 대신 게스트 문구)
+  // 16) 게스트 데이터·임시 계정 삭제 2단계 확인 (v23.162 ① — 게스트는 회원이 아니라 '회원 탈퇴' 대신 게스트 문구)
   await page.getByRole('button', { name: /게스트 데이터·임시 계정 삭제/ }).click();
   await page.getByText('게스트 데이터 삭제 전 확인해 주세요').waitFor({ timeout: 4000 });
   await shot('delete_step1');

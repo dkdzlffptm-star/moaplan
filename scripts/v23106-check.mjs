@@ -129,7 +129,7 @@ try {
         const dlg = document.querySelector('[role="dialog"]');
         const terms = document.querySelector('[data-testid="pro-terms-accordion"]');
         const tail = document.querySelector('[data-testid="pro-terms-group-data"]');
-        const sticky = dlg?.querySelector('.sticky');
+        const sticky = dlg?.querySelector('.sticky.-bottom-5');
         const b = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) }; };
         const scs = sticky ? getComputedStyle(sticky) : null;
         return { dlgScroll: dlg ? { top: Math.round(dlg.scrollTop), max: dlg.scrollHeight - dlg.clientHeight } : null, tail: b(tail), sticky: b(sticky), pt: scs?.paddingTop ?? null, pb: scs?.paddingBottom ?? null, scrollW: document.documentElement.scrollWidth };

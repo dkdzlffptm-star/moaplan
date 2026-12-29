@@ -160,7 +160,7 @@ try {
       if (dlg0) dlg0.scrollTop = dlg0.scrollHeight;
       const rows = Array.from(document.querySelectorAll('[data-testid="pro-pass-unlocks"] li'));
       const dlg = document.querySelector('[role="dialog"]');
-      const foot = dlg?.querySelector('.sticky');
+      const foot = dlg?.querySelector('.sticky.-bottom-5');
       const fb = foot ? foot.getBoundingClientRect() : null;
       return {
         n: rows.length,

@@ -1,6 +1,6 @@
 /**
- * v23.161 라이브 검사 (모아플랜 디자인·UI 개편 23탄 — 06a 1→2→3 동선 + Google G·카카오 · 페이월 → 통일 + 베타 문맥 · 여행 모드 지구본 + 헤더 제목 balance · 저장 시트 번호 1/2·2/2 통일 — 무료·웹).
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.161 / v23.161 / moaplan-v23.161
+ * v23.162 라이브 검사 (모아플랜 디자인·UI 개편 23탄 — 06a 1→2→3 동선 + Google G·카카오 · 페이월 → 통일 + 베타 문맥 · 여행 모드 지구본 + 헤더 제목 balance · 저장 시트 번호 1/2·2/2 통일 — 무료·웹).
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.162 / v23.162 / moaplan-v23.162
  *   ② 00-home — 게스트 홈 · 목적 한 줄 · 샘플 일정 카드 · 넘침 0
  *   ③ 05h 해외 상세(새 오사카 일정 · 랜드마크 1탭 직후) — TravelBar 한 줄 슬림 띠 · 헤더 여행 모드 지구본(lucide-earth · tint · 색) · 03-map-basic 캡처
  *   ③-d 오사카 예시(다구간 · 긴 제목) — 헤더 h1 text-balance 2줄 외톨이 0(390·360) · 지도 카드 제목 81/81 말줄임 0 · 03-map-multi-390/360 캡처 · 구간 ≥ 1
@@ -157,7 +157,7 @@ try {
     await p.waitForSelector('[data-testid="newplan-quickcity-osaka"]', { timeout: 8000 }).catch(() => undefined);
     if (await p.getByTestId('newplan-quickcity-osaka').count()) { await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined); }
     await p.waitForSelector('[data-testid="newplan-submit"]', { timeout: 10000 }).catch(() => undefined);
-    /* 긴 제목(2줄 외톨이 줄바꿈 검증용) — v23.161 ③ text-balance 확인 */
+    /* 긴 제목(2줄 외톨이 줄바꿈 검증용) — v23.162 ③ text-balance 확인 */
     if (await p.locator('#plan-title').count()) { await p.locator('#plan-title').fill(LONG_TITLE).catch(() => undefined); await p.waitForTimeout(250); }
     if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
     await p.waitForSelector('[data-testid="plan-travel-toggle"]', { timeout: 25000 }).catch(() => undefined);
@@ -210,7 +210,7 @@ try {
       dock: (() => { const el = document.querySelector('[data-testid="map-note-detail"]'); return el ? (el.innerText ?? '').replace(/\s+/g, ' ').trim() : null; })(),
       ext: (() => { const el = document.querySelector('[data-testid="map-external-directions"]'); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); const svg = el.querySelector('svg'); return { text: (el.innerText ?? '').trim(), h: Math.round(r.height), bg: cs.backgroundColor, single: el.getAttribute('data-single'), overseas: el.getAttribute('data-overseas'), aria: el.getAttribute('aria-label') ?? '', icon: svg ? String(svg.getAttribute('class') ?? '') : null }; })(),
       head: travel ? { liveW: w(live), travelW: w(travel), travelH: Math.round(travel.getBoundingClientRect().height), destW: w(dest), on: travel.getAttribute('data-on'), bg: getComputedStyle(travel).backgroundColor, icon: icon ? String(icon.getAttribute('class') ?? '') : null, iconColor: icon ? getComputedStyle(icon).color : null, swAria: swi?.getAttribute('aria-label') ?? null, swChecked: swi?.getAttribute('aria-checked') ?? null } : null,
-      /* v23.161 ② — 슬림 띠 '현재' 표기 + 지도 좌상단 해외 안내 칩 지구본 */
+      /* v23.162 ② — 슬림 띠 '현재' 표기 + 지도 좌상단 해외 안내 칩 지구본 */
       rowText: (tbr?.innerText ?? '').replace(/\s+/g, ' ').trim(),
       weatherText: (() => { const el = document.querySelector('[data-testid="travelbar-weather-text"]'); if (!el) return null; const cs = getComputedStyle(el); return { display: cs.display, cw: el.clientWidth, sw: el.scrollWidth, text: (el.innerText ?? '').trim() }; })(),
       nowLabel: (() => { const el = document.querySelector('[data-testid="travelbar-weather-now"]'); return el ? { text: (el.innerText ?? '').trim(), fs: getComputedStyle(el).fontSize, color: getComputedStyle(el).color } : null; })(),
@@ -365,7 +365,7 @@ try {
     await shot(p, w === 390 ? '03-map-multi-390' : '03-map-multi-360');
     rec(
       `③-d-m${w} 다구간 지도 카드 — 제목 'Day 1 동선 지도' 말줄임 0(cw=sw ${MM.title?.cw}/${MM.title?.sw} · 81/81) · 수치 '${MM.stat?.text}'(aria '${MM.stat?.aria}') · 구간 ${MM.segs} ≥ 1 · 페이드 w-16(64) · 넘침 0`,
-      MM.title?.text === 'Day 1 동선 지도' && MM.title?.cw === 81 && MM.title?.sw === 81 && /^총 \d+(\.\d+)?(km|m)$/.test(MM.stat?.aria ?? '') && MM.segs >= 1 && MM.fade?.w === 64 && (MM.segs <= 1 || MM.fade?.visible === 'true') && MM.scrollW <= w,
+      MM.title?.text === 'Day 1 동선 지도' && MM.title?.cw === 81 && MM.title?.sw === 81 && /^직선 약 \d+(\.\d+)?(km|m)$/.test(MM.stat?.aria ?? '') && MM.segs >= 1 && MM.fade?.w === 64 && (MM.segs <= 1 || MM.fade?.visible === 'true') && MM.scrollW <= w,
       `title cw/sw ${MM.title?.cw}/${MM.title?.sw} · stat "${MM.stat?.text}" aria "${MM.stat?.aria}" · segs ${MM.segs} · fade=${JSON.stringify(MM.fade)} hintRight=${MM.hintRight} · scrollW=${MM.scrollW}`,
     );
   }
@@ -416,7 +416,7 @@ try {
   rec("⑤-3 04b 홈 하단 — 실서버 게스트는 위 백업 띠와 중복이던 '백업 파일 저장' 링크 0(home-store-footer 없음) · '백업 내보내기' 0 · 화면에 '백업 파일 저장' 0 · 넘침 0",
     footer === null && !(await p.evaluate(() => (document.body.innerText ?? '').includes('백업 파일 저장'))) && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 390,
     footer ? `text "${footer.text}" aria "${footer.aria}" h=${footer.h} 옛용어=${footer.old}` : 'home-store-footer 없음(게스트)' );
-  /* v23.161 ①② — 04b 홈(내 일정 있는 게스트): 통계 own+예시 · 히어로 2줄 제목(말줄임 0) */
+  /* v23.162 ①② — 04b 홈(내 일정 있는 게스트): 통계 own+예시 · 히어로 2줄 제목(말줄임 0) */
   const home158 = await p.evaluate(() => {
     const st = document.querySelector('[data-testid="home-stats"]');
     const t = document.querySelector('[data-testid="home-hero-title"]');
@@ -461,7 +461,7 @@ try {
     bk.flow === true && bk.primary === 'save' && bk.save?.bg === 'rgb(23, 95, 214)' && bk.restore?.bg === 'rgb(238, 245, 255)' && bk.save?.h === 44 && bk.login?.h === 44 && bk.kakao?.h === 44 && bk.restore?.h === 44 &&
       /^1\s/.test(bk.save?.text ?? '') && /^2\s*Google로 로그인/.test(bk.login?.text ?? '') && /^2\s*카카오로 로그인$/.test(bk.kakao?.text ?? '') && /^3\s/.test(bk.restore?.text ?? '') &&
       /새 계정으로 시작/.test(bk.kakao?.aria ?? '') && /또는 · Google은 기존 계정, 카카오는 새 계정이에요/.test(bk.or?.text ?? '') &&
-      /* v23.161 ⑤ — 06a Google 버튼도 시트와 같은 ring-brand-200 · text-ink (외형 일치) */ bk.login?.bg === 'rgb(255, 255, 255)' && bk.login?.color === 'rgb(25, 31, 40)' && /rgb\(185, 214, 255\)/.test(bk.login?.ring ?? '') && bk.login?.hasG === true && bk.login?.gPaths === 4 && bk.kakao?.bg === 'rgb(254, 229, 0)' && bk.kakao?.hasK === true && bk.kakao?.kPaths === 1 &&
+      /* v23.162 ⑤ — 06a Google 버튼도 시트와 같은 ring-brand-200 · text-ink (외형 일치) */ bk.login?.bg === 'rgb(255, 255, 255)' && bk.login?.color === 'rgb(25, 31, 40)' && /rgb\(185, 214, 255\)/.test(bk.login?.ring ?? '') && bk.login?.hasG === true && bk.login?.gPaths === 4 && bk.kakao?.bg === 'rgb(254, 229, 0)' && bk.kakao?.hasK === true && bk.kakao?.kPaths === 1 &&
       (bk.save?.b ?? 9999) <= (bk.login?.t ?? 0) + 1 && (bk.login?.b ?? 9999) <= (bk.or?.t ?? 0) + 1 && (bk.or?.b ?? 9999) <= (bk.kakao?.t ?? 0) + 1 && (bk.kakao?.b ?? 9999) <= (bk.restore?.t ?? 0) + 1 &&
       (bk.card?.b ?? 9999) <= 844 && bk.scrollW <= 390,
     `flow=${bk.flow} primary=${bk.primary} · save "${bk.save?.text}" ${bk.save?.w}×${bk.save?.h} bg=${bk.save?.bg} @${bk.save?.t}~${bk.save?.b} · login "${bk.login?.text}" ${bk.login?.w}×${bk.login?.h} bg=${bk.login?.bg} c=${bk.login?.color} ring=${(bk.login?.ring ?? '').slice(0, 45)} G=${bk.login?.hasG}/${bk.login?.gPaths} @${bk.login?.t}~${bk.login?.b} · or "${bk.or?.text}" @${bk.or?.t}~${bk.or?.b} · kakao "${bk.kakao?.text}" aria="${bk.kakao?.aria}" ${bk.kakao?.w}×${bk.kakao?.h} bg=${bk.kakao?.bg} K=${bk.kakao?.hasK}/${bk.kakao?.kPaths} @${bk.kakao?.t}~${bk.kakao?.b} · restore "${bk.restore?.text}" ${bk.restore?.w}×${bk.restore?.h} bg=${bk.restore?.bg} @${bk.restore?.t}~${bk.restore?.b} · card h=${bk.card?.h} bottom=${bk.card?.b} · scrollW=${bk.scrollW}`);
@@ -508,11 +508,11 @@ try {
   await shot(p, '05-guest-save-sheet');
   rec('⑥-2 05 게스트 저장 시트 — 열림 · h ≤ 743 · 스크롤 없음 · 넘침 0', Boolean(sheet) && sheet.h <= 743 && sheet.scrollH <= sheet.clientH + 1 && sheet.scrollW <= 390 && sheet.backup, sheet ? `h=${sheet.h} scroll=${sheet.scrollH}/${sheet.clientH} scrollW=${sheet.scrollW}` : '시트 없음');
   rec("⑥-2b 05 게스트 저장 시트(실서버 · 백업 확인) — Google 버튼 흰 바탕(rgb(255,255,255) · ink 글자 · 48px · ring-brand-200 · data-emphasis=primary) · 연결 문구 '…옮겨요' · 경로 줄 1/2 다운로드 › … · '2/2 마이 › …' (::before 없음 · 단독 숫자 토큰 1('2' 번호 배지 — 06a 와 일치) · 1/2·2/2 토큰 4회) · 버튼 배지 0 · Google G 4색(15px) 아이콘 · 카카오 말풍선 · 단계 칩 1/2 백업 저장 완료 → 2/2 로그인 → 복원 · '백업 파일 다시 저장' · 확인 1회",
-    Boolean(sheet) && /^1\/2 다운로드 › /.test(sheet.pathText ?? '') && /2\/2 마이 › '백업 파일에서 복원'/.test(sheet.pathText ?? '') && (sheet.beforeContent === 'none' || sheet.beforeContent === 'normal') && sheet.standalone === 1 && /* v23.161 ⑤ — 06a 와 같은 '2' 번호 배지 하나만 단독 숫자 */
+    Boolean(sheet) && /^1\/2 다운로드 › /.test(sheet.pathText ?? '') && /2\/2 마이 › '백업 파일에서 복원'/.test(sheet.pathText ?? '') && (sheet.beforeContent === 'none' || sheet.beforeContent === 'normal') && sheet.standalone === 1 && /* v23.162 ⑤ — 06a 와 같은 '2' 번호 배지 하나만 단독 숫자 */
       sheet.slash === 4 && sheet.backupBtnBadges === 0 && sheet.googleBtnBadges === 0 && sheet.kakaoBtn === true && sheet.kakaoIcon === true &&
       sheet.gIcon === true && sheet.gPaths === 4 && /1\/2 백업 저장 완료/.test(sheet.stepsText ?? '') && /2\/2 로그인 → 복원/.test(sheet.stepsText ?? '') && /^백업 파일 다시 저장$/.test(sheet.backupText ?? '') && sheet.confirmed === true && sheet.last === false && sheet.again === false && sheet.confirmCount === 1 &&
       sheet.googleBg === 'rgb(255, 255, 255)' && sheet.googleColor === 'rgb(25, 31, 40)' && sheet.googleH === 48 && sheet.googleEmphasis === 'primary' && /rgb\(185, 214, 255\)/.test(sheet.googleRing ?? '') && /백업 파일로 옮겨요 · 카카오는 새 계정이에요/.test(sheet.noteText ?? '') &&
-      /* v23.161 ⑤ — 06a 마이 Google 버튼과 외형 완전 일치: '2' 번호 배지 · G 15px · ring-brand-200 · text-ink */
+      /* v23.162 ⑤ — 06a 마이 Google 버튼과 외형 완전 일치: '2' 번호 배지 · G 15px · ring-brand-200 · text-ink */
       sheet.googleBadge === '2' && sheet.googleGSize === 15,
     sheet ? `h=${sheet.h} path "${sheet.pathText}" before=${sheet.beforeContent} standalone=${sheet.standalone} slash=${sheet.slash} btnBadges=${sheet.backupBtnBadges}/${sheet.googleBtnBadges} kakao=${sheet.kakaoBtn}/${sheet.kakaoIcon} · G ${sheet.gIcon}/${sheet.gPaths} · google bg=${sheet.googleBg} color=${sheet.googleColor} h=${sheet.googleH} emph=${sheet.googleEmphasis} ring=${sheet.googleRing} · note "${sheet.noteText}" · steps "${sheet.stepsText}" · backup "${sheet.backupText}" · confirmed=${sheet.confirmed} last=${sheet.last} again=${sheet.again} count=${sheet.confirmCount}` : '시트 없음');
   await p.keyboard.press('Escape').catch(() => undefined);
@@ -636,5 +636,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.161 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.162 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

@@ -88,7 +88,7 @@ const readPaywall = (p) =>
       };
     };
     const dlg = document.querySelector('[role="dialog"]');
-    const foot = dlg?.querySelector('.sticky');
+    const foot = dlg?.querySelector('.sticky.-bottom-5');
     const fb = foot ? foot.getBoundingClientRect() : null;
     const hint = document.querySelector('[data-testid="pro-free-baseline"]');
     const det = document.querySelector('[data-testid="pro-compare-toggle"]');

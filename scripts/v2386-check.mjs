@@ -262,7 +262,7 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
       };
       const dlg = document.querySelector('[role="dialog"]');
-      const foot = dlg?.querySelector('.sticky');
+      const foot = dlg?.querySelector('.sticky.-bottom-5');
       const lis = [...document.querySelectorAll('[data-testid="pro-pass-unlocks"] li')].map((li) => Math.round(li.getBoundingClientRect().height));
       return {
         pos: one('pro-positioning'),

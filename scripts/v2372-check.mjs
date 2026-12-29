@@ -409,7 +409,7 @@ try {
   const passDetail = await p.evaluate(() => {
     const unlocks = document.querySelector('[data-testid="pro-pass-unlocks"]');
     const glance = document.querySelector('[data-testid="pro-compare-glance"]');
-    const cta = document.querySelector('[role="dialog"] .sticky');
+    const cta = document.querySelector('[role="dialog"] .sticky.-bottom-5');
     const g = glance?.getBoundingClientRect();
     const c = cta?.getBoundingClientRect();
     const items = unlocks ? [...unlocks.querySelectorAll('li')].map((li) => (li.innerText ?? '').replace(/\s+/g, ' ').trim()) : [];

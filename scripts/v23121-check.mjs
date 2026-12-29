@@ -181,7 +181,7 @@ try {
           dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, rTop: dlg ? Math.round(dlg.getBoundingClientRect().top) : null, rBottom: dlg ? Math.round(dlg.getBoundingClientRect().bottom) : null,
           nopay: box('pro-cta-nopay'), cta: box('pro-trial-start'), row: box('pro-cta-note-row'), chip: box('pro-cta-beta-chip'), note: box('pro-beta-note'), after: box('pro-cta-after'), hint: box('pro-iphone-webapp-hint'), restore: box('pro-restore'),
           example: box('pro-pass-example'), free: box('pro-pass-free-box'), paid: box('pro-pass-paid-box'), glance: box('pro-compare-glance'), terms: box('pro-terms-accordion'),
-          ctaWrapT: (() => { const c = dlg?.querySelector('.sticky'); return c ? Math.round(c.getBoundingClientRect().top) : null; })(),
+          ctaWrapT: (() => { const c = dlg?.querySelector('.sticky.-bottom-5'); return c ? Math.round(c.getBoundingClientRect().top) : null; })(),
           nopayPhrase: (txt.match(/실제 결제 없음/g) ?? []).length, chipPhrase: (txt.match(/실결제·자동 전환 없음/g) ?? []).length,
           beta, money: (txt.match(/3,900원/g) ?? []).length, scrollW: document.documentElement.scrollWidth, vh: window.innerHeight,
         };

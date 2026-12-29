@@ -75,7 +75,7 @@ check("② 05-paywall-boundary 접힌 상태 요약 다이어트 — 한 줄 상
   const posAt = pro.indexOf('data-testid="pro-positioning"');
   ok(posAt > 0, 'pro-positioning 이 없다');
   const posBlock = pro.slice(posAt, posAt + 400);
-  ok(/<p className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="pro-positioning">/.test(pro), '소개 문단이 12px/leading-snug 가 아니다');
+  ok(/<p className="mt-0 text-balance text-\[12px\] leading-snug text-ink-soft" data-testid="pro-positioning">/.test(pro), '소개 문단이 12px/leading-snug 가 아니다');
   ok(/링크 하나로 일행과 함께 — 팀 패스는 한도 없이/.test(posBlock), '1줄 보조문 문구가 다르다');
   ok(!/짜는 일정/.test(posBlock) && !/리포트 CSV·PDF·오프라인 팩까지 열어요/.test(posBlock), '옛 2줄 보조문이 남았다');
 
@@ -170,11 +170,11 @@ check("⑤ 06b '복원 뒤 확인' 줄 노출 — 마이 체크리스트 아래 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.161' && BUILD_TAG === 'v23.161', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.162' && BUILD_TAG === 'v23.162', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.161', pkg.version);
+  ok(pkg.version === '0.8.162', pkg.version);
   for (const name of ['verify:v23113:unit', 'verify:v23113', 'v23113-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

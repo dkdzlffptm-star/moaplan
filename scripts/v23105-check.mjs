@@ -188,7 +188,7 @@ try {
         const dlg = document.querySelector('[role="dialog"]');
         const terms = document.querySelector('[data-testid="pro-terms-accordion"]');
         const tail = document.querySelector('[data-testid="pro-terms-group-data"]');
-        const sticky = dlg?.querySelector('.sticky');
+        const sticky = dlg?.querySelector('.sticky.-bottom-5');
         const cta = document.querySelector('[data-testid="pro-trial-start"]');
         const b = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) }; };
         const scs = sticky ? getComputedStyle(sticky) : null;

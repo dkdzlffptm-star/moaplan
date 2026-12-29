@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.161', BUILD_TAG);
-  ok(pkg.version === '0.8.161', pkg.version);
+  ok(BUILD_TAG === 'v23.162', BUILD_TAG);
+  ok(pkg.version === '0.8.162', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -86,7 +86,7 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
   ok(/className="sr-only"/.test(notice), '하단 고지가 sr-only 가 아니다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(notice), '폴백 이유 title 툴팁이 사라졌다');
   ok(/data-testid="map-route-fallback-why"/.test(notice), 'sr-only 이유가 사라졌다');
-  /* v23.161 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)는 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나(36px 브랜드 채움). */
+  /* v23.162 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)는 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나(36px 브랜드 채움). */
   ok(!/data-testid="map-google-route"/.test(rm) && !/mapGoogleRouteLink/.test(rm), 'v23.151 풀폭 동선 버튼이 남았다');
   const pillAt = rm.indexOf('data-testid="map-external-directions"');
   ok(pillAt > 0, '외부 지도 길찾기 알약이 없다');
@@ -109,9 +109,9 @@ check('④ 마이크로 텍스트 11.5~12px — 지도 한계 줄 ink-soft · �
   const toggleAt = rm.indexOf('data-testid="map-meta-toggle"');
   ok(toggleAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 12px 가 아니다');
   ok(!/data-testid="map-note-more"/.test(rm), "v23.80 ② '자세히' 별도 버튼이 남았다");
-  ok(/<p className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px·mt-1 이 아니다(v23.85 압축)');
+  ok(/<p className="mt-0 text-balance text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px·mt-1 이 아니다(v23.85 압축)');
   ok(/text-\[12px\] leading-\[17px\] text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 12px 가 아니다(v23.126 ③ 행간 17px)');
-  ok(/className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), "상세 안내가 12px ink-mute 각주로 통일됐다(v23.88 ④)");
+  ok(/className="mt-0 text-balance text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), "상세 안내가 12px ink-mute 각주로 통일됐다(v23.88 ④)");
   const ps = code('src/components/plan/PlanScreen.tsx');
   /* v23.80 ① — 빈 일정 Day 탭 안내 줄 제거(빈 카드 설명으로 흡수). */
   ok(!ps.includes('day-tab-empty-guide'), 'Day 탭 안내 줄이 아직 있다(v23.80 제거)');

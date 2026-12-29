@@ -106,7 +106,7 @@ try {
     await gp.waitForTimeout(2000);
     const mapInfo = await gp.evaluate(() => {
       const pinEls = document.querySelectorAll('.leaflet-marker-icon');
-      const chip = [...document.querySelectorAll('span')].map((s) => s.textContent?.trim() ?? '').find((t) => /^총 [\d,.]+km$/.test(t) || /^지도에 \d+곳$/.test(t)) ?? '';
+      const chip = [...document.querySelectorAll('span')].map((s) => s.textContent?.trim() ?? '').find((t) => /^직선 약 [\d,.]+km$/.test(t) || /^지도에 \d+곳$/.test(t)) ?? '';
       const missing = [...document.querySelectorAll('div,span')].map((s) => s.textContent?.trim() ?? '').find((t) => /^위치 미지정 \d+곳/.test(t)) ?? '';
       return { pins: pinEls.length, chip, missing };
     });

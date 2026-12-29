@@ -108,7 +108,7 @@ try {
       const P = await p.evaluate(() => {
         const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) }; };
         const dlg = document.querySelector('[role="dialog"]');
-        const cta = dlg?.querySelector('.sticky');
+        const cta = dlg?.querySelector('.sticky.-bottom-5');
         const txt = (dlg?.innerText ?? '').replace(/\s+/g, ' ');
         /* v23.150 ① — 접이식 상세 안 pro-pass-paid-box 는 innerText 가 빈 문자열 → textContent 로 읽는다. */
         const ps = (id) => [...(document.querySelector(`[data-testid="${id}"]`)?.querySelectorAll('p') ?? [])].map((q) => ({ text: ((q.innerText || q.textContent) ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(q.getBoundingClientRect().height) }));

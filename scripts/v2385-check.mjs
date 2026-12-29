@@ -224,10 +224,10 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.161 \(v23\.161\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.162 \(v23\.162\)/.test(body?.innerText ?? ''),
       };
     });
-    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.161 (v23.161)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
+    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.162 (v23.162)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
   }
 
   /* ③ 중요 고지 13px — 마이 게스트 경고 본문 */
@@ -329,7 +329,7 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right), left: Math.round(r.left) };
       };
       const dlg = document.querySelector('[role="dialog"]');
-      const foot = dlg?.querySelector('.sticky');
+      const foot = dlg?.querySelector('.sticky.-bottom-5');
       const lis = [...document.querySelectorAll('[data-testid="pro-pass-unlocks"] li')].map((li) => {
         const r = li.getBoundingClientRect();
         return { t: (li.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), h: Math.round(r.height), left: Math.round(r.left), right: Math.round(r.right), inLi: Boolean(li.querySelector('[data-testid="pro-sample-report"], [data-testid="pro-sample-offline"]')) };
@@ -355,7 +355,7 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    const twoCols = pay.lis.length === 5 && pay.lis[0].top === pay.lis[1].top && pay.lis[2].top === pay.lis[3].top && pay.lis[4].left === pay.lis[0].left && pay.lis[4].right <= pay.lis[1].left && pay.lis.every((l) => l.h === pay.lis[0].h) && (pay.lis[0]?.h ?? 0) >= 30; /* v23.161 ③ — 두 줄 칸(h 34) · 포토북도 1열 칸 */
+    const twoCols = pay.lis.length === 5 && pay.lis[0].top === pay.lis[1].top && pay.lis[2].top === pay.lis[3].top && pay.lis[4].left === pay.lis[0].left && pay.lis[4].right <= pay.lis[1].left && pay.lis.every((l) => l.h === pay.lis[0].h) && (pay.lis[0]?.h ?? 0) >= 30; /* v23.162 ③ — 두 줄 칸(h 34) · 포토북도 1열 칸 */
     const okPay =
       Boolean(pay.unlocks && pay.card && pay.baseline && pay.previews && pay.report && pay.offline) &&
       twoCols &&

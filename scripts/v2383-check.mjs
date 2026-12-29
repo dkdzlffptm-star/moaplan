@@ -199,7 +199,7 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right) };
       };
       const dlg = document.querySelector('[role="dialog"]');
-      const foot = dlg?.querySelector('.sticky');
+      const foot = dlg?.querySelector('.sticky.-bottom-5');
       const lis = [...document.querySelectorAll('[data-testid="pro-pass-unlocks"] li')].map((li) => {
         const r = li.getBoundingClientRect();
         return { t: (li.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), h: Math.round(r.height), left: Math.round(r.left), right: Math.round(r.right) };
@@ -220,7 +220,7 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    const twoCols = pay.lis.length === 5 && pay.lis[0].top === pay.lis[1].top && pay.lis[2].top === pay.lis[3].top && pay.lis[4].left === pay.lis[0].left && pay.lis[4].right <= pay.lis[1].left && pay.lis.every((l) => l.h === pay.lis[0].h) && (pay.lis[0]?.h ?? 0) >= 30; /* v23.161 ③ — 두 줄 칸(h 34) · 포토북도 1열 칸 */
+    const twoCols = pay.lis.length === 5 && pay.lis[0].top === pay.lis[1].top && pay.lis[2].top === pay.lis[3].top && pay.lis[4].left === pay.lis[0].left && pay.lis[4].right <= pay.lis[1].left && pay.lis.every((l) => l.h === pay.lis[0].h) && (pay.lis[0]?.h ?? 0) >= 30; /* v23.162 ③ — 두 줄 칸(h 34) · 포토북도 1열 칸 */
     const okPay =
       Boolean(pay.unlocks && pay.card && pay.baseline) &&
       twoCols &&

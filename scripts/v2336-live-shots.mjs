@@ -98,7 +98,7 @@ try {
     await shot(gp, '05-share-public-map');
     const info = await gp.evaluate(() => ({
       pins: document.querySelectorAll('.leaflet-marker-icon').length,
-      chip: [...document.querySelectorAll('span')].map((s) => s.textContent?.trim() ?? '').find((t) => /^총 [\d,.]+km$/.test(t) || /^지도에 \d+곳$/.test(t)) ?? '',
+      chip: [...document.querySelectorAll('span')].map((s) => s.textContent?.trim() ?? '').find((t) => /^직선 약 [\d,.]+km$/.test(t) || /^지도에 \d+곳$/.test(t)) ?? '',
       missing: [...document.querySelectorAll('div,span')].map((s) => s.textContent?.trim() ?? '').find((t) => /^위치 미지정 \d+곳/.test(t)) ?? '',
       overflow: document.documentElement.scrollWidth - innerWidth,
     }));

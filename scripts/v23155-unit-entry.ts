@@ -1,11 +1,11 @@
 /**
- * v23.161 단위 검증 — 디자인·UI 개편 23탄 (무료·웹 범위).
+ * v23.162 단위 검증 — 디자인·UI 개편 23탄 (무료·웹 범위).
  *   ① 06a 마이 백업·복원 카드 1→2→3 동선(게스트 세로 흐름: ① 저장 → ② 로그인 → ③ 복원 · 같은 번호 배지) +
  *      Google G 4색 SVG(GoogleGIcon) + 카카오 로그인(kakaoLoginAvailable 조건부 · 새 계정으로 시작) · backupSavePrimary 유지
  *   ② 05 페이월 화살표 통일(2회 → / 3장 → / 30장 → · ↑ 0) + 베타 1↔12 문맥 정리(12번 불릿에 '30일 베타 체험은 이 기기에만 · 복원 대상 아님' 추가 · 12사실 유지)
  *   ③ 05h 여행 모드 아이콘 비행기(Plane) → 지구본(Globe2) + 다구간 헤더 제목 text-balance(외톨이 줄바꿈) + 지도 카드 헤더 좁은 폭 gap-1
  *   ④ 05-guest-save-sheet 번호 표식 통일 — 경로 줄 1·2 원형(::before) → 1/2·2/2 배지 · Google G 아이콘
- *   ⑤ 버전·서비스 워커 0.8.161 / v23.161 / moaplan-v23.161 · 검사 3종 등록 · 이전 회차 스크립트 유지
+ *   ⑤ 버전·서비스 워커 0.8.162 / v23.162 / moaplan-v23.162 · 검사 3종 등록 · 이전 회차 스크립트 유지
  *
  *   npm run verify:v23156:unit
  */
@@ -129,14 +129,14 @@ check('④ 05-guest-save-sheet 번호 표식 통일 — 경로 줄 1·2 원형(:
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.161 (v23.161) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.162 (v23.162) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.161' && pkg.version === '0.8.161', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.162' && pkg.version === '0.8.162', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23156:unit'] === 'string', 'verify:v23156:unit 미등록');
   ok(typeof scripts['verify:v23156'] === 'string', 'verify:v23156 미등록');
@@ -147,5 +147,5 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.161 (v23.161) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.161 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.162 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

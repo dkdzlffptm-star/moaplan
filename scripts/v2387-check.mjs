@@ -166,7 +166,7 @@ try {
         hasBullet: /(^|\s)· /.test(text.replace(/ · /g, ' ')),
         money: (outside.match(/3,900원/g) ?? []).length,
         scrollW: document.documentElement.scrollWidth,
-        ctaTop: dlg?.querySelector('.sticky') ? Math.round(dlg.querySelector('.sticky').getBoundingClientRect().top) : null,
+        ctaTop: dlg?.querySelector('.sticky.-bottom-5') ? Math.round(dlg.querySelector('.sticky.-bottom-5').getBoundingClientRect().top) : null,
       };
     });
     const facts = ['일정 1건은 3,900원', '30일', '자동 갱신은 없어요', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제와 환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원'];
@@ -192,7 +192,7 @@ try {
         const dlg = document.querySelector('[role="dialog"]');
         if (!d) return null;
         const r = d.getBoundingClientRect();
-        const foot = dlg?.querySelector('.sticky');
+        const foot = dlg?.querySelector('.sticky.-bottom-5');
         return { top: Math.round(r.top), bottom: Math.round(r.bottom), ctaTop: foot ? Math.round(foot.getBoundingClientRect().top) : null };
       });
       record(

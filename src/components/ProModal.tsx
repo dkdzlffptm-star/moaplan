@@ -60,15 +60,23 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
    */
   const accordionRef = useRef<HTMLDetailsElement | null>(null);
   const [hasMoreBelow, setHasMoreBelow] = useState(false);
+  /**
+   * v23.162 ② — 헤더(제목·닫기 X)를 대화상자 맨 위에 sticky 로 고정한다. 약관을 펼쳐 자동 스크롤해도
+   * 닫기 버튼이 화면 밖으로 밀리지 않는다. 스크롤이 시작되면(stuck) 헤더 아래 8px 흰 그라데이션으로 글자가
+   * 딱 잘려 보이지 않게 한다.
+   */
+  const [headerStuck, setHeaderStuck] = useState(false);
   useEffect(() => {
     if (!open) {
       setHasMoreBelow(false);
+      setHeaderStuck(false);
       return;
     }
     const dlg = accordionRef.current?.closest('[role="dialog"]') as HTMLElement | null;
     if (!dlg) return;
     const update = () => {
       setHasMoreBelow(dlg.scrollHeight - dlg.scrollTop - dlg.clientHeight > 24);
+      setHeaderStuck(dlg.scrollTop > 2);
     };
     update();
     dlg.addEventListener('scroll', update, { passive: true });
@@ -89,7 +97,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   }, [open]);
 
   /**
-   * v23.161 ③ — 약관 접이식을 펼치면 그 안내가 화면 밖으로 이어지며 고정 CTA 띠 바로 위 페이드가
+   * v23.162 ③ — 약관 접이식을 펼치면 그 안내가 화면 밖으로 이어지며 고정 CTA 띠 바로 위 페이드가
    * '…정해지지 않았어요.' 글줄을 가로지르던 문제(Gemini Pro: 펼침 페이드 절단감)를 없앤다.
    * 펼친 직후 대화상자를 그 접이식이 보이도록 이어서 내려(가능하면 펼친 내용 전체가 고정 띠 위에 들어오게) 보여 준다.
    * 사용자가 직접 위로 스크롤하면 그때는 남은 내용이 있을 때만 힌트·페이드가 다시 보인다.
@@ -130,7 +138,15 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
 
   return (
     <Modal open={open} onClose={onClose} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')}>
-      <div className="flex items-start justify-between">
+      {/* v23.162 ② — 헤더 sticky(-top-5·-mx-5·-mt-5 + pt-5 로 대화상자 p-5 를 그대로 상쇄 → 높이·여백 변화 0).
+          스크롤 컨테이너의 sticky 기준은 패딩 박스 안쪽이라 -top-5 여야 대화상자 맨 위(패딩 띠까지) 덮는다.
+          약관 펼침 자동 스크롤 뒤에도 닫기(X)가 대화상자 안에 남는다. */}
+      <div
+        className={`sticky -top-5 z-10 -mx-5 -mt-5 flex items-start justify-between bg-white px-5 pt-5 ${
+          headerStuck ? "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-2 after:bg-gradient-to-b after:from-white after:to-transparent after:content-['']" : ''
+        }`}
+        data-testid="pro-sticky-header"
+      >
         <div>
           <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
             {/* v23.143 ① — 흰 글씨 AA: #3186FF(3.51:1)→#175FD6(5.76:1) · #7B61FF(4.20:1)→#5B46D6(6.38:1) + 고체 배경색. */}
@@ -138,7 +154,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <Crown size={12} /> MOAPLAN TEAM PASS
             </span>
           </div>
-          <h2 className="break-keep pr-8 text-[19px] font-extrabold leading-snug tracking-tight text-ink">
+          {/* v23.162 ② — 320px 에서 '30일' 만 둘째 줄에 남던 외톨이 줄바꿈을 text-balance 로 고친다('이 일정 하나, / 팀 패스 30일'). */}
+          <h2 className="break-keep pr-8 text-balance text-[19px] font-extrabold leading-snug tracking-tight text-ink max-[340px]:text-[17px]">
             {headline ??
               (pro
                 ? tr('팀 패스 혜택을 쓰고 있어요', 'Your Team Pass benefits are on')
@@ -158,7 +175,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * 아래 경계 카드가 한 줄로 갖고 있으므로 여기서 두 번 말하지 않는다
            * (3자 공통 지적: "무료/유료 경계가 문단·카드·접힌 표로 흩어져 있어 한 화면에서 안 읽힌다").
            */}
-          <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="pro-positioning">
+          <p className="mt-0 text-balance text-[12px] leading-snug text-ink-soft" data-testid="pro-positioning">
             {/*
              * v23.69 ③ — '무료 대비 팀 패스만의 실질적 차이'를 한 줄로 분명히(GPT·Gemini: "혜택이 CSV·PDF에 집중").
              * 무료 한도(AI 2회·영수증 3장)와의 차이를 문장 안에 직접 대비하고, 리포트·오프라인 팩을 함께 말한다.
@@ -333,44 +350,44 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 - 정산 리포트·오프라인 팩에도 무료 측 상태('미리보기 →')와 화살표가 생겼다(Gemini: 무료 표기·화살표 누락).
                 - 홀수였던 포토북 칸을 두 열을 다 쓰는 가운데 한 줄에서 같은 모양의 칸으로 옮겼다(Gemini: 2열 리듬 끊김).
                 문구·색·순서는 그대로이고, 두 줄이라 좁은 칸에서도 넘침이 없다. */}
-            <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[12px] max-[340px]:grid-cols-1">
-              <li className="px-1">
+            <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[12px] max-[340px]:grid-cols-1 max-[340px]:gap-y-1">
+              <li className="px-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1">
                 <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('AI 코스', 'AI course')}</span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0">
                   <span className="font-bold text-ink-soft">{tr('2회 →', '2 →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
               </li>
-              <li className="px-1">
+              <li className="px-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1">
                 <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('영수증', 'Receipts')}</span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0">
                   <span className="font-bold text-ink-soft">{tr('3장 →', '3 →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
               </li>
               <li
-                className="px-1"
+                className="px-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1"
                 title={tr('무료는 미리보기까지 · 팀 패스는 CSV·PDF·복사', 'Preview for free · CSV·PDF·copy with a pass')}
               >
                 <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('정산 리포트', 'Report')}</span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0">
                   <span className="font-bold text-ink-soft">{tr('미리보기 →', 'Preview →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('CSV·PDF', 'CSV·PDF')}</span>
                 </span>
               </li>
               <li
-                className="px-1"
+                className="px-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1"
                 title={tr('무료는 미리보기까지 · 팀 패스는 저장·열람', 'Preview for free · save·view with a pass')}
               >
                 <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('오프라인 팩', 'Offline')}</span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0">
                   <span className="font-bold text-ink-soft">{tr('미리보기 →', 'Preview →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
                 </span>
               </li>
-              <li className="px-1" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
+              <li className="px-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
                 <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0">
                   <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
@@ -467,7 +484,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {tr('지금 (베타)', 'Now (beta)')}
             </p>
             {/* v23.158 ④ — 약관 12불릿 문체 통일(디자인·UI 개편 26탄 · Gemini Pro): 명사형 종결('30일 체험.'·'자동 갱신 없음.'·'환불 처리.')이 해요체와 섞여 있던 것을 전부 해요체로 맞췄다(12사실 그대로). */}
-            {/* v23.161 ③ — 아이폰 불릿은 '지금 (베타)' 시점 사실(스토어 결제 전까지 베타 체험)이라 이 묶음으로 옮긴다(Gemini: '정식 출시 후' 구획 안에서 시점이 어긋나게 읽혔다). 지금 5 · 출시 후 5 · 데이터 2 = 12사실 그대로. */}
+            {/* v23.162 ③ — 아이폰 불릿은 '지금 (베타)' 시점 사실(스토어 결제 전까지 베타 체험)이라 이 묶음으로 옮긴다(Gemini: '정식 출시 후' 구획 안에서 시점이 어긋나게 읽혔다). 지금 5 · 출시 후 5 · 데이터 2 = 12사실 그대로. */}
             <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
               <li>{tr('실결제 없이 이 기기에서만 30일 체험해요.', 'No real payment — you can try it for 30 days on this device only.')}</li>
               {/* v23.120 ⑤ — 체험 기간 종료 후 동작 한 줄(Haiku: 결제 상태 문구 통일). */}
@@ -483,7 +500,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {tr('정식 출시 후', 'After launch')}
             </p>
             {/* v23.158 ④ — 약관 문체 통일 + '아이폰' 불릿을 '안드로이드' 바로 뒤(플랫폼 짝)로 옮겜다(Gemini Pro: '정식 출시 후' 6번째에 섞여 있던 위치).
-                v23.161 ③ — 단건 30일 상품(자동 갱신 없음)과 어울리지 않는 '해지'를 빼 '결제와 환불'로 맞춘다(Gemini: 결제·해지·환불의 '해지'가 자동 갱신 상품처럼 읽혔다). 사실(안드로이드는 Google Play가 결제·환불을 처리)은 그대로. */}
+                v23.162 ③ — 단건 30일 상품(자동 갱신 없음)과 어울리지 않는 '해지'를 빼 '결제와 환불'로 맞춘다(Gemini: 결제·해지·환불의 '해지'가 자동 갱신 상품처럼 읽혔다). 사실(안드로이드는 Google Play가 결제·환불을 처리)은 그대로. */}
             <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
               <li>{tr('일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', 'One plan costs ₩3,900 for 30 days, and it never auto-renews.')}</li>
               <li>{tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</li>

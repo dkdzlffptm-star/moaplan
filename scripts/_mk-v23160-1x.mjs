@@ -3,7 +3,7 @@ import { mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-/* v23.161 — RAW 입력 경로 고정: v23160-live/raw (라이브 18 + 데모 보조 4 = 22장 중 대표 20장 전달) */
+/* v23.162 — RAW 입력 경로 고정: v23160-live/raw (라이브 18 + 데모 보조 4 = 22장 중 대표 20장 전달) */
 const RAW = path.join(ROOT, 'qa-results/v23160-live/raw');
 const ONE = path.join(ROOT, 'qa-results/v23160-live-1x');
 mkdirSync(ONE, { recursive: true });

@@ -229,7 +229,7 @@ try {
         const r = el.getBoundingClientRect();
         return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) };
       };
-      const footer = grid?.closest('[role="dialog"]')?.querySelector('.sticky') ?? null;
+      const footer = grid?.closest('[role="dialog"]')?.querySelector('.sticky.-bottom-5') ?? null;
       const footerBox = box(footer);
       const rows = grid ? [...grid.querySelectorAll('li')] : [];
       return {

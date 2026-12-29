@@ -1,4 +1,4 @@
-/** v23.161 23탄 평가 보조 컷(데모 빌드) — 페이월 펼침·약관 하단(12번 문맥) + 06a 데모 1→2→3 흐름 + 게스트 저장 시트(데모) + 03-map-bottom(1곳 도크). */
+/** v23.162 23탄 평가 보조 컷(데모 빌드) — 페이월 펼침·약관 하단(12번 문맥) + 06a 데모 1→2→3 흐름 + 게스트 저장 시트(데모) + 03-map-bottom(1곳 도크). */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';
@@ -97,7 +97,7 @@ await p.evaluate(() => { try { document.querySelector('[data-map-scope]')?.scrol
 await p.waitForTimeout(650);
 await shot(p, '03-map-bottom-390');
 
-/* (5) 06b 게스트 삭제 확인 모달(데모) — v23.161 ① '게스트 데이터·임시 계정 삭제' 용어 */
+/* (5) 06b 게스트 삭제 확인 모달(데모) — v23.162 ① '게스트 데이터·임시 계정 삭제' 용어 */
 await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
 await p.waitForTimeout(1400);
 await p.evaluate(() => { const el = document.querySelector('[data-testid="me-account-actions"]'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 58); }).catch(() => undefined);
