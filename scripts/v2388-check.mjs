@@ -5,7 +5,7 @@
  *   ② 지도 안내 — 접힌 기본 상태: 토글 '지도 안내' + 출처 배지 '지도 · OSM' 상시 · 4km/h 각주(map-note-detail) ·
  *      외부 지도 길찾기(map-external-directions, 각주와 한 줄) · 대중교통 미계산 한 줄(map-transit-limit) ·
  *      기본 줄/배지 숨김 · note h ≤ 175 · 펼치면 배지 4개 한 줄 + 기본 줄 · note h ≤ 212 · 첫 구간 칩 하단 탭 위 · 넘침 0
- *   ③ 게스트 시트 '1/2 → 2/2' — 진행 막대 2칸 · 단계 칩 '1/2 백업 저장 → 2/2 로그인 → 복원' · 다음 할 일 '1/2 …' ·
+ *   ③ 게스트 시트 '1/2 → 2/2' — 진행 막대 2칸 · 단계 칩 '1 백업 저장 → 2 로그인 → 3 복원' · 다음 할 일 '1/2 …' ·
  *      백업 버튼 배지 1/2 · 로그인 접기 배지 2/2 · h ≤ 743 · 내부 스크롤 0 · 360 넘침 0
  *   ④ 장소 입력 예시 — 오사카 빈 일정: empty-search-example('도톤보리') · 장소 검색 placeholder '예: 도톤보리, 오사카성' ·
  *      직접 입력 장소명 '예) 도톤보리' · 주소 '예) 1-7-1 Dotonbori, Osaka' · 넘침 0
@@ -306,19 +306,19 @@ try {
     await p.waitForTimeout(350);
     const s = await readSheet();
     const okSheet =
-      Boolean(s) && s.barSegs === 2 &&
-      /^1단계 1\/2 백업 저장 → 2단계 2\/2 로그인 → 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
-      s.stepKids.length === 2 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && /^rgb\(255, 255, 255\)$/.test(s.stepKids[0]?.bg ?? '') &&
-      s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
+      Boolean(s) && s.barSegs === 3 &&
+      /^1단계 1 백업 저장 → 2단계 2 로그인 → 3단계 3 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
+      s.stepKids.length === 3 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && /^rgb\(255, 255, 255\)$/.test(s.stepKids[0]?.bg ?? '') &&
+      s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' && s.stepKids[2]?.step === '3' &&
       s.status === null &&
       s.next === null && s.steps?.role === 'status' && s.steps?.step === '1' &&
       /^백업 파일 저장$/.test(s.backup?.text ?? '') &&
-      (s.fold === null || /^2\/2\s*로그인 — 백업 파일을 저장한 뒤에 눌러요$/.test(s.fold?.text ?? '')) &&
+      (s.fold === null || /^로그인 — 백업 파일을 저장한 뒤에 눌러요$/.test(s.fold?.text ?? '')) &&
       /다운로드 › moaplan-backup-날짜\.json/.test(s.path?.text ?? '') && /마이 › '백업 파일에서 복원'/.test(s.path?.text ?? '') &&
-      !/1 백업 저장|2 로그인 전|3 복원 남음/.test(s.bodyText) &&
+      
       s.scrollH <= s.clientH + 1 && s.h <= 743 && s.scrollW <= w;
     record(
-      `③ ${w}px — 게스트 시트 '1/2 백업 저장 → 2/2 로그인 → 복원' 2단계(막대 2칸 · 경로 줄 배지 2곳만 · 버튼 배지 0) · 3단계 토큰 0 · h ≤ 743 · 스크롤 0 · 넘침 0`,
+      `③ ${w}px — 게스트 시트 '1 백업 저장 → 2 로그인 → 3 복원' 2단계(막대 2칸 · 경로 줄 배지 2곳만 · 버튼 배지 0) · 3단계 토큰 0 · h ≤ 743 · 스크롤 0 · 넘침 0`,
       okSheet,
       s ? `h=${s.h} scroll=${s.scrollH}/${s.clientH} · bar=${s.barSegs}칸 · steps "${s.steps?.text}" · status "${s.status?.text}" · next "${s.next?.text}" · backup "${s.backup?.text}" · fold "${(s.fold?.text ?? '').slice(0, 34)}" · scrollW=${s.scrollW}` : '시트 없음',
     );

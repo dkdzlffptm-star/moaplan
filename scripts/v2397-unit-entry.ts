@@ -53,8 +53,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
+  ok(pkg.version === '0.8.164', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -127,7 +127,7 @@ check("④ 게스트 띠 중복 정리 — '이 기기에만 있어요' + '백�
   ok(/aria-label=\{tr\('이 기기에만 있어요 · 백업 받기 안내 열기'/.test(block), '띠 열기 버튼의 접근 이름이 없다');
   ok(/data-testid="guest-first-save-strip-close"/.test(block), '띠 접기 버튼이 사라졌다');
   const gs = code('src/components/GuestSaveSheet.tsx');
-  ok(/1\/2 백업 저장/.test(gs) && /2\/2 로그인 → 복원/.test(gs), '게스트 시트 1/2 → 2/2 문구가 사라졌다');
+  ok(/1 백업 저장/.test(gs) && /2 로그인/.test(gs) && /3 복원/.test(gs), '게스트 시트 1 → 2 → 3 단계 문구가 사라졌다');
   ok(/로그인 전, 백업 파일을 먼저 받아 두세요/.test(gs), "시트 제목(reason='strip') 문구가 사라졌다");
   return "띠 = 상태 '이 기기에만 있어요' + '백업 받기' 칩(12px brand-700) · 부연 문장 0 · 시트 1/2→2/2 유지";
 });
@@ -149,7 +149,7 @@ check('⑤ 지도 폴백 안내 — fallbackNotice 계약 유지 · fallbackWhy 
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(block), '이유 title 이 fallbackWhy 를 쓰지 않는다');
   ok(/data-testid="map-route-fallback-why"/.test(block) && /MAP_TEXT\.fallbackWhy\.ko/.test(block), 'sr-only 이유 줄이 없다');
   ok(/className="sr-only"/.test(block) && /MAP_TEXT\.fallbackNotice/.test(block), "고지가 sr-only 로 남아 있지 않다(v23.126 ②)");
-  /* v23.163 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기' 제거, 동선 전체 길찾기는 도크 알약(map-external-directions) 하나. */
+  /* v23.164 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기' 제거, 동선 전체 길찾기는 도크 알약(map-external-directions) 하나. */
   ok(!/data-testid="map-google-route"/.test(rm) && /data-testid="map-external-directions"/.test(rm) && /trText\('외부 지도 길찾기'/.test(rm), '동선 길찾기 알약(외부 지도 길찾기)이 사라졌다');
   const picker = code('src/components/map/MapPickerSheet.tsx');
   ok(/MAP_TEXT\.fallbackNotice\.ko/.test(picker) && /MAP_TEXT\.fallbackWhy\.ko/.test(picker), '장소 고르기 지도가 공용 폴백 문구를 쓰지 않는다');

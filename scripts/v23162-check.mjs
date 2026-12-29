@@ -1,5 +1,5 @@
 /**
- * v23.163 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 30탄(무료·웹).
+ * v23.164 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 30탄(무료·웹).
  *   ① 06a — 고객센터 '결제·환불 정책'(옛 '환불·구독 정책' 0) · 고급 펼침 화살표 ▲(rotate-180 · 180°)
  *   ② 06b 게스트 삭제 모달 — 비활성 [계속] opacity 1 · #F6E3E4 바탕 · #7A2A2A 글씨 · 대비 ≥ 7:1
  *   ③ 06a↔게스트 저장 시트 — 게스트 안내 첫 문장 글자 그대로 일치
@@ -7,7 +7,7 @@
  *   ⑤ 05b 320px — 제목 1줄(외톨이 0) · 보조문 2줄 균형 · 비교표 4행 완전 노출(전 1행) · 한 줄 칸(h16) · 넘침 0 · '데모용' 고지
  *   ⑥ 03-map-multi — '직선 약 37.8km'(390·360 · aria 동일) · 제목 81/81 · 행 넘침 0
  *   ⑦ 영문 로케일 — 'Payment and refund policy'
- *   ⑧ 마이 버전 0.8.163 (v23.163) · pageerror 0
+ *   ⑧ 마이 버전 0.8.164 (v23.164) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23162
  */
@@ -174,7 +174,7 @@ try {
   });
   await shot(p, '02-me-guest-delete-modal-390');
   record(
-    '② 06b 비활성 [계속] — v23.163 ① 계약 갱신: 중립 회색 rgb(242,244,246) · rgb(78,89,104) · 대비 ≥ 4.5(6.45) · ring #DDE1E6 · h 46',
+    '② 06b 비활성 [계속] — v23.164 ① 계약 갱신: 중립 회색 rgb(242,244,246) · rgb(78,89,104) · 대비 ≥ 4.5(6.45) · ring #DDE1E6 · h 46',
     Boolean(DM) && DM.disabled === true && DM.opacity === 1 && DM.bg === 'rgb(242, 244, 246)' && DM.color === 'rgb(78, 89, 104)' && (DM.contrast ?? 0) >= 4.5 && /rgb\(221, 225, 230\)/.test(DM.ring ?? '') && DM.h === 46,
     DM ? `disabled=${DM.disabled} bg=${DM.bg} color=${DM.color} opacity=${DM.opacity} contrast=${DM.contrast} h=${DM.h}` : '모달 없음',
   );
@@ -310,8 +310,8 @@ try {
   await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1200);
   { const a2 = p.getByTestId('me-advanced-toggle').first(); if (await a2.count()) { await a2.click().catch(() => undefined); await p.waitForTimeout(600); } }
-  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.163 (v23.163)');
-  record(`⑧ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.163' && PKG_TAG === 'v23.163' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
+  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.164 (v23.164)');
+  record(`⑧ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.164' && PKG_TAG === 'v23.164' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
   record('⑨ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
   await ctx.close();
 
@@ -351,5 +351,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.163 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.164 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

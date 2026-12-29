@@ -2494,7 +2494,7 @@ export function PlanScreen({
               * 기존 계약 유지: label[data-testid=plan-travel-toggle] · role=switch[aria-label=여행 모드] · 32px · 72px.
               */}
             <label
-              className={`flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[11px] pl-1 pr-1 text-[10px] font-semibold text-ink-soft ring-1 ${
+              className={`flex min-h-[32px] shrink-0 min-w-[70px] justify-center items-center gap-0.5 whitespace-nowrap rounded-[11px] pl-0.5 pr-0.5 text-[10px] font-semibold text-ink-soft ring-1 ${
                 plan.travel_mode ? 'bg-brand-50 ring-brand-200' : 'bg-white ring-[#E5E8EB]'
               }`}
               data-testid="plan-travel-toggle"
@@ -2509,7 +2509,10 @@ export function PlanScreen({
                * 여행 모드가 켜면 보여 주는 것(현지 시각·환율·날씨·항공편)에 맞는 지구본(Globe2)으로 바꾼다
                * — 크기·상태 색·testid(plan-travel-icon)·72×32 계약은 그대로다.
                */}
-              <Globe2 size={12} aria-hidden data-testid="plan-travel-icon" className={plan.travel_mode ? 'text-brand-700' : 'text-ink-mute'} />
+              {/* v23.164 ⑤ — 무라벨 지구본 아이콘이 '위치 공유' 옆에서 오독됐다 — 지구본 대신 짧은 글자 '여행'을 붙여 라벨이 있는 토글로 만든다(폭은 여백·간격에서 되찾아 70px 유지). */}
+              <span aria-hidden data-testid="plan-travel-icon" className={`text-[10px] font-bold leading-none ${plan.travel_mode ? 'text-brand-700' : 'text-ink-mute'}`}>
+                {tr('여행', 'Trip')}
+              </span>
               <span className="sr-only">{t('plan.travelMode')}</span>
               <Switch checked={plan.travel_mode} onChange={toggleTravel} label={t('plan.travelMode')} />
             </label>
@@ -3435,8 +3438,8 @@ export function PlanScreen({
                   <ShieldCheck size={12} className="mt-[2px] shrink-0 text-[#7A5200]" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     {guestBackupAt
-                      ? tr('1/2 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요', '1/2 backed up · sign in, then restore from My page')
-                      : tr('이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 저장 → 2/2 로그인 → 복원', 'Saved on this device only · 1/2 back up → 2/2 sign in → restore before sharing')}
+                      ? tr('1 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요', '1 backed up · sign in, then restore from My page')
+                      : tr('이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원', 'Saved on this device only · 1 back up → 2 sign in → 3 restore before sharing')}
                   </span>
                 </p>
                 <button

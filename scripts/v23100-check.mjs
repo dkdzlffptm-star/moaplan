@@ -4,7 +4,7 @@
  *      · 내 일정을 만들면 **내 일정이 최고 히어로**(ex-own-hero · 예시 배지 0 · 성수동 아님)이고
  *      예시(히어로 포함)는 모두 AI 코스 아래 접힘('예시 일정 3개 더 보기' · 예시 카드 0) · 펼치면 3장 복귀
  *   ② 공유 시트 게스트 이전 안내 — 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장
- *      '이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 저장 → 2/2 로그인 → 복원' · 중복 자동 저장 줄 0
+ *      '이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원' · 중복 자동 저장 줄 0
  *      · '백업·복원 안내'(32px) → GuestSaveSheet · 390/360
  *   ③ 카톡 요약 미리보기 잘림 해소 — summary-preview max-height none · overflow non-scroll · scrollHeight ≤ clientHeight
  *      · paddingBottom ≥ 12px · 복사 버튼이 미리보기 아래 6px 이상 · 390/360
@@ -225,8 +225,8 @@ try {
     });
     const share = await readShare();
     record(
-      "②-1 390px — 공유 시트 게스트 안내 통합: 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장 '이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 저장 → 2/2 로그인 → 복원' + 32px '백업·복원 안내' · 중복 자동 저장 줄 0",
-      Boolean(share.transfer && share.reopen && share.note) && share.noteInside === true && share.noteCount === 1 && /^이 기기에만 자동 저장돼요 · 공유 전에 1\/2 백업 저장 → 2\/2 로그인 → 복원$/.test(share.note?.text ?? '') && share.reopen?.text === '백업·복원 안내' && (share.reopen?.h ?? 0) >= 32 && share.oldLine === false && share.note?.fs === 12 && share.note?.color === 'rgb(122, 90, 18)' && share.scrollW <= 390,
+      "②-1 390px — 공유 시트 게스트 안내 통합: 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장 '이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원' + 32px '백업·복원 안내' · 중복 자동 저장 줄 0",
+      Boolean(share.transfer && share.reopen && share.note) && share.noteInside === true && share.noteCount === 1 && /^이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원$/.test(share.note?.text ?? '') && share.reopen?.text === '백업·복원 안내' && (share.reopen?.h ?? 0) >= 32 && share.oldLine === false && share.note?.fs === 12 && share.note?.color === 'rgb(122, 90, 18)' && share.scrollW <= 390,
       share.transfer ? `transfer "${share.transfer.text}" · note "${share.note?.text}" inside=${share.noteInside} count=${share.noteCount} fs=${share.note?.fs} ${share.note?.color} · reopen ${share.reopen?.h}px · oldLine=${share.oldLine} · scrollW=${share.scrollW}` : '공유 게스트 안내 없음',
     );
     await shot(p, '09-share-guest-transfer-390');

@@ -45,7 +45,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   /* v23.58 · v23.59 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.163$/.test(BUILD_TAG), BUILD_TAG);
+  ok(/^v23\.164$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -156,18 +156,18 @@ check('⑨ PlanScreen — 상단 컨트롤 한 띠(계약 testid 유지)', () =>
   ok(/aria-pressed=\{liveOn\}/.test(p), '도착 현황 aria-pressed 가 사라졌다');
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(p), '여행 모드 스위치 계약이 바뀌었다');
   ok(/<span className="sr-only">\{t\('plan\.travelMode'\)\}<\/span>/.test(p), '읽기 도구용 라벨이 없다');
-  ok(/<Globe2 size=\{12\} aria-hidden/.test(p), '여행 모드 아이콘이 없다');
+  ok(/<span aria-hidden data-testid="plan-travel-icon"/.test(p), '여행 모드 아이콘이 없다');
   /* 두 컨트롤이 각자 테두리를 가지면 다시 두 알약으로 갈라진다. */
   const anchor = p.indexOf('data-testid="plan-top-controls"');
   const block = p.slice(Math.max(0, anchor - 300), anchor + 3200);
   /* v23.132 ② 계약 갱신 — Gemini의 '비행기 아이콘=위치 공유' 오해를 풀려고 두 컨트롤을 각자 ring 테두리 알약으로 나눔 */
   ok((block.match(/ring-1/g) ?? []).length >= 2, '두 컨트롤이 각자 ring 테두리를 가지지 않았다(v23.132 ②)');
   ok(!/h-3 w-px shrink-0 bg-\[#EDF0F3\]/.test(block), '옛 1px 구분선이 남았다(v23.132 ②)');
-  ok(/gap-1 rounded-full py-\[1px\] pl-0 pr-0/.test(block), '컨트롤 간격(gap-1)이 없다(v23.163 ④)');
-  ok(/data-testid="plan-controls-divider"/.test(block) && /h-4 w-px shrink-0 bg-\[#D5DBE3\]/.test(block), '두 컨트롤 사이 세로 구분선이 없다(v23.163 ④)');
+  ok(/gap-1 rounded-full py-\[1px\] pl-0 pr-0/.test(block), '컨트롤 간격(gap-1)이 없다(v23.164 ④)');
+  ok(/data-testid="plan-controls-divider"/.test(block) && /h-4 w-px shrink-0 bg-\[#D5DBE3\]/.test(block), '두 컨트롤 사이 세로 구분선이 없다(v23.164 ④)');
   /* v23.56 ② 계약 갱신 — 보이는 글자·읽기 이름이 '위치 공유' 로 바뀌었다 */
   ok(/aria-label=\{`\$\{tr\('위치 공유', 'Share location'\)\}/.test(p), '위치 공유 aria-label 이 바뀌었다');
-  return 'plan-top-controls 두 알약(각자 ring) · gap-1 · 세로 구분선 · live/switch 계약 유지(v23.163 ④)';
+  return 'plan-top-controls 두 알약(각자 ring) · gap-1 · 세로 구분선 · live/switch 계약 유지(v23.164 ④)';
 });
 
 /* ⑩ */

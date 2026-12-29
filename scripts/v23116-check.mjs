@@ -6,7 +6,7 @@
  *   ③ 03-map-basic '지도 앱으로' 무료 딥링크 줄 — 네이버·카카오·구글 href·target·rel·28px · 360 넘침 0 ·
  *      해외 일정(오사카)에는 없음 (v23.126 ③)
  *   ④ 장소 전체 화면 지도 PlaceFullMap 폴백 힌트 — 13px · role=status · 탭 state fallback · 탭이 힌트 아래 (v23.126 ②)
- *   ⑤ 06b 복원 안내 단계 '2/2 복원 남음' 통일 · 페이월 3,900원 1곳 + '실결제 없음'·'지금 베타' 조건 근접 (v23.126 ⑤)
+ *   ⑤ 06b 복원 안내 단계 '3 복원 남음' 통일 · 페이월 3,900원 1곳 + '실결제 없음'·'지금 베타' 조건 근접 (v23.126 ⑤)
  *   ⑥ 영수증 무료 한도 도달 — receipt-limit-reached · 버튼 '무료 스캔을 다 썼어요 · 팀 패스 보기' → 페이월 직행 ·
  *      키보드 Tab 으로 주요 버튼 포커스 outline 보임 (v23.126 ⑥)
  *   ⑦ 버전 0.8.126 (v23.126) · ⑧ pageerror 0
@@ -223,10 +223,10 @@ try {
     await openPlanMap(p, /오사카/);
     const ov = await p.evaluate(() => {
       const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), right: Math.round(r.right), href: el.getAttribute('href') ?? '' }; };
-      /* v23.163 ① 계약 갱신 — 해외는 도크의 '외부 지도 길찾기' 알약(googleRoute) 하나가 동선 전체 길찾기를 맡아, 같은 주소를 보여 주던 '지도 앱으로 구글' 줄과 풀폭 버튼을 걷었다. */
+      /* v23.164 ① 계약 갱신 — 해외는 도크의 '외부 지도 길찾기' 알약(googleRoute) 하나가 동선 전체 길찾기를 맡아, 같은 주소를 보여 주던 '지도 앱으로 구글' 줄과 풀폭 버튼을 걷었다. */
       return { row: document.querySelectorAll('[data-testid="map-directions-apps"]').length, rowText: document.querySelector('[data-testid="map-directions-apps"]')?.innerText?.replace(/\s+/g, ' ').trim() ?? '', naver: box('map-directions-app-naver'), google: box('map-directions-app-google'), ext: box('map-external-directions'), googleFull: document.querySelectorAll('[data-testid="map-google-route"]').length, scope: document.querySelector('[data-map-scope]')?.getAttribute('data-map-scope') ?? null, scrollW: document.documentElement.scrollWidth };
     });
-    record('③-d 해외 일정(오사카) v23.163 — 도크 알약 하나(외부 지도 길찾기 · 36px · googleRoute) · 지도 앱으로 줄 0 · 풀폭 구글맵 동선 버튼 0 · 공개 URL', ov.row === 0 && ov.naver === null && ov.google === null && ov.googleFull === 0 && Boolean(ov.ext) && ov.ext?.h === 36 && ov.ext?.text === '구글맵 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(ov.ext?.href ?? '') && ov.scope === 'overseas' && (ov.scrollW ?? 999) <= 390, `scope=${ov.scope} · row=${ov.row} · ext h=${ov.ext?.h} ${String(ov.ext?.href).slice(0, 46)} · googleFull=${ov.googleFull} · scrollW=${ov.scrollW}`);
+    record('③-d 해외 일정(오사카) v23.164 — 도크 알약 하나(외부 지도 길찾기 · 36px · googleRoute) · 지도 앱으로 줄 0 · 풀폭 구글맵 동선 버튼 0 · 공개 URL', ov.row === 0 && ov.naver === null && ov.google === null && ov.googleFull === 0 && Boolean(ov.ext) && ov.ext?.h === 36 && ov.ext?.text === '구글맵 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(ov.ext?.href ?? '') && ov.scope === 'overseas' && (ov.scrollW ?? 999) <= 390, `scope=${ov.scope} · row=${ov.row} · ext h=${ov.ext?.h} ${String(ov.ext?.href).slice(0, 46)} · googleFull=${ov.googleFull} · scrollW=${ov.scrollW}`);
     await ctx.close();
   }
 
@@ -304,8 +304,8 @@ try {
       return { steps: (steps?.innerText ?? '').replace(/\s+/g, ' ').trim(), body: (document.querySelector('[data-testid="guest-restore-body"]')?.innerText ?? '').trim(), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      '⑤-390 06b 복원 안내 단계 통일(v23.126 ⑤) — 1/2 백업 저장 완료 → 2/2 복원 남음(홈 가져오기 카드와 같은 말) · 본문 유지 · 넘침 0',
-      Boolean(G) && /1\/2 백업 저장 완료/.test(G.steps ?? '') && /2\/2 복원 남음/.test(G.steps ?? '') && !/로그인 완료/.test(G.steps ?? '') && /게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요\./.test(G.body ?? '') && (G.scrollW ?? 999) <= 390,
+      '⑤-390 06b 복원 안내 단계 통일(v23.126 ⑤) — 1 백업 저장 완료 → 2 로그인 완료 → 3 복원 남음(홈 가져오기 카드와 같은 말) · 본문 유지 · 넘침 0',
+      Boolean(G) && /1 백업 저장 완료/.test(G.steps ?? '') && /3 복원 남음/.test(G.steps ?? '') && /2 로그인 완료/.test(G.steps ?? '') && /게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요\./.test(G.body ?? '') && (G.scrollW ?? 999) <= 390,
       G ? `steps "${G.steps}" · body "${(G.body ?? '').slice(0, 30)}…" · scrollW=${G.scrollW}` : '복원 안내 시트 없음',
     );
     await shot(p, '05-guest-restore-steps-unified-390');

@@ -2,7 +2,7 @@
  * v23.58 단위 검증 — 무료/유료 경계 한 화면 고정 · 지도 카드 하단 설명문 접기 · '다른 방법으로 추가' 행동어 ·
  *                    지도 폴백 고지 시인성 · 버전·서비스워커 일치
  *   ① 버전·서비스워커 일치(package.json 대조 · BUILD_TAG v23.58)
- *   ② ProModal — '계속 무료'(약속 라이브·일정 공유·기본 지도·N빵 정산) + '패스에서 열려요'(다섯 경계)를
+ *   ② ProModal — '계속 무료'(약속 라이브·공유·기본 지도·N빵 정산) + '패스에서 열려요'(다섯 경계)를
  *      접지 않고 한 카드에 둔다 · 3,900원 1회 · 접힌 5행 상세(v23.47 ②) 불변
  *   ③ RouteMap — 지도 카드 하단 긴 설명문을 한 줄 + '자세히'로 접는다 · 4km 기준 문구는 '자세히' 안에 보존 ·
  *      배지 근거 계약(v23.52 ①·v23.53 ②) 불변
@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
+  ok(pkg.version === '0.8.164', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -60,7 +60,7 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   ok(freeAt > pro.indexOf('data-testid="pro-pass-unlocks"', glanceAt) && freeAt < pro.indexOf('data-testid="pro-terms-accordion"', glanceAt), "'계속 무료' 한 줄이 혜택 격자 아래에 없다(v23.151)");
   const freeBox = pro.slice(freeAt, pro.indexOf('data-testid="pro-pass-paid-box"', freeAt));
   ok(/계속 무료/.test(freeBox), "'계속 무료' 제목이 없다");
-  for (const word of ['약속 라이브', '일정 공유', '기본 지도', 'N빵 정산']) {
+  for (const word of ['약속 라이브', '공유', '기본 지도', 'N빵 정산']) {
     ok(freeBox.includes(word), `계속 무료 항목 '${word}' 가 없다`);
   }
   ok(!/data-testid="pro-free-forever"/.test(pro), "중복 '계속 무료' 줄(pro-free-forever)이 남았다");
@@ -96,7 +96,7 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   ok((grid.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
   /* 위치 공유·일정 공유가 유료로 넘어간 것처럼 읽히지 않게 — 프로 쪽 문장에 그 낱말이 없다. */
   const proSide = glance.slice(glance.indexOf('pro-pass-unlocks'));
-  ok(!/약속 라이브|일정 공유/.test(proSide.slice(0, 900)), '무료 기능이 패스 혜택으로 섞였다');
+  ok(!/약속 라이브/.test(proSide.slice(0, 900)), '무료 기능이 패스 혜택으로 섞였다');
   return `계속 무료 4 · 패스 5 · 한눈 3행 · 3,900원 1회`;
 });
 

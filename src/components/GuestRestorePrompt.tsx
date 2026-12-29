@@ -76,11 +76,15 @@ export function GuestRestorePrompt({
           data-step="2"
         >
           <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F7EF] px-2 py-[1px] text-[#0B6B4F] ring-1 ring-[#BFE3D2]">
-            <CheckCircle2 size={12} /> {tr('1/2 백업 저장 완료', '1/2 Backup saved')}
+            <CheckCircle2 size={12} /> {tr('1 백업 저장 완료', '1 Backup saved')}
           </span>
           <span aria-hidden="true" className="text-ink-faint">→</span>
-          {/* v23.116 ⑤ — 로그인 뒤 단계 이름을 홈 가져오기 카드('1/2 백업 저장 완료 → 2/2 복원 남음')와 같은 말로 통일한다. */}
-          <span className="rounded-full bg-brand px-2 py-[1px] text-white">{tr('2/2 복원 남음', '2/2 Restore pending')}</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F7EF] px-2 py-[1px] text-[#0B6B4F] ring-1 ring-[#BFE3D2]">
+            <CheckCircle2 size={12} /> {tr('2 로그인 완료', '2 Signed in')}
+          </span>
+          <span aria-hidden="true" className="text-ink-faint">→</span>
+          {/* v23.164 ① — 단계 표기를 정수 체계(1 저장 → 2 로그인 → 3 복원)로 통일한다. */}
+          <span className="rounded-full bg-brand px-2 py-[1px] text-white">{tr('3 복원 남음', '3 Restore pending')}</span>
         </p>
 
         {/* v23.146 ② — 별도 '복원 뒤 확인' 상자를 걷고(시트 다이어트 · 3자 공통 1순위 '게스트 이관 인지 부하'),

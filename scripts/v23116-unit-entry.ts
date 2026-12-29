@@ -6,7 +6,7 @@
  *   ③ 국내 지도 앱 무료 딥링크 — RouteMap 하단 '지도 앱으로' 줄(네이버·카카오·구글) ·
  *      유료 API 없이 directionUrlForApp·googleRouteUrl 의 공개 URL 만 사용 · 해외 일정에는 없음
  *   ④ 홈 첫 진입 핵심 흐름 한 줄 — home-flow-guide '일정 만들기 → 링크 공유 → 일행 참여' (내 일정 없을 때만)
- *   ⑤ 게스트 이관 문구 통일 — 홈 저장 칩 '이 기기에만 저장' · GuestRestorePrompt '2/2 복원 남음' ·
+ *   ⑤ 게스트 이관 문구 통일 — 홈 저장 칩 '이 기기에만 저장' · GuestRestorePrompt '3 복원 남음' ·
  *      페이월 3,900원 표기 1곳 + '실결제·자동 전환 없음'·'지금 베타' 조건 근접 유지
  *   ⑥ 무료 한도 도달 상태 다음 행동 — ReceiptScanSheet receipt-limit-reached + 한도 시 버튼이 페이월로 바로
  *   ⑦ 버전·서비스워커 일치(0.8.126 / v23.126) · 검사 3종 등록
@@ -99,7 +99,7 @@ check("④ 홈 첫 진입 핵심 흐름 한 줄 — home-flow-guide '일정 만�
 });
 
 /* ⑤ */
-check("⑤ 게스트 이관 문구 통일 + 가격·조건 근접 — 홈 칩 '이 기기에만 저장' · GuestRestorePrompt '2/2 복원 남음' · 3,900원 1곳·실결제 없음", () => {
+check("⑤ 게스트 이관 문구 통일 + 가격·조건 근접 — 홈 칩 '이 기기에만 저장' · GuestRestorePrompt '3 복원 남음' · 3,900원 1곳·실결제 없음", () => {
   const h = code('src/components/HomeScreen.tsx');
   ok(/tr\('이 기기에만 저장', 'This device only'\)/.test(h), "홈 저장 칩이 '이 기기에만 저장'이 아니다");
   ok(!/이 기기에 저장 중/.test(h), "옛 '이 기기에 저장 중' 문구가 남았다");
@@ -108,17 +108,17 @@ check("⑤ 게스트 이관 문구 통일 + 가격·조건 근접 — 홈 칩 '�
   const i18n = read('src/lib/i18n.ts');
   ok(/지금은 이 기기에만 저장돼요/.test(i18n), '마이 배너 제목이 다르다');
   const rp = code('src/components/GuestRestorePrompt.tsx');
-  ok(/tr\('2\/2 복원 남음', '2\/2 Restore pending'\)/.test(rp), "복원 안내 2단계가 '2/2 복원 남음'이 아니다");
+  ok(/tr\('3 복원 남음', '3 Restore pending'\)/.test(rp), "복원 안내 3단계가 '3 복원 남음'이 아니다");
   ok(!/2\/2 로그인 완료 · 복원 남음/.test(rp), '옛 단계 문구가 남았다');
-  ok(/tr\('1\/2 백업 저장 완료', '1\/2 Backup saved'\)/.test(rp), '1단계 문구가 바뀌었다');
+  ok(/tr\('1 백업 저장 완료', '1 Backup saved'\)/.test(rp), '1단계 문구가 바뀌었다');
   const gs = code('src/components/GuestSaveSheet.tsx');
-  ok(/tr\('1\/2 백업 저장'/.test(gs) && /2\/2 로그인 → 복원/.test(gs), '게스트 시트 2단계 흐름이 사라졌다');
+  ok(/tr\('1 백업 저장'/.test(gs) && /2 로그인/.test(gs) && /3 복원/.test(gs), '게스트 시트 3단계 흐름이 사라졌다');
   const pro = code('src/components/ProModal.tsx');
   const outside = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outside.match(/3,900원/g) ?? []).length === 1, '약관 밖 3,900원 표기가 1곳이 아니다');
   ok(/tr\('실결제·자동 전환 없음', 'No charge · no auto-conversion'\)/.test(pro) && /tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pro), '베타 무료·실결제 없음 조건이 사라졌다');
   ok(/priceSub: \{ ko: '출시 후 3,900원', en: '₩3,900 after launch' \}/.test(pro), "'출시 후 3,900원' 표기가 없다");
-  return "'이 기기에만 저장'(홈·일정·마이) · '2/2 복원 남음' · 3,900원 1곳 + 실결제 없음·지금 베타";
+  return "'이 기기에만 저장'(홈·일정·마이) · '3 복원 남음' · 3,900원 1곳 + 실결제 없음·지금 베타";
 });
 
 /* ⑥ */
@@ -139,11 +139,11 @@ check('⑥ 무료 한도 도달 다음 행동 — ReceiptScanSheet receipt-limit
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.163' && BUILD_TAG === 'v23.163', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.164' && BUILD_TAG === 'v23.164', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(pkg.version === '0.8.164', pkg.version);
   for (const name of ['verify:v23116:unit', 'verify:v23116', 'v23116-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

@@ -120,7 +120,7 @@ try {
       record(
         `①-${w} 05b 페이월 압축 — 2열 무료 칸 '계속 무료' + 4가지(유료 칸과 같은 높이) · 중복 줄 0 · '지금 무료' 1곳 · 띠 '지금 베타 · 이 기기만' · 넘침 0`,
         /* v23.150 ① 계약 갱신 — 2열 무료/유료 칸 대신 '계속 무료' 한 줄(혜택 카드 안) + '마지막 날 정산'(접이식 상세 안). */
-        Boolean(T.free && T.paid && T.option && T.now) && T.forever === null && /^계속 무료 약속 라이브·일정 공유·기본 지도·N빵 정산$/.test(T.free?.text ?? '') &&
+        Boolean(T.free && T.paid && T.option && T.now) && T.forever === null && /^계속 무료 약속 라이브·공유·기본 지도·N빵 정산$/.test(T.free?.text ?? '') &&
           (T.free?.h ?? 99) <= 22 && (T.free?.b ?? 9999) <= (T.glide?.b ?? 0) + 1 && (T.free?.t ?? 0) >= (T.glide?.t ?? 0) &&
           T.freeNowCount === 1 && T.hasOldEnough === false && T.now?.text === '지금 베타 · 이 기기만' &&
           /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(T.option?.text ?? '') && (T.option?.h ?? 99) <= 104 &&

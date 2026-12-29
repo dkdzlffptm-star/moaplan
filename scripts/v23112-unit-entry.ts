@@ -127,7 +127,7 @@ check("⑤ 게스트 이전 실수 방지·상태 문구 일관성 — guest-res
   /* v23.146 ② — 별도 확인 상자(guest-restore-check)를 걷고, 확인 문장은 howto 2번에 합쳤다(시트 다이어트). */
   ok(!/guest-restore-check/.test(g), '별도 확인 상자(guest-restore-check)가 남았다');
   ok(g.includes('홈에 새 일정이 보이면 완료예요'), '복원 완료 확인 문구가 없다');
-  ok(/data-testid="guest-restore-steps"/.test(g) && /1\/2 백업 저장 완료/.test(g) && /2\/2 복원 남음/.test(g), '기존 단계 표시가 사라졌다(v23.126 ⑤ 통일)');
+  ok(/data-testid="guest-restore-steps"/.test(g) && /1 백업 저장 완료/.test(g) && /3 복원 남음/.test(g), '기존 단계 표시가 사라졌다');
   ok(/자동으로 넘어오지 않아요/.test(g), '자동 이관 아님 고지가 사라졌다');
   const cl = code('src/components/plan/ChecklistTab.tsx');
   ok(/tr\('날씨 연결이 안 돼요', 'Weather connection is down'\)/.test(cl), '날씨 폴백 문구가 통일 문구가 아니다');
@@ -143,12 +143,12 @@ check("⑤ 게스트 이전 실수 방지·상태 문구 일관성 — guest-res
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.163' && BUILD_TAG === 'v23.163', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.164' && BUILD_TAG === 'v23.164', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
+  ok(pkg.version === '0.8.164', pkg.version);
   for (const name of ['verify:v23112:unit', 'verify:v23112', 'v23112-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

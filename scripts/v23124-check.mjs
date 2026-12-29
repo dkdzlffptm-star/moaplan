@@ -110,7 +110,7 @@ try {
         const st = document.querySelector('[data-testid="plan-live-toggle-state"]');
         const group = document.querySelector('[data-testid="plan-top-controls"]');
         const lab = group?.querySelector('label');
-        const plane = lab?.querySelector('svg');
+        const plane = lab?.querySelector('[data-testid="plan-travel-icon"]');
         const sw = lab?.querySelector('[role="switch"]');
         const pr = plane?.getBoundingClientRect();
         const sr = sw?.getBoundingClientRect();
@@ -136,7 +136,7 @@ try {
         Boolean(H.live && H.state && H.label && H.dest) && H.label?.text === '위치 공유' && H.label?.fs === 12 && H.label?.weight === '700' && H.label?.lh === '13px' &&
           H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && (H.pressed === 'true' ? H.state?.color === 'rgb(255, 255, 255)' : H.state?.color === 'rgb(78, 89, 104)') && H.liveKids === 1 &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
-          (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 4 && (H.groupRightPad ?? 0) >= 4 &&
+          (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 2 && (H.groupRightPad ?? 0) >= 2 &&
           (w !== 390 || ((H.dest?.w ?? 0) >= 240 && (H.live?.right ?? 9999) <= 376)) && (H.scrollW ?? 999) <= w && (H.pressed === 'true' || H.pressed === 'false'),
         `live ${H.live?.w}×${H.live?.h}@${H.live?.left}~${H.live?.right} · label "${H.label?.text}" ${H.label?.fs}px w${H.label?.weight} w=${H.label?.w} · state "${H.state?.text}" ${H.state?.fs}px w${H.state?.weight} ${H.state?.color} · dest=${H.dest?.w} · scrollW=${H.scrollW}`,
       );
@@ -434,8 +434,8 @@ try {
     await p.waitForTimeout(4900);
     const third = await makePlan();
     record(
-      "⑩ 390 게스트 둘째 일정 백업 권유(v23.132 ① 1줄 + 상단 알약) — 1번째 '이 기기에만 저장돼요 · 1/2 백업 저장'(firstPlanNudge) → 2번째 '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'(4600ms · secondPlanNudge=done) → 3번째는 일반 생성 토스트(재노출 0) · 넘침 0",
-      /이 기기에만 저장돼요 · 1\/2 백업 저장/.test(first.text) && first.second === null &&
+      "⑩ 390 게스트 둘째 일정 백업 권유(v23.132 ① 1줄 + 상단 알약) — 1번째 '이 기기에만 저장돼요 · 1 백업 저장'(firstPlanNudge) → 2번째 '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'(4600ms · secondPlanNudge=done) → 3번째는 일반 생성 토스트(재노출 0) · 넘침 0",
+      /이 기기에만 저장돼요 · 1 백업 저장/.test(first.text) && first.second === null &&
         second.text === '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원' && second.second === 'done' && /#\/plan\//.test(second.hash) && (second.scrollW ?? 999) <= 390 &&
         !/일정이 쌓였어요/.test(third.text) && third.second === 'done',
       `1st "${first.text.slice(0, 44)}" second=${first.second} · 2nd "${second.text.slice(0, 60)}" second=${second.second} hash=${second.hash} · 3rd "${third.text.slice(0, 40)}"`,

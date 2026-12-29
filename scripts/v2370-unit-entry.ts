@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
+  ok(pkg.version === '0.8.164', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -67,7 +67,7 @@ check("③ 백업·로그인·복원 상태 구분 — 게스트 시트·홈 상
   ok(stepsAt > 0, 'guest-sheet-steps 가 없다');
   /* v23.77 ① — 단계 칩(data-step·data-active)이 붙어 블록이 길어졌다. */
   const steps = g.slice(stepsAt - 120, stepsAt + 2600);
-  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장', '2/2 로그인 → 복원']) {
+  for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장', '2 로그인', '3 복원']) {
     ok(steps.includes(word), `게스트 시트 3단계 상태 '${word}' 가 없다`);
   }
   ok(/backupConfirmed/.test(steps) && /lastBackupAt/.test(steps), '백업 상태(저장·확인)에 따라 표시가 갈리지 않는다');
@@ -77,15 +77,15 @@ check("③ 백업·로그인·복원 상태 구분 — 게스트 시트·홈 상
   const statusAt = hs.indexOf('data-testid="home-guest-backup-status"');
   ok(statusAt > 0, '홈 백업 안내 상태 줄(home-guest-backup-status)이 없다');
   const status = hs.slice(statusAt - 200, statusAt + 1400);
-  for (const word of ['백업 완료 · 1/2', '백업 확인 전 · 0/2', '백업 전 · 0/2']) {
+  for (const word of ['백업 완료', '백업 확인 전', '백업 전']) {
     ok(status.includes(word), `홈 게스트 상태 줄에 '${word}' 가 없다`);
   }
   /* v23.126 ③ — 다음 단계(2/2 로그인 → 복원)는 보이는 줄에서 빼고 접근성 이름(aria-label)이 맡는다. */
-  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1\/2 백업 저장 → 2\/2 로그인 → 복원`/.test(hs), '다음 단계(2/2) 안내가 접근성 이름에서도 사라졌다');
+  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 저장 → 2 로그인 → 3 복원`/.test(hs), '다음 단계(2/2) 안내가 접근성 이름에서도 사라졌다');
   const impAt = hs.indexOf('data-testid="home-guest-import-steps"');
   ok(impAt > 0, '홈 게스트 가져오기 3단계가 없다');
   const imp = hs.slice(impAt - 200, impAt + 1200);
-  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장', '2/2 복원 완료', '2/2 복원 남음']) {
+  for (const word of ['1 백업 저장 완료', '1 백업 저장', '3 복원 완료', '3 복원 남음']) {
     ok(imp.includes(word), `로그인 직후 3단계 상태 '${word}' 가 없다`);
   }
   ok(/readRestoreComplete/.test(hs) && /restoreComplete/.test(imp), '복원 완료 여부를 기기 기억에서 읽지 않는다');
@@ -111,7 +111,7 @@ check("④ 지도 카드 — '대중교통·운전은 미계산' 한 줄 + 폴�
   /* v23.75 ② — 폴백 카드를 컴팩트하게: 고지 한 줄(py-1 · 11.5px) + 32px 동선 버튼. */
   ok(/px-2 py-0\.5/.test(notice) && /gap-1\b/.test(notice), '폴백 안내 카드 여백·크기가 컴팩트 계약과 다르다');
   ok(/data-testid="map-route-fallback-why"/.test(notice), '기존 sr-only 이유가 사라졌다');
-  /* v23.163 ① 계약 갱신 — 해외 풀폭 map-google-route 제거, 동선 전체 길찾기는 도크 알약(map-external-directions) 하나. */
+  /* v23.164 ① 계약 갱신 — 해외 풀폭 map-google-route 제거, 동선 전체 길찾기는 도크 알약(map-external-directions) 하나. */
   ok(!/data-testid="map-google-route"/.test(rm) && /data-testid="map-external-directions"/.test(rm), '동선 길찾기 진입(도크 알약)이 사라졌다');
   return '구간→외부 앱 길찾기 · 대중교통·운전 시간 미계산 · 폴백 카드 여백·title';
 });

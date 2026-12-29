@@ -140,7 +140,7 @@ check("⑤ 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·�
   ok(/data-testid="guest-restore-body"/.test(g) && !/guest-restore-check/.test(g) && /data-testid="guest-restore-note"/.test(g) && /data-testid="guest-restore-steps"/.test(g) && /data-testid="guest-restore-file"/.test(g) && /data-testid="guest-restore-howto"/.test(g), '시트 요소(testid)가 바뀌었다(v23.146 ②)');
   ok(/text-\[13px\] leading-relaxed text-ink-soft" data-testid="guest-restore-body"/.test(g), '본문 13px 계약이 바뀌었다');
   ok(/text-\[13px\] font-semibold leading-snug text-\[#7A5A12\]" data-testid="guest-restore-note"/.test(g), '노트 13px 계약이 바뀌었다');
-  ok(/1\/2 백업 저장 완료/.test(g) && /2\/2 복원 남음/.test(g), '단계 칩 문구가 바뀌었다');
+  ok(/1 백업 저장 완료/.test(g) && /2 로그인 완료/.test(g) && /3 복원 남음/.test(g), '단계 칩 문구가 바뀌었다');
   ok(/복원하러 가기/.test(g) && /나중에 \(홈에서 다시 볼게요\)/.test(g), '버튼 문구가 바뀌었다');
   const ss = code('src/components/SettingsScreen.tsx');
   ok(ss.includes("'복원 뒤 확인: 홈에 새 일정이 보이면 완료예요. 안 보이면 한 번 더 눌러요.'"), '마이 me-login-restore-check 문장이 시트와 다르다');
@@ -151,11 +151,11 @@ check("⑤ 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·�
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.163' && BUILD_TAG === 'v23.163', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.164' && BUILD_TAG === 'v23.164', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(pkg.version === '0.8.164', pkg.version);
   for (const name of ['verify:v23114:unit', 'verify:v23114', 'v23114-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

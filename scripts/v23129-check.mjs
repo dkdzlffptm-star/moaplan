@@ -250,7 +250,7 @@ try {
         return {
           h: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollH: dlg?.scrollHeight, clientH: dlg?.clientHeight,
           note: one('guest-sheet-steps-note'), steps: one('guest-sheet-steps'), next: one('guest-sheet-next-step'), path: one('guest-sheet-backup-path'), backup: one('guest-sheet-backup'), prog: one('guest-sheet-progress'),
-          count12: ((dlg?.innerText ?? '').match(/1\/2/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
+          count12: ((dlg?.innerText ?? '').match(/(?:1 백업 저장|2 로그인|3 복원)/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
         };
       });
       const noteLines = S.note ? Math.round(S.note.h / 17) : 0;
@@ -259,8 +259,8 @@ try {
         Boolean(S.note && S.steps && !S.next && S.path && S.backup && !S.prog) && S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' && S.note?.fs === 13 &&
           (w === 360 ? S.note.h <= 36 : S.note.h <= 18) &&
           /^다운로드 › moaplan-backup-날짜\.json 마이 › '백업 파일에서 복원'$/.test(S.path?.text ?? '') && !/백업 저장 →/.test(S.path?.text ?? '') && !/로그인 →/.test(S.path?.text ?? '') &&
-          S.steps?.text.includes('1/2 백업 저장') &&
-          S.count12 === 1 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
+          S.steps?.text.includes('1 백업 저장') &&
+          S.count12 === 3 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · note "${S.note?.text}" ${S.note?.fs}px h=${S.note?.h} (${noteLines}줄) · path "${S.path?.text}" · prog "${S.prog?.text}" · 1/2×${S.count12} · scrollW=${S.scrollW}`,
       );
       if (w === 390) await shot(p, '03-guest-sheet-compact-390');

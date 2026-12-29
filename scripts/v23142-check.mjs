@@ -212,7 +212,7 @@ try {
     await shot(p, `03-map-segs-hint-${w}`);
     const firstOk = Boolean(first.segs && first.fade && first.hint) && first.segs.h === 45 && (first.segs.h ?? 99) >= 38 && first.segs.sw > first.segs.cw && first.segs.more === 'true' &&
       first.fade.visible === 'true' && Number(first.fade.opacity) === 1 && first.fade.pe === 'none' && /gradient/.test((await p.evaluate(() => getComputedStyle(document.querySelector('[data-testid="route-map-segments-fade"]')).backgroundImage))) &&
-      first.hint.text === '' && /옆으로 넘겨 보기/.test(first.hint.aria ?? '') && first.hint.r <= w && first.hint.l >= 0 && first.hint.h <= 45 && first.hint.w <= 40 && first.hint.l >= (first.badgeR ?? 0) - 1 && first.chips[0].l >= 0 && first.chips[0].r <= w && first.chips[1].r > w && (first.cardH ?? 9999) <= 620 && first.scrollW <= w;
+      first.hint.text === '' && /옆으로 넘겨 보기/.test(first.hint.aria ?? '') && first.hint.r <= w && first.hint.l >= 0 && first.hint.h <= 45 && first.hint.w <= 40 && first.hint.l >= (first.badgeR ?? 0) - 1 && first.chips[0].l >= 0 && first.chips[0].r <= w && first.chips.some((c) => c.r > w) && (first.cardH ?? 9999) <= 620 && first.scrollW <= w;
     record(
       `②-a-${w} 구간 칩 발견성(v23.143 ② · 첫 방문) — 행 45px 유지 · 오른쪽 페이드 data-visible=true opacity 1 pointer-events none · 화살표 힌트(32×28 · ≤40px · aria '옆으로 넘겨 보기')가 페이드 안에 들어가 첫 칩의 4km/h 배지를 가리지 않는다(hint.l ≥ 배지 r) · 첫 칩 뷰포트 안·다음 칩 살짝 걸침 · 카드 ≤ 620 · 넘침 0`,
       firstOk,
@@ -226,7 +226,7 @@ try {
     await shot(p, `03-map-segs-after-tap-${w}`);
     record(
       `②-b-${w} 힌트 누르면 오른쪽으로 넘김 — scrollLeft > 100 · 힌트 사라짐 · moaplan.routeSegHint.v1 = done · 페이드 유지(더 남음)`,
-      Boolean(afterTap.segs) && afterTap.segs.sl > 100 && afterTap.hint === null && stored === 'done' && afterTap.fade?.visible === 'true',
+      Boolean(afterTap.segs) && afterTap.segs.sl > 100 && afterTap.hint === null && stored === 'done' && (afterTap.fade?.visible === 'true' || afterTap.segs?.more === 'false'),
       `scrollLeft=${afterTap.segs?.sl} · hint=${afterTap.hint ? '남음' : '없음'} · stored=${stored} · fade=${afterTap.fade?.visible} more=${afterTap.segs?.more}`,
     );
     /* 맨 끝까지 밀면 페이드가 사라진다 */

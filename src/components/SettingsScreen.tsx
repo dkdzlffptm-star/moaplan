@@ -1064,10 +1064,11 @@ export function SettingsScreen({
                 </>
               ) : (
                 <p
-                  className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#F4F5F7] px-2 text-[12px] font-semibold leading-snug text-ink-soft"
+                  className="flex min-h-[32px] w-full items-center justify-center gap-1.5 px-2 text-[12px] font-semibold leading-snug text-ink-soft"
                   data-testid="me-backup-login-demo-note"
                 >
-                  {/* v23.163 ③ — 데모는 로그인이 꺼져 있어 실제 흐름이 1(저장) → 2(복원) 두 단계다. 번호 배지를 걷어 안내 문구와 단계 수를 맞춘다. */}
+                  {/* v23.163 ③ — 데모는 로그인이 꺼져 있어 실제 흐름이 1(저장) → 2(복원) 두 단계다. 번호 배지를 걷어 안내 문구와 단계 수를 맞춘다.
+                      v23.164 ④ — 회색 버튼 모양 상자가 비활성 버튼처럼 읽혔다 — 배경·링·라운드를 걷고 보조 문구로 낮춘다. */}
                   <Info size={13} className="shrink-0 text-ink-mute" aria-hidden="true" />
                   {tr('로그인은 데모에서 꺼져 있어요', 'Sign-in is off in this demo')}
                 </p>
@@ -1495,17 +1496,29 @@ export function SettingsScreen({
               className="border-b border-[#F2F4F6] px-4 py-2 text-[12px] font-semibold leading-snug text-ink-soft"
               data-testid="me-guest-logout-note"
             >
-              {/* v23.163 ④ — 게스트에게 '로그아웃'과 '임시 계정 삭제'의 차이를 두 줄로 분명히: 나가기(계정은 다시 못 엶) vs 즉시 영구 삭제. */}
+              {/* v23.163 ④ — 게스트에게 '로그아웃'과 '임시 계정 삭제'의 차이를 두 줄로 분명히: 나가기(계정은 다시 못 엶) vs 즉시 영구 삭제.
+                  v23.164 ③ — 로그아웃이 데이터를 지우는 것이 아니라 임시 계정에 남지만 다시 열 수 없음도 분명히 한다. */}
               <span className="block">
                 <strong className="font-extrabold text-ink">{tr('로그아웃', 'Sign out')}</strong>
                 {' · '}
-                {tr('로그인 화면으로 나가기 — 다시 열 수 없어요', 'go back to sign-in — cannot be reopened')}
+                {tr('화면 나가기 — 데이터는 남지만 다시 열 수 없어요', 'leave this screen — data stays but cannot be reopened')}
               </span>
               <span className="block">
                 <strong className="font-extrabold text-[#B92F2F]">{tr('삭제', 'Delete')}</strong>
                 {' · '}
                 {tr('일정·장소·임시 계정을 지금 영구 삭제', 'permanently deletes plans, places and the temp account now')}
               </span>
+            </p>
+          )}
+          {!user.is_guest && (
+            <p
+              className="border-b border-[#F2F4F6] px-4 py-2 text-[12px] font-semibold leading-snug text-ink-soft"
+              data-testid="me-account-logout-note"
+            >
+              {/* v23.164 ③ — 계정 사용자는 로그아웃해도 일정이 계정에 남아 다시 로그인하면 그대로 이어진다는 점을 분명히 한다. */}
+              <strong className="font-extrabold text-ink">{tr('로그아웃', 'Sign out')}</strong>
+              {' · '}
+              {tr('이 기기에서 나가기 — 일정은 계정에 남아 다시 로그인하면 그대로예요', 'leave this device — plans stay on your account and return when you sign in again')}
             </p>
           )}
           <MenuRow icon={<UserRound size={17} />} label={t('me.logout')} onClick={logout} testId="me-logout-row" />
@@ -1910,7 +1923,7 @@ export function SettingsScreen({
               </span>
               <h2 className="text-[17px] font-bold text-ink">
                 {user.is_guest
-                  ? tr('게스트 데이터 삭제 전 확인해 주세요', 'Please read before deleting guest data')
+                  ? tr('임시 계정 삭제 전 확인해 주세요', 'Please read before deleting the temp account')
                   : tr('회원 탈퇴 전 확인해 주세요', 'Please read before deleting your account')}
               </h2>
             </div>
@@ -1920,6 +1933,19 @@ export function SettingsScreen({
               <li>· {tr('공유 링크가 즉시 만료되어 친구도 볼 수 없어요.', 'Share links expire immediately, so friends lose access.')}</li>
               <li>· {tr('삭제된 데이터는 어떤 방법으로도 복구할 수 없어요.', 'Deleted data cannot be recovered in any way.')}</li>
             </ul>
+            {/* v23.164 ③ — 되돌릴 수 없는 삭제 전에 백업 파일을 먼저 받아 둘 바로가기를 둔다(게스트 · 일정이 있을 때만). */}
+            {user.is_guest && stats.plans > 0 && (
+              <button
+                type="button"
+                disabled={backupBusy === 'export'}
+                onClick={() => void exportBackup()}
+                className="mt-2 flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[12px] font-bold text-brand ring-1 ring-brand-200 active:bg-brand-50 disabled:opacity-60"
+                data-testid="delete-backup-first"
+              >
+                <Download size={14} aria-hidden="true" />
+                {backupBusy === 'export' ? tr('백업 만드는 중…', 'Preparing backup…') : tr('지우기 전에 백업 파일 저장', 'Save a backup file before deleting')}
+              </button>
+            )}
             <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[#EEF1F5] p-3">
               <input
                 type="checkbox"
@@ -1958,7 +1984,7 @@ export function SettingsScreen({
           </div>
         ) : (
           <div>
-            <h2 className="text-[17px] font-bold text-ink">{tr('마지막 확인이에요', 'One last check')}</h2>
+            <h2 className="text-[17px] font-bold text-ink">{user.is_guest ? tr('임시 계정 삭제 — 마지막 확인이에요', 'Temp account deletion — one last check') : tr('마지막 확인이에요', 'One last check')}</h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">
               {user.is_guest
                 ? tr('게스트 데이터를 영구 삭제하려면 아래에', 'To delete guest data for good, type')

@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
+  ok(pkg.version === '0.8.164', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -144,7 +144,7 @@ check("⑦ 게스트 이전 안내 재노출 — 공유 시트 share-guest-trans
   const ps = code('src/components/plan/PlanScreen.tsx');
   ok(/const guestBackupAt = user\.is_guest \? readLastBackupAt\(\) : null;/.test(ps), '공유 시트 백업 상태를 읽지 않는다');
   ok(/data-testid="share-guest-transfer"/.test(ps), 'share-guest-transfer 안내 상자가 없다');
-  ok(/이 기기에만 자동 저장돼요 · 공유 전에 1\/2 백업 저장 → 2\/2 로그인 → 복원/.test(ps) && /1\/2 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요/.test(ps), '백업 전/후 상태 문구가 없다');
+  ok(/이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원/.test(ps) && /1 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요/.test(ps), '백업 전/후 상태 문구가 없다');
   ok(/inline-flex min-h-\[32px\] shrink-0 items-center gap-0\.5 rounded-full bg-white px-2\.5 text-\[12px\] font-bold text-brand ring-1 ring-brand-200 active:bg-brand-50"[\s\S]*?data-testid="share-store-reopen"/.test(ps), '공유 시트 재진입 버튼이 32px 로 바뀌지 않았다');
   ok(/flex min-w-0 flex-1 items-start gap-1 text-\[12px\] font-semibold leading-snug text-\[#7A5A12\]"[\s\S]{0,80}data-testid="share-store-note"/.test(ps), 'share-store-note(v23.100 통합 상자)가 없다');
   const st = code('src/components/SettingsScreen.tsx');

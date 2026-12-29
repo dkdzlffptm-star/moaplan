@@ -108,7 +108,7 @@ try {
           sentences: (body.match(/[.!?](\s|$)/g) ?? []).length, bodyLen: body.length,
           moreOpen: more?.hasAttribute('open') ?? null, hasHelpText: /받은 파일은 폰 다운로드 폴더에 남고/.test(body),
           hasFinishText: /복원을 마치면 홈에 새 일정/.test(body),
-          count12: (body.match(/1\/2/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
+          count12: (body.match(/(?:1 백업 저장|2 로그인|3 복원)/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
         };
       });
       record(
@@ -116,7 +116,7 @@ try {
         Boolean(S.note && !S.next && S.steps && S.path && S.backup && !S.progressEl) && S.note?.text === NOTE && S.note?.fs === 13 &&
           S.finish === false && S.help === false && S.hasHelpText === false && S.hasFinishText === false && S.moreOpen === false &&
           S.sentences <= 6 && S.bodyLen <= 480 && (S.path?.t ?? 0) >= (S.note?.b ?? 9999) - 1 && (S.backup?.t ?? 0) >= (S.path?.b ?? 9999) - 1 &&
-          S.count12 === 1 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
+          S.count12 === 3 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · note ${S.note?.fs}px "${S.note?.text?.slice(0, 34)}…" · finish=${S.finish} help=${S.help} · 문장 ${S.sentences} · ${S.bodyLen}자 · 1/2×${S.count12} · scrollW=${S.scrollW}`,
       );
       if (w === 390) await shot(p, '01-guest-sheet-slim-390');

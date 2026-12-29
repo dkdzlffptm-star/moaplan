@@ -121,7 +121,7 @@ check('③ 홈 카드 스트레스 상태(공유받음+투표+일행) 평가 캡
 /* ④ */
 check("④ 점검(변경 없음 · 근거 기록) — 첫 저장 직후 3단계 안내는 이미 '1/2 백업 저장 → 2/2 로그인·복원' 진행 막대 한 곳으로 통합(GuestSaveSheet) · '외부 지도 길찾기' 익명 클릭 카운트는 서버 카운터/RPC 없음(공개 RPC 27종은 일정·투표·초대·정산용) · 새 엔드포인트 없이 보류", () => {
   const gs = code('src/components/GuestSaveSheet.tsx');
-  ok(/1\/2 백업 저장/.test(gs) && /2\/2 로그인 → 복원/.test(gs), 'GuestSaveSheet 2단계 흐름이 없다');
+  ok(/1 백업 저장/.test(gs) && /2 로그인/.test(gs) && /3 복원/.test(gs), 'GuestSaveSheet 3단계 흐름이 없다');
   ok(!/3단계로|1단계 → 2단계 → 3단계/.test(gs), '옛 3단계 안내가 남아 있다');
   const sb = code('src/services/supabaseBackend.ts');
   ok(!/track_event|trackEvent|record_event|log_event|analytics/i.test(sb), '클릭 카운트용 RPC 가 생겼다 — 이 점검을 갱신하라');
@@ -140,8 +140,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
+  ok(pkg.version === '0.8.164', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23149:unit') && scripts.includes('verify:v23149') && scripts.includes('v23149-live-shots'), 'v23149 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23149:unit'].includes('v23149-unit-entry.ts'), 'unit 엔트리가 다르다');

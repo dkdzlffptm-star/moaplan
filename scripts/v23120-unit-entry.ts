@@ -34,18 +34,18 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check("① 페이월 2열 예시 축약 — 무료 목록 '약속 라이브·일정 공유·기본 지도·N빵 정산' · 유료 제목 '마지막 날 정산' · 뜻·개수·testid 그대로", () => {
+check("① 페이월 2열 예시 축약 — 무료 목록 '약속 라이브·공유·기본 지도·N빵 정산' · 유료 제목 '마지막 날 정산' · 뜻·개수·testid 그대로", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(pro.includes("tr('계속 무료', 'Always free')"), '무료 칸 제목이 바뀌었다');
-  ok(pro.includes("tr('약속 라이브·일정 공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')"), '무료 목록 축약 문구가 없다');
+  ok(pro.includes("tr('약속 라이브·공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')"), '무료 목록 축약 문구가 없다');
   ok(!pro.includes('약속 라이브 · 일정 공유'), '가운뎃점 앞뒤 공백이 남아 360px 3줄 위험이 있다');
   ok(pro.includes("tr('마지막 날 정산', 'Last-day settlement')"), '유료 칸 제목이 한 줄용으로 줄지 않았다');
   ok(pro.includes("tr('총무 정산을 파일로 남겨요'"), '유료 칸 본문이 바뀌었다');
   for (const id of ['pro-pass-example', 'pro-pass-free-box', 'pro-pass-paid-box']) ok(pro.includes(`data-testid="${id}"`), `${id} 가 사라졌다`);
   ok(/leading-\[15px\] text-ink-soft/.test(pro), '예시 본문 행간 15px 규칙이 바뀌었다');
   const chk = read('scripts/v23120-check.mjs');
-  ok(chk.includes('마지막 날 정산') && chk.includes('약속 라이브·일정 공유·기본 지도·N빵 정산'), '화면 검사가 축약 문구를 확인하지 않는다');
-  return "무료 '약속 라이브·일정 공유·기본 지도·N빵 정산' · 유료 '마지막 날 정산' · testid·행간 15px 유지";
+  ok(chk.includes('마지막 날 정산') && chk.includes('약속 라이브·공유·기본 지도·N빵 정산'), '화면 검사가 축약 문구를 확인하지 않는다');
+  return "무료 '약속 라이브·공유·기본 지도·N빵 정산' · 유료 '마지막 날 정산' · testid·행간 15px 유지";
 });
 
 /* ② */
@@ -79,8 +79,8 @@ check("③ 04b 홈 게스트 배너 위계 — [☁ 게스트] 배지 알약 + '
   ok(/rounded-full bg-brand px-2 py-\[3px\] text-\[12px\] font-bold leading-4 text-white/.test(block), "'백업 저장' 버튼이 브랜드 알약이 아니다");
   ok(block.includes("tr('백업 저장', 'Back up')"), '백업 저장 CTA 문구가 없다');
   ok(!block.includes('aria-hidden="true" className="text-ink-faint"> → '), '보이는 2단계 흐름(→ 2/2 로그인 → 복원)이 남아 한 줄이 빽빽하다');
-  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1\/2 백업 저장 → 2\/2 로그인 → 복원`/.test(block), '다음 단계(2/2) 안내가 접근성 이름에 없다');
-  for (const word of ['백업 완료 · 1/2', '백업 확인 전 · 0/2', '백업 전 · 0/2']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);
+  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 저장 → 2 로그인 → 3 복원`/.test(block), '다음 단계(2 로그인) 안내가 접근성 이름에 없다');
+  for (const word of ['백업 완료', '백업 확인 전', '백업 전']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);
   ok(/<span className="sr-only" data-testid="home-guest-backup-state">\{guestBackupStateText\}<\/span>/.test(block), 'sr-only 상태 문구가 없다');
   ok(!/자동으로 옮|자동 이관/.test(block), '자동 이관을 약속하는 문구가 생겼다');
   return "[☁ 게스트] 배지 알약 · '백업 저장' bg-brand 알약 · 보이는 2/2 단계 제거(aria 유지) · 상태 토큰 3·aria·sr-only 유지";
@@ -142,11 +142,11 @@ check("⑥ 폴백·추정 정보 상태 + 다음 행동 — 이동시간 근거(
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.163' && BUILD_TAG === 'v23.163', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.164' && BUILD_TAG === 'v23.164', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(pkg.version === '0.8.164', pkg.version);
   for (const name of ['verify:v23120:unit', 'verify:v23120', 'v23120-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

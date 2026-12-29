@@ -142,7 +142,7 @@ try {
         const group = document.querySelector('[data-testid="plan-top-controls"]');
         const travel = document.querySelector('[data-testid="plan-travel-toggle"]');
         const lbl = group?.querySelector('label');
-        const plane = lbl?.querySelector('svg');
+        const plane = lbl?.querySelector('[data-testid="plan-travel-icon"]');
         const sw = lbl?.querySelector('[role="switch"]');
         const icon = document.querySelector('[data-testid="plan-live-state-icon"]');
         const dot = live ? [...live.querySelectorAll('span')].filter((sp) => { const r = sp.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.width <= 8 && r.height <= 8 && Math.round(r.width) === Math.round(r.height) && getComputedStyle(sp).borderRadius === '9999px'; }).length : null;
@@ -182,7 +182,7 @@ try {
           H.pillGap === 9 && H.icon?.tag === 'svg' && H.icon?.w === 8 && H.icon?.h === 8 && H.icon?.strokeW === '2.25' && H.icon?.ariaHidden === 'true' &&
           H.stateToIcon === 3 && H.iconToRight === 8 && H.iconToBottom >= 5 &&
           (H.state?.w ?? 99) <= 40 && (H.label?.w ?? 99) <= 44 &&
-          (H.live?.w ?? 99) === 55 && H.live?.h === 32 && H.group?.h === 34 && H.stateLeftGap === 6 && H.planeToSwitch === 6 && H.liveToPlane === 13 && H.groupRightPad === 4 &&
+          (H.live?.w ?? 99) === 55 && H.live?.h === 32 && H.group?.h === 34 && H.stateLeftGap === 6 && H.planeToSwitch === 2 && H.liveToPlane === 11 && H.groupRightPad === 2 &&
           (H.dest?.w ?? 0) >= (w === 390 ? 240 : 180) && (H.scrollW ?? 999) <= w && (H.pressed === 'true' || H.pressed === 'false'),
         `live ${H.live?.w}×${H.live?.h} · group h=${H.group?.h} · dest=${H.dest?.w} · pillGap=${H.pillGap} · live↔plane=${H.liveToPlane} · plane↔switch=${H.planeToSwitch} · state w=${H.state?.w} · label w=${H.label?.w} · icon ${H.icon?.w}px sw=${H.icon?.strokeW} hidden=${H.icon?.ariaHidden} · state↔icon=${H.stateToIcon} · icon→right=${H.iconToRight} · icon→bottom=${H.iconToBottom} · divider=${H.divider} · scrollW=${H.scrollW}`,
       );

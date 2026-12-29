@@ -425,8 +425,8 @@ try {
       return { transfer: one('share-guest-transfer'), reopen: one('share-store-reopen'), note: one('share-store-note'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "⑥-1 390px — 공유 시트 게스트 이전 안내 통합(v23.100 계약 갱신): share-guest-transfer 노란 상자 하나 · '이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 저장 → 2/2 로그인 → 복원' + 32px '백업·복원 안내'",
-      Boolean(share.transfer && share.reopen && share.note) && /이 기기에만 자동 저장돼요 · 공유 전에 1\/2 백업 저장 → 2\/2 로그인 → 복원/.test(share.transfer?.text ?? '') && share.reopen?.text === '백업·복원 안내' && (share.reopen?.h ?? 0) >= 32 && share.note?.fs === 12 && share.note?.color === 'rgb(122, 90, 18)' && share.scrollW <= 390,
+      "⑥-1 390px — 공유 시트 게스트 이전 안내 통합(v23.100 계약 갱신): share-guest-transfer 노란 상자 하나 · '이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원' + 32px '백업·복원 안내'",
+      Boolean(share.transfer && share.reopen && share.note) && /이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원/.test(share.transfer?.text ?? '') && share.reopen?.text === '백업·복원 안내' && (share.reopen?.h ?? 0) >= 32 && share.note?.fs === 12 && share.note?.color === 'rgb(122, 90, 18)' && share.scrollW <= 390,
       share.transfer ? `transfer "${share.transfer.text}" · reopen "${share.reopen?.text}" ${share.reopen?.h}px · note fs=${share.note?.fs} ${share.note?.color} · scrollW=${share.scrollW}` : '공유 게스트 안내 없음',
     );
     await shot(p, '09-share-guest-transfer-390');

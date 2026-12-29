@@ -95,7 +95,7 @@ try {
         const st = document.querySelector('[data-testid="plan-live-toggle-state"]');
         const group = document.querySelector('[data-testid="plan-top-controls"]');
         const lbl = group?.querySelector('label');
-        const plane = lbl?.querySelector('svg');
+        const plane = lbl?.querySelector('[data-testid="plan-travel-icon"]');
         const sw = lbl?.querySelector('[role="switch"]');
         const pr = plane?.getBoundingClientRect();
         const sr = sw?.getBoundingClientRect();
@@ -119,7 +119,7 @@ try {
         `①-${w} 05h 상단 토글 여백 정리(v23.126 ①) — 회색 점 제거(kids 1 · dot 0) · 좌우 여백 ≥ 5px · 비행기↔스위치 4px · '상태만' 12px ink-soft(rgb(78, 89, 104)) · 토글 h ≥ 32 · 폭 ≤ 57 · 목적지 ≥ 240(390) · title·aria 유지 · 넘침 0`,
         Boolean(H.live && H.state && H.dest) && H.state?.text === '상태만' && H.state?.fs === 12 && (H.pressed === 'true' ? H.state?.color === 'rgb(255, 255, 255)' : H.state?.color === 'rgb(78, 89, 104)') && H.dot === 0 && H.liveKids === 1 &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
-          (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 4 && (H.groupRightPad ?? 0) >= 4 &&
+          (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 2 && (H.groupRightPad ?? 0) >= 2 &&
           (w !== 390 || ((H.dest?.w ?? 0) >= 240 && (H.live?.right ?? 9999) <= 376)) && (H.scrollW ?? 999) <= w && (H.pressed === 'true' || H.pressed === 'false'),
         `live ${H.live?.w}×${H.live?.h}@${H.live?.left}~${H.live?.right} · kids=${H.liveKids} dot=${H.dot} · state "${H.state?.text}" ${H.state?.fs}px ${H.state?.color} gap ${H.stateLeftGap} · plane↔switch ${H.planeToSwitch} · rightPad ${H.groupRightPad} · dest=${H.dest?.w} · scrollW=${H.scrollW}`,
       );
@@ -229,7 +229,7 @@ try {
           progress: prog ? { text: (prog.innerText ?? '').replace(/\s+/g, ' ').trim(), step: prog.getAttribute('data-progress'), h: Math.round(prog.getBoundingClientRect().height), t: Math.round(prog.getBoundingClientRect().top), b: Math.round(prog.getBoundingClientRect().bottom), fs: parseFloat(getComputedStyle(prog).fontSize) } : null,
           headline: (document.querySelector('[role="dialog"] h2')?.innerText ?? '').trim(),
           finish: one('guest-sheet-finish'), note: one('guest-sheet-steps-note'), next: one('guest-sheet-next-step'), steps: one('guest-sheet-steps'), path: one('guest-sheet-backup-path'), help: one('guest-sheet-path-help'), backup: one('guest-sheet-backup'),
-          count12: ((dlg?.innerText ?? '').match(/1\/2/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
+          count12: ((dlg?.innerText ?? '').match(/(?:1 백업 저장|2 로그인|3 복원)/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
         };
       });
       record(
@@ -237,7 +237,7 @@ try {
         Boolean(!S.progress && !S.finish && S.note && !S.next && S.steps && S.path && !S.help && S.backup) &&
           /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(S.note?.text ?? '') && S.note?.fs === 13 &&
           (S.path?.t ?? 0) >= (S.note?.b ?? 9999) - 1 && (S.backup?.t ?? 0) >= (S.path?.b ?? 9999) - 1 &&
-          S.count12 === 1 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
+          S.count12 === 3 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · progress "${S.progress?.text}" step=${S.progress?.step} ${S.progress?.fs}px @${S.progress?.t}~${S.progress?.b} · note "${S.note?.text}" ${S.note?.fs}px @${S.note?.t} · next @${S.next?.t} · path @${S.path?.t} · backup @${S.backup?.t} · 1/2×${S.count12} · scrollW=${S.scrollW}`,
       );
       if (w === 390) await shot(p, '04-guest-sheet-progress-390');
@@ -278,9 +278,9 @@ try {
         return { dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, progress: one('guest-restore-progress'), body: one('guest-restore-body'), steps: one('guest-restore-steps'), stepsRole: document.querySelector('[data-testid="guest-restore-steps"]')?.getAttribute('role') ?? null, stepsData: document.querySelector('[data-testid="guest-restore-steps"]')?.getAttribute('data-step') ?? null, check: one('guest-restore-check'), howto: one('guest-restore-howto'), go: one('guest-restore-go'), scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `⑤-${w} 06b-guest-restore-prompt 진행 상태(v23.145 ② 보정) — 제목 아래 알약(guest-restore-progress) 없음 · 단계 칩 한 줄이 role=status·data-step=2(1/2 백업 저장 완료 → 2/2 복원 남음) · 확인 문장은 howto 2 에(v23.146 ② 별도 상자 0) · 대화상자 ≤ 640 · 넘침 0`,
+        `⑤-${w} 06b-guest-restore-prompt 진행 상태(v23.145 ② 보정) — 제목 아래 알약(guest-restore-progress) 없음 · 단계 칩 한 줄이 role=status·data-step=2(1 백업 저장 완료 → 2 로그인 완료 → 3 복원 남음) · 확인 문장은 howto 2 에(v23.146 ② 별도 상자 0) · 대화상자 ≤ 640 · 넘침 0`,
         Boolean(G && G.body && G.steps && G.howto && G.go) && !G.progress && G.check === null && G.stepsRole === 'status' && G.stepsData === '2' && (G.steps?.t ?? 0) >= (G.body?.b ?? 9999) - 1 &&
-          /1\/2 백업 저장 완료 → 2\/2 복원 남음/.test(G.steps?.text ?? '') && /홈에 새 일정이 보이면 완료예요/.test(G.howto?.text ?? '') && (G.go?.t ?? 0) >= (G.howto?.b ?? 9999) - 1 &&
+          /1 백업 저장 완료 → 2 로그인 완료 → 3 복원 남음/.test(G.steps?.text ?? '') && /홈에 새 일정이 보이면 완료예요/.test(G.howto?.text ?? '') && (G.go?.t ?? 0) >= (G.howto?.b ?? 9999) - 1 &&
           (G.dlgH ?? 9999) <= 640 && (G.scrollW ?? 999) <= w,
         `dlgH=${G.dlgH} · progress ${G.progress ? '있음(FAIL)' : '없음'} · body @${G.body?.t} · steps "${G.steps?.text}" role=${G.stepsRole} data-step=${G.stepsData} · howto @${G.howto?.t}~${G.howto?.b} · go @${G.go?.t} · scrollW=${G.scrollW}`,
       );

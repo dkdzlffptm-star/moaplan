@@ -219,7 +219,7 @@ try {
       });
       record(
         `③-${w} 05h 핀 1곳 다음 행동 힌트(v23.126 ③) — '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' 12px · brand-700 · role=note · 지도에 1곳 · 넘침 0`,
-        Boolean(H) && H?.text === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && H?.fs === 12 && H?.color === 'rgb(22, 85, 186)' && H?.role === 'note' && /* v23.163 ① 계약 갱신 — 360px 에서도 머리말('지도에 '·'총 ')을 숨기지 않는다(390·360 동일 표기). */ /지도에 1곳/.test(H?.chip ?? '') && (H?.right ?? 9999) <= w && (H?.scrollW ?? 999) <= w,
+        Boolean(H) && H?.text === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && H?.fs === 12 && H?.color === 'rgb(22, 85, 186)' && H?.role === 'note' && /* v23.164 ① 계약 갱신 — 360px 에서도 머리말('지도에 '·'총 ')을 숨기지 않는다(390·360 동일 표기). */ /지도에 1곳/.test(H?.chip ?? '') && (H?.right ?? 9999) <= w && (H?.scrollW ?? 999) <= w,
         H ? `"${H.text}" fs=${H.fs} color=${H.color} role=${H.role} h=${H.h} right=${H.right} · chip "${H.chip}" · scrollW=${H.scrollW}` : '1곳 힌트 없음',
       );
       if (w === 390) await shot(p, '03-single-place-hint-390');
@@ -251,7 +251,7 @@ try {
         const cs = getComputedStyle(c);
         return { step: c.getAttribute('data-step'), active: c.getAttribute('data-active'), bg: cs.backgroundColor, color: cs.color, shadow: cs.boxShadow, text: (c.innerText ?? '').replace(/\s+/g, ' ').trim(), check: Boolean(c.querySelector('svg')) };
       });
-      return { kids, bar1: bar?.firstElementChild ? getComputedStyle(bar.firstElementChild).backgroundColor : null, bar2: bar?.lastElementChild ? getComputedStyle(bar.lastElementChild).backgroundColor : null, h: Math.round(dlg.getBoundingClientRect().height), scrollH: dlg.scrollHeight, clientH: dlg.clientHeight, scrollW: document.documentElement.scrollWidth };
+      return { kids, bar1: bar?.firstElementChild ? getComputedStyle(bar.firstElementChild).backgroundColor : null, bar2: bar?.children?.[1] ? getComputedStyle(bar.children[1]).backgroundColor : null, bar3: bar?.lastElementChild ? getComputedStyle(bar.lastElementChild).backgroundColor : null, h: Math.round(dlg.getBoundingClientRect().height), scrollH: dlg.scrollHeight, clientH: dlg.clientHeight, scrollW: document.documentElement.scrollWidth };
     });
     for (const [w, h] of [[390, 844], [360, 800]]) {
       await p.setViewportSize({ width: w, height: h });
@@ -259,7 +259,7 @@ try {
       const S = await readSteps();
       record(
         `④-${w} 게스트 시트 단계 시각 대비(백업 전 · v23.126 ⑤) — 현재 1단계(흰 배경 + 브랜드 글자 + 브랜드 링 2px) · 다음 2단계(투명 + 옅은 링 + 흐린 글자) · 막대 첫 칸 브랜드 · 스크롤 0 · h ≤ 743`,
-        Boolean(S) && S.kids.length === 2 && S.kids[0].active === 'true' && S.kids[0].bg === 'rgb(255, 255, 255)' && S.kids[0].color === 'rgb(23, 95, 214)' && /rgb\(23, 95, 214\)/.test(S.kids[0].shadow) && S.kids[1].active === 'false' && S.kids[1].bg === 'rgba(0, 0, 0, 0)' && /rgb\(213, 219, 227\)/.test(S.kids[1].shadow) && S.bar1 === 'rgb(23, 95, 214)' && S.bar2 === 'rgb(213, 219, 227)' && S.scrollH <= S.clientH + 1 && S.h <= 743 && S.scrollW <= w,
+        Boolean(S) && S.kids.length === 3 && S.kids[0].active === 'true' && S.kids[0].bg === 'rgb(255, 255, 255)' && S.kids[0].color === 'rgb(23, 95, 214)' && /rgb\(23, 95, 214\)/.test(S.kids[0].shadow) && S.kids[1].active === 'false' && S.kids[1].bg === 'rgba(0, 0, 0, 0)' && /rgb\(184, 194, 206\)/.test(S.kids[1].shadow) && S.kids[2].active === 'false' && S.bar1 === 'rgb(23, 95, 214)' && S.bar2 === 'rgb(184, 194, 206)' && S.bar3 === 'rgb(213, 219, 227)' && S.scrollH <= S.clientH + 1 && S.h <= 743 && S.scrollW <= w,
         S ? `step1 active=${S.kids[0].active} bg=${S.kids[0].bg} color=${S.kids[0].color} shadow=${S.kids[0].shadow.slice(0, 44)} · step2 active=${S.kids[1].active} bg=${S.kids[1].bg} color=${S.kids[1].color} shadow=${S.kids[1].shadow.slice(0, 44)} · bar=${S.bar1}/${S.bar2} · h=${S.h} scroll=${S.scrollH}/${S.clientH} · scrollW=${S.scrollW}` : '시트 없음',
       );
       if (w === 390) await shot(p, '04-guest-steps-contrast-before-390');
@@ -283,7 +283,7 @@ try {
     const S2 = await readSteps();
     record(
       '④-b 게스트 시트 단계 시각 대비(확인 후 · v23.126 ⑤) — 완료 1단계(흰 배경 + 회색 링 + 초록 체크 아이콘) · 현재 2단계(브랜드 채움) · 막대 두 칸 모두 브랜드',
-      Boolean(S2) && S2.kids[0].active === 'false' && S2.kids[0].bg === 'rgb(255, 255, 255)' && S2.kids[0].color === 'rgb(25, 31, 40)' && S2.kids[0].check === true && S2.kids[1].active === 'true' && S2.kids[1].bg === 'rgb(23, 95, 214)' && S2.kids[1].color === 'rgb(255, 255, 255)' && S2.bar1 === 'rgb(23, 95, 214)' && String(S2.bar2).startsWith('rgba(23, 95, 214'),
+      Boolean(S2) && S2.kids[0].active === 'false' && S2.kids[0].bg === 'rgb(255, 255, 255)' && S2.kids[0].color === 'rgb(25, 31, 40)' && S2.kids[0].check === true && S2.kids[1].active === 'true' && S2.kids[1].bg === 'rgb(23, 95, 214)' && S2.kids[1].color === 'rgb(255, 255, 255)' && S2.kids[2]?.step === '3' && S2.bar1 === 'rgb(23, 95, 214)' && String(S2.bar2).startsWith('rgba(23, 95, 214') && S2.bar3 === 'rgb(213, 219, 227)',
       S2 ? `step1 active=${S2.kids[0].active} bg=${S2.kids[0].bg} color=${S2.kids[0].color} check=${S2.kids[0].check} shadow=${S2.kids[0].shadow.slice(0, 44)} · step2 active=${S2.kids[1].active} bg=${S2.kids[1].bg} · bar=${S2.bar1}/${S2.bar2}` : '시트 없음',
     );
     if (S2) await shot(p, '04b-guest-steps-contrast-after-390');

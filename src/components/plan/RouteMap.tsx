@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
-import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel } from '../../lib/geo';
+import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel, shortRouteGapLabel } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
 import { MapView } from '../map/MapView';
 import { MapResizeHandle, useMapHeight } from '../map/MapResizeHandle';
@@ -1172,7 +1172,8 @@ export function RouteMap({
               title={trText('실제 이동시간 아님 · 직선거리 추정(도보 시속 4km 기준) · 실제와 다를 수 있음 · 눌러서 실제 길찾기 열기', 'Not a real travel time · Straight-line estimate at 4 km/h walking · may differ from the real route · tap to open real directions')}
             >
               <span>
-                {seg.from}→{seg.to} {routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)}
+                {/* v23.164 ⑤ — 360px 에서도 구간 거리가 힌트 버튼·페이드에 가리지 않게 짧은 라벨(거리 · 도보 분)을 쓴다. 전체 문구는 aria·title. */}
+                {seg.from}→{seg.to} {shortRouteGapLabel(seg.km, seg.fromTitle, seg.toTitle)}
               </span>
               {/* v23.148 ① — 구간마다 붙던 점선 '4km/h 추정' 배지를 걷었다(칩마다 반복 → 지도 안내 한 곳으로 통합).
                   추정 근거는 칩의 title·aria 와 '지도 안내'의 map-note-estimate 가 그대로 말한다. */}

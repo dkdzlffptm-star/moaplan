@@ -137,7 +137,7 @@ check('④ 04b 홈 게스트 백업 배너 슬림화 — 3줄 카드 → 1줄 �
   ok(/title=\{guestBackupStateText\}/.test(block), 'title 툴팁에 상태 문구가 없다');
   ok(/<span className="sr-only" data-testid="home-guest-backup-state">\{guestBackupStateText\}<\/span>/.test(block), 'sr-only 상태 문구가 없다');
   ok(/data-testid="home-guest-backup-progress"/.test(block) && /data-testid="home-guest-backup-bar"/.test(block) && /data-testid="home-guest-backup-status"/.test(block), '진행 막대·상태 토큰이 없다');
-  for (const word of ['백업 완료 · 1/2', '백업 확인 전 · 0/2', '백업 전 · 0/2', '2/2 로그인 → 복원']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);
+  for (const word of ['백업 완료', '백업 확인 전', '백업 전']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);
   ok(block.includes("tr('백업 저장', 'Back up')"), '백업 저장 CTA 가 없다');
   ok(/const guestBackupStateText = lastBackupAt/.test(hs) && /아직 백업한 적 없어요/.test(hs) && /기기를 바꿔도 이어가요/.test(hs) && /새 기기에서도 이어가요/.test(hs), '상태 문구(마지막 백업/아직 없음)가 사라졌다');
   /* light 변형은 그대로 */
@@ -170,11 +170,11 @@ check("⑤ 06b '복원 뒤 확인' 줄 노출 — 마이 체크리스트 아래 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.163' && BUILD_TAG === 'v23.163', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.164' && BUILD_TAG === 'v23.164', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(pkg.version === '0.8.164', pkg.version);
   for (const name of ['verify:v23113:unit', 'verify:v23113', 'v23113-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

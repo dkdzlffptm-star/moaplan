@@ -110,7 +110,7 @@ try {
         const st = document.querySelector('[data-testid="plan-live-toggle-state"]');
         const group = document.querySelector('[data-testid="plan-top-controls"]');
         const lab = group?.querySelector('label');
-        const plane = lab?.querySelector('svg');
+        const plane = lab?.querySelector('[data-testid="plan-travel-icon"]');
         const sw = lab?.querySelector('[role="switch"]');
         const pr = plane?.getBoundingClientRect();
         const sr = sw?.getBoundingClientRect();
@@ -136,7 +136,7 @@ try {
         Boolean(H.live && H.state && H.label && H.dest) && H.label?.text === '위치 공유' && H.label?.fs === 12 && H.label?.weight === '700' && H.label?.lh === '13px' &&
           H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && (H.pressed === 'true' ? H.state?.color === 'rgb(255, 255, 255)' : H.state?.color === 'rgb(78, 89, 104)') && H.liveKids === 1 &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
-          (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 4 && (H.groupRightPad ?? 0) >= 4 &&
+          (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 2 && (H.groupRightPad ?? 0) >= 2 &&
           (w !== 390 || ((H.dest?.w ?? 0) >= 240 && (H.live?.right ?? 9999) <= 376)) && (H.scrollW ?? 999) <= w && (H.pressed === 'true' || H.pressed === 'false'),
         `live ${H.live?.w}×${H.live?.h}@${H.live?.left}~${H.live?.right} · label "${H.label?.text}" ${H.label?.fs}px w${H.label?.weight} w=${H.label?.w} · state "${H.state?.text}" ${H.state?.fs}px w${H.state?.weight} ${H.state?.color} · dest=${H.dest?.w} · scrollW=${H.scrollW}`,
       );

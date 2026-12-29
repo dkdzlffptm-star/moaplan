@@ -144,7 +144,7 @@ try {
         `①-${w} 지도 카드 접힘 — 헤더에 '이동시간은 추정' 칩 0 · '지도 안내' 토글 + '지도 · OSM' 한 줄(block ≤ 32) · 도크 '구간 탭 시 길찾기'(4km 문구 0) + '외부 지도 길찾기' 36px · 구간 칩 '4km/h 추정' 점선 배지 0(점선 0 · 거리·도보 시간 · title/aria 4km 근거 유지) · 넘침 0`,
         c.open === 'false' && c.estChip === null && Boolean(c.toggle && c.source && c.block) && (c.block?.h ?? 999) <= 32 &&
           (c.detail?.text ?? '') === '구간 탭 시 길찾기' && c.dockText4km === false && (c.ext?.h ?? 0) >= 36 && (c.dock?.h ?? 0) <= 66 &&
-          c.segCount >= 1 && c.segs.every((s) => !/4km\/h/.test(s.text) && s.dashed === false && /직선 약/.test(s.text) && /실제 이동시간 아님/.test(s.title) && /도보 시속 4km 기준/.test(s.title) && /추정/.test(s.aria) && s.icon && s.h >= 32) &&
+          c.segCount >= 1 && c.segs.every((s) => !/4km\/h/.test(s.text) && s.dashed === false && /(?:도보|차로|대중교통|장거리|바로)/.test(s.text) && /실제 이동시간 아님/.test(s.title) && /도보 시속 4km 기준/.test(s.title) && /추정/.test(s.aria) && s.icon && s.h >= 32) &&
           (c.scrollW ?? 999) <= w,
         c ? `estChip=${c.estChip ? '있음' : '없음'} · toggle "${c.toggle?.text}" · source "${c.source?.text}" · block h=${c.block?.h} · detail "${c.detail?.text}" · dock h=${c.dock?.h} 4km=${c.dockText4km} · ext h=${c.ext?.h} · segs ${c.segCount} [${c.segs.map((s) => `${s.w}px"${s.text.slice(0, 26)}"`).join(' | ')}] · scrollW=${c.scrollW}` : '지도 카드 없음',
       );

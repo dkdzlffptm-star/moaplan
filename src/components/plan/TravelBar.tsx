@@ -248,6 +248,16 @@ export function TravelBar({
           >
             {weather ? (
               <>
+                {/* v23.164 ⑤ — 슬림 띠(05h)와 같은 '현재' 표기 — 선택한 날이 16일 예보 범위 밖일 때 지금 날씨임을 두 띠에서 같게 말한다(03d '예보 밖' 안내와 짝). */}
+                {compactWeatherNow && (
+                  <span
+                    className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-faint"
+                    data-testid="travelbar-weather-now"
+                    title={tr('예보가 아니라 지금 이곳 날씨예요', 'Current weather here — not a forecast for that day')}
+                  >
+                    {tr('현재', 'Now')}
+                  </span>
+                )}
                 <span className="shrink-0 text-[15px]">{weather.emoji}</span>
                 <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
                 <span className="max-w-[92px] truncate text-ink-soft">{dataText(weather.text)}</span>

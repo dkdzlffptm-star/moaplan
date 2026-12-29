@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(BUILD_TAG === 'v23.164', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.164', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -78,13 +78,13 @@ check("② 마이↔홈↔시트 문구 일원화 — '1/2 백업 저장 → 2/2
 check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대·칩 + 버튼 배지만 · 다음 할 일·경로·상태·접기·자세히 토큰 0', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
   /* 칩(2단계)은 그대로 — 상단 진행 막대·칩이 단계 번호의 기준이다. */
-  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장', '2/2 로그인 → 복원']) {
+  for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장', '2 로그인', '3 복원']) {
     ok(g.includes(word), `게스트 시트 단계 칩 문구 '${word}' 가 없다`);
   }
-  ok(/data-step="1"/.test(g) && /data-step="2"/.test(g) && !/data-step="3"/.test(g), '단계 칩 data-step 이 1·2 만이 아니다');
-  /* v23.163 ② — 버튼·경로의 1/2·2/2 배지를 모두 걷고, 번호는 단계 칩 한 줄에만 남긴다(아이콘 Download · FolderOpen 으로 경로 구분). */
-  ok((g.match(/\n\s*1\/2\s*\n\s*<\/span>/g) ?? []).length === 0, '1/2 배지 span 이 남았다(v23.163 02)');
-  ok((g.match(/\n\s*2\/2\s*\n\s*<\/span>/g) ?? []).length === 0, '2/2 배지 span 이 남았다(v23.163 02)');
+  ok(/data-step="1"/.test(g) && /data-step="2"/.test(g) && /data-step="3"/.test(g), '단계 칩 data-step 이 1·2·3 이 아니다');
+  /* v23.164 ② — 버튼·경로의 1/2·2/2 배지를 모두 걷고, 번호는 단계 칩 한 줄에만 남긴다(아이콘 Download · FolderOpen 으로 경로 구분). */
+  ok((g.match(/\n\s*1\/2\s*\n\s*<\/span>/g) ?? []).length === 0, '1/2 배지 span 이 남았다(v23.164 02)');
+  ok((g.match(/\n\s*2\/2\s*\n\s*<\/span>/g) ?? []).length === 0, '2/2 배지 span 이 남았다(v23.164 02)');
   for (const banned of ['{nextStep}/2', "'1/2 지금 할 일", '1/2 다운로드', '2/2 로그인 → 마이', '"1/2 다운로드', "1/2 Save backup → Downloads", '2/2 Sign in → My', '1/2 백업 파일을 한 번', '2/2 로그인 뒤 마이', '이제 2/2 로그인·복원', "'저장했어요'를 누르면 1/2 완료", "2/2로 넘어가요", '2/2 Sign in — restore']) {
     ok(!g.includes(banned), `게스트 시트에 압축 전 토큰이 남았다: ${banned}`);
   }
@@ -103,8 +103,8 @@ check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대�
   ok(/백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요\./.test(g), '자세히 보기 안전 조치 문구가 없다');
   /* 1/2·2/2 토큰이 화면에 보이는 곳은 칩 + 버튼 배지뿐 — 남은 1/2·2/2 문자열은 전부 그 둘 안이어야 한다. */
   const tokenHits = (g.match(/[12]\/2/g) ?? []).length;
-  /* v23.163 ② — 1/2·2/2 토큰은 단계 칩 문구 4개(ko·en 8곳)에만 남는다(경로·버튼 배지 0). */
-  ok(tokenHits === 8, `1/2·2/2 토큰이 단계 칩 8곳만이 아니다: ${tokenHits}`);
+  /* v23.164 ② — 1/2·2/2 토큰은 단계 칩 문구 4개(ko·en 8곳)에만 남는다(경로·버튼 배지 0). */
+  ok(tokenHits === 0, `1/2·2/2 토큰이 남았다: ${tokenHits}`);
   ok(!/aria-hidden="true"\s*>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/.test(g), '버튼 배지(1/2·2/2)를 aria-hidden 으로 숨기면 스크린리더가 숫자를 못 읽는다');
   return '진행 막대·칩 + 백업/로그인 버튼 배지에만 1/2·2/2 · 다음 할 일·경로·상태·접기·자세히 토큰 0';
 });

@@ -388,7 +388,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                   <span className="font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
                 </span>
               </li>
-              <li className="px-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
+              <li className="col-span-2 px-1 max-[340px]:col-span-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
                 <span className="block truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('포토북 사진 담기', 'Photo book')}</span>
                 <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0 max-[340px]:leading-[18px]">
                   <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span>{' '}
@@ -403,15 +403,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 대신 접힘 화면에 중복으로 겹치던 베타 고지 두 줄을 걷었다(약관 12사실 글자 그대로 보존):
                   ① CTA 아래 '30일 뒤 자동으로 무료 플랜으로 돌아가요'(pro-cta-after) — 약관 '지금(베타)' 2번째 불릿과 같은 사실
                   ② 푸터 '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요'(pro-iphone-webapp-hint) — 약관 '정식 출시 후' 6번째 불릿과 같은 사실. */}
+            {/* v23.164 ② — 320px 에서 '정산 / 파일까지'로 어중간하게 끊기던 가치 한 줄을 의미 단위로 나눈다(≤340px 만 두 줄). */}
             <p className="mt-0.5 px-1 text-[12px] leading-4 text-ink-soft" data-testid="pro-vs-alt">
-              {tr('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — ')}
-              <span className="font-extrabold text-brand-700">{tr('한도 없이, 정산 파일까지', 'no limits, settlement files')}</span>
+              <span className="max-[340px]:block">{tr('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — ')}</span>
+              <span className="font-extrabold text-brand-700 max-[340px]:block">{tr('한도 없이, 정산 파일까지', 'no limits, settlement files')}</span>
             </p>
             {/* v23.150 ① — '계속 무료' 네 가지를 격자 아래 한 줄로(이전에는 접힌 비교 예시 카드 안에만 있었다). */}
+            {/* v23.164 ② — 320px 말줄임에서 'N빵 정산'이 잘렸다 — 문구를 압축해 390·360·320 모두 한 줄 전체로 보이게 한다. */}
             <p className="mt-1 flex items-center gap-1 border-t border-[#EEF1F5] pt-1 text-[12px] leading-4" data-testid="pro-pass-free-box">
               <span className="shrink-0 font-extrabold text-[#12724B]">{tr('계속 무료', 'Always free')}</span>
               <span className="min-w-0 truncate font-semibold text-ink-soft">
-                {tr('약속 라이브·일정 공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')}
+                {tr('약속 라이브·공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')}
               </span>
             </p>
           </div>

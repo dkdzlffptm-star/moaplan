@@ -1,11 +1,11 @@
 /**
- * v23.163 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
+ * v23.164 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
  *   ① 06-me 게스트 용어 — '회원 탈퇴' → '게스트 데이터·임시 계정 삭제' · 모달·동의·확인 단어 · 계정은 '회원 탈퇴' 유지
  *   ② 06 고급 — '데이터 저장 방식'·'앱 버전' 행 꺾쇠 0(trailing="none")
  *   ③ 04b 홈 통계 중복 정리 — 다가오는 수 = 전체 수면 '다가오는 일정 N개' 한 번만(data-dedup) · 다를 때만 둘 다
  *   ④ 05b 페이월 — 펼침 자동 스크롤(onToggle) · 320px 비교표 1열(grid-cols-1) + 상태 줄 wrap · 약관 '해지' 제거 · 아이폰 불릿 '지금 (베타)'로 이동(5/5/2=12)
  *   ⑤ 영문 로케일 게스트 이름 비교 ['게스트', 'Guest']
- *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.163 / v23.163 / moaplan-v23.163
+ *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.164 / v23.164 / moaplan-v23.164
  *
  *   npm run verify:v23161:unit
  */
@@ -64,8 +64,8 @@ check("② 05-guest-save-sheet 번호 배지 정리 — Google '2' 배지 제거
   ok(/<FolderOpen size=\{12\} className="shrink-0 text-ink-faint" aria-hidden="true" \/>/.test(pathBlock), '경로 2줄 아이콘(FolderOpen 12px)이 없다');
   ok(/다운로드 › moaplan-backup-날짜\.json/.test(pathBlock) && /마이 › '백업 파일에서 복원'/.test(pathBlock), '경로 문구가 바뀌었다');
   ok(!/1\/2|2\/2/.test(pathBlock), '경로 줄에 번호가 남았다');
-  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장', '2/2 로그인 → 복원']) ok(gs.includes(word), `단계 칩 문구 '${word}' 가 없다`);
-  ok((gs.match(/[12]\/2/g) ?? []).length === 8, `1/2·2/2 토큰이 단계 칩 8곳만이 아니다: ${(gs.match(/[12]\/2/g) ?? []).length}`);
+  for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장', '2 로그인', '3 복원']) ok(gs.includes(word), `단계 칩 문구 '${word}' 가 없다`);
+  ok((gs.match(/[12]\/2/g) ?? []).length === 0 && (gs.match(/tr\('[123] (백업 저장|로그인|복원)/g) ?? []).length >= 5, `1/2·2/2 토큰이 남았다: ${(gs.match(/[12]\/2/g) ?? []).length}`);
   /* 버튼 두 곳(열림·접힘) 모두 아이콘+문구만 — Google G 15 · ring-brand-200 · 흰 바탕 유지 */
   ok(/<GoogleGIcon size=\{15\} \/> \{linking \? tr\('연결 중…', 'Linking…'\) : tr\('Google로 로그인', 'Sign in with Google'\)\}/.test(gs), 'Google 버튼 아이콘+문구 구조가 바뀌었다');
   ok((gs.match(/<KakaoBubbleIcon size=\{15\} \/> \{tr\('카카오로 로그인', 'Sign in with Kakao'\)\}/g) ?? []).length === 2, '카카오 버튼 라벨 대칭이 아니다');
@@ -77,11 +77,11 @@ check("③ 04b 홈 백업 띠 (1/2) 상태 구분 — '백업 전 · 0/2' · '�
   const hs = code('src/components/HomeScreen.tsx');
   const at = hs.indexOf('data-testid="home-guest-backup-status"');
   const block = hs.slice(at - 200, at + 1400);
-  ok(block.includes("tr('백업 완료 · 1/2', 'Backed up · 1/2')"), "'백업 완료 · 1/2' 가 없다");
-  ok(block.includes("tr('백업 확인 전 · 0/2', 'Backup unconfirmed · 0/2')"), "'백업 확인 전 · 0/2' 가 없다");
-  ok(block.includes("tr('백업 전 · 0/2', 'Backup due · 0/2')"), "'백업 전 · 0/2' 가 없다");
+  ok(block.includes("tr('백업 완료', 'Backed up')"), "'백업 완료 · 1/2' 가 없다");
+  ok(block.includes("tr('백업 확인 전', 'Backup unconfirmed')"), "'백업 확인 전 · 0/2' 가 없다");
+  ok(block.includes("tr('백업 전', 'Backup due')"), "'백업 전 · 0/2' 가 없다");
   ok(!/백업 (전|완료|확인 전) \(1\/2\)/.test(hs), '옛 (1/2) 상태 문구가 남았다');
-  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1\/2 백업 저장 → 2\/2 로그인 → 복원`/.test(hs), '접근성 이름의 다음 단계 안내가 바뀌었다');
+  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 저장 → 2 로그인 → 3 복원`/.test(hs), '접근성 이름의 다음 단계 안내가 바뀌었다');
   return "'백업 전 · 0/2' / '백업 확인 전 · 0/2' / '백업 완료 · 1/2' · aria 유지";
 });
 
@@ -92,10 +92,10 @@ check('④ 05h 지구본 토글 분리 — 위치 공유와 세로 구분선(h-4
   const block = ps.slice(anchor - 300, anchor + 4200);
   ok(/data-testid="plan-controls-divider"/.test(block) && /h-4 w-px shrink-0 bg-\[#D5DBE3\]/.test(block), '세로 구분선(plan-controls-divider)이 없다');
   ok(/flex shrink-0 items-center gap-1 rounded-full py-\[1px\] pl-0 pr-0/.test(block), '컨트롤 컨테이너 gap-1 이 아니다');
-  ok(/className=\{`flex min-h-\[32px\] shrink-0 items-center gap-1\.5 whitespace-nowrap rounded-\[11px\] pl-1 pr-1 text-\[10px\] font-semibold text-ink-soft ring-1 \$\{/.test(block), '여행 토글 rounded-[11px] · gap-1.5 · pl-1 pr-1 이 아니다');
+  ok(/className=\{`flex min-h-\[32px\] shrink-0 items-center gap-0\.5 whitespace-nowrap rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\] font-semibold text-ink-soft ring-1 \$\{/.test(block), '여행 토글 rounded-[11px] · gap-1.5 · pl-1 pr-1 이 아니다');
   ok(block.includes("plan.travel_mode ? 'bg-brand-50 ring-brand-200' : 'bg-white ring-[#E5E8EB]'"), '켜짐/꺼짐 틴트 분기가 바뀌었다');
   ok(/data-testid="plan-travel-toggle"/.test(block) && /data-on=\{plan\.travel_mode \? 'true' : 'false'\}/.test(block), 'plan-travel-toggle data-on 이 없다');
-  ok(/<Globe2 size=\{12\} aria-hidden data-testid="plan-travel-icon"/.test(block), '지구본 아이콘 계약이 바뀌었다');
+  ok(/<span aria-hidden data-testid="plan-travel-icon" className=\{`text-\[10px\]/.test(block), '지구본 아이콘 계약이 바뀌었다');
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(block), '여행 모드 스위치 계약이 바뀌었다');
   const divAt = block.indexOf('data-testid="plan-controls-divider"');
   const liveAt = block.indexOf('data-testid="plan-live-toggle"');
@@ -140,14 +140,14 @@ check("⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노�
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치 · 0.8.163 (v23.163) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑦ 버전·서비스 워커 표기 일치 · 0.8.164 (v23.164) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163' && pkg.version === '0.8.163', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.164' && pkg.version === '0.8.164', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23161:unit'] === 'string', 'verify:v23161:unit 미등록');
   ok(typeof scripts['verify:v23161'] === 'string', 'verify:v23161 미등록');
@@ -157,7 +157,7 @@ check('⑦ 버전·서비스 워커 표기 일치 · 0.8.163 (v23.163) · 검사
 });
 
 
-/* ── v23.163 신규 ── */
+/* ── v23.164 신규 ── */
 check('① 06-me 게스트 용어 해소 — 게스트는 \'게스트 데이터·임시 계정 삭제\' · 모달 \'게스트 데이터 삭제\' · 동의 문구 · 확인 단어 \'삭제\' · 계정 사용자는 \'회원 탈퇴\' 유지', () => {
   const i18n = read('src/lib/i18n.ts');
   ok(i18n.includes("'me.deleteGuestAccount': { ko: '게스트 데이터·임시 계정 삭제', en: 'Delete guest data & temp account' }"), '게스트 삭제 라벨 i18n 키가 없다');
@@ -166,7 +166,7 @@ check('① 06-me 게스트 용어 해소 — 게스트는 \'게스트 데이터�
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/label=\{user\.is_guest \? t\('me\.deleteGuestAccount'\) : t\('me\.deleteAccount'\)\} danger onClick=\{openDelete\}/.test(ss), '삭제 행 라벨이 게스트/계정 분기되지 않는다');
   ok(/label=\{user\.is_guest \? t\('me\.deleteGuestTitle'\) : tr\('회원 탈퇴', 'Delete account'\)\}/.test(ss), '모달 제목이 게스트/계정 분기되지 않는다');
-  ok(/tr\('게스트 데이터 삭제 전 확인해 주세요', 'Please read before deleting guest data'\)/.test(ss), '게스트 삭제 확인 제목이 없다');
+  ok(/tr\('임시 계정 삭제 전 확인해 주세요', 'Please read before deleting the temp account'\)/.test(ss), '게스트 삭제 확인 제목이 없다');
   ok(/tr\('위 내용을 확인했고, 게스트 데이터와 임시 계정이 영구 삭제되는 것에 동의합니다\.[\s\S]{0,120}tr\('위 내용을 확인했고, 계정과 모든 데이터가 영구 삭제되는 것에 동의합니다\.'/.test(ss), '동의 문구가 게스트/계정으로 나뉘지 않았다');
   ok(/user\.is_guest \? tr\('삭제', 'DELETE'\) : tr\('탈퇴', 'DELETE'\)/.test(ss), '확인 단어가 게스트 \'삭제\' / 계정 \'탈퇴\' 가 아니다');
   ok(/user\.is_guest \? tr\('게스트 데이터 영구 삭제', 'Delete guest data for good'\) : tr\('계정 영구 삭제', 'Delete account for good'\)/.test(ss), '마지막 삭제 버튼 문구가 나뉘지 않았다');
@@ -224,7 +224,7 @@ check("⑤ 영문 로케일 게스트 이름 비교 — ['게스트', 'Guest'] �
   return "['게스트', 'Guest'] 포함 시 칩 숨김";
 });
 
-/* ── v23.163 신규 ── */
+/* ── v23.164 신규 ── */
 check('① 03-map-multi 총 거리 표기 390/360 통일 — 머리말 숨김 클래스 0 · route-map-stat-prefix · 360 좁은 라벨 추가', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(!/hidden min-\[380px\]:inline/.test(rm), '좁은 폭 머리말 숨김이 남았다');
@@ -243,7 +243,7 @@ check('② 06 고객센터 이메일 복사 줄 꺾쇠 0 — MenuRow trailing �
 });
 check('③ 05b 비교표 두 줄 칸 — 5칸 라벨 위/값 아래 · 정산 리포트·오프라인 팩 미리보기 → · 포토북도 같은 칸 · 고정 CTA 페이드', () => {
   const pm = code('src/components/ProModal.tsx');
-  ok((pm.match(/className="px-1(?: max-\[340px\]:[^"]*)?"/g) ?? []).length === 5 && !/col-span-2/.test(pm), '2열 5칸 두 줄 칸이 아니다');
+  ok((pm.match(/className="(?:col-span-2 )?px-1(?: max-\[340px\]:[^"]*)?"/g) ?? []).length === 5, '2열 5칸 두 줄 칸이 아니다');
   ok(/tr\('미리보기 →', 'Preview →'\)/.test(pm), '미리보기 → 가 없다');
   ok(/before:-top-5 before:h-5 max-\[340px\]:before:-top-2 max-\[340px\]:before:h-2 before:bg-gradient-to-t before:from-white/.test(pm) && /hasMoreBelow \?/.test(pm), 'CTA 띠 위 페이드가 없다');
   return '두 줄 칸 5 · 미리보기 → · 페이드';
@@ -258,5 +258,5 @@ check('④ demo-02 중복 정리 — 게스트 이름과 같은 칩 숨김 · �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.163 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.164 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

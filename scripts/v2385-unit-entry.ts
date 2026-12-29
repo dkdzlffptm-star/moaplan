@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
+  ok(pkg.version === '0.8.164', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -103,7 +103,7 @@ check("④ 페이월 상태 띠(v23.126 ② 한 줄) — '지금 베타 · 이 �
   ok(/h-1\.5 w-1\.5 shrink-0 rounded-full bg-\[#B08A3E\]/.test(base.slice(launchAt)), "'출시 후' 상태 색 점이 없다");
   ok(!/tr\('지금', 'Now'\)|tr\('출시 후', 'After launch'\)/.test(base), '상태 문구와 겹치는 알약 라벨이 남았다');
   const nowStart = base.lastIndexOf('<p', nowAt);
-  /* v23.163 ② — 화살표와 '출시 후' 문장을 한 묶음(span)으로 묶어 320 줄바꿈 꼬리를 없앴다. */
+  /* v23.164 ② — 화살표와 '출시 후' 문장을 한 묶음(span)으로 묶어 320 줄바꿈 꼬리를 없앴다. */
   const launchStart = base.lastIndexOf('<span className="flex min-w-0 items-center gap-1 whitespace-nowrap', launchAt);
   ok(nowStart >= 0 && launchStart > nowStart && /flex items-center justify-center gap-1/.test(base.slice(Math.max(0, nowStart - 200), nowStart)) && /whitespace-nowrap/.test(base.slice(nowStart, launchAt)), 'v23.126 한 줄 상태 띠(flex 한 줄 · nowrap)가 아니다');
   ok(!/pro-status-launch-row/.test(pro), '옛 두 띠(launch-row) 분리가 남았다');

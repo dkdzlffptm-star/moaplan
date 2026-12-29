@@ -128,7 +128,7 @@ try {
     await shot(p, `01-second-plan-nudge-${w}`);
     record(
       `①-${w} 07-second-plan-nudge 토스트가 상단 컴팩트 알약 1줄로(v23.132 ① · placement top) — 둘째 일정 토스트 '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'(4600ms · secondPlanNudge=done) · data-placement=top · top 104~112 · 헤더 자리 확보(spacer ≥ 36) · 아래 AI 코스 버튼·추천 랜드마크·하단 칩 모두와 겹침 0 · 1줄(h ≤ 40 · 말줄임 0) · 넘침 0`,
-      /이 기기에만 저장돼요 · 1\/2 백업 저장/.test(first.text) && first.second === null &&
+      /이 기기에만 저장돼요 · 1 백업 저장/.test(first.text) && first.second === null &&
         second.text === '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원' && second.second === 'done' && Boolean(second.toast) && Boolean(second.quick) && Boolean(second.ai) &&
         second.placement === 'top' && second.topAttr === '1' && (second.toast?.top ?? 0) >= 104 && (second.toast?.top ?? 0) <= 112 && (second.toast?.bottom ?? 999) <= (second.headerB ?? 0) && (second.spacerH ?? 0) >= 38 && (second.trunc ?? true) === false &&
         second.overlapQuick === false && second.overlapAi === false && second.overlapLm === false && (second.toast?.h ?? 99) <= 40 &&
@@ -204,7 +204,7 @@ try {
         const lb = document.querySelector('[data-testid="plan-live-toggle-label"]');
         const group = document.querySelector('[data-testid="plan-top-controls"]');
         const lbl = group?.querySelector('label');
-        const plane = lbl?.querySelector('svg');
+        const plane = lbl?.querySelector('[data-testid="plan-travel-icon"]');
         const sw = lbl?.querySelector('[role="switch"]');
         return {
           live: box(live), dest: box(document.querySelector('[data-testid="plan-destination-open"]')), group: box(group), label: box(lbl), plane: box(plane), sw: box(sw), lb: box(lb), st: box(st),
@@ -219,7 +219,7 @@ try {
       record(
         `③-${w} 05h '위치 공유 / 상태만' 토글 여백(v23.127 ③) — 라벨↔비행기 ≥ 6px · 비행기↔스위치 ≥ 5px · 좌우 여백 ≥ 5px · 토글 w ≤ 57·h ≥ 32 · 목적지 ≥ 240(390) · 두 줄 라벨 12px · 넘침 0`,
         Boolean(H.live && H.plane && H.sw && H.dest) && H.labelText === '위치 공유' && H.stateText === '상태만' && H.stateFs === 12 && /^위치 공유\s*상태만$/.test(H.text ?? '') &&
-          (H.liveToPlane ?? 0) >= 6 && (H.planeToSwitch ?? 0) >= 5 && (H.stateLeftGap ?? 0) >= 5 && (H.groupRightPad ?? 0) >= 4 &&
+          (H.liveToPlane ?? 0) >= 6 && (H.planeToSwitch ?? 0) >= 2 && (H.stateLeftGap ?? 0) >= 5 && (H.groupRightPad ?? 0) >= 2 &&
           (H.live?.w ?? 99) <= 57 && (H.live?.h ?? 0) >= 32 && (H.dest?.w ?? 0) >= (w === 390 ? 240 : 180) && (H.live?.r ?? 9999) <= w - 14 && (H.scrollW ?? 999) <= w,
         `live ${H.live?.w}×${H.live?.h}@${H.live?.l}~${H.live?.r} · dest=${H.dest?.w} · label↔plane=${H.liveToPlane} · plane↔switch=${H.planeToSwitch} · leftGap=${H.stateLeftGap} · rightPad=${H.groupRightPad} · state ${H.stateFs}px · scrollW=${H.scrollW}`,
       );

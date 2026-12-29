@@ -249,11 +249,14 @@ export function GuestSaveSheet({
              *  · 다음 2단계 = 투명 배경 + 옅은 링 + 흐린 글자
              * 진행 막대 첫 칸도 지금 단계(1단계)에 맞춰 브랜드 색을 살린다(완료 = 브랜드 · 확인 전 = 55%).
              */}
+            {/* v23.164 ① — 단계 표기를 앱 전역 정수 체계(1 백업 저장 → 2 로그인 → 3 복원 · 06a 카드와 같은 번호)로 통일한다.
+                분수(1/2·2/2)를 없애고 막대도 3칸(저장·로그인·복원)으로 맞춘다. */}
             <span className="flex items-center gap-1" aria-hidden="true" data-testid="guest-sheet-steps-bar">
               <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand' : lastBackupAt ? 'bg-brand/55' : 'bg-brand'}`} />
-              <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#D5DBE3]'}`} />
+              <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#B8C2CE]'}`} />
+              <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-[#D5DBE3]' : 'bg-[#D5DBE3]'}`} />
             </span>
-            {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 현재, 완료 = 체크, 2/2 차례 = 브랜드 채움). */}
+            {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 현재, 완료 = 체크, 2 로그인 차례 = 브랜드 채움). */}
             <p
               className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-ink-soft"
               data-testid="guest-sheet-steps"
@@ -269,23 +272,32 @@ export function GuestSaveSheet({
                 data-step="1"
                 data-active={backupConfirmed ? 'false' : 'true'}
               >
-                {/* v23.91 ② — 시각 토큰(1/2)은 그대로 두고, 스크린리더에는 '1단계'로 읽히게 한다. */}
+                {/* v23.91 ② — 스크린리더에는 '1단계'로 읽히게 한다. */}
                 <span className="sr-only">{tr('1단계 ', 'Step 1 ')}</span>
                 {lastBackupAt
                   ? backupConfirmed
-                    ? tr('1/2 백업 저장 완료', '1/2 Backup saved')
-                    : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
-                  : tr('1/2 백업 저장', '1/2 Save backup')}
+                    ? tr('1 백업 저장 완료', '1 Backup saved')
+                    : tr('1 백업 저장 확인 전', '1 Backup unconfirmed')
+                  : tr('1 백업 저장', '1 Save backup')}
                 {backupConfirmed && <CheckCircle2 size={11} className="ml-0.5 inline-block align-[-1px] text-[#0B6E3B]" aria-hidden="true" />}
               </span>
               <span aria-hidden="true" className="text-ink-faint">→</span>
               <span
-                className={`rounded-full px-1.5 py-[1px] ${backupConfirmed ? 'bg-brand text-white' : 'text-ink-mute ring-1 ring-[#D5DBE3]'}`}
+                className={`rounded-full px-1.5 py-[1px] ${backupConfirmed ? 'bg-brand text-white' : 'text-ink-mute ring-1 ring-[#B8C2CE]'}`}
                 data-step="2"
                 data-active={backupConfirmed ? 'true' : 'false'}
               >
                 <span className="sr-only">{tr('2단계 ', 'Step 2 ')}</span>
-                {tr('2/2 로그인 → 복원', '2/2 Sign in → restore')}
+                {tr('2 로그인', '2 Sign in')}
+              </span>
+              <span aria-hidden="true" className="text-ink-faint">→</span>
+              <span
+                className="rounded-full px-1.5 py-[1px] text-ink-mute ring-1 ring-[#B8C2CE]"
+                data-step="3"
+                data-active="false"
+              >
+                <span className="sr-only">{tr('3단계 ', 'Step 3 ')}</span>
+                {tr('3 복원', '3 Restore')}
               </span>
             </p>
           </div>

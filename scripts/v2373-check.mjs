@@ -361,7 +361,7 @@ try {
   });
   record(
     "④ 홈 가져오기 카드 — '3 복원 완료' 와 함께 '일정 1개를 이 계정에 불러왔어요'",
-    /2\/2 복원 완료/.test(homeRestored.steps ?? '') && homeRestored.el === true && /일정 1개를 이 계정에 불러왔어요/.test(homeRestored.text ?? '') && (homeRestored.right ?? 999) <= 390,
+    /3 복원 완료/.test(homeRestored.steps ?? '') && homeRestored.el === true && /일정 1개를 이 계정에 불러왔어요/.test(homeRestored.text ?? '') && (homeRestored.right ?? 999) <= 390,
     homeRestored.el ? `"${homeRestored.text}" h=${homeRestored.h}` : '표시 없음',
   );
   await shotKeep(p, '04-home-restored-count');

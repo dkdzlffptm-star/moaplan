@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
+  ok(pkg.version === '0.8.164', pkg.version);
   for (const name of ['verify:v23100:unit', 'verify:v23100', 'v23100-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -79,8 +79,8 @@ check("③ 10-share-guest-transfer 중복 축약 — 게스트는 노란 상자 
   ok(guestIdx > 0, '게스트 분기({user.is_guest ?)가 없다');
   const after = ps.slice(guestIdx, guestIdx + 3200);
   ok(/data-testid="share-guest-transfer"/.test(after) && /data-testid="share-store-note"/.test(after), '게스트 상자 안에 두 testid 가 함께 있지 않다');
-  ok(/이 기기에만 자동 저장돼요 · 공유 전에 1\/2 백업 저장 → 2\/2 로그인 → 복원/.test(after), '게스트 통합 문구(백업 전)가 없다');
-  ok(/1\/2 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요/.test(after), '게스트 통합 문구(백업 후)가 없다');
+  ok(/이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원/.test(after), '게스트 통합 문구(백업 전)가 없다');
+  ok(/1 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요/.test(after), '게스트 통합 문구(백업 후)가 없다');
   ok(/share-guest-transfer[\s\S]{0,600}share-store-note|share-store-note[\s\S]{0,600}share-guest-transfer/.test(after), '두 표시가 한 상자 안에 붙어 있지 않다');
   ok((ps.match(/share-store-note/g) ?? []).length === 2, `share-store-note 등장이 2곳(게스트용·계정용)이 아니다: ${(ps.match(/share-store-note/g) ?? []).length}`);
   const nonGuest = ps.slice(ps.indexOf(') : (', guestIdx), ps.indexOf(') : (', guestIdx) + 900);

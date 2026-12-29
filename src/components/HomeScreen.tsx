@@ -836,7 +836,7 @@ export function HomeScreen({
                자세한 상태 문구(아직 백업·마지막 백업)는 접근성 이름(aria-label·title)과 sr-only 로 그대로 유지한다. */
             className="mt-2 flex w-full items-center gap-1 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1 text-left active:bg-[#F4F6F8] dark:border-white/10 dark:bg-white/5 dark:active:bg-white/10"
             data-testid="home-guest-backup-nudge"
-            aria-label={tr(`게스트 일정, 백업해 두면 안심이에요 — ${guestBackupStateText} · 1/2 백업 저장 → 2/2 로그인 → 복원`, `Guest plans — a backup keeps them safe — ${guestBackupStateText} · 1/2 save backup → 2/2 sign in → restore`)}
+            aria-label={tr(`게스트 일정, 백업해 두면 안심이에요 — ${guestBackupStateText} · 1 백업 저장 → 2 로그인 → 3 복원`, `Guest plans — a backup keeps them safe — ${guestBackupStateText} · 1 save backup → 2 sign in → 3 restore`)}
             title={guestBackupStateText}
           >
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#EEF1F5] px-1.5 py-[1px] text-[12px] font-semibold leading-4 text-ink-soft dark:bg-white/10 dark:text-white/80">
@@ -847,9 +847,11 @@ export function HomeScreen({
                 v23.120 ③ — Gemini: 04b 홈 게스트 띄가 한 줄에 정보 과다 — 보이는 글자는 배지 + 지금 단계 + [백업 저장] 알약 버튼만 남기고,
                 다음 단계(2/2 로그인 → 복원)는 접근성 이름(aria-label)과 게스트 시트 안에서 말한다. */}
             <span className="flex min-w-0 flex-1 items-center gap-1" data-testid="home-guest-backup-progress">
-              <span className="flex w-3 shrink-0 items-center gap-0.5" aria-hidden="true" data-testid="home-guest-backup-bar">
-                <span className={`h-1 flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
-                <span className={`h-1 flex-1 rounded-full ${lastBackupConfirmed ? 'bg-brand/60' : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
+              {/* v23.164 ① — 진행 표시를 3단계 점(1 저장 · 2 로그인 · 3 복원)으로 맞추고, 안 채워진 점 대비를 #9AA5B3(휠 대비)로 올린다. */}
+              <span className="flex w-[15px] shrink-0 items-center gap-[1.5px]" aria-hidden="true" data-testid="home-guest-backup-bar">
+                <span className={`h-[4px] w-[4px] flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#B07A00]') : 'bg-brand'}`} />
+                <span className={`h-[4px] w-[4px] flex-1 rounded-full ${lastBackupConfirmed ? 'bg-brand/70' : 'bg-[#9AA5B3]'}`} />
+                <span className={`h-[4px] w-[4px] flex-1 rounded-full ${lastBackupConfirmed ? 'bg-brand/30' : 'bg-[#9AA5B3]'}`} />
               </span>
               <span className="min-w-0 truncate text-[12px] font-bold leading-4" data-testid="home-guest-backup-status">
                 <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#7A5200] dark:text-amber-300') : 'text-ink-soft'}>
@@ -861,9 +863,9 @@ export function HomeScreen({
                       백업 전·확인 전 = 0/2, 백업 완료 = 1/2. 한눈에 진행 정도가 읽힌다. */}
                   {lastBackupAt
                     ? lastBackupConfirmed
-                      ? tr('백업 완료 · 1/2', 'Backed up · 1/2')
-                      : tr('백업 확인 전 · 0/2', 'Backup unconfirmed · 0/2')
-                    : tr('백업 전 · 0/2', 'Backup due · 0/2')}
+                      ? tr('백업 완료', 'Backed up')
+                      : tr('백업 확인 전', 'Backup unconfirmed')
+                    : tr('백업 전', 'Backup due')}
                 </span>
               </span>
             </span>
@@ -930,19 +932,22 @@ export function HomeScreen({
             {/* v23.71 ④ — 3단계 칩을 진행 막대 + 한 줄 상태로 단순화(토큰은 그대로).
                 v23.88 ③ — 로그인 뒤에는 '1/2 백업 저장 → 2/2 복원' 2단계로 줄여 남은 일이 한눈에 보이게. */}
             <span className="mt-1.5 flex items-center gap-1" aria-hidden="true" data-testid="home-guest-import-bar">
-              <span className={`h-1 flex-1 rounded-full ${deviceBackupAt ? 'bg-[#2E9E6B]' : 'bg-[#D5DDE6]'}`} />
-              <span className={`h-1 flex-1 rounded-full ${restoreComplete ? 'bg-[#2E9E6B]' : 'bg-[#D5DDE6]'}`} />
+              <span className={`h-1 flex-1 rounded-full ${deviceBackupAt ? 'bg-[#2E9E6B]' : 'bg-[#9AA5B3]'}`} />
+              <span className={`h-1 flex-1 rounded-full ${deviceBackupAt ? 'bg-brand/70' : 'bg-[#9AA5B3]'}`} />
+              <span className={`h-1 flex-1 rounded-full ${restoreComplete ? 'bg-[#2E9E6B]' : 'bg-[#9AA5B3]'}`} />
             </span>
             <p
               className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-brand-700"
               data-testid="home-guest-import-steps"
             >
               <span className={deviceBackupAt ? 'text-[#0B6B4F]' : 'text-ink-soft'}>
-                {deviceBackupAt ? tr('1/2 백업 저장 완료', '1/2 Backup saved') : tr('1/2 백업 저장 전', '1/2 Save backup')}
+                {deviceBackupAt ? tr('1 백업 저장 완료', '1 Backup saved') : tr('1 백업 저장 전', '1 Save backup')}
               </span>
               <span aria-hidden="true" className="text-ink-faint">→</span>
+              <span className="text-[#0B6B4F]">{tr('2 로그인 완료', '2 Signed in')}</span>
+              <span aria-hidden="true" className="text-ink-faint">→</span>
               <span className={restoreComplete ? 'text-[#0B6B4F]' : 'text-brand'}>
-                {restoreComplete ? tr('2/2 복원 완료', '2/2 Restored') : tr('2/2 복원 남음', '2/2 Restore pending')}
+                {restoreComplete ? tr('3 복원 완료', '3 Restored') : tr('3 복원 남음', '3 Restore pending')}
               </span>
             </p>
             <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute" data-testid="home-guest-import-path">

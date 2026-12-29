@@ -306,7 +306,7 @@ try {
   });
   record(
     "③ 게스트 시트 — 진행 막대 + 한 줄 상태: '1 백업 저장 전 → 2 로그인 전 → 3 복원 남음' · h ≤ 26 · 중복 띠 0",
-    Boolean(sheet.dlg) && /1\/2 백업 저장/.test(sheet.stepsText ?? '') && /2\/2 로그인 → 복원/.test(sheet.stepsText ?? '') && (sheet.stepsH ?? 99) <= 26 && (sheet.barH ?? 0) >= 4 && sheet.hasLoginSteps === false,
+    Boolean(sheet.dlg) && /1 백업 저장/.test(sheet.stepsText ?? '') && /2 로그인 → 3단계 3 복원/.test(sheet.stepsText ?? '') && (sheet.stepsH ?? 99) <= 26 && (sheet.barH ?? 0) >= 4 && sheet.hasLoginSteps === false,
     sheet.dlg ? `"${sheet.stepsText}" h=${sheet.stepsH} bar=${sheet.barH} ${sheet.barColor}` : '시트 없음',
   );
   record(
@@ -357,7 +357,7 @@ try {
   });
   record(
     "③ 백업 확인 뒤 첫 단계가 '1 백업 저장 완료' · 진행 막대 첫 칸 브랜드(rgb(23, 95, 214) · v23.126 ① 중립 회색 통일)",
-    sheet2.dlg && /1\/2 백업 저장 완료/.test(sheet2.text ?? '') && /2\/2 로그인 → 복원/.test(sheet2.text ?? '') && (sheet2.h ?? 99) <= 26 && sheet2.barColor === 'rgb(23, 95, 214)',
+    sheet2.dlg && /1 백업 저장 완료/.test(sheet2.text ?? '') && /2 로그인 → 3단계 3 복원/.test(sheet2.text ?? '') && (sheet2.h ?? 99) <= 26 && sheet2.barColor === 'rgb(23, 95, 214)',
     sheet2.dlg ? `"${sheet2.text}" h=${sheet2.h} bar=${sheet2.barColor}` : '시트 없음',
   );
   await p.keyboard.press('Escape').catch(() => undefined);
@@ -544,7 +544,7 @@ try {
   });
   record(
     '⑥ 로그인 직후 홈 — 가져오기 3단계 진행 막대·토큰(1 백업 저장 완료 → 2 로그인 완료 → 3 복원 남음) · 경로 한 줄',
-    Boolean(imp) && imp.bar && /1\/2 백업 저장 완료/.test(imp?.text ?? '') && /2\/2 복원 남음/.test(imp?.text ?? '') && /moaplan-backup/.test(imp?.pathText ?? '') && /백업 파일에서 복원/.test(imp?.pathText ?? '') && (imp?.cardW ?? 999) <= 390,
+    Boolean(imp) && imp.bar && /1 백업 저장 완료/.test(imp?.text ?? '') && /3 복원 남음/.test(imp?.text ?? '') && /moaplan-backup/.test(imp?.pathText ?? '') && /백업 파일에서 복원/.test(imp?.pathText ?? '') && (imp?.cardW ?? 999) <= 390,
     imp ? `"${imp.text}" · "${imp.pathText.slice(0, 50)}" · 카드 ${imp.cardW}px` : '없음',
   );
   await shot(p, '06-home-guest-import');
@@ -562,7 +562,7 @@ try {
   });
   record(
     "⑥ 복원을 마치면 3단계가 '3 복원 완료'로 바뀐다",
-    /1\/2 백업 저장 완료/.test(impDone ?? '') && /2\/2 복원 완료/.test(impDone ?? ''),
+    /1 백업 저장 완료/.test(impDone ?? '') && /3 복원 완료/.test(impDone ?? ''),
     impDone ?? '없음',
   );
   await p.evaluate(() => localStorage.removeItem('moaplan.guestImport.v1'));

@@ -1,11 +1,11 @@
 /**
- * v23.163 단위 검증 — 디자인·UI 개편 31탄 (무료·웹 범위).
+ * v23.164 단위 검증 — 디자인·UI 개편 31탄 (무료·웹 범위).
  *   ① 06b 비활성 [계속]·[영구 삭제] — 중립 회색 톤(#F2F4F6/#4E5968 6.46:1 · ring #DDE1E6) · cursor-not-allowed · 활성 시에만 빨강 · 체크/입력 전 안내 한 줄
  *   ② 05b sticky 헤더 경계 — 스크롤 시 1px 구분선(#DDE1E6)+옅은 그림자(흰 페이드 제거) · 320 대화상자 max-h 확대(dialogClassName)
  *   ③ 05b 320px — 상태 줄 화살표를 '출시 후' 문장 안으로(꼬리 0) · 비교표 행 leading 18px · gap-y-0.5 · footer/hint/note/meta 압축 · 약관 12불릿 그대로
  *   ④ 06a 번호 충돌 해소 — 배너 1·2(1/2·2/2 제거) · 본문 '1 백업 저장 → 2 Google 로그인 → 3 복원' · demo-02 두 단계(1 저장 → 2 복원, 안내 줄 번호 배지 제거)
  *   ⑤ 06 로그아웃↔임시 계정 삭제 구분 · 05c 정산 표 헤더 ₩ 단위
- *   ⑥ 버전 0.8.163 (v23.163) · SW moaplan-v23.163 · 검사 3종 등록
+ *   ⑥ 버전 0.8.164 (v23.164) · SW moaplan-v23.164 · 검사 3종 등록
  *
  *   npm run verify:v23163:unit
  */
@@ -116,7 +116,7 @@ check("⑤ 06 로그아웃↔삭제 구분 두 줄 · 05c 정산 표 헤더 ₩ 
   const ss = code('src/components/SettingsScreen.tsx');
   const nAt = ss.indexOf('data-testid="me-guest-logout-note"');
   const nBlock = ss.slice(nAt, nAt + 1200);
-  ok(/tr\('로그아웃', 'Sign out'\)/.test(nBlock) && /로그인 화면으로 나가기 — 다시 열 수 없어요/.test(nBlock), '로그아웃 설명 줄이 없다');
+  ok(/tr\('로그아웃', 'Sign out'\)/.test(nBlock) && /화면 나가기 — 데이터는 남지만 다시 열 수 없어요/.test(nBlock), '로그아웃 설명 줄이 없다');
   ok(/tr\('삭제', 'Delete'\)/.test(nBlock) && /일정·장소·임시 계정을 지금 영구 삭제/.test(nBlock), '삭제 설명 줄이 없다');
   ok((nBlock.match(/<span className="block">/g) ?? []).length === 2, '두 줄 구분이 아니다');
   const sp = code('src/components/plan/SamplePreviewSheet.tsx');
@@ -126,14 +126,14 @@ check("⑤ 06 로그아웃↔삭제 구분 두 줄 · 05c 정산 표 헤더 ₩ 
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.163 (v23.163) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.164 (v23.164) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163' && pkg.version === '0.8.163', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.164' && pkg.version === '0.8.164', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23163:unit'] === 'string', 'verify:v23163:unit 미등록');
   ok(typeof scripts['verify:v23163'] === 'string', 'verify:v23163 미등록');
@@ -144,5 +144,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.163 (v23.163) · 검사 3종 등록 �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.163 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.164 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

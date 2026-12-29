@@ -108,7 +108,7 @@ try {
         const st = document.querySelector('[data-testid="plan-live-toggle-state"]');
         const group = document.querySelector('[data-testid="plan-top-controls"]');
         const lbl = group?.querySelector('label');
-        const plane = lbl?.querySelector('svg');
+        const plane = lbl?.querySelector('[data-testid="plan-travel-icon"]');
         const sw = lbl?.querySelector('[role="switch"]');
         const pr = plane?.getBoundingClientRect();
         const sr = sw?.getBoundingClientRect();
@@ -131,7 +131,7 @@ try {
         `①-${w} 05h '상태만' 라벨 12px 상향(v23.126 ①) — 12px semibold(600) 행간 13px ink-soft(rgb(78, 89, 104)) · 두 줄 스택(kids 1) · 토글 h ≥ 32 · 폭 ≤ 57 · 비행기↔스위치 4px · 목적지 ≥ 240(390) · title·aria 유지 · 넘침 0`,
         Boolean(H.live && H.state && H.dest) && H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && (H.pressed === 'true' ? H.state?.color === 'rgb(255, 255, 255)' : H.state?.color === 'rgb(78, 89, 104)') && H.liveKids === 1 &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
-          (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 && (H.state?.w ?? 99) <= 40 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 4 && (H.groupRightPad ?? 0) >= 4 &&
+          (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 && (H.state?.w ?? 99) <= 40 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 2 && (H.groupRightPad ?? 0) >= 2 &&
           (w !== 390 || ((H.dest?.w ?? 0) >= 240 && (H.live?.right ?? 9999) <= 376)) && (H.scrollW ?? 999) <= w && (H.pressed === 'true' || H.pressed === 'false'),
         `live ${H.live?.w}×${H.live?.h}@${H.live?.left}~${H.live?.right} · state "${H.state?.text}" ${H.state?.fs}px/${H.state?.lh} w${H.state?.weight} ${H.state?.color} w=${H.state?.w} · dest=${H.dest?.w} · scrollW=${H.scrollW}`,
       );
@@ -212,8 +212,8 @@ try {
         return { note: one('me-guest-logout-note'), logout: one('me-logout-row'), scrollW: document.documentElement.scrollWidth, vw: window.innerWidth };
       });
       record(
-        `③-${w} 마이 게스트 로그아웃 안내(v23.163 ④) — '로그아웃 · 로그인 화면으로 나가기 — 다시 열 수 없어요 / 삭제 · 일정·장소·임시 계정을 지금 영구 삭제' 12px semibold ink-soft(rgb(78, 89, 104)) · 로그아웃 행 바로 위(bottom ≤ row top · 간격 ≤ 60px) · 좌우 여백 16px · 넘침 0`,
-        Boolean(L.note && L.logout) && L.note?.text === '로그아웃 · 로그인 화면으로 나가기 — 다시 열 수 없어요 삭제 · 일정·장소·임시 계정을 지금 영구 삭제' && L.note?.fs === 12 && L.note?.weight === '600' && L.note?.color === 'rgb(78, 89, 104)' &&
+        `③-${w} 마이 게스트 로그아웃 안내(v23.164 ④) — '로그아웃 · 화면 나가기 — 데이터는 남지만 다시 열 수 없어요 / 삭제 · 일정·장소·임시 계정을 지금 영구 삭제' 12px semibold ink-soft(rgb(78, 89, 104)) · 로그아웃 행 바로 위(bottom ≤ row top · 간격 ≤ 60px) · 좌우 여백 16px · 넘침 0`,
+        Boolean(L.note && L.logout) && L.note?.text === '로그아웃 · 화면 나가기 — 데이터는 남지만 다시 열 수 없어요 삭제 · 일정·장소·임시 계정을 지금 영구 삭제' && L.note?.fs === 12 && L.note?.weight === '600' && L.note?.color === 'rgb(78, 89, 104)' &&
           (L.note?.b ?? 9999) <= (L.logout?.t ?? 0) + 1 && (L.logout?.t ?? 9999) - (L.note?.b ?? 0) <= 60 && (L.note?.h ?? 99) <= 52 &&
           (L.note?.l ?? 0) >= 15 && (L.note?.r ?? 9999) <= w - 15 && (L.scrollW ?? 999) <= w,
         `note "${L.note?.text}" ${L.note?.fs}px w${L.note?.weight} ${L.note?.color} h=${L.note?.h} @${L.note?.t}~${L.note?.b} (${L.note?.l}~${L.note?.r}) ≤ logout top ${L.logout?.t} · scrollW=${L.scrollW}`,

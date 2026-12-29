@@ -227,7 +227,7 @@ try {
         (S.dlgH ?? 9999) <= (w === 390 ? 465 : 485) && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && Boolean(S.note && !S.next && S.steps && S.path && S.safe && !S.progress) &&
           S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' && S.note?.fs === 13 &&
           (S.note?.t ?? 0) - (S.steps?.b ?? 9999) >= 3 && (S.path?.t ?? 0) - (S.note?.b ?? 9999) >= 3 && (S.backup?.h ?? 0) >= 46 &&
-          ((S.steps?.text ?? '').match(/1\/2|2\/2/g) ?? []).length === 2 && (S.scrollW ?? 999) <= w,
+          ((S.steps?.text ?? '').match(/1 백업 저장|2 로그인|3 복원/g) ?? []).length === 3 && (S.scrollW ?? 999) <= w,
         `dlgH=${S.dlgH} scroll=${S.scrollH}/${S.clientH} · steps→note ${(S.note?.t ?? 0) - (S.steps?.b ?? 0)} · note→next ${(S.next?.t ?? 0) - (S.note?.b ?? 0)} · next→path ${(S.path?.t ?? 0) - (S.next?.b ?? 0)} · safe h=${S.safe?.h} · backup h=${S.backup?.h} · scrollW=${S.scrollW}`,
       );
       await shot(p, `05-guest-sheet-slim-${w}`);

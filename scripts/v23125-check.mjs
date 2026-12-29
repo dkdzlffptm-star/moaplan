@@ -192,7 +192,7 @@ try {
           h: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollH: dlg?.scrollHeight, clientH: dlg?.clientHeight,
           progress: prog ? (prog.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
           finish: document.querySelector('[data-testid="guest-sheet-finish"]') ? true : null, note: one('guest-sheet-steps-note'), next: one('guest-sheet-next-step'), steps: one('guest-sheet-steps'), path: one('guest-sheet-backup-path'), help: document.querySelector('[data-testid="guest-sheet-path-help"]') ? true : null, safe: one('guest-sheet-safe-card'),
-          count12: ((dlg?.innerText ?? '').match(/1\/2/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
+          count12: ((dlg?.innerText ?? '').match(/(?:1 백업 저장|2 로그인|3 복원)/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
         };
       });
       record(
@@ -200,7 +200,7 @@ try {
         Boolean(!S.finish && !S.help && S.note && !S.next && S.steps && S.path && S.safe) && S.note?.fs === 13 &&
           /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(S.note?.text ?? '') && S.progress === null &&
           (S.path?.t ?? 0) >= (S.note?.b ?? 9999) - 1 &&
-          S.count12 === 1 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
+          S.count12 === 3 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · note ${S.note?.fs}px · next ${S.next?.fs}px · finish ${S.finish?.fs}px @${S.finish?.t} · 1/2×${S.count12} · scrollW=${S.scrollW}`,
       );
       if (w === 390) await shot(p, '03-guest-sheet-compact-390');
@@ -233,10 +233,10 @@ try {
         return { example: box('pro-pass-example'), free: box('pro-pass-free-box'), paid: box('pro-pass-paid-box'), glance: box('pro-compare-glance'), freeLines: ps('pro-pass-free-box'), paidLines: ps('pro-pass-paid-box'), freeText: ((document.querySelector('[data-testid="pro-pass-free-box"]')?.textContent) ?? '').replace(/\s+/g, ' ').trim(), ctaT: cta ? Math.round(cta.getBoundingClientRect().top) : null, dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `④-${w} 05-paywall 유료 칸 다이어트(v23.126 ⑤) — 무료 '계속 무료 / 약속 라이브·일정 공유·기본 지도·N빵 정산' · 유료 '마지막 날 정산 / 총무 정산을 파일로 남겨요' · 예시 카드 h ≤ 52 · 무료/유료 같은 높이·같은 줄 · 항목 이름(CSV·PDF)은 아래 격자 한 곳 · 경계 카드 ≤ CTA 위 − 20 · 넘침 0`,
+        `④-${w} 05-paywall 유료 칸 다이어트(v23.126 ⑤) — 무료 '계속 무료 / 약속 라이브·공유·기본 지도·N빵 정산' · 유료 '마지막 날 정산 / 총무 정산을 파일로 남겨요' · 예시 카드 h ≤ 52 · 무료/유료 같은 높이·같은 줄 · 항목 이름(CSV·PDF)은 아래 격자 한 곳 · 경계 카드 ≤ CTA 위 − 20 · 넘침 0`,
         /* v23.150 ① 계약 갱신 — 2열 예시는 '계속 무료' 한 줄(혜택 카드 안) + '마지막 날 정산'(접이식 상세 안)로 분리. */
         Boolean(P.example && P.free && P.paid && P.glance) && P.freeLines.length === 0 &&
-          /^계속 무료\s*약속 라이브·일정 공유·기본 지도·N빵 정산$/.test(P.freeText ?? '') && (P.free?.h ?? 99) <= 22 &&
+          /^계속 무료\s*약속 라이브·공유·기본 지도·N빵 정산$/.test(P.freeText ?? '') && (P.free?.h ?? 99) <= 22 &&
           P.paidLines.length === 2 && P.paidLines[0].text === '마지막 날 정산' && P.paidLines[1].text === '총무 정산을 파일로 남겨요' && (P.paidLines[1].h ?? 99) <= 31 && (P.paidLines[1].h ?? 0) > 0 &&
           (P.example?.h ?? 99) <= 58 && !/PDF|CSV|오프라인팩/.test(P.paid?.text ?? '') &&
           (P.glance?.b ?? 9999) <= (P.ctaT ?? 0) - 20 && (P.dlgH ?? 9999) <= 743 && (P.scrollW ?? 999) <= w,

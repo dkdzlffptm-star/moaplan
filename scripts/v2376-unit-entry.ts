@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
+  ok(pkg.version === '0.8.164', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -51,7 +51,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   /* 단계 칩: 지금 단계만 색으로 강조(data-active) */
   ok(/data-testid="guest-sheet-steps"/.test(g), '단계 줄이 없다');
   ok(/data-step="1"\s*\n?\s*data-active=\{backupConfirmed \? 'false' : 'true'\}/.test(g), '1단계 활성 표시가 없다');
-  ok(/className=\{`rounded-full px-1\.5 py-\[1px\] \$\{backupConfirmed \? 'bg-brand text-white' : 'text-ink-mute ring-1 ring-\[#D5DBE3\]'\}`\}/.test(g), '2단계 활성 칩 스타일이 아니다(v23.126 ⑤ 다음 단계 옅은 링)');
+  ok(/className=\{`rounded-full px-1\.5 py-\[1px\] \$\{backupConfirmed \? 'bg-brand text-white' : 'text-ink-mute ring-1 ring-\[#B8C2CE\]'\}`\}/.test(g), '2단계 활성 칩 스타일이 아니다(v23.126 ⑤ 다음 단계 옅은 링)');
   /* v23.126 ⑤ — 완료 1단계는 흰 배경·ink·회색 링, 현재 1단계는 흰 배경·브랜드 글자·브랜드 링 2px(대비 강화). */
   ok(/backupConfirmed\s*\n?\s*\? 'bg-white text-ink ring-1 ring-\[#8B95A1\]'\s*\n?\s*: 'bg-white text-brand ring-2 ring-brand'/.test(g), '1단계 완료/현재 칩 대비가 아니다(v23.126 ⑤)');
   ok(/bg-brand\/70/.test(g), '2번째 진행 막대가 완료 시 브랜드로 바뀌지 않는다');

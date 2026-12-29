@@ -79,7 +79,7 @@ check('② 게스트 복원 안내 시트 다이어트 — 분류 알약 0 · gu
   ok(gr.includes('누르면 마이로 이동해 파일 선택 창이 바로 열려요.'), '노트 문구가 다르다');
   ok(gr.includes("창이 안 열리면 마이 맨 위 '백업 파일에서 복원'을 누르세요."), 'howto 1 문구가 다르다');
   ok(gr.includes('위 백업 파일을 고르면 이 계정으로 불러와요 — 홈에 새 일정이 보이면 완료예요.'), 'howto 2 확인 문장 합침이 없다');
-  ok(gr.includes('data-testid="guest-restore-steps"') && gr.includes('role="status"') && gr.includes('data-step="2"') && gr.includes('1/2 백업 저장 완료') && gr.includes('2/2 복원 남음'), '단계 칩 계약이 바뀌었다');
+  ok(gr.includes('data-testid="guest-restore-steps"') && gr.includes('role="status"') && gr.includes('data-step="2"') && gr.includes('1 백업 저장 완료') && gr.includes('3 복원 남음'), '단계 칩 계약이 바뀌었다');
   ok(gr.includes('복원하러 가기') && gr.includes('나중에 (홈에서 다시 볼게요)'), '버튼 문구가 바뀌었다');
   ok(/자동으로 넘어오지 않아요/.test(gr) && !/자동으로 옮|자동 이관 시작/.test(gr), '자동 이관 표현 0 · 자동 아님 고지 유지가 깨졌다');
   ok(!/text-\[(1[01]|9(\.\d)?|10\.5|11|11\.5)px\]/.test(gr), '12px 미만 글자가 있다');
@@ -128,8 +128,8 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.148 (v23.148) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
-  ok(pkg.version === '0.8.163', pkg.version);
+  ok(BUILD_TAG === 'v23.164', BUILD_TAG);
+  ok(pkg.version === '0.8.164', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23146:unit') && scripts.includes('verify:v23146') && scripts.includes('v23146-live-shots'), 'v23146 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23146:unit'].includes('v23146-unit-entry.ts'), 'unit 엔트리가 다르다');

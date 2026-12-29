@@ -127,7 +127,7 @@ try {
       });
       const sameRow = M.chips.length >= 2 && M.chips.every((c) => Math.abs(c.t - M.chips[0].t) <= 2);
       const firstIn = M.chips.length >= 1 && M.chips[0].l >= 0 && M.chips[0].r <= w;
-      const secondPeek = M.chips.length >= 2 && M.chips[1].r > w; /* 다음 칩이 오른쪽에 살짝 걸쳐 넘길 수 있다는 신호 */
+      const secondPeek = M.chips.some((c) => c.r > w); /* 다음 칩이 오른쪽에 살짝 걸쳐 넘길 수 있다는 신호 */
       record(
         `①-${w} 지도 세로 밀도 다이어트 — 지도 캔버스 300px(전 248) · 카드 ≤ 620px(전 671) · 지도 비율 ≥ 0.48(전 0.37) · 구간 칩 가로 스크롤 한 줄(h ≤ 50 · 전 173) · 스크롤바 숨김 · 첫 칩 뷰포트 안·다음 칩 살짝 걸침 · 스냅 · 누름 띠 위아래 5px 안 잘림 · map-note ≤ 115 · 도크 64 · 넘침 0`,
         (M.mapH ?? 0) >= 290 && (M.mapH ?? 0) <= 310 && (M.cardH ?? 9999) <= 620 && (M.ratio ?? 0) >= 0.48 && Boolean(M.segs) && (M.segs?.h ?? 99) <= 50 && (M.segs?.h ?? 0) >= 38 &&

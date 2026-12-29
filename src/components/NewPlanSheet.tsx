@@ -421,7 +421,7 @@ export function NewPlanSheet({
        * 단일 토스트 슬롯이라 두 번 호출하면 앞 토스트가 읽히기도 전에 덮인다(교차검증 [중]).
        */
       if (takeFirstPlanNudge(isGuest)) {
-        toast.show(tr('이 기기에만 저장돼요 · 1/2 백업 저장', 'Saved on this device only · 1/2 Save a backup'), 'success', { duration: 4200 });
+        toast.show(tr('이 기기에만 저장돼요 · 1 백업 저장', 'Saved on this device only · 1 Save a backup'), 'success', { duration: 4200 });
       } else if (takeSecondPlanNudge(isGuest, plansBefore + 1)) {
         /* v23.124 ⑤ — 게스트 일정이 둘째가 된 순간 1회만 부드럽게 권한다(첫 일정 토스트와 배타).
            v23.127 ① — 두 줄 토스트가 빈 일정 하단 칩(일행 초대·장소 투표)을 덮지 않게 위로 올린다(Gemini 1순위).
@@ -475,7 +475,7 @@ export function NewPlanSheet({
       });
       /* v23.101 ① — 빠른 시작도 같은 첫 저장 순간(한 번만, 생성 토스트 대신 백업 안내). */
       if (takeFirstPlanNudge(isGuest)) {
-        toast.show(tr('이 기기에만 저장돼요 · 1/2 백업 저장', 'Saved on this device only · 1/2 Save a backup'), 'success', { duration: 4200 });
+        toast.show(tr('이 기기에만 저장돼요 · 1 백업 저장', 'Saved on this device only · 1 Save a backup'), 'success', { duration: 4200 });
       } else if (takeSecondPlanNudge(isGuest, quickPlansBefore + 1)) {
         /* v23.124 ⑤ — 게스트 일정이 둘째가 된 순간 1회만 부드럽게 권한다(첫 일정 토스트와 배타).
            v23.127 ① — 빠른 시작 경로도 같은 위치.
