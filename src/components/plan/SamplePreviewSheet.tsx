@@ -176,6 +176,13 @@ export function SamplePreviewSheet({
                 'Save as PDF or print and this lands on one A4 page · CSV exports the same numbers as a spreadsheet.',
               )}
             </p>
+            {/* v23.158 ⑤ — '≈' 환산의 천 원 반올림 주석(GPT·Haiku·Gemini). ¥98,400 × 9.27 = ₩912,168 → ≈ ₩912,000. */}
+            <p className="mt-1 px-1 text-[9.5px] leading-relaxed text-ink-mute" data-testid="sample-report-rounding-note">
+              {tr(
+                '≈ 는 천 원 미만을 반올림한 값이에요 — ¥98,400 × 9.27 = ₩912,168.',
+                '≈ rounds to the nearest ₩1,000 — ¥98,400 × 9.27 = ₩912,168.',
+              )}
+            </p>
           </div>
         ) : (
           <div

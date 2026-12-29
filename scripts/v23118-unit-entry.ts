@@ -2,7 +2,7 @@
  * v23.126 단위 검증 — v23.117 3자 외부 평가(평균 8.4 · 목표 8.5) 후보를 무료·웹 범위에서 해소.
  *   ① 09-place-detail 빈 회색 썸네일 — 사진 조회 중에도 미니맵/카테고리 아이콘(빈 스켈레톤 제거) · 사진 바탕에 카테고리 아이콘
  *   ② 지도 안내 접힘 상태 하단 여백 — [data-map-scope] scroll-mb-16(64px) · main 하단 여백 92→100px
- *   ③ 05h 핀 1곳 다음 행동 힌트 — '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요' (located.length === 1)
+ *   ③ 05h 핀 1곳 다음 행동 힌트 — '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' (located.length === 1)
  *   ④ 05i 로그인 버튼 위계 통일 — 카카오 버튼에도 Google 과 같은 모양·자리(맨 앞) 2/2 배지
  *   ⑤ 05-guest-save-sheet 1/2·2/2 단계 시각 대비 — 현재(브랜드 링·글자) · 완료(체크) · 다음(옅은 링) · 진행 막대 첫 칸 브랜드
  *   ⑥ 핵심 제약을 기능 옆에 — 약속 라이브(live-status-note) · '위치 공유' 안내 문구 사실에 맞춤 · 페이월 무료 목록 '약속 라이브'
@@ -66,17 +66,17 @@ check('② 지도 안내 접힘 상태 하단 여백 — [data-map-scope] scroll
 });
 
 /* ③ */
-check("③ 05h 핀 1곳 다음 행동 힌트 — '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요'", () => {
+check("③ 05h 핀 1곳 다음 행동 힌트 — '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요'", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(rm.includes('data-testid="map-single-place-hint"'), '1곳 힌트(testid)가 없다');
-  ok(rm.includes("'장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요'"), '힌트 문구가 다르다');
+  ok(rm.includes("'장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요'"), '힌트 문구가 다르다');
   ok(/\{show && located\.length === 1 && \(/.test(rm), 'show && located.length === 1 조건이 아니다(v23.126 ① 헤더 아래로 이동)');
   const hintAt = rm.indexOf('map-single-place-hint');
   ok(rm.slice(hintAt - 300, hintAt + 500).includes('text-[12px] font-semibold'), '힌트가 12px semibold 가 아니다');
   ok(hintAt < rm.indexOf('data-testid="map-controls-bar"') && hintAt < rm.indexOf('data-testid="map-note-footnotes"'), '힌트가 지도 조작 바 위(헤더 바로 아래)가 아니다(v23.126 ①)');
   ok(!rm.slice(rm.indexOf('data-testid="map-note"')).includes('map-single-place-hint'), '힌트가 map-note 안에 중복으로 남았다');
   ok(rm.includes('role="note"'), 'role=note 가 없다');
-  return "'장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요' · 12px brand-700 · located 1곳 때만";
+  return "'장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' · 12px brand-700 · located 1곳 때만";
 });
 
 /* ④ */
@@ -84,12 +84,12 @@ check('④ 05i 로그인 버튼 위계 통일 — 카카오 버튼에도 Google 
   const g = code('src/components/GuestSaveSheet.tsx');
   const kakaoCount = (g.match(/data-testid="guest-sheet-signin-kakao"/g) ?? []).length;
   ok(kakaoCount === 2, `카카오 버튼 분기가 2개(열림·접힘)가 아니다: ${kakaoCount}`);
-  /* v23.157 ④ 계약 갱신 — 배지 다이어트: 버튼 2/2 배지 제거, 카카오 말풍선 아이콘 + 라벨 대칭('카카오로 로그인').
+  /* v23.158 ④ 계약 갱신 — 배지 다이어트: 버튼 2/2 배지 제거, 카카오 말풍선 아이콘 + 라벨 대칭('카카오로 로그인').
      새 계정 안내는 위 login-note('카카오는 새 계정이에요')가 맡는다. */
   const parts = g.split('data-testid="guest-sheet-signin-kakao"');
   for (const p of parts.slice(1)) {
     const after = p.slice(p.indexOf('>'), p.indexOf('</button>'));
-    ok(!after.includes('2/2'), '카카오 버튼에 2/2 배지가 남았다(v23.157 ④ 다이어트)');
+    ok(!after.includes('2/2'), '카카오 버튼에 2/2 배지가 남았다(v23.158 ④ 다이어트)');
     ok(after.includes('<KakaoBubbleIcon'), '카카오 버튼에 말풍선 아이콘(KakaoBubbleIcon)이 없다');
     ok(after.includes("tr('카카오로 로그인', 'Sign in with Kakao')"), '카카오 라벨이 대칭(카카오로 로그인)이 아니다');
   }
@@ -131,11 +131,11 @@ check("⑥ 핵심 제약을 기능 옆에 — 약속 라이브 live-status-note 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.157' && BUILD_TAG === 'v23.157', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.158' && BUILD_TAG === 'v23.158', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.157', pkg.version);
+  ok(pkg.version === '0.8.158', pkg.version);
   for (const name of ['verify:v23118:unit', 'verify:v23118', 'v23118-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

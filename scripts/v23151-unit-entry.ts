@@ -4,7 +4,7 @@
  *      한 줄 `pro-terms-accordion`('견본 · 무료 비교 · 이용 안내 (가격·결제·환불)')로 합친다.
  *      기본 닫힘 · 펼침 = 견본 버튼 2개 → 기준 문단('위 표') → 효용 예시('마지막 날 정산') → 약관 3묶음(12사실 글자 그대로).
  *   ② 05 페이월 2열 5칸 리듬 — 마지막 홀수 칸(포토북 사진 담기)을 가운데 정렬 한 줄(justify-center · gap-1.5 · h-6)로.
- *   ③ 05 페이월 무료 대안 대비 가치 한 줄(pro-vs-alt) — v23.157 접이식 안(견본 버튼 아래·기준 문단 위)으로 이동.
+ *   ③ 05 페이월 무료 대안 대비 가치 한 줄(pro-vs-alt) — v23.158 접이식 안(견본 버튼 아래·기준 문단 위)으로 이동.
  *      문구 '카톡 투표·구글 시트 대신 — ' + '한도 없이, 정산 파일까지' · 12px 한 줄 그대로.
  *   ④ 05h 지도 카드 컨트롤 줄 — 1회 힌트 '지도 크게 보기'를 두 번째 버튼(칩)에서 ⤢ 버튼의 글자 라벨(span)로 합친다.
  *      (버튼 요소는 map-immersive 하나 · 32×32 유지 · 요약 라벨 '크게'/'원래' 계약 그대로)
@@ -59,17 +59,17 @@ check('① 05 페이월 접이식 위계 단정화 — 한 줄 pro-terms-accordi
   ok((acc.match(/<ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">/g) ?? []).length === 3, '약관 불릿 목록 3묶음이 아니다');
   ok((acc.match(/<li>/g) ?? []).length === 12, `약관 불릿이 ${(acc.match(/<li>/g) ?? []).length}개다(12사실)`);
   for (const fact of [
-    '실결제 없이 이 기기에서만 30일 체험',
-    '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음',
+    '실결제 없이 이 기기에서만 30일 체험해요',
+    '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요',
     '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.',
-    '웹앱이라 스토어 결제가 아직 없어요.',
-    '일정 1건 3,900원 · 30일 · 자동 갱신 없음.',
+    '웹앱이라 스토어 결제는 아직 없어요.',
+    '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.',
     '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.',
     '총무 1명 결제로 일행 최대 10명이 함께 써요.',
-    '안드로이드: Google Play에서 결제·해지·환불 처리',
+    '안드로이드는 Google Play에서 결제·해지·환불을 처리해요',
     '청약철회는 결제 후 7일 이내에 요청할 수 있어요.',
     '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
-    '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).',
+    '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).',
     '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도',
   ]) ok(acc.includes(fact), `약관 사실 누락: ${fact}`);
   return 'details 1 · pro-terms-accordion 기본 닫힘 · 견본→기준 문단→효용 예시→약관 12사실';
@@ -91,7 +91,7 @@ check('② 05 페이월 2열 5칸 리듬 — 마지막 홀수 칸(포토북) 가
 });
 
 /* ③ */
-check("③ 05 페이월 가치 한 줄(pro-vs-alt) — v23.157 접이식 안으로 이동(견본 버튼 바로 아래 · 기준 문단 위) · 문구·12px 한 줄·금액 없음 그대로", () => {
+check("③ 05 페이월 가치 한 줄(pro-vs-alt) — v23.158 접이식 안으로 이동(견본 버튼 바로 아래 · 기준 문단 위) · 문구·12px 한 줄·금액 없음 그대로", () => {
   const pro = code('src/components/ProModal.tsx');
   const iUnlocks = pro.indexOf('data-testid="pro-pass-unlocks"');
   const iVs = pro.indexOf('data-testid="pro-vs-alt"');
@@ -99,16 +99,16 @@ check("③ 05 페이월 가치 한 줄(pro-vs-alt) — v23.157 접이식 안으�
   const iTerms = pro.indexOf('data-testid="pro-terms-accordion"');
   const iSamples = pro.indexOf('data-testid="pro-sample-previews"');
   const iNote = pro.indexOf('data-testid="pro-free-note"');
-  /* v23.157 ② 계약 갱신 — 기본 화면 정보 다이어트로 가치 한 줄을 접이식 안(견본 버튼 아래·기준 문단 위)으로 내렸다. */
+  /* v23.158 ② 계약 갱신 — 기본 화면 정보 다이어트로 가치 한 줄을 접이식 안(견본 버튼 아래·기준 문단 위)으로 내렸다. */
   ok(iUnlocks > 0 && iVs > 0 && iFree > 0 && iTerms > 0 && iSamples > 0 && iNote > 0, '페이월 요소가 없다');
-  ok(iVs < iTerms && iUnlocks < iVs && iVs < iFree, 'v23.157 ② — 가치 한 줄이 기본(접힘) 화면 격자 아래 · 계속 무료 위에 없다');
+  ok(iVs < iTerms && iUnlocks < iVs && iVs < iFree, 'v23.158 ② — 가치 한 줄이 기본(접힘) 화면 격자 아래 · 계속 무료 위에 없다');
   ok(iTerms < iSamples && iSamples < iNote, '접이식 안 순서가 견본 버튼 → 기준 문단 이 아니다');
   const block = pro.slice(iVs - 60, iVs + 420);
   ok(/tr\('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — '\)/.test(block), '앞 문구가 다르다');
   ok(/tr\('한도 없이, 정산 파일까지', 'no limits, settlement files'\)/.test(block), '강조 문구가 다르다');
   ok(/text-\[12px\] leading-4/.test(block), '12px 한 줄이 아니다');
   ok(!/3,900원/.test(block), '가치 줄에 금액이 들어갔다(금액 1곳 계약)');
-  return '가치 한 줄 = v23.157 ② 기본(접힘) 화면 격자 아래·계속 무료 위 복원 · 문구·12px 그대로';
+  return '가치 한 줄 = v23.158 ② 기본(접힘) 화면 격자 아래·계속 무료 위 복원 · 문구·12px 그대로';
 });
 
 /* ④ */
@@ -155,7 +155,7 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.157' && pkg.version === '0.8.157', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.158' && pkg.version === '0.8.158', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23151:unit'] === 'string', 'verify:v23151:unit 미등록');
   ok(typeof scripts['verify:v23151'] === 'string', 'verify:v23151 미등록');

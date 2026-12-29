@@ -110,7 +110,7 @@ check("④ 페이월 '자세한 이용 안내' 3개 섹션 스캔성 — 2·3묶
   /* v23.132 ③ — Gemini Pro: 360 아코디언 본문 보조 글자가 연하다 → 본문을 한 단계 진하게(text-ink-soft → text-ink #191F28 · 대비 16:1) */
   ok(/text-\[12px\] leading-\[17px\] text-ink/.test(pro), '본문 12px/17px 규격이 바뀌었다');
   ok((pro.match(/<ul className="mt-0 list-disc/g) ?? []).length === 3, '불릿 목록 3개가 아니다');
-  for (const s of ['일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스는 계정에도 저장돼']) ok(pro.includes(s), `약관 문장이 사라졌다: ${s}`);
+  for (const s of ['일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스는 계정에도 저장돼']) ok(pro.includes(s), `약관 문장이 사라졌다: ${s}`);
   return '2·3묶음 border-t(#EEF1F5)+pt-1.5 · 첫 묶음 0 · 12px/18px·불릿 3묶음·사실 유지';
 });
 
@@ -136,11 +136,11 @@ check('⑤ v23.126 라이브·1x 등록 — v23126-live 경로 · _mk-v23126-1x 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.157' && BUILD_TAG === 'v23.157', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.158' && BUILD_TAG === 'v23.158', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.157', pkg.version);
+  ok(pkg.version === '0.8.158', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

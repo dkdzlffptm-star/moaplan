@@ -1,5 +1,5 @@
 /**
- * v23.157 단위 검증 — 디자인·UI 개편 21탄 (무료·웹 범위).
+ * v23.158 단위 검증 — 디자인·UI 개편 21탄 (무료·웹 범위).
  *   ① 05h 지도 1곳(구간 0개) 상태 분기 — 도크 문구 '구간 길찾기는 2곳부터' · 알약은 보조 톤(흰 바탕·브랜드 글자)
  *      '구글맵에서 보기'(data-single=true · 36px) · 2곳 이상일 때만 '구간 탭 시 길찾기' + 브랜드 채움 알약.
  *      해외 알약 단서 — 구간 있음(해외)은 '구글맵 길찾기', 국내는 '외부 지도 길찾기' 그대로 · aria/title 도 분기.
@@ -8,7 +8,7 @@
  *      접힘 화면에서 걷고, 두 사실은 약관 12사실(글자 그대로)에만 남긴다. 용어 '오프라인 팩' 통일(접힘 격자).
  *   ③ 06a 마이 백업·복원 카드 위계 — 게스트인 동안은 백업 전·후 모두 '백업 파일 저장'이 주 버튼(1단계),
  *      로그인 계정(게스트 이전 포함)에서만 '백업 파일에서 복원'이 주 버튼(3단계) — data-backup-primary=save|restore.
- *   ④ 버전·서비스 워커 표기 일치(0.8.157 / v23.157) · 검사 3종 등록(verify:v23153:unit · verify:v23153 · v23153-live-shots)
+ *   ④ 버전·서비스 워커 표기 일치(0.8.158 / v23.158) · 검사 3종 등록(verify:v23153:unit · verify:v23153 · v23153-live-shots)
  *
  *   npm run verify:v23153:unit
  */
@@ -77,17 +77,17 @@ check("② 05 페이월 가치 한 줄·서사 — pro-vs-alt 기본(접힘) 화
   /* 약관 12사실 글자 그대로 */
   const terms = pro.slice(detailsAt);
   for (const fact of [
-    '실결제 없이 이 기기에서만 30일 체험',
-    '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음',
+    '실결제 없이 이 기기에서만 30일 체험해요',
+    '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요',
     '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.',
-    '웹앱이라 스토어 결제가 아직 없어요.',
-    '일정 1건 3,900원 · 30일 · 자동 갱신 없음.',
+    '웹앱이라 스토어 결제는 아직 없어요.',
+    '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.',
     '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.',
     '총무 1명 결제로 일행 최대 10명이 함께 써요.',
-    '안드로이드: Google Play에서 결제·해지·환불 처리',
+    '안드로이드는 Google Play에서 결제·해지·환불을 처리해요',
     '청약철회는 결제 후 7일 이내에 요청할 수 있어요.',
     '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
-    '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).',
+    '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).',
     '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도',
   ]) ok(terms.includes(fact), `약관 사실 누락: ${fact}`);
   ok((terms.match(/<li>/g) ?? []).length === 12, '약관 불릿이 12개가 아니다');
@@ -115,14 +115,14 @@ check("③ 06a 마이 백업·복원 카드 위계 — backupSavePrimary = user.
 });
 
 /* ④ */
-check('④ 버전·서비스 워커 표기 일치 · 0.8.157 (v23.157) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('④ 버전·서비스 워커 표기 일치 · 0.8.158 (v23.158) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.157' && pkg.version === '0.8.157', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.158' && pkg.version === '0.8.158', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23153:unit'] === 'string', 'verify:v23153:unit 미등록');
   ok(typeof scripts['verify:v23153'] === 'string', 'verify:v23153 미등록');
@@ -133,5 +133,5 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.157 (v23.157) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.157 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.158 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

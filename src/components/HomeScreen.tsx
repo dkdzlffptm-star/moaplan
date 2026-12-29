@@ -625,6 +625,16 @@ export function HomeScreen({
         ? tr('이 브라우저에 자동 저장', 'Saved in this browser')
         : tr('계정에 자동 저장 · 기기 바꿔도 그대로 열려요', 'Saved to your account · opens on any device');
   const upcomingCount = allGroups.upcoming.length;
+  /**
+   * v23.158 ② — 홈 통계 예시 카운트 분리(디자인·UI 개편 26탄 · Gemini·GPT·Haiku).
+   * 예시(샘플) 일정은 내 일정이 아니다. '다가오는 일정 3개 · 전체 3개'가 예시 2건 + 내 일정 1건을
+   * 합산해 보여 사용자가 자기 일정이 3개인 것으로 오해했다. 통계는 **내 일정만** 세고,
+   * 예시만 둘러보는 첫 방문에는 '예시 일정 N개', 실제 일정이 섞였을 때는 뒤에 '· 예시 N개'를 따로 붙인다.
+   */
+  const samplePlanCount = (plans ?? []).filter((p) => isStarterPlan(p)).length;
+  const ownPlanCount = (plans ?? []).length - samplePlanCount;
+  const ownUpcomingCount = allGroups.upcoming.filter((p) => !isStarterPlan(p)).length;
+  const statsMode: 'own' | 'sample' | 'empty' = ownPlanCount > 0 ? 'own' : samplePlanCount > 0 ? 'sample' : 'empty';
   /** 일정이 하나라도 있는지 — 첫 사용자에게만 시작 카드를 목록 위에 크게 보여 준다. */
   const hasAnyPlan = (plans ?? []).length > 0;
   /** v23.75 ① — 예시(시드) 일정만 둘러보는 중인 첫 방문 게스트인지. 큰 백업 카드는 내 일정이 생겼을 때만. */
@@ -719,10 +729,23 @@ export function HomeScreen({
           */}
           <div className="flex items-center justify-between gap-2 text-[12.5px] leading-4 text-ink-mute" data-testid="home-date-row">
             <p className="shrink-0 font-medium">{formatDay(todayISO())}</p>
-            <p className="min-w-0 truncate text-right" data-testid="home-stats">
-              {t('home.statsPrefix')}
-              <span className="font-bold text-brand">{upcomingCount}</span>
-              {t('home.statsSuffix', { total: plans?.length ?? 0 })}
+            <p className="min-w-0 truncate text-right" data-testid="home-stats" data-mode={statsMode}>
+              {statsMode === 'sample' ? (
+                tr('예시 일정 {n}개', '{n} sample plans', { n: samplePlanCount })
+              ) : (
+                <>
+                  {t('home.statsPrefix')}
+                  <span className="font-bold text-brand">
+                    {statsMode === 'own' ? ownUpcomingCount : upcomingCount}
+                  </span>
+                  {t('home.statsSuffix', { total: statsMode === 'own' ? ownPlanCount : (plans?.length ?? 0) })}
+                  {statsMode === 'own' && samplePlanCount > 0 && (
+                    <span data-testid="home-stats-sample">
+                      {tr(' · 예시 {n}개', ' · {n} sample', { n: samplePlanCount })}
+                    </span>
+                  )}
+                </>
+              )}
             </p>
           </div>
           <h1 className="mt-1 text-[24px] font-extrabold leading-[32px] tracking-[-0.03em] text-ink">
@@ -1175,7 +1198,15 @@ export function HomeScreen({
                 {hero.emoji}
               </span>
               <span className="min-w-0 flex-1">
-                <h3 className="truncate text-[19px] font-extrabold leading-snug tracking-[-0.025em] text-ink">
+                {/*
+                 * v23.158 ① — 홈 히어로 제목 말줄임 해소(디자인·UI 개편 26탄 · Gemini Pro).
+                 * 한 줄 truncate 로 '오사카 2박 3일 먹방 & 감성 ...' 처럼 잘리던 제목을
+                 * 두 줄 균형(text-balance · break-keep)으로 그대로 보여 준다. 최대 2줄.
+                 */}
+                <h3
+                  className="line-clamp-2 break-keep text-balance text-[19px] font-extrabold leading-snug tracking-[-0.025em] text-ink"
+                  data-testid="home-hero-title"
+                >
                   {hero.title}
                 </h3>
                 <span className="mt-0.5 block truncate text-[13px] font-medium text-ink-soft">
@@ -1415,7 +1446,7 @@ export function HomeScreen({
          * "홈 상단과 하단이 같은 내용을 반복한다"고 지적했다. 같은 말을 줄이는 대신 **다른 일**을 한다:
          * 저장 위치는 위 배너, 로그인 전환은 마이 노란 배너, 여기는 '백업 파일로 내보내기' 한 동작.
          */}
-        {(plans?.length ?? 0) > 0 && (
+        {(plans?.length ?? 0) > 0 && (!guestLive || !isStandalone()) && (
           /* v23.111 ① — 360×800 기본 뷰포트에서 `+ 새 일정` FAB(오른쪽 고정)가 '홈 화면에 추가' 버튼의 오른쪽을 가리던 겹침.
              380px 이하에서는 두 버튼을 왼쪽 정렬 세로 배치(우측 112px 비움)로 바꿔 FAB 왼쪽 경계(약 240px) 안에 들어오게 한다.
              391px 이상(390 포함)은 기존처럼 가운데 한 줄. */
@@ -1438,6 +1469,13 @@ export function HomeScreen({
             {/* v23.126 ② — 홈 하단 보조 동작(백업 내보내기·홈 화면 추가)을 카드형 알약에서 보조 텍스트 링크 한 줄로 낮춰
                 '+ 새 일정' FAB 가 홈의 유일한 주 행동으로 보이게 한다(Gemini 첫인상). 터치 높이 32px·testid·문구는 그대로. */}
             {/* v23.82 ④ — 홈 본문의 '공동보관함' 알약 버튼 제거(하단 탭과 중복 — Gemini). */}
+            {/*
+             * v23.158 ① — 게스트(실서버)에게는 이 하단 '백업 파일 저장' 링크를 두지 않는다.
+             * 바로 위 게스트 백업 띠(home-guest-backup-nudge)가 같은 일(백업 저장 1/2)을 이미 주 동작으로
+             * 맡고 있어, 같은 말이 위·아래 두 번 나왔다(Gemini Pro 2차: 히어로 카드 아래 '백업 파일 저장' 중복).
+             * 로그인 계정·데모에는 위 띠가 없으므로 이 링크를 그대로 둔다 — 마이 › 백업·복원으로 가는 보조 동선이다.
+             */}
+            {!guestLive && (
             <button
               type="button"
               onClick={() => navigate('/me')}
@@ -1447,6 +1485,7 @@ export function HomeScreen({
             >
               <CloudDownload size={12} /> {tr('백업 파일 저장', 'Save backup')}
             </button>
+            )}
             {/*
              * v23.45 ② — 게스트 PWA 안내는 v23.44 에서 이 줄로 옮겼지만 **32px 아이콘만**이라
              * 무슨 버튼인지 알 수 없다는 지적(Gemini 1부·Claude)이 남았다. 아이콘 옆에 라벨을 붙인다.

@@ -1,5 +1,5 @@
 /**
- * v23.157 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 20탄(무료·웹).
+ * v23.158 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 20탄(무료·웹).
  *   ① 05 페이월 기본 정보 총량 다이어트 — 접힘 가시 글자 < 400자(414→382/380) · 대화상자 ≤ 510/526(526/542→508/524)
  *      · v23.151 가치 한 줄(pro-vs-alt)은 접이식 안(견본 버튼 아래·기준 문단 위)으로 내려 기본에서는 숨김 · 펼침에서 보임
  *      · 약관 3묶음 12사실 글자 그대로 · details 1개 닫힘 · 금액 3,900원 1곳 · 390/360 넘침 0
@@ -10,7 +10,7 @@
  *      · 게스트 저장 시트 '한 화면 안내' — 1/2 백업 저장 → 2/2 로그인 → 복원 · 경로 2줄 · 자동 이관 약속 0
  *   ④ 접근성 자동 점검(홈·페이월·지도·저장 시트) — 이름 없는 버튼/링크 0 · alt 없는 img 0 · 저대비 텍스트 0
  *      · 복구/실패 상태 — 종료된 공유 링크 · 손상된 공유 링크 · 잘못된 백업 파일(토스트) · 다른 사람 백업 확인 시트
- *   ⑤ 마이 버전 0.8.157 (v23.157) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.158 (v23.158) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23152
  */
@@ -208,7 +208,7 @@ try {
         P.dialog ? `dlg h=${P.dialog.h} (${P.dialog.t}~${P.dialog.b}) · 글자 ${P.visTextLen}자 · details=${P.details.map((d) => `${d.id}:${d.open ? 'open' : 'closed'}`).join(',')} · summary "${P.details[0]?.summary}" · vsVisible=${P.vsVisible} · 3,900원 ${P.money} · scrollW=${P.scrollW}` : '페이월 없음',
       );
       record(
-        `①-${w} 05 페이월 기본(v23.157 ② 계약 갱신) — 가치 한 줄이 기본 화면에 복원(격자 아래 · 계속 무료 위 · 카톡 투표 문구 보임 · '계속 무료' 줄 한 줄)`,
+        `①-${w} 05 페이월 기본(v23.158 ② 계약 갱신) — 가치 한 줄이 기본 화면에 복원(격자 아래 · 계속 무료 위 · 카톡 투표 문구 보임 · '계속 무료' 줄 한 줄)`,
         P.vsVisible === true && /카톡 투표/.test(await p.evaluate(() => document.querySelector('[role="dialog"]')?.innerText ?? '')) && Boolean(P.free) && (P.free?.h ?? 99) <= 22,
         `vsVisible=${P.vsVisible} · free h=${P.free?.h}`,
       );
@@ -225,17 +225,17 @@ try {
     const O = await readPay();
     await shot(p, '01b-paywall-open-390');
     const facts = [
-      '실결제 없이 이 기기에서만 30일 체험.',
-      '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.',
+      '실결제 없이 이 기기에서만 30일 체험해요.',
+      '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.',
       '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.',
-      '웹앱이라 스토어 결제가 아직 없어요.',
-      '일정 1건 3,900원 · 30일 · 자동 갱신 없음.',
+      '웹앱이라 스토어 결제는 아직 없어요.',
+      '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.',
       '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.',
       '총무 1명 결제로 일행 최대 10명이 함께 써요.',
-      '안드로이드: Google Play에서 결제·해지·환불 처리.',
+      '안드로이드는 Google Play에서 결제·해지·환불을 처리해요.',
       '청약철회는 결제 후 7일 이내에 요청할 수 있어요.',
       '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
-      '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).',
+      '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).',
       '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도',
     ];
     const groupsText = await p.evaluate(() => (document.querySelector('[data-testid="pro-terms-groups"]')?.innerText ?? '').replace(/\s+/g, ' '));
@@ -511,7 +511,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.157' && PKG_TAG === 'v23.157' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.158' && PKG_TAG === 'v23.158' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -524,5 +524,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.157 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.158 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

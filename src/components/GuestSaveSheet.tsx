@@ -492,7 +492,15 @@ export function GuestSaveSheet({
                     data-testid="guest-sheet-link-google"
                     data-emphasis="primary"
                   >
-                    <GoogleGIcon size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                    {/* v23.158 ⑤ — 06a 마이 카드(me-backup-login)와 같은 '2' 번호 배지·G 15px·ring-brand-200·text-ink 로 맞춘다
+                        (Gemini Pro: 시트는 배지 없음·연파랑, 06a 는 2 배지·회색 테두리로 미세하게 달랐다). */}
+                    <span
+                      className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
+                      aria-hidden="true"
+                    >
+                      2
+                    </span>
+                    <GoogleGIcon size={15} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                   </button>
                   {kakaoLoginAvailable && (
                     <button

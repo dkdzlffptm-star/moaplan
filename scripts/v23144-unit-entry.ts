@@ -85,7 +85,7 @@ check('② 페이월(05·05b) 중첩 박스 구조 통합 — 예시 2열이 경
   ok(/<div className="border-b border-\[#EEF1F5\] bg-\[#F4F7FB\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pro), '기준 줄(상태 띠) 컨테이너가 아니다(v23.150)');
   ok(/className="mt-1\.5 px-2 text-center"\s*\n?\s*data-testid="pro-cta-note-row"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'CTA 고지가 상자 없는 평평한 두 줄이 아니다');
   /* 법적 고지 12문장 의미 보존 */
-  for (const fact of ['실결제 없이 이 기기에서만 30일 체험', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음', '일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도']) {
+  for (const fact of ['실결제 없이 이 기기에서만 30일 체험해요', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요', '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도']) {
     ok(pro.includes(fact), `법적 고지 문장이 사라졌다: ${fact}`);
   }
   return '예시 2열 카드 안 평평한 2열 · 해금 격자 평평한 h-6 행(흰 알약 0 · 회색 배경 0) · 초록 띠 배경 0 · CTA 고지 상자 0(평평한 두 줄) · 법적 문장 유지';
@@ -130,7 +130,7 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.145 (v23.145) · 검사
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   ok(/^v23\.157$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.157', pkg.version);
+  ok(pkg.version === '0.8.158', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23144:unit') && scripts.includes('verify:v23144') && scripts.includes('v23144-live-shots'), 'v23144 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23144:unit'].includes('v23144-unit-entry.ts'), 'unit 엔트리가 다르다');

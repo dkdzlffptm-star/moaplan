@@ -301,7 +301,7 @@ try {
       });
       record(
         `⑤-${w} 05-paywall CTA 명확화 — '결제 없이 30일 체험 켜기' 한 줄(h ${P.cta?.h} ≥ 46 · 잘림 0) · 칩 '실결제 없음' · 노트 '누르면 바로 켜져요' · 3,900원 1곳 · 넘침 0`,
-        Boolean(P.cta && P.chip && P.note && P.row) && P.cta?.text === '결제 없이 30일 체험 켜기' && P.cta?.lines === 1 && (P.cta?.h ?? 0) >= 46 && (P.cta?.sw ?? 999) <= (P.cta?.cw ?? 0) + 1 && P.cta?.bg === 'rgb(23, 95, 214)' && P.chip?.text === '실결제·자동 전환 없음' && P.note?.text === '누르면 바로 켜져요' && P.money === 1 && (P.scrollW ?? 999) <= w,
+        Boolean(P.cta && P.chip && P.note && P.row) && P.cta?.text === '결제 없이 30일 체험 켜기' && P.cta?.lines === 1 && (P.cta?.h ?? 0) >= 46 && (P.cta?.sw ?? 999) <= (P.cta?.cw ?? 0) + 1 && P.cta?.bg === 'rgb(23, 95, 214)' && P.chip?.text === '실결제·자동 전환 없음' && P.note?.text .startsWith('누르면 바로 켜져요') && P.money === 1 && (P.scrollW ?? 999) <= w,
         P.cta ? `cta "${P.cta.text}" ${P.cta.w}×${P.cta.h} lines=${P.cta.lines} sw/cw=${P.cta.sw}/${P.cta.cw} bg=${P.cta.bg} · chip "${P.chip?.text}" · note "${P.note?.text}" · money=${P.money} · scrollW=${P.scrollW}` : '페이월 없음',
       );
       if (w === 360) await shot(p, '05-paywall-cta-clarity-360');

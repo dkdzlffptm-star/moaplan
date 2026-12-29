@@ -352,8 +352,8 @@ try {
     const termsText = await p.evaluate(() => (document.querySelector('[data-testid="pro-terms-groups"]')?.innerText ?? '').replace(/\s+/g, ' '));
     record(
       '④ 팀 패스 가치 설명(v23.143 후보 ④) — 접힘 화면에 3,900원 · 30일 · 최대 10명 · 자동 갱신 없음(30일 뒤 무료 복귀) 4사실 · 아코디언 칩 행 0(v23.150 ②) · 약관 4사실 줄',
-      has.price && has.days && has.ten && /30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음/.test(termsText) && chipsText === '' /* v23.150 ② 중복 칩 행 제거 */ && /3,900원 · 30일 · 자동 갱신 없음/.test(termsText) && /최대 10명/.test(termsText),
-      `price=${has.price} days=${has.days} ten=${has.ten} noRenew=${has.noRenew} · chips "${chipsText}" · terms 4사실=${/3,900원 · 30일 · 자동 갱신 없음/.test(termsText)} 최대10명=${/최대 10명/.test(termsText)}`,
+      has.price && has.days && has.ten && /30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요/.test(termsText) && chipsText === '' /* v23.150 ② 중복 칩 행 제거 */ && /3,900원 · 30일이고, 자동 갱신은 없어요/.test(termsText) && /최대 10명/.test(termsText),
+      `price=${has.price} days=${has.days} ten=${has.ten} noRenew=${has.noRenew} · chips "${chipsText}" · terms 4사실=${/3,900원 · 30일이고, 자동 갱신은 없어요/.test(termsText)} 최대10명=${/최대 10명/.test(termsText)}`,
     );
     await p.keyboard.press('Escape').catch(() => undefined);
     await ctx.close();

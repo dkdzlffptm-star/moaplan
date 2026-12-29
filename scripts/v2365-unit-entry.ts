@@ -44,8 +44,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.157', BUILD_TAG);
-  ok(pkg.version === '0.8.157', pkg.version);
+  ok(BUILD_TAG === 'v23.158', BUILD_TAG);
+  ok(pkg.version === '0.8.158', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -87,7 +87,7 @@ check('③ 가격 문구 — 정산·마이는 짧게, 기준·비교는 페이�
   ok(/통화별 합계·적용 환율·참여자 부담·최소 이체까지/.test(split), '리포트 카드가 무엇이 담기는지 말하지 않는다');
   /* 마이 — 현재 플랜 토스트에서 가격·한도 문장을 걷어냈다(페이월 1곳). */
   const settings = code('src/components/SettingsScreen.tsx');
-  ok(!/정식 출시 후 일정 1건 3,900원/.test(settings), '마이 토스트가 가격을 또 말한다');
+  ok(!/정식 출시 후 일정 1건은 3,900원/.test(settings), '마이 토스트가 가격을 또 말한다');
   ok(!/AI 코스\(2회\)·영수증 스캔\(3장/.test(settings), '마이 토스트가 무료 한도를 또 말한다');
   ok(/가격·기간·혜택은 위 팀 패스 화면에서 한눈에/.test(settings), '마이가 어디를 보면 되는지 알려 주지 않는다');
   /* 페이월은 기준·비교를 그대로 가진다(중복 정리의 도착지). */

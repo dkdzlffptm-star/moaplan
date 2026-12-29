@@ -115,7 +115,7 @@ try {
           P.nowFree === 1 && P.nowFreeWord === false && P.ctaNoFree === false && P.ctaNoPay === true && P.chipFree === true &&
           P.now?.text === '지금 베타 · 이 기기만' && P.now?.lines === 1 && (P.now?.h ?? 99) <= 16 &&
           P.cta?.text === '결제 없이 30일 체험 켜기' && (P.cta?.h ?? 0) >= 46 &&
-          P.chip?.text === '실결제·자동 전환 없음' && P.note?.text === '누르면 바로 켜져요' &&
+          P.chip?.text === '실결제·자동 전환 없음' && P.note?.text .startsWith('누르면 바로 켜져요') &&
           /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(P.option?.text ?? '') &&
           (P.scrollW ?? 999) <= w,
         P.now ? `'지금 무료' ${P.nowFree}곳 · now "${P.now.text}" h=${P.now.h} lines=${P.now.lines} · cta "${P.cta?.text}" h=${P.cta?.h} · chip "${P.chip?.text}" · note "${P.note?.text}" · scrollW=${P.scrollW}` : '페이월 없음',

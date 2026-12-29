@@ -14,6 +14,7 @@ import {
   FileDown,
   Images,
   Globe2,
+  Info,
   ListChecks,
   ListOrdered,
   Loader2,
@@ -2301,6 +2302,10 @@ export function PlanScreen({
               {plan.title}
             </h1>
             {/* v23.145 ① — 상세 헤더 날짜 줄도 홈과 같은 planDateLine 규칙(당일이면 '· 당일' 꼬리 없이 날짜만). */}
+            {/* v23.158 ⑤ 기각 — 05h 지구본 토글의 헤더 밖 짧은 라벨(Haiku 제안): 날짜 줄 끝에 '· 여행 모드'를 붙여 실측한 결과
+                날짜 줄 폭 186px(360: 156px) 대비 본문 150px + 라벨 49px = 199px → 390·360 모두 잘림(sw 199 > cw 186/156).
+                토글 줄은 목적지 241/240(여유 1px), 여행 정보 띠는 336/336·306/306(여유 0)라 닮은 자리가 없다 → 기각.
+                (title·aria-label '여행 모드'·role=switch 는 그대로 유지) */}
             <p className="tnum truncate text-[11px] text-ink-mute" data-testid="plan-header-date">
               {planDateLine(plan)}
               {isGroup && (
@@ -2744,7 +2749,7 @@ export function PlanScreen({
               aria-label={tr('이 기기에만 있어요 · 백업 받기 안내 열기', 'On this device only — open the backup guide')}
               data-testid="guest-first-save-strip-open"
             >
-              <ShieldCheck size={12} className="shrink-0 text-brand" aria-hidden="true" />
+              <Info size={12} className="shrink-0 text-brand" aria-hidden="true" />
               <span
                 className="min-w-0 flex-1 truncate text-[12px] font-bold leading-tight text-ink-soft"
                 data-testid="guest-first-save-strip-status"
@@ -2794,7 +2799,7 @@ export function PlanScreen({
             aria-label={tr('이 기기에만 저장돼 있어요 — 저장·백업 안내 열기', 'Saved on this device only — open the save & backup guide')}
             title={tr('이 기기에만 저장돼 있어요 · 눌러서 백업 안내 보기', 'On this device only · tap to see backup guide')}
           >
-            <ShieldCheck size={11} className="shrink-0 text-brand" aria-hidden="true" />
+            <Info size={11} className="shrink-0 text-brand" aria-hidden="true" />
             {tr('이 기기에만 저장', 'This device only')}
           </button>
         )}

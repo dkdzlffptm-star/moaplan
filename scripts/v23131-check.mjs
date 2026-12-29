@@ -235,7 +235,7 @@ try {
         Boolean(T) && T.open === true && T.liColor === 'rgb(25, 31, 40)' && T.groupColor === 'rgb(25, 31, 40)' && (T.ratio ?? 0) >= 12 &&
           T.liFs === 12 && T.liLh === '17px' && T.liWeight === '400' && T.headColor === 'rgb(25, 31, 40)' && T.headWeight === '800' && T.sumColor === 'rgb(78, 89, 104)' &&
           T.groups === 3 && T.liCount === 12 && (T.h ?? 999) <= 450 &&
-          /일정 1건 3,900원/.test(T.text ?? '') && /VAT가 포함된 금액/.test(T.text ?? '') && /Google Play에서 결제·해지·환불/.test(T.text ?? '') && /청약철회는 결제 후 7일 이내/.test(T.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(T.text ?? '') && /패스 복원/.test(T.text ?? '') &&
+          /일정 1건은 3,900원/.test(T.text ?? '') && /VAT가 포함된 금액/.test(T.text ?? '') && /Google Play에서 결제·해지·환불/.test(T.text ?? '') && /청약철회는 결제 후 7일 이내/.test(T.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(T.text ?? '') && /패스 복원/.test(T.text ?? '') &&
           (T.scrollW ?? 999) <= w,
         T ? `h=${T.h} · li ${T.liColor} ${T.liFs}/${T.liLh} w${T.liWeight} 대비 ${T.ratio}:1 · head ${T.headColor}/${T.headWeight} · summary ${T.sumColor} · groups=${T.groups} li=${T.liCount} · ${T.text.length}자 · scrollW=${T.scrollW}` : '아코디언 없음',
       );

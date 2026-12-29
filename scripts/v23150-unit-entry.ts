@@ -54,9 +54,9 @@ check('① 05 페이월 기본 모달 — 상태 띠 → 혜택 2열 5칸 + 가�
   /* v23.151 ① — 접이식 두 줄(pro-more-details + pro-terms-accordion)을 한 줄(pro-terms-accordion)로 합쳤다. */
   ok(!/data-testid="pro-more-details"/.test(pro), 'v23.150 의 두 번째 접이식(pro-more-details)이 남았다');
   ok((pro.match(/<details/g) ?? []).length === 1, `접이식이 ${(pro.match(/<details/g) ?? []).length}개 — 한 개여야 한다`);
-  /* v23.157 ② 계약 갱신 — 가치 한 줄(pro-vs-alt)을 기본(접힘)에서 접이식 안(견본 버튼 바로 아래·기준 문단 위)으로 내렸다. */
-  ok(glanceAt < baseAt && baseAt < unlocksAt && unlocksAt < vsAt && vsAt < freeAt && freeAt < termsAt, '혜택 카드 순서가 상태 띠 → 패스에서 열려요 → 가치 한 줄 → 계속 무료 한 줄 → 접이식 이 아니다(v23.157 ②)');
-  ok(vsAt < termsAt, '가치 한 줄(pro-vs-alt)이 접이식(pro-terms-accordion) 안으로 들어갔다(v23.157 ② 기본 화면 복원)');
+  /* v23.158 ② 계약 갱신 — 가치 한 줄(pro-vs-alt)을 기본(접힘)에서 접이식 안(견본 버튼 바로 아래·기준 문단 위)으로 내렸다. */
+  ok(glanceAt < baseAt && baseAt < unlocksAt && unlocksAt < vsAt && vsAt < freeAt && freeAt < termsAt, '혜택 카드 순서가 상태 띠 → 패스에서 열려요 → 가치 한 줄 → 계속 무료 한 줄 → 접이식 이 아니다(v23.158 ②)');
+  ok(vsAt < termsAt, '가치 한 줄(pro-vs-alt)이 접이식(pro-terms-accordion) 안으로 들어갔다(v23.158 ② 기본 화면 복원)');
   ok(termsAt < prevAt && prevAt < noteAt && noteAt < exampleAt && exampleAt < paidAt && paidAt < groupsAt, '접이식(pro-terms-accordion) 안 순서가 견본 버튼 → 기준 문단 → 효용 예시 → 약관 3묶음 이 아니다');
   ok(/<details[^>]*data-testid="pro-terms-accordion"/.test(pro), 'pro-terms-accordion 이 details 가 아니다');
   const more = pro.slice(pro.lastIndexOf('<details', termsAt), pro.indexOf('</details>', termsAt));
@@ -78,17 +78,17 @@ check('① 05 페이월 기본 모달 — 상태 띠 → 혜택 2열 5칸 + 가�
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `접힘 밖 3,900원이 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳`);
   /* 법적 고지(약관 3묶음) 문장 누락 0 — 12사실 그대로 */
   const facts = [
-    '실결제 없이 이 기기에서만 30일 체험.',
+    '실결제 없이 이 기기에서만 30일 체험해요.',
     '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.',
-    '웹앱이라 스토어 결제가 아직 없어요.',
-    '일정 1건 3,900원 · 30일 · 자동 갱신 없음.',
+    '웹앱이라 스토어 결제는 아직 없어요.',
+    '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.',
     '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.',
     '총무 1명 결제로 일행 최대 10명이 함께 써요.',
-    '안드로이드: Google Play에서 결제·해지·환불 처리.',
+    '안드로이드는 Google Play에서 결제·해지·환불을 처리해요.',
     '청약철회는 결제 후 7일 이내에 요청할 수 있어요.',
     '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
-    '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).',
-    '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.',
+    '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).',
+    '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.',
     '패스 복원',
   ];
   const terms = pro.slice(termsAt);
@@ -141,7 +141,7 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.157' && pkg.version === '0.8.157', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.158' && pkg.version === '0.8.158', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23150:unit'] === 'string', 'verify:v23150:unit 미등록');
   ok(typeof scripts['verify:v23150'] === 'string', 'verify:v23150 미등록');

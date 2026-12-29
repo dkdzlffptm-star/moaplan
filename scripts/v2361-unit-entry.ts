@@ -7,7 +7,7 @@
  *      `지금 결제 없음 · 정식 요금은 출시 때 따로 안내` · 베타 칩은 분리 요소(고지 문장에 '베타' 금지) ·
  *      3,900원 화면 1회 계약 불변
  *   ④ 홈 — 인사말 아래 12px급 앱 목적 한 줄(`home.purpose`, ko/en) · 첫 카드 앞자리 순서 유지
- *   ⑤ 마이 — 게스트(익명)일 때 저장 방식을 사실대로 `이 기기와 서버에 임시 저장`(클라우드 동기화됨 아님)
+ *   ⑤ 마이 — 게스트(익명)일 때 저장 방식을 사실대로 `이 기기에만 저장`(클라우드 동기화됨 아님)
  *   ⑥ RouteMap — 일정 화면 지도 기본 높이 226→248(가시 면적 +22px) · 조절 핸들·저장 키 불변
  *   ⑦ 무료 원칙·보류 항목 불변 · 신설 검사 3종 등록
  *
@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.157', BUILD_TAG);
-  ok(pkg.version === '0.8.157', pkg.version);
+  ok(BUILD_TAG === 'v23.158', BUILD_TAG);
+  ok(pkg.version === '0.8.158', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -112,17 +112,17 @@ check('④ 홈 — 인사말 아래 12px급 앱 목적 한 줄(home.purpose ko/e
 });
 
 /* ⑤ */
-check("⑤ 마이 저장 방식 — 게스트는 '이 기기와 서버에 임시 저장'(클라우드 동기화됨 아님)", () => {
+check("⑤ 마이 저장 방식 — 게스트는 '이 기기에만 저장'(클라우드 동기화됨 아님)", () => {
   const me = code('src/components/SettingsScreen.tsx');
   ok(/user\.is_guest/.test(me), '게스트 분기가 없다');
-  ok(/이 기기와 서버에 임시 저장/.test(me), '사실 문구가 없다');
-  const at = me.indexOf('이 기기와 서버에 임시 저장');
+  ok(/이 기기에만 저장/.test(me), '사실 문구가 없다');
+  const at = me.indexOf('이 기기에만 저장');
   const around = me.slice(Math.max(0, at - 600), at + 400);
   ok(/클라우드 동기화됨/.test(around), '게스트가 아닐 때의 문구(클라우드 동기화됨)가 함께 있지 않다');
-  ok(/이 기기와 서버에 함께 저장돼요/.test(me), '게스트용 안내 문장(토스트)이 없다');
+  ok(/이 기기에만 저장돼요/.test(me), '게스트용 안내 문장(토스트)이 없다');
   /* 게스트 화면에서 '클라우드 동기화됨'이 그대로 나가지 않도록 삼항으로 갈라야 한다 */
   ok(/user\.is_guest\s*\n?\s*\?/.test(me) || /is_guest\s*$/.test(me) || /is_guest\s*\)/.test(me), '게스트 분기가 값 계산에 쓰이지 않는다');
-  return '게스트 = 이 기기와 서버에 임시 저장 · 계정 = 클라우드 동기화됨';
+  return '게스트 = 이 기기에만 저장 · 계정 = 클라우드 동기화됨';
 });
 
 /* ⑥ */

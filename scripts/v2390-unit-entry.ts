@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.157', BUILD_TAG);
-  ok(pkg.version === '0.8.157', pkg.version);
+  ok(BUILD_TAG === 'v23.158', BUILD_TAG);
+  ok(pkg.version === '0.8.158', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -103,7 +103,8 @@ check("④ 랜드마크 후속 안내 중 '이 기기에만 저장' 미니 칩 �
   ok(/setSaveInfoFromStrip\(true\)/.test(block) && /setSaveInfoManual\(true\)/.test(block), '미니 칩이 저장·백업 안내를 열지 않는다');
   ok(/min-h-\[20px\]/.test(block) && /text-\[12px\]/.test(block), '미니 칩이 짧은 한 줄(20px·12px)이 아니다'); /* v23.91 ② 11.5px → v23.95 ③ 12px */
   ok(/after:absolute after:-bottom-\[18px\] after:-top-\[6px\] after:left-0 after:right-0 after:content-\[''\]/.test(block), '미니 칩의 누름 영역(20+6+18=44px)이 없다'); /* v23.91 ② Day 탭과 분리 */
-  ok(/이 기기에만 저장/.test(block) && /ShieldCheck/.test(block), '미니 칩에 기기 저장 문구·아이콘이 없다');
+  /* v23.158 ⑤ — 방패(ShieldCheck) → 안내(Info) 로 통일: 05h 다른 안내 줄과 같은 톤(경고 삼각형과 톤이 달랐던 지적). */
+  ok(/이 기기에만 저장/.test(block) && /Info size=\{11\}/.test(block), '미니 칩에 기기 저장 문구·아이콘이 없다');
   ok(/dark:bg-white\/10/.test(block), '미니 칩에 다크 테마 배경 짝이 없다');
   ok(/liveHintOpen && !compactTop && !\(landmarkFollowUp && dayItems\.length > 0\)/.test(ps), '후속 안내 중 위치 공유 말풍선 숨김이 바뀌었다');
   return '미니 칩 guest-device-chip (20px·10px·링크·after ±12px=44px) + 위치 공유 말풍선 비켜남 유지';

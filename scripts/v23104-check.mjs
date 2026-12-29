@@ -122,12 +122,13 @@ try {
       const stats = box('[data-testid="home-stats"]');
       const statsEl = document.querySelector('[data-testid="home-stats"]');
       const statsClip = statsEl ? { sw: statsEl.scrollWidth, cw: statsEl.clientWidth } : null;
+      const statsMode = statsEl ? statsEl.getAttribute('data-mode') : null;
       const h1 = box('h1');
       const purpose = box('[data-testid="home-purpose"]');
       const strip = box('[data-testid="home-guest-backup-nudge"]');
       const hero = box('[data-testid="home-hero"]');
       const filter = box('.seg');
-      return { dateText, stats, statsClip, h1, purpose, strip, hero, filter, scrollW: document.documentElement.scrollWidth };
+      return { dateText, stats, statsClip, statsMode, h1, purpose, strip, hero, filter, scrollW: document.documentElement.scrollWidth };
     });
     for (const [w, h] of [[390, 844], [360, 800]]) {
       await p.setViewportSize({ width: w, height: h });
@@ -138,7 +139,7 @@ try {
       const stripOk = !H.strip || ((H.strip?.bottom ?? 9999) <= (H.filter?.top ?? 0) + 2);
       record(
         (w === 390 ? '①-1 390px' : '①-2 360px') + " — 00-home 헤더 다이어트: 날짜·일정 수 한 줄(같은 줄) → 제목 → 부제(h≤16) → (라이브)예시 안내 → 필터, 히어로 카드가 첫 화면 위쪽(top≤300) · 넘침 0",
-        Boolean(H.dateText && H.stats && H.h1 && H.purpose && H.hero) && sameRow && /월|일/.test(H.dateText?.text ?? '') && /다가오는/.test(H.stats?.text ?? '') && /전체/.test(H.stats?.text ?? '') &&
+        Boolean(H.dateText && H.stats && H.h1 && H.purpose && H.hero) && sameRow && /월|일/.test(H.dateText?.text ?? '') && (/* v23.158 ② — 예시만 있는 첫 방문은 '예시 일정 N개' 로 따로 센다. */ (/^예시 일정 \d+개$/.test(H.stats?.text ?? '') && H.statsMode === 'sample') || (/다가오는/.test(H.stats?.text ?? '') && /전체/.test(H.stats?.text ?? ''))) &&
           (H.purpose?.top ?? 0) >= (H.h1?.bottom ?? 0) - 1 && (H.purpose?.h ?? 99) <= 16 && stripOk && (H.filter?.bottom ?? 9999) <= (H.hero?.top ?? 0) + 8 &&
           (H.hero?.top ?? 9999) <= 300 && (!H.strip || /예시 일정 둘러보는 중/.test(H.strip?.text ?? '')) && (H.scrollW ?? 999) <= w &&
           (H.statsClip?.sw ?? 0) <= (H.statsClip?.cw ?? 0) + 1,
@@ -195,7 +196,7 @@ try {
       record(
         (w === 390 ? '②-1 390px' : '②-2 360px') + " — 05 페이월: CTA '결제 없이 30일 체험 켜기' · 칩 '실결제 없음' · 고지 한 줄 · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안(상단 회색 상자 0 · 숫자 2회/30장 되풀이 0) · v23.126 지금→출시 후 한 줄 상태 띠 · 카드 ≤ CTA 위 − 20 · 3,900원 1곳 · 베타 1곳 · 넘침 0",
         Boolean(P.cta && P.chip && P.betaNote && P.now && P.launch && P.basis && P.freeNote) &&
-          P.title === '패스에서 열려요' && P.cta?.text === '결제 없이 30일 체험 켜기' && P.chip?.text === '실결제·자동 전환 없음' && P.betaNote?.text === '누르면 바로 켜져요' &&
+          P.title === '패스에서 열려요' && P.cta?.text === '결제 없이 30일 체험 켜기' && P.chip?.text === '실결제·자동 전환 없음' && P.betaNote?.text .startsWith('누르면 바로 켜져요') &&
           P.now?.text === '지금 베타 · 이 기기만' && P.launch?.text === '출시 후 1명 결제 · 최대 10명' && Math.abs((P.now?.top ?? 0) - (P.launch?.top ?? 99)) <= 2 &&
           /* v23.150 ① 계약 갱신 — 무료 한도 기준 줄은 접이식 상세 안, 문구는 '위 표' 로. */
           P.freeNote?.inDetails === true && /이 기기 기준/.test(basisText) && /위 표/.test(basisText) && !/2회|3장|30장/.test(basisText) && P.basis?.fs === 12 &&

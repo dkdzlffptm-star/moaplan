@@ -181,7 +181,7 @@ try {
       record(
         `②-${w} 05-paywall CTA 고지 통합(v23.126 ②) — 녹색 pro-cta-nopay 0 · 노란 상자(pro-cta-note-row) 안 [실결제 없음] 누르면 바로 켜져요 + 30일 뒤 자동으로 무료 플랜으로 돌아가요(12px bold rgb(11,107,79) · 한 줄 h ≤ 20) · '결제 없음' 1곳 · 금액 1곳 · 베타 1곳 · 대화상자 ≤ 743 · 넘침 0`,
         Boolean(P.cta && P.row && P.chip && P.note && P.glance) && P.nopay === null && P.after === null && P.hint === null &&
-          P.chip?.text === '실결제·자동 전환 없음' && P.note?.text === '누르면 바로 켜져요' &&
+          P.chip?.text === '실결제·자동 전환 없음' && P.note?.text .startsWith('누르면 바로 켜져요') &&
           (P.row?.t ?? 0) >= (P.cta?.b ?? 9999) - 1 && (P.row?.t ?? 9999) - (P.cta?.b ?? 0) <= 12 && (P.row?.h ?? 99) <= 50 && (P.note?.t ?? 0) === (P.chip?.t ?? -1) &&
           P.nopayPhrase === 0 && P.chipPhrase === 1 && P.money === 1 && P.beta === 1 &&
           /* v23.150 ① 계약 갱신 — 무료/유료 2열(같은 높이)은 '계속 무료' 한 줄(≤22px) + 접이식 상세 안 효용 예시로 분리. */

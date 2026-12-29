@@ -1,5 +1,5 @@
 /**
- * v23.157 단위 검증 — 디자인·UI 개편 20탄 (무료·웹 범위).
+ * v23.158 단위 검증 — 디자인·UI 개편 20탄 (무료·웹 범위).
  *   ① 05 페이월 기본 정보 총량 다이어트 — v23.151 가치 한 줄(pro-vs-alt)을 기본(접힘)에서 접이식 안
  *      (견본 버튼 바로 아래 · 기준 문단 위)으로 내렸다. 기본 가시 글자 414→382자(<400) · 대화상자 526→508(360 542→524)
  *      · 법적 고지 12사실 글자 그대로 · 3,900원 접힘 밖 1곳.
@@ -10,7 +10,7 @@
  *      v23152-check 에 접근성 자동 점검(이름 없는 컨트롤 · alt 없는 img · 저대비 텍스트) 포함.
  *   ④ 점검 — 게스트→계정 이관 '한 화면 안내'(1/2 백업 저장 → 2/2 로그인 → 복원 · 경로 2줄 · 자동 이관 0) · 첫 화면 주 행동 '+ 새 일정' FAB·3단계 흐름.
  *   ⑤ 복구/실패 상태 — 종료된·손상된 공유 링크 · 잘못된 백업 파일 · 다른 사람 백업 확인 시트 계약 · v23146 검색 실패/오프라인/0건 검사 유지.
- *   ⑥ 버전·서비스 워커 표기 일치(0.8.157 / v23.157) · 검사 3종 등록(verify:v23152:unit · verify:v23152 · v23152-live-shots)
+ *   ⑥ 버전·서비스 워커 표기 일치(0.8.158 / v23.158) · 검사 3종 등록(verify:v23152:unit · verify:v23152 · v23152-live-shots)
  *
  *   npm run verify:v23152:unit
  */
@@ -48,29 +48,29 @@ check('① 05 페이월 기본 정보 다이어트 — 가치 한 줄(pro-vs-alt
   const iSamples = inside.indexOf('data-testid="pro-sample-previews"');
   const iNote = inside.indexOf('data-testid="pro-free-note"');
   const iBasis = inside.indexOf('data-testid="pro-free-basis"');
-  /* v23.157 ② 계약 갱신 — 가치 한 줄을 기본(접힘) 화면(격자 아래 · 계속 무료 위)으로 되살렸다. */
+  /* v23.158 ② 계약 갱신 — 가치 한 줄을 기본(접힘) 화면(격자 아래 · 계속 무료 위)으로 되살렸다. */
   ok(!/data-testid="pro-vs-alt"/.test(inside), 'pro-vs-alt 가 접이식 안에 남아 있다(중복)');
   const oVs = outside.indexOf('data-testid="pro-vs-alt"');
   const oUnlocks = outside.indexOf('data-testid="pro-pass-unlocks"');
   const oFree = outside.indexOf('data-testid="pro-pass-free-box"');
-  ok(oUnlocks > 0 && oVs > oUnlocks && oVs < oFree, '가치 한 줄이 기본(접힘) 화면 격자 아래 · 계속 무료 위에 없다(v23.157 ②)');
+  ok(oUnlocks > 0 && oVs > oUnlocks && oVs < oFree, '가치 한 줄이 기본(접힘) 화면 격자 아래 · 계속 무료 위에 없다(v23.158 ②)');
   ok(/tr\('카톡 투표·구글 시트 대신 — ', 'Instead of Kakao polls · Sheets — '\)/.test(outside), '가치 한 줄 앞 문구가 바뀌었다');
   ok(/tr\('한도 없이, 정산 파일까지', 'no limits, settlement files'\)/.test(outside), '가치 한 줄 강조 문구가 바뀌었다');
   ok(/className="mt-0\.5 px-1 text-\[12px\] leading-4 text-ink-soft" data-testid="pro-vs-alt"/.test(outside), '가치 한 줄 12px 한 줄 클래스가 바뀌었다');
   /* 약관 12사실(3묶음) 글자 그대로 */
   const terms = pro.slice(detailsAt);
   for (const fact of [
-    '실결제 없이 이 기기에서만 30일 체험',
-    '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음',
+    '실결제 없이 이 기기에서만 30일 체험해요',
+    '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요',
     '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.',
-    '웹앱이라 스토어 결제가 아직 없어요.',
-    '일정 1건 3,900원 · 30일 · 자동 갱신 없음.',
+    '웹앱이라 스토어 결제는 아직 없어요.',
+    '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.',
     '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.',
     '총무 1명 결제로 일행 최대 10명이 함께 써요.',
-    '안드로이드: Google Play에서 결제·해지·환불 처리',
+    '안드로이드는 Google Play에서 결제·해지·환불을 처리해요',
     '청약철회는 결제 후 7일 이내에 요청할 수 있어요.',
     '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
-    '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).',
+    '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).',
     '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도',
   ]) ok(terms.includes(fact), `약관 사실 누락: ${fact}`);
   ok((terms.match(/<li>/g) ?? []).length === 12, '약관 불릿이 12개가 아니다');
@@ -109,7 +109,7 @@ check("③ 접근성 — 게스트 단계 배지 '1/2' 저대비(흰 글자 on �
   const ss = code('src/components/SettingsScreen.tsx');
   ok(!/bg-white\/25/.test(gs), "GuestSaveSheet 단계 배지에 bg-white/25 가 남았다(저대비)");
   ok(!/bg-white\/25/.test(ss), 'SettingsScreen 게스트 경고 배지에 bg-white/25 가 남았다(저대비)');
-  /* v23.157 ④ 계약 갱신 — 버튼 배지는 걷고 경로 줄 두 배지만 남긴다: 1/2 흰 바탕+브랜드 글자, 2/2 #F2F4F6+ink-soft. */
+  /* v23.158 ④ 계약 갱신 — 버튼 배지는 걷고 경로 줄 두 배지만 남긴다: 1/2 흰 바탕+브랜드 글자, 2/2 #F2F4F6+ink-soft. */
   ok(/rounded-full bg-white px-1 text-\[12px\] font-black leading-none text-brand ring-1 ring-brand-200/.test(gs), 'GuestSaveSheet 경로 1/2 배지가 흰 바탕 + 브랜드 글자가 아니다');
   ok(/rounded-full bg-\[#F2F4F6\] px-1 text-\[12px\] font-black leading-none text-ink-soft/.test(gs), 'GuestSaveSheet 경로 2/2 배지가 회색 바탕 + soft 글자가 아니다');
   ok(ss.includes('rounded-full bg-white px-1 text-[12px] font-black leading-none text-brand'), 'SettingsScreen 1/2 배지가 흰 바탕 + 브랜드 글자가 아니다');
@@ -154,14 +154,14 @@ check('⑤ 복구/실패 상태 — 종료된·손상된 공유 링크 · 잘못
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치 · 0.8.157 (v23.157) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑥ 버전·서비스 워커 표기 일치 · 0.8.158 (v23.158) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.157' && pkg.version === '0.8.157', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.158' && pkg.version === '0.8.158', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23152:unit'] === 'string', 'verify:v23152:unit 미등록');
   ok(typeof scripts['verify:v23152'] === 'string', 'verify:v23152 미등록');
@@ -172,5 +172,5 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.157 (v23.157) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.157 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.158 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

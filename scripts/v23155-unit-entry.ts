@@ -1,11 +1,11 @@
 /**
- * v23.157 단위 검증 — 디자인·UI 개편 23탄 (무료·웹 범위).
+ * v23.158 단위 검증 — 디자인·UI 개편 23탄 (무료·웹 범위).
  *   ① 06a 마이 백업·복원 카드 1→2→3 동선(게스트 세로 흐름: ① 저장 → ② 로그인 → ③ 복원 · 같은 번호 배지) +
  *      Google G 4색 SVG(GoogleGIcon) + 카카오 로그인(kakaoLoginAvailable 조건부 · 새 계정으로 시작) · backupSavePrimary 유지
  *   ② 05 페이월 화살표 통일(2회 → / 3장 → / 30장 → · ↑ 0) + 베타 1↔12 문맥 정리(12번 불릿에 '30일 베타 체험은 이 기기에만 · 복원 대상 아님' 추가 · 12사실 유지)
  *   ③ 05h 여행 모드 아이콘 비행기(Plane) → 지구본(Globe2) + 다구간 헤더 제목 text-balance(외톨이 줄바꿈) + 지도 카드 헤더 좁은 폭 gap-1
  *   ④ 05-guest-save-sheet 번호 표식 통일 — 경로 줄 1·2 원형(::before) → 1/2·2/2 배지 · Google G 아이콘
- *   ⑤ 버전·서비스 워커 0.8.157 / v23.157 / moaplan-v23.157 · 검사 3종 등록 · 이전 회차 스크립트 유지
+ *   ⑤ 버전·서비스 워커 0.8.158 / v23.158 / moaplan-v23.158 · 검사 3종 등록 · 이전 회차 스크립트 유지
  *
  *   npm run verify:v23156:unit
  */
@@ -83,10 +83,10 @@ check("② 05 페이월 화살표 통일(2회 → / 3장 → / 30장 → · ↑ 
   ok(lis.length === 12, `약관 불릿이 ${lis.length}개(12 아님)`);
   ok(/패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도 \\'패스 복원\\'으로 되살릴 수 있어요\./.test(lis[11]), '12번 불릿의 패스 복원 사실이 바뀌었다');
   ok(lis[11].includes('30일 베타 체험은 이 기기에만 열려 복원 대상이 아니에요.'), "12번 불릿에 베타 체험 문맥 정리 문장이 없다");
-  ok(/실결제 없이 이 기기에서만 30일 체험\./.test(lis[0]), '1번 불릿(이 기기만 30일 체험)이 바뀌었다');
+  ok(/실결제 없이 이 기기에서만 30일 체험해요\./.test(lis[0]), '1번 불릿(이 기기만 30일 체험)이 바뀌었다');
   const kr = lis.map((li) => (li.match(/tr\(\s*'((?:[^'\\]|\\.)*)'/) ?? [])[1] ?? '');
   ok(kr.every((t) => t.length > 0 && t.endsWith('.')), '약관 불릿 12건이 모두 마침표로 끝나지 않는다');
-  const facts = ['30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.', '일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).'];
+  const facts = ['30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.', '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).'];
   for (const f of facts) ok(groups.includes(f), `약관 사실 누락: ${f}`);
   const chk = read('scripts/v23156-check.mjs');
   ok(chk.includes('2회 →') && chk.includes('복원 대상이 아니에요'), '화면 검사가 화살표 통일·문맥 정리를 확인하지 않는다');
@@ -129,14 +129,14 @@ check('④ 05-guest-save-sheet 번호 표식 통일 — 경로 줄 1·2 원형(:
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.157 (v23.157) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.158 (v23.158) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.157' && pkg.version === '0.8.157', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.158' && pkg.version === '0.8.158', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23156:unit'] === 'string', 'verify:v23156:unit 미등록');
   ok(typeof scripts['verify:v23156'] === 'string', 'verify:v23156 미등록');
@@ -147,5 +147,5 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.157 (v23.157) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.157 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.158 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

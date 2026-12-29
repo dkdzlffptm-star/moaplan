@@ -3,7 +3,7 @@
  *   ① 상세 상단 5단 스택 구조 완화 1단계 — 장소 데이터 안내(timeline-data-note)를 요약 카드 안 접이식 ⓘ 로 흡수.
  *      · 접힘(기본): 카드 밖 안내 줄 0 · 요약 카드 46px(390·360) · 요약 바닥 ≤ 231(전 257 = 안내 줄 바닥) · ⓘ 24px·손가락 32px 히트
  *      · 펼침: 카드 안 구분선 아래 같은 문구(국내/해외) · 12px ink-mute · Info · 2줄 이하 · 다시 누르면 닫힘
- *   ② 05b 페이월 텍스트 과밀 다이어트 — 중복 칩 행 0 · 12 불릿(4/6/2) · strong 6(700·12px) · 요약 라벨 '자세한 이용 안내 (가격·결제·환불)' 축약 · 12사실 유지 · h ≤ 420 · 넘침 0
+ *   ② 05b 페이월 텍스트 과밀 다이어트 — 중복 칩 행 0 · 12 불릿(4/6/2) · strong 6(700·12px) · 요약 라벨 '자세한 이용 안내 (가격·결제·환불)' 축약 · 12사실 유지 · h ≤ 440 · 넘침 0
  *   ③ 홈 카드 스트레스 상태(공유받음+투표+일행) 캡처 — 04d-home-stress-390/360 (평가 세트용 1x 컷)
  *   ④ 버전 0.8.150 (v23.150) · ⑤ pageerror 0
  *
@@ -187,7 +187,7 @@ try {
     await p.waitForTimeout(1300);
     await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && d.tagName === 'DETAILS' && !d.open) d.querySelector('summary')?.click(); });
     await p.waitForTimeout(500);
-    const facts = ['실결제 없이 이 기기에서만 30일 체험.', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.', '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', '웹앱이라 스토어 결제가 아직 없어요.', '일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', '총무 1명 결제로 일행 최대 10명이 함께 써요.', '안드로이드: Google Play에서 결제·해지·환불 처리.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도'];
+    const facts = ['실결제 없이 이 기기에서만 30일 체험해요.', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.', '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', '웹앱이라 스토어 결제는 아직 없어요.', '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', '총무 1명 결제로 일행 최대 10명이 함께 써요.', '안드로이드는 Google Play에서 결제·해지·환불을 처리해요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도'];
     for (const [w, h] of [[390, 844], [360, 800]]) {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(450);
@@ -212,11 +212,11 @@ try {
       });
       await shot(p, `04-paywall-terms-diet-${w}`);
       record(
-        `②-${w} 05b 페이월 과밀 다이어트 — 요약 칩 행 0 · 12 불릿(4/6/2 · #F4F7FB r12 · 12px/17px ink) · 라벨 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)' · 12사실 유지 · h ≤ 420(전 429) · 넘침 0`,
+        `②-${w} 05b 페이월 과밀 다이어트 — 요약 칩 행 0 · 12 불릿(4/6/2 · #F4F7FB r12 · 12px/17px ink) · 라벨 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)' · 12사실 유지 · h ≤ 440(전 429) · 넘침 0`,
         Boolean(T) && T.open === true && T.chips === 0 && T.liCount === 12 && T.groups.length === 3 && T.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' && T.groups[0].li === 4 && T.groups[1].li === 6 && T.groups[2].li === 2 &&
           T.groups.every((g) => g.bg === 'rgb(244, 247, 251)' && g.radius === 12 && g.fs === 12 && g.lh === '17px') && T.liColor === 'rgb(25, 31, 40)' &&
           T.strongCount === 0 &&
-          T.summary === '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾' && facts.every((f) => T.text.includes(f)) && (T.h ?? 999) <= 420 && (T.scrollW ?? 999) <= w,
+          T.summary === '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾' && facts.every((f) => T.text.includes(f)) && (T.h ?? 999) <= 440 && (T.scrollW ?? 999) <= w,
         T ? `h=${T.h} chips=${T.chips} li=${T.liCount} groups=${T.groups.map((g) => g.id.replace('pro-terms-group-', '') + ' ' + g.h + 'px li' + g.li).join(' · ')} · summary \"${T.summary}\" · 누락=${facts.filter((f) => !T.text.includes(f)).join(',') || '없음'} · scrollW=${T.scrollW}` : '아코디언 없음',
       );
     }

@@ -1,5 +1,5 @@
 /**
- * v23.157 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
+ * v23.158 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
  *   ① 05h 헤더 여행 모드 비행기 토글 시각 분리 — 해외(여행 모드 켜짐): data-on=true · 옅은 브랜드 틴트(bg rgb(238,245,255) · ring brand-200) · 비행기 rgb(22,85,186)
  *      국내(꺼짐): data-on=false · 흰 바탕(rgb(255,255,255)) · 비행기 ink-mute rgb(87,99,114) · role=switch[aria-label=여행 모드] · 72×32 · 목적지 ≥ 240(390)/180(360) · 넘침 0
  *      지도 1곳 알약 '구글맵에서 보기' 아이콘 = ArrowUpRight(lucide-arrow-up-right ↗) · 구간 칩은 CornerUpRight 유지
@@ -9,7 +9,7 @@
  *      1·3단계 그리드 아래 · 하단 불릿 위 · 주 버튼 위계 유지(save 브랜드 채움 · restore brand-50 · data-backup-primary=save) · 카드 bottom ≤ 844
  *   ④ 05 게스트 저장 시트(백업 확인 상태) 압축 — '마지막 백업' 줄 0 · '파일이 없으면 다시 저장' 링크 0 · '파일 저장 확인됨 · 날짜' 1 · 다시 저장 주 버튼 1 · h ≤ 743
  *      04b 홈 하단 용어 '백업 파일 저장'(aria '백업 파일 저장 — 마이페이지에서') · '백업 내보내기' 0 · 32px 이상
- *   ⑤ 마이 버전 0.8.157 (v23.157) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.158 (v23.158) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23154
  */
@@ -234,7 +234,7 @@ try {
       const padR = (P.baseline?.r ?? 0) - (P.launch?.r ?? 0);
       record(
         `②-${w} 05 페이월 기본(접힘) — CTA 칩 '실결제·자동 전환 없음'(${P.chip?.w}px) + 노트 '누르면 바로 켜져요' 한 줄(행 h ${P.noteRow?.h}) · 대화상자 ≤ ${w === 390 ? 510 : 526}(${P.dialog?.h}) · 가시 글자 < 400(${P.visTextLen}자) · details 1개 닫힘 · 가치 한 줄 보임 · 3,900원 1곳 · 넘침 0`,
-        Boolean(P.dialog) && P.chip?.text === '실결제·자동 전환 없음' && P.note?.text === '누르면 바로 켜져요' && (P.noteRow?.h ?? 99) <= 24 && (P.chip?.h ?? 99) <= 24 &&
+        Boolean(P.dialog) && P.chip?.text === '실결제·자동 전환 없음' && P.note?.text .startsWith('누르면 바로 켜져요') && (P.noteRow?.h ?? 99) <= 24 && (P.chip?.h ?? 99) <= 24 &&
           P.dialog?.w === (w === 390 ? 350 : 320) && (P.dialog?.h ?? 999) <= (w === 390 ? 510 : 526) && P.visTextLen < 400 &&
           P.details.length === 1 && P.details[0]?.id === 'pro-terms-accordion' && P.details[0]?.open === false && P.vsVisible === true && P.money === 1 && P.scrollW <= w,
         P.dialog ? `dlg ${P.dialog.w}×${P.dialog.h} · 글자 ${P.visTextLen}자 · chip "${P.chip?.text}" ${P.chip?.w}×${P.chip?.h} · note "${P.note?.text}" ${P.note?.w} · row h ${P.noteRow?.h} w ${P.noteRow?.w} · details=${P.details.map((d) => d.id + ':' + d.open).join(',')} · vs=${P.vsVisible} · 3,900원 ${P.money} · scrollW=${P.scrollW}` : '페이월 없음',
@@ -255,17 +255,17 @@ try {
     const O = await readPay();
     await shot(p, '02c-paywall-open-terms-390');
     const facts = [
-      '실결제 없이 이 기기에서만 30일 체험.',
-      '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.',
+      '실결제 없이 이 기기에서만 30일 체험해요.',
+      '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.',
       '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.',
-      '웹앱이라 스토어 결제가 아직 없어요.',
-      '일정 1건 3,900원 · 30일 · 자동 갱신 없음.',
+      '웹앱이라 스토어 결제는 아직 없어요.',
+      '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.',
       '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.',
       '총무 1명 결제로 일행 최대 10명이 함께 써요.',
-      '안드로이드: Google Play에서 결제·해지·환불 처리.',
+      '안드로이드는 Google Play에서 결제·해지·환불을 처리해요.',
       '청약철회는 결제 후 7일 이내에 요청할 수 있어요.',
       '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
-      '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).',
+      '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).',
       '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도',
     ];
     const groupsText = await p.evaluate(() => (document.querySelector('[data-testid="pro-terms-groups"]')?.innerText ?? '').replace(/\s+/g, ' '));
@@ -389,7 +389,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.157' && PKG_TAG === 'v23.157' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.158' && PKG_TAG === 'v23.158' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -402,5 +402,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.157 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.158 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

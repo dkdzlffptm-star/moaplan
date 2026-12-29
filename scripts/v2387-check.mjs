@@ -169,7 +169,7 @@ try {
         ctaTop: dlg?.querySelector('.sticky') ? Math.round(dlg.querySelector('.sticky').getBoundingClientRect().top) : null,
       };
     });
-    const facts = ['일정 1건 3,900원', '30일', '자동 갱신 없음', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제·해지·환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원'];
+    const facts = ['일정 1건은 3,900원', '30일', '자동 갱신은 없어요', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제·해지·환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원'];
     const okPay =
       closedOpen === false && Boolean(pay) && pay.open === true &&
       pay.groups.length === 3 &&

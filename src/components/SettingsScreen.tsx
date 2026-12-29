@@ -837,7 +837,9 @@ export function SettingsScreen({
               {/* v23.125 ① — 카드 첫 줄: 게스트 일정을 옮기는 순서를 백업 기록과 무관하게 늘 같은 말로 보여 준다. */}
               {backupGuestLine && (
                 <p className="mt-0.5 break-keep text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-backup-guest-line">
-                  {tr('게스트 일정: 백업 저장 → 로그인 → 여기서 복원', 'Guest plans: save backup → sign in → restore here')}
+                  {dataMode === 'demo'
+                    ? tr('게스트 일정: 백업 저장 → 여기서 복원 (로그인은 데모에서 꺼져 있어요)', 'Guest plans: save backup → restore here (sign-in is off in this demo)')
+                    : tr('게스트 일정: 백업 저장 → 로그인 → 여기서 복원', 'Guest plans: save backup → sign in → restore here')}
                 </p>
               )}
               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft">
@@ -960,7 +962,7 @@ export function SettingsScreen({
                     type="button"
                     disabled={linking}
                     onClick={() => void linkGoogle()}
-                    className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[13px] font-bold text-ink ring-1 ring-brand-200 active:bg-[#F7F8FA] disabled:cursor-not-allowed disabled:opacity-60"
                     data-testid="me-backup-login"
                     data-step="2"
                     aria-label={tr('2단계 — Google로 로그인해 계정으로 옮겨요', 'Step 2 — sign in with Google to move to an account')}
@@ -1363,7 +1365,7 @@ export function SettingsScreen({
                        *  '클라우드 동기화됨'은 홈의 '게스트 일정, 백업해 두면 안심'과 서로 반대처럼 읽혔다
                        * (Gemini 1순위). 게스트일 때는 **사실대로** '이 기기와 서버에 임시 저장'.
                        */
-                      ? tr('이 기기와 서버에 임시 저장', 'Temp save: this device + server')
+                      ? tr('이 기기에만 저장', 'This device only')
                       : tr('클라우드 동기화됨', 'Cloud sync on')
                     : modeLabel
                 }
@@ -1372,7 +1374,7 @@ export function SettingsScreen({
                     dataMode === 'demo'
                       ? '데모 모드예요. 모든 일정은 이 기기 브라우저(localStorage)에만 저장되고 서버로 전송되지 않아요. 브라우저 데이터를 지우면 사라지니 백업을 받아 두세요.'
                       : user.is_guest
-                        ? '게스트로 쓰는 동안 일정은 이 기기와 서버에 함께 저장돼요. 다만 계정이 아니라 앱을 지우거나 기기를 바꾸면 다시 열 수 없으니, 마이 맨 위 백업·복원에서 백업 파일을 받아 두세요.'
+                        ? '게스트 일정은 이 기기에만 저장돼요 — 로그인 계정이 아니라 이 기기에서만 열리는 임시 게스트 계정이고, 앱을 지우거나 기기를 바꾸면 다시 열 수 없어요. 마이 맨 위 백업·복원에서 백업 파일을 받아 두세요.'
                         : 'Supabase와 연결되어 기기 간에 일정이 동기화돼요.',
                   )
                 }

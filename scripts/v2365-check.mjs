@@ -198,7 +198,7 @@ try {
   const toastText = await p.evaluate(() => document.body.innerText);
   record(
     '③ 마이 — 현재 이용권 안내가 가격·한도를 되풀이하지 않고 페이월을 가리킨다',
-    /팀 패스 화면에서 한눈에/.test(toastText) && !/정식 출시 후 일정 1건 3,900원/.test(toastText),
+    /팀 패스 화면에서 한눈에/.test(toastText) && !/정식 출시 후 일정 1건은 3,900원/.test(toastText),
     toastText.includes('팀 패스 화면에서 한눈에') ? '한 줄 확인' : '문구 없음',
   );
   await shot(p, '04-me-current-plan');

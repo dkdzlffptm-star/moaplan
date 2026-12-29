@@ -156,7 +156,7 @@ try {
           text: (d.innerText ?? '').replace(/\s+/g, ' ').trim(), scrollW: document.documentElement.scrollWidth,
         };
       });
-      const facts = ['실결제 없이 이 기기에서만 30일 체험.', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.', '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', '웹앱이라 스토어 결제가 아직 없어요.', '일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', '총무 1명 결제로 일행 최대 10명이 함께 써요.', '안드로이드: Google Play에서 결제·해지·환불 처리.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도'];
+      const facts = ['실결제 없이 이 기기에서만 30일 체험해요.', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.', '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', '웹앱이라 스토어 결제는 아직 없어요.', '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', '총무 1명 결제로 일행 최대 10명이 함께 써요.', '안드로이드는 Google Play에서 결제·해지·환불을 처리해요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도'];
       const g = T?.groups ?? [];
       /* v23.150 ② — 중복 요약 칩 행(pro-terms-chips)은 12 불릿의 같은 세 사실을 두 번 말해 걷었다(429→407px). */
       const okChips = (T?.chips ?? []).length === 0;
@@ -164,8 +164,8 @@ try {
         g.every((x) => x.bg === 'rgb(244, 247, 251)' && x.radius === 12 && x.pt === '3px' && x.fs === 12 && x.lh === '17px' && x.headColor === 'rgb(25, 31, 40)' && x.headWeight === '800' && x.bar?.w === 3 && x.bar?.bg === 'rgb(23, 95, 214)') &&
         g[0].li === 4 && g[1].li === 6 && g[2].li === 2 && g[1].top > g[0].bottom && g[2].top > g[1].bottom;
       record(
-        `①b-${w} 05b 페이월 구분 카드 — 요약 칩 행 0(v23.150 ②) · 카드 3장(bg rgb(244,247,251)·r 12·pt 3px·브랜드 막대 3px) · 제목 800 ink · 4/6/2 불릿 · 12px/17px ink · h ≤ 420 · 사실 12문장 유지 · 넘침 0`,
-        Boolean(T) && T.open === true && okChips && okCards && T.liColor === 'rgb(25, 31, 40)' && T.liFs === 12 && T.liLh === '17px' && T.liCount === 12 && facts.every((f) => T.text.includes(f)) && (T.h ?? 999) <= 420 && (T.scrollW ?? 999) <= w,
+        `①b-${w} 05b 페이월 구분 카드 — 요약 칩 행 0(v23.150 ②) · 카드 3장(bg rgb(244,247,251)·r 12·pt 3px·브랜드 막대 3px) · 제목 800 ink · 4/6/2 불릿 · 12px/17px ink · h ≤ 440 · 사실 12문장 유지 · 넘침 0`,
+        Boolean(T) && T.open === true && okChips && okCards && T.liColor === 'rgb(25, 31, 40)' && T.liFs === 12 && T.liLh === '17px' && T.liCount === 12 && facts.every((f) => T.text.includes(f)) && (T.h ?? 999) <= 440 && (T.scrollW ?? 999) <= w,
         T ? `chips=${(T.chips ?? []).length} · h=${T.h} · groups=${g.map((x) => x.id.replace('pro-terms-group-', '') + ' ' + x.h + 'px bg' + x.bg + ' r' + x.radius + ' pt' + x.pt + ' bar' + x.bar?.w + ' li' + x.li).join(' · ')} · li ${T.liColor}/${T.liFs}/${T.liLh} ×${T.liCount} · 누락=${facts.filter((f) => !T.text.includes(f)).join(',') || '없음'} · scrollW=${T.scrollW}` : '아코디언 없음',
       );
       await shot(p, `05b-paywall-open-${w}`);

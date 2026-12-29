@@ -669,8 +669,10 @@ export function RouteMap({
           <Info size={12} className="shrink-0" aria-hidden="true" />
           <span className="min-w-0">
             {trText(
-              '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요',
-              'Add one more place to unlock walk estimates and map-app directions',
+              /* v23.158 ⑤ — Gemini: 타임라인 카드 '길 찾기'(1곳 지도 앱 길안내)와 이 배너 '지도 앱 길찾기'가 서로 모순처럼 읽혔다.
+                 배너가 여는 것은 장소 사이 구간 길찾기(도크 '구간 길찾기는 2곳부터'와 같은 말)이므로 '구간 길찾기'로 맞춘다. */
+              '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요',
+              'Add one more place to unlock walk estimates and leg directions',
             )}
           </span>
         </p>

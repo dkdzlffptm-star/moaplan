@@ -1,10 +1,10 @@
 /**
- * v23.157 단위 검증 — 디자인·UI 개편 25탄 (무료·웹 범위).
+ * v23.158 단위 검증 — 디자인·UI 개편 25탄 (무료·웹 범위).
  *   ① 05-guest-save-sheet 열림(백업 확인) Google 버튼 — 06a 와 같은 흰 바탕 + 테두리 + 4색 G (btn-primary 파랑 제거 · 위계는 브랜드 테두리로) + 연결 문구 '…옮겨요'
  *   ② 05h 360px 슬림 띠 '현재' 표기 시 날씨 상태 문구 조건부 숨김(max-[380px]:hidden · 390 은 전문 그대로)
  *   ③ 05 접힘 페이월 '(정식 결제 후)' — 알약+힌트 한 덩어리 가운데 정렬(절대 위치 제거 · gap-1.5)
  *   ④ 3자 잔여 항목 — 05c '냄'→'지출' 및 환산 '≈' · 홈 예시 히어로 화살표(ChevronRight) · '예시 일정 접기' 문구 · 구간 칩 페이드 w-16
- *   ⑤ 버전·서비스 워커 0.8.157 / v23.157 / moaplan-v23.157 · 검사 3종 등록 · 이전 회차 스크립트 유지
+ *   ⑤ 버전·서비스 워커 0.8.158 / v23.158 / moaplan-v23.158 · 검사 3종 등록 · 이전 회차 스크립트 유지
  *
  *   npm run verify:v23157:unit
  */
@@ -41,7 +41,8 @@ check('① 05-guest-save-sheet Google 버튼 흰 바탕 통일(06a 와 같은 �
   ok(!/btn-primary/.test(seg), '열림 Google 버튼에 파란 채움(btn-primary)이 남았다');
   ok(/className="flex min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-box bg-white px-2 py-2\.5 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(seg), '열림 Google 버튼이 흰 바탕+브랜드 테두리(ring-brand-200)가 아니다');
   ok(/data-emphasis="primary"/.test(seg), 'Google 버튼 위계(data-emphasis=primary)가 바뀌었다');
-  ok(/<GoogleGIcon size=\{16\} \/>/.test(openBlock), 'Google 버튼에 4색 G 아이콘이 없다');
+  /* v23.158 ⑤ — 시트 Google 버튼에 '2' 배지 추가 + G 16 → 15px(06a me-backup-login 과 같은 외형). */
+  ok(/<GoogleGIcon size=\{15\} \/>/.test(openBlock), 'Google 버튼에 4색 G 아이콘이 없다');
   /* 접힘 본문 Google 버튼도 흰 바탕 유지(두 곳 모두 흰 바탕) */
   const foldAt = gs.indexOf('data-testid="guest-sheet-login-fold-body"');
   ok(foldAt > 0, '접힘 로그인 본문이 없다');
@@ -111,14 +112,14 @@ check("④ 3자 잔여 — 05c '지출'·'≈' · 홈 히어로 화살표·'예�
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.157 (v23.157) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.158 (v23.158) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.157' && pkg.version === '0.8.157', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.158' && pkg.version === '0.8.158', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23157:unit'] === 'string', 'verify:v23157:unit 미등록');
   ok(typeof scripts['verify:v23157'] === 'string', 'verify:v23157 미등록');
@@ -129,5 +130,5 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.157 (v23.157) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.157 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.158 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

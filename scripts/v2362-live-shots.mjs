@@ -811,7 +811,7 @@ try {
     bodyText = await p.evaluate(() => document.body.innerText);
   }
   rec('⑤ 마이 버전 표기(라이브 번들)', bodyText.includes(LABEL), bodyText.match(/0\.8\.\d+ \(v23\.\d+\)/)?.[0] ?? '없음');
-  /* v23.62 ④ — 게스트의 저장 방식은 '클라우드 동기화됨'이 아니라 사실대로 '이 기기와 서버에 임시 저장' */
+  /* v23.62 ④ — 게스트의 저장 방식은 '클라우드 동기화됨'이 아니라 사실대로 '이 기기에만 저장' */
   const storageRow = await p
     .evaluate(() => {
       const rows = [...document.querySelectorAll('button, [role="button"]')];
@@ -820,7 +820,7 @@ try {
     })
     .catch(() => null);
   rec(
-    "④ 마이 저장 방식(게스트) — '이 기기와 서버에 임시 저장' 사실 문구 · '클라우드 동기화됨' 아님",
+    "④ 마이 저장 방식(게스트) — '이 기기에만 저장' 사실 문구 · '클라우드 동기화됨' 아님",
     /임시 저장/.test(storageRow ?? '') && !/클라우드 동기화됨/.test(storageRow ?? ''),
     storageRow ?? '없음',
   );

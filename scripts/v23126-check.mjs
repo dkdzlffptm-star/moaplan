@@ -242,7 +242,7 @@ try {
         `④-${w} 05b '자세한 이용 안내' 3묶음 스캔성(v23.143 ① 구분 카드) — 3장 각각 옅은 카드(rgb(244,247,251)·12px 곡률·pt 3px·구분선 0) · 12px/17px · 묶음 사이 여백 · 아코디언 h ≤ 450 · 약관 사실 유지 · 넘침 0`,
         Boolean(T) && T.open === true && T.g.length === 3 && T.g.map((x) => x.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
           T.g.every((x) => x.bg === 'rgb(244, 247, 251)' && x.radius === 12 && x.borderTop === '0px' && x.pt === '3px' && x.fs === 12 && x.lh === 17) && T.g[1].t > T.g[0].b && T.g[2].t > T.g[1].b &&
-          /일정 1건 3,900원/.test(T.text) && /청약철회는 결제 후 7일 이내/.test(T.text) && /패스 복원/.test(T.text) && (T.h ?? 999) <= 450 && T.scrollW <= w,
+          /일정 1건은 3,900원/.test(T.text) && /청약철회는 결제 후 7일 이내/.test(T.text) && /패스 복원/.test(T.text) && (T.h ?? 999) <= 450 && T.scrollW <= w,
         T ? `open=${T.open} h=${T.h} · ${T.g.map((x) => `${x.id.replace('pro-terms-group-', '')} ${x.h}px bg=${x.bg} r=${x.radius} pt=${x.pt} ${x.fs}/${x.lh}`).join(' · ')} · scrollW=${T.scrollW}` : '아코디언 없음',
       );
       if (w === 390) await shot(p, '04-paywall-terms-dividers-390');

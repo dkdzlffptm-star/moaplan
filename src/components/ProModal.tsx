@@ -3,7 +3,7 @@ import { CalendarClock, Check, Crown, RefreshCw, Sparkles, X } from 'lucide-reac
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
 import { currentEntitlement, getProInfo, PRO_PASS_DAYS, PRO_TRIAL_DAYS, restoreEntitlement, setPro, startPass, usePro } from '../lib/pro';
-import { db } from '../services/db';
+import { db, dataMode } from '../services/db';
 import { useTranslate } from '../lib/i18n';
 import { formatShort, localISODate } from '../lib/date';
 import { SamplePreviewSheet } from './plan/SamplePreviewSheet';
@@ -391,12 +391,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <span aria-hidden className="h-3 w-[3px] shrink-0 rounded-full bg-brand" />
               {tr('지금 (베타)', 'Now (beta)')}
             </p>
+            {/* v23.158 ④ — 약관 12불릿 문체 통일(디자인·UI 개편 26탄 · Gemini Pro): 명사형 종결('30일 체험.'·'자동 갱신 없음.'·'환불 처리.')이 해요체와 섞여 있던 것을 전부 해요체로 맞췄다(12사실 그대로). */}
             <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
-              <li>{tr('실결제 없이 이 기기에서만 30일 체험.', 'No real payment — a 30-day trial on this device only.')}</li>
+              <li>{tr('실결제 없이 이 기기에서만 30일 체험해요.', 'No real payment — you can try it for 30 days on this device only.')}</li>
               {/* v23.120 ⑤ — 체험 기간 종료 후 동작 한 줄(Haiku: 결제 상태 문구 통일). */}
-              <li>{tr('30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.', 'After 30 days you return to the free plan — no charge, no auto-renewal.')}</li>
+              <li>{tr('30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.', 'After 30 days you go back to the free plan — no charge and no auto-renewal.')}</li>
               <li>{tr('베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', 'Beta runs until the official launch, whose date is not set yet.')}</li>
-              <li>{tr('웹앱이라 스토어 결제가 아직 없어요.', 'It is a web app, so there is no store billing yet.')}</li>
+              <li>{tr('웹앱이라 스토어 결제는 아직 없어요.', 'It is a web app, so there is no store billing yet.')}</li>
             </ul>
           </div>
           <div data-testid="pro-terms-group-after" className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]">
@@ -404,13 +405,14 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <span aria-hidden className="h-3 w-[3px] shrink-0 rounded-full bg-brand" />
               {tr('정식 출시 후', 'After launch')}
             </p>
+            {/* v23.158 ④ — 약관 문체 통일 + '아이폰' 불릿을 '안드로이드' 바로 뒤(플랫폼 짝)로 옮겜다(Gemini Pro: '정식 출시 후' 6번째에 섞여 있던 위치). */}
             <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
-              <li>{tr('일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '₩3,900 for one plan · 30 days · never auto-renews.')}</li>
+              <li>{tr('일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', 'One plan costs ₩3,900 for 30 days, and it never auto-renews.')}</li>
               <li>{tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</li>
               <li>{tr('총무 1명 결제로 일행 최대 10명이 함께 써요.', 'One treasurer pays and up to 10 people share it.')}</li>
-              <li>{tr('안드로이드: Google Play에서 결제·해지·환불 처리.', 'Android: Google Play handles payment, cancellation and refunds.')}</li>
-              <li>{tr('청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'You can withdraw within 7 days of purchase.')}</li>
+              <li>{tr('안드로이드는 Google Play에서 결제·해지·환불을 처리해요.', 'On Android, Google Play handles payment, cancellation and refunds.')}</li>
               <li>{tr('아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', 'On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.')}</li>
+              <li>{tr('청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'You can withdraw within 7 days of purchase.')}</li>
             </ul>
           </div>
           <div data-testid="pro-terms-group-data" className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]">
@@ -419,7 +421,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {tr('데이터 · 복원', 'Data · restore')}
             </p>
             <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
-              <li>{tr('패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).', 'Saved offline packs keep opening after the pass ends (only new saves and exports need a pass).')}</li>
+              <li>{tr('패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).', 'Saved offline packs keep opening after the pass ends (only new saves and exports need a pass).')}</li>
               <li>{tr('패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도 \'패스 복원\'으로 되살릴 수 있어요. 30일 베타 체험은 이 기기에만 열려 복원 대상이 아니에요.', 'The pass is saved on your account, so “Restore pass” brings it back on a new device. The 30-day beta trial stays on this device and is not restored.')}</li>
             </ul>
           </div>
@@ -471,6 +473,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 {tr(
                   '누르면 바로 켜져요',
                   'Turns on right away',
+                )}
+                {/* v23.158 ④ — Gemini Pro(demo-01): 데모에서 '누르면 바로 켜져요'만 보이면 데모 제한을 알 수 없었다.
+                    데모는 체험이 이 브라우저(localStorage)에만 저장되고 계정 복원 대상이 아니므로 그 사실을 같은 줄에 붙인다. */}
+                {dataMode === 'demo' && (
+                  <span data-testid="pro-beta-note-demo">
+                    {' '}· {tr('데모용', 'demo only')}
+                  </span>
                 )}
               </p>
             </div>

@@ -85,17 +85,17 @@ check("② 05b 페이월 텍스트 과밀 다이어트 — pro-terms-chips 0 · 
   ok((block.match(/h-3 w-\[3px\] shrink-0 rounded-full bg-brand/g) ?? []).length === 3, '묶음 제목 브랜드 막대 3개가 아니다');
   ok(!/<strong/.test(block), '불릿 문장이 쪼개져 있다(사실 문장은 글자 그대로 유지)');
   for (const fact of [
-    '실결제 없이 이 기기에서만 30일 체험',
-    '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음',
+    '실결제 없이 이 기기에서만 30일 체험해요',
+    '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요',
     '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.',
-    '웹앱이라 스토어 결제가 아직 없어요.',
-    '일정 1건 3,900원 · 30일 · 자동 갱신 없음.',
+    '웹앱이라 스토어 결제는 아직 없어요.',
+    '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.',
     '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.',
     '총무 1명 결제로 일행 최대 10명이 함께 써요.',
-    '안드로이드: Google Play에서 결제·해지·환불 처리',
+    '안드로이드는 Google Play에서 결제·해지·환불을 처리해요',
     '청약철회는 결제 후 7일 이내에 요청할 수 있어요.',
     '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
-    '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).',
+    '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).',
     '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도',
   ]) ok(block.includes(fact), `약관 사실이 빠졌다: ${fact}`);
   /* v23.151 ① 계약 갱신 — 한 줄 접이식 요약 라벨 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)'. */
@@ -140,8 +140,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.157', BUILD_TAG);
-  ok(pkg.version === '0.8.157', pkg.version);
+  ok(BUILD_TAG === 'v23.158', BUILD_TAG);
+  ok(pkg.version === '0.8.158', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23149:unit') && scripts.includes('verify:v23149') && scripts.includes('v23149-live-shots'), 'v23149 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23149:unit'].includes('v23149-unit-entry.ts'), 'unit 엔트리가 다르다');

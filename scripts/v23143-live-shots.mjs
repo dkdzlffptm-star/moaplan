@@ -1577,8 +1577,8 @@ try {
       return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), color: cs.color, role: el.getAttribute('role'), h: Math.round(r.height), right: Math.round(r.right), chip, scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      "⑤g-2 라이브 05h 핀 1곳 다음 행동 힌트(v23.126 ③) — '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요' 12px brand-700 · role=note · '지도에 1곳' · 넘침 0",
-      Boolean(singleHintLive) && singleHintLive?.text === '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요' && singleHintLive?.fs === 12 && singleHintLive?.color === 'rgb(22, 85, 186)' && singleHintLive?.role === 'note' && /지도에 1곳/.test(singleHintLive?.chip ?? '') && (singleHintLive?.right ?? 9999) <= 390 && (singleHintLive?.scrollW ?? 999) <= 390,
+      "⑤g-2 라이브 05h 핀 1곳 다음 행동 힌트(v23.126 ③) — '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' 12px brand-700 · role=note · '지도에 1곳' · 넘침 0",
+      Boolean(singleHintLive) && singleHintLive?.text === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && singleHintLive?.fs === 12 && singleHintLive?.color === 'rgb(22, 85, 186)' && singleHintLive?.role === 'note' && /지도에 1곳/.test(singleHintLive?.chip ?? '') && (singleHintLive?.right ?? 9999) <= 390 && (singleHintLive?.scrollW ?? 999) <= 390,
       singleHintLive ? `"${singleHintLive.text}" fs=${singleHintLive.fs} color=${singleHintLive.color} role=${singleHintLive.role} h=${singleHintLive.h} · chip "${singleHintLive.chip}" · scrollW=${singleHintLive.scrollW}` : '1곳 힌트 없음',
     );
     await p.getByTestId('landmark-next-close').click().catch(() => undefined);
@@ -2158,7 +2158,7 @@ try {
     "⑦-2 라이브 05b — '자세한 이용 안내' 펼침: 지금 (베타) / 정식 출시 후 / 데이터·복원 3묶음(12px · 불릿 7줄 제거) · 본문 text-ink rgb(25,31,40)(v23.134 ③ 대비 상향) · 약관 사실 유지 · h ≤ 450(v23.126 ④ 구분선 +14 포함) · 06 컷(맨 위 상태)과 구분 · 가로 넘침 0",
     Boolean(termsOpen) && termsOpen.open === true && termsOpen.groups?.length === 3 && termsOpen.groups.every((g) => g.fs === 12) && termsOpen.liColor === 'rgb(25, 31, 40)' && termsOpen.groupColor === 'rgb(25, 31, 40)' && termsOpen.liLh === '17px' &&
       /^지금 \(베타\)/.test(termsOpen.groups?.[0]?.text ?? '') && /^정식 출시 후/.test(termsOpen.groups?.[1]?.text ?? '') && /^데이터 · 복원/.test(termsOpen.groups?.[2]?.text ?? '') &&
-      /일정 1건 3,900원/.test(termsOpen.text ?? '') && /VAT가 포함된 금액/.test(termsOpen.text ?? '') && /Google Play에서 결제·해지·환불/.test(termsOpen.text ?? '') && /청약철회는 결제 후 7일 이내/.test(termsOpen.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(termsOpen.text ?? '') && /패스 복원/.test(termsOpen.text ?? '') &&
+      /일정 1건은 3,900원/.test(termsOpen.text ?? '') && /VAT가 포함된 금액/.test(termsOpen.text ?? '') && /Google Play에서 결제·해지·환불/.test(termsOpen.text ?? '') && /청약철회는 결제 후 7일 이내/.test(termsOpen.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(termsOpen.text ?? '') && /패스 복원/.test(termsOpen.text ?? '') &&
       (termsOpen.h ?? 0) >= 180 && (termsOpen.h ?? 999) <= 450 && Boolean(termsAfter) && termsAfter.open === true && (termsAfter.top ?? 9999) < (termsAfter.ctaTop ?? 0) + 1,
     termsOpen ? `open=${termsOpen.open} h=${termsOpen.h} groups=${termsOpen.groups?.map((g) => g.id.replace('pro-terms-group-', '') + ' ' + g.h + 'px/' + g.fs).join(' ')} · li ${termsOpen.liColor}/${termsOpen.liLh} group ${termsOpen.groupColor} · 끝까지 스크롤 뒤 ${termsAfter?.top}~${termsAfter?.bottom} ≤ CTA ${termsAfter?.ctaTop} · ${termsOpen.text.length}자` : '아코디언 없음',
   );

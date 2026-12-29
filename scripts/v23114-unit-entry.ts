@@ -117,7 +117,7 @@ check("④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약 �
   ok(unlocksAt > 0 && noteAt > unlocksAt && noteAt < pro.indexOf('data-testid="pro-terms-groups"'), 'pro-free-note 가 접이식 상세 안(약관 앞)에 있지 않다(v23.151)');
   const detailsAt = pro.indexOf('data-testid="pro-terms-accordion"');
   const details = pro.slice(detailsAt);
-  for (const fact of ['실결제 없이 이 기기에서만 30일 체험', '일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스 복원']) {
+  for (const fact of ['실결제 없이 이 기기에서만 30일 체험해요', '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스 복원']) {
     ok(details.includes(fact), `약관 사실이 빠졌다: ${fact}`);
   }
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
@@ -151,11 +151,11 @@ check("⑤ 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·�
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.157' && BUILD_TAG === 'v23.157', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.158' && BUILD_TAG === 'v23.158', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.157', pkg.version);
+  ok(pkg.version === '0.8.158', pkg.version);
   for (const name of ['verify:v23114:unit', 'verify:v23114', 'v23114-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

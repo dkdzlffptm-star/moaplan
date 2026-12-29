@@ -222,14 +222,14 @@ try {
     const note = await readNote();
     record(
       "②-1 390px — 페이월 CTA 고지 한 문장: 한 상자 안에 칩 '실결제 없음' + '누르면 바로 켜져요'(12.5px bold #6B4A08) · 보이는 '베타' 1곳 · 3,900원 1곳 · 경계 카드 아래 ≤ CTA 위",
-      Boolean(note.row && note.chip && note.note) && note.chip?.text === '실결제·자동 전환 없음' && note.note?.text === '누르면 바로 켜져요' && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgba(0, 0, 0, 0)' && note.beta === 1 && note.money === 1 && (note.glanceBottom ?? 9999) <= (note.ctaTop ?? 0) - 20 && note.scrollW <= 390,
+      Boolean(note.row && note.chip && note.note) && note.chip?.text === '실결제·자동 전환 없음' && note.note?.text .startsWith('누르면 바로 켜져요') && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgba(0, 0, 0, 0)' && note.beta === 1 && note.money === 1 && (note.glanceBottom ?? 9999) <= (note.ctaTop ?? 0) - 20 && note.scrollW <= 390,
       note.note ? `row "${note.row?.text}" bg=${note.row?.bg} h=${note.row?.h} · chip "${note.chip?.text}" · note "${note.note?.text}" fs=${note.note?.fs} w=${note.note?.weight} ${note.note?.color} · beta=${note.beta} money=${note.money} · glanceBottom ${note.glanceBottom} ≤ CTA ${note.ctaTop} · scrollW=${note.scrollW}` : '페이월 없음',
     );
     await shot(p, '04-paywall-cta-note-390');
     await p.setViewportSize({ width: 360, height: 800 });
     await p.waitForTimeout(350);
     const note360 = await readNote();
-    record('②-2 360px — CTA 고지 한 문장 유지 · 보이는 베타 1곳 · 3,900원 1곳 · 가로 넘침 0', Boolean(note360.note) && note360.note?.text === '누르면 바로 켜져요' && note360.beta === 1 && note360.money === 1 && note360.scrollW <= 360, note360.note ? `note "${note360.note?.text}" · beta=${note360.beta} money=${note360.money} scrollW=${note360.scrollW}` : '없음');
+    record('②-2 360px — CTA 고지 한 문장 유지 · 보이는 베타 1곳 · 3,900원 1곳 · 가로 넘침 0', Boolean(note360.note) && note360.note?.text .startsWith('누르면 바로 켜져요') && note360.beta === 1 && note360.money === 1 && note360.scrollW <= 360, note360.note ? `note "${note360.note?.text}" · beta=${note360.beta} money=${note360.money} scrollW=${note360.scrollW}` : '없음');
     await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForTimeout(300);
 

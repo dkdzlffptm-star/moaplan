@@ -1,10 +1,10 @@
 /**
- * v23.157 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 24탄(무료·웹).
+ * v23.158 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 24탄(무료·웹).
  *   ① 05h 새 오사카 일정(출발 D-20) + 랜드마크 1탭 직후 — 슬림 띠 '현재' 표기(travelbar-weather-now · 11px) · 한 줄 유지(cw=sw) · 지도 좌상단 해외 안내 칩 지구본(lucide-earth · plane 아님)
  *   ② 05 페이월 접힘 — '패스 복원 (정식 결제 후)' 힌트(11px) · 알약 68×32 · 메타 행 32px 유지 · 대화상자 509(390·360) · 가시 글자 < 400
  *   ③ 06a 마이(게스트 · 데모) — 데모 안내 '2 로그인은 데모에서 꺼져 있어요'(중복 숫자 '2단계' 0) · 1→2→3 순서 · 주 위계 data-backup-primary=save · 카드 bottom ≤ 844/800
  *   ④ 05 게스트 저장 시트(백업 확인) — 번호 배지 다이어트: 경로 줄 1/2·2/2 두 곳만(버튼 배지 0) · 단계 칩 유지 · 토큰 4회 · h ≤ 743 · 스크롤 0
- *   ⑤ 마이 버전 0.8.157 (v23.157) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.158 (v23.158) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23156
  */
@@ -271,7 +271,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.157' && PKG_TAG === 'v23.157' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.158' && PKG_TAG === 'v23.158' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -284,5 +284,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.157 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.158 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

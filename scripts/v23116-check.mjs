@@ -223,10 +223,10 @@ try {
     await openPlanMap(p, /오사카/);
     const ov = await p.evaluate(() => {
       const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), right: Math.round(r.right), href: el.getAttribute('href') ?? '' }; };
-      /* v23.157 ① 계약 갱신 — 해외는 도크의 '외부 지도 길찾기' 알약(googleRoute) 하나가 동선 전체 길찾기를 맡아, 같은 주소를 보여 주던 '지도 앱으로 구글' 줄과 풀폭 버튼을 걷었다. */
+      /* v23.158 ① 계약 갱신 — 해외는 도크의 '외부 지도 길찾기' 알약(googleRoute) 하나가 동선 전체 길찾기를 맡아, 같은 주소를 보여 주던 '지도 앱으로 구글' 줄과 풀폭 버튼을 걷었다. */
       return { row: document.querySelectorAll('[data-testid="map-directions-apps"]').length, rowText: document.querySelector('[data-testid="map-directions-apps"]')?.innerText?.replace(/\s+/g, ' ').trim() ?? '', naver: box('map-directions-app-naver'), google: box('map-directions-app-google'), ext: box('map-external-directions'), googleFull: document.querySelectorAll('[data-testid="map-google-route"]').length, scope: document.querySelector('[data-map-scope]')?.getAttribute('data-map-scope') ?? null, scrollW: document.documentElement.scrollWidth };
     });
-    record('③-d 해외 일정(오사카) v23.157 — 도크 알약 하나(외부 지도 길찾기 · 36px · googleRoute) · 지도 앱으로 줄 0 · 풀폭 구글맵 동선 버튼 0 · 공개 URL', ov.row === 0 && ov.naver === null && ov.google === null && ov.googleFull === 0 && Boolean(ov.ext) && ov.ext?.h === 36 && ov.ext?.text === '구글맵 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(ov.ext?.href ?? '') && ov.scope === 'overseas' && (ov.scrollW ?? 999) <= 390, `scope=${ov.scope} · row=${ov.row} · ext h=${ov.ext?.h} ${String(ov.ext?.href).slice(0, 46)} · googleFull=${ov.googleFull} · scrollW=${ov.scrollW}`);
+    record('③-d 해외 일정(오사카) v23.158 — 도크 알약 하나(외부 지도 길찾기 · 36px · googleRoute) · 지도 앱으로 줄 0 · 풀폭 구글맵 동선 버튼 0 · 공개 URL', ov.row === 0 && ov.naver === null && ov.google === null && ov.googleFull === 0 && Boolean(ov.ext) && ov.ext?.h === 36 && ov.ext?.text === '구글맵 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(ov.ext?.href ?? '') && ov.scope === 'overseas' && (ov.scrollW ?? 999) <= 390, `scope=${ov.scope} · row=${ov.row} · ext h=${ov.ext?.h} ${String(ov.ext?.href).slice(0, 46)} · googleFull=${ov.googleFull} · scrollW=${ov.scrollW}`);
     await ctx.close();
   }
 

@@ -75,7 +75,7 @@ const enterGuest = async (p) => {
     await p.waitForTimeout(2200);
   }
 };
-const NOTE = '누르면 바로 켜져요';
+const NOTE = '누르면 바로 켜져요 · 데모용';
 const CHIP = '실결제·자동 전환 없음';
 
 try {

@@ -111,10 +111,10 @@ check("⑤ 결제 상태 문구 통일 — '실결제 없음 · 30일 체험' �
   const pro = code('src/components/ProModal.tsx');
   ok(pro.includes('data-testid="pro-active-end-note"'), 'pro-active-end-note 가 없다');
   ok(pro.includes("'기간이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'"), '활성 카드 종료 후 동작 문구가 없다');
-  ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.'"), '약관 지금(베타) 종료 후 동작 문구가 없다');
+  ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'"), '약관 지금(베타) 종료 후 동작 문구가 없다');
   ok(pro.includes("tr('결제 없이 30일 체험 켜기', 'Start the 30-day trial')"), 'CTA 문구가 바뀌었다');
   ok(pro.includes("tr('실결제·자동 전환 없음', 'No charge · no auto-conversion')"), "칩 '실결제·자동 전환 없음' 이 바뀌었다");
-  ok(pro.includes("tr('실결제 없이 이 기기에서만 30일 체험.'"), '약관 실결제 없음 문구가 바뀌었다');
+  ok(pro.includes("tr('실결제 없이 이 기기에서만 30일 체험해요.'"), '약관 실결제 없음 문구가 바뀌었다');
   const pb = code('src/components/plan/PhotobookTab.tsx');
   ok(pb.includes("tr('베타 · 실결제 없음 · 30일 체험', 'Beta · no real payment · 30-day trial')") && !pb.includes('베타 체험 · 결제 없음'), '포토북 결제 상태 문구가 통일되지 않았다(v23.126 ⑤ 베타 포함)');
   const op = code('src/components/plan/OfflinePackSheet.tsx');
@@ -133,7 +133,7 @@ check("⑥ 폴백·추정 정보 상태 + 다음 행동 — 이동시간 근거(
   ok(rm.includes("en: 'Straight-line distance at 4 km/h walking — real routes may differ. Check the real route and time in a map app.'"), '이동시간 근거 en 문구가 없다');
   ok(rm.includes("trText('직선거리와 도보 시속 4km로 어림한 값이에요', 'Straight-line distance at 4 km/h walking')"), '핵심 제약 strong 문구가 유지되지 않았다');
   ok(rm.includes("trText('대중교통 경로는 계산하지 않아요', 'Transit routes are not computed')"), '대중교통 다음 행동 문구가 유지되지 않았다');
-  ok(rm.includes("'장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요'"), '1곳 힌트(상태+다음 행동)가 유지되지 않았다');
+  ok(rm.includes("'장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요'"), '1곳 힌트(상태+다음 행동)가 유지되지 않았다');
   ok(rm.includes('data-testid="map-external-directions"'), '외부 지도 길찾기 알약이 사라졌다');
   return 'eta 근거 = 어림값 상태 + 지도 앱 길찾기 다음 행동 · strong·알약 유지';
 });
@@ -142,11 +142,11 @@ check("⑥ 폴백·추정 정보 상태 + 다음 행동 — 이동시간 근거(
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.157' && BUILD_TAG === 'v23.157', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.158' && BUILD_TAG === 'v23.158', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.157', pkg.version);
+  ok(pkg.version === '0.8.158', pkg.version);
   for (const name of ['verify:v23120:unit', 'verify:v23120', 'v23120-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

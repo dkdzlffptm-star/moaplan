@@ -136,7 +136,7 @@ try {
       });
       record(
         `①-${w} 05h 핀 1곳 힌트를 카드 헤더 바로 아래로(v23.126 ①) — 첫 뷰포트 안(스크롤 0 · bottom ≤ 뷰포트) · 헤더 아래·지도 조작 바 위 · map-note 밖 · 12px brand-700 · role=note · 넘침 0`,
-        Boolean(H) && H?.text === '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요' && H?.fs === 12 && H?.color === 'rgb(22, 85, 186)' && H?.role === 'note' &&
+        Boolean(H) && H?.text === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && H?.fs === 12 && H?.color === 'rgb(22, 85, 186)' && H?.role === 'note' &&
           H?.inNote === false && H?.top >= H?.headBottom - 1 && H?.bottom <= (H?.barTop ?? 0) + 1 && (H?.bottom ?? 9999) <= (H?.vh ?? 844) && (H?.bottom ?? 9999) - (H?.top ?? 0) <= 36 &&
           (H?.right ?? 9999) <= w && (H?.scrollW ?? 999) <= w,
         H ? `"${H.text.slice(0, 28)}…" ${H.top}~${H.bottom} (헤더 ${H.headBottom} / 바 ${H.barTop} / 뷰포트 ${H.vh}) · 12px ${H.color} · inNote=${H.inNote} · scrollW=${H.scrollW}` : '1곳 힌트 없음',
@@ -303,9 +303,9 @@ try {
         return { h: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollH: dlg?.scrollHeight, clientH: dlg?.clientHeight, path: one('guest-sheet-backup-path'), help: one('guest-sheet-path-help'), steps: one('guest-sheet-steps'), next: one('guest-sheet-next-step'), backup: one('guest-sheet-backup'), spans, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `④-${w} 05-guest-save-sheet 단계별 안내(v23.157 ④ — 경로 줄 1/2·2/2 통일 · ::before 1·2 없음) — help 줄 0(자세히 보기로 이동) · 다음 단계 아래 · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
+        `④-${w} 05-guest-save-sheet 단계별 안내(v23.158 ④ — 경로 줄 1/2·2/2 통일 · ::before 1·2 없음) — help 줄 0(자세히 보기로 이동) · 다음 단계 아래 · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
         Boolean(S.path && !S.help && !S.next && S.backup) && S.spans.length === 2 &&
-          /* v23.157 ④ — ::before 1·2 그림 번호 → 경로 줄 1/2·2/2 통일 배지 */
+          /* v23.158 ④ — ::before 1·2 그림 번호 → 경로 줄 1/2·2/2 통일 배지 */
           S.spans[0].content === 'none' && S.spans[1].content === 'none' &&
           S.spans[0].text === '1/2 다운로드 › moaplan-backup-날짜.json' && S.spans[1].text === "2/2 마이 › '백업 파일에서 복원'" &&
           S.path?.text === "1/2 다운로드 › moaplan-backup-날짜.json 2/2 마이 › '백업 파일에서 복원'" &&

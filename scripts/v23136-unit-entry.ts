@@ -29,23 +29,23 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 05b 페이월 하단 정리 — v23.157 ② 계약 갱신: pro-footer-meta 는 가운데 정렬 패스 복원 하나(32px) · 아이폰 힌트·구분 점 제거(약관 불릿에 사실 유지) · CTA 고지 한 줄 유지', () => {
+check('① 05b 페이월 하단 정리 — v23.158 ② 계약 갱신: pro-footer-meta 는 가운데 정렬 패스 복원 하나(32px) · 아이폰 힌트·구분 점 제거(약관 불릿에 사실 유지) · CTA 고지 한 줄 유지', () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-footer-meta"/.test(pro), 'pro-footer-meta 행이 없다');
   const metaAt = pro.indexOf('data-testid="pro-footer-meta"');
   const meta = pro.slice(metaAt, metaAt + 2600);
-  ok(!/data-testid="pro-iphone-webapp-hint"/.test(meta), '아이폰 힌트가 메타 행에 남아 있다(v23.157 ②)');
+  ok(!/data-testid="pro-iphone-webapp-hint"/.test(meta), '아이폰 힌트가 메타 행에 남아 있다(v23.158 ②)');
   ok(/data-testid="pro-restore"/.test(meta), '패스 복원이 메타 행 안에 없다');
-  ok(!/max-\[380px\]:hidden/.test(meta) && !/text-ink-faint/.test(meta.slice(0, 400)), '구분 점이 남아 있다(v23.157 ②)');
+  ok(!/max-\[380px\]:hidden/.test(meta) && !/text-ink-faint/.test(meta.slice(0, 400)), '구분 점이 남아 있다(v23.158 ②)');
   ok(/min-h-\[32px\][^"]*after:-inset-y-1\.5/.test(meta), '복원 버튼 32px·44px 누름 띠가 아니다');
   ok(!/mt-1\.5 flex items-center justify-center gap-2/.test(pro), '옛 복원 단독 줄이 남아 있다(3층)');
   const noteAt = pro.indexOf('data-testid="pro-cta-note-row"');
   ok(noteAt > 0 && noteAt < metaAt, '고지 상자가 메타 행 위에 있지 않다');
   ok(/className="mt-1\.5 px-2 text-center"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'v23.144 고지 줄이 평평한 두 줄이 아니다');
-  for (const t of ["'실결제·자동 전환 없음'", "'누르면 바로 켜져요'", "'패스 복원'", "'아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.'", "'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음.'"]) {
+  for (const t of ["'실결제·자동 전환 없음'", "'누르면 바로 켜져요'", "'패스 복원'", "'아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.'", "'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'"]) {
     ok(pro.includes(t), `필수 문구가 빠졌다: ${t}`);
   }
-  ok(!/data-testid="pro-cta-after"/.test(pro), 'pro-cta-after 가 남아 있다(v23.157 ②)');
+  ok(!/data-testid="pro-cta-after"/.test(pro), 'pro-cta-after 가 남아 있다(v23.158 ②)');
   return 'pro-footer-meta = 패스 복원 하나(32px) · 아이폰 힌트·점·30일 줄 제거(약관 불릿에 사실 유지) · CTA 고지 한 줄';
 });
 
@@ -88,7 +88,7 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   ok(/^v23\.157$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.157', pkg.version);
+  ok(pkg.version === '0.8.158', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23136"/.test(scripts) && /"verify:v23136:unit"/.test(scripts) && /"v23136-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23136-live-shots.mjs'), 'v23136-live-shots 스크립트 파일이 없다');
