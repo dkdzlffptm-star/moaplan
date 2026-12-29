@@ -179,6 +179,12 @@ try {
     await p.waitForTimeout(400);
   }
   await p.waitForTimeout(500);
+  /* v23.160 ⑤ — 03d 는 05h(랜드마크 1탭 뒤)와 다른 화면으로 따로 촬영: 새 일정 직후(장소 0곳 · Day 1/2/3 탭) 긴 제목 헤더. */
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.waitForTimeout(300);
+  await shot(p, '03d-multi-title-390');
   if (await p.locator('[data-testid^="empty-landmark-chip-"]').count()) {
     await p.locator('[data-testid^="empty-landmark-chip-"]').first().click().catch(() => undefined);
     for (let i = 0; i < 60; i += 1) {
@@ -236,7 +242,7 @@ try {
       F.compact === '1' && (F.tbar?.h ?? 999) <= 40 && F.hasTime && F.hasRate && (F.rowH ?? 999) <= 28 && (F.header?.h ?? 0) >= 98 && (F.header?.h ?? 0) <= 120 && Boolean(F.banner) && (F.item?.t ?? 9999) <= 290 && (F.map?.t ?? 9999) <= 560 && F.scrollW <= w,
       `header ${F.header?.h} · tbar ${F.tbar?.h} compact=${F.compact} row=${F.rowH} · banner ${F.banner?.h} · first ${F.item?.t} · map ${F.map?.t} · scrollW=${F.scrollW}`,
     );
-    const wantStat = w === 390 ? '지도에 1곳' : '1곳';
+    const wantStat = '지도에 1곳'; /* v23.160 ① — 360px 에서도 머리말(지도에 / 총 )을 숨기지 않는다 */
     rec(
       `③-${w} 지도 카드 제목 말줄임 0 + 수치('${wantStat}' · aria '지도에 1곳') — 제목 clientWidth = scrollWidth(${F.title?.cw}/${F.title?.sw}) · 'Day 1 동선 지도'`,
       F.title?.text === 'Day 1 동선 지도' && F.title?.cw === F.title?.sw && F.stat?.text === wantStat && F.stat?.aria === '지도에 1곳' && F.scrollW <= w,
@@ -277,7 +283,6 @@ try {
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.waitForTimeout(250);
     const T = await p.evaluate(readTitle);
-    if (w === 390) await shot(p, '03d-multi-title-390');
     rec(
       `③-e-${w} 새 일정 긴 제목('오사카 2박 3일 먹방 & 감성 여행') — text-balance 2줄 [${T?.lines.join(' / ')}] · '여행' 외톨이 0 · cw=sw(${T?.cw}/${T?.sw}) · 넘침 0`,
       Boolean(T) && T?.text === LONG_TITLE && T?.lines.length === 2 && T?.lines[1] !== '여행' && (T?.lines[1] ?? '').split(/\s+/).length >= 2 && T?.cw === T?.sw && T?.ws === 'balance',
@@ -570,8 +575,10 @@ try {
     let betaVisible = null;
     if (dialog) { const clone = dialog.cloneNode(true); clone.querySelectorAll('details:not([open])').forEach((d) => d.remove()); betaVisible = ((clone.textContent ?? '').replace(/\s+/g, ' ').match(/베타/g) ?? []).length; }
     const cells = [...document.querySelectorAll('[data-testid="pro-pass-unlocks"] li')].map((li) => {
-      const row = li.classList.contains('h-6') ? li : li.querySelector(':scope > span');
-      return { text: (li.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(li.getBoundingClientRect().height), cw: row?.clientWidth ?? null, sw: row?.scrollWidth ?? null, jc: row ? getComputedStyle(row).justifyContent : null };
+      /* v23.160 ③ — 모든 칸이 '라벨 위 / 값 아래' 두 줄 칸이다. */
+      const spans = [...li.querySelectorAll(':scope > span')];
+      const label = spans[0]?.getBoundingClientRect(); const value = spans[1]?.getBoundingClientRect();
+      return { text: (li.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(li.getBoundingClientRect().height), cw: li.clientWidth, sw: li.scrollWidth, lines: spans.length, stacked: Boolean(label && value) && label.bottom <= value.top + 1 };
     });
     return {
       dialog: dr ? { t: Math.round(dr.top), b: Math.round(dr.bottom), h: Math.round(dr.height) } : null, visTextLen: visText.length, betaVisible,
@@ -604,10 +611,10 @@ try {
     const P = await readPay();
     await shot(p, w === 390 ? '05-paywall-boundary' : '05b-paywall-360-top');
     rec(
-      `④-${w} 05 페이월 기본(접힘) — 화살표 → 통일(AI 코스 2회 → 무제한 · 영수증 3장 → 무제한 · 포토북 30장 → 무제한) · '↑' 0 · 범례 '${P.legend}' · 칸 cw=sw(${P.cells.every((c) => c.cw === c.sw)}) · h ≤ ${w === 390 ? 510 : 526}(${P.dialog?.h}) · 가시 글자 < 400자(${P.visTextLen}자) · 접이식 1개 닫힘 · 가치 한 줄 기본 화면 · 중복 베타 고지 0 · 격자 5칸 24px · 베타 1 · 3,900원 1 · 넘침 0`,
-      Boolean(P.dialog) && P.arrowUp === 0 && P.legend === '무료 → 팀 패스' && P.cells.length === 5 && P.cells[0]?.text === 'AI 코스 2회 → 무제한' && P.cells[1]?.text === '영수증 3장 → 무제한' && P.cells[4]?.text === '포토북 사진 담기 30장 → 무제한' &&
-        P.cells.every((c) => c.cw === c.sw && c.h === 24) && P.cells.slice(0, 4).every((c) => c.jc === 'space-between') && P.cells[4]?.jc === 'center' &&
-        (P.dialog?.h ?? 999) <= (w === 390 ? 510 : 526) && P.visTextLen < 400 && P.details.length === 1 && P.details[0]?.id === 'pro-terms-accordion' && P.details[0]?.open === false && /견본 · 무료 비교 · 이용 안내/.test(P.details[0]?.summary ?? '') &&
+      `④-${w} 05 페이월 기본(접힘) — 화살표 → 통일(AI 코스 2회 → 무제한 · 정산 리포트 미리보기 → CSV·PDF · 포토북 30장 → 무제한) · '↑' 0 · 범례 '${P.legend}' · 칸 cw=sw(${P.cells.every((c) => c.cw === c.sw)}) · h ≤ ${w === 390 ? 560 : 576}(${P.dialog?.h}) · 가시 글자 < 410자(${P.visTextLen}자) · 접이식 1개 닫힘 · 가치 한 줄 기본 화면 · 중복 베타 고지 0 · 격자 5칸 두 줄 h 34 · 베타 1 · 3,900원 1 · 넘침 0`,
+      Boolean(P.dialog) && P.arrowUp === 0 && P.legend === '무료 → 팀 패스' && P.cells.length === 5 && P.cells[0]?.text === 'AI 코스 2회 → 무제한' && P.cells[1]?.text === '영수증 3장 → 무제한' && P.cells[2]?.text === '정산 리포트 미리보기 → CSV·PDF' && P.cells[3]?.text === '오프라인 팩 미리보기 → 저장·열람' && P.cells[4]?.text === '포토북 사진 담기 30장 → 무제한' &&
+        P.cells.every((c) => c.cw === c.sw && c.h === 34 && c.lines === 2 && c.stacked) &&
+        (P.dialog?.h ?? 999) <= (w === 390 ? 560 : 576) && P.visTextLen < 410 && P.details.length === 1 && P.details[0]?.id === 'pro-terms-accordion' && P.details[0]?.open === false && /견본 · 무료 비교 · 이용 안내/.test(P.details[0]?.summary ?? '') &&
         P.vsVisible === true && P.vsText === '카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지' && P.ctaAfter === false && P.iphoneHint === false && (P.free?.h ?? 99) <= 22 && P.betaVisible === 1 && P.money === 1 &&
         P.restore?.h === 32 && P.restoreHint?.text === '(정식 결제 후)' && P.meta?.text === '패스 복원 (정식 결제 후)' && P.meta?.h === 32 &&
         P.groupCenterOff !== null && Math.abs(P.groupCenterOff) <= 3 && P.overlap === false && P.gap === 6 && P.scrollW <= w &&
@@ -638,6 +645,16 @@ try {
   rec('④-390 스크롤 힌트 — 펼침 직후(맨 위) 스크롤이 남았을 때만 고정 CTA 바 안쪽 위에 \'아래로 더 보기 ▾\' 알약(12px · 본문 비가림) · 끝까지 내리면 사라짐',
     hintAtTop === true && hintState.hint === true && hintState.text === '아래로 더 보기 ▾' && hintState.insideFooter === true && (hintState.scrollGap ?? 0) > 24 && hintAfterBottom === false,
     `top hint=${hintAtTop} text="${hintState.text}" inFooter=${hintState.insideFooter} gap=${hintState.scrollGap} afterBottom=${hintAfterBottom}`);
+  /* v23.160 ⑤ — 05d 약관 펼침(맨 아래)을 라이브 기준으로 촬영(고지에 '데모용' 없음). */
+  await shot(p, '05d-paywall-terms-open');
+  const liveTerms = await p.evaluate(() => {
+    const d = document.querySelector('[role="dialog"]');
+    const note = d?.querySelector('[data-testid="pro-beta-note"]');
+    const dlg = d; const r = dlg?.getBoundingClientRect();
+    return { betaNote: (note?.innerText ?? '').replace(/\s+/g, ' ').trim(), h: r ? Math.round(r.height) : null, demo: /데모용/.test(note?.innerText ?? '') };
+  });
+  rec('④-390 05d 약관 펼침(라이브) — 고지 \'누르면 바로 켜져요\'(데모용 0 · 실서버 화면) · 대화상자 743 · 맨 아래까지 내려 약관 12불릿·데이터·복원 보임',
+    /누르면 바로 켜져요/.test(liveTerms.betaNote) && liveTerms.demo === false && liveTerms.h === 743, `note "${liveTerms.betaNote}" h=${liveTerms.h} demo=${liveTerms.demo}`);
   await p.evaluate(() => { const dlg = document.querySelector('[role="dialog"]'); if (dlg) dlg.scrollTop = 0; });
   await p.waitForTimeout(300);
   const facts = ['실결제 없이 이 기기에서만 30일 체험해요.', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.', '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', '웹앱이라 스토어 결제는 아직 없어요.', '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', '총무 1명 결제로 일행 최대 10명이 함께 써요.', '안드로이드는 Google Play에서 결제·해지·환불을 처리해요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도'];

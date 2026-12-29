@@ -1,0 +1,30 @@
+import sharp from 'sharp';
+import { mkdirSync, existsSync } from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+/* v23.160 — RAW 입력 경로 고정: v23160-live/raw (라이브 18 + 데모 보조 4 = 22장 중 대표 20장 전달) */
+const RAW = path.join(ROOT, 'qa-results/v23160-live/raw');
+const ONE = path.join(ROOT, 'qa-results/v23160-live-1x');
+mkdirSync(ONE, { recursive: true });
+const S390 = [
+  '00-home', '05h-landmark-followup', '03-map-basic', '03d-multi-title-390', '03-map-multi-390',
+  '05-paywall-boundary', '05b-paywall-example', '06a-me-top', '05-guest-save-sheet', '05c-sample-report',
+  '04b-home-density', '04b-home-backup-login', '06-me-version',
+  'demo-01-paywall-open-390', '05d-paywall-terms-open', 'demo-02-me-backup-flow-123-390', '03-map-bottom-390',
+];
+const S360 = ['05h-landmark-followup-360', '05b-paywall-360-top', '03-map-multi-360'];
+for (const name of S390) {
+  const src = path.join(RAW, `${name}.png`);
+  if (!existsSync(src)) { console.log('MISSING', name); continue; }
+  const dst = path.join(ONE, `${name}_390x844.png`);
+  const info = await sharp(src).resize({ width: 390 }).png({ compressionLevel: 9 }).toFile(dst);
+  console.log(name, info.width + 'x' + info.height, info.size);
+}
+for (const name of S360) {
+  const src = path.join(RAW, `${name}.png`);
+  if (!existsSync(src)) { console.log('MISSING', name); continue; }
+  const dst = path.join(ONE, `${name}_360x800.png`);
+  const info = await sharp(src).resize({ width: 360 }).png({ compressionLevel: 9 }).toFile(dst);
+  console.log(name, info.width + 'x' + info.height, info.size);
+}

@@ -1,0 +1,258 @@
+diff --git a/package.json b/package.json
+index bb35377..a7f5665 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.159",
++  "version": "0.8.160",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -454,7 +454,10 @@
+     "v23158-live-shots": "node scripts/v23158-live-shots.mjs",
+     "verify:v23159:unit": "node_modules/.bin/esbuild scripts/v23159-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23159-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23159-unit.mjs qa-results/v23159-unit.json",
+     "verify:v23159": "node scripts/v23159-check.mjs",
+-    "v23159-live-shots": "node scripts/v23159-live-shots.mjs"
++    "v23159-live-shots": "node scripts/v23159-live-shots.mjs",
++    "verify:v23160:unit": "node_modules/.bin/esbuild scripts/v23160-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23160-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23160-unit.mjs qa-results/v23160-unit.json",
++    "verify:v23160": "node scripts/v23160-check.mjs",
++    "v23160-live-shots": "node scripts/v23160-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index caac983..4b9ac03 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.159';
++const VERSION = 'moaplan-v23.160';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index c03d200..b5c0682 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -308,41 +308,50 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                 <span className="rounded-[5px] bg-brand-50 px-1 font-extrabold leading-4 text-brand-700 ring-1 ring-brand-200">{tr('팀 패스', 'Team Pass')}</span>
+               </p>
+             </div>
+-            <ul className="mt-0.5 grid grid-cols-2 gap-x-2 gap-y-[2px] text-[12px]">
+-              <li className="flex h-6 items-center justify-between gap-1 px-1">
+-                <span className="truncate font-semibold text-ink-soft">{tr('AI 코스', 'AI course')}</span>
+-                <span className="shrink-0">
+-                  <span className="font-bold text-ink-soft">{tr('2회 →', '2 →')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
++            {/* v23.160 ③ — 05b 비교표 2열 리듬·화살표 통일: 모든 칸을 '라벨(위) / 무료 → 팀 패스 값(아래)' 두 줄 칸으로 맞춘다.
++                - 정산 리포트·오프라인 팩에도 무료 측 상태('미리보기 →')와 화살표가 생겼다(Gemini: 무료 표기·화살표 누락).
++                - 홀수였던 포토북 칸을 두 열을 다 쓰는 가운데 한 줄에서 같은 모양의 칸으로 옮겼다(Gemini: 2열 리듬 끊김).
++                문구·색·순서는 그대로이고, 두 줄이라 좁은 칸에서도 넘침이 없다. */}
++            <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[12px]">
++              <li className="px-1">
++                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('AI 코스', 'AI course')}</span>
++                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
++                  <span className="font-bold text-ink-soft">{tr('2회 →', '2 →')}</span>{' '}
++                  <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+                 </span>
+               </li>
+-              <li className="flex h-6 items-center justify-between gap-1 px-1">
+-                <span className="truncate font-semibold text-ink-soft">{tr('영수증', 'Receipts')}</span>
+-                <span className="shrink-0">
+-                  <span className="font-bold text-ink-soft">{tr('3장 →', '3 →')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
++              <li className="px-1">
++                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('영수증', 'Receipts')}</span>
++                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
++                  <span className="font-bold text-ink-soft">{tr('3장 →', '3 →')}</span>{' '}
++                  <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+                 </span>
+               </li>
+               <li
+-                className="flex h-6 items-center justify-between gap-1 px-1"
++                className="px-1"
+                 title={tr('무료는 미리보기까지 · 팀 패스는 CSV·PDF·복사', 'Preview for free · CSV·PDF·copy with a pass')}
+               >
+-                <span className="truncate font-semibold text-ink-soft">{tr('정산 리포트', 'Report')}</span>
+-                <span className="shrink-0 font-extrabold text-brand-700">{tr('CSV·PDF', 'CSV·PDF')}</span>
++                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('정산 리포트', 'Report')}</span>
++                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
++                  <span className="font-bold text-ink-soft">{tr('미리보기 →', 'Preview →')}</span>{' '}
++                  <span className="font-extrabold text-brand-700">{tr('CSV·PDF', 'CSV·PDF')}</span>
++                </span>
+               </li>
+               <li
+-                className="flex h-6 items-center justify-between gap-1 px-1"
++                className="px-1"
+                 title={tr('무료는 미리보기까지 · 팀 패스는 저장·열람', 'Preview for free · save·view with a pass')}
+               >
+-                <span className="truncate font-semibold text-ink-soft">{tr('오프라인 팩', 'Offline')}</span>
+-                <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
++                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('오프라인 팩', 'Offline')}</span>
++                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
++                  <span className="font-bold text-ink-soft">{tr('미리보기 →', 'Preview →')}</span>{' '}
++                  <span className="font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
++                </span>
+               </li>
+-              <li className="col-span-2" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
+-                {/* v23.151 ② — 2열 5칸 리듬: 마지막 홀수 칸은 두 열에 걸쳐 라벨과 값이 좌우 끝으로 멀어지던 것을
+-                    가운데 정렬 한 줄로 묶어 시선 이동을 없앤다(라벨·값·24px 높이·문구는 그대로). */}
+-                <span className="flex h-6 items-center justify-center gap-1.5 px-1">
+-                  <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
+-                  <span className="shrink-0">
+-                    <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+-                  </span>
++              <li className="px-1" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
++                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
++                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
++                  <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span>{' '}
++                  <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+                 </span>
+               </li>
+             </ul>
+@@ -475,8 +484,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+ 
+       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다.
+           v23.106 ① — 360px 아코디언 펼침에서 답답하다는 지적: 스크롤 본문 아래 여유를 mt-3→mt-4 로 넓히고,
+-          고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다. */}
+-      <div className="sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5">
++          고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다.
++          v23.160 ③ — 위쪽 본문이 고정 CTA 띠 경계에서 글자 중간이 수평으로 잘려 보이던 것('정식 출시 후' 절단 · Gemini)을
++          띠 바로 위 20px 페이드(−top-5 그라데이션)로 덮는다. 더 내려갈 내용이 있을 때(hasMoreBelow)만 보인다. */}
++      <div className={`sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5 ${hasMoreBelow ? 'before:pointer-events-none before:absolute before:inset-x-0 before:-top-5 before:h-5 before:bg-gradient-to-t before:from-white before:to-transparent before:content-\[\'\']' : ''}`}>
+         {/* v23.159 ⑤ — 펼친 내용이 화면 아래로 더 이어질 때만 보이는 스크롤 힌트(끝까지 내리면 사라진다).
+             본문을 가리지 않도록 고정 CTA 바 안쪽 맨 위에 한 줄로 둔다. */}
+         {hasMoreBelow && (
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index 047cd34..5e41ff8 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -806,7 +806,9 @@ export function SettingsScreen({
+                 <h2 className="truncate text-[18px] font-extrabold tracking-[-0.02em] text-white">{user.name}</h2>
+                 {/* v23.143 — 흰 20% 반투명 칩은 헤더 밝은 끝(#175FD6) 위에서 흰 글씨 3.93:1 → 흰 10%(4.77:1 ≥ AA)로 낮춰 합성 대비를 맞춘다. */}
+                 {user.is_guest ? (
+-                  <span className="chip bg-white/10 text-white">{t('me.guest')}</span>
++                  /* v23.160 ④ — 데모 기본 게스트 이름이 '게스트'라 바로 옆 칩 '게스트'가 같은 말을 두 번 했다(demo-02).
++                      이름이 이미 '게스트'면 칩을 거둔다 — 실서버의 '게스트6780' 처럼 이름이 다를 때만 붙인다. */
++                  user.name.trim() !== t('me.guest') ? <span className="chip bg-white/10 text-white">{t('me.guest')}</span> : null
+                 ) : (
+                   <ShieldCheck size={14} className="text-white/90" />
+                 )}
+@@ -848,8 +850,14 @@ export function SettingsScreen({
+                 data-testid="me-stats-note"
+               >
+                 {tr(
+-                  `예시 일정 ${stats.samplePlans}개(장소 ${stats.sampleItems}곳)는 빼고 셌어요`,
+-                  `Sample plans (${stats.samplePlans} · ${stats.sampleItems} places) are left out`,
++                  /* v23.160 ④ — 데모 예시 3개(장소 29곳) vs 실서버 2개(장소 9곳) — 빌드마다 시드가 다르므로 데모에는 '데모'를 붙여
++                     같은 화면 두 빌드의 숫자가 엇갈린 것처럼 읽히지 않게 한다. */
++                  dataMode === 'demo'
++                    ? `데모 예시 일정 ${stats.samplePlans}개(장소 ${stats.sampleItems}곳)는 빼고 셌어요`
++                    : `예시 일정 ${stats.samplePlans}개(장소 ${stats.sampleItems}곳)는 빼고 셌어요`,
++                  dataMode === 'demo'
++                    ? `Demo sample plans (${stats.samplePlans} · ${stats.sampleItems} places) are left out`
++                    : `Sample plans (${stats.samplePlans} · ${stats.sampleItems} places) are left out`,
+                 )}
+               </p>
+             )}
+@@ -872,7 +880,9 @@ export function SettingsScreen({
+               {backupGuestLine && (
+                 <p className="mt-0.5 break-keep text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-backup-guest-line">
+                   {dataMode === 'demo'
+-                    ? tr('게스트 일정: 백업 저장 → 여기서 복원 (로그인은 데모에서 꺼져 있어요)', 'Guest plans: save backup → restore here (sign-in is off in this demo)')
++                    /* v23.160 ④ — 데모에서는 2단계 버튼이 '로그인은 데모에서 꺼져 있어요'를 이미 말한다. 같은 문장을 첫 줄 괄호로
++                       또 쓰던 중복을 걷고, 데모 줄은 '백업 저장 → 여기서 복원'만 남긴다(demo-02 Gemini 지적). */
++                    ? tr('게스트 일정: 백업 저장 → 여기서 복원', 'Guest plans: save backup → restore here')
+                     : tr('게스트 일정: 백업 저장 → 로그인 → 여기서 복원', 'Guest plans: save backup → sign in → restore here')}
+                 </p>
+               )}
+@@ -1447,6 +1457,7 @@ export function SettingsScreen({
+             icon={<Copy size={17} />}
+             label={t('me.copyEmail')}
+             value={tr('탭해서 복사', 'Tap to copy')}
++            trailing="none"
+             onClick={async () => {
+               const ok = await copyText('dkdzlffptm@gmail.com');
+               toast.show(ok ? t('me.emailCopied') : t('share.copyFail'), ok ? 'success' : 'error');
+@@ -1973,6 +1984,7 @@ function MenuRow({
+   onClick,
+   danger,
+   testId,
++  trailing = 'chevron',
+ }: {
+   icon: React.ReactNode;
+   label: string;
+@@ -1981,13 +1993,15 @@ function MenuRow({
+   onClick: () => void;
+   danger?: boolean;
+   testId?: string;
++  /** v23.160 ② — 페이지가 열리지 않고 제자리에서 끝나는 행(이메일 복사)은 이동용 꺾쇠를 붙이지 않는다. */
++  trailing?: 'chevron' | 'none';
+ }) {
+   return (
+     <button type="button" onClick={onClick} data-testid={testId} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F7F8FA]">
+       <span className={danger ? 'text-[#B92F2F]' : 'text-ink-mute'}>{icon}</span>
+       <span className={`flex-1 text-[13.5px] font-semibold ${danger ? 'text-[#B92F2F]' : 'text-ink'}`}>{label}</span>
+       {value && <span className={valueClassName}>{value}</span>}
+-      <ChevronRight size={16} className="text-ink-faint" />
++      {trailing === 'chevron' && <ChevronRight size={16} className="text-ink-faint" />}
+     </button>
+   );
+ }
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 65e7d0f..0758584 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -612,17 +612,16 @@ export function RouteMap({
+                 : `${trText('총', 'Total')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`
+             }
+           >
+-            {/* v23.151 ② — 360px 에서 제목 'Day 1 동선 지도' 가 '…동선…' 으로 잘리던 것(전 실측 81px 필요 · 73px 제공).
+-                좁은 폭(<380px)에서는 수치 앞 머리말('지도에 '/'총 ')만 숨겨 제목에 자리를 준다 —
+-                '· 1곳' · '· 3.2km' 로 읽히고, 같은 문장은 aria-label 이 온전히 읽는다. 390px 이상은 그대로. */}
++            {/* v23.160 ① — 390px '총 753m' vs 360px '753m' 표기 불일치 해소: 좁은 폭(<380px)에서도 머리말('총 '/'지도에 ')을 숨기지 않는다.
++                대신 그 자리를 '지도에서 추가' 버튼의 좁은 라벨('추가')이 내어 준다 — 제목 'Day 1 동선 지도' 는 두 폭 모두 81/81 로 잘리지 않는다. */}
+             {located.length < 2 ? (
+               <>
+-                <span className="hidden min-[380px]:inline">{trText('지도에 ', '')}</span>
++                <span data-testid="route-map-stat-prefix">{trText('지도에 ', '')}</span>
+                 {located.length === 1 ? trText('1곳', '1 on map') : trText(`${located.length}곳`, `${located.length} on map`)}
+               </>
+             ) : (
+               <>
+-                <span className="hidden min-[380px]:inline">{trText('총 ', 'Total ')}</span>
++                <span data-testid="route-map-stat-prefix">{trText('총 ', 'Total ')}</span>
+                 {totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}
+               </>
+             )}
+@@ -638,8 +637,10 @@ export function RouteMap({
+               aria-label={trText('지도에서 장소 고르기', 'Pick a place on the map')}
+             >
+               <Plus size={13} strokeWidth={2.5} className="shrink-0" />
+-              {/* '무엇을' 추가하는지 드러나게 — 지도에서 장소를 고른다(v23.29). */}
+-              {trText('지도에서 추가', 'Add on map')}
++              {/* '무엇을' 추가하는지 드러나게 — 지도에서 장소를 고른다(v23.29).
++                  v23.160 ① — 360px 에서는 머리말('총 ')과 제목을 함께 넣도록 라벨을 '추가' 로 줄인다(읽는 이름은 그대로). */}
++              <span className="max-[380px]:hidden">{trText('지도에서 추가', 'Add on map')}</span>
++              <span className="hidden max-[380px]:inline">{trText('추가', 'Add')}</span>
+             </button>
+           )}
+           <button
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 4a74b3e..36d2741 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.159';
+-export const BUILD_TAG = 'v23.159';
++export const APP_VERSION = '0.8.160';
++export const BUILD_TAG = 'v23.160';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;
