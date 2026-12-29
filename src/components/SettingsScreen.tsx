@@ -808,7 +808,7 @@ export function SettingsScreen({
                 {user.is_guest ? (
                   /* v23.160 ④ — 데모 기본 게스트 이름이 '게스트'라 바로 옆 칩 '게스트'가 같은 말을 두 번 했다(demo-02).
                       이름이 이미 '게스트'면 칩을 거둔다 — 실서버의 '게스트6780' 처럼 이름이 다를 때만 붙인다. */
-                  user.name.trim() !== t('me.guest') ? <span className="chip bg-white/10 text-white">{t('me.guest')}</span> : null
+                  !['게스트', 'Guest'].includes(user.name.trim()) ? <span className="chip bg-white/10 text-white">{t('me.guest')}</span> : null
                 ) : (
                   <ShieldCheck size={14} className="text-white/90" />
                 )}
@@ -1413,6 +1413,9 @@ export function SettingsScreen({
                       : tr('클라우드 동기화됨', 'Cloud sync on')
                     : modeLabel
                 }
+                /* v23.161 ① — 이 행은 상세 화면으로 가지 않고 제자리에서 설명 토스트만 띄운다('앱 버전' 행도 정적 값).
+                   이동을 뜻하는 꺾쇠(>)를 빼 고객센터 복사 줄(v23.160 ②)과 같은 규칙으로 맞춘다. */
+                trailing="none"
                 onClick={() =>
                   toast.show(
                     dataMode === 'demo'
@@ -1432,6 +1435,8 @@ export function SettingsScreen({
                 valueClassName="text-[12.5px] font-semibold text-ink-soft"
                 onClick={() => undefined}
                 testId="me-version-row"
+                /* v23.161 ① — 앱 버전은 정적 표시(눌러도 이동 없음) → 꺾쇠 없음. */
+                trailing="none"
               />
             </div>
           )}
@@ -1500,7 +1505,7 @@ export function SettingsScreen({
           )}
           <MenuRow icon={<UserRound size={17} />} label={t('me.logout')} onClick={logout} testId="me-logout-row" />
           <Divider />
-          <MenuRow icon={<Trash2 size={17} />} label={t('me.deleteAccount')} danger onClick={openDelete} />
+          <MenuRow icon={<Trash2 size={17} />} label={user.is_guest ? t('me.deleteGuestAccount') : t('me.deleteAccount')} danger onClick={openDelete} />
         </section>
 
         {/* v23.84 ③ — 데모 안내도 중요 고지라 12px ink-soft 로 올린다. */}
@@ -1889,7 +1894,7 @@ export function SettingsScreen({
       <Modal
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        label={tr('회원 탈퇴', 'Delete account')}
+        label={user.is_guest ? t('me.deleteGuestTitle') : tr('회원 탈퇴', 'Delete account')}
         dismissable={!deleting}
       >
         {step === 1 ? (
@@ -1898,7 +1903,11 @@ export function SettingsScreen({
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFECEE] text-[#B92F2F]">
                 <AlertTriangle size={20} />
               </span>
-              <h2 className="text-[17px] font-bold text-ink">{tr('회원 탈퇴 전 확인해 주세요', 'Please read before deleting your account')}</h2>
+              <h2 className="text-[17px] font-bold text-ink">
+                {user.is_guest
+                  ? tr('게스트 데이터 삭제 전 확인해 주세요', 'Please read before deleting guest data')
+                  : tr('회원 탈퇴 전 확인해 주세요', 'Please read before deleting your account')}
+              </h2>
             </div>
             <ul className="mt-3 space-y-1.5 rounded-xl bg-[#FFF7F7] p-3 text-[12px] leading-relaxed text-[#8A2B2B]">
               <li>· {tr(`내 일정 ${stats.plans}개와 장소 ${stats.items}곳이 모두 삭제돼요.`, `All ${stats.plans} plans and ${stats.items} places are deleted.`)}</li>
@@ -1914,7 +1923,9 @@ export function SettingsScreen({
                 onChange={(e) => setAgreed(e.target.checked)}
               />
               <span className="text-[12px] leading-relaxed text-ink-soft">
-                {tr('위 내용을 확인했고, 계정과 모든 데이터가 영구 삭제되는 것에 동의합니다.', 'I understand the above and agree to permanently delete my account and all data.')}
+                {user.is_guest
+                  ? tr('위 내용을 확인했고, 게스트 데이터와 임시 계정이 영구 삭제되는 것에 동의합니다.', 'I understand the above and agree to permanently delete this guest data and temporary account.')
+                  : tr('위 내용을 확인했고, 계정과 모든 데이터가 영구 삭제되는 것에 동의합니다.', 'I understand the above and agree to permanently delete my account and all data.')}
               </span>
             </label>
             <div className="mt-4 flex gap-2">
@@ -1936,12 +1947,12 @@ export function SettingsScreen({
             <h2 className="text-[17px] font-bold text-ink">{tr('마지막 확인이에요', 'One last check')}</h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">
               {tr('계정을 영구 삭제하려면 아래에', 'To delete your account for good, type')}{' '}
-              <strong className="text-[#B92F2F]">{tr('탈퇴', 'DELETE')}</strong>{' '}
+              <strong className="text-[#B92F2F]">{user.is_guest ? tr('삭제', 'DELETE') : tr('탈퇴', 'DELETE')}</strong>{' '}
               {tr('를 입력해 주세요.', 'below.')}
             </p>
             <input
               className="input mt-3"
-              placeholder={tr('탈퇴', 'DELETE')}
+              placeholder={user.is_guest ? tr('삭제', 'DELETE') : tr('탈퇴', 'DELETE')}
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
               autoComplete="off"
@@ -1952,11 +1963,11 @@ export function SettingsScreen({
               </button>
               <button
                 type="button"
-                disabled={confirmText.trim() !== '탈퇴' || deleting}
+                disabled={confirmText.trim() !== (user.is_guest ? tr('삭제', 'DELETE') : tr('탈퇴', 'DELETE')) || deleting}
                 onClick={doDelete}
                 className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:opacity-40"
               >
-                <Trash2 size={15} /> {deleting ? '삭제 중…' : '계정 영구 삭제'}
+                <Trash2 size={15} /> {deleting ? '삭제 중…' : user.is_guest ? tr('게스트 데이터 영구 삭제', 'Delete guest data for good') : tr('계정 영구 삭제', 'Delete account for good')}
               </button>
             </div>
           </div>

@@ -635,6 +635,10 @@ export function HomeScreen({
   const ownPlanCount = (plans ?? []).length - samplePlanCount;
   const ownUpcomingCount = allGroups.upcoming.filter((p) => !isStarterPlan(p)).length;
   const statsMode: 'own' | 'sample' | 'empty' = ownPlanCount > 0 ? 'own' : samplePlanCount > 0 ? 'sample' : 'empty';
+  /* v23.161 ② — 홈 통계 중복 정리: 다가오는 수 = 전체 수면 '다가오는 일정 1개 · 전체 1개' 대신 '다가오는 일정 1개'로 한 번만 적는다(다를 때만 둘 다). */
+  const statsUpcoming = statsMode === 'own' ? ownUpcomingCount : upcomingCount;
+  const statsTotal = statsMode === 'own' ? ownPlanCount : (plans?.length ?? 0);
+  const statsDedup = statsUpcoming === statsTotal;
   /** 일정이 하나라도 있는지 — 첫 사용자에게만 시작 카드를 목록 위에 크게 보여 준다. */
   const hasAnyPlan = (plans ?? []).length > 0;
   /** v23.75 ① — 예시(시드) 일정만 둘러보는 중인 첫 방문 게스트인지. 큰 백업 카드는 내 일정이 생겼을 때만. */
@@ -729,16 +733,20 @@ export function HomeScreen({
           */}
           <div className="flex items-center justify-between gap-2 text-[12.5px] leading-4 text-ink-mute" data-testid="home-date-row">
             <p className="shrink-0 font-medium">{formatDay(todayISO())}</p>
-            <p className="min-w-0 truncate text-right" data-testid="home-stats" data-mode={statsMode}>
+            <p className="min-w-0 truncate text-right" data-testid="home-stats" data-mode={statsMode} data-dedup={statsDedup ? '1' : '0'}>
               {statsMode === 'sample' ? (
                 tr('예시 일정 {n}개', '{n} sample plans', { n: samplePlanCount })
               ) : (
                 <>
-                  {t('home.statsPrefix')}
-                  <span className="font-bold text-brand">
-                    {statsMode === 'own' ? ownUpcomingCount : upcomingCount}
-                  </span>
-                  {t('home.statsSuffix', { total: statsMode === 'own' ? ownPlanCount : (plans?.length ?? 0) })}
+                  {statsDedup ? (
+                    tr('다가오는 일정 {n}개', 'Upcoming {n}', { n: statsUpcoming })
+                  ) : (
+                    <>
+                      {t('home.statsPrefix')}
+                      <span className="font-bold text-brand">{statsUpcoming}</span>
+                      {t('home.statsSuffix', { total: statsTotal })}
+                    </>
+                  )}
                   {statsMode === 'own' && samplePlanCount > 0 && (
                     <span data-testid="home-stats-sample">
                       {tr(' · 예시 {n}개', ' · {n} sample', { n: samplePlanCount })}

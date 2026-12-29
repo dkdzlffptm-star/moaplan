@@ -1,5 +1,5 @@
 /**
- * v23.160 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
+ * v23.161 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
  *   ① 05h 헤더 여행 모드 비행기 토글 시각 분리 — 해외(여행 모드 켜짐): data-on=true · 옅은 브랜드 틴트(bg rgb(238,245,255) · ring brand-200) · 비행기 rgb(22,85,186)
  *      국내(꺼짐): data-on=false · 흰 바탕(rgb(255,255,255)) · 비행기 ink-mute rgb(87,99,114) · role=switch[aria-label=여행 모드] · 70×32 · 목적지 ≥ 240(390)/180(360) · 넘침 0
  *      지도 1곳 알약 '구글맵에서 보기' 아이콘 = ArrowUpRight(lucide-arrow-up-right ↗) · 구간 칩은 CornerUpRight 유지
@@ -9,7 +9,7 @@
  *      1·3단계 그리드 아래 · 하단 불릿 위 · 주 버튼 위계 유지(save 브랜드 채움 · restore brand-50 · data-backup-primary=save) · 카드 bottom ≤ 844
  *   ④ 05 게스트 저장 시트(백업 확인 상태) 압축 — '마지막 백업' 줄 0 · '파일이 없으면 다시 저장' 링크 0 · '파일 저장 확인됨 · 날짜' 1 · 다시 저장 주 버튼 1 · h ≤ 743
  *      04b 홈 하단 용어 '백업 파일 저장'(aria '백업 파일 저장 — 마이페이지에서') · '백업 내보내기' 0 · 32px 이상
- *   ⑤ 마이 버전 0.8.160 (v23.160) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.161 (v23.161) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23154
  */
@@ -263,7 +263,7 @@ try {
       '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.',
       '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.',
       '총무 1명 결제로 일행 최대 10명이 함께 써요.',
-      '안드로이드는 Google Play에서 결제·해지·환불을 처리해요.',
+      '안드로이드는 Google Play에서 결제와 환불을 처리해요.',
       '청약철회는 결제 후 7일 이내에 요청할 수 있어요.',
       '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
       '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).',
@@ -390,7 +390,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.160' && PKG_TAG === 'v23.160' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.161' && PKG_TAG === 'v23.161' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -403,5 +403,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.160 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.161 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

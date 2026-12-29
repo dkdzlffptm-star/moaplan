@@ -943,7 +943,7 @@ try {
     "⑦-2 라이브 05b — '자세한 이용 안내' 펼침: 지금 (베타) / 정식 출시 후 / 데이터·복원 3묶음(12px · 불릿 7줄 제거) · 약관 사실 유지 · h ≤ 280 · 06 컷(맨 위 상태)과 구분 · 가로 넘침 0",
     Boolean(termsOpen) && termsOpen.open === true && termsOpen.groups?.length === 3 && termsOpen.groups.every((g) => g.fs === 12) &&
       /^지금 \(베타\)/.test(termsOpen.groups?.[0]?.text ?? '') && /^정식 출시 후/.test(termsOpen.groups?.[1]?.text ?? '') && /^데이터 · 복원/.test(termsOpen.groups?.[2]?.text ?? '') &&
-      /일정 1건은 3,900원/.test(termsOpen.text ?? '') && /VAT가 포함된 금액/.test(termsOpen.text ?? '') && /Google Play에서 결제·해지·환불/.test(termsOpen.text ?? '') && /청약철회는 결제 후 7일 이내/.test(termsOpen.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(termsOpen.text ?? '') && /패스 복원/.test(termsOpen.text ?? '') &&
+      /일정 1건은 3,900원/.test(termsOpen.text ?? '') && /VAT가 포함된 금액/.test(termsOpen.text ?? '') && /Google Play에서 결제와 환불/.test(termsOpen.text ?? '') && /청약철회는 결제 후 7일 이내/.test(termsOpen.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(termsOpen.text ?? '') && /패스 복원/.test(termsOpen.text ?? '') &&
       (termsOpen.h ?? 0) >= 180 && (termsOpen.h ?? 999) <= 280 && Boolean(termsAfter) && termsAfter.open === true && (termsAfter.top ?? 9999) < (termsAfter.ctaTop ?? 0) + 1,
     termsOpen ? `open=${termsOpen.open} h=${termsOpen.h} groups=${termsOpen.groups?.map((g) => g.id.replace('pro-terms-group-', '') + ' ' + g.h + 'px/' + g.fs).join(' ')} · 끝까지 스크롤 뒤 ${termsAfter?.top}~${termsAfter?.bottom} ≤ CTA ${termsAfter?.ctaTop} · ${termsOpen.text.length}자` : '아코디언 없음',
   );

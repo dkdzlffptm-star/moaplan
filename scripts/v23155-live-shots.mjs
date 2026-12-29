@@ -1,6 +1,6 @@
 /**
- * v23.160 라이브 검사 (모아플랜 디자인·UI 개편 23탄 — 06a 1→2→3 동선 + Google G·카카오 · 페이월 → 통일 + 베타 문맥 · 여행 모드 지구본 + 헤더 제목 balance · 저장 시트 번호 1/2·2/2 통일 — 무료·웹).
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.160 / v23.160 / moaplan-v23.160
+ * v23.161 라이브 검사 (모아플랜 디자인·UI 개편 23탄 — 06a 1→2→3 동선 + Google G·카카오 · 페이월 → 통일 + 베타 문맥 · 여행 모드 지구본 + 헤더 제목 balance · 저장 시트 번호 1/2·2/2 통일 — 무료·웹).
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.161 / v23.161 / moaplan-v23.161
  *   ② 00-home — 게스트 홈 · 목적 한 줄 · 샘플 일정 카드 · 넘침 0
  *   ③ 05h 해외 상세(새 오사카 일정 · 랜드마크 1탭 직후) — TravelBar 한 줄 슬림 띠 · 헤더 여행 모드 지구본(lucide-earth · tint · 색) · 03-map-basic 캡처
  *   ③-d 오사카 예시(다구간 · 긴 제목) — 헤더 h1 text-balance 2줄 외톨이 0(390·360) · 지도 카드 제목 81/81 말줄임 0 · 03-map-multi-390/360 캡처 · 구간 ≥ 1
@@ -150,7 +150,7 @@ try {
     await p.waitForSelector('[data-testid="newplan-quickcity-osaka"]', { timeout: 8000 }).catch(() => undefined);
     if (await p.getByTestId('newplan-quickcity-osaka').count()) { await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined); }
     await p.waitForSelector('[data-testid="newplan-submit"]', { timeout: 10000 }).catch(() => undefined);
-    /* 긴 제목(2줄 외톨이 줄바꿈 검증용) — v23.160 ③ text-balance 확인 */
+    /* 긴 제목(2줄 외톨이 줄바꿈 검증용) — v23.161 ③ text-balance 확인 */
     if (await p.locator('#plan-title').count()) { await p.locator('#plan-title').fill(LONG_TITLE).catch(() => undefined); await p.waitForTimeout(250); }
     if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
     await p.waitForSelector('[data-testid="plan-travel-toggle"]', { timeout: 25000 }).catch(() => undefined);
@@ -524,7 +524,7 @@ try {
   await p.waitForTimeout(500);
   const PO = await readPay();
   await shot(p, '05b-paywall-example');
-  const facts = ['실결제 없이 이 기기에서만 30일 체험해요.', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.', '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', '웹앱이라 스토어 결제는 아직 없어요.', '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', '총무 1명 결제로 일행 최대 10명이 함께 써요.', '안드로이드는 Google Play에서 결제·해지·환불을 처리해요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도'];
+  const facts = ['실결제 없이 이 기기에서만 30일 체험해요.', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.', '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', '웹앱이라 스토어 결제는 아직 없어요.', '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', '총무 1명 결제로 일행 최대 10명이 함께 써요.', '안드로이드는 Google Play에서 결제와 환불을 처리해요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도'];
   const joined = PO.lis.join(' | ');
   rec(
     "④-390 펼침 — 약관 불릿 12건 모두 마침표 · 12번에 '30일 베타 체험은 이 기기에만 열려 복원 대상이 아니에요.' · 12사실 누락 0 · 3묶음 · 견본 → 기준 문단 → 정산 → 약관 순 · 접이식 1개 열림 · 넘침 0",
@@ -565,5 +565,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.160 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.161 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

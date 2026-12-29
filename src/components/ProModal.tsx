@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { CalendarClock, Check, Crown, RefreshCw, Sparkles, X } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
@@ -87,6 +87,27 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       clearTimeout(t2);
     };
   }, [open]);
+
+  /**
+   * v23.161 ③ — 약관 접이식을 펼치면 그 안내가 화면 밖으로 이어지며 고정 CTA 띠 바로 위 페이드가
+   * '…정해지지 않았어요.' 글줄을 가로지르던 문제(Gemini Pro: 펼침 페이드 절단감)를 없앤다.
+   * 펼친 직후 대화상자를 그 접이식이 보이도록 이어서 내려(가능하면 펼친 내용 전체가 고정 띠 위에 들어오게) 보여 준다.
+   * 사용자가 직접 위로 스크롤하면 그때는 남은 내용이 있을 때만 힌트·페이드가 다시 보인다.
+   */
+  const onAccordionToggle = (e: SyntheticEvent<HTMLDetailsElement>) => {
+    const d = e.currentTarget;
+    if (!d.open) return;
+    requestAnimationFrame(() => {
+      const dlg = d.closest('[role="dialog"]') as HTMLElement | null;
+      if (!dlg) return;
+      const delta = d.getBoundingClientRect().top - dlg.getBoundingClientRect().top - 8;
+      const max = dlg.scrollHeight - dlg.clientHeight;
+      let next = Math.max(0, Math.min(max, dlg.scrollTop + delta));
+      /* 360px 처럼 펼친 내용이 조금만 더 길어 남은 거리가 한두 줄(≤80px)이면 끝까지 내려 마지막 줄이 페이드에 걸리지 않게 한다. */
+      if (max - next > 0 && max - next <= 80) next = max;
+      dlg.scrollTop = next;
+    });
+  };
 
   /**
    * v23.73 ② — 베타 팀 패스 체험을 켜는 한 동작. 페이월 CTA(pro-trial-start)와 샘플 견본 모달의
@@ -281,7 +302,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       {!pro && (
         <div className="mt-1 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
           <div className="border-b border-[#EEF1F5] bg-[#F4F7FB] text-center text-[12px]" data-testid="pro-free-baseline">
-            <div className="flex items-center justify-center gap-1 px-1 py-[1px]" data-testid="pro-status-now-row">
+            <div className="flex items-center justify-center gap-1 px-1 py-[1px] max-[340px]:flex-wrap" data-testid="pro-status-now-row">
               <p className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-bold leading-4 text-[#3A7B64]" data-testid="pro-status-now">
                 {/* v23.154 ③ — 360px 좁은 폭에서는 점(●)을 숨겨 좌우 여백을 6px→16px 확보(두 줄·잘림 0 유지). */}
                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#3A7B64] max-[380px]:hidden" aria-hidden="true" />
@@ -312,7 +333,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 - 정산 리포트·오프라인 팩에도 무료 측 상태('미리보기 →')와 화살표가 생겼다(Gemini: 무료 표기·화살표 누락).
                 - 홀수였던 포토북 칸을 두 열을 다 쓰는 가운데 한 줄에서 같은 모양의 칸으로 옮겼다(Gemini: 2열 리듬 끊김).
                 문구·색·순서는 그대로이고, 두 줄이라 좁은 칸에서도 넘침이 없다. */}
-            <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[12px]">
+            <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[12px] max-[340px]:grid-cols-1">
               <li className="px-1">
                 <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('AI 코스', 'AI course')}</span>
                 <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4">
@@ -384,6 +405,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           pro-sample-previews·pro-sample-report·pro-sample-offline·pro-free-basis·pro-pass-paid-box)는 그대로다. */}
       <details
         ref={accordionRef}
+        onToggle={onAccordionToggle}
         className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5"
         data-testid="pro-terms-accordion"
       >
@@ -445,12 +467,14 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {tr('지금 (베타)', 'Now (beta)')}
             </p>
             {/* v23.158 ④ — 약관 12불릿 문체 통일(디자인·UI 개편 26탄 · Gemini Pro): 명사형 종결('30일 체험.'·'자동 갱신 없음.'·'환불 처리.')이 해요체와 섞여 있던 것을 전부 해요체로 맞췄다(12사실 그대로). */}
+            {/* v23.161 ③ — 아이폰 불릿은 '지금 (베타)' 시점 사실(스토어 결제 전까지 베타 체험)이라 이 묶음으로 옮긴다(Gemini: '정식 출시 후' 구획 안에서 시점이 어긋나게 읽혔다). 지금 5 · 출시 후 5 · 데이터 2 = 12사실 그대로. */}
             <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
               <li>{tr('실결제 없이 이 기기에서만 30일 체험해요.', 'No real payment — you can try it for 30 days on this device only.')}</li>
               {/* v23.120 ⑤ — 체험 기간 종료 후 동작 한 줄(Haiku: 결제 상태 문구 통일). */}
               <li>{tr('30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.', 'After 30 days you go back to the free plan — no charge and no auto-renewal.')}</li>
               <li>{tr('베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', 'Beta runs until the official launch, whose date is not set yet.')}</li>
               <li>{tr('웹앱이라 스토어 결제는 아직 없어요.', 'It is a web app, so there is no store billing yet.')}</li>
+              <li>{tr('아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', 'On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.')}</li>
             </ul>
           </div>
           <div data-testid="pro-terms-group-after" className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]">
@@ -458,13 +482,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <span aria-hidden className="h-3 w-[3px] shrink-0 rounded-full bg-brand" />
               {tr('정식 출시 후', 'After launch')}
             </p>
-            {/* v23.158 ④ — 약관 문체 통일 + '아이폰' 불릿을 '안드로이드' 바로 뒤(플랫폼 짝)로 옮겜다(Gemini Pro: '정식 출시 후' 6번째에 섞여 있던 위치). */}
+            {/* v23.158 ④ — 약관 문체 통일 + '아이폰' 불릿을 '안드로이드' 바로 뒤(플랫폼 짝)로 옮겜다(Gemini Pro: '정식 출시 후' 6번째에 섞여 있던 위치).
+                v23.161 ③ — 단건 30일 상품(자동 갱신 없음)과 어울리지 않는 '해지'를 빼 '결제와 환불'로 맞춘다(Gemini: 결제·해지·환불의 '해지'가 자동 갱신 상품처럼 읽혔다). 사실(안드로이드는 Google Play가 결제·환불을 처리)은 그대로. */}
             <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
               <li>{tr('일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', 'One plan costs ₩3,900 for 30 days, and it never auto-renews.')}</li>
               <li>{tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</li>
               <li>{tr('총무 1명 결제로 일행 최대 10명이 함께 써요.', 'One treasurer pays and up to 10 people share it.')}</li>
-              <li>{tr('안드로이드는 Google Play에서 결제·해지·환불을 처리해요.', 'On Android, Google Play handles payment, cancellation and refunds.')}</li>
-              <li>{tr('아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', 'On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.')}</li>
+              <li>{tr('안드로이드는 Google Play에서 결제와 환불을 처리해요.', 'On Android, Google Play handles payment and refunds.')}</li>
               <li>{tr('청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'You can withdraw within 7 days of purchase.')}</li>
             </ul>
           </div>

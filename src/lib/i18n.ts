@@ -96,6 +96,8 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'home.upcoming': { ko: '다가오는 일정', en: 'Upcoming' },
   'home.statsPrefix': { ko: '다가오는 일정 ', en: 'Upcoming ' },
   'home.statsSuffix': { ko: '개 · 전체 {total}개', en: ' · {total} in total' },
+  /* v23.161 ② — 다가오는 수와 전체 수가 같으면 '다가오는 일정 1개 · 전체 1개'처럼 '1개'가 두 번 나왔다. 같을 때는 한 번만 적는다. */
+  'home.statsUpcomingOnly': { ko: '다가오는 일정 {n}개', en: 'Upcoming {n}' },
   /* v23.158 ② — 홈 통계는 내 일정만 세고, 예시(샘플) 일정은 따로 센다(예시 합산 혼동 제거).
      v23.159 ⑥ — 화면은 useTranslate 의 tr() 로 문장을 직접 쓰므로, 정의만 되고 쓰이지 않던 불필요한 키 2개(statsSampleOnly·statsSampleSuffix)를 지웠다(교차리뷰 확인 · 동작 영향 0). */
   'home.total': { ko: '전체', en: 'all' },
@@ -350,6 +352,9 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'me.privacy': { ko: '개인정보처리방침', en: 'Privacy Policy' },
   'me.logout': { ko: '로그아웃', en: 'Sign out' },
   'me.deleteAccount': { ko: '회원 탈퇴 (계정 영구 삭제)', en: 'Delete account (permanent)' },
+  /* v23.161 ① — 게스트는 회원이 아니라 이 기기에서만 열리는 임시 계정이다. '회원 탈퇴'라고 적으면 위의 '이 기기에만 저장'과 충돌하므로 게스트용 문구를 따로 둔다. */
+  'me.deleteGuestAccount': { ko: '게스트 데이터·임시 계정 삭제', en: 'Delete guest data & temp account' },
+  'me.deleteGuestTitle': { ko: '게스트 데이터 삭제', en: 'Delete guest data' },
   'me.loggedOut': { ko: '로그아웃했어요.', en: 'Signed out.' },
   'me.planCount': { ko: '{n}개', en: '{n}' },
   'me.placeCount': { ko: '{n}곳', en: '{n}' },

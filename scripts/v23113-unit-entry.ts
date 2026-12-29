@@ -90,7 +90,7 @@ check("② 05-paywall-boundary 접힌 상태 요약 다이어트 — 한 줄 상
     '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.',
     '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.',
     '총무 1명 결제로 일행 최대 10명이 함께 써요.',
-    '안드로이드는 Google Play에서 결제·해지·환불을 처리해요',
+    '안드로이드는 Google Play에서 결제와 환불을 처리해요',
     '청약철회는 결제 후 7일 이내에 요청할 수 있어요.',
     '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
     '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).',
@@ -170,11 +170,11 @@ check("⑤ 06b '복원 뒤 확인' 줄 노출 — 마이 체크리스트 아래 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.160' && BUILD_TAG === 'v23.160', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.161' && BUILD_TAG === 'v23.161', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.160', pkg.version);
+  ok(pkg.version === '0.8.161', pkg.version);
   for (const name of ['verify:v23113:unit', 'verify:v23113', 'v23113-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

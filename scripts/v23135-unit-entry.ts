@@ -51,7 +51,7 @@ check('① 05b 페이월 구분 카드 다이어트 — 요약 칩 행 0(v23.150
     '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.',
     '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.',
     '총무 1명 결제로 일행 최대 10명이 함께 써요.',
-    '안드로이드는 Google Play에서 결제·해지·환불을 처리해요.',
+    '안드로이드는 Google Play에서 결제와 환불을 처리해요.',
     '청약철회는 결제 후 7일 이내에 요청할 수 있어요.',
     '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
     '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).',
@@ -65,7 +65,7 @@ check('② 05 하단 요약 상자 — 옅은 회색 카드(#F6F8FB·ring #E4EAF
   const pro = code('src/components/ProModal.tsx');
   ok(/className="mt-1\.5 px-2 text-center"\s*\n?\s*data-testid="pro-cta-note-row"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'v23.144 하단 요약이 평평한 두 줄(상자 없음)이 아니다');
   ok(!/bg-\[#FFF9EC\] px-2 py-1 ring-1 ring-\[#FBE7B5\]/.test(pro), '옛 노란 상자가 남았다');
-  ok(pro.includes("'실결제·자동 전환 없음'") && pro.includes("'누르면 바로 켜져요'") && !pro.includes("'30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '요약 상자 문구가 바뀌었다(v23.160 ② — 30일 줄은 약관 불릿으로)')
+  ok(pro.includes("'실결제·자동 전환 없음'") && pro.includes("'누르면 바로 켜져요'") && !pro.includes("'30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '요약 상자 문구가 바뀌었다(v23.161 ② — 30일 줄은 약관 불릿으로)')
   ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'"), '약관 30일 뒤 무료 복귀 불릿이 없다');
   return 'pro-cta-note-row #F6F8FB ring #E4EAF2 · 실결제 없음 · 누르면 바로 켜져요 · 30일 뒤 무료 복귀';
 });
@@ -108,8 +108,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.160$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.160', pkg.version);
+  ok(/^v23\.161$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.161', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23135"/.test(scripts) && /"verify:v23135:unit"/.test(scripts) && /"v23135-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23135-live-shots.mjs'), 'v23135-live-shots 스크립트 파일이 없다');

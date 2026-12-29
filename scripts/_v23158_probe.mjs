@@ -1,5 +1,5 @@
 /**
- * v23.160 실측 프로브 — ① 05-guest-save-sheet Google 버튼(흰 바탕 통일) ② 05h 360 슬림 띠 날씨 문구
+ * v23.161 실측 프로브 — ① 05-guest-save-sheet Google 버튼(흰 바탕 통일) ② 05h 360 슬림 띠 날씨 문구
  *   ③ 05 접힘 페이월 '(정식 결제 후)' 메타 무게중심 ④ 00-home 히어로 화살표·예시 토글 문구
  *   라이브(Vercel) 또는 로컬 데모 어디든 BASE 로 지정 가능:
  *     LIVE_BASE=https://moaplan-app.vercel.app node scripts/_v23158_probe.mjs before
@@ -82,7 +82,7 @@ try {
       cards: document.querySelectorAll('[data-testid="plan-card"]').length, hero: Boolean(hero), scrollW: document.documentElement.scrollWidth,
     };
   });
-  /* v23.160 ①② — 홈 히어로 2줄 제목 · 통계 분리 · 하단 백업 링크 */
+  /* v23.161 ①② — 홈 히어로 2줄 제목 · 통계 분리 · 하단 백업 링크 */
   out.homeV158 = await p.evaluate(() => {
     const t = document.querySelector('[data-testid="home-hero-title"]') ?? document.querySelector('[data-testid="home-hero"] h3');
     let lines = [];
@@ -125,7 +125,7 @@ try {
     };
     return { login: g('me-backup-login'), save: g('me-backup-export'), restore: g('me-restore-file') };
   });
-  /* v23.160 ③ — 06 저장소 줄 문구(고급 펼침) */
+  /* v23.161 ③ — 06 저장소 줄 문구(고급 펼침) */
   {
     const adv = p.getByTestId('me-advanced-toggle').first();
     if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
@@ -171,7 +171,7 @@ try {
   await p.keyboard.press('Escape').catch(() => undefined);
   await p.waitForTimeout(400);
 
-  /* v23.160 ④ — 약관 12불릿 펼침(문체·순서) */
+  /* v23.161 ④ — 약관 12불릿 펼침(문체·순서) */
   await p.getByText(/팀 패스/).first().click().catch(() => undefined);
   await p.waitForTimeout(1300);
   await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && !d.open) d.querySelector('summary')?.click(); });

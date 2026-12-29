@@ -159,7 +159,7 @@ try {
     return sc?.innerText.slice(-400) ?? '';
   });
   await wait(500);
-  record('13 베타 안내에 Google Play 청구 문구는 "정식 출시 후"로', /정식 출시 후/.test(footer) && !/결제·해지·환불은 Google Play에서 처리되며/.test(footer), footer.split('\n').slice(-3).join(' / ').slice(0, 160));
+  record('13 베타 안내에 Google Play 청구 문구는 "정식 출시 후"로', /정식 출시 후/.test(footer) && !/결제와 환불은 Google Play에서 처리되며/.test(footer), footer.split('\n').slice(-3).join(' / ').slice(0, 160));
   await shot('07-team-pass-bottom');
 } catch (error) {
   record('예외', false, String(error).slice(0, 300));

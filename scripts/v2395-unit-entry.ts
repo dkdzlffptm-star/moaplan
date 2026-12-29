@@ -47,8 +47,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.160', BUILD_TAG);
-  ok(pkg.version === '0.8.160', pkg.version);
+  ok(BUILD_TAG === 'v23.161', BUILD_TAG);
+  ok(pkg.version === '0.8.161', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -87,11 +87,11 @@ check('③ 페이월 상단 요약부 압축 — 여백·격자 축소(3,900원 
   ok(/<div data-testid="pro-pass-example">/.test(pro), '효용 예시 블록(pro-pass-example)이 없다(v23.150)');
   ok(/<div className="mt-1 overflow-hidden rounded-xl border border-\[#E5E8EB\]" data-testid="pro-compare-glance">/.test(pro), '혜택 카드 여백이 mt-1 이 아니다(v23.150)');
   ok(/<div className="border-b border-\[#EEF1F5\] bg-\[#F4F7FB\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pro), '기준 줄 상자 컨테이너가 아니다');
-  ok(/<div className="flex items-center justify-center gap-1 px-1 py-\[1px\]" data-testid="pro-status-now-row">/.test(pro) && !/bg-\[#F4F9F6\]/.test(pro) && /data-testid="pro-status-launch"/.test(pro) && !/pro-status-launch-row/.test(pro), 'v23.144 한 줄 상태 띠(평평 · 지금 → 출시 후)가 없다');
-  ok(/<ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1\.5 text-\[12px\]">/.test(pro), "'패스에서 열려요' 격자 간격이 v23.160 두 줄 칸(gap-y-1.5) 규칙이 아니다");
+  ok(/<div className="flex items-center justify-center gap-1 px-1 py-\[1px\]( max-\[340px\]:flex-wrap)?" data-testid="pro-status-now-row">/.test(pro) && !/bg-\[#F4F9F6\]/.test(pro) && /data-testid="pro-status-launch"/.test(pro) && !/pro-status-launch-row/.test(pro), 'v23.144 한 줄 상태 띠(평평 · 지금 → 출시 후)가 없다');
+  ok(/<ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1\.5 text-\[12px\]( max-\[340px\]:grid-cols-1)?">/.test(pro), '2열 격자 gap-x-2 · 두 줄 칸 · 320 1열 분기 간격이 아니다');
   /* v23.99 ④ 계약 갱신 — 포토북 단독 가로 행이 col-span-2 grid 두 칸(h-6)으로 바뀌었다
      v23.110 ② 계약 갱신 — 빈 반쪽 칸을 없애고 다른 칸과 같은 한 칸(col-span-2 · flex justify-between · h-6 24px)으로 정렬을 통일했다 */
-  ok((pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length >= 5 && (pro.match(/className="px-1"/g) ?? []).length === 5 && !/col-span-2/.test(pro), '격자 5칸 두 줄 구조가 아니다(v23.160)');
+  ok((pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length >= 5 && (pro.match(/className="px-1"/g) ?? []).length === 5 && !/col-span-2/.test(pro), '격자 5칸 두 줄 구조가 아니다(v23.161)');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
   ok(/data-testid=\{`pro-option-\$\{opt\.id\}`\}/.test(pro), 'pro-option-${opt.id} 가 사라졌다');

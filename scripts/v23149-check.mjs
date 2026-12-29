@@ -187,7 +187,7 @@ try {
     await p.waitForTimeout(1300);
     await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && d.tagName === 'DETAILS' && !d.open) d.querySelector('summary')?.click(); });
     await p.waitForTimeout(500);
-    const facts = ['실결제 없이 이 기기에서만 30일 체험해요.', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.', '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', '웹앱이라 스토어 결제는 아직 없어요.', '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', '총무 1명 결제로 일행 최대 10명이 함께 써요.', '안드로이드는 Google Play에서 결제·해지·환불을 처리해요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도'];
+    const facts = ['실결제 없이 이 기기에서만 30일 체험해요.', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.', '베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', '웹앱이라 스토어 결제는 아직 없어요.', '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', '총무 1명 결제로 일행 최대 10명이 함께 써요.', '안드로이드는 Google Play에서 결제와 환불을 처리해요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스가 필요해요).', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도'];
     for (const [w, h] of [[390, 844], [360, 800]]) {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(450);
@@ -213,7 +213,7 @@ try {
       await shot(p, `04-paywall-terms-diet-${w}`);
       record(
         `②-${w} 05b 페이월 과밀 다이어트 — 요약 칩 행 0 · 12 불릿(4/6/2 · #F4F7FB r12 · 12px/17px ink) · 라벨 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)' · 12사실 유지 · h ≤ 440(전 429) · 넘침 0`,
-        Boolean(T) && T.open === true && T.chips === 0 && T.liCount === 12 && T.groups.length === 3 && T.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' && T.groups[0].li === 4 && T.groups[1].li === 6 && T.groups[2].li === 2 &&
+        Boolean(T) && T.open === true && T.chips === 0 && T.liCount === 12 && T.groups.length === 3 && T.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' && T.groups[0].li === 5 && T.groups[1].li === 5 && T.groups[2].li === 2 &&
           T.groups.every((g) => g.bg === 'rgb(244, 247, 251)' && g.radius === 12 && g.fs === 12 && g.lh === '17px') && T.liColor === 'rgb(25, 31, 40)' &&
           T.strongCount === 0 &&
           T.summary === '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾' && facts.every((f) => T.text.includes(f)) && (T.h ?? 999) <= 440 && (T.scrollW ?? 999) <= w,

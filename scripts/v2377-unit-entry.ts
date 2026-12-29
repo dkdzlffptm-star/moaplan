@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.160', BUILD_TAG);
-  ok(pkg.version === '0.8.160', pkg.version);
+  ok(BUILD_TAG === 'v23.161', BUILD_TAG);
+  ok(pkg.version === '0.8.161', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -115,7 +115,7 @@ check('④ 게스트 시트 백업 버튼 — 그 자리에서 exportBackupFile(
   const openGroup = g.slice(openGroupAt, openGroupAt + 1500);
   const foldAt2 = g.indexOf('data-testid="guest-sheet-login-fold"');
   const foldBlock = g.slice(foldAt2, foldAt2 + 2600);
-  ok(openGroupAt > 0 && /className="flex min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-box bg-white px-2 py-2\.5 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(openGroup) && !/className="btn-primary disabled:opacity-60"/.test(openGroup) && /data-testid="guest-sheet-link-google"/.test(openGroup) && /data-emphasis="primary"/.test(openGroup), '백업 완료 뒤 Google 버튼(2단계)이 흰 바탕 주 버튼(ring-brand-200 · data-emphasis=primary)이 아니다(v23.160 ①)');
+  ok(openGroupAt > 0 && /className="flex min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-box bg-white px-2 py-2\.5 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(openGroup) && !/className="btn-primary disabled:opacity-60"/.test(openGroup) && /data-testid="guest-sheet-link-google"/.test(openGroup) && /data-emphasis="primary"/.test(openGroup), '백업 완료 뒤 Google 버튼(2단계)이 흰 바탕 주 버튼(ring-brand-200 · data-emphasis=primary)이 아니다(v23.161 ①)');
   ok(/data-emphasis="outline"/.test(foldBlock) && !/btn-primary/.test(foldBlock.split('guest-sheet-link-google')[1]?.split("</button>")[0] ?? ''), '접힌 상태의 Google 버튼이 보조(outline)가 아니다(v23.88 ②)');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(g), '백업 버튼 data-emphasis 전환이 없다');
   ok(/const nextStep = backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 바뀌었다');

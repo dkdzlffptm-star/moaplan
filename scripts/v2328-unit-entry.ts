@@ -154,7 +154,7 @@ function main() {
     ok(!src.includes("tr('추천', 'Best')"), '추천 배지 잔존');
     ok(!/free: \{ ko: '무제한'[^}]*\}, pro: \{ ko: '무제한'/.test(src), '무제한 vs 무제한 행 잔존');
     ok(src.includes('data-testid="pro-free-note"'), '무료 무제한 안내 한 줄 없음');
-    ok(!src.includes('결제·해지·환불은 Google Play에서 처리되며'), '베타에 결제가 있는 것처럼 읽히는 문구');
+    ok(!src.includes('결제와 환불은 Google Play에서 처리되며'), '베타에 결제가 있는 것처럼 읽히는 문구');
     return '구독관리 0 · 추천 0 · 중복행 0 · 무료 안내 1줄';
   });
 

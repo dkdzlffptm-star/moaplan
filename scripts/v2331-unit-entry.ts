@@ -212,7 +212,7 @@ function main() {
     ok(src.includes('data-testid="pro-beta-note"'), '베타 한 줄 안내 없음');
     const detailsStart = src.indexOf('<details');
     const detailsEnd = src.indexOf('</details>');
-    for (const line of ['Google Play에서 결제·해지·환불', '청약철회', '아이폰(사파리 홈 화면 앱)', "패스 복원"]) {
+    for (const line of ['Google Play에서 결제와 환불', '청약철회', '아이폰(사파리 홈 화면 앱)', "패스 복원"]) {
       const at = src.indexOf(line);
       ok(at > detailsStart && at < detailsEnd, `${line} 이 아코디언 밖`);
     }

@@ -310,7 +310,7 @@ try {
   });
   record(
     '③-b 이용 안내 펼침 — 가격·결제·환불·청약철회·아이폰·패스 복원 문구 유지',
-    Boolean(terms?.open) && /Google Play에서 결제·해지·환불/.test(terms?.text ?? '') && /청약철회/.test(terms?.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(terms?.text ?? '') && /패스 복원/.test(terms?.text ?? '') && /VAT가 포함된 금액/.test(terms?.text ?? ''),
+    Boolean(terms?.open) && /Google Play에서 결제와 환불/.test(terms?.text ?? '') && /청약철회/.test(terms?.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(terms?.text ?? '') && /패스 복원/.test(terms?.text ?? '') && /VAT가 포함된 금액/.test(terms?.text ?? ''),
     terms ? `open=${terms.open} · ${terms.text.length}자 · VAT=${/VAT가 포함된 금액/.test(terms.text)}` : '아코디언 없음',
   );
   await p.keyboard.press('Escape').catch(() => undefined);

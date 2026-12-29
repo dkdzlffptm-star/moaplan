@@ -273,18 +273,18 @@ try {
   record('개인정보처리방침 모달', true);
   await page.getByRole('button', { name: '확인했습니다' }).click();
 
-  // 16) 회원 탈퇴 2단계 확인
-  await page.getByRole('button', { name: /회원 탈퇴/ }).click();
-  await page.getByText('회원 탈퇴 전 확인해 주세요').waitFor({ timeout: 4000 });
+  // 16) 게스트 데이터·임시 계정 삭제 2단계 확인 (v23.161 ① — 게스트는 회원이 아니라 '회원 탈퇴' 대신 게스트 문구)
+  await page.getByRole('button', { name: /게스트 데이터·임시 계정 삭제/ }).click();
+  await page.getByText('게스트 데이터 삭제 전 확인해 주세요').waitFor({ timeout: 4000 });
   await shot('delete_step1');
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: '계속' }).click();
-  await page.getByPlaceholder('탈퇴').fill('탈퇴');
+  await page.getByPlaceholder('삭제').fill('삭제');
   await shot('delete_step2');
-  record('회원 탈퇴 2단계 확인 모달', true);
-  await page.getByRole('button', { name: '계정 영구 삭제', exact: true }).click();
+  record('게스트 데이터·임시 계정 삭제 2단계 확인 모달', true);
+  await page.getByRole('button', { name: '게스트 데이터 영구 삭제', exact: true }).click();
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).waitFor({ timeout: 10000 });
-  record('회원 탈퇴 후 로그인 화면 복귀', true);
+  record('게스트 데이터 삭제 후 로그인 화면 복귀', true);
 
   // 17) 새 일정 직접 만들기
   await guestSignIn();

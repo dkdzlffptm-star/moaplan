@@ -1,12 +1,12 @@
 /**
- * v23.160 단위 검증 — 디자인·UI 개편 27탄 (무료·웹 범위).
+ * v23.161 단위 검증 — 디자인·UI 개편 27탄 (무료·웹 범위).
  *   ① 통계 잔여 혼선 완전 해소 — 홈 필터 탭 숫자=내 일정만 · 예시는 아래 줄 '예시 N개' · 06a 내 일정/모은 장소 own 만 + note 줄 · 로그아웃 가드 ownPlans
  *   ② 05-guest-save-sheet 번호 배지 정리 — Google '2' 배지 제거(카카오와 대칭) · 경로 줄 1/2·2/2 배지 제거 → Download·FolderOpen 아이콘 · 번호는 단계 칩 한 줄만
  *   ③ 04b 홈 백업 띠 (1/2) 상태 구분 — '백업 전 · 0/2' · '백업 확인 전 · 0/2' · '백업 완료 · 1/2'
  *   ④ 05h 지구본 토글 분리 — 위치 공유와 세로 구분선(h-4 w-px) · 여행 토글 rounded-[11px] · gap-1 · pl-1 pr-0.5
  *   ⑤ 05b 페이월 — 2열 격자 gap-x-2 · 범례 두 칩(무료/팀 패스) · 펼침 스크롤 힌트(pro-scroll-hint)
  *   ⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노출 0(복사 줄 '탭해서 복사' · 푸터 '문의: 고객센터' · 연락 창구 유지)
- *   ⑦ 버전·서비스 워커 0.8.160 / v23.160 / moaplan-v23.160 · 검사 3종 등록 · 이전 회차 스크립트 유지
+ *   ⑦ 버전·서비스 워커 0.8.161 / v23.161 / moaplan-v23.161 · 검사 3종 등록 · 이전 회차 스크립트 유지
  *
  *   npm run verify:v23160:unit
  */
@@ -108,7 +108,7 @@ check('④ 05h 지구본 토글 분리 — 위치 공유와 세로 구분선(h-4
 /* ⑤ */
 check('⑤ 05b 페이월 — 2열 격자 gap-x-2 gap-y-[2px] · 범례 두 칩(무료 회색 / 팀 패스 브랜드 틴트) · 펼침 스크롤 힌트(pro-scroll-hint · sticky CTA 안쪽 · 끝까지 내리면 숨김)', () => {
   const pm = code('src/components/ProModal.tsx');
-  ok(/<ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1\.5 text-\[12px\]">/.test(pm), '2열 격자 gap-x-2 · 두 줄 칸(v23.160) 간격이 아니다');
+  ok(/<ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1\.5 text-\[12px\]( max-\[340px\]:grid-cols-1)?">/.test(pm), '2열 격자 gap-x-2 · 두 줄 칸 · 320 1열 분기 간격이 아니다');
   const legAt = pm.indexOf('data-testid="pro-unlock-legend"');
   const leg = pm.slice(legAt - 100, legAt + 800);
   ok(/aria-label=\{tr\('각 항목 표기: 무료 → 팀 패스'/.test(leg), '범례 읽기 이름이 없다');
@@ -141,14 +141,14 @@ check("⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노�
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치 · 0.8.160 (v23.160) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑦ 버전·서비스 워커 표기 일치 · 0.8.161 (v23.161) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.160' && pkg.version === '0.8.160', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.161' && pkg.version === '0.8.161', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23160:unit'] === 'string', 'verify:v23160:unit 미등록');
   ok(typeof scripts['verify:v23160'] === 'string', 'verify:v23160 미등록');
@@ -158,7 +158,7 @@ check('⑦ 버전·서비스 워커 표기 일치 · 0.8.160 (v23.160) · 검사
 });
 
 
-/* ── v23.160 신규 ── */
+/* ── v23.161 신규 ── */
 check('① 03-map-multi 총 거리 표기 390/360 통일 — 머리말 숨김 클래스 0 · route-map-stat-prefix · 360 좁은 라벨 추가', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(!/hidden min-\[380px\]:inline/.test(rm), '좁은 폭 머리말 숨김이 남았다');
@@ -184,7 +184,7 @@ check('③ 05b 비교표 두 줄 칸 — 5칸 라벨 위/값 아래 · 정산 �
 });
 check('④ demo-02 중복 정리 — 게스트 이름과 같은 칩 숨김 · 데모 게스트 줄 괄호 제거 · 06a 통계 note 데모 표기', () => {
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(/user\.name\.trim\(\) !== t\('me\.guest'\) \? <span className="chip bg-white\/10 text-white">/.test(ss), '게스트 칩 중복 가드가 없다');
+  ok(/!\['게스트', 'Guest'\]\.includes\(user\.name\.trim\(\)\) \? <span className="chip bg-white\/10 text-white">/.test(ss), '게스트 칩 중복 가드([게스트,Guest])가 없다');
   ok(ss.includes("tr('게스트 일정: 백업 저장 → 여기서 복원', 'Guest plans: save backup → restore here')"), '데모 게스트 줄이 없다');
   ok(/데모 예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)는 빼고 셌어요/.test(ss), '데모 통계 note 표기가 없다');
   return '칩 중복 가드 · 줄 괄호 제거 · 데모 note';
@@ -192,5 +192,5 @@ check('④ demo-02 중복 정리 — 게스트 이름과 같은 칩 숨김 · �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.160 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.161 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

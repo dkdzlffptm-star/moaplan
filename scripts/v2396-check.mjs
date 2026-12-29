@@ -490,7 +490,7 @@ try {
       const col = [lis[0], lis[1]].map((el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
       return { count: lis.length, lastText: (last.innerText ?? '').replace(/\s+/g, ' ').trim(), cells, col, lastH: Math.round(last.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
     });
-    /* v23.160 ③ 계약 갱신 — 포토북도 다른 칸과 같은 두 줄 칸(라벨 위·값 아래 · h 34 · 1열 왼끝)이다(가운데 정렬 두 열 걸침 아님). */ const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 2 && photoRow.cells.every((c) => c.h <= 18 && c.radius === 0 && c.bg === 'rgba(0, 0, 0, 0)' && c.left === (photoRow.col[0]?.left ?? 0) + 4 && c.right <= (photoRow.col[0]?.right ?? 0)) && photoRow.cells[0].text === '포토북 사진 담기' && photoRow.cells[1].text === '30장 → 무제한' && photoRow.lastText === '포토북 사진 담기 30장 → 무제한' && photoRow.lastH === 34 && (photoRow.scrollW ?? 999) <= w;
+    /* v23.161 ③ 계약 갱신 — 포토북도 다른 칸과 같은 두 줄 칸(라벨 위·값 아래 · h 34 · 1열 왼끝)이다(가운데 정렬 두 열 걸침 아님). */ const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 2 && photoRow.cells.every((c) => c.h <= 18 && c.radius === 0 && c.bg === 'rgba(0, 0, 0, 0)' && c.left === (photoRow.col[0]?.left ?? 0) + 4 && c.right <= (photoRow.col[0]?.right ?? 0)) && photoRow.cells[0].text === '포토북 사진 담기' && photoRow.cells[1].text === '30장 → 무제한' && photoRow.lastText === '포토북 사진 담기 30장 → 무제한' && photoRow.lastH === 34 && (photoRow.scrollW ?? 999) <= w;
     record(
       w === 390
         ? "②-3 390px — '패스에서 열려요' 포토북 행 정렬 통일(v23.110 ②): 다른 칸과 같은 두 줄 칸(라벨 위·값 아래 · h 34 · 1열 왼끝) · 문구 유지 · 넘침 0"

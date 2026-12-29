@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.160', BUILD_TAG);
-  ok(pkg.version === '0.8.160', pkg.version);
+  ok(BUILD_TAG === 'v23.161', BUILD_TAG);
+  ok(pkg.version === '0.8.161', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -95,7 +95,7 @@ check('③ 페이월·지도 수식어 감축 — 의미·금액·필수 계약 
   ok(!/일정이에요 —/.test(pro), '옛 군더더기 문장이 남았다');
   ok(/지금 베타 · 이 기기만/.test(pro) && /출시 후 1명 결제 · 최대 10명/.test(pro), '상태 두 줄이 사라졌다');
   ok(/표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요\./.test(pro), '가격 표시 문구가 없다');
-  for (const line of ['Google Play에서 결제·해지·환불', '청약철회', '아이폰(사파리 홈 화면 앱)', '패스 복원']) {
+  for (const line of ['Google Play에서 결제와 환불', '청약철회', '아이폰(사파리 홈 화면 앱)', '패스 복원']) {
     ok(pro.includes(line), `${line} 문구가 사라졌다`);
   }
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
