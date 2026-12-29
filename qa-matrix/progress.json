@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-29T17:35:00.000Z",
- "version": "0.8.164 (v23.164)",
+ "updated_at": "2026-12-29T18:05:00.000Z",
+ "version": "0.8.165 (v23.165)",
  "total": 23441,
  "completed": 23441,
  "passed": 23365,
@@ -7401,6 +7401,74 @@
    "vercel": "assets/index-C2t8yzoj.js",
    "pages": "assets/index-6Armq_vi.js",
    "sw": "moaplan-v23.164"
+  }
+ },
+ "note_v23165": {
+  "version": "0.8.165 (v23.165)",
+  "at": "2026-12-29T18:05:00.000Z",
+  "summary": "v23.165 디자인·UI 개편 33탄(새벽 집중) — ① 교차리뷰 반영: home-guest-import-bar 2단계 항상 완료 초록(importBackupDone=deviceBackupAt||restoreComplete · 복원 완료 시 3칸 모두 초록) · GuestRestorePrompt data-step 2→3 · GuestSaveSheet 3째 칸 중복 삼항 제거 ② 04b/05: 홈 히어로 부제 flex-wrap(날짜 줄 + 핀 '일본 오사카' 둘째 줄 · 말줄임 0 · h36) · 진행 점 4→6px(1/2/3 data-seg · 확인 전 1=brand 2·3=#9AA5B3 / 확인 후 1=#2E9E6B 2=brand 3=#9AA5B3) · '백업 완료'→'백업 확인됨' · 05 시트 3칸 막대 data-state + 색(1=#2E9E6B/brand · 2=brand/#D5DBE3 · 3=#D5DBE3) ③ 03-map 구간 칩 두 줄(geo.shortRouteGapParts · '1→2 직선 약 450m'/'도보 약 7~8분' · '2→3 직선 약 300m'/'도보 약 5~6분' · sub text-brand-700 solid AA · 칩 px-2 py-1 h38 · after ±6px · 행 py-2 h55 · 360 두 칩 완전 노출 segMore=false fade 0 hint 0) ④ 06b delete-backup-first 36→44px(전폭 310) · 05c 두 문장 마침표 통일 · 05b 5째 칸 전폭 좌우 분할(라벨 왼·값 오른 · h34→23 · ≥341 border-t · 대화상자 549→538) · ≤340 보조문 '—' 첫머리 제거(320 544 유지) ⑤ 구계약 갱신(단위 131종·화면 129종 · 수십 년 된 낡은 계약 포함) · v23165 unit 5/5·check 11/11·live 47/47 신규.",
+  "unit_round17": {
+   "batch": "r17b6",
+   "size": 3000,
+   "passed": 3000,
+   "failed": 0,
+   "seed": "0x17a6",
+   "cumulative": "12,500/22,437",
+   "chunks": [
+    "round17b6-c1.json",
+    "round17b6-c2.json",
+    "round17b6-c3.json",
+    "round17b6-c4.json",
+    "round17b6-c5.json",
+    "round17b6-c6.json"
+   ]
+  },
+  "a10_round27": {
+   "batch": "r27b1",
+   "size": 180,
+   "passed": 180,
+   "failed": 0,
+   "seed": "0x27a1",
+   "cumulative": "180/1,004 (새 라운드 27 · rls 125·rpc 26·limit 29)",
+   "files": [
+    "a10-r27b1-c1.json",
+    "a10-r27b1-c2.json"
+   ],
+   "accounts_cleanup": "게스트 3개 … delete_my_account 204 → auth.users 7 (10→7)"
+  },
+  "checks": {
+   "v23165:unit": "5/5",
+   "verify:v23165": "11/11",
+   "v23165-live-shots": "47/47",
+   "screen_regression": "129/129",
+   "unit_regression": "131종 실패 0",
+   "verify:ui": "42/0",
+   "verify:qa": "49/0",
+   "verify:pages": "44/0",
+   "verify:invite": "47/47",
+   "verify:v2334": "13/13",
+   "verify:directions": "26/26",
+   "directions:live": "17/17 (게스트 204)"
+  },
+  "external_eval": {
+   "gemini": 7.6,
+   "gpt6_luna": 7.8,
+   "haiku55": 7.1,
+   "weighted": 7.48,
+   "simple": 7.5,
+   "prev_weighted": 7.62,
+   "gap_to_95": -2.02
+  },
+  "cross_review": {
+   "model": "gemini-3.5-flash-lite (3.8-flash 503×3 폴백)",
+   "chars": 1466,
+   "findings": "[하]1(shortRouteGapParts 공항 분기 순서) → 오탐 판별: airportLegKind 분기 L173–175 존재 · km<=0 시 '바로 인접'은 옛 routeGapLabel L148과 동일. 실결함 0 · 소스 변경 없음"
+  },
+  "deploy": {
+   "source": "d3500d5",
+   "vercel": "assets/index-CrRiDqn_.js",
+   "pages": "assets/index-ByL-lXwc.js",
+   "sw": "moaplan-v23.165"
   }
  }
 }
