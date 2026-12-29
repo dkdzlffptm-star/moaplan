@@ -1206,7 +1206,7 @@ try {
         P.note?.text .startsWith('누르면 바로 켜져요') && !/출시 후/.test(P.note?.text ?? '') && (P.note?.h ?? 99) <= 24 && P.note?.fs === 12.5 &&
         P.countLaunchOne === 1 && P.hasDupNote === false &&
         P.chip?.text === '실결제·자동 전환 없음' && (P.chip?.top ?? -1) >= (P.cta?.bottom ?? 9999) - 1 && (P.chip?.top ?? 9999) - (P.cta?.bottom ?? 0) <= 40 && /* v23.126 ② — CTA 바로 아래 '실제 결제 없음 — 30일 뒤 …' 한 줄(+17px)이 칩 위에 들어가 24→40 */
-        P.cells.length === 2 && /* v23.162 ③ 계약 갱신 — 포토북 칸도 다른 칸과 같은 두 줄 칸(라벨 위/값 아래 · 1열과 같은 왼끝·오른끝 · 가운데 정렬 아님). */ P.cells[0].text === '포토북 사진 담기' && P.cells[1].text === '30장 → 무제한' && P.lastBox?.h === 34 && P.lastBox?.radius === 0 && P.lastBox?.bg === 'rgba(0, 0, 0, 0)' && P.lastBox?.left === P.col[0]?.left && P.lastBox?.right === P.col[0]?.right &&
+        P.cells.length === 2 && /* v23.163 ③ 계약 갱신 — 포토북 칸도 다른 칸과 같은 두 줄 칸(라벨 위/값 아래 · 1열과 같은 왼끝·오른끝 · 가운데 정렬 아님). */ P.cells[0].text === '포토북 사진 담기' && P.cells[1].text === '30장 → 무제한' && P.lastBox?.h === 34 && P.lastBox?.radius === 0 && P.lastBox?.bg === 'rgba(0, 0, 0, 0)' && P.lastBox?.left === P.col[0]?.left && P.lastBox?.right === P.col[0]?.right &&
         P.lastText === '포토북 사진 담기 30장 → 무제한' && P.inner.length === 3 && P.inner[0].t === '포토북 사진 담기' && P.inner[1].t === '30장 →' && P.inner[2].t === '무제한' &&
         Math.abs((P.inner[1].left ?? 0) - (P.inner[0].left ?? 0)) <= 2 &&
         (P.scrollW ?? 999) <= w;

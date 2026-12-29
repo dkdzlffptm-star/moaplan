@@ -1,5 +1,5 @@
 /**
- * v23.162 실측 프로브(데모) — RouteMap 헤더 수치('총 ' 접두) 390/360 · 05b 페이월(격자 2줄 칸 · 페이드 · 높이) · 06 복사 줄 꺾쇠 · 06a 게스트 이름/칩·통계 note.
+ * v23.163 실측 프로브(데모) — RouteMap 헤더 수치('총 ' 접두) 390/360 · 05b 페이월(격자 2줄 칸 · 페이드 · 높이) · 06 복사 줄 꺾쇠 · 06a 게스트 이름/칩·통계 note.
  *   node scripts/_v23160_measure.mjs [tag]
  */
 import { chromium } from 'playwright';

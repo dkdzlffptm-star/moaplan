@@ -96,7 +96,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'home.upcoming': { ko: '다가오는 일정', en: 'Upcoming' },
   'home.statsPrefix': { ko: '다가오는 일정 ', en: 'Upcoming ' },
   'home.statsSuffix': { ko: '개 · 전체 {total}개', en: ' · {total} in total' },
-  /* v23.162 ② — 다가오는 수와 전체 수가 같으면 '다가오는 일정 1개 · 전체 1개'처럼 '1개'가 두 번 나왔다. 같을 때는 한 번만 적는다. */
+  /* v23.163 ② — 다가오는 수와 전체 수가 같으면 '다가오는 일정 1개 · 전체 1개'처럼 '1개'가 두 번 나왔다. 같을 때는 한 번만 적는다. */
   'home.statsUpcomingOnly': { ko: '다가오는 일정 {n}개', en: 'Upcoming {n}' },
   /* v23.158 ② — 홈 통계는 내 일정만 세고, 예시(샘플) 일정은 따로 센다(예시 합산 혼동 제거).
      v23.159 ⑥ — 화면은 useTranslate 의 tr() 로 문장을 직접 쓰므로, 정의만 되고 쓰이지 않던 불필요한 키 2개(statsSampleOnly·statsSampleSuffix)를 지웠다(교차리뷰 확인 · 동작 영향 0). */
@@ -288,10 +288,11 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'me.guestWarnBody': {
     /* v23.90 ② — 배너 본문 4줄(227px) → 2~3줄. 복원 경로 같은 세부 절차는 바로 아래 '저장·백업 안내 다시 보기' 시트가 맡고,
        배너는 위험·순서(1/2 백업 저장 → 2/2 Google 로그인 → 복원)·카카오 한 줄만 짧게 말한다. */
-    /* v23.162 ④ — 게스트 저장 시트의 요약 문장('이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요')과
+    /* v23.163 ④ — 게스트 저장 시트의 요약 문장('이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요')과
        첫 문장을 글자 그대로 맞춘다(06a↔시트 게스트 안내 문구 일치). 390 에서 3줄(63px) 유지. */
-    ko: "이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요. 1/2 백업 저장 → 2/2 Google 로그인 → 복원. 카카오 로그인은 새 계정으로 시작돼요.",
-    en: "Saved only in a temporary guest account on this phone — clearing history or switching devices erases it. 1/2 Save a backup → 2/2 sign in with Google → restore. Kakao sign-in starts a new account.",
+    /* v23.163 ③ — 06a 펼침 배너 번호(1/2·2/2)와 카드 단계(1·2·3) 충돌 해소: 카드와 같은 정수 단계(1 백업 저장 → 2 Google 로그인 → 3 복원)로 맞춘다. 첫 문장은 시트 요약과 글자 그대로 유지. */
+    ko: "이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요. 1 백업 저장 → 2 Google 로그인 → 3 복원. 카카오 로그인은 새 계정으로 시작돼요.",
+    en: "Saved only in a temporary guest account on this phone — clearing history or switching devices erases it. 1 Save a backup → 2 sign in with Google → 3 restore. Kakao sign-in starts a new account.",
   },
   'me.guestWarnCta': { ko: 'Google로 로그인', en: 'Sign in with Google' },
   'me.guestWarnLater': { ko: '나중에', en: 'Later' },
@@ -348,7 +349,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'me.emailCopied': { ko: '고객센터 이메일을 복사했어요. 메일 앱에서 붙여넣어 주세요.', en: 'Support email copied. Paste it into your mail app.' },
   'me.contactValue': { ko: '24시간 접수', en: 'Any time' },
   'me.faq': { ko: '자주 묻는 질문 (FAQ)', en: 'FAQ' },
-  /* v23.162 ① — 팀 패스는 구독이 아니라 '일정 1건 · 30일' 단건 상품(자동 갱신 없음)이다. '환불·구독 정책'은
+  /* v23.163 ① — 팀 패스는 구독이 아니라 '일정 1건 · 30일' 단건 상품(자동 갱신 없음)이다. '환불·구독 정책'은
      구독제와 충돌해 읽히므로 실제 내용(결제·환불)에 맞는 이름으로 바꾼다(열리는 곳은 이용약관 모달 그대로). */
   'me.refund': { ko: '결제·환불 정책', en: 'Payment and refund policy' },
   'me.business': { ko: '사업자·운영자 정보', en: 'Operator information' },
@@ -356,7 +357,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'me.privacy': { ko: '개인정보처리방침', en: 'Privacy Policy' },
   'me.logout': { ko: '로그아웃', en: 'Sign out' },
   'me.deleteAccount': { ko: '회원 탈퇴 (계정 영구 삭제)', en: 'Delete account (permanent)' },
-  /* v23.162 ① — 게스트는 회원이 아니라 이 기기에서만 열리는 임시 계정이다. '회원 탈퇴'라고 적으면 위의 '이 기기에만 저장'과 충돌하므로 게스트용 문구를 따로 둔다. */
+  /* v23.163 ① — 게스트는 회원이 아니라 이 기기에서만 열리는 임시 계정이다. '회원 탈퇴'라고 적으면 위의 '이 기기에만 저장'과 충돌하므로 게스트용 문구를 따로 둔다. */
   'me.deleteGuestAccount': { ko: '게스트 데이터·임시 계정 삭제', en: 'Delete guest data & temp account' },
   'me.deleteGuestTitle': { ko: '게스트 데이터 삭제', en: 'Delete guest data' },
   'me.loggedOut': { ko: '로그아웃했어요.', en: 'Signed out.' },

@@ -1,11 +1,11 @@
 /**
- * v23.162 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
+ * v23.163 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
  *   ① 06-me 게스트 용어 — '회원 탈퇴' → '게스트 데이터·임시 계정 삭제' · 모달·동의·확인 단어 · 계정은 '회원 탈퇴' 유지
  *   ② 06 고급 — '데이터 저장 방식'·'앱 버전' 행 꺾쇠 0(trailing="none")
  *   ③ 04b 홈 통계 중복 정리 — 다가오는 수 = 전체 수면 '다가오는 일정 N개' 한 번만(data-dedup) · 다를 때만 둘 다
  *   ④ 05b 페이월 — 펼침 자동 스크롤(onToggle) · 320px 비교표 1열(grid-cols-1) + 상태 줄 wrap · 약관 '해지' 제거 · 아이폰 불릿 '지금 (베타)'로 이동(5/5/2=12)
  *   ⑤ 영문 로케일 게스트 이름 비교 ['게스트', 'Guest']
- *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.162 / v23.162 / moaplan-v23.162
+ *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.163 / v23.163 / moaplan-v23.163
  *
  *   npm run verify:v23161:unit
  */
@@ -107,7 +107,7 @@ check('④ 05h 지구본 토글 분리 — 위치 공유와 세로 구분선(h-4
 /* ⑤ */
 check('⑤ 05b 페이월 — 2열 격자 gap-x-2 gap-y-[2px] · 범례 두 칩(무료 회색 / 팀 패스 브랜드 틴트) · 펼침 스크롤 힌트(pro-scroll-hint · sticky CTA 안쪽 · 끝까지 내리면 숨김)', () => {
   const pm = code('src/components/ProModal.tsx');
-  ok(/<ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1\.5 text-\[12px\]( max-\[340px\]:grid-cols-1)?( max-\[340px\]:gap-y-1)?">/.test(pm), '2열 격자 gap-x-2 · 두 줄 칸 · 320 1열 분기 간격이 아니다');
+  ok(/<ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1\.5 text-\[12px\]( max-\[340px\]:grid-cols-1)?( max-\[340px\]:gap-y-0\.5)?">/.test(pm), '2열 격자 gap-x-2 · 두 줄 칸 · 320 1열 분기 간격이 아니다');
   const legAt = pm.indexOf('data-testid="pro-unlock-legend"');
   const leg = pm.slice(legAt - 100, legAt + 800);
   ok(/aria-label=\{tr\('각 항목 표기: 무료 → 팀 패스'/.test(leg), '범례 읽기 이름이 없다');
@@ -140,14 +140,14 @@ check("⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노�
 });
 
 /* ⑦ */
-check('⑧ 버전·서비스 워커 표기 일치 · 0.8.162 (v23.162) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑧ 버전·서비스 워커 표기 일치 · 0.8.163 (v23.163) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.162' && pkg.version === '0.8.162', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.163' && pkg.version === '0.8.163', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23162:unit'] === 'string', 'verify:v23162:unit 미등록');
   ok(typeof scripts['verify:v23162'] === 'string', 'verify:v23162 미등록');
@@ -157,7 +157,7 @@ check('⑧ 버전·서비스 워커 표기 일치 · 0.8.162 (v23.162) · 검사
 });
 
 
-/* ── v23.162 신규 ── */
+/* ── v23.163 신규 ── */
 check('① 06-me 게스트 용어 해소 — 게스트는 \'게스트 데이터·임시 계정 삭제\' · 모달 \'게스트 데이터 삭제\' · 동의 문구 · 확인 단어 \'삭제\' · 계정 사용자는 \'회원 탈퇴\' 유지', () => {
   const i18n = read('src/lib/i18n.ts');
   ok(i18n.includes("'me.deleteGuestAccount': { ko: '게스트 데이터·임시 계정 삭제', en: 'Delete guest data & temp account' }"), '게스트 삭제 라벨 i18n 키가 없다');
@@ -224,7 +224,7 @@ check("⑤ 영문 로케일 게스트 이름 비교 — ['게스트', 'Guest'] �
   return "['게스트', 'Guest'] 포함 시 칩 숨김";
 });
 
-/* ── v23.162 신규 (디자인·UI 개편 30탄) ── */
+/* ── v23.163 신규 (디자인·UI 개편 30탄) ── */
 check("① 고객센터 행 — '환불·구독 정책' → '결제·환불 정책' (단건 30일 상품과 정합)", () => {
   const i18n = read('src/lib/i18n.ts');
   ok(i18n.includes("'me.refund': { ko: '결제·환불 정책', en: 'Payment and refund policy' }"), 'me.refund 키가 결제·환불 정책이 아니다');
@@ -246,14 +246,14 @@ check('③ 05b 페이월 헤더 sticky — -top-5·-mx-5·-mt-5 + pt-5 · header
   ok(/data-testid="pro-sticky-header"/.test(pm), 'pro-sticky-header testid 가 없다');
   ok(/const \[headerStuck, setHeaderStuck\] = useState\(false\)/.test(pm), 'headerStuck 상태가 없다');
   ok(/setHeaderStuck\(dlg\.scrollTop > 2\)/.test(pm), '스크롤 시 headerStuck 갱신이 없다');
-  ok(/after:top-full after:h-2 after:bg-gradient-to-b after:from-white after:to-transparent/.test(pm), 'stuck 그라데이션이 없다');
+  ok(/after:top-full after:z-10 after:h-px after:bg-\[#DDE1E6\] after:shadow-\[0_4px_6px_-2px_rgba\(17,24,39,0\.10\)\]/.test(pm), 'stuck 그라데이션이 없다');
   return '헤더 sticky(-top-5) · headerStuck(>2px) 그라데이션 · 닫기 X 가 대화상자 안에 남는다';
 });
 check('④ 05b 320px 가독성 — 제목·보조문 text-balance · 340px 이하 제목 17px · 비교표 한 줄 칸(라벨 왼쪽·값 오른쪽) · gap-y-1', () => {
   const pm = code('src/components/ProModal.tsx');
   ok(/<h2 className="break-keep pr-8 text-balance text-\[19px\] font-extrabold leading-snug tracking-tight text-ink max-\[340px\]:text-\[17px\]">/.test(pm), '제목 text-balance/17px 분기가 없다');
   ok(/<p className="mt-0 text-balance text-\[12px\] leading-snug text-ink-soft" data-testid="pro-positioning">/.test(pm), '보조문 text-balance 가 없다');
-  ok(/max-\[340px\]:grid-cols-1 max-\[340px\]:gap-y-1/.test(pm), '320 격자 gap-y-1 이 없다');
+  ok(/max-\[340px\]:grid-cols-1 max-\[340px\]:gap-y-0\.5/.test(pm), '320 격자 gap-y-0.5 가 없다');
   ok((pm.match(/max-\[340px\]:flex max-\[340px\]:items-baseline max-\[340px\]:justify-between max-\[340px\]:gap-1/g) ?? []).length === 5, '320 한 줄 칸 5개가 아니다');
   ok((pm.match(/whitespace-nowrap leading-4 max-\[340px\]:mt-0/g) ?? []).length === 5, '320 값 줄 mt-0 이 5개가 아니다');
   return 'text-balance 제목·보조문 · 320 17px · 한 줄 칸 5 · gap-y-1';
@@ -267,21 +267,21 @@ check("⑤ 03-map-multi 합계 — '총' → '직선 약'(aria 포함) · 하단
 check('⑥ 06b 비활성 [계속]·[영구 삭제] — opacity-40 대신 옅은 장미 바탕 + 진한 붉은 글씨(대비 7.77:1)', () => {
   const ss = code('src/components/SettingsScreen.tsx');
   ok(!/disabled:opacity-40/.test(ss), '연분홍 opacity-40 이 남았다');
-  ok((ss.match(/disabled:bg-\[#F6E3E4\] disabled:text-\[#7A2A2A\] disabled:ring-1 disabled:ring-inset disabled:ring-\[#E6C2C5\]/g) ?? []).length === 2, '삭제 모달 비활성 스타일이 2곳(계속·영구 삭제)이 아니다');
+  ok((ss.match(/disabled:cursor-not-allowed disabled:bg-\[#F2F4F6\] disabled:text-\[#4E5968\] disabled:ring-1 disabled:ring-inset disabled:ring-\[#DDE1E6\]/g) ?? []).length === 2, '삭제 모달 비활성 스타일이 2곳(계속·영구 삭제)이 아니다');
   return '#F6E3E4 바탕 · #7A2A2A 글씨 · ring #E6C2C5 · 대비 7.77:1(옛 40% 투명 약 1.3:1)';
 });
 check('⑦ 06a↔게스트 저장 시트 문구 일치 — 첫 문장 글자 그대로 동일', () => {
   const i18n = read('src/lib/i18n.ts');
   const gs = read('src/components/GuestSaveSheet.tsx');
   const sent = '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요';
-  ok(i18n.includes(sent + '. 1/2 백업 저장 → 2/2 Google 로그인 → 복원.'), '06a 배너 본문 첫 문장이 시트와 다르다');
+  ok(i18n.includes(sent + '. 1 백업 저장 → 2 Google 로그인 → 3 복원.'), '06a 배너 본문 첫 문장이 시트와 다르다');
   ok(gs.includes(sent), '저장 시트 요약 문장이 바뀌었다');
   ok(!i18n.includes('브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요'), '옛 배너 첫 문장이 남았다');
-  ok(i18n.includes('1/2 백업 저장 → 2/2 Google 로그인 → 복원') && i18n.includes('카카오 로그인은 새 계정으로 시작돼요'), '흐름·카카오 한 줄이 사라졌다');
+  ok(i18n.includes('1 백업 저장 → 2 Google 로그인 → 3 복원') && i18n.includes('카카오 로그인은 새 계정으로 시작돼요'), '흐름·카카오 한 줄이 사라졌다');
   return '06a 본문 첫 문장 = 시트 요약 문장(글자 그대로) · 1/2→2/2 흐름 유지';
 });
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.162 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.163 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

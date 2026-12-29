@@ -38,7 +38,7 @@ check('① 03c 지도 펼침 밀도 다이어트 — map-note py-1 · 펼침 안
   ok(/<div id="map-meta-body" className="mt-0" data-testid="map-meta-body">/.test(rm), 'map-meta-body mt-0 이 아니다');
   ok(/mt-0 rounded-\[14px\] bg-\[#F4F9FF\] px-1 pb-0 pt-0 ring-1 ring-inset ring-\[#E3EDFB\]/.test(rm), '도크 스타일이 다르다');
   ok(/className="space-y-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-footnotes"/.test(rm), '각주 묶음 space-y-0 이 아니다');
-  ok(/className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line"/.test(rm), '기본 줄 mt-0 이 아니다');
+  ok(/className="mt-0 text-balance text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line"/.test(rm), '기본 줄 mt-0 이 아니다');
   ok(/className="mt-0 flex items-center gap-x-1"/.test(rm), '각주 행 mt-0 이 아니다');
   ok(/className="mt-0 flex items-center gap-1 leading-none" data-testid="map-directions-apps"/.test(rm), '앱 줄 mt-0 가 아니다(v23.143 ②)');
   /* v23.143 ① — 구간 칩 4줄 → 가로 스크롤 한 줄(py-1.5 · 44px · 129px 절감)로 갱신. */
@@ -94,8 +94,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.134 (v23.134) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.162$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.162', pkg.version);
+  ok(/^v23\.163$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.163', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23134"/.test(scripts) && /"verify:v23134:unit"/.test(scripts) && /"v23134-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23134-live-shots.mjs'), 'v23134-live-shots 스크립트 파일이 없다');

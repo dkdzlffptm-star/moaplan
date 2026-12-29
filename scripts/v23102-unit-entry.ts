@@ -57,8 +57,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.162', BUILD_TAG);
-  ok(pkg.version === '0.8.162', pkg.version);
+  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
+  ok(pkg.version === '0.8.163', pkg.version);
   for (const name of ['verify:v23102:unit', 'verify:v23102', 'v23102-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -155,7 +155,7 @@ check("⑥ 페이월 무료 vs 팀 패스 비교 명확화 — 범례(pro-unlock
   const legAt = pm.indexOf('data-testid="pro-unlock-legend"');
   const leg = pm.slice(legAt - 100, legAt + 700);
   ok(/tr\('무료', 'Free'\)/.test(leg) && /tr\('팀 패스', 'Team Pass'\)/.test(leg), '범례가 무료 → 팀 패스가 아니다');
-  /* v23.162 ⑤ — 범례를 값 색과 같은 두 칩(회색 무료 / 브랜드 팀 패스)으로 나눠 가독성을 올렸다. */
+  /* v23.163 ⑤ — 범례를 값 색과 같은 두 칩(회색 무료 / 브랜드 팀 패스)으로 나눠 가독성을 올렸다. */
   ok(/aria-hidden="true"[^>]*>→<\/span>/.test(leg), '범례 화살표가 없다');
   ok(/bg-\[#F2F4F6\][^"]*text-ink-soft/.test(leg) && /bg-brand-50[^"]*text-brand-700[^"]*ring-1 ring-brand-200/.test(leg), '범례가 무료(회색 칩)/팀 패스(브랜드 칩)로 나뉘지 않았다');
   ok(/\{tr\('2회 →', '2 →'\)\}<\/span>\{' '\}\s*<span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(pm), 'AI 코스 한도가 무료(회색)/패스(파랑)로 나뉘지 않았다');

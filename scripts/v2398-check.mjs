@@ -416,7 +416,7 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    const okWarn = Boolean(warn.backup && warn.demoNote && warn.later) && /^1\/2\s*백업 저장$/.test(warn.backup?.text ?? '') && warn.backup?.emphasis === 'primary' && warn.backup?.bg === 'rgb(23, 95, 214)' && /255, 255, 255/.test(warn.backup?.color ?? '') && (warn.backup?.h ?? 0) >= 44 && (warn.backup?.scrollW ?? 999) <= (warn.backup?.clientW ?? 0) + 1 && warn.demoNote?.text === '데모에서는 계정 연결이 꺼져 있어요' && warn.demoNote?.fs === 12 && (warn.demoNote?.scrollW ?? 999) <= (warn.demoNote?.clientW ?? 0) + 1 && (warn.later?.h ?? 0) >= 44 && (warn.backup?.top ?? 9999) < (warn.later?.top ?? 0) && warn.scrollW <= w;
+    const okWarn = Boolean(warn.backup && warn.demoNote && warn.later) && /^1\s*백업 저장$/.test(warn.backup?.text ?? '') && warn.backup?.emphasis === 'primary' && warn.backup?.bg === 'rgb(23, 95, 214)' && /255, 255, 255/.test(warn.backup?.color ?? '') && (warn.backup?.h ?? 0) >= 44 && (warn.backup?.scrollW ?? 999) <= (warn.backup?.clientW ?? 0) + 1 && warn.demoNote?.text === '데모에서는 계정 연결이 꺼져 있어요' && warn.demoNote?.fs === 12 && (warn.demoNote?.scrollW ?? 999) <= (warn.demoNote?.clientW ?? 0) + 1 && (warn.later?.h ?? 0) >= 44 && (warn.backup?.top ?? 9999) < (warn.later?.top ?? 0) && warn.scrollW <= w;
     record(
       w === 390
         ? "⑩ 390px — 마이 경고 카드 버튼 우선순위: '1/2 백업 저장' 주 강조(브랜드 채움 rgb(23, 95, 214) · 흰 글자 · ≥44px · primary) → 데모 고지 12px → '나중에'(≥44px) · 잘림 0 · 넘침 0"
@@ -494,7 +494,7 @@ try {
       const col = [lis[0], lis[1]].map((el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
       return { count: lis.length, lastText: (last.innerText ?? '').replace(/\s+/g, ' ').trim(), cells, col, lastH: Math.round(last.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
     });
-    /* v23.162 ③ 계약 갱신 — 포토북도 다른 칸과 같은 두 줄 칸(라벨 위·값 아래 · h 34 · 1열 왼끝)이다(가운데 정렬 두 열 걸침 아님). */ const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 2 && photoRow.cells.every((c) => c.h <= 18 && c.radius === 0 && c.bg === 'rgba(0, 0, 0, 0)' && c.left === (photoRow.col[0]?.left ?? 0) + 4 && c.right <= (photoRow.col[0]?.right ?? 0)) && photoRow.cells[0].text === '포토북 사진 담기' && photoRow.cells[1].text === '30장 → 무제한' && photoRow.lastText === '포토북 사진 담기 30장 → 무제한' && photoRow.lastH === 34 && (photoRow.scrollW ?? 999) <= w;
+    /* v23.163 ③ 계약 갱신 — 포토북도 다른 칸과 같은 두 줄 칸(라벨 위·값 아래 · h 34 · 1열 왼끝)이다(가운데 정렬 두 열 걸침 아님). */ const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 2 && photoRow.cells.every((c) => c.h <= 18 && c.radius === 0 && c.bg === 'rgba(0, 0, 0, 0)' && c.left === (photoRow.col[0]?.left ?? 0) + 4 && c.right <= (photoRow.col[0]?.right ?? 0)) && photoRow.cells[0].text === '포토북 사진 담기' && photoRow.cells[1].text === '30장 → 무제한' && photoRow.lastText === '포토북 사진 담기 30장 → 무제한' && photoRow.lastH === 34 && (photoRow.scrollW ?? 999) <= w;
     record(
       w === 390
         ? "②-3 390px — '패스에서 열려요' 포토북 행 정렬 통일(v23.110 ②): 다른 칸과 같은 두 줄 칸(라벨 위·값 아래 · h 34 · 1열 왼끝) · 문구 유지 · 넘침 0"

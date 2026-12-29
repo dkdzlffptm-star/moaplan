@@ -45,8 +45,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.162', BUILD_TAG);
-  ok(pkg.version === '0.8.162', pkg.version);
+  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
+  ok(pkg.version === '0.8.163', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -65,12 +65,12 @@ check("② 마이 경고 카드 버튼 우선순위 — 1/2 백업 저장(주 �
   ok(/onClick=\{\(\) => void exportBackup\(\)\}/.test(backupBlock), '1/2 버튼이 exportBackup 을 부르지 않는다');
   ok(/bg-brand\b/.test(backupBlock) && /min-h-\[44px\]/.test(backupBlock) && /text-white/.test(backupBlock), '1/2 버튼이 브랜드 채움 44px 주 버튼이 아니다');
   ok(/data-emphasis="primary"/.test(backupBlock), '1/2 버튼 data-emphasis 가 primary 가 아니다');
-  ok(/>\s*1\/2\s*</.test(backupBlock) && /백업 저장/.test(backupBlock) && /Save backup/.test(backupBlock), "1/2 '백업 저장' 라벨이 없다");
+  ok(/>\s*1\s*</.test(backupBlock) && /백업 저장/.test(backupBlock) && /Save backup/.test(backupBlock), "1/2 '백업 저장' 라벨이 없다");
   const googleBlock = me.slice(googleAt - 620, googleAt + 620);
   ok(/bg-white/.test(googleBlock) && /ring-1 ring-\[#E5E8EB\]/.test(googleBlock) && /min-h-\[44px\]/.test(googleBlock), '2/2 Google 버튼이 흰 테두리 보조 버튼이 아니다');
   ok(/data-emphasis="secondary"/.test(googleBlock), '2/2 Google 버튼 data-emphasis 가 secondary 가 아니다');
   ok(!/bg-brand(?![\w-])/.test(googleBlock), '2/2 Google 버튼에 예전 파란 주 버튼 배경이 남았다');
-  ok(/>\s*2\/2\s*</.test(googleBlock) && /t\('me\.guestWarnCta'\)/.test(googleBlock), "2/2 Google 라벨이 없다");
+  ok(/>\s*2\s*</.test(googleBlock) && /t\('me\.guestWarnCta'\)/.test(googleBlock), "2/2 Google 라벨이 없다");
   ok(/data-testid="guest-link-demo-note"/.test(me) && /데모에서는 계정 연결이 꺼져 있어요/.test(me) && /data-testid="guest-link-demo-note"[\s\S]{0,40}/.test(me), '데모 고지가 사라졌다');
   const demoNoteAt = me.indexOf('data-testid="guest-link-demo-note"');
   const demoBlock = me.slice(demoNoteAt - 260, demoNoteAt + 80);
@@ -132,12 +132,12 @@ check("④ 지도 로딩 보조 버튼 — GoogleMapView '기본 지도로 바�
 /* ⑤ */
 check("⑤ 페이월 '패스에서 열려요' 포토북 행 정렬 통일 — 다른 칸과 같은 한 칸(col-span-2 · flex justify-between · 24px) · 문구·격자·3,900원 1곳 유지", () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/<ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1\.5 text-\[12px\]( max-\[340px\]:grid-cols-1)?( max-\[340px\]:gap-y-1)?">/.test(pro), '2열 격자 gap-x-2 · 두 줄 칸 · 320 1열 분기 간격이 아니다');
+  ok(/<ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1\.5 text-\[12px\]( max-\[340px\]:grid-cols-1)?( max-\[340px\]:gap-y-0\.5)?">/.test(pro), '2열 격자 gap-x-2 · 두 줄 칸 · 320 1열 분기 간격이 아니다');
   ok(!/col-span-2 grid grid-cols-2 gap-x-1/.test(pro), '빈 반쪽 칸을 남기던 두 칸 포토북 행이 남았다');
   const liAt = pro.indexOf('포토북 사진 담기') >= 0 ? pro.lastIndexOf('<li', pro.indexOf('포토북 사진 담기')) : -1;
   ok(liAt > 0, '포토북 칸 li 가 없다');
   const liBlock = pro.slice(liAt, liAt + 920);
-  ok(/<li className="px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block truncate font-semibold leading-4 text-ink-soft">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock) && !/col-span-2/.test(pro), '포토북 li 가 v23.162 두 줄 칸(px-1 · 다른 칸과 같은 모양)이 아니다');
+  ok(/<li className="px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock) && !/col-span-2/.test(pro), '포토북 li 가 v23.163 두 줄 칸(px-1 · 다른 칸과 같은 모양)이 아니다');
   ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장 →', '30 →'\)\}<\/span>\{' '\}\s*<span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구가 바뀌었다');
   ok((pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length >= 5, '두 줄 칸 값 줄 수가 모자라다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');

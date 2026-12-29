@@ -78,12 +78,12 @@ check('② 페이월(05·05b) 중첩 박스 구조 통합 — 예시 2열이 경
   ok(/<p className="mt-1 flex items-center gap-1 border-t border-\[#EEF1F5\] pt-1 text-\[12px\] leading-4" data-testid="pro-pass-free-box">/.test(pro) && /<div className="rounded-\[12px\] bg-\[#F4F7FB\] px-2 py-\[3px\]" data-testid="pro-pass-paid-box">/.test(pro), '계속 무료 한 줄·마지막 날 정산 칸이 없다(v23.150)');
   ok(!/bg-\[#F1F8F3\]/.test(pro) && !/rounded-lg bg-\[#F1F8F3\]/.test(pro), '예시 무료 칸 초록 틴트 박스가 남았다');
   ok(!/ring-\[#EAF0F7\]/.test(pro) && !/rounded-md bg-white/.test(pro), '해금 격자 흰 알약(ring)이 남았다');
-  ok((pro.match(/<li\s+className="px-1(?: max-\[340px\]:[^"]*)?"/g) ?? []).length === 5 && (pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length === 5 && !/ring-\[#EAF0F7\]/.test(pro), '해금 격자 칸이 평평한 두 줄 칸(px-1 · v23.162)이 아니다');
+  ok((pro.match(/<li\s+className="px-1(?: max-\[340px\]:[^"]*)?"/g) ?? []).length === 5 && (pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length === 5 && !/ring-\[#EAF0F7\]/.test(pro), '해금 격자 칸이 평평한 두 줄 칸(px-1 · v23.163)이 아니다');
   ok(!/bg-\[#FBFCFD\]/.test(pro), '해금 격자 회색 배경(#FBFCFD)이 남았다');
   ok(/<div className="border-t border-\[#EEF1F5\] px-2 py-0" data-testid="pro-pass-unlocks">/.test(pro), '해금 격자 구분선(상단 1px · 같은 면)이 아니다');
   ok(!/bg-\[#F4F9F6\]/.test(pro), '지금(베타) 상태 띠 초록 배경이 남았다');
   ok(/<div className="border-b border-\[#EEF1F5\] bg-\[#F4F7FB\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pro), '기준 줄(상태 띠) 컨테이너가 아니다(v23.150)');
-  ok(/className="mt-1\.5 px-2 text-center"\s*\n?\s*data-testid="pro-cta-note-row"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'CTA 고지가 상자 없는 평평한 두 줄이 아니다');
+  ok(/className="mt-1\.5 px-2 text-center(?: max-\[340px\]:mt-1 max-\[340px\]:px-0)?"\s*\n?\s*data-testid="pro-cta-note-row"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'CTA 고지가 상자 없는 평평한 두 줄이 아니다');
   /* 법적 고지 12문장 의미 보존 */
   for (const fact of ['실결제 없이 이 기기에서만 30일 체험해요', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요', '일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도']) {
     ok(pro.includes(fact), `법적 고지 문장이 사라졌다: ${fact}`);
@@ -129,8 +129,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.145 (v23.145) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.162$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.162', pkg.version);
+  ok(/^v23\.163$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.163', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23144:unit') && scripts.includes('verify:v23144') && scripts.includes('v23144-live-shots'), 'v23144 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23144:unit'].includes('v23144-unit-entry.ts'), 'unit 엔트리가 다르다');

@@ -61,7 +61,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   const accordionRef = useRef<HTMLDetailsElement | null>(null);
   const [hasMoreBelow, setHasMoreBelow] = useState(false);
   /**
-   * v23.162 ② — 헤더(제목·닫기 X)를 대화상자 맨 위에 sticky 로 고정한다. 약관을 펼쳐 자동 스크롤해도
+   * v23.163 ② — 헤더(제목·닫기 X)를 대화상자 맨 위에 sticky 로 고정한다. 약관을 펼쳐 자동 스크롤해도
    * 닫기 버튼이 화면 밖으로 밀리지 않는다. 스크롤이 시작되면(stuck) 헤더 아래 8px 흰 그라데이션으로 글자가
    * 딱 잘려 보이지 않게 한다.
    */
@@ -97,7 +97,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   }, [open]);
 
   /**
-   * v23.162 ③ — 약관 접이식을 펼치면 그 안내가 화면 밖으로 이어지며 고정 CTA 띠 바로 위 페이드가
+   * v23.163 ③ — 약관 접이식을 펼치면 그 안내가 화면 밖으로 이어지며 고정 CTA 띠 바로 위 페이드가
    * '…정해지지 않았어요.' 글줄을 가로지르던 문제(Gemini Pro: 펼침 페이드 절단감)를 없앤다.
    * 펼친 직후 대화상자를 그 접이식이 보이도록 이어서 내려(가능하면 펼친 내용 전체가 고정 띠 위에 들어오게) 보여 준다.
    * 사용자가 직접 위로 스크롤하면 그때는 남은 내용이 있을 때만 힌트·페이드가 다시 보인다.
@@ -137,13 +137,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   };
 
   return (
-    <Modal open={open} onClose={onClose} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')}>
-      {/* v23.162 ② — 헤더 sticky(-top-5·-mx-5·-mt-5 + pt-5 로 대화상자 p-5 를 그대로 상쇄 → 높이·여백 변화 0).
+    <Modal open={open} onClose={onClose} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')} dialogClassName="max-[340px]:max-h-[calc(100dvh-24px)]">
+      {/* v23.163 ② — 헤더 sticky(-top-5·-mx-5·-mt-5 + pt-5 로 대화상자 p-5 를 그대로 상쇄 → 높이·여백 변화 0).
           스크롤 컨테이너의 sticky 기준은 패딩 박스 안쪽이라 -top-5 여야 대화상자 맨 위(패딩 띠까지) 덮는다.
           약관 펼침 자동 스크롤 뒤에도 닫기(X)가 대화상자 안에 남는다. */}
       <div
         className={`sticky -top-5 z-10 -mx-5 -mt-5 flex items-start justify-between bg-white px-5 pt-5 ${
-          headerStuck ? "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-2 after:bg-gradient-to-b after:from-white after:to-transparent after:content-['']" : ''
+          headerStuck ? "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:z-10 after:h-px after:bg-[#DDE1E6] after:shadow-[0_4px_6px_-2px_rgba(17,24,39,0.10)] after:content-['']" : ''
         }`}
         data-testid="pro-sticky-header"
       >
@@ -154,7 +154,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <Crown size={12} /> MOAPLAN TEAM PASS
             </span>
           </div>
-          {/* v23.162 ② — 320px 에서 '30일' 만 둘째 줄에 남던 외톨이 줄바꿈을 text-balance 로 고친다('이 일정 하나, / 팀 패스 30일'). */}
+          {/* v23.163 ② — 320px 에서 '30일' 만 둘째 줄에 남던 외톨이 줄바꿈을 text-balance 로 고친다('이 일정 하나, / 팀 패스 30일'). */}
           <h2 className="break-keep pr-8 text-balance text-[19px] font-extrabold leading-snug tracking-tight text-ink max-[340px]:text-[17px]">
             {headline ??
               (pro
@@ -325,11 +325,14 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#3A7B64] max-[380px]:hidden" aria-hidden="true" />
                 {tr('지금 베타 · 이 기기만', 'Beta now · this device only')}
               </p>
-              <span aria-hidden="true" className="shrink-0 text-[12px] font-bold leading-4 text-ink-faint">→</span>
-              <p className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold leading-4 text-[#8A6A24]" data-testid="pro-status-launch">
-                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B08A3E] max-[380px]:hidden" aria-hidden="true" />
-                {tr('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10')}
-              </p>
+              {/* v23.163 ② — 320px 에서 화살표(→)만 첫 줄 끝에 남던 꼬리: 화살표와 '출시 후' 문장을 한 묶음으로 묶어 줄바꿈돼도 함께 간다(390·360 은 한 줄 그대로). */}
+              <span className="inline-flex min-w-0 items-center gap-1" data-testid="pro-status-launch-group">
+                <span aria-hidden="true" className="shrink-0 text-[12px] font-bold leading-4 text-ink-faint">→</span>
+                <span className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold leading-4 text-[#8A6A24]" data-testid="pro-status-launch">
+                  <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B08A3E] max-[380px]:hidden" aria-hidden="true" />
+                  {tr('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10')}
+                </span>
+              </span>
             </div>
           </div>
           <div className="border-t border-[#EEF1F5] px-2 py-0" data-testid="pro-pass-unlocks">
@@ -350,17 +353,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 - 정산 리포트·오프라인 팩에도 무료 측 상태('미리보기 →')와 화살표가 생겼다(Gemini: 무료 표기·화살표 누락).
                 - 홀수였던 포토북 칸을 두 열을 다 쓰는 가운데 한 줄에서 같은 모양의 칸으로 옮겼다(Gemini: 2열 리듬 끊김).
                 문구·색·순서는 그대로이고, 두 줄이라 좁은 칸에서도 넘침이 없다. */}
-            <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[12px] max-[340px]:grid-cols-1 max-[340px]:gap-y-1">
+            <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[12px] max-[340px]:grid-cols-1 max-[340px]:gap-y-0.5">
               <li className="px-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1">
-                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('AI 코스', 'AI course')}</span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0">
+                <span className="block truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('AI 코스', 'AI course')}</span>
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0 max-[340px]:leading-[18px]">
                   <span className="font-bold text-ink-soft">{tr('2회 →', '2 →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
               </li>
               <li className="px-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1">
-                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('영수증', 'Receipts')}</span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0">
+                <span className="block truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('영수증', 'Receipts')}</span>
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0 max-[340px]:leading-[18px]">
                   <span className="font-bold text-ink-soft">{tr('3장 →', '3 →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
@@ -369,8 +372,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 className="px-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1"
                 title={tr('무료는 미리보기까지 · 팀 패스는 CSV·PDF·복사', 'Preview for free · CSV·PDF·copy with a pass')}
               >
-                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('정산 리포트', 'Report')}</span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0">
+                <span className="block truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('정산 리포트', 'Report')}</span>
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0 max-[340px]:leading-[18px]">
                   <span className="font-bold text-ink-soft">{tr('미리보기 →', 'Preview →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('CSV·PDF', 'CSV·PDF')}</span>
                 </span>
@@ -379,15 +382,15 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 className="px-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1"
                 title={tr('무료는 미리보기까지 · 팀 패스는 저장·열람', 'Preview for free · save·view with a pass')}
               >
-                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('오프라인 팩', 'Offline')}</span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0">
+                <span className="block truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('오프라인 팩', 'Offline')}</span>
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0 max-[340px]:leading-[18px]">
                   <span className="font-bold text-ink-soft">{tr('미리보기 →', 'Preview →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
                 </span>
               </li>
               <li className="px-1 max-[340px]:flex max-[340px]:items-baseline max-[340px]:justify-between max-[340px]:gap-1" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
-                <span className="block truncate font-semibold leading-4 text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0">
+                <span className="block truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('포토북 사진 담기', 'Photo book')}</span>
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0 max-[340px]:leading-[18px]">
                   <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>
@@ -423,7 +426,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       <details
         ref={accordionRef}
         onToggle={onAccordionToggle}
-        className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5"
+        className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5 max-[340px]:mt-2.5"
         data-testid="pro-terms-accordion"
       >
           <summary className="cursor-pointer list-none text-[12px] font-bold text-ink-soft">
@@ -484,7 +487,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {tr('지금 (베타)', 'Now (beta)')}
             </p>
             {/* v23.158 ④ — 약관 12불릿 문체 통일(디자인·UI 개편 26탄 · Gemini Pro): 명사형 종결('30일 체험.'·'자동 갱신 없음.'·'환불 처리.')이 해요체와 섞여 있던 것을 전부 해요체로 맞췄다(12사실 그대로). */}
-            {/* v23.162 ③ — 아이폰 불릿은 '지금 (베타)' 시점 사실(스토어 결제 전까지 베타 체험)이라 이 묶음으로 옮긴다(Gemini: '정식 출시 후' 구획 안에서 시점이 어긋나게 읽혔다). 지금 5 · 출시 후 5 · 데이터 2 = 12사실 그대로. */}
+            {/* v23.163 ③ — 아이폰 불릿은 '지금 (베타)' 시점 사실(스토어 결제 전까지 베타 체험)이라 이 묶음으로 옮긴다(Gemini: '정식 출시 후' 구획 안에서 시점이 어긋나게 읽혔다). 지금 5 · 출시 후 5 · 데이터 2 = 12사실 그대로. */}
             <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
               <li>{tr('실결제 없이 이 기기에서만 30일 체험해요.', 'No real payment — you can try it for 30 days on this device only.')}</li>
               {/* v23.120 ⑤ — 체험 기간 종료 후 동작 한 줄(Haiku: 결제 상태 문구 통일). */}
@@ -500,7 +503,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {tr('정식 출시 후', 'After launch')}
             </p>
             {/* v23.158 ④ — 약관 문체 통일 + '아이폰' 불릿을 '안드로이드' 바로 뒤(플랫폼 짝)로 옮겜다(Gemini Pro: '정식 출시 후' 6번째에 섞여 있던 위치).
-                v23.162 ③ — 단건 30일 상품(자동 갱신 없음)과 어울리지 않는 '해지'를 빼 '결제와 환불'로 맞춘다(Gemini: 결제·해지·환불의 '해지'가 자동 갱신 상품처럼 읽혔다). 사실(안드로이드는 Google Play가 결제·환불을 처리)은 그대로. */}
+                v23.163 ③ — 단건 30일 상품(자동 갱신 없음)과 어울리지 않는 '해지'를 빼 '결제와 환불'로 맞춘다(Gemini: 결제·해지·환불의 '해지'가 자동 갱신 상품처럼 읽혔다). 사실(안드로이드는 Google Play가 결제·환불을 처리)은 그대로. */}
             <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
               <li>{tr('일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', 'One plan costs ₩3,900 for 30 days, and it never auto-renews.')}</li>
               <li>{tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</li>
@@ -528,13 +531,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다.
           v23.160 ③ — 위쪽 본문이 고정 CTA 띠 경계에서 글자 중간이 수평으로 잘려 보이던 것('정식 출시 후' 절단 · Gemini)을
           띠 바로 위 20px 페이드(−top-5 그라데이션)로 덮는다. 더 내려갈 내용이 있을 때(hasMoreBelow)만 보인다. */}
-      <div className={`sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5 ${hasMoreBelow ? 'before:pointer-events-none before:absolute before:inset-x-0 before:-top-5 before:h-5 before:bg-gradient-to-t before:from-white before:to-transparent before:content-\[\'\']' : ''}`}>
+      <div className={`sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5 max-[340px]:pb-3 max-[340px]:pt-2 ${hasMoreBelow ? 'before:pointer-events-none before:absolute before:inset-x-0 before:-top-5 before:h-5 max-[340px]:before:-top-2 max-[340px]:before:h-2 before:bg-gradient-to-t before:from-white before:to-transparent before:content-\[\'\']' : ''}`}>
         {/* v23.159 ⑤ — 펼친 내용이 화면 아래로 더 이어질 때만 보이는 스크롤 힌트(끝까지 내리면 사라진다).
             본문을 가리지 않도록 고정 CTA 바 안쪽 맨 위에 한 줄로 둔다. */}
         {hasMoreBelow && (
-          <div className="-mt-0.5 mb-1 flex justify-center" aria-hidden="true">
+          <div className="-mt-0.5 mb-1 flex justify-center max-[340px]:mb-0.5" aria-hidden="true">
             <span
-              className="inline-flex items-center gap-0.5 rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft"
+              className="inline-flex items-center gap-0.5 rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft max-[340px]:py-[1px]"
               data-testid="pro-scroll-hint"
             >
               {tr('아래로 더 보기', 'More below')} <span aria-hidden="true">▾</span>
@@ -565,7 +568,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
              첫 줄 [실결제 없음] 누르면 바로 켜져요 · 둘째 줄 30일 뒤 자동으로 무료 플랜으로 돌아가요.
              '실결제' 표현은 칩 한 곳에만, 금액은 옵션 카드 한 곳(3,900원 1회)·'베타'는 기준 줄 한 곳 계약 그대로(둘 다 여기 쓰지 않는다). */
           <div
-            className="mt-1.5 px-2 text-center"
+            className="mt-1.5 px-2 text-center max-[340px]:mt-1 max-[340px]:px-0"
             data-testid="pro-cta-note-row"
           >
             <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
@@ -604,7 +607,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
          * 약관 '정식 출시 후' 6번째 불릿과 같은 사실의 중복 베타 고지라 접힘 화면에서 걷었다(약관 안에는 글자 그대로 남음).
          * 이제 메타 행은 가운데 정렬 '패스 복원' 알약 하나다(32px · 44px 누름 띠 계약 그대로).
          */}
-        <div className="mt-0.5 flex items-center justify-center gap-1.5" data-testid="pro-footer-meta">
+        <div className="mt-0.5 flex items-center justify-center gap-1.5 max-[340px]:mt-0" data-testid="pro-footer-meta">
           <button
             type="button"
             onClick={async () => {

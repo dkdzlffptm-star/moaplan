@@ -1,5 +1,5 @@
 /**
- * v23.162 실측 프로브 — ① 05-guest-save-sheet Google 버튼(흰 바탕 통일) ② 05h 360 슬림 띠 날씨 문구
+ * v23.163 실측 프로브 — ① 05-guest-save-sheet Google 버튼(흰 바탕 통일) ② 05h 360 슬림 띠 날씨 문구
  *   ③ 05 접힘 페이월 '(정식 결제 후)' 메타 무게중심 ④ 00-home 히어로 화살표·예시 토글 문구
  *   라이브(Vercel) 또는 로컬 데모 어디든 BASE 로 지정 가능:
  *     LIVE_BASE=https://moaplan-app.vercel.app node scripts/_v23157_probe.mjs before

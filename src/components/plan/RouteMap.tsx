@@ -609,7 +609,7 @@ export function RouteMap({
             aria-label={
               located.length < 2
                 ? trText(`지도에 ${located.length}곳`, located.length === 1 ? '1 on map' : `${located.length} on map`)
-                /* v23.162 ③ — 상단 합계도 하단 구간 칩('직선 약 450m')과 같은 기준 표현으로 맞춘다 — 실제 도보·도로 거리로 오해하지 않게. */
+                /* v23.163 ③ — 상단 합계도 하단 구간 칩('직선 약 450m')과 같은 기준 표현으로 맞춘다 — 실제 도보·도로 거리로 오해하지 않게. */
                 : `${trText('직선 약', 'Straight ~')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`
             }
           >
@@ -970,7 +970,7 @@ export function RouteMap({
                  * 문구·testid·배지 4개·도크·구간 칩 계약은 그대로다(안내 문구는 근거 상자가 열리면 예전처럼 거둔다). */}
                 {!badgeDetail && (
                   <>
-                    <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
+                    <p className="mt-0 text-balance text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
                       {trText(
                         '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
                         'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
@@ -1012,7 +1012,7 @@ export function RouteMap({
                     {/* v23.148 ① — '도보 4km/h 추정' 문구는 접이식 '지도 안내'(map-note-estimate)로 옮겼다. 도크에는 행동 힌트만 남긴다. */}
                     {/* v23.153 ① — 1곳(구간 0개)일 때는 '구간 탭 시 길찾기' 라고 말하지 않는다(탭할 구간이 없다).
                         구간이 있을 때만 '구간 탭 시 길찾기', 1곳이면 '구간 길찾기는 2곳부터' 로 정직하게 분기한다. */}
-                    <p id="map-note-detail" className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-detail" role="note">
+                    <p id="map-note-detail" className="mt-0 text-balance text-[12px] leading-snug text-ink-soft" data-testid="map-note-detail" role="note">
                       <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={
                         singlePlace
                           ? trText('장소 1곳 · 구간 길찾기는 2곳부터 · 대중교통·운전은 미계산', '1 place · leg directions from 2 places · transit and driving not estimated')

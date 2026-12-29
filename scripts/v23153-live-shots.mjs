@@ -1,8 +1,8 @@
 /**
- * v23.162 라이브 검사 (모아플랜 디자인·UI 개편 20탄 — 지도 하단 중복 정리 · 페이월 기본 정보 다이어트 · 접근성 배지 대비 · 무료·웹).
+ * v23.163 라이브 검사 (모아플랜 디자인·UI 개편 20탄 — 지도 하단 중복 정리 · 페이월 기본 정보 다이어트 · 접근성 배지 대비 · 무료·웹).
  *   이 회차는 4410줄짜리 누적 라이브 스크립트(v23149-live-shots)를 그대로 복사하지 않고,
- *   v23.151 초점 라이브 검사를 v23.162 계약으로 갱신한다(캡처 이름은 평가 세트와 같은 이름 사용).
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.162 / v23.162 / moaplan-v23.162
+ *   v23.151 초점 라이브 검사를 v23.163 계약으로 갱신한다(캡처 이름은 평가 세트와 같은 이름 사용).
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.163 / v23.163 / moaplan-v23.163
  *   ② 00-home — 게스트 홈 · 목적 한 줄 · 샘플 일정 카드 · 넘침 0  (평가 컷 00-home)
  *   ③ 05h 해외 상세(오사카 · 랜드마크 1탭 직후) — TravelBar 한 줄 슬림 띠(data-compact=1 · h ≤ 40) · 첫 장소 카드 top ≤ 290 · 지도 카드 top ≤ 560 · 헤더 98~106 · 390/360 캡처
  *   ④ 05 페이월 기본 모달(접힘) — h ≤ 510/526 · details 1개 닫힘 · 가시 글자 < 400자 · 가치 한 줄 기본 숨김 · 3,900원 1곳 → 펼침(견본 버튼 → 가치 한 줄 → 기준 문단 '위 표' → 마지막 날 정산 → 약관 12사실) → 견본 리포트 05c-sample-report 캡처
@@ -370,7 +370,7 @@ try {
   const PO = await readPay();
   await shot(p, '05b-paywall-example');
   rec(
-    "④-390 펼침(pro-terms-accordion 한 줄 · v23.162 ② 계약 갱신) — 가치 한 줄은 접이식 밖 기본 화면 그대로(위) · 접이식 안: 견본 버튼 2개 → 기준 문단 '위 표' → 마지막 날 정산 → 약관 12불릿 · 넘침 0",
+    "④-390 펼침(pro-terms-accordion 한 줄 · v23.163 ② 계약 갱신) — 가치 한 줄은 접이식 밖 기본 화면 그대로(위) · 접이식 안: 견본 버튼 2개 → 기준 문단 '위 표' → 마지막 날 정산 → 약관 12불릿 · 넘침 0",
     PO.details.length === 1 && PO.details[0]?.open === true && PO.vsVisible === true && PO.vs?.text === '카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지' && (PO.vs?.t ?? 0) < (PO.report?.t ?? 0) && PO.basis?.text === '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' && /마지막 날 정산/.test(PO.paid?.text ?? '') && /정산 리포트/.test(PO.report?.text ?? '') && /오프라인 팩/.test(PO.offline?.text ?? '') && PO.liCount === 12 && PO.scrollW <= 390,
     `open=${PO.details[0]?.open} vsVisible=${PO.vsVisible} vs "${(PO.vs?.text ?? '').slice(0, 24)}" basis "${(PO.basis?.text ?? '').slice(0, 36)}" · paid "${(PO.paid?.text ?? '').slice(0, 30)}" · report ${PO.report?.w}×${PO.report?.h} · offline ${PO.offline?.w}×${PO.offline?.h} · li ${PO.liCount}`,
   );
@@ -408,5 +408,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.162 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.163 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

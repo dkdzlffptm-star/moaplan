@@ -75,8 +75,8 @@ check("③ 로그인 진입(게스트 로그아웃) 직전 한 줄 안내 — me
   ok(at > 0, 'me-guest-logout-note 가 없다');
   const block = st.slice(at - 900, at + 700);
   ok(/user\.is_guest && \(/.test(block), '게스트에게만 보이는 조건이 아니다');
-  ok(st.includes("'게스트 일정이 있으면 먼저 백업하세요 — 로그아웃하면 이 계정은 다시 열 수 없어요'"), '안내 문구(ko)가 없다');
-  ok(st.includes("'Back up first if you have guest plans — signing out closes this account'"), '안내 문구(en)가 없다');
+  ok(st.includes("'로그인 화면으로 나가기 — 다시 열 수 없어요'") && st.includes("'일정·장소·임시 계정을 지금 영구 삭제'"), '안내 문구(ko)가 없다');
+  ok(st.includes("'go back to sign-in — cannot be reopened'") && st.includes("'permanently deletes plans, places and the temp account now'"), '안내 문구(en)가 없다');
   const logoutAt = st.indexOf("label={t('me.logout')}");
   ok(logoutAt > at && logoutAt - at < 1500, '로그아웃 행 바로 위가 아니다');
   const note = st.slice(at - 400, at + 300);
@@ -123,11 +123,11 @@ check("⑤ 무료 vs 팀 패스 결제 상태 문구 일관성 — 포토북 '�
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.162' && BUILD_TAG === 'v23.162', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.163' && BUILD_TAG === 'v23.163', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.162', pkg.version);
+  ok(pkg.version === '0.8.163', pkg.version);
   for (const name of ['verify:v23122:unit', 'verify:v23122', 'v23122-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

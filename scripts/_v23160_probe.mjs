@@ -1,5 +1,5 @@
 /**
- * v23.162 실측 프로브(데모) — RouteMap 헤더 수치('총 ' 접두) 390/360 · 높이/말줄임 · 05b 페이월 비교표 칸.
+ * v23.163 실측 프로브(데모) — RouteMap 헤더 수치('총 ' 접두) 390/360 · 높이/말줄임 · 05b 페이월 비교표 칸.
  *   node scripts/_v23160_probe.mjs [tag]
  */
 import { chromium } from 'playwright';

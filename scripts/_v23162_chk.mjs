@@ -1,4 +1,4 @@
-/** v23.162 지도 헤더 폭 실측(데모) — 390·360 title/stat/add/컨테이너 폭 */
+/** v23.163 지도 헤더 폭 실측(데모) — 390·360 title/stat/add/컨테이너 폭 */
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { existsSync } from 'node:fs';

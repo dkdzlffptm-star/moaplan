@@ -8,9 +8,11 @@ interface ModalProps {
   children: ReactNode;
   label?: string;
   dismissable?: boolean;
+  /** v23.163 ② — 320px 초소형 폭에서 페이월 대화상자가 화면을 더 써서 비교표 값 줄까지 보이게 한다(그 밖 모달은 그대로 88dvh). */
+  dialogClassName?: string;
 }
 
-export function Modal({ open, onClose, children, label, dismissable = true }: ModalProps) {
+export function Modal({ open, onClose, children, label, dismissable = true, dialogClassName = '' }: ModalProps) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -106,7 +108,7 @@ export function Modal({ open, onClose, children, label, dismissable = true }: Mo
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="max-h-[88dvh] w-full max-w-[420px] overflow-y-auto rounded-[24px] bg-white p-5 shadow-2xl animate-pop outline-none"
+        className={`max-h-[88dvh] w-full max-w-[420px] overflow-y-auto rounded-[24px] bg-white p-5 shadow-2xl animate-pop outline-none ${dialogClassName}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}

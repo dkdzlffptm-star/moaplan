@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.162', BUILD_TAG);
-  ok(pkg.version === '0.8.162', pkg.version);
+  ok(BUILD_TAG === 'v23.163', BUILD_TAG);
+  ok(pkg.version === '0.8.163', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -61,7 +61,7 @@ check("② 페이월 CTA 아래 고지·칩 한 문장 고정 — 칩 '실결제
   const pro = code('src/components/ProModal.tsx');
   ok(/tr\('실결제·자동 전환 없음', 'No charge · no auto-conversion'\)/.test(pro), "CTA 칩 문구가 바뀌었다");
   ok(/tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',\s*\)/.test(pro), 'CTA 고지 한 문장이 없다');
-  ok(/data-testid="pro-cta-note-row"[^>]*>/.test(pro) && /className="mt-1\.5 px-2 text-center"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'CTA 고지가 v23.144 평평한 두 줄(상자 없음)이 아니다');
+  ok(/data-testid="pro-cta-note-row"[^>]*>/.test(pro) && /className="mt-1\.5 px-2 text-center(?: max-\[340px\]:mt-1 max-\[340px\]:px-0)?"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'CTA 고지가 v23.144 평평한 두 줄(상자 없음)이 아니다');
   ok(/text-\[12\.5px\] font-bold leading-relaxed text-\[#6B4A08\]" data-testid="pro-beta-note"/.test(pro), '고지 줄이 더 또렷해지지 않았다');
   ok(/tr\('결제 없이 30일 체험 켜기', 'Start the 30-day trial'\)/.test(pro), 'CTA 라벨이 바뀌었다');
   ok(/tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pro), '기준 줄이 바뀌었다');
@@ -148,7 +148,7 @@ check("⑦ 게스트 이전 안내 재노출 — 공유 시트 share-guest-trans
   ok(/inline-flex min-h-\[32px\] shrink-0 items-center gap-0\.5 rounded-full bg-white px-2\.5 text-\[12px\] font-bold text-brand ring-1 ring-brand-200 active:bg-brand-50"[\s\S]*?data-testid="share-store-reopen"/.test(ps), '공유 시트 재진입 버튼이 32px 로 바뀌지 않았다');
   ok(/flex min-w-0 flex-1 items-start gap-1 text-\[12px\] font-semibold leading-snug text-\[#7A5A12\]"[\s\S]{0,80}data-testid="share-store-note"/.test(ps), 'share-store-note(v23.100 통합 상자)가 없다');
   const st = code('src/components/SettingsScreen.tsx');
-  ok(/data-testid="guest-warn-login-note"/.test(st) && /로그인 전에 1\/2 백업 저장을 먼저/.test(st), '마이 로그인 직전 안내가 없다');
+  ok(/data-testid="guest-warn-login-note"/.test(st) && /로그인 전에 1 백업 저장을 먼저/.test(st), '마이 로그인 직전 안내가 없다');
   return 'share-guest-transfer(통합 상자·백업 전/후) + 32px 백업·복원 안내(share-store-reopen) · share-store-note 12px · guest-warn-login-note';
 });
 

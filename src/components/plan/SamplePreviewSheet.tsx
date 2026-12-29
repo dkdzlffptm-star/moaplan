@@ -150,11 +150,12 @@ export function SamplePreviewSheet({
               <p className="mt-1 text-[9.5px] text-ink-faint">{tr('받을 계좌 · 예시 000-0000-0000', 'Account · sample 000-0000-0000')}</p>
             </div>
             <div className="mt-2 overflow-hidden rounded-xl border border-[#EEF1F5]" data-testid="sample-report-members">
-              <div className="grid grid-cols-[1fr_62px_62px_62px] bg-[#F7F8FA] px-2 py-1 text-[9px] font-bold text-ink-mute">
+              {/* v23.163 ④ — 정산 표 헤더에 원화 단위(₩)를 명시한다(숫자만 있어 통화 단위가 모호하던 지적). */}
+              <div className="grid grid-cols-[1fr_62px_62px_62px] bg-[#F7F8FA] px-2 py-1 text-[9px] font-bold text-ink-mute" data-testid="sample-report-members-head">
                 <span>{tr('이름', 'Name')}</span>
-                <span className="text-right">{tr('지출', 'Paid')}</span>
-                <span className="text-right">{tr('부담', 'Share')}</span>
-                <span className="text-right">{tr('잔액', 'Balance')}</span>
+                <span className="text-right">{tr('지출(₩)', 'Paid (₩)')}</span>
+                <span className="text-right">{tr('부담(₩)', 'Share (₩)')}</span>
+                <span className="text-right">{tr('잔액(₩)', 'Balance (₩)')}</span>
               </div>
               {[
                 { name: tr('민지', 'Minji'), paid: '900,000', balance: '+578,875' },

@@ -212,8 +212,8 @@ try {
         return { note: one('me-guest-logout-note'), logout: one('me-logout-row'), scrollW: document.documentElement.scrollWidth, vw: window.innerWidth };
       });
       record(
-        `③-${w} 마이 게스트 로그아웃 안내(v23.126 ③) — '게스트 일정이 있으면 먼저 백업하세요 — 로그아웃하면 이 계정은 다시 열 수 없어요' 12px semibold ink-soft(rgb(78, 89, 104)) · 로그아웃 행 바로 위(bottom ≤ row top · 간격 ≤ 60px) · 좌우 여백 16px · 넘침 0`,
-        Boolean(L.note && L.logout) && L.note?.text === '게스트 일정이 있으면 먼저 백업하세요 — 로그아웃하면 이 계정은 다시 열 수 없어요' && L.note?.fs === 12 && L.note?.weight === '600' && L.note?.color === 'rgb(78, 89, 104)' &&
+        `③-${w} 마이 게스트 로그아웃 안내(v23.163 ④) — '로그아웃 · 로그인 화면으로 나가기 — 다시 열 수 없어요 / 삭제 · 일정·장소·임시 계정을 지금 영구 삭제' 12px semibold ink-soft(rgb(78, 89, 104)) · 로그아웃 행 바로 위(bottom ≤ row top · 간격 ≤ 60px) · 좌우 여백 16px · 넘침 0`,
+        Boolean(L.note && L.logout) && L.note?.text === '로그아웃 · 로그인 화면으로 나가기 — 다시 열 수 없어요 삭제 · 일정·장소·임시 계정을 지금 영구 삭제' && L.note?.fs === 12 && L.note?.weight === '600' && L.note?.color === 'rgb(78, 89, 104)' &&
           (L.note?.b ?? 9999) <= (L.logout?.t ?? 0) + 1 && (L.logout?.t ?? 9999) - (L.note?.b ?? 0) <= 60 && (L.note?.h ?? 99) <= 52 &&
           (L.note?.l ?? 0) >= 15 && (L.note?.r ?? 9999) <= w - 15 && (L.scrollW ?? 999) <= w,
         `note "${L.note?.text}" ${L.note?.fs}px w${L.note?.weight} ${L.note?.color} h=${L.note?.h} @${L.note?.t}~${L.note?.b} (${L.note?.l}~${L.note?.r}) ≤ logout top ${L.logout?.t} · scrollW=${L.scrollW}`,

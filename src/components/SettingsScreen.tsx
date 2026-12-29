@@ -712,8 +712,8 @@ export function SettingsScreen({
                   data-testid="guest-warn-login-note"
                 >
                   {tr(
-                    '로그인 전에 1/2 백업 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요',
-                    'Save a 1/2 backup first — the backup file is how existing plans move over',
+                    '로그인 전에 1 백업 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요',
+                    'Save a 1 backup first — the backup file is how existing plans move over',
                   )}
                 </p>
               )}
@@ -725,8 +725,9 @@ export function SettingsScreen({
                 data-testid="guest-warn-backup"
                 data-emphasis="primary"
               >
+                {/* v23.163 ③ — 배너 번호를 카드 단계(1·2·3)와 같은 정수로 맞춘다(1/2·2/2 ↔ 1·2·2·3 충돌 해소). */}
                 <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white px-1 text-[12px] font-black leading-none text-brand">
-                  1/2
+                  1
                 </span>
                 <Download size={15} aria-hidden="true" />
                 {backupBusy === 'export' ? tr('백업 만드는 중…', 'Preparing backup…') : tr('백업 저장', 'Save backup')}
@@ -742,7 +743,7 @@ export function SettingsScreen({
                     data-emphasis="secondary"
                   >
                     <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200">
-                      2/2
+                      2
                     </span>
                     <GoogleGIcon size={15} />
                     {linking ? tr('연결 중…', 'Linking…') : t('me.guestWarnCta')}
@@ -1065,15 +1066,9 @@ export function SettingsScreen({
                 <p
                   className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#F4F5F7] px-2 text-[12px] font-semibold leading-snug text-ink-soft"
                   data-testid="me-backup-login-demo-note"
-                  data-step="2"
                 >
-                  <span
-                    className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white px-1 text-[12px] font-black leading-none text-ink-soft ring-1 ring-[#D5DBE3]"
-                    aria-hidden="true"
-                  >
-                    2
-                  </span>
-                  {/* v23.156 ① — 배지 '2' 와 글자 '2단계'가 숫자를 두 번 말하던 중복을 정리. */}
+                  {/* v23.163 ③ — 데모는 로그인이 꺼져 있어 실제 흐름이 1(저장) → 2(복원) 두 단계다. 번호 배지를 걷어 안내 문구와 단계 수를 맞춘다. */}
+                  <Info size={13} className="shrink-0 text-ink-mute" aria-hidden="true" />
                   {tr('로그인은 데모에서 꺼져 있어요', 'Sign-in is off in this demo')}
                 </p>
               )}
@@ -1090,7 +1085,7 @@ export function SettingsScreen({
                     : 'bg-brand text-white active:opacity-90'
                 } ${restoreFocus ? 'ring-2 ring-brand ring-offset-2' : ''}`}
                 data-testid="me-restore-file"
-                data-step="3"
+                data-step={dataMode === 'supabase' ? '3' : '2'}
                 data-restore-focus={restoreFocus ? '1' : undefined}
               >
                 <span
@@ -1099,7 +1094,7 @@ export function SettingsScreen({
                   }`}
                   aria-hidden="true"
                 >
-                  3
+                  {dataMode === 'supabase' ? 3 : 2}
                 </span>
                 <Upload size={15} aria-hidden="true" />
                 {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
@@ -1394,7 +1389,7 @@ export function SettingsScreen({
                 {tr('저장소, 앱 버전', 'Storage, app version')}
               </span>
             </span>
-            {/* v23.162 ① — 펼침 화살표 방향: 닫힘 ▼(아래) → 펼침 ▲(rotate-180 · 위). v23.162 까지는 닫힘 > · 펼침 v(rotate-90)로
+            {/* v23.163 ① — 펼침 화살표 방향: 닫힘 ▼(아래) → 펼침 ▲(rotate-180 · 위). v23.163 까지는 닫힘 > · 펼침 v(rotate-90)로
                 펼친 상태가 '더 내려간다'처럼 보였다. */}
             <ChevronDown size={16} className={`shrink-0 text-ink-faint transition-transform ${advancedOpen ? 'rotate-180' : ''}`} />
           </button>
@@ -1416,7 +1411,7 @@ export function SettingsScreen({
                       : tr('클라우드 동기화됨', 'Cloud sync on')
                     : modeLabel
                 }
-                /* v23.162 ① — 이 행은 상세 화면으로 가지 않고 제자리에서 설명 토스트만 띄운다('앱 버전' 행도 정적 값).
+                /* v23.163 ① — 이 행은 상세 화면으로 가지 않고 제자리에서 설명 토스트만 띄운다('앱 버전' 행도 정적 값).
                    이동을 뜻하는 꺾쇠(>)를 빼 고객센터 복사 줄(v23.160 ②)과 같은 규칙으로 맞춘다. */
                 trailing="none"
                 onClick={() =>
@@ -1438,7 +1433,7 @@ export function SettingsScreen({
                 valueClassName="text-[12.5px] font-semibold text-ink-soft"
                 onClick={() => undefined}
                 testId="me-version-row"
-                /* v23.162 ① — 앱 버전은 정적 표시(눌러도 이동 없음) → 꺾쇠 없음. */
+                /* v23.163 ① — 앱 버전은 정적 표시(눌러도 이동 없음) → 꺾쇠 없음. */
                 trailing="none"
               />
             </div>
@@ -1500,10 +1495,17 @@ export function SettingsScreen({
               className="border-b border-[#F2F4F6] px-4 py-2 text-[12px] font-semibold leading-snug text-ink-soft"
               data-testid="me-guest-logout-note"
             >
-              {tr(
-                '게스트 일정이 있으면 먼저 백업하세요 — 로그아웃하면 이 계정은 다시 열 수 없어요',
-                'Back up first if you have guest plans — signing out closes this account',
-              )}
+              {/* v23.163 ④ — 게스트에게 '로그아웃'과 '임시 계정 삭제'의 차이를 두 줄로 분명히: 나가기(계정은 다시 못 엶) vs 즉시 영구 삭제. */}
+              <span className="block">
+                <strong className="font-extrabold text-ink">{tr('로그아웃', 'Sign out')}</strong>
+                {' · '}
+                {tr('로그인 화면으로 나가기 — 다시 열 수 없어요', 'go back to sign-in — cannot be reopened')}
+              </span>
+              <span className="block">
+                <strong className="font-extrabold text-[#B92F2F]">{tr('삭제', 'Delete')}</strong>
+                {' · '}
+                {tr('일정·장소·임시 계정을 지금 영구 삭제', 'permanently deletes plans, places and the temp account now')}
+              </span>
             </p>
           )}
           <MenuRow icon={<UserRound size={17} />} label={t('me.logout')} onClick={logout} testId="me-logout-row" />
@@ -1939,13 +1941,20 @@ export function SettingsScreen({
                 type="button"
                 disabled={!agreed}
                 onClick={() => setStep(2)}
-                /* v23.162 ④ — 비활성 [계속] 이 빨간 채움 40% 투명(연분홍 + 흰 글씨 · 대비 약 1.3:1)으로 흐릿했다.
-                   비활성은 옅은 장밋빛 바탕 + 진한 붉은 글씨(약 7.8:1)로 상태는 분명히, 글자는 읽히게 둔다. */
-                className="flex flex-1 items-center justify-center rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:bg-[#F6E3E4] disabled:text-[#7A2A2A] disabled:ring-1 disabled:ring-inset disabled:ring-[#E6C2C5]"
+                /* v23.163 ① — 비활성 [계속] 은 중립 회색 톤(#F2F4F6 바탕 · #4E5968 글씨 6.46:1 · ring #DDE1E6)으로 '꺼진 버튼'임을 분명히 하고,
+                   빨간 강조는 동의해 활성화됐을 때만 준다(옛 옅은 장밋빛이 활성 보조 위험 버튼처럼 보이던 지적). */
+                className="flex flex-1 items-center justify-center rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#F2F4F6] disabled:text-[#4E5968] disabled:ring-1 disabled:ring-inset disabled:ring-[#DDE1E6]"
               >
                 {tr('계속', 'Continue')}
               </button>
             </div>
+            {/* v23.163 ① — 체크 전 [계속]이 꺼져 있는 이유를 한 줄로(높이 고정으로 체크해도 출렁임 0). */}
+            <p
+              className="mt-1.5 min-h-[16px] text-center text-[12px] font-semibold leading-4 text-ink-mute"
+              data-testid="delete-agree-hint"
+            >
+              {!agreed ? tr('위 동의 항목을 체크하면 계속할 수 있어요', 'Check the box above to continue') : ''}
+            </p>
           </div>
         ) : (
           <div>
@@ -1972,11 +1981,20 @@ export function SettingsScreen({
                 type="button"
                 disabled={confirmText.trim() !== (user.is_guest ? tr('삭제', 'DELETE') : tr('탈퇴', 'DELETE')) || deleting}
                 onClick={doDelete}
-                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:bg-[#F6E3E4] disabled:text-[#7A2A2A] disabled:ring-1 disabled:ring-inset disabled:ring-[#E6C2C5]"
+                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#F2F4F6] disabled:text-[#4E5968] disabled:ring-1 disabled:ring-inset disabled:ring-[#DDE1E6]"
               >
                 <Trash2 size={15} /> {deleting ? tr('삭제 중…', 'Deleting…') : user.is_guest ? tr('게스트 데이터 영구 삭제', 'Delete guest data for good') : tr('계정 영구 삭제', 'Delete account for good')}
               </button>
             </div>
+            {/* v23.163 ① — 입력 전 [영구 삭제]도 같은 중립 회색 톤 · 버튼이 켜지는 조건을 한 줄로 안내한다. */}
+            <p
+              className="mt-1.5 min-h-[16px] text-center text-[12px] font-semibold leading-4 text-ink-mute"
+              data-testid="delete-confirm-hint"
+            >
+              {confirmText.trim() !== (user.is_guest ? tr('삭제', 'DELETE') : tr('탈퇴', 'DELETE'))
+                ? tr(`위에 '${user.is_guest ? '삭제' : '탈퇴'}'를 입력하면 버튼이 켜져요`, 'Type DELETE above to enable the button')
+                : ''}
+            </p>
           </div>
         )}
       </Modal>

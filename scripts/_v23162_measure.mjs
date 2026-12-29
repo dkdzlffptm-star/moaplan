@@ -1,4 +1,4 @@
-/** v23.162 미세 측정 — 06a 배너 본문 줄 수/높이 후보 문구별, 페이월 320 타이틀 후보. */
+/** v23.163 미세 측정 — 06a 배너 본문 줄 수/높이 후보 문구별, 페이월 320 타이틀 후보. */
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { existsSync } from 'node:fs';

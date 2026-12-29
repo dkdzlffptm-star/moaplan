@@ -1,11 +1,11 @@
 /**
- * v23.162 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
+ * v23.163 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
  *   ① 06-me 게스트 용어 — '회원 탈퇴' → '게스트 데이터·임시 계정 삭제' · 모달·동의·확인 단어 · 계정은 '회원 탈퇴' 유지
  *   ② 06 고급 — '데이터 저장 방식'·'앱 버전' 행 꺾쇠 0(trailing="none")
  *   ③ 04b 홈 통계 중복 정리 — 다가오는 수 = 전체 수면 '다가오는 일정 N개' 한 번만(data-dedup) · 다를 때만 둘 다
  *   ④ 05b 페이월 — 펼침 자동 스크롤(onToggle) · 320px 비교표 1열(grid-cols-1) + 상태 줄 wrap · 약관 '해지' 제거 · 아이폰 불릿 '지금 (베타)'로 이동(5/5/2=12)
  *   ⑤ 영문 로케일 게스트 이름 비교 ['게스트', 'Guest']
- *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.162 / v23.162 / moaplan-v23.162
+ *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.163 / v23.163 / moaplan-v23.163
  *
  *   npm run verify:v23161:unit
  */
@@ -107,7 +107,7 @@ check('④ 05h 지구본 토글 분리 — 위치 공유와 세로 구분선(h-4
 /* ⑤ */
 check('⑤ 05b 페이월 — 2열 격자 gap-x-2 gap-y-[2px] · 범례 두 칩(무료 회색 / 팀 패스 브랜드 틴트) · 펼침 스크롤 힌트(pro-scroll-hint · sticky CTA 안쪽 · 끝까지 내리면 숨김)', () => {
   const pm = code('src/components/ProModal.tsx');
-  ok(/<ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1\.5 text-\[12px\]( max-\[340px\]:grid-cols-1)?( max-\[340px\]:gap-y-1)?">/.test(pm), '2열 격자 gap-x-2 · 두 줄 칸 · 320 1열 분기 간격이 아니다');
+  ok(/<ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1\.5 text-\[12px\]( max-\[340px\]:grid-cols-1)?( max-\[340px\]:gap-y-0\.5)?">/.test(pm), '2열 격자 gap-x-2 · 두 줄 칸 · 320 1열 분기 간격이 아니다');
   const legAt = pm.indexOf('data-testid="pro-unlock-legend"');
   const leg = pm.slice(legAt - 100, legAt + 800);
   ok(/aria-label=\{tr\('각 항목 표기: 무료 → 팀 패스'/.test(leg), '범례 읽기 이름이 없다');
@@ -140,14 +140,14 @@ check("⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노�
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치 · 0.8.162 (v23.162) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑦ 버전·서비스 워커 표기 일치 · 0.8.163 (v23.163) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.162' && pkg.version === '0.8.162', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.163' && pkg.version === '0.8.163', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23161:unit'] === 'string', 'verify:v23161:unit 미등록');
   ok(typeof scripts['verify:v23161'] === 'string', 'verify:v23161 미등록');
@@ -157,7 +157,7 @@ check('⑦ 버전·서비스 워커 표기 일치 · 0.8.162 (v23.162) · 검사
 });
 
 
-/* ── v23.162 신규 ── */
+/* ── v23.163 신규 ── */
 check('① 06-me 게스트 용어 해소 — 게스트는 \'게스트 데이터·임시 계정 삭제\' · 모달 \'게스트 데이터 삭제\' · 동의 문구 · 확인 단어 \'삭제\' · 계정 사용자는 \'회원 탈퇴\' 유지', () => {
   const i18n = read('src/lib/i18n.ts');
   ok(i18n.includes("'me.deleteGuestAccount': { ko: '게스트 데이터·임시 계정 삭제', en: 'Delete guest data & temp account' }"), '게스트 삭제 라벨 i18n 키가 없다');
@@ -224,7 +224,7 @@ check("⑤ 영문 로케일 게스트 이름 비교 — ['게스트', 'Guest'] �
   return "['게스트', 'Guest'] 포함 시 칩 숨김";
 });
 
-/* ── v23.162 신규 ── */
+/* ── v23.163 신규 ── */
 check('① 03-map-multi 총 거리 표기 390/360 통일 — 머리말 숨김 클래스 0 · route-map-stat-prefix · 360 좁은 라벨 추가', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(!/hidden min-\[380px\]:inline/.test(rm), '좁은 폭 머리말 숨김이 남았다');
@@ -245,7 +245,7 @@ check('③ 05b 비교표 두 줄 칸 — 5칸 라벨 위/값 아래 · 정산 �
   const pm = code('src/components/ProModal.tsx');
   ok((pm.match(/className="px-1(?: max-\[340px\]:[^"]*)?"/g) ?? []).length === 5 && !/col-span-2/.test(pm), '2열 5칸 두 줄 칸이 아니다');
   ok(/tr\('미리보기 →', 'Preview →'\)/.test(pm), '미리보기 → 가 없다');
-  ok(/before:-top-5 before:h-5 before:bg-gradient-to-t before:from-white/.test(pm) && /hasMoreBelow \?/.test(pm), 'CTA 띠 위 페이드가 없다');
+  ok(/before:-top-5 before:h-5 max-\[340px\]:before:-top-2 max-\[340px\]:before:h-2 before:bg-gradient-to-t before:from-white/.test(pm) && /hasMoreBelow \?/.test(pm), 'CTA 띠 위 페이드가 없다');
   return '두 줄 칸 5 · 미리보기 → · 페이드';
 });
 check('④ demo-02 중복 정리 — 게스트 이름과 같은 칩 숨김 · 데모 게스트 줄 괄호 제거 · 06a 통계 note 데모 표기', () => {
@@ -258,5 +258,5 @@ check('④ demo-02 중복 정리 — 게스트 이름과 같은 칩 숨김 · �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.162 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.163 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);
