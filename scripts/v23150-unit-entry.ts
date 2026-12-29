@@ -54,9 +54,9 @@ check('① 05 페이월 기본 모달 — 상태 띠 → 혜택 2열 5칸 + 가�
   /* v23.151 ① — 접이식 두 줄(pro-more-details + pro-terms-accordion)을 한 줄(pro-terms-accordion)로 합쳤다. */
   ok(!/data-testid="pro-more-details"/.test(pro), 'v23.150 의 두 번째 접이식(pro-more-details)이 남았다');
   ok((pro.match(/<details/g) ?? []).length === 1, `접이식이 ${(pro.match(/<details/g) ?? []).length}개 — 한 개여야 한다`);
-  /* v23.158 ② 계약 갱신 — 가치 한 줄(pro-vs-alt)을 기본(접힘)에서 접이식 안(견본 버튼 바로 아래·기준 문단 위)으로 내렸다. */
-  ok(glanceAt < baseAt && baseAt < unlocksAt && unlocksAt < vsAt && vsAt < freeAt && freeAt < termsAt, '혜택 카드 순서가 상태 띠 → 패스에서 열려요 → 가치 한 줄 → 계속 무료 한 줄 → 접이식 이 아니다(v23.158 ②)');
-  ok(vsAt < termsAt, '가치 한 줄(pro-vs-alt)이 접이식(pro-terms-accordion) 안으로 들어갔다(v23.158 ② 기본 화면 복원)');
+  /* v23.159 ② 계약 갱신 — 가치 한 줄(pro-vs-alt)을 기본(접힘)에서 접이식 안(견본 버튼 바로 아래·기준 문단 위)으로 내렸다. */
+  ok(glanceAt < baseAt && baseAt < unlocksAt && unlocksAt < vsAt && vsAt < freeAt && freeAt < termsAt, '혜택 카드 순서가 상태 띠 → 패스에서 열려요 → 가치 한 줄 → 계속 무료 한 줄 → 접이식 이 아니다(v23.159 ②)');
+  ok(vsAt < termsAt, '가치 한 줄(pro-vs-alt)이 접이식(pro-terms-accordion) 안으로 들어갔다(v23.159 ② 기본 화면 복원)');
   ok(termsAt < prevAt && prevAt < noteAt && noteAt < exampleAt && exampleAt < paidAt && paidAt < groupsAt, '접이식(pro-terms-accordion) 안 순서가 견본 버튼 → 기준 문단 → 효용 예시 → 약관 3묶음 이 아니다');
   ok(/<details[^>]*data-testid="pro-terms-accordion"/.test(pro), 'pro-terms-accordion 이 details 가 아니다');
   const more = pro.slice(pro.lastIndexOf('<details', termsAt), pro.indexOf('</details>', termsAt));
@@ -141,7 +141,7 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.158' && pkg.version === '0.8.158', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.159' && pkg.version === '0.8.159', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23150:unit'] === 'string', 'verify:v23150:unit 미등록');
   ok(typeof scripts['verify:v23150'] === 'string', 'verify:v23150 미등록');

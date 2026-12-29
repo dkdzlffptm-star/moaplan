@@ -1,7 +1,7 @@
 /**
- * v23.158 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
+ * v23.159 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
  *   ① 05h 헤더 여행 모드 비행기 토글 시각 분리 — 해외(여행 모드 켜짐): data-on=true · 옅은 브랜드 틴트(bg rgb(238,245,255) · ring brand-200) · 비행기 rgb(22,85,186)
- *      국내(꺼짐): data-on=false · 흰 바탕(rgb(255,255,255)) · 비행기 ink-mute rgb(87,99,114) · role=switch[aria-label=여행 모드] · 72×32 · 목적지 ≥ 240(390)/180(360) · 넘침 0
+ *      국내(꺼짐): data-on=false · 흰 바탕(rgb(255,255,255)) · 비행기 ink-mute rgb(87,99,114) · role=switch[aria-label=여행 모드] · 70×32 · 목적지 ≥ 240(390)/180(360) · 넘침 0
  *      지도 1곳 알약 '구글맵에서 보기' 아이콘 = ArrowUpRight(lucide-arrow-up-right ↗) · 구간 칩은 CornerUpRight 유지
  *   ② 05 페이월 — CTA 칩 '실결제·자동 전환 없음' · 노트 '누르면 바로 켜져요' 한 줄(행 h ≤ 24) · 대화상자 509(390·360) · 가시 글자 < 400
  *      약관 불릿 12건 모두 마침표로 끝남 · 360px 상태 띠 점 숨김(max-[380px])으로 좌우 여백 16px 이상 · 12사실 누락 0 · 3,900원 1곳
@@ -9,7 +9,7 @@
  *      1·3단계 그리드 아래 · 하단 불릿 위 · 주 버튼 위계 유지(save 브랜드 채움 · restore brand-50 · data-backup-primary=save) · 카드 bottom ≤ 844
  *   ④ 05 게스트 저장 시트(백업 확인 상태) 압축 — '마지막 백업' 줄 0 · '파일이 없으면 다시 저장' 링크 0 · '파일 저장 확인됨 · 날짜' 1 · 다시 저장 주 버튼 1 · h ≤ 743
  *      04b 홈 하단 용어 '백업 파일 저장'(aria '백업 파일 저장 — 마이페이지에서') · '백업 내보내기' 0 · 32px 이상
- *   ⑤ 마이 버전 0.8.158 (v23.158) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.159 (v23.159) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23154
  */
@@ -89,6 +89,7 @@ const readHeader = () => {
     planeTag: plane?.getAttribute('data-testid') ?? null,
     swAria: sw?.getAttribute('aria-label') ?? null, swChecked: sw?.getAttribute('aria-checked') ?? null,
     pillGap: live && travel ? Math.round((travel.getBoundingClientRect().left - live.getBoundingClientRect().right) * 10) / 10 : null,
+    divider: (() => { const el = document.querySelector('[data-testid="plan-controls-divider"]'); if (!el) return false; const r = el.getBoundingClientRect(); return Math.round(r.width) === 1 && Math.round(r.height) === 16; })(),
     scrollW: document.documentElement.scrollWidth,
   };
 };
@@ -133,9 +134,9 @@ try {
       const H = await p.evaluate(readHeader);
       if (w === 390) await shot(p, '01-header-travel-on-390');
       record(
-        `①-${w} 05h 헤더 · 여행 모드 토글 시각 분리(해외 · 켜짐) — data-on=true · 옅은 브랜드 틴트(bg rgb(238,245,255) · ring brand-200) · 비행기 rgb(22,85,186) · switch aria '여행 모드' checked=true · 72×32 · 목적지 ≥ ${w === 390 ? 240 : 180}(${H.dest?.w}) · 넘침 0`,
+        `①-${w} 05h 헤더 · 여행 모드 토글 시각 분리(해외 · 켜짐) — data-on=true · 옅은 브랜드 틴트(bg rgb(238,245,255) · ring brand-200) · 비행기 rgb(22,85,186) · switch aria '여행 모드' checked=true · 70×32 · 구분선 · 목적지 ≥ ${w === 390 ? 240 : 180}(${H.dest?.w}) · 넘침 0`,
         Boolean(H.live && H.travel && H.dest && H.sw && H.plane) && H.travelOn === 'true' && H.travelBg === 'rgb(238, 245, 255)' && H.planeColor === 'rgb(22, 85, 186)' &&
-          H.swAria === '여행 모드' && H.swChecked === 'true' && /여행 모드/.test(H.travelTitle) && H.travel?.w === 72 && H.travel?.h === 32 && H.live?.w === 55 && H.pillGap === 6 &&
+          H.swAria === '여행 모드' && H.swChecked === 'true' && /여행 모드/.test(H.travelTitle) && H.travel?.w === 70 && H.travel?.h === 32 && H.live?.w === 55 && H.pillGap === 9 && H.divider === true &&
           (H.dest?.w ?? 0) >= (w === 390 ? 240 : 180) && H.scrollW <= w,
         `travel ${H.travel?.w}×${H.travel?.h} data-on=${H.travelOn} bg=${H.travelBg} plane=${H.planeColor}(${H.planeTag}) sw aria="${H.swAria}" checked=${H.swChecked} · live ${H.live?.w} · gap ${H.pillGap} · dest ${H.dest?.w} · scrollW=${H.scrollW}`,
       );
@@ -182,9 +183,9 @@ try {
       const H = await p.evaluate(readHeader);
       if (w === 390) await shot(p, '01c-header-travel-off-390');
       record(
-        `①-b-${w} 05h 헤더 · 여행 모드 꺼짐(국내 성수동) — data-on=false · 흰 바탕 rgb(255,255,255) · 비행기 ink-mute rgb(87,99,114) · switch checked=false · 72×32 · 목적지 ≥ ${w === 390 ? 240 : 180}(${H.dest?.w}) · 넘침 0`,
+        `①-b-${w} 05h 헤더 · 여행 모드 꺼짐(국내 성수동) — data-on=false · 흰 바탕 rgb(255,255,255) · 비행기 ink-mute rgb(87,99,114) · switch checked=false · 70×32 · 구분선 · 목적지 ≥ ${w === 390 ? 240 : 180}(${H.dest?.w}) · 넘침 0`,
         Boolean(H.live && H.travel && H.dest && H.sw && H.plane) && H.travelOn === 'false' && H.travelBg === 'rgb(255, 255, 255)' && H.planeColor === 'rgb(87, 99, 114)' &&
-          H.swAria === '여행 모드' && H.swChecked === 'false' && H.travel?.w === 72 && H.travel?.h === 32 && H.live?.w === 55 && H.pillGap === 6 &&
+          H.swAria === '여행 모드' && H.swChecked === 'false' && H.travel?.w === 70 && H.travel?.h === 32 && H.live?.w === 55 && H.pillGap === 9 && H.divider === true &&
           (H.dest?.w ?? 0) >= (w === 390 ? 240 : 180) && H.scrollW <= w,
         `travel ${H.travel?.w}×${H.travel?.h} data-on=${H.travelOn} bg=${H.travelBg} plane=${H.planeColor} sw checked=${H.swChecked} · dest ${H.dest?.w} · scrollW=${H.scrollW}`,
       );
@@ -389,7 +390,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.158' && PKG_TAG === 'v23.158' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.159' && PKG_TAG === 'v23.159' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -402,5 +403,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.158 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.159 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

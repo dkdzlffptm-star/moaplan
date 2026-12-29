@@ -96,9 +96,8 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'home.upcoming': { ko: '다가오는 일정', en: 'Upcoming' },
   'home.statsPrefix': { ko: '다가오는 일정 ', en: 'Upcoming ' },
   'home.statsSuffix': { ko: '개 · 전체 {total}개', en: ' · {total} in total' },
-  /* v23.158 ② — 홈 통계는 내 일정만 세고, 예시(샘플) 일정은 따로 센다(예시 합산 혼동 제거). */
-  'home.statsSampleOnly': { ko: '예시 일정 {n}개', en: '{n} sample plans' },
-  'home.statsSampleSuffix': { ko: ' · 예시 {n}개', en: ' · {n} sample' },
+  /* v23.158 ② — 홈 통계는 내 일정만 세고, 예시(샘플) 일정은 따로 센다(예시 합산 혼동 제거).
+     v23.159 ⑥ — 화면은 useTranslate 의 tr() 로 문장을 직접 쓰므로, 정의만 되고 쓰이지 않던 불필요한 키 2개(statsSampleOnly·statsSampleSuffix)를 지웠다(교차리뷰 확인 · 동작 영향 0). */
   'home.total': { ko: '전체', en: 'all' },
   'home.unitPlans': { ko: '개', en: '' },
   'home.guideTitle': { ko: '모아플랜 3단계 시작 가이드', en: 'Get started in 3 steps' },

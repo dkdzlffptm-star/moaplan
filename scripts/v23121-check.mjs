@@ -237,7 +237,7 @@ try {
         Boolean(!S.progress && !S.finish && S.note && !S.next && S.steps && S.path && !S.help && S.backup) &&
           /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(S.note?.text ?? '') && S.note?.fs === 13 &&
           (S.path?.t ?? 0) >= (S.note?.b ?? 9999) - 1 && (S.backup?.t ?? 0) >= (S.path?.b ?? 9999) - 1 &&
-          S.count12 === 2 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
+          S.count12 === 1 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · progress "${S.progress?.text}" step=${S.progress?.step} ${S.progress?.fs}px @${S.progress?.t}~${S.progress?.b} · note "${S.note?.text}" ${S.note?.fs}px @${S.note?.t} · next @${S.next?.t} · path @${S.path?.t} · backup @${S.backup?.t} · 1/2×${S.count12} · scrollW=${S.scrollW}`,
       );
       if (w === 390) await shot(p, '04-guest-sheet-progress-390');

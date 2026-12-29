@@ -2,7 +2,7 @@
  * v23.126 단위 검증 — v23.120 3자 외부 평가(평균 8.2 · Gemini 8.4 / GPT 8.4 / Haiku 7.9) 후보 6건을 무료·웹 범위에서 해소.
  *   ① 상단 '위치 공유' 토글 여백 정리 — 회색 점 제거 · px-1.5 좌우 여백 · 비행기↔스위치 gap-1(4px) · '상태만' ink-soft 대비
  *   ② 체험 CTA 바로 아래 '실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요' 한 줄(pro-cta-nopay)
- *   ③ 04b 홈 게스트 배너 상태 명사화 — '백업 전 (1/2)' · '백업 확인 전 (1/2)' · '백업 완료 (1/2)'
+ *   ③ 04b 홈 게스트 배너 상태 명사화 — '백업 전 · 0/2' · '백업 확인 전 · 0/2' · '백업 완료 · 1/2'
  *   ④ 첫 사용 시 '상태만' 1회 안내 — moaplan.liveStatusNote.v1 · 토글을 처음 켤 때만 토스트
  *   ⑤ 게스트 이전 절차 한 화면 진행 상태 — guest-sheet-progress('계정으로 옮기기 1/2 — 백업 저장') · guest-sheet-finish(완료 조건) · guest-restore-progress('2/2 — 복원')
  *   ⑥ 회귀 캡처 보강 3컷 등록 — 360 페이월 2열 카드 노출 · '이동시간 · 추정' 배지 열림 · 복원 완료 후 마이 배너
@@ -53,7 +53,7 @@ check("① 05h 상단 토글 여백 정리 — 회색 점 제거 · 좌우 px-1.
   const lblAt = ps.indexOf('title={tr(\'여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요\'');
   ok(lblAt > 0, '여행 모드 라벨이 없다');
   const lbl = ps.slice(lblAt - 400, lblAt + 460);
-  ok(/items-center gap-1\.5 whitespace-nowrap pl-1\.5 pr-1 text-\[10px\]/.test(lbl), '비행기↔스위치 간격 4px(gap-1 · pl-0.5 pr-1)이 아니다(v23.126 ⑤)');
+  ok(/items-center gap-1\.5 whitespace-nowrap rounded-\[11px\] pl-1 pr-1 text-\[10px\]/.test(lbl), '여행 토글 간격·여백(gap-1 · pl-1 pr-1 · rounded-[11px])이 아니다(v23.159 04)');
   ok(/<Globe2 size=\{12\}/.test(lbl) && /<Switch checked=\{plan\.travel_mode\}/.test(lbl), '비행기 아이콘·스위치가 없다');
   const destAt = ps.indexOf('data-plan-destination={plan.destination}');
   ok(/justify-between gap-0 px-0"/.test(ps.slice(destAt - 120, destAt + 40)), '목적지 줄 좌우 여백(gap-0.5 px-0.5)이 아니다(v23.126 ⑤)');
@@ -66,7 +66,7 @@ check("② 05-paywall CTA 아래 고지 통합(v23.126 ②) — 녹색 pro-cta-n
   ok(!pro.includes('pro-cta-nopay'), '옛 녹색 줄 pro-cta-nopay 가 남아 있다');
   ok(!pro.includes("'실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '옛 중복 문구가 남아 있다');
   ok(pro.includes('data-testid="pro-cta-note-row"'), 'pro-cta-note-row 가 없다');
-  ok(!pro.includes('data-testid="pro-cta-after"'), 'v23.158 ② — pro-cta-after 는 접힘 화면에서 걷었다(약관 불릿에 같은 사실)');
+  ok(!pro.includes('data-testid="pro-cta-after"'), 'v23.159 ② — pro-cta-after 는 접힘 화면에서 걷었다(약관 불릿에 같은 사실)');
   ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'"), '약관의 30일 뒤 무료 복귀 불릿이 없다');
   const ctaAt = pro.indexOf('data-testid="pro-trial-start"');
   const rowAt = pro.indexOf('data-testid="pro-cta-note-row"');
@@ -82,14 +82,14 @@ check("② 05-paywall CTA 아래 고지 통합(v23.126 ②) — 녹색 pro-cta-n
 });
 
 /* ③ */
-check("③ 04b 홈 게스트 배너 상태 명사화 — '백업 전 (1/2)' · '백업 확인 전 (1/2)' · '백업 완료 (1/2)' · 접근성 이름·다음 단계 토큰 유지", () => {
+check("③ 04b 홈 게스트 배너 상태 명사화 — '백업 전 · 0/2' · '백업 확인 전 · 0/2' · '백업 완료 · 1/2' · 접근성 이름·다음 단계 토큰 유지", () => {
   const hs = code('src/components/HomeScreen.tsx');
   const at = hs.indexOf('data-testid="home-guest-backup-status"');
   ok(at > 0, 'home-guest-backup-status 가 없다');
   const block = hs.slice(at - 200, at + 1400);
-  ok(block.includes("tr('백업 완료 (1/2)', 'Backed up (1/2)')"), "'백업 완료 (1/2)' 가 없다");
-  ok(block.includes("tr('백업 확인 전 (1/2)', 'Backup unconfirmed (1/2)')"), "'백업 확인 전 (1/2)' 가 없다");
-  ok(block.includes("tr('백업 전 (1/2)', 'Backup due (1/2)')"), "'백업 전 (1/2)' 가 없다");
+  ok(block.includes("tr('백업 완료 · 1/2', 'Backed up · 1/2')"), "'백업 완료 · 1/2' 가 없다");
+  ok(block.includes("tr('백업 확인 전 · 0/2', 'Backup unconfirmed · 0/2')"), "'백업 확인 전 · 0/2' 가 없다");
+  ok(block.includes("tr('백업 전 · 0/2', 'Backup due · 0/2')"), "'백업 전 · 0/2' 가 없다");
   ok(!block.includes('1/2 백업 저장 완료') && !block.includes('1/2 백업 저장 확인 전') && !block.includes('1/2 백업 저장 전'), '옛 동작 중심 문구가 남았다');
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1\/2 백업 저장 → 2\/2 로그인 → 복원`/.test(hs), '접근성 이름의 다음 단계 안내가 바뀌었다');
   ok(block.includes("tr('백업 저장', 'Back up')") && block.includes('data-testid="home-guest-backup-cta"'), '백업 저장 CTA 가 없다');
@@ -150,11 +150,11 @@ check('⑥ 회귀 캡처 보강 3컷 등록 — 360 페이월 2열 카드 노출
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.158' && BUILD_TAG === 'v23.158', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.159' && BUILD_TAG === 'v23.159', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.158', pkg.version);
+  ok(pkg.version === '0.8.159', pkg.version);
   for (const name of ['verify:v23121:unit', 'verify:v23121', 'v23121-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

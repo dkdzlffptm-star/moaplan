@@ -65,7 +65,7 @@ check('② 05 하단 요약 상자 — 옅은 회색 카드(#F6F8FB·ring #E4EAF
   const pro = code('src/components/ProModal.tsx');
   ok(/className="mt-1\.5 px-2 text-center"\s*\n?\s*data-testid="pro-cta-note-row"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'v23.144 하단 요약이 평평한 두 줄(상자 없음)이 아니다');
   ok(!/bg-\[#FFF9EC\] px-2 py-1 ring-1 ring-\[#FBE7B5\]/.test(pro), '옛 노란 상자가 남았다');
-  ok(pro.includes("'실결제·자동 전환 없음'") && pro.includes("'누르면 바로 켜져요'") && !pro.includes("'30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '요약 상자 문구가 바뀌었다(v23.158 ② — 30일 줄은 약관 불릿으로)')
+  ok(pro.includes("'실결제·자동 전환 없음'") && pro.includes("'누르면 바로 켜져요'") && !pro.includes("'30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '요약 상자 문구가 바뀌었다(v23.159 ② — 30일 줄은 약관 불릿으로)')
   ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'"), '약관 30일 뒤 무료 복귀 불릿이 없다');
   return 'pro-cta-note-row #F6F8FB ring #E4EAF2 · 실결제 없음 · 누르면 바로 켜져요 · 30일 뒤 무료 복귀';
 });
@@ -96,7 +96,7 @@ check('④ 05h 위치 공유 알약 — 켜짐 브랜드 채움(bg-brand-600·�
   const links = code('src/lib/mapLinks.ts');
   ok(/export function directionsUrl/.test(links) && /export function directionUrlForApp/.test(links), '길찾기 딥링크 함수가 사라졌다');
   const pro = code('src/components/ProModal.tsx');
-  ok(/data-testid="pro-terms-accordion"/.test(pro) && /<details className="group mt-1 overflow-hidden rounded-\[16px\]/.test(pro), '아코디언 기본 접힘(details) 구조가 바뀌었다');
+  ok(/data-testid="pro-terms-accordion"/.test(pro) && /<details[\s\S]{0,160}?className="group mt-1 overflow-hidden rounded-\[16px\]/.test(pro), '아코디언 기본 접힘(details) 구조가 바뀌었다');
   return '켜짐 brand-600 흰 글씨 · 꺼짐 흰 알약 · UserCheck 8px · 링크·아코디언 유지';
 });
 
@@ -108,8 +108,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.157$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.158', pkg.version);
+  ok(/^v23\.159$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.159', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23135"/.test(scripts) && /"verify:v23135:unit"/.test(scripts) && /"v23135-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23135-live-shots.mjs'), 'v23135-live-shots 스크립트 파일이 없다');

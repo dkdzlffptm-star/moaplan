@@ -2410,7 +2410,7 @@ export function PlanScreen({
            * '상태만' 줄의 남는 폭(13px)을 쓰므로 토글 폭(55px)·목적지 ≥ 240px 계약은 그대로다(실측 241).
            */}
           <div
-            className="flex shrink-0 items-center gap-1.5 rounded-full py-[1px] pl-0 pr-0"
+            className="flex shrink-0 items-center gap-1 rounded-full py-[1px] pl-0 pr-0"
             data-testid="plan-top-controls"
           >
             <button
@@ -2474,6 +2474,17 @@ export function PlanScreen({
               </span>
             </button>
             {/*
+             * v23.159 ④ — 지구본 토글이 '위치 공유' 스위치로 오인되던 문제(디자인·UI 개편 27탄 · Gemini·GPT·Haiku).
+             * 헤더 폭 예산상 글자 라벨을 더 넣을 수는 없다(토글 72 + 라벨 24 → 목적지 213 < 240).
+             * 대신 ① 두 컨트롤 사이에 세로 구분선(1px × 16px)을 두고 ② 여행 토글만 모서리 11px 의 둥근 사각형으로 바꿔
+             * '위치 공유'(알약)와 다른 그룹임을 모양으로도 구분한다. 늘어난 간격 3px 은 토글 안쪽 여백·간격에서 되찾는다.
+             */}
+            <span
+              aria-hidden="true"
+              data-testid="plan-controls-divider"
+              className="h-4 w-px shrink-0 bg-[#D5DBE3]"
+            />
+            {/*
               * v23.154 ② — 05h 무라벨 비행기 토글 시각 분리(디자인·UI 개편 22탄 · Gemini).
               * 해외 다구간 화면에서 파란 '위치 공유 상태만' 알약 바로 옆의 흰 알약(파란 비행기 + 파란 스위치)이
               * 한 컨트롤로 엉켜 보인다는 지적. 헤더 폭 예산(목적지 ≥ 240px · 토글 55 · 여행 72 → 241px)이
@@ -2483,7 +2494,7 @@ export function PlanScreen({
               * 기존 계약 유지: label[data-testid=plan-travel-toggle] · role=switch[aria-label=여행 모드] · 32px · 72px.
               */}
             <label
-              className={`flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap pl-1.5 pr-1 text-[10px] font-semibold text-ink-soft rounded-full ring-1 ${
+              className={`flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[11px] pl-1 pr-1 text-[10px] font-semibold text-ink-soft ring-1 ${
                 plan.travel_mode ? 'bg-brand-50 ring-brand-200' : 'bg-white ring-[#E5E8EB]'
               }`}
               data-testid="plan-travel-toggle"

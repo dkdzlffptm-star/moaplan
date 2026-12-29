@@ -59,6 +59,7 @@ import { clearGuestImportHint, readGuestImportHint, readRestorePromptSeen, clear
 import { formatShort, localISODate } from '../lib/date';
 import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
 import { copyText } from '../lib/format';
+import { isStarterPlan } from '../lib/starter';
 import { canPromptInstall, isStandalone, platform, promptInstall, subscribeInstall } from '../lib/pwa';
 import { t, setLang, useLang, getLang, useTranslate, type Lang } from '../lib/i18n';
 import type { AppUser } from '../types';
@@ -95,7 +96,14 @@ export function SettingsScreen({
   const [agreed, setAgreed] = useState(false);
   const [confirmText, setConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
-  const [stats, setStats] = useState<{ plans: number; items: number }>({ plans: 0, items: 0 });
+  /**
+   * v23.159 ① — 06a 통계도 **내 일정만** 센다(디자인·UI 개편 27탄 · Gemini·GPT·Haiku).
+   * 예산에는 예시(샘플) 일정 2~3건과 그 장소가 내 일정·모은 장소에 합산돼 '내 일정 3개 · 모은 장소 10곳'처럼 보였다.
+   * ownPlans/ownItems = 내 일정 기준(카드 표시) · plans/items = 예시 포함 전체(탈퇴 안내 — 실제로 지워지는 양).
+   */
+  const [stats, setStats] = useState<{ plans: number; items: number; ownPlans: number; ownItems: number; samplePlans: number; sampleItems: number }>({
+    plans: 0, items: 0, ownPlans: 0, ownItems: 0, samplePlans: 0, sampleItems: 0,
+  });
   const [faqOpen, setFaqOpen] = useState(false);
   const [businessOpen, setBusinessOpen] = useState(false);
   const backupRef = useRef<HTMLInputElement | null>(null);
@@ -269,7 +277,17 @@ export function SettingsScreen({
       try {
         const plans = await db.listPlans();
         const counts = await Promise.all(plans.map(async (p) => (await db.listItems(p.id)).length));
-        setStats({ plans: plans.length, items: counts.reduce((a, b) => a + b, 0) });
+        const totals = { plans: plans.length, items: counts.reduce((a, b) => a + b, 0), ownPlans: 0, ownItems: 0, samplePlans: 0, sampleItems: 0 };
+        plans.forEach((p, i) => {
+          if (isStarterPlan(p)) {
+            totals.samplePlans += 1;
+            totals.sampleItems += counts[i] ?? 0;
+          } else {
+            totals.ownPlans += 1;
+            totals.ownItems += counts[i] ?? 0;
+          }
+        });
+        setStats(totals);
       } catch {
         /* 통계는 없어도 화면은 동작 */
       }
@@ -320,7 +338,7 @@ export function SettingsScreen({
    * 고를 수 있게 한다. 이미 백업을 받았거나 계정 사용자면 전과 같이 바로 로그아웃한다(반복 방해 0).
    */
   const logout = async () => {
-    if (user.is_guest && stats.plans > 0 && !readLastBackupAt()) {
+    if (user.is_guest && stats.ownPlans > 0 && !readLastBackupAt()) {
       setLogoutGuardOpen(true);
       return;
     }
@@ -813,12 +831,28 @@ export function SettingsScreen({
           <div className="grid grid-cols-2 gap-2 bg-white p-3">
             <div className="rounded-[16px] bg-[#F4F7FB] px-3 py-2.5">
               <p className="text-[12px] font-semibold text-ink-mute">{t('me.myPlans')}</p>
-              <p className="mt-0.5 text-[18px] font-extrabold text-brand">{t('me.planCount', { n: stats.plans })}</p>
+              {/* v23.159 ① — 내 일정만 센다(예시 일정 제외 · 아래 note 줄에 예시 수 별도 표기). */}
+              <p className="mt-0.5 text-[18px] font-extrabold text-brand" data-testid="me-stat-plans" data-own={stats.ownPlans} data-sample={stats.samplePlans}>
+                {t('me.planCount', { n: stats.ownPlans })}
+              </p>
             </div>
             <div className="rounded-[16px] bg-[#F4F7FB] px-3 py-2.5">
               <p className="text-[12px] font-semibold text-ink-mute">{t('me.savedPlaces')}</p>
-              <p className="mt-0.5 text-[18px] font-extrabold text-brand">{t('me.placeCount', { n: stats.items })}</p>
+              <p className="mt-0.5 text-[18px] font-extrabold text-brand" data-testid="me-stat-places" data-own={stats.ownItems} data-sample={stats.sampleItems}>
+                {t('me.placeCount', { n: stats.ownItems })}
+              </p>
             </div>
+            {stats.samplePlans > 0 && (
+              <p
+                className="col-span-2 px-1 text-[12px] font-semibold leading-snug text-ink-mute"
+                data-testid="me-stats-note"
+              >
+                {tr(
+                  `예시 일정 ${stats.samplePlans}개(장소 ${stats.sampleItems}곳)는 빼고 셌어요`,
+                  `Sample plans (${stats.samplePlans} · ${stats.sampleItems} places) are left out`,
+                )}
+              </p>
+            )}
           </div>
         </section>
 
@@ -1404,10 +1438,15 @@ export function SettingsScreen({
             }}
           />
           <Divider />
+          {/*
+           * v23.159 ⑥ — 고객센터 주소를 화면에 그대로 적어 두면 개인 Gmail 이 노출돼 상용 신뢰도가 깎인다(Gemini Pro 06-me-version).
+           * 대체 도메인 주소는 아직 없으므로 연락 창구(1:1 문의 mailto · 주소 복사)는 그대로 두고,
+           * 화면에 보이는 주소만 감춘다 — 누르면 같은 주소가 복사돼 메일 앱에 붙여넣어 쓴다(토스트가 방법을 말한다).
+           */}
           <MenuRow
             icon={<Copy size={17} />}
             label={t('me.copyEmail')}
-            value="dkdzlffptm@gmail.com"
+            value={tr('탭해서 복사', 'Tap to copy')}
             onClick={async () => {
               const ok = await copyText('dkdzlffptm@gmail.com');
               toast.show(ok ? t('me.emailCopied') : t('share.copyFail'), ok ? 'success' : 'error');
@@ -1463,7 +1502,7 @@ export function SettingsScreen({
           </p>
         )}
         <div className="px-1 pb-2 text-center text-[10px] leading-relaxed text-ink-faint">
-          <p>{tr('© 2026 MoaPlan · 운영 박성우 · 문의 dkdzlffptm@gmail.com', '© 2026 MoaPlan · operated by Seongwoo Park · dkdzlffptm@gmail.com')}</p>
+          <p>{tr('© 2026 MoaPlan · 운영 박성우 · 문의: 고객센터', '© 2026 MoaPlan · operated by Seongwoo Park · contact: Help')}</p>
           <p className="mt-0.5">
             {tr('사업자등록번호·통신판매업 신고는 정식 출시 전 등록 후 표기됩니다.', 'Business registration and e-commerce licence numbers will be listed before release.')}
           </p>

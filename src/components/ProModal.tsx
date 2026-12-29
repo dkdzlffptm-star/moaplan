@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CalendarClock, Check, Crown, RefreshCw, Sparkles, X } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
@@ -52,6 +52,41 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   const tr = useTranslate();
   const pro = usePro();
   const info = getProInfo();
+  /**
+   * v23.159 ⑤ — 05b 펼침 스크롤 힌트(디자인·UI 개편 27탄 · Gemini·GPT·Haiku).
+   * 약관을 펼치면 모달 안 내용이 화면(대화상자)보다 길어져 스크롤해야 하는데, 아래가 더 있다는 표시가 없었다.
+   * 대화상자 스크롤을 직접 보고 '더 내려갈 내용이 남았을 때'만 하단 고정 CTA 위에 작은 알약을 띄운다(끝까지 내리면 사라짐).
+   * 고정 CTA 바는 이미 sticky 라 그 기준 위치에 absolute 로 얹는다.
+   */
+  const accordionRef = useRef<HTMLDetailsElement | null>(null);
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
+  useEffect(() => {
+    if (!open) {
+      setHasMoreBelow(false);
+      return;
+    }
+    const dlg = accordionRef.current?.closest('[role="dialog"]') as HTMLElement | null;
+    if (!dlg) return;
+    const update = () => {
+      setHasMoreBelow(dlg.scrollHeight - dlg.scrollTop - dlg.clientHeight > 24);
+    };
+    update();
+    dlg.addEventListener('scroll', update, { passive: true });
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(update);
+      if (accordionRef.current) ro.observe(accordionRef.current);
+      ro.observe(dlg);
+    }
+    const t1 = setTimeout(update, 80);
+    const t2 = setTimeout(update, 320);
+    return () => {
+      dlg.removeEventListener('scroll', update);
+      ro?.disconnect();
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [open]);
 
   /**
    * v23.73 ② — 베타 팀 패스 체험을 켜는 한 동작. 페이월 CTA(pro-trial-start)와 샘플 견본 모달의
@@ -262,13 +297,18 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           <div className="border-t border-[#EEF1F5] px-2 py-0" data-testid="pro-pass-unlocks">
             <div className="flex items-center justify-between gap-1">
               <p className="text-[12px] font-extrabold leading-4 text-brand-700">{tr('패스에서 열려요', 'Unlocked with a pass')}</p>
-              <p className="shrink-0 whitespace-nowrap text-[12px] font-bold leading-4 text-ink-mute" data-testid="pro-unlock-legend">
-                <span className="font-bold text-ink-soft">{tr('무료', 'Free')}</span>
-                <span aria-hidden="true"> → </span>
-                <span className="font-extrabold text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
+              {/* v23.159 ⑤ — 범례 가독성: '무료 → 팀 패스'를 값 색과 같은 두 칩(회색 / 브랜드 틴트)으로 나눠 읽기 쉽게. */}
+              <p
+                className="flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[12px] font-bold leading-4 text-ink-mute"
+                data-testid="pro-unlock-legend"
+                aria-label={tr('각 항목 표기: 무료 → 팀 패스', 'Each item: Free → Team Pass')}
+              >
+                <span className="rounded-[5px] bg-[#F2F4F6] px-1 font-bold leading-4 text-ink-soft">{tr('무료', 'Free')}</span>
+                <span aria-hidden="true" className="px-0.5 text-ink-faint">→</span>
+                <span className="rounded-[5px] bg-brand-50 px-1 font-extrabold leading-4 text-brand-700 ring-1 ring-brand-200">{tr('팀 패스', 'Team Pass')}</span>
               </p>
             </div>
-            <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[2px] text-[12px]">
+            <ul className="mt-0.5 grid grid-cols-2 gap-x-2 gap-y-[2px] text-[12px]">
               <li className="flex h-6 items-center justify-between gap-1 px-1">
                 <span className="truncate font-semibold text-ink-soft">{tr('AI 코스', 'AI course')}</span>
                 <span className="shrink-0">
@@ -333,7 +373,11 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           펼침 = ① 견본 버튼 2개 ② 기준 문단('무료 한도는 이 기기 기준 · 항목별 한도는 위 표') ③ 효용 예시('마지막 날 정산')
           ④ 약관 3묶음(12사실 글자 그대로). 기본 접힘 · 법적 고지 12문장 · testid(pro-terms-accordion·pro-terms-groups·
           pro-sample-previews·pro-sample-report·pro-sample-offline·pro-free-basis·pro-pass-paid-box)는 그대로다. */}
-      <details className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5" data-testid="pro-terms-accordion">
+      <details
+        ref={accordionRef}
+        className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5"
+        data-testid="pro-terms-accordion"
+      >
           <summary className="cursor-pointer list-none text-[12px] font-bold text-ink-soft">
             <span className="inline-flex items-center gap-1">
               {tr('견본 · 무료 비교 · 이용 안내 (가격·결제·환불)', 'Samples · free compare · details (price, billing, refunds)')}
@@ -433,6 +477,18 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           v23.106 ① — 360px 아코디언 펼침에서 답답하다는 지적: 스크롤 본문 아래 여유를 mt-3→mt-4 로 넓히고,
           고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다. */}
       <div className="sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5">
+        {/* v23.159 ⑤ — 펼친 내용이 화면 아래로 더 이어질 때만 보이는 스크롤 힌트(끝까지 내리면 사라진다).
+            본문을 가리지 않도록 고정 CTA 바 안쪽 맨 위에 한 줄로 둔다. */}
+        {hasMoreBelow && (
+          <div className="-mt-0.5 mb-1 flex justify-center" aria-hidden="true">
+            <span
+              className="inline-flex items-center gap-0.5 rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft"
+              data-testid="pro-scroll-hint"
+            >
+              {tr('아래로 더 보기', 'More below')} <span aria-hidden="true">▾</span>
+            </span>
+          </div>
+        )}
         {!pro && (
           <button
             type="button"

@@ -189,6 +189,24 @@ try {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
     await enterGuest(p);
+    /* v23.159 ① — 로그아웃 확인은 '내 일정'이 있을 때만(예시만 있으면 안 띄운다). 데모 게스트는 내 일정이 없어 하나 만든 뒤 확인한다. */
+    await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(1300);
+    {
+      const startNew = (await p.getByTestId('home-start-new').count()) ? p.getByTestId('home-start-new') : p.getByTestId('home-new-plan');
+      if (await startNew.count()) {
+        await startNew.first().click().catch(() => undefined);
+        await p.waitForTimeout(1400);
+        if (await p.getByTestId('newplan-quickcity-osaka').count()) { await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined); await p.waitForTimeout(1200); }
+        if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
+        await p.waitForTimeout(3400);
+        for (const label of ['건너뛰기', '나중에', '닫기']) {
+          const b = p.getByRole('button', { name: label, exact: true }).first();
+          if (await b.count()) await b.click().catch(() => undefined);
+          await p.waitForTimeout(200);
+        }
+      }
+    }
     await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1500);
     const logoutRow = p.getByRole('button', { name: /^로그아웃$/ }).first();

@@ -255,12 +255,12 @@ try {
       });
       const noteLines = S.note ? Math.round(S.note.h / 17) : 0;
       record(
-        `③-${w} 05-guest-save-sheet 문구 압축(v23.132 ③) — 13px 안내 '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'(390 1줄 h ≤ 18) · 경로 '다운로드 › moaplan-backup-날짜.json' / \"마이 › '백업 파일에서 복원'\" · 진행 박스(칩·알약) 유지 · 시트 h ≤ 743 · 스크롤 0 · 1/2×3 · 넘침 0`,
+        `③-${w} 05-guest-save-sheet 문구 압축(v23.132 ③) — 13px 안내 '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'(390 1줄 h ≤ 18) · 경로 '다운로드 › moaplan-backup-날짜.json' / \"마이 › '백업 파일에서 복원'\" · 진행 박스(칩·알약) 유지 · 시트 h ≤ 743 · 스크롤 0 · 1/2×1 · 넘침 0`,
         Boolean(S.note && S.steps && !S.next && S.path && S.backup && !S.prog) && S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' && S.note?.fs === 13 &&
           (w === 360 ? S.note.h <= 36 : S.note.h <= 18) &&
-          /^1\/2 다운로드 › moaplan-backup-날짜\.json 2\/2 마이 › '백업 파일에서 복원'$/.test(S.path?.text ?? '') && !/백업 저장 →/.test(S.path?.text ?? '') && !/로그인 →/.test(S.path?.text ?? '') &&
+          /^다운로드 › moaplan-backup-날짜\.json 마이 › '백업 파일에서 복원'$/.test(S.path?.text ?? '') && !/백업 저장 →/.test(S.path?.text ?? '') && !/로그인 →/.test(S.path?.text ?? '') &&
           S.steps?.text.includes('1/2 백업 저장') &&
-          S.count12 === 2 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
+          S.count12 === 1 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · note "${S.note?.text}" ${S.note?.fs}px h=${S.note?.h} (${noteLines}줄) · path "${S.path?.text}" · prog "${S.prog?.text}" · 1/2×${S.count12} · scrollW=${S.scrollW}`,
       );
       if (w === 390) await shot(p, '03-guest-sheet-compact-390');

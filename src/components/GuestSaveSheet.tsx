@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronDown, CloudDownload, Info, LogIn, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, CloudDownload, Download, FolderOpen, Info, LogIn, X } from 'lucide-react';
 import { GoogleGIcon } from './ui/GoogleGIcon';
 import { KakaoBubbleIcon } from './ui/KakaoBubbleIcon';
 import { Modal } from './ui/Modal';
@@ -318,17 +318,16 @@ export function GuestSaveSheet({
              * v23.156 ④ — 번호 배지 다이어트(디자인·UI 개편 24탄 · Gemini): 1/2·2/2 가 단계 칩·경로·버튼에 7번 반복되던 것을
              * **경로 줄 두 배지**만 남긴다. 버튼은 아이콘+문구로 깔끔하게 두고, 단계 칩이 1/2 → 2/2 흐름을 말한다.
              * 경로 문구는 그대로다.
+             * v23.159 ② — 번호 배지 완전 정리(디자인·UI 개편 27탄 · Gemini·GPT·Haiku): 시트 안 번호(1/2·2/2·2)가
+             * 단계 칩·경로·Google 버튼에 겹쳐 읽혔다. 번호는 **단계 칩 한 줄에만** 남기고(1/2 → 2/2),
+             * 경로 두 줄은 작은 아이콘(다운로드 · 폴더)으로만 구분한다. 경로 문구는 그대로다.
              */}
             <span className="flex items-center gap-1">
-              <span className="inline-flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200">
-                1/2
-              </span>
+              <Download size={12} className="shrink-0 text-ink-faint" aria-hidden="true" />
               <span className="min-w-0 break-keep">{tr('다운로드 › moaplan-backup-날짜.json', 'Downloads › moaplan-backup-date.json')}</span>
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#F2F4F6] px-1 text-[12px] font-black leading-none text-ink-soft ring-1 ring-[#D5DBE3]">
-                2/2
-              </span>
+              <FolderOpen size={12} className="shrink-0 text-ink-faint" aria-hidden="true" />
               <span className="min-w-0 break-keep">{tr("마이 › '백업 파일에서 복원'", "My › 'Restore from backup file'")}</span>
             </span>
           </p>
@@ -492,14 +491,10 @@ export function GuestSaveSheet({
                     data-testid="guest-sheet-link-google"
                     data-emphasis="primary"
                   >
-                    {/* v23.158 ⑤ — 06a 마이 카드(me-backup-login)와 같은 '2' 번호 배지·G 15px·ring-brand-200·text-ink 로 맞춘다
-                        (Gemini Pro: 시트는 배지 없음·연파랑, 06a 는 2 배지·회색 테두리로 미세하게 달랐다). */}
-                    <span
-                      className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
-                      aria-hidden="true"
-                    >
-                      2
-                    </span>
+                    {/* v23.158 ⑤ — 06a 마이 카드와 같은 '2' 번호 배지·G 15px·ring-brand-200·text-ink 로 맞췄다.
+                        v23.159 ② — '2' 배지는 Google 에만 붙어 옆의 카카오 버튼과 비대칭이었다(디자인·UI 개편 27탄 · 3자 지적).
+                        시트의 단계 번호는 위 단계 칩(1/2 → 2/2) 한 곳만 쓰므로 버튼 배지를 걷어 Google·카카오를 같은 무게로 맞춘다
+                        (G 15px · ring-brand-200 · text-ink · 흰 바탕 · 48px primary 계약은 그대로). */}
                     <GoogleGIcon size={15} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                   </button>
                   {kakaoLoginAvailable && (

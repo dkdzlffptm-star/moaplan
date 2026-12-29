@@ -80,7 +80,7 @@ check("③ 04b 홈 게스트 배너 위계 — [☁ 게스트] 배지 알약 + '
   ok(block.includes("tr('백업 저장', 'Back up')"), '백업 저장 CTA 문구가 없다');
   ok(!block.includes('aria-hidden="true" className="text-ink-faint"> → '), '보이는 2단계 흐름(→ 2/2 로그인 → 복원)이 남아 한 줄이 빽빽하다');
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1\/2 백업 저장 → 2\/2 로그인 → 복원`/.test(block), '다음 단계(2/2) 안내가 접근성 이름에 없다');
-  for (const word of ['백업 완료 (1/2)', '백업 확인 전 (1/2)', '백업 전 (1/2)']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);
+  for (const word of ['백업 완료 · 1/2', '백업 확인 전 · 0/2', '백업 전 · 0/2']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);
   ok(/<span className="sr-only" data-testid="home-guest-backup-state">\{guestBackupStateText\}<\/span>/.test(block), 'sr-only 상태 문구가 없다');
   ok(!/자동으로 옮|자동 이관/.test(block), '자동 이관을 약속하는 문구가 생겼다');
   return "[☁ 게스트] 배지 알약 · '백업 저장' bg-brand 알약 · 보이는 2/2 단계 제거(aria 유지) · 상태 토큰 3·aria·sr-only 유지";
@@ -142,11 +142,11 @@ check("⑥ 폴백·추정 정보 상태 + 다음 행동 — 이동시간 근거(
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.158' && BUILD_TAG === 'v23.158', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.159' && BUILD_TAG === 'v23.159', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.158', pkg.version);
+  ok(pkg.version === '0.8.159', pkg.version);
   for (const name of ['verify:v23120:unit', 'verify:v23120', 'v23120-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

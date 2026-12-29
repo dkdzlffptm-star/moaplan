@@ -100,10 +100,10 @@ try {
       });
       if (w === 390) await shot(p, '01-guest-sheet-compressed-390');
       record(
-        `①-${w} 게스트 저장 시트(09) 4중→2곳 구조 압축(v23.144 ①) — 진행 알약 0 · 지금 할 일 줄 0 · 단계 칩 한 줄 role=status·data-step=1(12px · 18px) · 복원 안내 13px · 경로 2줄 · 주 버튼 '백업 파일 저장' 48px 브랜드 · 1/2×2(칩·경로) · 칩→안내→경로→버튼 순서 · 시트 ≤ 385(376 · 전 423) · 스크롤 0 · 넘침 0`,
+        `①-${w} 게스트 저장 시트(09) 4중→2곳 구조 압축(v23.144 ①) — 진행 알약 0 · 지금 할 일 줄 0 · 단계 칩 한 줄 role=status·data-step=1(12px · 18px) · 복원 안내 13px · 경로 2줄 · 주 버튼 '백업 파일 저장' 48px 브랜드 · 1/2×1(칩) · 칩→안내→경로→버튼 순서 · 시트 ≤ 385(376 · 전 423) · 스크롤 0 · 넘침 0`,
         Boolean(S) && S.dlgH <= 385 && S.scrollH <= S.clientH + 1 && S.scrollW <= w && S.progress === null && S.next === null && S.steps?.role === 'status' && S.steps?.step === '1' && S.steps?.fs === 12 && /^1단계 1\/2 백업 저장 → 2단계 2\/2 로그인 → 복원$/.test(S.steps?.text ?? '') &&
           /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(S.note?.text ?? '') && S.note?.fs === 13 && /다운로드 › moaplan-backup-날짜\.json/.test(S.path?.text ?? '') && /마이 › '백업 파일에서 복원'/.test(S.path?.text ?? '') &&
-          /^백업 파일 저장$/.test(S.backup?.text ?? '') && S.backup?.h === 48 && S.backup?.bg === 'rgb(23, 95, 214)' && S.count12 === 2 &&
+          /^백업 파일 저장$/.test(S.backup?.text ?? '') && S.backup?.h === 48 && S.backup?.bg === 'rgb(23, 95, 214)' && S.count12 === 1 &&
           (S.steps?.b ?? 9999) <= (S.note?.t ?? 0) + 1 && (S.note?.b ?? 9999) <= (S.path?.t ?? 0) + 1 && (S.path?.b ?? 9999) <= (S.backup?.t ?? 0) + 1 && (S.safe?.h ?? 999) <= 104,
         S ? `dlg ${S.dlgH}px scroll ${S.scrollH}/${S.clientH} · progress=${S.progress ? '남음' : '0'} next=${S.next ? '남음' : '0'} · steps "${S.steps?.text}" role=${S.steps?.role} step=${S.steps?.step} fs=${S.steps?.fs} h=${S.steps?.h} · note fs=${S.note?.fs} · path h=${S.path?.h} · backup h=${S.backup?.h} "${S.backup?.text}" bg=${S.backup?.bg} · 1/2×${S.count12} · safe h=${S.safe?.h} · scrollW=${S.scrollW}` : '시트 없음',
       );

@@ -1,6 +1,6 @@
 /**
- * v23.158 라이브 검사 (모아플랜 디자인·UI 개편 23탄 — 06a 1→2→3 동선 + Google G·카카오 · 페이월 → 통일 + 베타 문맥 · 여행 모드 지구본 + 헤더 제목 balance · 저장 시트 번호 1/2·2/2 통일 — 무료·웹).
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.158 / v23.158 / moaplan-v23.158
+ * v23.159 라이브 검사 (모아플랜 디자인·UI 개편 23탄 — 06a 1→2→3 동선 + Google G·카카오 · 페이월 → 통일 + 베타 문맥 · 여행 모드 지구본 + 헤더 제목 balance · 저장 시트 번호 1/2·2/2 통일 — 무료·웹).
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.159 / v23.159 / moaplan-v23.159
  *   ② 00-home — 게스트 홈 · 목적 한 줄 · 샘플 일정 카드 · 넘침 0
  *   ③ 05h 해외 상세(새 오사카 일정 · 랜드마크 1탭 직후) — TravelBar 한 줄 슬림 띠 · 헤더 여행 모드 지구본(lucide-earth · tint · 색) · 03-map-basic 캡처
  *   ③-d 오사카 예시(다구간 · 긴 제목) — 헤더 h1 text-balance 2줄 외톨이 0(390·360) · 지도 카드 제목 81/81 말줄임 0 · 03-map-multi-390/360 캡처 · 구간 ≥ 1
@@ -150,7 +150,7 @@ try {
     await p.waitForSelector('[data-testid="newplan-quickcity-osaka"]', { timeout: 8000 }).catch(() => undefined);
     if (await p.getByTestId('newplan-quickcity-osaka').count()) { await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined); }
     await p.waitForSelector('[data-testid="newplan-submit"]', { timeout: 10000 }).catch(() => undefined);
-    /* 긴 제목(2줄 외톨이 줄바꿈 검증용) — v23.158 ③ text-balance 확인 */
+    /* 긴 제목(2줄 외톨이 줄바꿈 검증용) — v23.159 ③ text-balance 확인 */
     if (await p.locator('#plan-title').count()) { await p.locator('#plan-title').fill(LONG_TITLE).catch(() => undefined); await p.waitForTimeout(250); }
     if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
     await p.waitForSelector('[data-testid="plan-travel-toggle"]', { timeout: 25000 }).catch(() => undefined);
@@ -381,7 +381,7 @@ try {
   await p.waitForTimeout(300);
   const nudgeAfter = await readNudge();
   await shot(p, '04b-home-backup-login');
-  rec("⑤-2 백업 확인 상태 — CTA '로그인 · 복원' · data-next=login · 상태 '백업 완료 (1/2)' · 넘침 0",
+  rec("⑤-2 백업 확인 상태 — CTA '로그인 · 복원' · data-next=login · 상태 '백업 완료 · 1/2' · 넘침 0",
     Boolean(nudgeAfter) && nudgeAfter.cta === '로그인 · 복원' && nudgeAfter.next === 'login' && /백업 완료/.test(nudgeAfter.status ?? '') && nudgeAfter.scrollW <= 390,
     nudgeAfter ? `cta="${nudgeAfter.cta}" next=${nudgeAfter.next} status="${nudgeAfter.status}" h=${nudgeAfter.h}` : '게스트 백업 띠 없음');
   const footer = await p.evaluate(() => {
@@ -565,5 +565,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.158 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.159 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

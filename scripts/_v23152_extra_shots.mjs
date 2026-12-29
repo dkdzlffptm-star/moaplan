@@ -1,4 +1,4 @@
-/** v23.158 2차 평가 보조 컷(데모 빌드) — 페이월 접힘/펼침/약관 + 해외 상세 지도 카드 하단(1곳 390·360 · 여러 곳 오사카 예시) + 지도 출처 배지 상태. */
+/** v23.159 2차 평가 보조 컷(데모 빌드) — 페이월 접힘/펼침/약관 + 해외 상세 지도 카드 하단(1곳 390·360 · 여러 곳 오사카 예시) + 지도 출처 배지 상태. */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';

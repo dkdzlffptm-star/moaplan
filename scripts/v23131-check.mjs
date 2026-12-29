@@ -172,17 +172,17 @@ try {
         };
       });
       record(
-        `②-${w} 05h '위치 공유 / 상태만' 두 알약 + 8px 사람 체크(v23.132 ②) — 알약 사이 6px · 각자 ring · 토글 55×32 · 헤더 34 · '상태만' 12px ink-soft · 아이콘 8px(aria-hidden · stroke 2.25) · 글자↔아이콘 3px · 오른쪽 여유 8px · 아래 여유 5.5px · 목적지 ≥ 240(390) · 넘침 0`,
+        `②-${w} 05h '위치 공유 / 상태만' 두 알약 + 8px 사람 체크(v23.132 ②) — 알약 사이 9px(구분선 1px 포함) · 각자 ring · 토글 55×32 · 헤더 34 · '상태만' 12px ink-soft · 아이콘 8px(aria-hidden · stroke 2.25) · 글자↔아이콘 3px · 오른쪽 여유 8px · 아래 여유 5.5px · 목적지 ≥ 240(390) · 넘침 0`,
         Boolean(H.live && H.state && H.label && H.dest && H.travel && H.icon && H.plane && H.sw) &&
           H.label?.text === '위치 공유' && H.label?.fs === 12 && H.label?.weight === '700' &&
           H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && (H.pressed === 'true' ? H.state?.color === 'rgb(255, 255, 255)' : H.state?.color === 'rgb(78, 89, 104)') &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
-          H.liveKids === 1 && H.dot === 0 && H.divider === false &&
+          H.liveKids === 1 && H.dot === 0 && H.divider === true &&
           H.grid.liveBorder === '0px' && H.grid.travelBorder === '0px' && H.grid.groupBorder === '0px' && H.grid.liveShadow !== 'none' && H.grid.travelShadow !== 'none' &&
-          H.pillGap === 6 && H.icon?.tag === 'svg' && H.icon?.w === 8 && H.icon?.h === 8 && H.icon?.strokeW === '2.25' && H.icon?.ariaHidden === 'true' &&
+          H.pillGap === 9 && H.icon?.tag === 'svg' && H.icon?.w === 8 && H.icon?.h === 8 && H.icon?.strokeW === '2.25' && H.icon?.ariaHidden === 'true' &&
           H.stateToIcon === 3 && H.iconToRight === 8 && H.iconToBottom >= 5 &&
           (H.state?.w ?? 99) <= 40 && (H.label?.w ?? 99) <= 44 &&
-          (H.live?.w ?? 99) === 55 && H.live?.h === 32 && H.group?.h === 34 && H.stateLeftGap === 6 && H.planeToSwitch === 6 && H.liveToPlane === 12 && H.groupRightPad === 4 &&
+          (H.live?.w ?? 99) === 55 && H.live?.h === 32 && H.group?.h === 34 && H.stateLeftGap === 6 && H.planeToSwitch === 6 && H.liveToPlane === 13 && H.groupRightPad === 4 &&
           (H.dest?.w ?? 0) >= (w === 390 ? 240 : 180) && (H.scrollW ?? 999) <= w && (H.pressed === 'true' || H.pressed === 'false'),
         `live ${H.live?.w}×${H.live?.h} · group h=${H.group?.h} · dest=${H.dest?.w} · pillGap=${H.pillGap} · live↔plane=${H.liveToPlane} · plane↔switch=${H.planeToSwitch} · state w=${H.state?.w} · label w=${H.label?.w} · icon ${H.icon?.w}px sw=${H.icon?.strokeW} hidden=${H.icon?.ariaHidden} · state↔icon=${H.stateToIcon} · icon→right=${H.iconToRight} · icon→bottom=${H.iconToBottom} · divider=${H.divider} · scrollW=${H.scrollW}`,
       );

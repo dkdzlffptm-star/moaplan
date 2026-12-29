@@ -6,7 +6,7 @@ const ROOT = process.cwd();
 const RAW = path.join(ROOT, 'qa-results/v23152-live/raw');
 const ONE = path.join(ROOT, 'qa-results/v23152-live-1x');
 mkdirSync(ONE, { recursive: true });
-/* v23.158 평가 전송용 1x 컷 — 직전 회차와 같은 핵심 세트 + 이번 회차 변경(지도 하단 단일 진입 · 페이월 다이어트 · 배지 대비):
+/* v23.159 평가 전송용 1x 컷 — 직전 회차와 같은 핵심 세트 + 이번 회차 변경(지도 하단 단일 진입 · 페이월 다이어트 · 배지 대비):
    00-home · 05h-landmark-followup · 03-map-basic · 03-map-bottom-390 · 03-map-multi-390 · 05-paywall-boundary · 05b-paywall-example ·
    05d-paywall-terms-open · 06a-me-top · 05-guest-save-sheet · 05c-sample-report · 04b-home-backup-login · 04b-home-density · 06-me-version · demo-01/02 */
 const SET = ['00-home', '05h-landmark-followup', '03-map-basic', '03-map-bottom-390', '03-map-multi-390', '05-paywall-boundary', '05b-paywall-example', '05d-paywall-terms-open', '06a-me-top', '05-guest-save-sheet', '05c-sample-report', '04b-home-backup-login', '04b-home-density', '06-me-version', 'demo-01-paywall-folded-390', 'demo-02-paywall-open-390'];

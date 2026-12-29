@@ -125,9 +125,9 @@ try {
           H.label?.text === '위치 공유' && H.label?.fs === 12 && H.label?.weight === '700' &&
           H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && (H.pressed === 'true' ? H.state?.color === 'rgb(255, 255, 255)' : H.state?.color === 'rgb(78, 89, 104)') &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
-          H.liveKids === 1 && H.dot === 0 && H.divider === false &&
+          H.liveKids === 1 && H.dot === 0 && H.divider === true &&
           H.grid.liveBorder === '0px' && H.grid.travelBorder === '0px' && H.grid.groupBorder === '0px' && H.grid.liveShadow !== 'none' && H.grid.travelShadow !== 'none' &&
-          H.pillGap === 6 && H.icon?.tag === 'svg' && H.icon?.w === 8 && H.icon?.h === 8 && H.icon?.ariaHidden === 'true' &&
+          H.pillGap === 9 && H.icon?.tag === 'svg' && H.icon?.w === 8 && H.icon?.h === 8 && H.icon?.ariaHidden === 'true' &&
           (H.state?.w ?? 99) <= 40 && (H.label?.w ?? 99) <= 44 &&
           (H.live?.w ?? 99) === 55 && (H.live?.h ?? 0) >= 32 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 5 && (H.liveToPlane ?? 0) >= 6 && (H.groupRightPad ?? 0) >= 4 &&
           (w !== 390 || (H.dest?.w ?? 0) >= 240) && (H.dest?.w ?? 0) >= (w === 390 ? 240 : 180) && (H.scrollW ?? 999) <= w && (H.pressed === 'true' || H.pressed === 'false'),

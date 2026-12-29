@@ -847,12 +847,15 @@ export function HomeScreen({
                 <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#7A5200] dark:text-amber-300') : 'text-ink-soft'}>
                   {/* v23.121 ④ — Gemini: '•• 1/2 백업 저장 전' 처럼 동작 이름이 앞서 현재 상태가 한눈에 안 읽혔다.
                       상태를 명사로 먼저 말하고 단계(1/2)를 괄호로 붙인다 — '백업 전 (1/2)' · '백업 확인 전 (1/2)' · '백업 완료 (1/2)'.
-                      칩·가져오기 카드의 '1/2 백업 저장' 흐름 토큰은 그대로 둔다(이 띠만 상태 중심). */}
+                      칩·가져오기 카드의 '1/2 백업 저장' 흐름 토큰은 그대로 둔다(이 띠만 상태 중심).
+                      v23.159 ③ — '백업 전 (1/2)' 과 '백업 완료 (1/2)' 가 같은 (1/2) 를 써서 어느 쪽이 진행된 것인지
+                      헷갈렸다(디자인·UI 개편 27탄 · Gemini·GPT·Haiku). 괄호 대신 **마친 단계 수 / 전체 2단계**로 적는다 —
+                      백업 전·확인 전 = 0/2, 백업 완료 = 1/2. 한눈에 진행 정도가 읽힌다. */}
                   {lastBackupAt
                     ? lastBackupConfirmed
-                      ? tr('백업 완료 (1/2)', 'Backed up (1/2)')
-                      : tr('백업 확인 전 (1/2)', 'Backup unconfirmed (1/2)')
-                    : tr('백업 전 (1/2)', 'Backup due (1/2)')}
+                      ? tr('백업 완료 · 1/2', 'Backed up · 1/2')
+                      : tr('백업 확인 전 · 0/2', 'Backup unconfirmed · 0/2')
+                    : tr('백업 전 · 0/2', 'Backup due · 0/2')}
                 </span>
               </span>
             </span>
@@ -1127,7 +1130,15 @@ export function HomeScreen({
         <div className="sticky top-[calc(env(safe-area-inset-top,0px)+53px)] z-20 -mx-4 mt-1.5 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 py-1.5 dark:border-white/10">
           <div className="seg grid-cols-3">
             {FILTERS.map((f) => {
-              const count = f.value === 'all' ? sorted.length : sorted.filter((p) => p.kind === f.value).length;
+              /*
+               * v23.159 ① — 필터 탭 숫자도 **내 일정만** 센다(디자인·UI 개편 27탄 · Gemini·GPT·Haiku).
+               * 예전에는 예시(샘플) 일정이 숫자에 합산돼 '전체 3'이 내 일정 3개처럼 보였다(실제 내 일정 1개 + 예시 2개).
+               * 탭 숫자 = 내 일정 수, 예시가 있으면 그 아래 12px 줄에 '예시 N개'를 따로 적어 한눈에 구분한다.
+               * 예시가 하나라도 있으면 세 탭 모두 같은 두 줄 구조(예시 0개인 탭은 빈 자리만)를 써 숫자 높이를 맞춘다.
+               */
+              const inTab = f.value === 'all' ? sorted : sorted.filter((p) => p.kind === f.value);
+              const ownCount = inTab.filter((p) => !isStarterPlan(p)).length;
+              const sampleCount = inTab.length - ownCount;
               const active = filter === f.value;
               return (
                 <button
@@ -1136,9 +1147,29 @@ export function HomeScreen({
                   onClick={() => setFilter(f.value)}
                   className="seg-item"
                   data-active={active}
+                  data-own={ownCount}
+                  data-sample={sampleCount}
+                  aria-label={
+                    samplePlanCount > 0
+                      ? tr(`${t(f.labelKey)} — 내 일정 ${ownCount}개, 예시 ${sampleCount}개`, `${t(f.labelKey)} — ${ownCount} mine, ${sampleCount} sample`)
+                      : undefined
+                  }
                 >
-                  {t(f.labelKey)}
-                  <span className={`tnum text-[12px] font-semibold ${active ? 'text-brand' : 'text-ink-faint'}`}>{count}</span>
+                  <span className="flex flex-col items-center leading-none">
+                    <span className="flex items-center gap-1">
+                      {t(f.labelKey)}
+                      <span className={`tnum text-[12px] font-semibold ${active ? 'text-brand' : 'text-ink-faint'}`}>{ownCount}</span>
+                    </span>
+                    {samplePlanCount > 0 && (
+                      <span
+                        className={`mt-[2px] text-[12px] font-semibold leading-[13px] text-ink-faint ${sampleCount > 0 ? '' : 'invisible'}`}
+                        data-testid={`home-filter-sample-${f.value}`}
+                        aria-hidden={sampleCount > 0 ? undefined : 'true'}
+                      >
+                        {tr(`예시 ${sampleCount}개`, `${sampleCount} samples`)}
+                      </span>
+                    )}
+                  </span>
                 </button>
               );
             })}

@@ -253,7 +253,7 @@ try {
   const nudgeAfter = await readNudge();
   await shot(p, '04b-home-backup-login');
   rec(
-    "⑤-2 백업 확인 상태 — CTA '로그인 · 복원' · data-next=login · 상태 '백업 완료 (1/2)' · 넘침 0",
+    "⑤-2 백업 확인 상태 — CTA '로그인 · 복원' · data-next=login · 상태 '백업 완료 · 1/2' · 넘침 0",
     Boolean(nudgeAfter) && nudgeAfter.cta === '로그인 · 복원' && nudgeAfter.next === 'login' && /백업 완료/.test(nudgeAfter.status ?? '') && nudgeAfter.scrollW <= 390,
     nudgeAfter ? `cta="${nudgeAfter.cta}" next=${nudgeAfter.next} status="${nudgeAfter.status}" h=${nudgeAfter.h}` : '게스트 백업 띠 없음',
   );

@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.158', BUILD_TAG);
-  ok(pkg.version === '0.8.158', pkg.version);
+  ok(BUILD_TAG === 'v23.159', BUILD_TAG);
+  ok(pkg.version === '0.8.159', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -58,7 +58,7 @@ check("② 지도 하단 안내 1줄 통합 — '도보 4km/h 추정' + '구간 
   const detailBlock = rm.slice(detailAt, rm.indexOf('</p>', detailAt));
   ok(/data-testid="map-note-estimate"/.test(rm) && /시속 4km 기준 어림값/.test(rm), "4km/h 추정 안내가 지도 안내(map-note-estimate · v23.148 ①)로 통합되지 않았다");
   ok(/<span className="text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit" title=\{/.test(detailBlock) && /trText\('구간 탭 시 외부 지도 길찾기 · [^']*대중교통·운전은 미계산'/.test(detailBlock), "구간 탭 안내·미계산 title 이 한 줄 안에 없다");
-  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : trText\('구간 탭 시 길찾기'/.test(detailBlock), '1곳 분기 문구(v23.158 ①)가 없다');
+  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : trText\('구간 탭 시 길찾기'/.test(detailBlock), '1곳 분기 문구(v23.159 ①)가 없다');
   ok(/trText\('구간 탭 시 길찾기'/.test(detailBlock), "보이는 '구간 탭 시 길찾기' 문구가 없다(360px 한 줄)");
   ok(!/도보 4km\/h 직선거리 어림값/.test(rm), '옛 4km/h 각주 문구가 남았다');
   ok(!/구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(rm), '옛 한계 줄 문구가 남았다');
