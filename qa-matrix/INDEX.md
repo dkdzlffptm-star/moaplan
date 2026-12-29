@@ -854,6 +854,25 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.159 (0.8.159) — 2026-12-29 10:33 정기 회차 · **디자인·UI 개편 27탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-29 01:33 UTC(10:33 KST) 정기 회차 · handoff `🎨-모아플랜-디자인-ui-개편-27탄-v23-159` · 사용자 12-26 05:28 · 목표 9.5 · 가중 20/40/40 · 무료·웹 범위 |
+| 기준선 | v23.158(0.8.158) 3자 가중 7.60 · 단순 7.63 · Gemini 7.8 / GPT-6 Luna 7.9 / Haiku 5.5 7.2 · 목표 9.5까지 −1.90 |
+| ① 통계 잔여 혼선 완전 해소 | **HomeScreen.tsx** 필터 탭 숫자=내 일정만(`data-own`/`data-sample` · 아래 줄 '예시 N개' · testid `home-filter-sample-{v}` · aria '전체 — 내 일정 1개, 예시 2개' · 높이 36 · 390 116/116 · 360 106/106) · **SettingsScreen.tsx** `stats.ownPlans/ownItems` + note '예시 일정 N개(장소 M곳)는 빼고 셌어요' · 로그아웃 가드 `stats.ownPlans > 0` · 삭제 안내는 전체량 유지 |
+| ② 05-guest-save-sheet 번호 배지 정리 | 열림 Google '2' 배지 제거(카카오와 대칭 · 번호 배지 0) · 경로 줄 1/2·2/2 배지 → Download/FolderOpen 아이콘 · 번호는 단계 칩 한 줄만(토큰 4→2 · 단독 숫자 0 · 시트 h 488) |
+| ③ 04b 홈 백업 띠 상태 구분 | '백업 전 · 0/2'(CTA 백업 저장) → '백업 확인 전 · 0/2' → '백업 완료 · 1/2'(CTA 로그인 · 복원) · 높이 32 |
+| ④ 05h 지구본 토글 분리 | **PlanScreen.tsx** `plan-controls-divider` 1×16 #D5DBE3 · 여행 토글 rounded-[11px] 70×32 · 목적지 240(390)/210(360) · gap-1.5·pr-1 유지 · pillGap 9 · live↔plane 13 |
+| ⑤ 05b 페이월 2열 격자 · 범례 · 스크롤 힌트 | **ProModal.tsx** grid gap-x-2(칸 142/127) · 범례 두 칩('무료' #F2F4F6 → '팀 패스' #EEF5FF brand-700 ring-brand-200 · aria '각 항목 표기: 무료 → 팀 패스') · `pro-scroll-hint` '아래로 더 보기 ▾'(남은 스크롤 >24px · ResizeObserver+scroll · 펼침 311 · 접힘 509) |
+| ⑥ 정리 | i18n `home.statsSampleOnly/statsSampleSuffix` 삭제 · 06 고객센터 이메일 복사 줄 '탭해서 복사' · 푸터 '© 2026 MoaPlan · 운영 박성우 · 문의: 고객센터' · 버전 0.8.159 (v23.159) · SW moaplan-v23.159 |
+| 검증 | typecheck · build:demo · verify:directions **26/26** · verify:ui **42/0** · verify:qa **49/0** · 단위 **125종 실패 0**(신규 verify:v23159:unit 7/7) · 화면 회귀 **122종 122/122**(신규 verify:v23159 18/18) · build:pages:demo+verify:pages **44/44** · verify:v2334 **13/13** · verify:invite **47/47** · directions:live **17/17** · 라이브 **39/39**(게스트 204) |
+| 분할 누적 | 단위 **16r11 2,337/2,337**(468×4+465 · seed 0x16ab · 잔여 전량 → **16r 22,437/22,437 100% 완주**) · A10 **26r1 180/180**(91+89 · rls 125·rpc 26·limit 29 · seed 0x26a1 → 26r 180/1,004) |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 26r1·라이브 39건 게스트 204 · sweep |
+| 배포 | 소스 `adb943a` → Vercel `assets/index-DmZyia7T.js` · gh-pages `assets/index-CY0eZc6E.js` · 둘 다 0.8.159 (v23.159) · SW `moaplan-v23.159` |
+| 외부 평가 | Gemini Pro **7.6** · Claude Haiku 5.5 **7.8** · GPT-6 Luna **미확보** → 공식 3자 가중 산출 불가 · 2모델 정규화 가중 **7.73**(동기준 7.40→+0.33) · 단순 **7.70** · 목표 9.5까지 **−1.77** · 참고 Gemma 4 31B 8.2(공식 제외). 원문: `qa-results/external_ai_evaluation_v23159.md` |
+| 다음 후보 | v23.160: ① GPT-6 Luna 평가 재확보(duck.ai 새 채팅에서 모델 선택) ② 03-map-multi 총 거리 표기 390 '총 753m' vs 360 '753m' 통일 ③ 05d 촬영 맥락(데모 '데모용' 고지 vs 라이브 약관) 정리 ④ 06 이메일 복사 줄 꺾쇠('>') 제거 ⑤ 데모 예시 3개(장소 29곳) vs 라이브 2개 문구 정합 ⑥ 05b '정식 출시 후' 열 절단·비교표 2행 화살표 누락 ⑦ 포토북 2열 리듬 · 날짜 리터럴 · 환율 단위 ⑧ (보류) 게스트 자동 이관·실지도/이동 시간·실결제 |
+
 ## v23.158 (0.8.158) — 2026-12-29 07:33 정기 회차 · **디자인·UI 개편 26탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
