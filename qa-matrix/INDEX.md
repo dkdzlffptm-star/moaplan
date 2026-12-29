@@ -854,6 +854,27 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.158 (0.8.158) — 2026-12-29 07:33 정기 회차 · **디자인·UI 개편 26탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-28 22:32 UTC(12-29 07:32 KST) 정기 회차 `runs/20261228T223241Z` · handoff `🎨-모아플랜-디자인-ui-개편-26탄-v23-158` · 사용자 12-26 05:28 · 목표 9.5 · 가중 20/40/40 · 무료·웹 범위 |
+| 기준선 | v23.157(0.8.157) 3자 가중 7.76 · 단순 7.77 · Gemini 7.8 / GPT-6 Luna 8.0 / Haiku 5.5 7.5 · 목표 9.5까지 −1.74 |
+| ① 04b 히어로 2줄 제목 · 중복 하단 백업 링크 정리 | **HomeScreen.tsx** `<h3 class="line-clamp-2 break-keep text-balance text-[19px] font-extrabold leading-snug tracking-[-0.025em] text-ink" data-testid="home-hero-title">` · '오사카 2박 3일 먹방 & / 감성 여행' 2줄 · cw=sw 218/218(390)·188/188(360) · 말줄임 0 · `{!guestLive && (… home-store-footer)}` 로 실서버 게스트 하단 '백업 파일 저장' 링크 숨김(로그인·데모 유지) |
+| ② 홈 통계 예시 카운트 분리 | `home-stats data-mode={statsMode}` · sample '예시 일정 2개'(69/69) · own '다가오는 일정 1개 · 전체 1개 · 예시 2개'(192/192·188/188) · own 카운트는 isStarterPlan 제외 · i18n `home.statsSampleOnly/statsSampleSuffix` |
+| ③ 저장 위치 문구 통일 | **SettingsScreen.tsx** 06 저장소 줄 게스트 `tr('이 기기에만 저장','This device only')` · 토스트 '게스트 일정은 이 기기에만 저장돼요 — 로그인 계정이 아니라 이 기기에서만 열리는 임시 게스트 계정이고…' · 04b 칩·05h 칩·06a 배너·시트와 일관 |
+| ④ 05d 약관 해요체 통일 · 아이폰 위치 · 데모 고지 | **ProModal.tsx** 12불릿 해요체(그룹 4/6/2 · 아이폰이 안드로이드 바로 뒤 9번째) · `pro-beta-note-demo` ' · 데모용'(137px 한 줄 · 폼 509px) · **SettingsScreen.tsx** demo 게스트 줄 '…여기서 복원 (로그인은 데모에서 꺼져 있어요)' |
+| ⑤ 06a↔시트 Google 외형 일치 · 05h · 05c | **GuestSaveSheet.tsx** 열림 Google 버튼 '2' 배지(aria-hidden) + `<GoogleGIcon size={15} />` · **SettingsScreen.tsx** me-backup-login `text-ink ring-1 ring-brand-200` · **RouteMap.tsx** '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' · **PlanScreen.tsx** ShieldCheck→Info(11/12) · **SamplePreviewSheet.tsx** `sample-report-rounding-note` '≈ 는 천 원 미만을 반올림한 값이에요 — ¥98,400 × 9.27 = ₩912,168.' |
+| ⑥ 기각 | 05h 지구본 토글 헤더 밖 라벨 — 날짜 줄 199px > 186/156 · 목적지 241/240(여유 1px) · 띠 여유 0 → 기각 |
+| 검증 | typecheck · build:demo · verify:directions **26/26** · verify:ui **42/0** · verify:qa **49/0** · 단위 **123종 실패 0**(신규 verify:v23158:unit 6/6) · 화면 회귀 **121종 121/121**(신규 verify:v23158 12/12) · verify:pages **44/44** · verify:v2334 **13/13** · verify:invite **47/47** · directions:live **17/17** · 라이브 **37/37**(게스트 204) |
+| 분할 누적 | 단위 **16r10 1,900/1,900**(475×4 · seed 0x16aa → **16r 20,100/22,437** · 잔여 2,337) · A10 **25r6 104/104**(53+51 · rls 73·rpc 15·limit 16 · seed 0x25b6 → **25r 1,004/1,004 완주**) |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 25r6 게스트 204×3 · 라이브 37건 게스트 204 · sweep |
+| 교차검증 | gemini-ask 3.8-flash 503×3 → 3.5-flash-lite 폴백(78.9s·1,022자) — 미사용 i18n 키 2개 사실(동작 영향 0) · 시트 배지 SR 낭독은 오탐(aria-hidden) |
+| 외부 평가 | Gemini Pro 이미지 20장 **7.8**(8.0/8.3/7.7/7.4/7.5/7.8 · 1차 7.8 → 2차 확정 7.8) · GPT-6 Luna **7.9**(8.0/8.4/8.1/7.8/7.1/7.9) · Haiku 5.5 **7.2**(7.0/7.8/7.4/7.6/5.8/7.2) → 가중 **7.60(−0.16)** · 단순 **7.63(−0.14)** · 목표 9.5까지 −1.90 |
+| 배포 | 소스 `3e26845` → Vercel `assets/index-BsElKRxF.js` · gh-pages `assets/index-CI2M7XoL.js` · 둘 다 0.8.158 (v23.158) · SW `moaplan-v23.158` |
+| 다음 후보 | v23.159: ① 통계 잔여 혼선(필터 탭 '전체 3' · 06a '내 일정 3개/모은 장소 10곳' 예시 합산) ② 시트 카카오 '2' 배지 비대칭·시트 번호 배지 과다 정리 ③ 04b 백업 띠 '백업 전 (1/2)' vs '백업 완료 (1/2)' 표기 구분 ④ 05h 지구본 토글 위치(위치 공유 오인) 대안 ⑤ 05b 2열 비교표 간격·'무료 → 팀 패스' 표기·스크롤 힌트 ⑥ 06-me-version 개인 Gmail 노출·미사용 i18n 키 정리 (보류 유지: 게스트 자동 이관·실지도/이동 시간·실결제) |
+| 산출물 | `qa-results/external_ai_evaluation_v23158.md` · `.v23158_eval_fact.md` · `.v23158_eval_prompt_b1/b2/text.md` · `.v23158_eval_gemini_b1.md`/`_b2.md` · `_gpt6luna.md` · `_haiku55.md` · `.v23158_review_prompt.md`/`_out.md`/`_src.diff` · `qa-results/v23158-live-1x/`(20장) · `qa-results/v23158-live/raw/`(22장) · `qa-results/v23158-live-1x-jpg/`(20장) · `round16b10-c1~c4.json` · `a10-r25b6-c1/c2.json` |
+
 ## v23.157 (0.8.157) — 2026-12-29 05:33 정기 회차 · **디자인·UI 개편 25탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
