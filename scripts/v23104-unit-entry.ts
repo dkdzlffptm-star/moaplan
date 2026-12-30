@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.172', BUILD_TAG);
-  ok(pkg.version === '0.8.172', pkg.version);
+  ok(BUILD_TAG === 'v23.173', BUILD_TAG);
+  ok(pkg.version === '0.8.173', pkg.version);
   for (const name of ['verify:v23104:unit', 'verify:v23104', 'v23104-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -138,13 +138,13 @@ check('⑤ 06b 로그인 직후 마이 — 3단계 체크리스트(ol · ① 백
 });
 
 /* ⑥ */
-check('⑥ 장소 카드·상세 데이터 출처 — v23.146 ①: 국내 카드는 방어 문구 줄을 걷고 맨 위 timeline-data-note 한 곳으로 · 해외 카드는 링크 두 개(OSM · 구글맵에서 확인)만 12px 한 줄 · 장소 상세(place-data-source)는 전체 문구 유지', () => {
+check('⑥ 장소 카드·상세 데이터 출처 — v23.146 ①: 국내 카드는 방어 문구 줄을 걷고 맨 위 timeline-data-note 한 곳으로 · 해외 카드는 링크 두 개(OSM · 구글맵에서 열기)만 12px 한 줄 · 장소 상세(place-data-source)는 전체 문구 유지', () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/data-testid="item-data-source"/.test(tl), 'item-data-source 가 없다');
   const tlAt = tl.indexOf('data-testid="item-data-source"');
   const tlBlock = tl.slice(tlAt - 600, tlAt + 1400);
   ok(/!simpleMemo && cardCoords && abroadTarget &&/.test(tlBlock), '해외 좌표 카드에만 붙이는 조건이 다르다');
-  ok(tlBlock.includes('data-testid="item-data-source-osm"') && /tr\(' · ', ' · '\)/.test(tlBlock) && /구글맵에서 확인/.test(tlBlock), '해외 링크 두 개가 없다');
+  ok(tlBlock.includes('data-testid="item-data-source-osm"') && /tr\(' · ', ' · '\)/.test(tlBlock) && /구글맵에서 열기/.test(tlBlock), '해외 링크 두 개가 없다');
   ok(!tlBlock.includes("tr(' · 평점 없음 · ', ' · no ratings · ')") && !tlBlock.includes("tr(' · 직선거리 추정'"), '해외 카드에 방어 문구가 남았다');
   ok(!tl.includes("tr('이름·좌표만 저장"), '국내 카드 방어 문구 분기가 남았다');
   ok(tl.includes('data-testid="timeline-data-note"') && /coordKinds\.total > 0/.test(tl) && /coordKinds\.abroad > 0/.test(tl) && /coordKinds\.domestic > 0/.test(tl), '맨 위 1회 장소 정보 안내(timeline-data-note)가 없다');
@@ -153,7 +153,7 @@ check('⑥ 장소 카드·상세 데이터 출처 — v23.146 ①: 국내 카드
   ok(/data-testid="place-data-source"/.test(pl), 'place-data-source 가 없다');
   const plAt = pl.indexOf('data-testid="place-data-source"');
   const plBlock = pl.slice(plAt - 300, plAt + 1900);
-  ok(plBlock.includes('data-testid="place-data-source-osm"') && /tr\(' · 평점 없음 · ', ' · no ratings · '\)/.test(plBlock) && /구글맵에서 확인/.test(plBlock) && /직선거리 추정/.test(plBlock) && /이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock), '장소 상세 출처 문구가 다르다');
+  ok(plBlock.includes('data-testid="place-data-source-osm"') && /tr\(' · 평점 없음 · ', ' · no ratings · '\)/.test(plBlock) && /구글맵에서 열기/.test(plBlock) && /직선거리 추정/.test(plBlock) && /이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock), '장소 상세 출처 문구가 다르다');
   ok(/mt-1\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="place-data-source"/.test(pl), 'place-data-source 가 12px 가 아니다');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(pl.slice(plAt, pl.indexOf('data-testid="place-coord-map"', plAt))), '장소 상세 출처 줄에 12px 미만 글자가 있다');
   const chk = read('scripts/v23104-check.mjs');

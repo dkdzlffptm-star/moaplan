@@ -139,7 +139,7 @@ try {
       const stripOk = !H.strip || ((H.strip?.bottom ?? 9999) <= (H.filter?.top ?? 0) + 2);
       record(
         (w === 390 ? '①-1 390px' : '①-2 360px') + " — 00-home 헤더 다이어트: 날짜·일정 수 한 줄(같은 줄) → 제목 → 부제(h≤16) → (라이브)예시 안내 → 필터, 히어로 카드가 첫 화면 위쪽(top≤300) · 넘침 0",
-        Boolean(H.dateText && H.stats && H.h1 && H.purpose && H.hero) && sameRow && /월|일/.test(H.dateText?.text ?? '') && (/* v23.172 ② — 예시만 있는 첫 방문은 '예시 일정 N개' 로 따로 센다. */ (/^예시 일정 \d+개$/.test(H.stats?.text ?? '') && H.statsMode === 'sample') || (/다가오는/.test(H.stats?.text ?? '') && /전체/.test(H.stats?.text ?? ''))) &&
+        Boolean(H.dateText && H.stats && H.h1 && H.purpose && H.hero) && sameRow && /월|일/.test(H.dateText?.text ?? '') && (/* v23.173 ② — 예시만 있는 첫 방문은 '예시 일정 N개' 로 따로 센다. */ (/^예시 일정 \d+개$/.test(H.stats?.text ?? '') && H.statsMode === 'sample') || (/다가오는/.test(H.stats?.text ?? '') && /전체/.test(H.stats?.text ?? ''))) &&
           (H.purpose?.top ?? 0) >= (H.h1?.bottom ?? 0) - 1 && (H.purpose?.h ?? 99) <= 16 && stripOk && (H.filter?.bottom ?? 9999) <= (H.hero?.top ?? 0) + 8 &&
           (H.hero?.top ?? 9999) <= 300 && (!H.strip || /예시 일정 둘러보는 중/.test(H.strip?.text ?? '')) && (H.scrollW ?? 999) <= w &&
           (H.statsClip?.sw ?? 0) <= (H.statsClip?.cw ?? 0) + 1,
@@ -327,8 +327,8 @@ try {
       return { text: (src.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), h: Math.round(r.height), itemH: Math.round(itemR.height), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "⑤-1 390px — 해외 장소 카드 출처 줄(v23.146 ①): 'OSM · 구글맵에서 확인' 링크만 12px 한 줄 · 방어 문구 0(맨 위 timeline-data-note 한 곳) · 넘침 0",
-      Boolean(srcRead) && srcRead?.text === 'OSM · 구글맵에서 확인' && !/평점 없음|직선거리 추정/.test(srcRead?.text ?? '') && srcRead?.fs === 12 && (srcRead?.scrollW ?? 999) <= 390,
+      "⑤-1 390px — 해외 장소 카드 출처 줄(v23.146 ①): 'OSM · 구글맵에서 열기' 링크만 12px 한 줄 · 방어 문구 0(맨 위 timeline-data-note 한 곳) · 넘침 0",
+      Boolean(srcRead) && srcRead?.text === 'OSM · 구글맵에서 열기' && !/평점 없음|직선거리 추정/.test(srcRead?.text ?? '') && srcRead?.fs === 12 && (srcRead?.scrollW ?? 999) <= 390,
       srcRead ? `"${srcRead.text}" fs=${srcRead.fs} h=${srcRead.h} itemH=${srcRead.itemH} · scrollW=${srcRead.scrollW}` : '출처 줄 없음',
     );
     await shot(p, '05-item-data-source-390');
@@ -345,7 +345,7 @@ try {
     });
     record(
       "⑤-2 390px — 장소 상세 시트에도 데이터 출처 한 줄(place-data-source · 12px · 같은 문구) · 넘침 0",
-      Boolean(placeSrc) && /OSM ·/.test(placeSrc?.text ?? '') && /평점 없음/.test(placeSrc?.text ?? '') && /구글맵에서 확인/.test(placeSrc?.text ?? '') && /직선거리 추정/.test(placeSrc?.text ?? '') && placeSrc?.fs === 12 && (placeSrc?.scrollW ?? 999) <= 390,
+      Boolean(placeSrc) && /OSM ·/.test(placeSrc?.text ?? '') && /평점 없음/.test(placeSrc?.text ?? '') && /구글맵에서 열기/.test(placeSrc?.text ?? '') && /직선거리 추정/.test(placeSrc?.text ?? '') && placeSrc?.fs === 12 && (placeSrc?.scrollW ?? 999) <= 390,
       placeSrc ? `"${placeSrc.text}" fs=${placeSrc.fs} h=${placeSrc.h} · scrollW=${placeSrc.scrollW}` : '상세 출처 줄 없음',
     );
     if (placeSrc) await shot(p, '05b-place-data-source-390');

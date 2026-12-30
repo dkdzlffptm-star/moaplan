@@ -443,7 +443,7 @@ export function RouteMap({
    * v23.153 ① — 구간이 0개인 '1곳' 상태(singlePlace)에서는 도크 문구와 알약 톤을 정직하게 분기한다.
    * v23.152 까지 1곳에서도 '구간 탭 시 길찾기'(탭할 구간이 없다)와 활성 파란 알약이 떠서,
    * 바로 아래 '+ 장소 추가' 주 CTA 와 서로 주 행동을 다투고 상단 힌트('장소를 1곳 더 추가하면…')와도 모순이었다.
-   * 1곳: 문구 '구간 길찾기는 2곳부터' · 알약은 보조 톤(흰 바탕·브랜드 글자) '구글맵에서 보기'(이 장소 열기).
+   * 1곳: 문구 '구간 길찾기는 2곳부터' · 알약은 보조 톤(흰 바탕·브랜드 글자) '구글맵에서 열기'(이 장소 열기).
    * 2곳 이상(구간 있음): '구간 탭 시 길찾기' · 알약은 브랜드 채움(해외 '구글맵 길찾기' · 국내 '외부 지도 길찾기').
    */
   const singlePlace = segments.length === 0;
@@ -1024,7 +1024,7 @@ export function RouteMap({
                   </div>
                   {/* v23.88 ② — 직선거리 각주 바로 옆에 외부 지도 길찾기 진입을 고정(무료 · 새 창).
                       v23.133 — 옅은 파랑 알약 → 브랜드 채움 알약(대비 4.9:1 · 36px 높이·44px 누름 띠 유지)로 길찾기의 주 행동을 분명히.
-                      v23.153 ① — 1곳(구간 0개)이면 알약을 보조 톤(흰 바탕·브랜드 글자) '구글맵에서 보기'로 낮춰 아래 '+ 장소 추가' 주 CTA 와 다투지 않게 한다.
+                      v23.153 ① — 1곳(구간 0개)이면 알약을 보조 톤(흰 바탕·브랜드 글자) '구글맵에서 열기'로 낮춰 아래 '+ 장소 추가' 주 CTA 와 다투지 않게 한다.
                       구간이 있으면 브랜드 채움 그대로 — 해외는 어떤 앱이 열리는지 '구글맵 길찾기'로 바로 말한다(네이버·카카오 줄이 없는 해외의 앱 단서). */}
                   {googleRoute && (
                     <a
@@ -1055,7 +1055,7 @@ export function RouteMap({
                           : 'bg-brand-600 text-white shadow-[0_4px_10px_rgba(27,107,232,0.25)] active:bg-brand-700'
                       }`}
                     >
-                      {singlePlace ? trText('구글맵에서 보기', 'Open in Google Maps') : overseas ? trText('구글맵 길찾기', 'Google Maps directions') : trText('외부 지도 길찾기', 'Map app directions')}
+                      {singlePlace ? trText('구글맵에서 열기', 'Open in Google Maps') : overseas ? trText('구글맵 길찾기', 'Google Maps directions') : trText('외부 지도 길찾기', 'Map app directions')}
                       {/* v23.154 ② — 알약 아이콘은 외부 열기(↗) 의미에 맞는 ArrowUpRight 로(구간 칩의 길찾기 ↱ 와 구분). */}
                       <ArrowUpRight size={10} className="shrink-0" aria-hidden="true" />
                     </a>

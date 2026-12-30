@@ -1,5 +1,5 @@
 /**
- * v23.172 단위 검증 — 디자인·UI 개편 39탄 (무료·웹 범위 · 정기 회차).
+ * v23.173 단위 검증 — 디자인·UI 개편 39탄 (무료·웹 범위 · 정기 회차).
  *   ① 홈 지역명 배치 통일 — 히어로 날짜 줄은 날짜만(목적지 없음) · 모든 카드 메타 줄 맨 앞에 목적지(핀 없는 글자)
  *      + 가운뎃점 '·' + 파란 MapPin '장소 N곳' — 목적지와 핀이 붙어 읽히던 '오사카 📍 장소 6곳' 구분자 정리.
  *   ② 05h 슬림 띠 — 기온과 '예보 밖' 사이 가운뎃점(travelbar-weather-out-dot · ≤340 함께 숨김) ·
@@ -9,7 +9,7 @@
  *   ④ 05b 4번 불릿 — 플랫폼별 굵은 강조(안드로이드 · 아이폰 앱 · 웹) · '결제로 결제하고' 중복 제거 ·
  *      '웹은 웹에서 결제하고 환불은 고객센터로 요청해요.' · FAQ 같은 결로 · 12불릿 5/5/2 유지.
  *   ⑤ 06a 문구 — '또는 · Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요' ('기존 계정' 표현 제거).
- *   ⑥ 버전 0.8.172 (v23.172) · SW moaplan-v23.172 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑥ 버전 0.8.173 (v23.173) · SW moaplan-v23.173 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23171:unit
  */
@@ -105,7 +105,7 @@ check('③ 05b 앞점(●) 360·320 에서도 표시(max-[380px]:hidden 제거) 
   ok(launchBlock.includes('<span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B08A3E]" aria-hidden="true" />'), '출시 후 앞점이 모든 폭에서 보이지 않는다');
   ok(!/bg-\[#B08A3E\][^>]*max-\[380px\]:hidden/.test(launchBlock), '출시 후 앞점에 max-[380px]:hidden 이 남았다');
   ok(!pm.includes('max-[340px]:py-[1px]'), '≤340 힌트 py-[1px] 이 남았다');
-  ok(pm.includes('className="relative inline-flex items-center gap-0.5 rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft outline-offset-2 max-[340px]:py-[3px] after:absolute after:inset-x-0 after:-top-[7px] after:bottom-0 after:content-[\'\']"'), '힌트 터치 클래스가 아니다');
+  ok(pm.includes('className="relative inline-flex max-w-full items-center gap-0.5 whitespace-nowrap rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft outline-offset-2 max-[340px]:py-[3px] after:absolute after:inset-x-0 after:-top-[7px] after:bottom-0 after:content-[\'\']"'), '힌트 터치 클래스가 아니다');
   return '앞점 2개 모든 폭 표시 · 힌트 h22(py 3px) + after -top-[7px] → 히트 29px(푸터 위 경계까지) · ≤340 도 같은 알약';
 });
 
@@ -146,14 +146,14 @@ check("⑤ 06a 문구 — '또는 · Google은 지금 일정 그대로 이어져
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.172 (v23.172) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.173 (v23.173) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.172' && pkg.version === '0.8.172', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.173' && pkg.version === '0.8.173', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23171:unit'] === 'string', 'verify:v23171:unit 미등록');
   ok(typeof scripts['verify:v23171'] === 'string', 'verify:v23171 미등록');
@@ -163,5 +163,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.172 (v23.172) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.172 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.173 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

@@ -68,7 +68,7 @@ await shot(p, 'demo-03-guest-save-sheet-390');
 await p.keyboard.press('Escape').catch(() => undefined);
 await p.waitForTimeout(400);
 
-/* (4) 해외 상세 1곳(랜드마크 1탭) — 지도 카드 하단 도크(구간 길찾기는 2곳부터 · 구글맵에서 보기 ↗) 390 */
+/* (4) 해외 상세 1곳(랜드마크 1탭) — 지도 카드 하단 도크(구간 길찾기는 2곳부터 · 구글맵에서 열기 ↗) 390 */
 await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
 await p.waitForTimeout(1200);
 const newBtn = (await p.getByTestId('home-new-plan').count()) ? p.getByTestId('home-new-plan').first() : p.getByTestId('home-start-new').first();

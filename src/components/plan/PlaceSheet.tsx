@@ -1789,7 +1789,7 @@ export function PlaceSheet({
              * 해외는 OpenStreetMap 기반, 국내는 이름·좌표만 저장한다는 사실과 평점·영업시간이 없는 한계를 밝힌다.
              * v23.106 ③ — 카드와 같이 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정'으로 줄여 390·360에서 한 줄.
              */}
-            {/* v23.129 ② — 해외 출처 줄 명도 대비 상향(ink-mute → ink-soft) + '구글맵에서 확인'을 실제 구글맵 검색 딥링크로. */}
+            {/* v23.129 ② — 해외 출처 줄 명도 대비 상향(ink-mute → ink-soft) + '구글맵에서 열기'를 실제 구글맵 검색 딥링크로. */}
             <p className="mt-1.5 text-[12px] leading-snug text-ink-soft" data-testid="place-data-source">
               {overseas ? (
                 <>
@@ -1821,9 +1821,9 @@ export function PlaceSheet({
                     rel="noreferrer"
                     className="font-bold text-brand underline decoration-brand/40 underline-offset-2"
                     data-testid="place-data-source-google"
-                    aria-label={tr(`${title.trim() || '장소'} 구글맵에서 확인`, 'Check on Google Maps')}
+                    aria-label={tr(`${title.trim() || '장소'} 구글맵에서 열기`, `Open ${title.trim() || 'place'} in Google Maps`)}
                   >
-                    {tr('구글맵에서 확인', 'check Google Maps')}
+                    {tr('구글맵에서 열기', 'open Google Maps')}
                   </a>
                   {tr(' · 직선거리 추정', ' · straight-line')}
                 </>

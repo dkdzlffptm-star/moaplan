@@ -1656,10 +1656,13 @@ export function HomeScreen({
               type="button"
               onClick={() => navigate('/me')}
               className="relative inline-flex min-h-[32px] items-center gap-1 rounded-lg px-1.5 after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] text-[12px] font-semibold text-ink-soft underline decoration-[#C5CED9] underline-offset-2 active:bg-[#F2F4F6] max-[380px]:px-2"
-              aria-label={tr('백업 파일 저장 — 마이페이지에서', 'Save a backup file — in My page')}
+              aria-label={tr('백업 파일 저장 · 마이에서 — 마이페이지 백업·복원', 'Save backup file · in My — Backup & restore in My page')}
               data-testid="home-store-footer"
+              title={tr('마이페이지의 백업·복원에서 이 기기의 일정을 JSON 파일로 내보내요', 'Export this device’s plans as a JSON file in My › Backup & restore')}
             >
               <CloudDownload size={12} /> {tr('백업 파일 저장', 'Save backup file')}
+              {/* v23.173 ⑤ — 위 3단계 복원 안내(게스트 흐름)와 구분되도록 이 링크가 마이페이지의 '내보내기'로 가는 보조 동선임을 눈글자로 밝힌다. */}
+              <span className="font-medium text-ink-faint" data-testid="home-store-footer-hint">{tr('· 마이에서', '· in My')}</span>
             </button>
             )}
             {/*

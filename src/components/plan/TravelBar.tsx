@@ -260,7 +260,15 @@ export function TravelBar({
                     {tr('현재', 'Now')}
                   </span>
                 )}
-                <span className="shrink-0 text-[15px]">{weather.emoji}</span>
+                {/* v23.173 ① — 밤(현지 is_day=0)이면 달 아이콘에 옅은 그림자를 더해 흰 배경 대비를 올리고 '현지 밤'을 title 로 알린다. */}
+                <span
+                  className={`shrink-0 text-[15px] ${weather.night ? 'drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)]' : ''}`}
+                  data-testid="travelbar-weather-emoji-lg"
+                  data-night={weather.night ? '1' : '0'}
+                  title={weather.night ? tr('현지 밤', 'Night here') : undefined}
+                >
+                  {weather.emoji}
+                </span>
                 <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
                 <span className="max-w-[92px] truncate text-ink-soft">{dataText(weather.text)}</span>
                 {/* 날씨 위치가 목적지와 같으면 생략 — 같은 줄에서 도시명이 세 번 반복되던 문제(v23.29). */}
@@ -434,7 +442,15 @@ export function TravelBar({
                       {tr('현재', 'Now')}
                     </span>
                   )}
-                  <span className="shrink-0 text-[12px]">{weather.emoji}</span>
+                  {/* v23.173 ① — 밤(현지 is_day=0)이면 달 아이콘 + 옅은 그림자(대비) + title '현지 밤' — 05h·03d 공통. */}
+                  <span
+                    className={`shrink-0 text-[12px] ${weather.night ? 'drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)]' : ''}`}
+                    data-testid="travelbar-weather-emoji"
+                    data-night={weather.night ? '1' : '0'}
+                    title={weather.night ? tr('현지 밤', 'Night here') : undefined}
+                  >
+                    {weather.emoji}
+                  </span>
                   <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
                   {/* v23.157 ② — 360px 슬림 띠에서 '현재' 표기가 더해지면 날씨 상태 문구가 '대체로 …'로 잘렸다
                       (디자인·UI 개편 25탄 · Gemini Pro 2차 360 컷). '현재' 표기가 붙는 예보 범위 밖 일정에서는

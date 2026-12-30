@@ -1,13 +1,13 @@
-/** v23.172 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 38탄(무료·웹).
+/** v23.173 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 38탄(무료·웹).
  *   ① 00-home 카드 장소 수 아이콘 통일 — 히어로·목록 카드 모두 파란 MapPin(11px · rgb(23,95,214) · aria-hidden) 1개씩 · CalendarPlus 0 ·
  *      히어로 목적지 줄에 핀 0(04b 두 줄 겹침 해소) · 메타 줄 넘침 0
  *   ② 05b 청약철회 불릿 — '청약철회는 결제 후 7일 이내에 요청할 수 있어요. 스토어에서 결제했다면 그 스토어의 환불 정책이 우선해요.' · 12불릿(5/5/2) · 390/360/320 넘침 0
- *   ③ 05b-320 '견본·환불 안내 펼쳐 보기 ▾' — 진짜 버튼 · aria-label 구체화 · 누르면 접이식이 바로 펼쳐지고(open=true) ·
+ *   ③ 05b-320 '견본·무료 비교·이용 안내 펼쳐 보기 ▾' — 진짜 버튼 · aria-label 구체화 · 누르면 접이식이 바로 펼쳐지고(open=true) ·
  *      스티키 헤더 아래로 summary 가 완전히 보이고(헤더 보정 스크롤) · summary 초점 · 펼침 동안 힌트 사라짐 · 320 넘침 0
  *   ④ 05h 슬림 띠 — 환율 '참고' 배지 · '예보 밖'(390/360 노출 · 320 숨김) · 날씨 설명 숨김(전문 title) · 한 줄(h ≤ 40) · 넘침 0
  *   ⑤ 03d 하단 유틸리티 위계 — 메모·지도 선택·공개 코스 = 흰 바탕·회색 테두리 알약 · 추천 랜드마크 칩 = 흰 바탕+브랜드 테두리 ·
  *      협업 칩 = 브랜드 틴트 · 한 줄 유지 · 390/360/320 넘침 0
- *   ⑥ 마이 버전 0.8.172 (v23.172) · pageerror 0
+ *   ⑥ 마이 버전 0.8.173 (v23.173) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23170
  */
@@ -194,11 +194,11 @@ try {
     return [...document.querySelectorAll('[data-testid="pro-pass-unlocks"] li')].filter((li) => { const b = li.getBoundingClientRect(); return dlg && foot && b.top >= dlg.top && b.bottom <= foot.top + 1; }).length;
   });
   await shot(p, '03-paywall-320-top');
-  const hintOk = Boolean(P320?.hint) && P320.hint.tag === 'BUTTON' && P320.hint.text === '견본·환불 안내 펼쳐 보기 ▾' &&
-    P320.hint.aria === '견본·환불 안내 펼쳐 보기 — 무료 비교·가격·결제·환불 안내' && P320.hint.controls === 'pro-terms-accordion' &&
+  const hintOk = Boolean(P320?.hint) && P320.hint.tag === 'BUTTON' && P320.hint.text === '견본·무료 비교·이용 안내 펼쳐 보기 ▾' &&
+    P320.hint.aria === '견본·무료 비교·이용 안내 펼쳐 보기 — 가격·결제·환불 안내' && P320.hint.controls === 'pro-terms-accordion' &&
     P320.hint.hiddenAncestor === false && (P320.hint.contrast ?? 0) >= 4.5 && P320.hint.h >= 18;
   record(
-    "③-1 05b 320 접힘 — 대화상자 544(12~556) · 비교표 5행 전부 노출 · 접이식 닫힘 · 힌트 버튼 '견본·환불 안내 펼쳐 보기 ▾'(진짜 BUTTON · aria-label · aria-controls=pro-terms-accordion · aria-hidden 밖 · 대비 ≥ 4.5 · h ≥ 18) · 넘침 0",
+    "③-1 05b 320 접힘 — 대화상자 544(12~556) · 비교표 5행 전부 노출 · 접이식 닫힘 · 힌트 버튼 '견본·무료 비교·이용 안내 펼쳐 보기 ▾'(진짜 BUTTON · aria-label · aria-controls=pro-terms-accordion · aria-hidden 밖 · 대비 ≥ 4.5 · h ≥ 18) · 넘침 0",
     Boolean(P320?.dlg) && P320.dlg.h === 544 && P320.dlg.t === 12 && P320rows === 5 && P320.open === false && hintOk && P320.scrollW <= 320,
     `dlg ${JSON.stringify(P320?.dlg)} rowsFull=${P320rows} hint ${JSON.stringify(P320?.hint)} scrollW=${P320?.scrollW}`,
   );
@@ -349,13 +349,13 @@ try {
   await p.waitForTimeout(1500);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.172 (v23.172)'));
-  record('⑥ 마이 버전 0.8.172 (v23.172) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.173 (v23.173)'));
+  record('⑥ 마이 버전 0.8.173 (v23.173) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: LABEL, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.172 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.173 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

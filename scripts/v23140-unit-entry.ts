@@ -2,7 +2,7 @@
  * v23.143 단위 검증 — 디자인·UI 개편 8탄 (직전 v23.139 평가 후보 반영 · 무료·웹 범위).
  *   ① 04b 홈 '종료된 일정' 펼침 — 홈 하단 링크 줄이 FAB 자리(우 104px)를 항상 비운다(390 포함) · 44px 누름 띠
  *   ② 날짜 전환에 견고한 라이브 검증 — v23140-live-shots 가 12.26 고정 예시 대신 상태 무관 계약(종료/예정 · 스크롤 가능/불가 · 서울 새 일정 날씨)을 쓴다
- *   ③ 해외 장소 빈 정보 문구 일관 — 타임라인 카드 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'(링크) · 장소 상세 메모 안내 · 검색 결과 안내
+ *   ③ 해외 장소 빈 정보 문구 일관 — 타임라인 카드 'OSM · 평점 없음 · 구글맵에서 열기 · 직선거리 추정'(링크) · 장소 상세 메모 안내 · 검색 결과 안내
  *   ④ 접근성 — 키보드 :focus-visible 2px 브랜드 테두리(index.css) · 홈 하단 링크 44px 누름 띠(보이는 32px 유지)
  *   ⑤ 게스트 이전 안내 5곳 중복 점검 기록(문구 통합 없음) · 버전·서비스 워커 표기 일치(0.8.143 / v23.143) · 검사 3종 등록
  *
@@ -70,11 +70,11 @@ check('② 날짜 전환에 견고한 라이브 검증(v23140-live-shots) — 12
 });
 
 /* ③ */
-check("③ 해외 장소 빈 정보 문구 일관 — 타임라인 카드 'OSM · 평점 없음 · 구글맵에서 확인(링크) · 직선거리 추정' · 장소 상세 '영업시간·평점은 장소 정보에 없어요 — 메모에 적어 두면…' + 지도 앱 행(네이버/구글) · 검색 결과 '영업시간·평점은 담기지 않아요' — 이미 충족(코드 변경 없음)", () => {
+check("③ 해외 장소 빈 정보 문구 일관 — 타임라인 카드 'OSM · 평점 없음 · 구글맵에서 열기(링크) · 직선거리 추정' · 장소 상세 '영업시간·평점은 장소 정보에 없어요 — 메모에 적어 두면…' + 지도 앱 행(네이버/구글) · 검색 결과 '영업시간·평점은 담기지 않아요' — 이미 충족(코드 변경 없음)", () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
   /* v23.146 ① — 카드마다 반복하던 한계 문구를 맨 위 timeline-data-note 1곳으로 모으고, 해외 카드에는 링크 두 개만 남겼다. */
   ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("tr(' · ', ' · ')") && tl.includes("tr('', 'from ')"), '해외 카드 출처 링크가 없다');
-  ok(tl.includes('data-testid="item-data-source-google"') && tl.includes("tr('구글맵에서 확인', 'check Google Maps')"), '구글맵에서 확인 링크가 없다');
+  ok(tl.includes('data-testid="item-data-source-google"') && tl.includes("tr('구글맵에서 열기', 'open Google Maps')"), '구글맵에서 열기 링크가 없다');
   ok(tl.includes('data-testid="timeline-data-note"') && tl.includes('평점·영업시간 없음 · 거리는 직선거리 추정'), '맨 위 1회 한계 안내가 없다');
   const pd = code('src/components/place/PlaceDetailSheet.tsx');
   ok(pd.includes("'영업시간·평점은 장소 정보에 없어요 — 메모에 적어 두면 일정에서 바로 보여요.'"), '장소 상세 메모 안내가 없다');
@@ -120,8 +120,8 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.172$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.172', pkg.version);
+  ok(/^v23\.173$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.173', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23140:unit') && scripts.includes('verify:v23140') && scripts.includes('v23140-live-shots'), 'v23140 검사 스크립트 등록이 없다');
   ok(scripts.includes('verify:v23140:unit') && pkg.scripts['verify:v23140:unit'].includes('v23140-unit-entry.ts'), 'unit 엔트리가 다르다');

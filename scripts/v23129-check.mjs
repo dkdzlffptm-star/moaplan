@@ -1,7 +1,7 @@
 /**
  * v23.132 화면 검증 (데모, 390×844 · 360×800) — v23.128 3자 평가(가중 8.5 · 목표 9.5) 후보 5건의 실제 화면.
  *   ① 07-second-plan-nudge 상단 알약 토스트 동안 '위치 공유' 말풍선(live-hint) 숨김 → 두 겹 인상 0 · 토스트 끝나면 다시 보임 (390/360)
- *   ② 해외 장소 출처 줄 — text-ink-soft(#4E5968) · '구글맵에서 확인' 실제 구글맵 검색 딥링크(카드는 버튼 밖 <a>) · 1줄 · 잘림 0 (390/360)
+ *   ② 해외 장소 출처 줄 — text-ink-soft(#4E5968) · '구글맵에서 열기' 실제 구글맵 검색 딥링크(카드는 버튼 밖 <a>) · 1줄 · 잘림 0 (390/360)
  *   ③ 05-guest-save-sheet 문구 압축 — 13px 안내 1줄(390) · 번호 목록 '다운로드 › …' / \"마이 › '백업 파일에서 복원'\" · 시트 h ≤ 743 · 스크롤 0 (390/360)
  *   ④ 공유 링크 OG·Twitter 메타(head) 14종
  *   05 지도 저작권 표기 대비 — 배경 rgba(255,255,255,0.94) · 글자 rgb(47,57,71) · +/− 와 ≥16px
@@ -197,9 +197,9 @@ try {
       await p.waitForTimeout(450);
       const s = await readSrc('item-data-source', 'item-data-source-google');
       record(
-        `②-1 ${w}px 해외 장소 카드 출처 줄(v23.146 ①) — text-ink-soft rgb(78,89,104) · 'OSM · 구글맵에서 확인' 링크 두 개(구글맵 검색 딥링크 target _blank · noreferrer · 버튼 밖) · 12px 1줄 · 잘림 0 · 넘침 0`,
-        Boolean(s) && s?.text === 'OSM · 구글맵에서 확인' && s?.fs === 12 && s?.color === 'rgb(78, 89, 104)' && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 &&
-          s?.link?.tag === 'A' && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(s?.link?.href ?? '') && s?.link?.target === '_blank' && /noreferrer/.test(s?.link?.rel ?? '') && s?.link?.text === '구글맵에서 확인' && s?.link?.inButton === false &&
+        `②-1 ${w}px 해외 장소 카드 출처 줄(v23.146 ①) — text-ink-soft rgb(78,89,104) · 'OSM · 구글맵에서 열기' 링크 두 개(구글맵 검색 딥링크 target _blank · noreferrer · 버튼 밖) · 12px 1줄 · 잘림 0 · 넘침 0`,
+        Boolean(s) && s?.text === 'OSM · 구글맵에서 열기' && s?.fs === 12 && s?.color === 'rgb(78, 89, 104)' && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 &&
+          s?.link?.tag === 'A' && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(s?.link?.href ?? '') && s?.link?.target === '_blank' && /noreferrer/.test(s?.link?.rel ?? '') && s?.link?.text === '구글맵에서 열기' && s?.link?.inButton === false &&
           (s?.scrollW ?? 999) <= w,
         s ? `"${s.text}" fs=${s.fs} color=${s.color} h=${s.h} lines=${s.lines} sw/cw=${s.sw}/${s.cw} · link=${s.link?.tag} href=${(s.link?.href ?? '').slice(0, 64)}… target=${s.link?.target} inButton=${s.link?.inButton} w=${s.link?.w}` : '출처 줄 없음',
       );
@@ -216,9 +216,9 @@ try {
       await p.waitForTimeout(450);
       const s = await readSrc('place-data-source', 'place-data-source-google');
       record(
-        `②-2 ${w}px 해외 장소 상세 출처 줄(v23.132 ②) — text-ink-soft · '구글맵에서 확인' 구글맵 검색 딥링크 · 12px 1줄 · 잘림 0 · 넘침 0`,
-        Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && s?.fs === 12 && s?.color === 'rgb(78, 89, 104)' && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 &&
-          s?.link?.tag === 'A' && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(s?.link?.href ?? '') && s?.link?.target === '_blank' && s?.link?.text === '구글맵에서 확인' && (s?.scrollW ?? 999) <= w,
+        `②-2 ${w}px 해외 장소 상세 출처 줄(v23.132 ②) — text-ink-soft · '구글맵에서 열기' 구글맵 검색 딥링크 · 12px 1줄 · 잘림 0 · 넘침 0`,
+        Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 열기 · 직선거리 추정' && s?.fs === 12 && s?.color === 'rgb(78, 89, 104)' && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 &&
+          s?.link?.tag === 'A' && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(s?.link?.href ?? '') && s?.link?.target === '_blank' && s?.link?.text === '구글맵에서 열기' && (s?.scrollW ?? 999) <= w,
         s ? `"${s.text}" fs=${s.fs} color=${s.color} h=${s.h} lines=${s.lines} sw/cw=${s.sw}/${s.cw} · href=${(s.link?.href ?? '').slice(0, 70)}…` : '상세 출처 줄 없음',
       );
       if (w === 390) await shot(p, '02c-overseas-link-detail-390');

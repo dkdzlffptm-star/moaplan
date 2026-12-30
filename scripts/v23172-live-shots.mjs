@@ -1,11 +1,11 @@
 /**
- * v23.172 라이브 검사 (모아플랜 디자인·UI 개편 40탄 — 무료·웹).
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.172 / v23.172 / moaplan-v23.172
+ * v23.173 라이브 검사 (모아플랜 디자인·UI 개편 40탄 — 무료·웹).
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.173 / v23.173 / moaplan-v23.173
  *   ② 00-home — 카드 3장 모두 장소 수 = 파란 MapPin 1개(CalendarPlus 0) · 목적지 글자 핀 없음 · 넘침 0 · 00-home 캡처
  *   ③ 03d 새 오사카 일정 — 하단 유틸리티(메모·지도 선택·공개 코스) 흰 바탕·회색(#8A95A3) 테두리 알약 · 랜드마크 칩 흰 바탕+브랜드 테두리 · 협업 칩 틴트 · 한 줄 · 넘침 0 · 03d-multi-title-390 캡처
  *   ④ 05h 랜드마크 1탭 직후 슬림 띠 — 환율 '참고' 배지 · '예보 밖'(390/360) · 설명 hidden · 한 줄 · 넘침 0 · 390/360 캡처 · 03-map-basic 캡처
  *   ⑤ 오사카 예시 다구간 지도 — 03-map-multi-390/360 캡처
- *   ⑥ 05b 페이월 — 390 접힘(05-paywall-boundary) · 약관 펼침(청약철회 불릿 스토어 정책 우선 단서 · 12불릿 5/5/2 · 05b-paywall-example) · 360 접힘(05b-paywall-360-top) · 320 힌트 '견본·환불 안내 펼쳐 보기 ▾'(05b-paywall-320) 한 번 누름 → 자동 펼침 · summary 헤더 아래 · 초점 · 힌트 사라짐
+ *   ⑥ 05b 페이월 — 390 접힘(05-paywall-boundary) · 약관 펼침(청약철회 불릿 스토어 정책 우선 단서 · 12불릿 5/5/2 · 05b-paywall-example) · 360 접힘(05b-paywall-360-top) · 320 힌트 '견본·무료 비교·이용 안내 펼쳐 보기 ▾'(05b-paywall-320) 한 번 누름 → 자동 펼침 · summary 헤더 아래 · 초점 · 힌트 사라짐
  *   ⑦ 06a 마이 상단(06a-me-top) · 배너 펼침(06a-me-guest-banner-open) · 05 게스트 저장 시트(05-guest-save-sheet) · 05c 견본 리포트(05c-sample-report) · 06 버전(06-me-version) · 06b 삭제 모달(06b-me-guest-delete-live)
  *   ⑧ pageerror 0 · ⑨ 게스트 정리 delete_my_account 204
  *
@@ -218,8 +218,8 @@ try {
       return { scope: Boolean(sc), active: sc?.getAttribute('data-map-active') ?? null, ext: ext ? (ext.innerText ?? '').trim() : '', extH: ext ? Math.round(ext.getBoundingClientRect().height) : null, dock: (document.querySelector('[data-testid="map-note-detail"]')?.innerText ?? '').trim(), scrollW: document.documentElement.scrollWidth };
     });
     await shot(p, '03-map-basic');
-    rec("④-m 03-map-basic — 지도 카드 스크롤 캡처(오사카 1곳) · 보조 알약 '구글맵에서 보기'(36px) · 도크 '구간 길찾기는 2곳부터' · 넘침 0",
-      M.scope && M.ext === '구글맵에서 보기' && M.extH === 36 && M.dock === '구간 길찾기는 2곳부터' && M.scrollW <= 390, JSON.stringify(M));
+    rec("④-m 03-map-basic — 지도 카드 스크롤 캡처(오사카 1곳) · 보조 알약 '구글맵에서 열기'(36px) · 도크 '구간 길찾기는 2곳부터' · 넘침 0",
+      M.scope && M.ext === '구글맵에서 열기' && M.extH === 36 && M.dock === '구간 길찾기는 2곳부터' && M.scrollW <= 390, JSON.stringify(M));
   }
 
   /* ⑤ 오사카 예시 다구간 지도 */
@@ -310,10 +310,10 @@ try {
   await p.waitForTimeout(450);
   await shot(p, '05b-paywall-example');
   const LI4_LIVE = '안드로이드는 Google Play에서, 아이폰 앱은 App Store에서 결제와 환불을 처리해요. 웹은 웹에서 결제하고 환불은 고객센터로 요청해요.';
-  rec("⑥-2 05b 약관 펼침 — 12불릿(5/5/2) · 4번 불릿 새 문장 · 청약철회 불릿 = 7일 + 스토어 정책 우선 · 공정 사용 고지 · 직링크 3(이용약관·개인정보 처리방침·고객센터) 한 줄 · 넘침 0",
+  rec("⑥-2 05b 약관 펼침 — 12불릿(5/5/2) · 4번 불릿 새 문장 · 청약철회 불릿 = 7일 + 스토어 정책 우선 · 공정 사용 고지 · 직링크 3(이용약관·개인정보처리방침·고객센터) 한 줄 · 넘침 0",
     TERMS.n === 12 && JSON.stringify(TERMS.groups) === '[5,5,2]' && TERMS.li4 === LI4_LIVE && TERMS.li4Strong.length === 3 && JSON.stringify(TERMS.li4Strong.map((s) => s.t)) === '[\"안드로이드\",\"아이폰 앱\",\"웹\"]' && TERMS.li4Strong.every((s) => s.fw === '700') && TERMS.hasOldPhrase === false && TERMS.li4SW <= TERMS.li4CW && TERMS.withdraw === '청약철회는 결제 후 7일 이내에 요청할 수 있어요. 스토어에서 결제했다면 그 스토어의 환불 정책이 우선해요.' &&
       TERMS.fair === "'무제한'은 한 사람이 직접 쓰는 공정 사용 기준 안에서 제공돼요 · 자동화·대량 사용은 제한될 수 있어요" && TERMS.fairSW <= TERMS.fairCW &&
-      TERMS.links.length === 3 && JSON.stringify(TERMS.links.map((l) => l.t)) === '[\"이용약관\",\"개인정보 처리방침\",\"고객센터\"]' && TERMS.links.every((l) => l.h === 28 && l.sw <= l.cw && l.top === TERMS.links[0].top) && TERMS.scrollW <= 390, JSON.stringify(TERMS));
+      TERMS.links.length === 3 && JSON.stringify(TERMS.links.map((l) => l.t)) === '[\"이용약관\",\"개인정보처리방침\",\"고객센터\"]' && TERMS.links.every((l) => l.h === 28 && l.sw <= l.cw && l.top === TERMS.links[0].top) && TERMS.scrollW <= 390, JSON.stringify(TERMS));
   await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && d.open) d.querySelector('summary')?.click(); });
   await p.waitForTimeout(500);
   await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = 0; });
@@ -343,8 +343,8 @@ try {
     return { dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, open: acc?.open ?? null, dots, hit, ctaGap: hr && cta ? Math.round(cta.top - hr.bottom) : null, hint: hint ? { text: (hint.innerText ?? '').replace(/\s+/g, ' ').trim(), tag: hint.tagName, aria: hint.getAttribute('aria-label'), controls: hint.getAttribute('aria-controls'), contrast, h: Math.round(hint.getBoundingClientRect().height), w: Math.round(hint.getBoundingClientRect().width), dlgW: dlg?.clientWidth ?? null } : null, scrollW: document.documentElement.scrollWidth };
   });
   await shot(p, '05b-paywall-320');
-  rec("⑥-3 05b 320 접힘 — 대화상자 544 · 앞점 2개 표시 · 힌트 h 22(py 3px · 18→22) · 위 5px 히트(hit=hint · 히트 29px) · CTA 간격 2px · '견본·환불 안내 펼쳐 보기 ▾'(BUTTON · aria-label · aria-controls · 대비 ≥ 4.5 · 한 줄) · 넘침 0",
-    P320.dlgH === 544 && P320.open === false && P320.dots.length === 2 && P320.dots.every((d) => d.display !== 'none' && d.w === 6) && P320.hint?.h === 22 && P320.hit === 'hint' && P320.ctaGap === 2 && P320.hint?.tag === 'BUTTON' && P320.hint?.text === '견본·환불 안내 펼쳐 보기 ▾' && P320.hint?.aria === '견본·환불 안내 펼쳐 보기 — 무료 비교·가격·결제·환불 안내' && P320.hint?.controls === 'pro-terms-accordion' && (P320.hint?.contrast ?? 0) >= 4.5 && (P320.hint?.w ?? 999) <= (P320.hint?.dlgW ?? 0) && P320.scrollW <= 320,
+  rec("⑥-3 05b 320 접힘 — 대화상자 544 · 앞점 2개 표시 · 힌트 h 22(py 3px · 18→22) · 위 5px 히트(hit=hint · 히트 29px) · CTA 간격 2px · '견본·무료 비교·이용 안내 펼쳐 보기 ▾'(BUTTON · aria-label · aria-controls · 대비 ≥ 4.5 · 한 줄) · 넘침 0",
+    P320.dlgH === 544 && P320.open === false && P320.dots.length === 2 && P320.dots.every((d) => d.display !== 'none' && d.w === 6) && P320.hint?.h === 22 && P320.hit === 'hint' && P320.ctaGap === 2 && P320.hint?.tag === 'BUTTON' && P320.hint?.text === '견본·무료 비교·이용 안내 펼쳐 보기 ▾' && P320.hint?.aria === '견본·무료 비교·이용 안내 펼쳐 보기 — 가격·결제·환불 안내' && P320.hint?.controls === 'pro-terms-accordion' && (P320.hint?.contrast ?? 0) >= 4.5 && (P320.hint?.w ?? 999) <= (P320.hint?.dlgW ?? 0) && P320.scrollW <= 320,
     JSON.stringify(P320));
   const hb = p.getByTestId('pro-scroll-hint');
   if (await hb.count()) { await hb.click().catch(() => undefined); await p.waitForTimeout(1000); }
@@ -457,5 +457,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.172 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.173 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

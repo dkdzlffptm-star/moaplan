@@ -1,15 +1,15 @@
 /**
- * v23.172 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
+ * v23.173 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
  *   ① 05h 헤더 여행 모드 비행기 토글 시각 분리 — 해외(여행 모드 켜짐): data-on=true · 옅은 브랜드 틴트(bg rgb(238,245,255) · ring brand-200) · 비행기 rgb(22,85,186)
  *      국내(꺼짐): data-on=false · 흰 바탕(rgb(255,255,255)) · 비행기 ink-mute rgb(87,99,114) · role=switch[aria-label=여행 모드] · 70×32 · 목적지 ≥ 240(390)/180(360) · 넘침 0
- *      지도 1곳 알약 '구글맵에서 보기' 아이콘 = ArrowUpRight(lucide-arrow-up-right ↗) · 구간 칩은 CornerUpRight 유지
+ *      지도 1곳 알약 '구글맵에서 열기' 아이콘 = ArrowUpRight(lucide-arrow-up-right ↗) · 구간 칩은 CornerUpRight 유지
  *   ② 05 페이월 — CTA 칩 '실결제·자동 전환 없음' · 노트 '누르면 바로 켜져요' 한 줄(행 h ≤ 24) · 대화상자 509(390·360) · 가시 글자 < 400
  *      약관 불릿 12건 모두 마침표로 끝남 · 360px 상태 띠 점 숨김(max-[380px])으로 좌우 여백 16px 이상 · 12사실 누락 0 · 3,900원 1곳
  *   ③ 06a 마이 백업·복원 카드 — 게스트에게 2단계 자리(데모: 안내 문단 me-backup-login-demo-note · '2단계 로그인은 데모에서 꺼져 있어요')가
  *      1·3단계 그리드 아래 · 하단 불릿 위 · 주 버튼 위계 유지(save 브랜드 채움 · restore brand-50 · data-backup-primary=save) · 카드 bottom ≤ 844
  *   ④ 05 게스트 저장 시트(백업 확인 상태) 압축 — '마지막 백업' 줄 0 · '파일이 없으면 다시 저장' 링크 0 · '백업 파일 저장됨 · 날짜' 1 · 다시 저장 주 버튼 1 · h ≤ 743
  *      04b 홈 하단 용어 '백업 파일 저장'(aria '백업 파일 저장 — 마이페이지에서') · '백업 내보내기' 0 · 32px 이상
- *   ⑤ 마이 버전 0.8.172 (v23.172) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.173 (v23.173) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23154
  */
@@ -160,8 +160,8 @@ try {
     });
     await shot(p, '01b-map-single-arrow-390');
     record(
-      "①-390 지도 1곳 알약 '구글맵에서 보기' — 외부 열기 아이콘 ArrowUpRight(lucide-arrow-up-right ↗) · 36px · 카드 ≤ 515 · 넘침 0",
-      E.text === '구글맵에서 보기' && E.h === 36 && /lucide-arrow-up-right/.test(E.cls ?? '') && !/corner-up-right/.test(E.cls ?? '') && (E.cardH ?? 999) <= 515 && E.scrollW <= 390,
+      "①-390 지도 1곳 알약 '구글맵에서 열기' — 외부 열기 아이콘 ArrowUpRight(lucide-arrow-up-right ↗) · 36px · 카드 ≤ 515 · 넘침 0",
+      E.text === '구글맵에서 열기' && E.h === 36 && /lucide-arrow-up-right/.test(E.cls ?? '') && !/corner-up-right/.test(E.cls ?? '') && (E.cardH ?? 999) <= 515 && E.scrollW <= 390,
       `ext "${E.text}" ${E.w}×${E.h} svg="${E.cls}" · seg svg="${E.segCls}" · cardH=${E.cardH} · scrollW=${E.scrollW}`,
     );
     await ctx.close();
@@ -241,7 +241,7 @@ try {
         P.dialog ? `dlg ${P.dialog.w}×${P.dialog.h} · 글자 ${P.visTextLen}자 · chip "${P.chip?.text}" ${P.chip?.w}×${P.chip?.h} · note "${P.note?.text}" ${P.note?.w} · row h ${P.noteRow?.h} w ${P.noteRow?.w} · details=${P.details.map((d) => d.id + ':' + d.open).join(',')} · vs=${P.vsVisible} · 3,900원 ${P.money} · scrollW=${P.scrollW}` : '페이월 없음',
       );
       record(
-        `②-b-${w} 상태 띠 좌우 여백 — ${w === 360 ? '점 보임(v23.172 ③ 360·320 도 앞점 표시) · 좌 ' + padL + 'px · 우 ' + padR + 'px (≥6)' : '점 보임 · 좌 ' + padL + 'px · 우 ' + padR + 'px'} · 한 줄 · 넘침 0`,
+        `②-b-${w} 상태 띠 좌우 여백 — ${w === 360 ? '점 보임(v23.173 ③ 360·320 도 앞점 표시) · 좌 ' + padL + 'px · 우 ' + padR + 'px (≥6)' : '점 보임 · 좌 ' + padL + 'px · 우 ' + padR + 'px'} · 한 줄 · 넘침 0`,
         w === 360
           ? P.dotNow?.display !== 'none' && P.dotLaunch?.display !== 'none' && padL >= 6 && padR >= 6 && (P.now?.h ?? 99) <= 18 && P.scrollW <= 360
           : P.dotNow?.display !== 'none' && P.dotLaunch?.display !== 'none' && padL >= 20 && padR >= 20 && P.scrollW <= 390,
@@ -368,8 +368,8 @@ try {
       });
       if (w === 390) await shot(p, '04b-home-footer-term-390');
       record(
-        `④-b-${w} 04b 홈 하단 용어 통일 — '백업 파일 저장'(aria '백업 파일 저장 — 마이페이지에서') · '백업 내보내기' 0 · ≥ 32px · 보조 텍스트 링크(밑줄 · 배경 투명) · 넘침 0`,
-        Boolean(F) && F.text === '백업 파일 저장' && F.aria === '백업 파일 저장 — 마이페이지에서' && (F.h ?? 0) >= 32 && /underline/.test(F.deco ?? '') && (F.bg === 'rgba(0, 0, 0, 0)' || F.bg === 'transparent') && F.body === false && F.scrollW <= w,
+        `④-b-${w} 04b 홈 하단 용어 통일 — '백업 파일 저장 · 마이에서'(aria '백업 파일 저장 · 마이에서 — 마이페이지 백업·복원') · '백업 내보내기' 0 · ≥ 32px · 보조 텍스트 링크(밑줄 · 배경 투명) · 넘침 0`,
+        Boolean(F) && F.text === '백업 파일 저장 · 마이에서' && F.aria === '백업 파일 저장 · 마이에서 — 마이페이지 백업·복원' && (F.h ?? 0) >= 32 && /underline/.test(F.deco ?? '') && (F.bg === 'rgba(0, 0, 0, 0)' || F.bg === 'transparent') && F.body === false && F.scrollW <= w,
         F ? `text "${F.text}" aria "${F.aria}" h=${F.h} deco=${F.deco} bg=${F.bg} 옛용어=${F.body} · scrollW=${F.scrollW}` : 'home-store-footer 없음',
       );
     }
@@ -390,7 +390,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.172' && PKG_TAG === 'v23.172' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.173' && PKG_TAG === 'v23.173' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -403,5 +403,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.172 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.173 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

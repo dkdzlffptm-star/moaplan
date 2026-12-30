@@ -1,7 +1,7 @@
 /**
  * v23.146 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 14탄(무료·웹).
  *   ① 장소 카드 반복 방어 문구 축소 — 타임라인 맨 위 timeline-data-note 1곳(국내/해외 문구 · 12px · 390 한 줄/360 두 줄 이하) ·
- *      국내 카드 item-data-source 0 · 해외 카드 'OSM · 구글맵에서 확인' 링크 두 개만 12px 한 줄 · 장소 상세 place-data-source 전체 문구 유지
+ *      국내 카드 item-data-source 0 · 해외 카드 'OSM · 구글맵에서 열기' 링크 두 개만 12px 한 줄 · 장소 상세 place-data-source 전체 문구 유지
  *   ② 게스트 복원 안내 시트 다이어트 — 분류 알약 0 · 별도 확인 상자(guest-restore-check) 0(howto 2 에 확인 문장 합침) ·
  *      대화상자 390 ≤ 440 · 360 ≤ 470 · 노트·파일 줄 문구 · 한 탭(파일 선택 창) 흐름 유지
  *   ③ 장소 검색 빈/오류 상태 — 오프라인(data-net-state=offline) · 연결 실패(failed + '다시 검색' 버튼 → 재실행 성공) · 0건(ok) 구분
@@ -168,7 +168,7 @@ try {
     await ctx.close();
   }
 
-  /* ① 해외 타임라인 — 카드 'OSM · 구글맵에서 확인' 링크 두 개만 + 맨 위 안내 */
+  /* ① 해외 타임라인 — 카드 'OSM · 구글맵에서 열기' 링크 두 개만 + 맨 위 안내 */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -180,9 +180,9 @@ try {
     await p.waitForTimeout(450);
     const t390 = await p.evaluate(readTimeline);
     await shot(p, '02-osaka-card-line-390');
-    const srcOk = (s) => Boolean(s) && s.text === 'OSM · 구글맵에서 확인' && s.fs === 12 && s.h <= 18 && s.sw <= s.cw + 1 && !/평점|직선거리/.test(s.text) && s.osm === true && /^https:\/\/www\.openstreetmap\.org\/\?mlat=-?\d+(\.\d+)?&mlon=-?\d+(\.\d+)?#map=17\//.test(s.osmHref) && s.osmTarget === '_blank' && s.google === true && s.inButton === false && /구글맵에서 확인/.test(s.title);
+    const srcOk = (s) => Boolean(s) && s.text === 'OSM · 구글맵에서 열기' && s.fs === 12 && s.h <= 18 && s.sw <= s.cw + 1 && !/평점|직선거리/.test(s.text) && s.osm === true && /^https:\/\/www\.openstreetmap\.org\/\?mlat=-?\d+(\.\d+)?&mlon=-?\d+(\.\d+)?#map=17\//.test(s.osmHref) && s.osmTarget === '_blank' && s.google === true && s.inButton === false && /구글맵에서 열기/.test(s.title);
     record(
-      '①-c 390 해외 타임라인 — 맨 위 timeline-data-note(\'해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정\' · 1줄) · 장소 카드마다 item-data-source = \'OSM · 구글맵에서 확인\' 링크 두 개만(12px 한 줄 h≤18 · 방어 문구 0 · 카드 버튼 밖 · title 전문) · 넘침 0',
+      '①-c 390 해외 타임라인 — 맨 위 timeline-data-note(\'해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정\' · 1줄) · 장소 카드마다 item-data-source = \'OSM · 구글맵에서 열기\' 링크 두 개만(12px 한 줄 h≤18 · 방어 문구 0 · 카드 버튼 밖 · title 전문) · 넘침 0',
       Boolean(t390.note) && t390.note.text === '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정' && t390.note.fs === 12 && t390.note.lines <= 2 && t390.note.h <= 40 && t390.noteInSummary === true &&
         t390.itemCount >= 3 && t390.items.every((it) => srcOk(it.src)) && t390.scrollW <= 390,
       t390.note ? `note "${t390.note.text}" h=${t390.note.h} lines=${t390.note.lines} · cards ${t390.itemCount} · src "${t390.items[0]?.src?.text}" h=${t390.items[0]?.src?.h} · card h=${t390.items[0]?.h} · scrollW=${t390.scrollW}` : 'note 없음',

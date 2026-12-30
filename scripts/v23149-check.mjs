@@ -167,8 +167,8 @@ try {
     });
     await shot(p, '03-osaka-note-open-390');
     record(
-      '①-4 해외 타임라인 펼침 — 절제 문구(해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정) · 카드 출처 줄 \'OSM · 구글맵에서 확인\' 유지',
-      Boolean(o) && o.text === '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정' && o.fs === 12 && o.srcCount === o.cards && o.srcTexts.length === 1 && o.srcTexts[0] === 'OSM · 구글맵에서 확인',
+      '①-4 해외 타임라인 펼침 — 절제 문구(해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정) · 카드 출처 줄 \'OSM · 구글맵에서 열기\' 유지',
+      Boolean(o) && o.text === '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정' && o.fs === 12 && o.srcCount === o.cards && o.srcTexts.length === 1 && o.srcTexts[0] === 'OSM · 구글맵에서 열기',
       o ? `\"${o.text}\" ${o.fs}px · src ${o.srcCount}/${o.cards} = ${JSON.stringify(o.srcTexts)}` : 'note 없음(오사카)',
     );
     await ctx.close();
@@ -212,7 +212,7 @@ try {
       });
       await shot(p, `04-paywall-terms-diet-${w}`);
       record(
-        `②-${w} 05b 페이월 과밀 다이어트 — 요약 칩 행 0 · 12 불릿(4/6/2 · #F4F7FB r12 · 12px/17px ink) · 라벨 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)' · 12사실 유지 · 4번 불릿 플랫폼 강조 strong 3(v23.172 ④) · h ≤ 500(447/481) · 넘침 0`,
+        `②-${w} 05b 페이월 과밀 다이어트 — 요약 칩 행 0 · 12 불릿(4/6/2 · #F4F7FB r12 · 12px/17px ink) · 라벨 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)' · 12사실 유지 · 4번 불릿 플랫폼 강조 strong 3(v23.173 ④) · h ≤ 500(447/481) · 넘침 0`,
         Boolean(T) && T.open === true && T.chips === 0 && T.liCount === 12 && T.groups.length === 3 && T.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' && T.groups[0].li === 5 && T.groups[1].li === 5 && T.groups[2].li === 2 &&
           T.groups.every((g) => g.bg === 'rgb(244, 247, 251)' && g.radius === 12 && g.fs === 12 && g.lh === '17px') && T.liColor === 'rgb(25, 31, 40)' &&
           T.strongCount === 3 &&

@@ -2,7 +2,7 @@
  * v23.132 단위 검증 — v23.127 3자 외부 평가(가중 8.4 · Gemini 9.0 / GPT 8.5 / Haiku 8.1 · 목표 9.5) 후보 5건을 무료·웹 범위에서 보완.
  *   ① 07-second-plan-nudge 토스트 — 두 줄(65px)을 1줄로 줄이고 anchorAbove('empty-quick-fill')로 하단 칩 줄 바로 위에 동적 고정 → AI 코스 버튼·하단 칩 모두 겹침 0 (390/360)
  *   ② 06b 복원 완료 배너 — '다운로드 폴더에 남은 임시 .json 파일은 지워도 돼요' 팁 한 줄(restore-complete-file-tip · 12px · leading-[15px]) + 배너 h ≤ 170 계약 유지(py-2·mt-0)
- *   ③ 해외 장소 평점 없음 다음 행동 — item-data-source · place-data-source 해외 문구 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' (360 248px 안 1줄)
+ *   ③ 해외 장소 평점 없음 다음 행동 — item-data-source · place-data-source 해외 문구 'OSM · 평점 없음 · 구글맵에서 열기 · 직선거리 추정' (360 248px 안 1줄)
  *   ④ 360 대역 상단 제목 한 줄 — h1 max-[380px]:text-[15px] (line-clamp-2 유지)
  *   ⑤ Google 배지 여유 — 출처 표기 '지도 · 구글 / 카카오' 한글화(trText) → 390px 배지 한 줄 여유 7→30px대
  *   ⑥ (GPT 제안) 첫 일정 완료 안내 단순화·운영 지표 수집 — 기존 3단계 흐름 안내·빈 일정 흐름·첫 일정 토스트로 이미 단순화되어 중복·새 수집 0 (근거 기록)
@@ -71,18 +71,18 @@ check("② 06b 복원 완료 배너 — 임시 .json 정리 팁 한 줄(restore-
 });
 
 /* ③ */
-check("③ 해외 장소 한계 안내 — v23.146 ①: 해외 카드 'OSM · 구글맵에서 확인' 12px truncate · 국내 카드 줄 0 · '평점·영업시간 없음 · 거리는 직선거리 추정' 한계는 맨 위 timeline-data-note 1곳 · 상세 place-data-source 전체 문구 유지", () => {
+check("③ 해외 장소 한계 안내 — v23.146 ①: 해외 카드 'OSM · 구글맵에서 열기' 12px truncate · 국내 카드 줄 0 · '평점·영업시간 없음 · 거리는 직선거리 추정' 한계는 맨 위 timeline-data-note 1곳 · 상세 place-data-source 전체 문구 유지", () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("tr(' · ', ' · ')") && tl.includes("tr('구글맵에서 확인', 'check Google Maps')"), '타임라인 해외 링크 문구가 다르다');
+  ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("tr(' · ', ' · ')") && tl.includes("tr('구글맵에서 열기', 'open Google Maps')"), '타임라인 해외 링크 문구가 다르다');
   ok(!tl.includes("tr(' · 평점 없음 · ', ' · no ratings · ')") && !tl.includes("tr('이름·좌표만 저장"), '타임라인 카드에 방어 문구가 남았다');
   ok(tl.includes('data-testid="timeline-data-note"') && tl.includes("'해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정'") && tl.includes("'장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정'"), '맨 위 1회 한계 안내 문구가 없다');
-  ok(tl.includes("tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'"), 'title 전체 문구가 다르다');
+  ok(tl.includes("tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 열기 · 직선거리 추정'"), 'title 전체 문구가 다르다');
   ok(!tl.includes("'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정'"), '옛 해외 문구가 남았다');
   const pl = code('src/components/plan/PlaceSheet.tsx');
-  ok(pl.includes('data-testid="place-data-source-osm"') && pl.includes("' · 평점 없음 · ', ' · no ratings · '") && pl.includes("'구글맵에서 확인'") && pl.includes("' · 직선거리 추정'"), '장소 상세 해외 문구가 다르다');
+  ok(pl.includes('data-testid="place-data-source-osm"') && pl.includes("' · 평점 없음 · ', ' · no ratings · '") && pl.includes("'구글맵에서 열기'") && pl.includes("' · 직선거리 추정'"), '장소 상세 해외 문구가 다르다');
   ok(pl.includes("'이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정'"), '장소 상세 국내 문구가 바뀌었다');
   ok(/mt-0\.5 truncate text-\[12px\] leading-snug text-ink-soft" data-testid="item-data-source"/.test(tl), 'item-data-source 12px 한 줄 클래스가 다르다');
-  return "v23.146 ① — 해외 카드 링크만('OSM · 구글맵에서 확인') · 국내 카드 줄 0 · 한계는 맨 위 timeline-data-note 1곳 · 상세 place-data-source 전체 문구";
+  return "v23.146 ① — 해외 카드 링크만('OSM · 구글맵에서 열기') · 국내 카드 줄 0 · 한계는 맨 위 timeline-data-note 1곳 · 상세 place-data-source 전체 문구";
 });
 
 
@@ -128,7 +128,7 @@ check('⑦ v23.132 라이브·1x 등록 — v23128-live 경로 · _mk-v23128-1x 
   ok(!live.includes("'qa-results', 'v23127-live'"), '옛 v23127-live 출력 경로가 남았다');
   ok(live.includes('overlapAi') && live.includes('overlapLm') && live.includes("placement === 'top'"), '둘째 일정 토스트 ↔ AI 코스·랜드마크 겹침·상단 배치 실측이 없다');
   ok(live.includes('restore-complete-file-tip'), '복원 완료 배너 팁 실측이 없다');
-  ok(live.includes('구글맵에서 확인'), '해외 장소 평점 안내 실측이 없다');
+  ok(live.includes('구글맵에서 열기'), '해외 장소 평점 안내 실측이 없다');
   ok(live.includes('max-[380px]:text-[15px]') || live.includes('title15'), '360 제목 15px 실측이 없다');
   ok(live.includes('badgeGoogleMock') || live.includes('지도 · 구글'), 'Google 배지 여유 mock 실측이 없다');
   const mk = read('scripts/_mk-v23128-1x.mjs');
@@ -144,11 +144,11 @@ check('⑦ v23.132 라이브·1x 등록 — v23128-live 경로 · _mk-v23128-1x 
 check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.132 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.172' && BUILD_TAG === 'v23.172', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.173' && BUILD_TAG === 'v23.173', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.172', pkg.version);
+  ok(pkg.version === '0.8.173', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

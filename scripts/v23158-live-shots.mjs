@@ -244,8 +244,8 @@ try {
       F.hint ? `hint <${F.hint.tag}> "${F.hint.text}" ${F.hint.h}px r=${F.hint.r} · imm ${F.imm?.w}×${F.imm?.h}@${F.imm?.l} · buttons=[${(F.barButtons ?? []).join(', ')}]` : '힌트 없음',
     );
     rec(
-      `③-b-${w} 지도 1곳 도크 분기 — '구간 길찾기는 2곳부터' · 알약 '구글맵에서 보기'(data-single=true · 36px · 흰 바탕 · ArrowUpRight ↗)`,
-      F.dock === '구간 길찾기는 2곳부터' && F.ext?.text === '구글맵에서 보기' && F.ext?.h === 36 && F.ext?.bg === 'rgb(255, 255, 255)' && F.ext?.single === 'true' && F.ext?.overseas === 'true' && /lucide-arrow-up-right/.test(F.ext?.icon ?? '') && /구글맵에서 이 장소 열기/.test(F.ext?.aria ?? '') && F.scrollW <= w,
+      `③-b-${w} 지도 1곳 도크 분기 — '구간 길찾기는 2곳부터' · 알약 '구글맵에서 열기'(data-single=true · 36px · 흰 바탕 · ArrowUpRight ↗)`,
+      F.dock === '구간 길찾기는 2곳부터' && F.ext?.text === '구글맵에서 열기' && F.ext?.h === 36 && F.ext?.bg === 'rgb(255, 255, 255)' && F.ext?.single === 'true' && F.ext?.overseas === 'true' && /lucide-arrow-up-right/.test(F.ext?.icon ?? '') && /구글맵에서 이 장소 열기/.test(F.ext?.aria ?? '') && F.scrollW <= w,
       `dock "${F.dock}" · ext "${F.ext?.text}" ${F.ext?.h}px bg=${F.ext?.bg} single=${F.ext?.single} icon="${F.ext?.icon}"`,
     );
     rec(
@@ -299,8 +299,8 @@ try {
       };
     });
     await shot(p, '03-map-basic');
-    rec("⑦ 03-map-basic — 지도 카드 스크롤 캡처(오사카 1곳) · 1곳 분기: 도크 '구간 길찾기는 2곳부터' · 보조 알약 '구글맵에서 보기'(data-single=true · 36px · 흰 바탕) · 카드 ≤ 515 · 넘침 0",
-      M.scope && (M.h ?? 0) > 150 && M.googleCount === 0 && M.extCount === 1 && M.appsCount === 0 && M.extH === 36 && M.extText === '구글맵에서 보기' && M.extSingle === 'true' && M.dockText === '구간 길찾기는 2곳부터' && (M.cardH ?? 999) <= 515 && M.scrollW <= 390,
+    rec("⑦ 03-map-basic — 지도 카드 스크롤 캡처(오사카 1곳) · 1곳 분기: 도크 '구간 길찾기는 2곳부터' · 보조 알약 '구글맵에서 열기'(data-single=true · 36px · 흰 바탕) · 카드 ≤ 515 · 넘침 0",
+      M.scope && (M.h ?? 0) > 150 && M.googleCount === 0 && M.extCount === 1 && M.appsCount === 0 && M.extH === 36 && M.extText === '구글맵에서 열기' && M.extSingle === 'true' && M.dockText === '구간 길찾기는 2곳부터' && (M.cardH ?? 999) <= 515 && M.scrollW <= 390,
       `scope=${M.scope} h=${M.h} active=${M.active} google=${M.googleCount} ext=${M.extCount} apps=${M.appsCount} extH=${M.extH} ext="${M.extText}" single=${M.extSingle} dock="${M.dockText}" cardH=${M.cardH} scrollW=${M.scrollW}`);
   }
 

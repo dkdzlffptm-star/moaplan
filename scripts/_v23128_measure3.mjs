@@ -36,10 +36,10 @@ try {
     const s12 = mk(12, 600, 0), s12b = mk(12, 700, -0.025);
     for (const [k, el, txt] of [
       ['src_current', s12, 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정'],
-      ['src_A', s12, 'OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'],
+      ['src_A', s12, 'OSM 기반 · 평점 없음 · 구글맵에서 열기 · 직선거리 추정'],
       ['src_B', s12, 'OSM 기반 · 평점 정보 없음 · 구글맵 확인 · 직선거리 추정'],
-      ['src_C', s12, 'OSM 기반 · 평점 없음 · 구글맵에서 확인 · 도보 추정'],
-      ['src_D', s12, 'OSM 기반 · 평점 정보 없음 → 구글맵에서 확인'],
+      ['src_C', s12, 'OSM 기반 · 평점 없음 · 구글맵에서 열기 · 도보 추정'],
+      ['src_D', s12, 'OSM 기반 · 평점 정보 없음 → 구글맵에서 열기'],
       ['badge_Google', s12b, '지도 · Google'], ['badge_구글', s12b, '지도 · 구글'], ['badge_OSM', s12b, '지도 · OSM'], ['badge_Kakao', s12b, '지도 · Kakao'], ['badge_카카오', s12b, '지도 · 카카오'],
     ]) { el.textContent = txt; out[k] = Math.round(el.getBoundingClientRect().width * 10) / 10; }
     return out;

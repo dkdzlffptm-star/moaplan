@@ -383,7 +383,7 @@ function SortableItem({
            * v23.146 ① — 3자 공통 1순위(방어 문구 반복) 반영: 같은 한계 문구를 카드마다 되풀이하지 않는다.
            *   · 국내 카드: 평점·영업시간 없다는 방어 문구 줄을 걷는다(한계는 타임라인 맨 위 1곳
            *     timeline-data-note 와 장소 상세 place-data-source 가 맡는다).
-           *   · 해외 카드: 다음 행동인 두 링크만 남긴다 — 'OSM · 구글맵에서 확인'(12px 한 줄).
+           *   · 해외 카드: 다음 행동인 두 링크만 남긴다 — 'OSM · 구글맵에서 열기'(12px 한 줄).
            *     평점·직선거리 추정 문구는 위 안내 1곳과 상세 시트에만 둔다(title 에 전문은 유지).
            */}
           {item.memo && <p className="mt-0.5 line-clamp-1 text-[11px] leading-relaxed text-ink-mute">{item.memo}</p>}
@@ -393,7 +393,7 @@ function SortableItem({
          * v23.145 ④ — 'OSM' 글자 자체가 원본 지도 링크. v23.146 ① — 해외 카드에만 남기고 방어 문구를 걷는다.
          */}
         {!simpleMemo && cardCoords && abroadTarget && (
-          <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-soft" data-testid="item-data-source" title={tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정', 'Place data · from OSM · no ratings · check Google Maps · straight-line estimate')}>
+          <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-soft" data-testid="item-data-source" title={tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 열기 · 직선거리 추정', 'Place data · from OSM · no ratings · open Google Maps · straight-line estimate')}>
             {tr('', 'from ')}
             <a
               href={osmSourceUrl(cardCoords[0], cardCoords[1])}
@@ -412,9 +412,9 @@ function SortableItem({
               rel="noreferrer"
               className="font-bold text-brand underline decoration-brand/40 underline-offset-2"
               data-testid="item-data-source-google"
-              aria-label={tr(`${item.title} 구글맵에서 확인`, `Check ${item.title} on Google Maps`)}
+              aria-label={tr(`${item.title} 구글맵에서 열기`, `Open ${item.title} in Google Maps`)}
             >
-              {tr('구글맵에서 확인', 'check Google Maps')}
+              {tr('구글맵에서 열기', 'open Google Maps')}
             </a>
           </p>
         )}
@@ -1450,23 +1450,26 @@ export function TimelineTab({
         <button
           type="button"
           onClick={actions.onOpenStash}
-          className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-btn border border-hairline bg-white text-ink-soft transition-colors active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
+          className="flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center gap-[1px] rounded-btn border border-hairline bg-white text-ink-soft transition-colors active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
           data-testid="timeline-open-stash"
           aria-label={tr('공동보관함에서 장소 담기', 'Pick places from the shared stash')}
           title={tr('공동보관함에서 장소 담기', 'Pick places from the shared stash')}
         >
-          <BookmarkPlus size={18} strokeWidth={2} aria-hidden="true" />
+          {/* v23.173 ③ — 아이콘만 있던 하단 보조 버튼에 짧은 눈글자('보관함')를 더해 무라벨 아이콘을 없앤다(이름은 aria-label 유지). */}
+          <BookmarkPlus size={16} strokeWidth={2} aria-hidden="true" />
+          <span className="text-[9px] font-bold leading-none" aria-hidden="true">{tr('보관함', 'Stash')}</span>
         </button>
         {/* 보조 — 일괄 순서 변경(아이콘 전용, 이름은 aria-label·title로 유지) */}
         <button
           type="button"
           onClick={actions.onOpenBulk}
-          className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-btn border border-hairline bg-white text-ink-soft transition-colors active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
+          className="flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center gap-[1px] rounded-btn border border-hairline bg-white text-ink-soft transition-colors active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
           data-testid="timeline-bulk-order"
           aria-label={t('timeline.bulkOrder')}
           title={t('timeline.bulkOrder')}
         >
-          <ArrowUpDown size={18} strokeWidth={2} aria-hidden="true" />
+          <ArrowUpDown size={16} strokeWidth={2} aria-hidden="true" />
+          <span className="text-[9px] font-bold leading-none" aria-hidden="true">{tr('순서', 'Order')}</span>
         </button>
       </div>
       )}

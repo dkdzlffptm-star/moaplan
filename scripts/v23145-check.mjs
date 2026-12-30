@@ -138,10 +138,10 @@ try {
     if (osm) await p.evaluate(() => document.querySelector('[data-testid="item-data-source-osm"]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
     await p.waitForTimeout(400);
     await shot(p, '02-osaka-card-osm-link-390');
-    const osmOk = (o, w) => Boolean(o) && o.tag === 'A' && /^https:\/\/www\.openstreetmap\.org\/\?mlat=-?\d+(\.\d+)?&mlon=-?\d+(\.\d+)?#map=17\//.test(o.href) && o.target === '_blank' && o.rel === 'noreferrer' && o.text === 'OSM' && /OpenStreetMap 원본에서 보기/.test(o.aria) && o.line === 'OSM · 구글맵에서 확인' && o.fs === 12 && o.h <= 18 && o.inButton === false && o.scrollW <= w;
+    const osmOk = (o, w) => Boolean(o) && o.tag === 'A' && /^https:\/\/www\.openstreetmap\.org\/\?mlat=-?\d+(\.\d+)?&mlon=-?\d+(\.\d+)?#map=17\//.test(o.href) && o.target === '_blank' && o.rel === 'noreferrer' && o.text === 'OSM' && /OpenStreetMap 원본에서 보기/.test(o.aria) && o.line === 'OSM · 구글맵에서 열기' && o.fs === 12 && o.h <= 18 && o.inButton === false && o.scrollW <= w;
     record(
       '③-a 390 해외 장소 카드 출처 줄 — \'OSM\' 글자 자체가 OpenStreetMap 원본 링크(item-data-source-osm · 좌표 핀 #map=17 · 새 창 · rel=noreferrer · aria-label) · 보이는 문구·12px·한 줄 유지 · 카드 버튼 밖 · 넘침 0',
-      osmOk(osm, 390) && /구글맵에서 확인/.test(osm?.title ?? ''),
+      osmOk(osm, 390) && /구글맵에서 열기/.test(osm?.title ?? ''),
       osm ? `href=${osm.href.slice(0, 76)}… · text "${osm.text}" · line "${osm.line}" h=${osm.h} fs=${osm.fs} · aria "${osm.aria}" · target=${osm.target}/${osm.rel} · inButton=${osm.inButton} · scrollW=${osm.scrollW}` : 'OSM 카드 링크 없음',
     );
     await p.setViewportSize({ width: 360, height: 800 });
@@ -156,7 +156,7 @@ try {
     });
     record(
       '③-b 360 해외 장소 카드 출처 줄 — OSM 링크 포함 한 줄(h ≤ 18 · 12px · 잘림 0 sw ≤ cw) · 같은 문구 · 넘침 0',
-      Boolean(osm360) && osm360.line === 'OSM · 구글맵에서 확인' && osm360.h <= 18 && osm360.fs === 12 && osm360.sw <= osm360.cw + 1 && osm360.scrollW <= 360,
+      Boolean(osm360) && osm360.line === 'OSM · 구글맵에서 열기' && osm360.h <= 18 && osm360.fs === 12 && osm360.sw <= osm360.cw + 1 && osm360.scrollW <= 360,
       osm360 ? `"${osm360.line}" h=${osm360.h} fs=${osm360.fs} sw/cw=${osm360.sw}/${osm360.cw} scrollW=${osm360.scrollW}` : '360 측정 없음',
     );
     await ctx.close();

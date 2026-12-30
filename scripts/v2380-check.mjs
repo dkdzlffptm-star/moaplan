@@ -115,7 +115,7 @@ try {
     record(
       `④ ${w}px — 홈 AI 보조 줄 한 줄(설명 줄 0 · h ≤ 58 · 'AI 10초 코스') · 하단 '백업 파일 저장' · 공동보관함 알약 0(하단 탭만 · v23.82 ④) · 넘침 0`,
       Boolean(home.ai) && /AI 10초 코스/.test(home.ai?.text ?? '') && !/한 줄 요청으로/.test(home.ai?.text ?? '') && (home.ai?.h ?? 99) <= 58 && (home.ai?.right ?? 999) <= w &&
-        Boolean(home.footer) && home.footer?.text === '백업 파일 저장' && (home.footer?.h ?? 0) >= 32 && (home.footer?.right ?? 999) <= w &&
+        Boolean(home.footer) && /^백업 파일 저장( · 마이에서)?$/.test(home.footer?.text ?? '') && (home.footer?.h ?? 0) >= 32 && (home.footer?.right ?? 999) <= w &&
         home.stash === null && home.scrollW <= w,
       home.ai ? `AI ${home.ai.w}×${home.ai.h} "${home.ai.text}" · footer "${home.footer?.text}" ${home.footer?.w}×${home.footer?.h} · 보관함 ${home.stash?.w}×${home.stash?.h} · scrollW=${home.scrollW}` : 'AI 줄 없음',
     );

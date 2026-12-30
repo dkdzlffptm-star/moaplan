@@ -2,7 +2,7 @@
  * v23.132 화면 검증 (데모, 390×844 · 360×800) — v23.127 3자 평가(가중 8.4 · 목표 9.5) 후보 5건의 실제 화면.
  *   ① 07-second-plan-nudge 토스트 — 1줄 + 하단 칩 줄 바로 위 앵커(anchorAbove) → AI 코스 버튼·하단 칩 모두 겹침 0 · 390/360 (v23.132 ①)
  *   ② 06b 복원 완료 배너 — 임시 .json 정리 팁 한 줄(restore-complete-file-tip · 12px · leading 15px) · 배너 h ≤ 170 유지 (v23.132 ②)
- *   ③ 해외 장소 평점 없음 안내 — item-data-source · place-data-source 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' · 1줄 · 잘림 0 · 390/360 (v23.132 ③)
+ *   ③ 해외 장소 평점 없음 안내 — item-data-source · place-data-source 'OSM · 평점 없음 · 구글맵에서 열기 · 직선거리 추정' · 1줄 · 잘림 0 · 390/360 (v23.132 ③)
  *   ④ 360 대역 상단 제목 한 줄 — h1 ≤380px 15px · 390 16px · '성수동 토요일 데이트 코스' 1줄(h ≤ 22) (v23.132 ④)
  *   ⑤ Google 배지 한 줄 여유 — '지도 · 구글' mock 시 390 줄 여유 ≥ 16px · 한 줄(rows 1) · 카카오도 동일 (v23.132 ⑤)
  *   ⑥ 버전 0.8.132 (v23.132) · ⑦ pageerror 0
@@ -214,8 +214,8 @@ try {
       await p.waitForTimeout(450);
       const s = await readSrc('item-data-source');
       record(
-        `③-1 ${w}px — 해외 장소 카드 출처 줄(v23.146 ①): 'OSM · 구글맵에서 확인' 링크만 12px · 1줄(h ≤ 18) · 잘림 0(sw ≤ cw) · title 전체 문구 · 넘침 0`,
-        Boolean(s) && s?.text === 'OSM · 구글맵에서 확인' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 && /구글맵에서 확인/.test(s?.title ?? '') && (s?.scrollW ?? 999) <= w,
+        `③-1 ${w}px — 해외 장소 카드 출처 줄(v23.146 ①): 'OSM · 구글맵에서 열기' 링크만 12px · 1줄(h ≤ 18) · 잘림 0(sw ≤ cw) · title 전체 문구 · 넘침 0`,
+        Boolean(s) && s?.text === 'OSM · 구글맵에서 열기' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 && /구글맵에서 열기/.test(s?.title ?? '') && (s?.scrollW ?? 999) <= w,
         s ? `"${s.text}" fs=${s.fs} h=${s.h} lines=${s.lines} sw/cw=${s.sw}/${s.cw} · title "${s.title.slice(0, 44)}" · scrollW=${s.scrollW}` : '출처 줄 없음',
       );
       if (w === 390) await shot(p, '03-overseas-rating-390');
@@ -231,8 +231,8 @@ try {
       await p.waitForTimeout(450);
       const s = await readSrc('place-data-source');
       record(
-        `③-2 ${w}px — 해외 장소 상세 같은 안내(place-data-source): 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' 12px · 1줄(h ≤ 18) · 잘림 0 · 넘침 0`,
-        Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 && (s?.scrollW ?? 999) <= w,
+        `③-2 ${w}px — 해외 장소 상세 같은 안내(place-data-source): 'OSM · 평점 없음 · 구글맵에서 열기 · 직선거리 추정' 12px · 1줄(h ≤ 18) · 잘림 0 · 넘침 0`,
+        Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 열기 · 직선거리 추정' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 && (s?.scrollW ?? 999) <= w,
         s ? `"${s.text}" fs=${s.fs} h=${s.h} lines=${s.lines} sw/cw=${s.sw}/${s.cw} · scrollW=${s.scrollW}` : '상세 출처 줄 없음',
       );
       if (w === 390) await shot(p, '03c-overseas-rating-detail-390');

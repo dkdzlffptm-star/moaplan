@@ -1,7 +1,7 @@
 /**
  * v23.132 단위 검증 — v23.128 3자 외부 평가(가중 8.5 · Gemini 8.9 / GPT 8.7 / Haiku 8.1 · 목표 9.5) 후보 5건을 무료·웹 범위에서 반영.
  *   ① 상단 토스트가 떠 있는 동안 '위치 공유' 말풍선(live-hint)은 잠시 숨김(display:none · 닫지 않음 — 토스트가 사라지면 다시 보임)
- *   ② 해외 장소 출처 줄(text-ink-mute→text-ink-soft) + '구글맵에서 확인' 실제 구글맵 검색 딥링크(타임라인 카드·장소 상세)
+ *   ② 해외 장소 출처 줄(text-ink-mute→text-ink-soft) + '구글맵에서 열기' 실제 구글맵 검색 딥링크(타임라인 카드·장소 상세)
  *   ③ 05-guest-save-sheet 문구 압축 — 13px 안내 한 줄(복원하면 계정에 남아요…) + 번호 목록에서 단계 이름 중복 제거
  *   ④ index.html 공유 링크 Open Graph · Twitter 메타 태그(정적 · 외부 API 불요)
  *   ⑤ 지도 저작권 표기 대비 상향(배경 0.94 · 글자 #2f3947) · 06a-me-top 보관 기간 두 줄은 계약 유지(기각 사유 기록)
@@ -45,13 +45,13 @@ check("① 상단 토스트 동안 '위치 공유' 말풍선(live-hint) 잠시 �
 });
 
 /* ② */
-check("② 해외 장소 출처 줄 — text-ink-soft(#4E5968) + '구글맵에서 확인' 구글맵 검색 딥링크(카드 item-data-source 는 버튼 밖 · 상세 place-data-source) · 문구·12px·truncate 유지", () => {
+check("② 해외 장소 출처 줄 — text-ink-soft(#4E5968) + '구글맵에서 열기' 구글맵 검색 딥링크(카드 item-data-source 는 버튼 밖 · 상세 place-data-source) · 문구·12px·truncate 유지", () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(tl.includes("import { directionsUrl, mapAppUrl, osmSourceUrl } from '../../lib/mapLinks';"), 'TimelineTab mapAppUrl·osmSourceUrl import 가 없다');
   ok(/className="mt-0\.5 truncate text-\[12px\] leading-snug text-ink-soft" data-testid="item-data-source"/.test(tl), 'item-data-source 클래스(ink-soft)가 다르다');
   ok(!/text-ink-mute" data-testid="item-data-source"/.test(tl), '옛 ink-mute 가 남았다');
-  /* v23.146 ① — 카드 해외 줄은 링크 두 개만('OSM · 구글맵에서 확인'). 한계 문구는 맨 위 timeline-data-note 1곳. */
-  ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("tr(' · ', ' · ')") && tl.includes("'구글맵에서 확인'") && !tl.includes("tr(' · 평점 없음 · ', ' · no ratings · ')"), '해외 문구 조각이 다르다');
+  /* v23.146 ① — 카드 해외 줄은 링크 두 개만('OSM · 구글맵에서 열기'). 한계 문구는 맨 위 timeline-data-note 1곳. */
+  ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("tr(' · ', ' · ')") && tl.includes("'구글맵에서 열기'") && !tl.includes("tr(' · 평점 없음 · ', ' · no ratings · ')"), '해외 문구 조각이 다르다');
   ok(tl.includes('data-testid="timeline-data-note"') && tl.includes('평점·영업시간 없음 · 거리는 직선거리 추정'), '맨 위 1회 한계 안내가 없다');
   ok(tl.includes("data-testid=\"item-data-source-google\"") && /href=\{mapAppUrl\('google', \{ title: item\.title, address: item\.address, lat: cardCoords\[0\], lng: cardCoords\[1\] \}\)\}/.test(tl), '카드 구글맵 딥링크가 다르다');
   ok(/target="_blank"/.test(tl) && /rel="noreferrer"/.test(tl), '새 탭·noreferrer 가 없다');
@@ -65,7 +65,7 @@ check("② 해외 장소 출처 줄 — text-ink-soft(#4E5968) + '구글맵에�
   const pl = code('src/components/plan/PlaceSheet.tsx');
   ok(pl.includes("import { isShortMapLink, mapAppUrl, osmSourceUrl } from '../../lib/mapLinks';"), 'PlaceSheet mapAppUrl·osmSourceUrl import 가 없다');
   ok(/mt-1\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="place-data-source"/.test(pl), 'place-data-source 클래스(ink-soft)가 다르다');
-  ok(pl.includes('data-testid="place-data-source-osm"') && pl.includes("' · 평점 없음 · ', ' · no ratings · '") && pl.includes("'구글맵에서 확인'") && pl.includes("' · 직선거리 추정'"), '장소 상세 해외 문구 조각이 다르다');
+  ok(pl.includes('data-testid="place-data-source-osm"') && pl.includes("' · 평점 없음 · ', ' · no ratings · '") && pl.includes("'구글맵에서 열기'") && pl.includes("' · 직선거리 추정'"), '장소 상세 해외 문구 조각이 다르다');
   ok(pl.includes('data-testid="place-data-source-google"') && /mapAppUrl\('google', \{/.test(pl), '장소 상세 구글맵 딥링크가 없다');
   ok(pl.includes("'이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정'"), '장소 상세 국내 문구가 바뀌었다');
   return '카드(버튼 밖)·상세 ink-soft · 구글맵 검색 딥링크(item-data-source-google · place-data-source-google) · v23.146 ① 카드 해외 줄은 링크 두 개만 · 국내 줄 0 · 맨 위 timeline-data-note 1곳';
@@ -158,11 +158,11 @@ check('⑥ v23.132 라이브·1x 등록 — v23129-live 경로 · _mk-v23129-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.172' && BUILD_TAG === 'v23.172', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.173' && BUILD_TAG === 'v23.173', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.172', pkg.version);
+  ok(pkg.version === '0.8.173', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

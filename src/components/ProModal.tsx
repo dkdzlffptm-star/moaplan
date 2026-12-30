@@ -50,7 +50,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   const [selected, setSelected] = useState('team');
   /* v23.71 ① — 무료 사용자가 팀 패스 결과물(정산 PDF·오프라인 팩) 모양을 먼저 볼 수 있게 샘플 미리보기 모달 */
   const [sampleOpen, setSampleOpen] = useState<'report' | 'offline' | null>(null);
-  /** v23.172 ③ — 05b 안에서 이용약관·개인정보 처리방침으로 바로 열 수 있는 직링크(안내 접이식 안). */
+  /** v23.172 ③ — 05b 안에서 이용약관·개인정보처리방침으로 바로 열 수 있는 직링크(안내 접이식 안). */
   const [legalDoc, setLegalDoc] = useState<'privacy' | 'terms' | null>(null);
   const toast = useToast();
   const tr = useTranslate();
@@ -548,7 +548,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 )}
               </div>
             </div>
-            {/* v23.172 ③ — 05b 안에서 고객센터·이용약관·개인정보 처리방침으로 바로 가는 직링크(Gemini: 05b 내부 직링크 부재). */}
+            {/* v23.172 ③ — 05b 안에서 고객센터·이용약관·개인정보처리방침으로 바로 가는 직링크(Gemini: 05b 내부 직링크 부재).
+               v23.173 ② — 표기를 앱 전체(마이·법적 문서 제목·i18n)와 같은 '개인정보처리방침'으로 통일. */}
             <div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-[12px] font-bold text-brand-700" data-testid="pro-legal-links">
               <button
                 type="button"
@@ -565,9 +566,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 onClick={() => setLegalDoc('privacy')}
                 className="relative inline-flex h-[28px] shrink-0 items-center whitespace-nowrap rounded-lg px-1 underline decoration-[#7FB0F5] decoration-1 underline-offset-2 after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50"
                 data-testid="pro-link-privacy"
-                aria-label={tr('개인정보 처리방침 열기', 'Open the privacy policy')}
+                aria-label={tr('개인정보처리방침 열기', 'Open the privacy policy')}
               >
-                {tr('개인정보 처리방침', 'Privacy')}
+                {tr('개인정보처리방침', 'Privacy')}
               </button>
               <span aria-hidden="true" className="text-ink-faint">·</span>
               <button
@@ -648,7 +649,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다.
           v23.160 ③ — 위쪽 본문이 고정 CTA 띠 경계에서 글자 중간이 수평으로 잘려 보이던 것('정식 출시 후' 절단 · Gemini)을
           띠 바로 위 20px 페이드(−top-5 그라데이션)로 덮는다. 더 내려갈 내용이 있을 때(hasMoreBelow)만 보인다. */}
-      <div className={`sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5 max-[340px]:pb-3 max-[340px]:pt-2 ${hasMoreBelow ? 'before:pointer-events-none before:absolute before:inset-x-0 before:-top-5 before:h-5 max-[340px]:before:-top-2 max-[340px]:before:h-2 before:bg-gradient-to-t before:from-white before:to-transparent before:content-\[\'\']' : ''}`}>
+      <div className={`sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5 max-[340px]:pb-3 max-[340px]:pt-2 ${hasMoreBelow ? 'before:pointer-events-none before:absolute before:inset-x-0 before:-top-5 before:h-5 before:bg-gradient-to-t before:from-white before:to-transparent before:content-\[\'\']' : ''}`}>
         {/* v23.159 ⑤ — 펼친 내용이 화면 아래로 더 이어질 때만 보이는 스크롤 힌트(끝까지 내리면 사라진다).
             본문을 가리지 않도록 고정 CTA 바 안쪽 맨 위에 한 줄로 둔다.
             v23.169 ⑤ — 장식이 아닌 진짜 버튼(pro-scroll-hint) — 누르면 접이식(견본·결제·환불 안내)으로 내려가 초점을 옮긴다. */}
@@ -658,11 +659,11 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               type="button"
               onClick={jumpToTerms}
               aria-controls="pro-terms-accordion"
-              aria-label={tr('견본·환불 안내 펼쳐 보기 — 무료 비교·가격·결제·환불 안내', 'Open samples & refunds — free compare, price, billing and refund details')}
-              className="relative inline-flex items-center gap-0.5 rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft outline-offset-2 max-[340px]:py-[3px] after:absolute after:inset-x-0 after:-top-[7px] after:bottom-0 after:content-['']"
+              aria-label={tr('견본·무료 비교·이용 안내 펼쳐 보기 — 가격·결제·환불 안내', 'Open samples, free compare & details — price, billing and refund details')}
+              className="relative inline-flex max-w-full items-center gap-0.5 whitespace-nowrap rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft outline-offset-2 max-[340px]:py-[3px] after:absolute after:inset-x-0 after:-top-[7px] after:bottom-0 after:content-['']"
               data-testid="pro-scroll-hint"
             >
-              {tr('견본·환불 안내 펼쳐 보기', 'Open samples & refunds')} <span aria-hidden="true">▾</span>
+              <span className="truncate">{tr('견본·무료 비교·이용 안내 펼쳐 보기', 'Open samples, free compare & details')}</span>{' '}<span aria-hidden="true" className="shrink-0">▾</span>
             </button>
           </div>
         )}

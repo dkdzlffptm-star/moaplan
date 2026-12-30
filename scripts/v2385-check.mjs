@@ -224,10 +224,10 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.172 \(v23\.172\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.173 \(v23\.173\)/.test(body?.innerText ?? ''),
       };
     });
-    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.172 (v23.172)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
+    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.173 (v23.173)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
   }
 
   /* ③ 중요 고지 13px — 마이 게스트 경고 본문 */
@@ -355,7 +355,7 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    const twoCols = pay.lis.length === 5 && pay.lis[0].top === pay.lis[1].top && pay.lis[2].top === pay.lis[3].top && pay.lis[4].left === pay.lis[0].left && Math.abs(pay.lis[4].right - pay.lis[1].right) <= 1 && pay.lis.slice(0, 4).every((l) => l.h === pay.lis[0].h) && (pay.lis[0]?.h ?? 0) >= 30 && pay.lis[4].h >= 18; /* v23.172 ③ — 두 줄 칸(h 34) · 포토북도 1열 칸 */
+    const twoCols = pay.lis.length === 5 && pay.lis[0].top === pay.lis[1].top && pay.lis[2].top === pay.lis[3].top && pay.lis[4].left === pay.lis[0].left && Math.abs(pay.lis[4].right - pay.lis[1].right) <= 1 && pay.lis.slice(0, 4).every((l) => l.h === pay.lis[0].h) && (pay.lis[0]?.h ?? 0) >= 30 && pay.lis[4].h >= 18; /* v23.173 ③ — 두 줄 칸(h 34) · 포토북도 1열 칸 */
     const okPay =
       Boolean(pay.unlocks && pay.card && pay.baseline && pay.previews && pay.report && pay.offline) &&
       twoCols &&

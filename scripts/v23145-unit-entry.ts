@@ -95,7 +95,7 @@ check('② 게스트 복원 안내 시트 — v23.146 ②: 진행 알약 0 · �
   return 'progress 알약 0 · steps role=status data-step=2 · 확인 상자 0 · note "누르면 마이로 이동해 파일 선택 창이 바로 열려요." · howto1/2 로 문장 합침';
 });
 
-check('④-b 타임라인 카드 출처 줄 — \'OSM\' 글자 자체가 osmSourceUrl 링크(item-data-source-osm) · v23.146 ① 해외 카드는 \'OSM · 구글맵에서 확인\' 링크만 12px 한 줄 · 새 창·noreferrer·32px급 누름 띠 · title 에 전문 유지', () => {
+check('④-b 타임라인 카드 출처 줄 — \'OSM\' 글자 자체가 osmSourceUrl 링크(item-data-source-osm) · v23.146 ① 해외 카드는 \'OSM · 구글맵에서 열기\' 링크만 12px 한 줄 · 새 창·noreferrer·32px급 누름 띠 · title 에 전문 유지', () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(tl.includes("import { directionsUrl, mapAppUrl, osmSourceUrl } from '../../lib/mapLinks';"), 'TimelineTab import 가 다르다');
   const at = tl.indexOf('data-testid="item-data-source-osm"');
@@ -107,9 +107,9 @@ check('④-b 타임라인 카드 출처 줄 — \'OSM\' 글자 자체가 osmSour
   ok(/OpenStreetMap 원본에서 보기/.test(block), 'aria-label 에 원본 보기 설명이 없다');
   ok(/^\s*OSM\s*$/m.test(block) || />\s*\n\s*OSM\s*\n\s*<\/a>/.test(block), "링크 글자가 'OSM' 이 아니다");
   ok(/tr\('', 'from '\)/.test(block) && /tr\(' · ', ' · '\)/.test(block), '보이는 문구 조각이 다르다');
-  ok(tl.includes('data-testid="item-data-source-google"') && tl.includes("tr('구글맵에서 확인', 'check Google Maps')"), '구글맵 링크가 바뀌었다');
+  ok(tl.includes('data-testid="item-data-source-google"') && tl.includes("tr('구글맵에서 열기', 'open Google Maps')"), '구글맵 링크가 바뀌었다');
   ok(!block.includes("tr(' · 평점 없음 · ', ' · no ratings · ')") && !block.includes("tr(' · 직선거리 추정'"), '카드에 방어 문구가 남았다(v23.146 ①)');
-  ok(tl.includes("tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'"), 'title 전체 문구가 바뀌었다');
+  ok(tl.includes("tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 열기 · 직선거리 추정'"), 'title 전체 문구가 바뀌었다');
   ok(!tl.includes("tr('OSM · 평점 없음 · ', 'from OSM · no ratings · ')"), '옛 통짜 문구가 남았다');
   return "tr('', 'from ') + <a item-data-source-osm>OSM</a> + ' · ' + 구글맵 링크 · 누름 띠 after:-inset-y-2 · title 전문 유지 · 방어 문구는 맨 위 note 로";
 });
@@ -138,8 +138,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.145 (v23.145) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.172$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.172', pkg.version);
+  ok(/^v23\.173$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.173', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23145:unit') && scripts.includes('verify:v23145') && scripts.includes('v23145-live-shots'), 'v23145 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23145:unit'].includes('v23145-unit-entry.ts'), 'unit 엔트리가 다르다');

@@ -1,7 +1,7 @@
 /**
  * v23.98 화면 검증 (데모, 390×844 · 360×800)
  *   ① 지도 하단 각주 대비 — '구간 길찾기는 2곳부터' 12px ink-soft(rgb(78,89,104)) · h≤20 ·
- *      구간 조각이 그 줄 안 · 구글맵에서 보기 36px 같은 줄 · 390/360 한 줄 · 넘침 0
+ *      구간 조각이 그 줄 안 · 구글맵에서 열기 36px 같은 줄 · 390/360 한 줄 · 넘침 0
  *   ② 페이월 — 상단 요약 압축(옵션 카드 h≤100 · 경계 카드 아래 ≤ CTA 위) · 기준 줄
  *      '지금 베타 · 이 기기만' / '출시 후 1명 결제 · 최대 10명' ·
  *      무료 한도 문단 한 문단에 포토북 일정당 30장 · 약관 '지금 (베타)' 에 베타 기간 문장 · 3,900원 1곳 · 390/360
@@ -257,8 +257,8 @@ try {
   });
   const mapFooter = await readMapFooter();
   record(
-    "①-1 390px — 지도 하단 각주 대비 상향 — '구간 길찾기는 2곳부터'(12px ink-soft rgb(78,89,104) · h≤20) · 구간 조각이 그 줄 안 · 옛 문단 0 · 구글맵에서 보기 36px 같은 줄 · 넘침 0",
-    Boolean(mapFooter.detail && mapFooter.limit && mapFooter.ext && mapFooter.toggle && mapFooter.source) && mapFooter.detail?.text === '구간 길찾기는 2곳부터' && mapFooter.detail?.fs === 12 && (mapFooter.detail?.h ?? 99) <= 20 && /rgb\(78, 89, 104\)/.test(mapFooter.detail?.color ?? '') && /rgb\(78, 89, 104\)/.test(mapFooter.limit?.color ?? '') && /rgb\(78, 89, 104\)/.test(mapFooter.foot?.color ?? '') && mapFooter.limit?.text === '구간 길찾기는 2곳부터' && mapFooter.limitInsideDetail === true && mapFooter.oldParagraph === false && /대중교통·운전은 미계산/.test(mapFooter.limit?.title ?? '') && mapFooter.ext?.text === '구글맵에서 보기' && mapFooter.ext?.h === 36 && mapFooter.ext?.top <= mapFooter.detail?.bottom && mapFooter.ext?.bottom >= mapFooter.detail?.top && (mapFooter.foot?.h ?? 999) <= 60 /* v23.126 ③ — 핀 1곳 새 일정에 다음 행동 힌트 한 줄(15px)이 더해져 36+17≈55 */ && mapFooter.pageScrollW <= 390,
+    "①-1 390px — 지도 하단 각주 대비 상향 — '구간 길찾기는 2곳부터'(12px ink-soft rgb(78,89,104) · h≤20) · 구간 조각이 그 줄 안 · 옛 문단 0 · 구글맵에서 열기 36px 같은 줄 · 넘침 0",
+    Boolean(mapFooter.detail && mapFooter.limit && mapFooter.ext && mapFooter.toggle && mapFooter.source) && mapFooter.detail?.text === '구간 길찾기는 2곳부터' && mapFooter.detail?.fs === 12 && (mapFooter.detail?.h ?? 99) <= 20 && /rgb\(78, 89, 104\)/.test(mapFooter.detail?.color ?? '') && /rgb\(78, 89, 104\)/.test(mapFooter.limit?.color ?? '') && /rgb\(78, 89, 104\)/.test(mapFooter.foot?.color ?? '') && mapFooter.limit?.text === '구간 길찾기는 2곳부터' && mapFooter.limitInsideDetail === true && mapFooter.oldParagraph === false && /대중교통·운전은 미계산/.test(mapFooter.limit?.title ?? '') && mapFooter.ext?.text === '구글맵에서 열기' && mapFooter.ext?.h === 36 && mapFooter.ext?.top <= mapFooter.detail?.bottom && mapFooter.ext?.bottom >= mapFooter.detail?.top && (mapFooter.foot?.h ?? 999) <= 60 /* v23.126 ③ — 핀 1곳 새 일정에 다음 행동 힌트 한 줄(15px)이 더해져 36+17≈55 */ && mapFooter.pageScrollW <= 390,
     mapFooter.detail ? `detail "${mapFooter.detail.text}" fs=${mapFooter.detail.fs} ${mapFooter.detail.color} · limit ${mapFooter.limit?.color} · foot ${mapFooter.foot?.color} h=${mapFooter.foot?.h} · ext ${mapFooter.ext?.h}px · note h=${mapFooter.note?.h} · scrollW=${mapFooter.pageScrollW}` : 'map-note-detail 없음',
   );
   await shot(p, '03-map-footer-390');
@@ -414,12 +414,12 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    /* v23.172 ② 계약 갱신 — 배너의 파란 [1 백업 파일 저장] 은 아래 카드와 중복이라 걷고(guest-warn-backup 0),
+    /* v23.173 ② 계약 갱신 — 배너의 파란 [1 백업 파일 저장] 은 아래 카드와 중복이라 걷고(guest-warn-backup 0),
        배너는 카드로 이동하는 44px 흰 보조 버튼(guest-warn-next) + 데모 고지만 둔다. */
     const okWarn = warn.backupInBanner === false && Boolean(warn.next && warn.demoNote) && warn.later === null && warn.next?.text === "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 복원" && (warn.next?.h ?? 0) >= 44 && (warn.next?.h ?? 0) <= 48 /* 390 44px 1줄 · 360 46px 2줄 */ && warn.next?.bg === 'rgb(255, 255, 255)' && (warn.next?.scrollW ?? 999) <= (warn.next?.clientW ?? 0) + 1 && warn.demoNote?.text === '데모에서는 계정 연결이 꺼져 있어요' && warn.demoNote?.fs === 12 && (warn.demoNote?.scrollW ?? 999) <= (warn.demoNote?.clientW ?? 0) + 1 && (warn.demoNote?.top ?? 0) > (warn.next?.bottom ?? 9999) && warn.scrollW <= w;
     record(
       w === 390
-        ? "⑩ 390px — 마이 경고 카드(v23.172 ②): 배너 주 버튼 중복 0(guest-warn-backup 없음) → 카드 이동 보조 버튼(guest-warn-next · 44px 흰 바탕 · '아래 백업·복원 카드에서 — 1 백업 파일 저장 → 2 복원') → 데모 고지 12px · 중복 Google/'나중에' 버튼 0 · 잘림 0 · 넘침 0"
+        ? "⑩ 390px — 마이 경고 카드(v23.173 ②): 배너 주 버튼 중복 0(guest-warn-backup 없음) → 카드 이동 보조 버튼(guest-warn-next · 44px 흰 바탕 · '아래 백업·복원 카드에서 — 1 백업 파일 저장 → 2 복원') → 데모 고지 12px · 중복 Google/'나중에' 버튼 0 · 잘림 0 · 넘침 0"
         : '⑩-b 360px — 마이 경고 카드: 주 버튼 중복 0 · 카드 이동 보조 버튼 44px · 데모 고지 12px 한 줄 · 나중에 0 · 가로 넘침 0',
       okWarn,
       warn.next ? `next "${warn.next.text}" ${warn.next.h}px bg=${warn.next.bg} top=${warn.next.top} · backupInBanner=${warn.backupInBanner} · note "${warn.demoNote?.text}" fs=${warn.demoNote?.fs} · later ${warn.later?.h}px · bannerH=${warn.bannerH} · scrollW=${warn.scrollW}` : '경고 카드 버튼 없음',
@@ -492,10 +492,10 @@ try {
       const col = [lis[0], lis[1]].map((el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
       return { count: lis.length, lastText: (last.innerText ?? '').replace(/\s+/g, ' ').trim(), cells, col, lastH: Math.round(last.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
     });
-    /* v23.172 ② 계약 갱신 — 포토북 행은 전폭 한 줄 가운데 정렬(justify-center gap-1.5 · 좌우 빈 칸 대칭 · 라벨·값 같은 높이 · h 23). */ const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 2 && photoRow.cells.every((c) => c.h <= 18 && c.radius === 0 && c.bg === 'rgba(0, 0, 0, 0)') && (photoRow.cells[0].left - (photoRow.col[0]?.left ?? 0)) >= 20 && Math.abs((photoRow.cells[0].left - (photoRow.col[0]?.left ?? 0)) - ((photoRow.col[1]?.right ?? 0) - photoRow.cells[1].right)) <= 3 && (photoRow.cells[1].left - photoRow.cells[0].right) <= 10 && photoRow.cells[0].right < photoRow.cells[1].left && photoRow.cells[0].text === '포토북 사진 담기' && photoRow.cells[1].text === '30장 → 무제한' && photoRow.lastText === '포토북 사진 담기 30장 → 무제한' && photoRow.lastH === 23 && (photoRow.scrollW ?? 999) <= w;
+    /* v23.173 ② 계약 갱신 — 포토북 행은 전폭 한 줄 가운데 정렬(justify-center gap-1.5 · 좌우 빈 칸 대칭 · 라벨·값 같은 높이 · h 23). */ const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 2 && photoRow.cells.every((c) => c.h <= 18 && c.radius === 0 && c.bg === 'rgba(0, 0, 0, 0)') && (photoRow.cells[0].left - (photoRow.col[0]?.left ?? 0)) >= 20 && Math.abs((photoRow.cells[0].left - (photoRow.col[0]?.left ?? 0)) - ((photoRow.col[1]?.right ?? 0) - photoRow.cells[1].right)) <= 3 && (photoRow.cells[1].left - photoRow.cells[0].right) <= 10 && photoRow.cells[0].right < photoRow.cells[1].left && photoRow.cells[0].text === '포토북 사진 담기' && photoRow.cells[1].text === '30장 → 무제한' && photoRow.lastText === '포토북 사진 담기 30장 → 무제한' && photoRow.lastH === 23 && (photoRow.scrollW ?? 999) <= w;
     record(
       w === 390
-        ? "②-3 390px — '패스에서 열려요' 포토북 행(v23.172 ②): 전폭 한 줄 가운데 정렬(라벨·값 사이 ≤10px · 좌우 빈 칸 대칭 · h 23) · 문구 유지 · 넘침 0"
+        ? "②-3 390px — '패스에서 열려요' 포토북 행(v23.173 ②): 전폭 한 줄 가운데 정렬(라벨·값 사이 ≤10px · 좌우 빈 칸 대칭 · h 23) · 문구 유지 · 넘침 0"
         : '②-3b 360px — 포토북 행 한 칸 정렬 유지 · 가로 넘침 0',
       okPhoto,
       photoRow ? `li ${photoRow.count}개 · cells ${photoRow.cells.map((c) => `"${c.text}" ${c.left}~${c.right} h=${c.h}`).join(' | ')} · col ${photoRow.col.map((c) => c ? `${c.left}~${c.right}` : 'x').join(' / ')} · lastH=${photoRow.lastH} · scrollW=${photoRow.scrollW}` : '포토북 행 없음',

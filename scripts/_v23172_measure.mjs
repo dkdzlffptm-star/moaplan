@@ -1,4 +1,4 @@
-/** v23.172 문구 폭 실측 — 05b 계속 무료 후보 · 06a 구분선 후보 (앱 폰트 그대로) */
+/** v23.173 문구 폭 실측 — 05b 계속 무료 후보 · 06a 구분선 후보 (앱 폰트 그대로) */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
@@ -22,7 +22,7 @@ try {
   await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await p.waitForTimeout(800);
   const out = await p.evaluate(() => {
-    const cands = ["카카오는 새 계정이에요","또는 · Google은 지금 일정 그대로 이어져요","이용약관","개인정보 처리방침","고객센터"];
+    const cands = ["카카오는 새 계정이에요","또는 · Google은 지금 일정 그대로 이어져요","이용약관","개인정보처리방침","고객센터"];
     const span = document.createElement('span');
     span.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:normal';
     document.body.appendChild(span);

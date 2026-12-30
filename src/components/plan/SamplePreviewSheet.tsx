@@ -184,6 +184,14 @@ export function SamplePreviewSheet({
                 '≈ rounds to the nearest ₩1,000 — ¥98,400 × 9.27 = ₩912,168.',
               )}
             </p>
+            {/* v23.173 ④ — 견본의 9.27원이 라이브 환율 칩(예: ¥100 = 818.35원)과 달라 보이던 지적(Gemini)에 대한 설명.
+                견본은 고정 기준 환율로 계산한 예시이고, 실제 정산은 지출을 기록한 날의 환율을 쓴다는 사실을 한 줄로 밝힌다. */}
+            <p className="mt-0.5 px-1 text-[9.5px] leading-relaxed text-ink-mute" data-testid="sample-report-fx-note">
+              {tr(
+                '견본은 기준 환율(1 JPY = 9.27원)로 계산한 예시예요 — 실제 정산은 지출을 기록한 날의 환율을 써요.',
+                'This sample uses a fixed reference rate (1 JPY = 9.27 KRW) — real settlements use the rate on the day each expense was logged.',
+              )}
+            </p>
           </div>
         ) : (
           <div

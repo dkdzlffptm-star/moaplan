@@ -1,6 +1,6 @@
 /**
  * v23.148 라이브 검사(v23.148 회차 — 마이 백업 카드 주 강조 상태별 정리 · 구간 칩 4km/h 추정 첫 구간만 · 공동 보관함 빈 상태 마감) (Vercel 390×844 · 360×800) — 배포본이 0.8.148 (v23.148) 인지 실측하고, 평가용 화면을 촬영한다. (v23.134~ 이하 전체 계약 유지)
- *   v23.134 — ① 07-second-plan-nudge 토스트 1줄 + 하단 칩 줄 바로 위 앵커(anchorAbove) → AI 코스 버튼·칩 겹침 0 ② 06b 복원 완료 배너 임시 .json 정리 팁 한 줄 ③ 해외 장소 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' ④ 360 대역 상단 제목 15px 한 줄 ⑤ 지도 출처 배지 '지도 · 구글/카카오' 한글화 한 줄 여유
+ *   v23.134 — ① 07-second-plan-nudge 토스트 1줄 + 하단 칩 줄 바로 위 앵커(anchorAbove) → AI 코스 버튼·칩 겹침 0 ② 06b 복원 완료 배너 임시 .json 정리 팁 한 줄 ③ 해외 장소 'OSM · 평점 없음 · 구글맵에서 열기 · 직선거리 추정' ④ 360 대역 상단 제목 15px 한 줄 ⑤ 지도 출처 배지 '지도 · 구글/카카오' 한글화 한 줄 여유
  *   v23.126 — ① 05·05i 게스트 시트 색상 다이어트(중립 회색 틴트 · 옛 노랑/초록/파랑 틴트 0 · 포인트 CTA·카카오) ② 05h 상단 '지도 보기' 제거 → [다음 장소 추가] 브랜드 주 버튼 ③ 06a 보관 기간 노트 ink(15.3:1) ④ '구글맵 대체' 탭 aria-disabled·title·대비 실측(5.01:1 · 5.46:1) ⑤ 페이월 CTA '결제 없이 30일 체험 켜기' ⑥ 날씨 정상 카드 캡처(서울 · Open-Meteo 실측)
  *   ① 번들·SW 버전(Vercel · Pages) · 구글맵 데모 키 한도 실측(콘솔·data-map-active)
  *   ② 지도 — 구글맵 회복 시 실화면(03-map-google) · 폴백 시 카드(고지+36px 링크) · 길찾기 한계 한 줄
@@ -1546,8 +1546,8 @@ try {
     await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForTimeout(420);
     rec(
-      "⑤f-6 라이브 장소 카드 출처 줄(v23.146 ①) — 'OSM · 구글맵에서 확인' 링크 두 개만 12px · text-ink-soft rgb(78,89,104) · '구글맵에서 확인' <a> 구글맵 검색 딥링크(버튼 밖 · _blank) · 랜드마크 후속 안내 중에는 summary 와 함께 timeline-data-note 도 잠시 숨김(첫 화면 유지 · 05h 카드 1곳) · 390·360 모두 1줄(h≤18) · 잘림 0(sw ≤ cw) · title 에 전문 · 넘침 0",
-      Boolean(src390 && src360) && src390?.text === 'OSM · 구글맵에서 확인' && src360?.text === 'OSM · 구글맵에서 확인' && src390?.note === '' && src360?.note === '' && src390?.fs === 12 && src360?.fs === 12 && src390?.color === 'rgb(78, 89, 104)' && src360?.color === 'rgb(78, 89, 104)' && src390?.lines === 1 && src360?.lines === 1 && (src390?.h ?? 99) <= 18 && (src360?.h ?? 99) <= 18 && (src390?.sw ?? 9999) <= (src390?.cw ?? 0) + 1 && (src360?.sw ?? 9999) <= (src360?.cw ?? 0) + 1 && /구글맵에서 확인/.test(src390?.title ?? '') && src390?.link?.tag === 'A' && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(src390?.link?.href ?? '') && src390?.link?.target === '_blank' && src390?.link?.text === '구글맵에서 확인' && src390?.link?.inButton === false && (src390?.scrollW ?? 999) <= 390 && (src360?.scrollW ?? 999) <= 360,
+      "⑤f-6 라이브 장소 카드 출처 줄(v23.146 ①) — 'OSM · 구글맵에서 열기' 링크 두 개만 12px · text-ink-soft rgb(78,89,104) · '구글맵에서 열기' <a> 구글맵 검색 딥링크(버튼 밖 · _blank) · 랜드마크 후속 안내 중에는 summary 와 함께 timeline-data-note 도 잠시 숨김(첫 화면 유지 · 05h 카드 1곳) · 390·360 모두 1줄(h≤18) · 잘림 0(sw ≤ cw) · title 에 전문 · 넘침 0",
+      Boolean(src390 && src360) && src390?.text === 'OSM · 구글맵에서 열기' && src360?.text === 'OSM · 구글맵에서 열기' && src390?.note === '' && src360?.note === '' && src390?.fs === 12 && src360?.fs === 12 && src390?.color === 'rgb(78, 89, 104)' && src360?.color === 'rgb(78, 89, 104)' && src390?.lines === 1 && src360?.lines === 1 && (src390?.h ?? 99) <= 18 && (src360?.h ?? 99) <= 18 && (src390?.sw ?? 9999) <= (src390?.cw ?? 0) + 1 && (src360?.sw ?? 9999) <= (src360?.cw ?? 0) + 1 && /구글맵에서 열기/.test(src390?.title ?? '') && src390?.link?.tag === 'A' && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(src390?.link?.href ?? '') && src390?.link?.target === '_blank' && src390?.link?.text === '구글맵에서 열기' && src390?.link?.inButton === false && (src390?.scrollW ?? 999) <= 390 && (src360?.scrollW ?? 999) <= 360,
       src390 ? `390 "${src390.text}" color=${src390.color} h=${src390.h} lines=${src390.lines} link=${src390.link?.tag} ${(src390.link?.href ?? '').slice(0, 56)}… inButton=${src390.link?.inButton} · 360 h=${src360?.h} lines=${src360?.lines} scrollW=${src390.scrollW}/${src360?.scrollW}` : '출처 줄 없음',
     );
     await shot(p, '05h-landmark-followup');
@@ -4176,7 +4176,7 @@ try {
     if (osm) await wp.evaluate(() => document.querySelector('[data-testid="item-data-source-osm"]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
     await wp.waitForTimeout(500);
     await shot(wp, '02-osaka-osm-card-link-v23147');
-    /* v23.146 ① — 해외 타임라인: 맨 위 안내(OSM) + 카드는 'OSM · 구글맵에서 확인' 링크 두 개만 */
+    /* v23.146 ① — 해외 타임라인: 맨 위 안내(OSM) + 카드는 'OSM · 구글맵에서 열기' 링크 두 개만 */
     const osakaNote390 = await wp.evaluate(() => {
       const el = document.querySelector('[data-testid="timeline-data-note"]');
       const srcEls = [...document.querySelectorAll('[data-testid="item-data-source"]')];
@@ -4187,13 +4187,13 @@ try {
       return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), lines: Math.max(1, Math.round(r.height / lh)), fs: parseFloat(cs.fontSize), srcCount: srcEls.length, srcTexts: [...new Set(srcEls.map((x) => (x.innerText ?? '').replace(/\s+/g, ' ').trim()))], cards: document.querySelectorAll('[data-item-id]').length, scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      '⑰-d 라이브 해외 타임라인(v23.146 ①) — 맨 위 timeline-data-note(\'해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정\' · 1줄) · 모든 해외 장소 카드 출처 줄 = \'OSM · 구글맵에서 확인\'(방어 문구 0) · 넘침 0',
-      Boolean(osakaNote390) && osakaNote390.text === '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정' && osakaNote390.fs === 12 && osakaNote390.lines === 1 && osakaNote390.h <= 18 && osakaNote390.cards >= 3 && osakaNote390.srcCount === osakaNote390.cards && osakaNote390.srcTexts.length === 1 && osakaNote390.srcTexts[0] === 'OSM · 구글맵에서 확인' && osakaNote390.scrollW <= 390,
+      '⑰-d 라이브 해외 타임라인(v23.146 ①) — 맨 위 timeline-data-note(\'해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정\' · 1줄) · 모든 해외 장소 카드 출처 줄 = \'OSM · 구글맵에서 열기\'(방어 문구 0) · 넘침 0',
+      Boolean(osakaNote390) && osakaNote390.text === '해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정' && osakaNote390.fs === 12 && osakaNote390.lines === 1 && osakaNote390.h <= 18 && osakaNote390.cards >= 3 && osakaNote390.srcCount === osakaNote390.cards && osakaNote390.srcTexts.length === 1 && osakaNote390.srcTexts[0] === 'OSM · 구글맵에서 열기' && osakaNote390.scrollW <= 390,
       osakaNote390 ? `note "${osakaNote390.text}" h=${osakaNote390.h} lines=${osakaNote390.lines} · src ${osakaNote390.srcCount}/${osakaNote390.cards} = ${JSON.stringify(osakaNote390.srcTexts)} · scrollW=${osakaNote390.scrollW}` : 'timeline-data-note 없음(오사카)',
     );
     rec(
       '⑰-b 라이브 해외 장소 카드 출처 줄 OSM 원본 링크(v23.146 ④) — 출처 글자 \'OSM\' 자체가 openstreetmap.org 좌표 핀 링크(새 창 · rel=noreferrer · aria-label) · 보이는 문구·12px 한 줄 유지 · 넘침 0',
-      Boolean(osm) && osm.tag === 'A' && /^https:\/\/www\.openstreetmap\.org\/\?mlat=-?\d+(\.\d+)?&mlon=-?\d+(\.\d+)?#map=17\//.test(osm.href ?? '') && osm.text === 'OSM' && osm.target === '_blank' && osm.rel === 'noreferrer' && /OpenStreetMap 원본에서 보기/.test(osm.aria ?? '') && osm.line === 'OSM · 구글맵에서 확인' && (osm.h ?? 99) <= 18 && (osm.scrollW ?? 999) <= 390,
+      Boolean(osm) && osm.tag === 'A' && /^https:\/\/www\.openstreetmap\.org\/\?mlat=-?\d+(\.\d+)?&mlon=-?\d+(\.\d+)?#map=17\//.test(osm.href ?? '') && osm.text === 'OSM' && osm.target === '_blank' && osm.rel === 'noreferrer' && /OpenStreetMap 원본에서 보기/.test(osm.aria ?? '') && osm.line === 'OSM · 구글맵에서 열기' && (osm.h ?? 99) <= 18 && (osm.scrollW ?? 999) <= 390,
       osm ? `href=${(osm.href ?? '').slice(0, 72)}… · text "${osm.text}" · line "${osm.line}" · h=${osm.h} · lines=${osm.lines} · aria "${osm.aria}" · target=${osm.target}/${osm.rel} · scrollW=${osm.scrollW}` : 'OSM 카드 링크 없음(오사카 일정 타임라인에서 미발견)',
     );
     await wp.setViewportSize({ width: 360, height: 800 });
@@ -4208,7 +4208,7 @@ try {
     });
     rec(
       '⑰-b2 라이브 360×800 해외 카드 출처 줄 — OSM 링크 포함 한 줄(h ≤ 18 · 12px · truncate 로 넘침 0) · 같은 문구',
-      Boolean(osm360) && osm360.line === 'OSM · 구글맵에서 확인' && osm360.h <= 18 && osm360.fs === 12 && (osm360.scrollW ?? 999) <= 360,
+      Boolean(osm360) && osm360.line === 'OSM · 구글맵에서 열기' && osm360.h <= 18 && osm360.fs === 12 && (osm360.scrollW ?? 999) <= 360,
       osm360 ? `"${osm360.line}" h=${osm360.h} fs=${osm360.fs} right=${osm360.right} scrollW=${osm360.scrollW}` : '360 측정 없음',
     );
     /* v23.148 ① — 라이브 마이 백업 카드: 게스트(백업 파일 저장 전) 저장 주 강조 → 백업 파일 저장 뒤 복원 주 강조 */
