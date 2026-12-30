@@ -305,7 +305,9 @@ export function planDestinationLabel(
      (Gemini: 오사카/일본 오사카 접두어 정규화). 사전에 없거나 나라 전체(국가 단위)면 저장값 그대로. */
   if (getLang() !== 'en') {
     const knownKo = findDestination(raw);
-    if (knownKo && knownKo.city && !knownKo.countryLevel && knownKo.city !== raw) return knownKo.city;
+    /* v23.172 교차리뷰 반영 — 부분 일치로 사용자가 적은 다른 지명이 바뀌지 않도록,
+       저장값이 사전의 공식 라벨('일본 오사카' = label · country + ' ' + city)과 정확히 같을 때만 도시명으로 다듬는다. */
+    if (knownKo && knownKo.city && !knownKo.countryLevel && knownKo.city !== raw && (raw === knownKo.label || raw === `${knownKo.country} ${knownKo.city}`)) return knownKo.city;
     return raw;
   }
   const meta = plan?.destination_meta ?? null;

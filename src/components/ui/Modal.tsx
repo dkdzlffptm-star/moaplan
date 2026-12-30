@@ -10,9 +10,14 @@ interface ModalProps {
   dismissable?: boolean;
   /** v23.163 ② — 320px 초소형 폭에서 페이월 대화상자가 화면을 더 써서 비교표 값 줄까지 보이게 한다(그 밖 모달은 그대로 88dvh). */
   dialogClassName?: string;
+  /**
+   * v23.172 ③ — 이 모달 위에 다른 모달(예: 05b 위의 LegalModal)이 열려 있는 동안,
+   * 아래 모달의 Esc 닫기·Tab 포커스 가둠을 잠시 멈춘다(두 모달이 같은 키를 가로채는 것을 막는다 — 교차리뷰 [상]).
+   */
+  inactive?: boolean;
 }
 
-export function Modal({ open, onClose, children, label, dismissable = true, dialogClassName = '' }: ModalProps) {
+export function Modal({ open, onClose, children, label, dismissable = true, dialogClassName = '', inactive = false }: ModalProps) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -46,7 +51,7 @@ export function Modal({ open, onClose, children, label, dismissable = true, dial
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || inactive) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && dismissable) {
         closeRef.current();
@@ -83,15 +88,15 @@ export function Modal({ open, onClose, children, label, dismissable = true, dial
       document.removeEventListener('keydown', onKey);
       document.body.classList.remove('modal-open');
     };
-  }, [open, dismissable]);
+  }, [open, dismissable, inactive]);
 
   // 안드로이드 뒤로가기 → 이 모달부터 닫기
   useEffect(() => {
-    if (!open) return;
+    if (!open || inactive) return;
     return registerOverlay(() => {
       if (dismissable) closeRef.current();
     });
-  }, [open, dismissable]);
+  }, [open, dismissable, inactive]);
 
   if (!open) return null;
 

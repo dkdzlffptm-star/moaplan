@@ -87,6 +87,8 @@ check("③ 05b — 계속 무료에 투표·준비물 · 공정 사용 고지 ·
   ok(pm.includes("import { LegalModal } from './LegalModal'") && pm.includes('<LegalModal open={legalDoc !== null} docId={legalDoc ?? \'terms\'} onClose={() => setLegalDoc(null)} />'), '05b LegalModal 연결이 없다');
   ok(pm.includes('data-testid="pro-scroll-more"') && pm.includes("tr('아래로 더 내려가요', 'More below')"), "'아래로 더 내려가요' 단서가 없다");
   ok(pm.includes('{hasMoreBelow && hintJumped && ('), 'pro-scroll-more 노출 조건이 다르다');
+  /* v23.172 교차리뷰 반영 — 약관 모달이 위에 있을 때 아래 05b 모달은 Esc·Tab 가둠을 멈춘다(포커스 가둠 충돌 방지). */
+  ok(pm.includes('inactive={legalDoc !== null}') && code('src/components/ui/Modal.tsx').includes('if (!open || inactive) return;'), 'Modal inactive(중첩 모달 키 핸들러 잠금)가 없다');
   ok(pm.includes('data-testid="pro-terms-groups"') && (pm.match(/<li>/g) ?? []).length >= 12, '약관 12불릿이 깨졌다');
   return "무료 목록 6가지(투표·준비물) · 공정 사용 고지 · 직링크 3(약관·개인정보·고객센터) · 아래로 더 내려가요";
 });
@@ -94,13 +96,14 @@ check("③ 05b — 계속 무료에 투표·준비물 · 공정 사용 고지 ·
 /* ④ */
 check("④ 목적지 접두어 정규화 — KO '일본 오사카' → '오사카'(홈·일정 헤더 공통) · '성수동'·'제주' 그대로 · EN 'Osaka, Japan' 그대로", () => {
   const tz = code('src/lib/timezone.ts');
-  ok(tz.includes('const knownKo = findDestination(raw);') && tz.includes('if (knownKo && knownKo.city && !knownKo.countryLevel && knownKo.city !== raw) return knownKo.city;'), 'planDestinationLabel 접두어 정규화가 없다');
+  ok(tz.includes('const knownKo = findDestination(raw);') && tz.includes('(raw === knownKo.label || raw === `${knownKo.country} ${knownKo.city}`)) return knownKo.city;'), 'planDestinationLabel 접두어 정규화(정확 라벨 한정)가 없다');
   setLang('ko');
   ok(planDestinationLabel({ destination: '일본 오사카' }) === '오사카', `일본 오사카 → ${planDestinationLabel({ destination: '일본 오사카' })}`);
   ok(planDestinationLabel({ destination: '오사카' }) === '오사카', '오사카가 그대로가 아니다');
   ok(planDestinationLabel({ destination: '성수동' }) === '성수동', `성수동 → ${planDestinationLabel({ destination: '성수동' })}`);
   ok(planDestinationLabel({ destination: '제주' }) === '제주', '제주가 그대로가 아니다');
   ok(planDestinationLabel({ destination: '프랑스 파리' }) === '파리', `프랑스 파리 → ${planDestinationLabel({ destination: '프랑스 파리' })}`);
+  ok(planDestinationLabel({ destination: '하와이' }) === '하와이', '사전 라벨과 다르게 적은 지명은 그대로여야 한다');
   ok(planDestinationLabel({ destination: '' }) === '', '빈 목적지가 빈 문자열이 아니다');
   setLang('en');
   ok(planDestinationLabel({ destination: '일본 오사카' }) === 'Osaka, Japan', `EN → ${planDestinationLabel({ destination: '일본 오사카' })}`);

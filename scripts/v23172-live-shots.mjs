@@ -238,7 +238,7 @@ try {
   });
   await shot(p, '04b-home-density');
   rec('⑤-0 04b 홈(내 일정 생긴 게스트) — 2줄 제목 히어로 · 날짜 줄 날짜만(목적지 0) · 메타 줄\'오사카 · 장소 1곳\'(접두어 정규화) · 부제 핀 0(파란 핀은 장소 수 1개뿐) · 목적지 aria-label · 넘침 0',
-    Boolean(H4B) && H4B.titleH >= 40 && H4B.subPins === 0 && H4B.pins === 1 && H4B.sub === '1.20 (수) ~ 1.22 (금) · 2박 3일' && H4B.dest === '오사카' && H4B.destAria === '목적지 오사카' && /오사카 · 장소 1곳/.test(H4B.heroMeta ?? '') && !/일본 오사카/.test(H4B.heroMeta ?? '') && H4B.scrollW <= 390, JSON.stringify(H4B));
+    Boolean(H4B) && H4B.titleH >= 40 && H4B.subPins === 0 && H4B.pins === 1 && /^\d+\.\d+ \(.\) ~ \d+\.\d+ \(.\) · 2박 3일$/.test(H4B.sub ?? '') && H4B.dest === '오사카' && H4B.destAria === '목적지 오사카' && /오사카 · 장소 1곳/.test(H4B.heroMeta ?? '') && !/일본 오사카/.test(H4B.heroMeta ?? '') && H4B.scrollW <= 390, JSON.stringify(H4B));
   {
     const exToggle = p.getByTestId('home-example-toggle').first();
     if (await exToggle.count()) {

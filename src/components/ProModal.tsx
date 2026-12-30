@@ -190,7 +190,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   };
 
   return (
-    <Modal open={open} onClose={onClose} dismissable={legalDoc === null} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')} dialogClassName="max-[340px]:max-h-[calc(100dvh-24px)]">
+    <Modal open={open} onClose={onClose} dismissable={legalDoc === null} inactive={legalDoc !== null} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')} dialogClassName="max-[340px]:max-h-[calc(100dvh-24px)]">
       {/* v23.163 ② — 헤더 sticky(-top-5·-mx-5·-mt-5 + pt-5 로 대화상자 p-5 를 그대로 상쇄 → 높이·여백 변화 0).
           스크롤 컨테이너의 sticky 기준은 패딩 박스 안쪽이라 -top-5 여야 대화상자 맨 위(패딩 띠까지) 덮는다.
           약관 펼침 자동 스크롤 뒤에도 닫기(X)가 대화상자 안에 남는다. */}

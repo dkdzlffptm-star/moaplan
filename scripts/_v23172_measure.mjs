@@ -22,7 +22,7 @@ try {
   await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await p.waitForTimeout(800);
   const out = await p.evaluate(() => {
-    const cands = ["라이브·공유·투표·준비물·지도·N빵 정산", "라이브·공유·투표·준비물·지도·N빵", "라이브 공유 투표 준비물 지도 N빵 정산", "공유·투표·준비물·라이브·지도·N빵 정산", "라이브·공유·투표·준비물·지도·정산", "라이브·공유·투표·준비물·N빵·지도", "라이브·공유·투표·준비물·지도·N빵 정산!"];
+    const cands = ["카카오는 새 계정이에요","또는 · Google은 지금 일정 그대로 이어져요","이용약관","개인정보 처리방침","고객센터"];
     const span = document.createElement('span');
     span.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:normal';
     document.body.appendChild(span);
