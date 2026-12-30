@@ -92,7 +92,7 @@ check("③ 04b 홈 게스트 배너 상태 명사화 — '백업 파일 저장 �
   ok(block.includes("tr('백업 파일 저장 전', 'Backup file due')"), "'백업 파일 저장 전 · 0/2' 가 없다");
   ok(!block.includes('1 백업 파일 저장됨') && !block.includes('1 백업 파일 저장 확인 전') && !block.includes('1/2 백업 저장 전'), '옛 동작 중심 문구가 남았다');
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 파일 저장 → 2 로그인 → 3 복원`/.test(hs), '접근성 이름의 다음 단계 안내가 바뀌었다');
-  ok(block.includes("tr('백업 파일 저장', 'Save backup')") && block.includes('data-testid="home-guest-backup-cta"'), '백업 저장 CTA 가 없다');
+  ok(block.includes("tr('백업 파일 저장', 'Save backup file')") && block.includes('data-testid="home-guest-backup-cta"'), '백업 저장 CTA 가 없다');
   const impAt = hs.indexOf('data-testid="home-guest-import-steps"');
   ok(impAt > 0 && hs.slice(impAt, impAt + 900).includes("tr('1 백업 파일 저장됨', '1 Backup file saved')"), '가져오기 카드의 1/2 흐름 토큰이 바뀌었다');
   return "'백업 완료/확인 전/전 (1/2)' 명사형 · aria 다음 단계·가져오기 카드 토큰 유지";

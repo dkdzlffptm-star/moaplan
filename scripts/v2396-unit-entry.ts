@@ -135,7 +135,7 @@ check("⑤ 페이월 '패스에서 열려요' 포토북 행 정렬 통일 — �
   const liAt = pro.indexOf('포토북 사진 담기') >= 0 ? pro.lastIndexOf('<li', pro.indexOf('포토북 사진 담기')) : -1;
   ok(liAt > 0, '포토북 칸 li 가 없다');
   const liBlock = pro.slice(liAt, liAt + 920);
-  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:shrink-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock), '포토북 li 가 v23.167 두 줄 칸(px-1 · 다른 칸과 같은 모양)이 아니다');
+  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:min-w-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock), '포토북 li 가 v23.167 두 줄 칸(px-1 · 다른 칸과 같은 모양)이 아니다');
   ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장 →', '30 →'\)\}<\/span>\{' '\}\s*<span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구가 바뀌었다');
   ok((pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length >= 5, '두 줄 칸 값 줄 수가 모자라다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');

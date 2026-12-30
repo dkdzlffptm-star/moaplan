@@ -132,7 +132,7 @@ check("④ 05-guest-save-sheet 반복 압축(확인 상태에서 마지막 백�
   ok(/data-testid="guest-sheet-backup"/.test(gs) && /백업 파일 다시 저장/.test(gs), '시트 안 다시 저장 주 버튼이 사라졌다');
   ok(/data-testid="guest-sheet-last-backup"/.test(gs), '확인 전 마지막 백업 줄(testid)이 사라졌다');
   const home = code('src/components/HomeScreen.tsx');
-  ok(/data-testid="home-store-footer"[\s\S]{0,200}?<CloudDownload size=\{12\} \/> \{tr\('백업 파일 저장', 'Save backup'\)\}/.test(home), "홈 하단 용어가 '백업 파일 저장' 이 아니다");
+  ok(/data-testid="home-store-footer"[\s\S]{0,200}?<CloudDownload size=\{12\} \/> \{tr\('백업 파일 저장', 'Save backup file'\)\}/.test(home), "홈 하단 용어가 '백업 파일 저장' 이 아니다");
   ok(!/백업 내보내기/.test(home), "홈에 '백업 내보내기'가 남았다");
   ok(/aria-label=\{tr\('백업 파일 저장 — 마이페이지에서'/.test(home), '홈 하단 aria-label 이 바뀌지 않았다');
   const chk = read('scripts/v23154-check.mjs');

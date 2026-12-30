@@ -714,7 +714,7 @@ export function SettingsScreen({
                 >
                   {tr(
                     '1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요',
-                    'Save a 1 backup file first — existing plans move with that file',
+                    '1 Save a backup file first — existing plans move with that file',
                   )}
                 </p>
               )}
@@ -731,7 +731,7 @@ export function SettingsScreen({
                   1
                 </span>
                 <Download size={15} aria-hidden="true" />
-                {backupBusy === 'export' ? tr('백업 만드는 중…', 'Preparing backup…') : tr('백업 파일 저장', 'Save backup')}
+                {backupBusy === 'export' ? tr('백업 만드는 중…', 'Preparing backup…') : tr('백업 파일 저장', 'Save backup file')}
               </button>
               {/* v23.166 ③ — 06a 펼침 배너 ↔ 아래 '백업·복원' 카드 동선 중복 정리(디자인·UI 개편 34탄 · Gemini·GPT).
                   전에는 배너 안에 [2 Google로 로그인] 버튼을 따로 두어 아래 카드의 1→2→3 흐름과 겹쳤고, 카드에 있는 카카오 로그인은
@@ -747,7 +747,7 @@ export function SettingsScreen({
                     card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     card?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
                   }}
-                  className="flex min-h-[32px] w-full items-center justify-center gap-1 px-1 text-center text-[12px] font-bold leading-snug text-[#7A5A12] underline underline-offset-2"
+                  className="flex min-h-[32px] w-full items-center justify-center gap-1 break-keep px-1 text-center text-[12px] font-bold leading-snug text-[#7A5A12] underline underline-offset-2"
                   data-testid="guest-warn-next"
                 >
                   {tr("2 로그인(Google·카카오) → 3 복원은 아래 '백업·복원' 카드에서", "2 sign-in (Google · Kakao) → 3 restore in the 'Backup & restore' card below")}
@@ -996,7 +996,7 @@ export function SettingsScreen({
                   1
                 </span>
                 <Download size={15} aria-hidden="true" />
-                {backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : tr('백업 파일 저장', 'Save backup')}
+                {backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : tr('백업 파일 저장', 'Save backup file')}
               </button>
               {dataMode === 'supabase' ? (
                 <>
@@ -1111,7 +1111,7 @@ export function SettingsScreen({
                 data-testid="me-backup-export"
               >
                 <Download size={15} />
-                {backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : tr('백업 파일 저장', 'Save backup')}
+                {backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : tr('백업 파일 저장', 'Save backup file')}
               </button>
               <button
                 type="button"

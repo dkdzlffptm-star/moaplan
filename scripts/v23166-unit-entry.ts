@@ -89,7 +89,7 @@ check("③ 06a 펼침 배너 — 버튼 '백업 파일 저장' 통일 · 중복 
   const i18n = read('src/lib/i18n.ts');
   const bAt = ss.indexOf('data-testid="guest-warn-backup"');
   const bBlock = ss.slice(bAt - 400, bAt + 500);
-  ok(/tr\('백업 파일 저장', 'Save backup'\)/.test(bBlock), "배너 버튼 라벨이 '백업 파일 저장' 이 아니다");
+  ok(/tr\('백업 파일 저장', 'Save backup file'\)/.test(bBlock), "배너 버튼 라벨이 '백업 파일 저장' 이 아니다");
   ok(!/tr\('백업 저장'/.test(ss), "옛 '백업 저장' 라벨이 남았다");
   ok(!ss.includes('data-testid="guest-link-google"'), '배너 중복 Google 버튼이 남았다');
   ok(!ss.includes('data-testid="guest-warn-later"'), "배너 '나중에' 버튼이 남았다");

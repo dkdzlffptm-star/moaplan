@@ -902,7 +902,7 @@ export function HomeScreen({
               data-testid="home-guest-backup-cta"
               data-next={lastBackupConfirmed ? 'login' : 'backup'}
             >
-              {lastBackupConfirmed ? tr('로그인 · 복원', 'Sign in · restore') : tr('백업 파일 저장', 'Save backup')}
+              {lastBackupConfirmed ? tr('로그인 · 복원', 'Sign in · restore') : tr('백업 파일 저장', 'Save backup file')}
             </span>
             <span className="sr-only" data-testid="home-guest-backup-state">{guestBackupStateText}</span>
           </button>
@@ -969,7 +969,7 @@ export function HomeScreen({
               data-testid="home-guest-import-steps"
             >
               <span className={importBackupDone ? 'text-[#0B6B4F]' : 'text-ink-soft'}>
-                {importBackupDone ? tr('1 백업 파일 저장됨', '1 Backup file saved') : tr('1 백업 파일 저장 전', '1 Save backup file')}
+                {importBackupDone ? tr('1 백업 파일 저장됨', '1 Backup file saved') : tr('1 백업 파일 저장 전', '1 Backup file due')}
               </span>
               <span aria-hidden="true" className="text-ink-faint">→</span>
               <span className="text-[#0B6B4F]">{tr('2 로그인 완료', '2 Signed in')}</span>
@@ -1570,7 +1570,7 @@ export function HomeScreen({
               aria-label={tr('백업 파일 저장 — 마이페이지에서', 'Save a backup file — in My page')}
               data-testid="home-store-footer"
             >
-              <CloudDownload size={12} /> {tr('백업 파일 저장', 'Save backup')}
+              <CloudDownload size={12} /> {tr('백업 파일 저장', 'Save backup file')}
             </button>
             )}
             {/*

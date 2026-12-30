@@ -43,7 +43,7 @@ check('① 05b 5째 칸 — ≥341 justify-center gap-1.5 유지 · ≤340 col-s
   );
   const liAt = pm.indexOf('col-span-2 flex items-baseline');
   const block = pm.slice(liAt - 400, liAt + 1100);
-  ok(/<span className="block truncate font-semibold leading-4 text-ink-soft max-\[340px\]:leading-\[18px\]">\{tr\('포토북 사진 담기', 'Photo book'\)\}<\/span>/.test(block), '5째 칸 라벨이 위 4행과 같은 block truncate(무 shrink-0)가 아니다');
+  ok(/<span className="block min-w-0 truncate font-semibold leading-4 text-ink-soft max-\[340px\]:leading-\[18px\]">\{tr\('포토북 사진 담기', 'Photo book'\)\}<\/span>/.test(block), '5째 칸 라벨이 위 4행과 같은 block truncate + min-w-0(무 shrink-0)가 아니다');
   ok(/<span className="flex items-baseline gap-1 whitespace-nowrap leading-4 max-\[340px\]:mt-0 max-\[340px\]:leading-\[18px\]">/.test(block), '5째 칸 값 줄에 ≤340 mt-0 이 없다');
   /* 위 4행과 같은 분할 클래스 */
   const four = pm.match(/className="px-1 max-\[340px\]:flex max-\[340px\]:items-baseline max-\[340px\]:justify-between max-\[340px\]:gap-1"/g) ?? [];
@@ -74,11 +74,11 @@ check("② 백업 용어 전역 통일 — 행동 '백업 파일 저장' · 완�
   ok(hs.includes("tr('백업 파일 저장됨', 'Backup file saved')"), '04b 상태(완료)가 백업 파일 저장됨 이 아니다');
   ok(hs.includes("tr('백업 파일 저장 확인 전', 'Backup file unconfirmed')"), '04b 상태(확인 전)가 백업 파일 저장 확인 전 이 아니다');
   ok(hs.includes("tr('백업 파일 저장 전', 'Backup file due')"), '04b 상태(전)가 백업 파일 저장 전 이 아니다');
-  ok(hs.includes(": tr('백업 파일 저장', 'Save backup')}"), '04b CTA 가 백업 파일 저장 이 아니다');
+  ok(hs.includes(": tr('백업 파일 저장', 'Save backup file')}"), '04b CTA 가 백업 파일 저장 이 아니다');
   ok(hs.includes("tr('진행 3단계 중 1 백업 파일 저장됨 · 2 로그인 · 3 복원 남음', 'Step 1 of 3 · backup file saved · 2 sign in · 3 restore left')"), '04b 점 aria(완료)가 바뀌었다');
   ok(hs.includes("tr('진행 3단계 중 1 백업 파일 저장 확인 전', 'Step 1 of 3 backup file saved — unconfirmed')"), '04b 점 aria(확인 전)가 바뀌었다');
   ok(hs.includes("· 1 백업 파일 저장 → 2 로그인 → 3 복원`"), '04b aria 기본 흐름이 1 백업 파일 저장 → 이 아니다');
-  ok(hs.includes("{importBackupDone ? tr('1 백업 파일 저장됨', '1 Backup file saved') : tr('1 백업 파일 저장 전', '1 Save backup file')}"), '가져오기 띠 1단계 문구가 바뀌었다');
+  ok(hs.includes("{importBackupDone ? tr('1 백업 파일 저장됨', '1 Backup file saved') : tr('1 백업 파일 저장 전', '1 Backup file due')}"), '가져오기 띠 1단계 문구가 바뀌었다');
 
   /* 05 시트 */
   ok(gs.includes("? tr('1 백업 파일 저장됨', '1 Backup file saved')"), '05 시트 단계 칩(완료)이 백업 파일 저장됨 이 아니다');
@@ -110,10 +110,10 @@ check("③ 06a 펼침 배너 — guest-warn-next 고아 줄 제거 한 줄(\"…
   ok(!ss.includes('이어서 해요'), "고아 줄 '이어서 해요' 가 남았다");
   ok(/getElementById\('me-backup-section'\)/.test(nBlock) && /\.scrollIntoView\(\{ behavior: 'smooth', block: 'center' \}\)/.test(nBlock) && /querySelector<HTMLButtonElement>\('button'\)\?\.focus\(\{ preventScroll: true \}\)/.test(nBlock), '카드로 이동하는 동작·초점 이동이 사라졌다');
   ok(ss.includes("'1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요'"), '로그인 전 안내가 한 줄로 압축되지 않았다');
-  ok(ss.includes("'Save a 1 backup file first — existing plans move with that file'"), '로그인 전 안내 영문이 없다');
+  ok(ss.includes("'1 Save a backup file first — existing plans move with that file'"), '로그인 전 안내 영문이 없다');
   ok(i18n.includes('1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원.') && i18n.includes('1 Save a backup file → 2 sign in (Google · Kakao) → 3 restore.'), '06a 본문 흐름이 1→2→3 이 아니다');
   ok(ss.includes("tr('이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요. 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원. 카카오 로그인은 새 계정으로 시작돼요.'") || i18n.includes('이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요. 1 백업 파일 저장'), '06a 본문 문장이 바뀌었다');
-  ok(ss.includes("tr('백업 파일 저장', 'Save backup')") && /data-testid=\"guest-warn-backup\"/.test(ss), '배너 1단계 버튼이 없다');
+  ok(ss.includes("tr('백업 파일 저장', 'Save backup file')") && /data-testid=\"guest-warn-backup\"/.test(ss), '배너 1단계 버튼이 없다');
   return "guest-warn-next '…카드에서' 한 줄 · '이어서 해요' 0 · 로그인 전 안내 한 줄 · scrollIntoView + focus 유지";
 });
 

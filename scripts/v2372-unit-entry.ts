@@ -146,7 +146,7 @@ check('⑤ 홈 게스트 백업 띠(v23.126 ④ 1줄 슬림) — 아이콘·게�
   /* v23.126 ④ — 한 줄 인라인 띠(3줄 카드 → 1줄): flex items-center · py-1 */
   ok(/flex w-full items-center gap-1 rounded-xl[^"]*px-2\.5 py-1 /.test(block.slice(0, 900)), '한 줄 인라인 띠(flex items-center · py-1)가 아니다');
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요/.test(block), '접근성 이름(아직 백업·마지막 백업)이 없다');
-  const ctaAt = block.indexOf("tr('백업 파일 저장', 'Save backup')");
+  const ctaAt = block.indexOf("tr('백업 파일 저장', 'Save backup file')");
   ok(ctaAt > 0, "한 줄 오른쪽 '백업 파일 저장' CTA 가 없다");
   /* 진행 막대 + 3단계가 한 줄(부모 flex items-center) 안에 나란히 */
   const progAt = block.indexOf('data-testid="home-guest-backup-progress"');

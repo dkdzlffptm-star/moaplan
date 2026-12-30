@@ -138,7 +138,7 @@ check('④ 04b 홈 게스트 백업 배너 슬림화 — 3줄 카드 → 1줄 �
   ok(/<span className="sr-only" data-testid="home-guest-backup-state">\{guestBackupStateText\}<\/span>/.test(block), 'sr-only 상태 문구가 없다');
   ok(/data-testid="home-guest-backup-progress"/.test(block) && /data-testid="home-guest-backup-bar"/.test(block) && /data-testid="home-guest-backup-status"/.test(block), '진행 막대·상태 토큰이 없다');
   for (const word of ['백업 파일 저장됨', '백업 파일 저장 확인 전', '백업 파일 저장 전']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);
-  ok(block.includes("tr('백업 파일 저장', 'Save backup')"), '백업 저장 CTA 가 없다');
+  ok(block.includes("tr('백업 파일 저장', 'Save backup file')"), '백업 저장 CTA 가 없다');
   ok(/const guestBackupStateText = lastBackupAt/.test(hs) && /아직 백업한 적 없어요/.test(hs) && /기기를 바꿔도 이어가요/.test(hs) && /새 기기에서도 이어가요/.test(hs), '상태 문구(마지막 백업/아직 없음)가 사라졌다');
   /* light 변형은 그대로 */
   const lightAt = hs.indexOf('data-variant="light"');

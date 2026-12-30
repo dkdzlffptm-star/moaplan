@@ -126,7 +126,7 @@ check("③ 홈 게스트 백업 띠 다음 행동 — home-guest-backup-cta 가 
   ok(at > 0, 'home-guest-backup-cta 가 없다');
   const block = hs.slice(at - 600, at + 600);
   ok(/data-next=\{lastBackupConfirmed \? 'login' : 'backup'\}/.test(block), "data-next 상태 분기가 없다");
-  ok(/lastBackupConfirmed \? tr\('로그인 · 복원', 'Sign in · restore'\) : tr\('백업 파일 저장', 'Save backup'\)/.test(block), 'CTA 라벨 상태 분기가 아니다');
+  ok(/lastBackupConfirmed \? tr\('로그인 · 복원', 'Sign in · restore'\) : tr\('백업 파일 저장', 'Save backup file'\)/.test(block), 'CTA 라벨 상태 분기가 아니다');
   ok(/1 백업 파일 저장 → 2 로그인 → 3 복원/.test(hs.slice(at - 6000, at + 600)), 'aria-label 3단계 계약이 바뀌었다');
   const bm = code('src/lib/backupMemory.ts');
   ok(/export function isBackupConfirmed/.test(bm) && /moaplan\.backup\.confirmedAt/.test(bm), 'isBackupConfirmed 계약이 없다');

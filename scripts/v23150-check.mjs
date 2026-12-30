@@ -245,7 +245,7 @@ try {
     await p.waitForTimeout(700);
     const src = readFileSync(path.join(ROOT, 'src/components/HomeScreen.tsx'), 'utf8');
     const demoNudge = await p.evaluate(() => Boolean(document.querySelector('[data-testid="home-guest-backup-nudge"]')));
-    const srcOk = /data-next=\{lastBackupConfirmed \? 'login' : 'backup'\}/.test(src) && /lastBackupConfirmed \? tr\('로그인 · 복원', 'Sign in · restore'\) : tr\('백업 파일 저장', 'Save backup'\)/.test(src) && /const guestLive = dataMode !== 'demo' && user\.is_guest;/.test(src);
+    const srcOk = /data-next=\{lastBackupConfirmed \? 'login' : 'backup'\}/.test(src) && /lastBackupConfirmed \? tr\('로그인 · 복원', 'Sign in · restore'\) : tr\('백업 파일 저장', 'Save backup file'\)/.test(src) && /const guestLive = dataMode !== 'demo' && user\.is_guest;/.test(src);
     record('③ 홈 게스트 백업 띠 다음 행동 — 데모 모드 띠 숨김(guestLive=false 설계) · 상태 분기 소스 계약(data-next login/backup · 라벨 로그인·복원/백업 저장) · 실동작은 라이브 검사에서', demoNudge === false && srcOk, `demoNudge=${demoNudge} · srcOk=${srcOk}`);
     await ctx.close();
   }

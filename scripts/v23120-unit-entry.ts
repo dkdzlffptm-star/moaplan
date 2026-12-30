@@ -77,7 +77,7 @@ check("③ 04b 홈 게스트 배너 위계 — [☁ 게스트] 배지 알약 + '
   ok(/<CloudDownload size=\{12\} className="shrink-0" \/>/.test(block), '배지 안 아이콘이 없다');
   ok(block.includes('data-testid="home-guest-backup-cta"'), '백업 저장 CTA 알약(testid)이 없다');
   ok(/rounded-full bg-brand px-2 py-\[3px\] text-\[12px\] font-bold leading-4 text-white/.test(block), "'백업 파일 저장' 버튼이 브랜드 알약이 아니다");
-  ok(block.includes("tr('백업 파일 저장', 'Save backup')"), '백업 저장 CTA 문구가 없다');
+  ok(block.includes("tr('백업 파일 저장', 'Save backup file')"), '백업 저장 CTA 문구가 없다');
   ok(!block.includes('aria-hidden="true" className="text-ink-faint"> → '), '보이는 2단계 흐름(→ 2/2 로그인 → 복원)이 남아 한 줄이 빽빽하다');
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 파일 저장 → 2 로그인 → 3 복원`/.test(block), '다음 단계(2 로그인) 안내가 접근성 이름에 없다');
   for (const word of ['백업 파일 저장됨', '백업 파일 저장 확인 전', '백업 파일 저장 전']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);

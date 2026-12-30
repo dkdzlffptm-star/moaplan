@@ -397,7 +397,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                   v23.167 ① — 2열 전폭(≥341)에서는 가운데 정렬을 유지하되, 1열로 떨어지는 ≤340 에서는 위 4행과 같이
                   좌우 분할(justify-between · gap-1)로 맞춘다 — 320 1열에서 5행만 가운데라 열이 어긋나던 문제(Gemini). */}
               <li className="col-span-2 flex items-baseline justify-center gap-1.5 px-1 max-[340px]:col-span-1 max-[340px]:justify-between max-[340px]:gap-1 min-[341px]:border-t min-[341px]:border-[#EEF1F5] min-[341px]:pt-1.5" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
-                <span className="block truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('포토북 사진 담기', 'Photo book')}</span>
+                <span className="block min-w-0 truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('포토북 사진 담기', 'Photo book')}</span>
                 <span className="flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0 max-[340px]:leading-[18px]">
                   <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>

@@ -102,7 +102,7 @@ check('④ AI 코스·보조 진입점 텍스트 미니멀화 — 빈 일정 AI 
   const aiAt = hs.indexOf('data-testid="home-quick-ai"');
   const aiCard = hs.slice(aiAt, aiAt + 1500);
   ok(!/home\.aiDesc/.test(aiCard), '홈 AI 보조 줄에 설명 문단이 남았다');
-  ok(/tr\('백업 파일 저장', 'Save backup'\)/.test(hs), "홈 하단 버튼 라벨이 '백업 파일 저장'(v23.167 ④ 용어 통일)이 아니다");
+  ok(/tr\('백업 파일 저장', 'Save backup file'\)/.test(hs), "홈 하단 버튼 라벨이 '백업 파일 저장'(v23.167 ④ 용어 통일)이 아니다");
   /* 핵심 행동(첫 장소 추가 48px)과 공개 코스·협업 칩은 그대로. */
   ok(/min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-xl bg-brand px-3 py-3 text-\[14\.5px\] font-extrabold text-white/.test(tl), '첫 장소 추가 48px 버튼이 바뀌었다');
   ok(/data-testid="empty-course-fill"/.test(tl) && /data-testid="empty-invite-chip"/.test(tl) && /data-testid="empty-poll-chip"/.test(tl), '보조·협업 칩이 사라졌다');
