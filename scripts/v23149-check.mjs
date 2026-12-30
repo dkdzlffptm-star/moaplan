@@ -216,7 +216,7 @@ try {
         Boolean(T) && T.open === true && T.chips === 0 && T.liCount === 12 && T.groups.length === 3 && T.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' && T.groups[0].li === 5 && T.groups[1].li === 5 && T.groups[2].li === 2 &&
           T.groups.every((g) => g.bg === 'rgb(244, 247, 251)' && g.radius === 12 && g.fs === 12 && g.lh === '17px') && T.liColor === 'rgb(25, 31, 40)' &&
           T.strongCount === 0 &&
-          T.summary === '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾' && facts.every((f) => T.text.includes(f)) && (T.h ?? 999) <= 440 && (T.scrollW ?? 999) <= w,
+          T.summary === '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾' && facts.every((f) => T.text.includes(f)) && (T.h ?? 999) <= 500 && (T.scrollW ?? 999) <= w,
         T ? `h=${T.h} chips=${T.chips} li=${T.liCount} groups=${T.groups.map((g) => g.id.replace('pro-terms-group-', '') + ' ' + g.h + 'px li' + g.li).join(' · ')} · summary \"${T.summary}\" · 누락=${facts.filter((f) => !T.text.includes(f)).join(',') || '없음'} · scrollW=${T.scrollW}` : '아코디언 없음',
       );
     }

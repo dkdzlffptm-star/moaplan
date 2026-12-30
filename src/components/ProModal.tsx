@@ -97,6 +97,30 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   }, [open]);
 
   /**
+   * v23.169 ⑤ — 320px 접힌 페이월에서 '아래로 더 보기 ▾'는 안내용 장식(aria-hidden div)이었고, 정작 그 아래에 있는
+   * 견본·이용 안내(가격이 아니라 가격·결제·환불 접근) 접이식은 고정 CTA 띠에 가려 보이지도 닿지지도 않았다.
+   * 힌트를 진짜 버튼으로 바꿔, 누르면 대화상자를 접이식까지 내리고 summary 로 초점을 옮긴다(Enter 로 펼침 —
+   * 환불 문구까지 키보드·스크린리더로 한 번에 도달). 스크롤이 끝나면 남은 내용이 없어 힌트는 스스로 사라진다.
+   */
+  const jumpToTerms = () => {
+    const d = accordionRef.current;
+    if (!d) return;
+    const sum = d.querySelector('summary') as HTMLElement | null;
+    const dlg = d.closest('[role="dialog"]') as HTMLElement | null;
+    if (!dlg) {
+      d.scrollIntoView({ block: 'start' });
+      sum?.focus({ preventScroll: true });
+      return;
+    }
+    const delta = d.getBoundingClientRect().top - dlg.getBoundingClientRect().top - 8;
+    const max = dlg.scrollHeight - dlg.clientHeight;
+    const next = Math.max(0, Math.min(max, dlg.scrollTop + delta));
+    /* 스크롤을 먼저 시작하고 초점은 preventScroll 로 옮긴다(iOS VoiceOver 가 초점 이동 때 스크롤을 가로채지 않도록). */
+    dlg.scrollTo({ top: next, behavior: 'smooth' });
+    sum?.focus({ preventScroll: true });
+  };
+
+  /**
    * v23.163 ③ — 약관 접이식을 펼치면 그 안내가 화면 밖으로 이어지며 고정 CTA 띠 바로 위 페이드가
    * '…정해지지 않았어요.' 글줄을 가로지르던 문제(Gemini Pro: 펼침 페이드 절단감)를 없앤다.
    * 펼친 직후 대화상자를 그 접이식이 보이도록 이어서 내려(가능하면 펼친 내용 전체가 고정 띠 위에 들어오게) 보여 준다.
@@ -438,6 +462,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           pro-sample-previews·pro-sample-report·pro-sample-offline·pro-free-basis·pro-pass-paid-box)는 그대로다. */}
       <details
         ref={accordionRef}
+        id="pro-terms-accordion"
         onToggle={onAccordionToggle}
         className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5 max-[340px]:mt-2.5"
         data-testid="pro-terms-accordion"
@@ -521,7 +546,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <li>{tr('일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', 'One plan costs ₩3,900 for 30 days, and it never auto-renews.')}</li>
               <li>{tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</li>
               <li>{tr('총무 1명 결제로 일행 최대 10명이 함께 써요.', 'One treasurer pays and up to 10 people share it.')}</li>
-              <li>{tr('안드로이드는 Google Play에서 결제와 환불을 처리해요.', 'On Android, Google Play handles payment and refunds.')}</li>
+              <li>{tr('안드로이드는 Google Play에서 결제와 환불을 처리해요.', 'On Android, Google Play handles payment and refunds.')}{' '}{tr('아이폰 앱은 App Store 앱 내 결제로 결제하고 환불도 App Store에서 처리해요. 웹은 웹 결제로 결제하고 환불은 고객센터로 요청해요.', 'On the iPhone app, App Store in-app purchase handles payment and refunds. On the web you pay by web checkout and request refunds through the help center.')}</li>
               <li>{tr('청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'You can withdraw within 7 days of purchase.')}</li>
             </ul>
           </div>
@@ -546,15 +571,20 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           띠 바로 위 20px 페이드(−top-5 그라데이션)로 덮는다. 더 내려갈 내용이 있을 때(hasMoreBelow)만 보인다. */}
       <div className={`sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5 max-[340px]:pb-3 max-[340px]:pt-2 ${hasMoreBelow ? 'before:pointer-events-none before:absolute before:inset-x-0 before:-top-5 before:h-5 max-[340px]:before:-top-2 max-[340px]:before:h-2 before:bg-gradient-to-t before:from-white before:to-transparent before:content-\[\'\']' : ''}`}>
         {/* v23.159 ⑤ — 펼친 내용이 화면 아래로 더 이어질 때만 보이는 스크롤 힌트(끝까지 내리면 사라진다).
-            본문을 가리지 않도록 고정 CTA 바 안쪽 맨 위에 한 줄로 둔다. */}
+            본문을 가리지 않도록 고정 CTA 바 안쪽 맨 위에 한 줄로 둔다.
+            v23.169 ⑤ — 장식이 아닌 진짜 버튼(pro-scroll-hint) — 누르면 접이식(견본·결제·환불 안내)으로 내려가 초점을 옮긴다. */}
         {hasMoreBelow && (
-          <div className="-mt-0.5 mb-1 flex justify-center max-[340px]:mb-0.5" aria-hidden="true">
-            <span
-              className="inline-flex items-center gap-0.5 rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft max-[340px]:py-[1px]"
+          <div className="-mt-0.5 mb-1 flex justify-center max-[340px]:mb-0.5">
+            <button
+              type="button"
+              onClick={jumpToTerms}
+              aria-controls="pro-terms-accordion"
+              aria-label={tr('아래로 더 보기 — 견본·무료 비교·이용 안내 (가격·결제·환불)', 'More below — samples · free compare · details (price, billing, refunds)')}
+              className="inline-flex items-center gap-0.5 rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft outline-offset-2 max-[340px]:py-[1px]"
               data-testid="pro-scroll-hint"
             >
               {tr('아래로 더 보기', 'More below')} <span aria-hidden="true">▾</span>
-            </span>
+            </button>
           </div>
         )}
         {!pro && (

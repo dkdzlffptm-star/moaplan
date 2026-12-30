@@ -1,4 +1,4 @@
-/** v23.168 미리 실측 — 05b 320 5째 칸 정렬 · 05b 390 가운데 유지 · 06a 배너(데모) 높이/줄 · 04b light */
+/** v23.169 미리 실측 — 05b 320 5째 칸 정렬 · 05b 390 가운데 유지 · 06a 배너(데모) 높이/줄 · 04b light */
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';

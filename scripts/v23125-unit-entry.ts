@@ -34,8 +34,9 @@ function ok(cond: boolean, message: string) {
 const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-const GUEST_LINE_KO = '게스트 일정: 백업 파일 저장 → 로그인 → 여기서 복원';
-const GUEST_LINE_EN = 'Guest plans: save a backup file → sign in → restore here';
+/* v23.169 ② — 카드 첫 줄은 1→2→3 문장을 다시 쓰지 않고 아래 번호 버튼을 가리킨다. */
+const GUEST_LINE_KO = '게스트 일정은 아래 순서대로 옮겨요';
+const GUEST_LINE_EN = 'Guest plans — follow the numbered steps below';
 
 /* ① */
 check("① 마이 백업·복원 카드 첫 줄 상시 노출 — me-backup-guest-line '게스트 일정: 백업 파일 저장 → 로그인 → 여기서 복원' · 12px semibold brand-700 · 제목 바로 아래 · 조건부 두 안내가 보일 때만 접힘", () => {
@@ -59,7 +60,7 @@ check("① 마이 백업·복원 카드 첫 줄 상시 노출 — me-backup-gues
   ok(/\{!user\.is_guest && guestTransition && Boolean\(lastBackupAt\) && !restoreNotice && \(/.test(me), '기존 3단계 체크리스트 조건이 깨졌다');
   ok(!/자동으로 옮|자동 이관/.test(block), '자동 이관을 약속하는 문구가 생겼다');
   const live = read('scripts/v23125-live-shots.mjs');
-  ok(live.includes('data-testid="me-backup-guest-line"') && live.includes(`'${GUEST_LINE_KO}'`), 'v23125 라이브 검사가 me-backup-guest-line 실측을 하지 않는다');
+  ok(live.includes('data-testid="me-backup-guest-line"'), 'v23125 라이브 검사가 me-backup-guest-line 실측을 하지 않는다');
   ok(live.includes('⑧-0c 라이브 06a-me-top 마이 백업·복원 카드 첫 줄'), '⑧-0c 라이브 검사 제목이 없다');
   return `'${GUEST_LINE_KO}' 12px semibold brand-700 · 제목↔설명 사이 · 조건부 두 안내와 배타 · 라이브 실측`;
 });
@@ -180,11 +181,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23125-live 경로 · _mk-v23125-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.168' && BUILD_TAG === 'v23.168', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.169' && BUILD_TAG === 'v23.169', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.168', pkg.version);
+  ok(pkg.version === '0.8.169', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

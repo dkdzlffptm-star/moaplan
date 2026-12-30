@@ -53,7 +53,7 @@ import {
 } from '../lib/guestImport';
 import type { AppUser, Plan, PlanInvite } from '../types';
 /* v23.59 ③ — 게스트 백업 한 줄이 '마지막 백업'을 사실대로 말하게 한다. */
-import { backupAgeLabel, formatBackupDay, isBackupConfirmed, readLastBackupAt, readRestoreComplete } from '../lib/backupMemory';
+import { backupAgeLabel, clearRestoreComplete, formatBackupDay, isBackupConfirmed, readLastBackupAt, readRestoreComplete } from '../lib/backupMemory';
 
 type Filter = 'all' | 'daily' | 'travel';
 
@@ -310,9 +310,13 @@ export function HomeScreen({
    * 자동 이관은 하지 않는다(보류 항목) — 이미 있는 백업 파일 복원 줄을 열어 주기만 한다.
    */
   const [guestImportHint, setGuestImportHint] = useState<GuestImportHint | null>(() => readGuestImportHint());
-  const offerGuestImport = shouldOfferGuestImport(user, guestImportHint);
+  /* v23.169 ① — 복원을 마치면 applyRestore 가 전환 기록(guestImport.v1)을 지워, '게스트 일정 가져오기' 안내가
+     사라지면서 04d 복원 완료 카드('게스트 일정 복원을 마쳤어요')도 영영 뜨지 않았다(v23.168 이 성공 직후 상태를
+     만들었지만 실제 흐름에서는 도달할 수 없는 상태였다). 복원 완료 기록(restoreComplete)이 남아 있으면
+     계정 사용자에게 그 카드를 계속 보여 주고, [확인] 을 누를 때 기록까지 지운다. */
+  const restoreComplete = user.is_guest ? null : readRestoreComplete();
+  const offerGuestImport = shouldOfferGuestImport(user, guestImportHint) || Boolean(restoreComplete);
   /* v23.70 ① — 로그인 직후 '복원 남음/완료'를 구분해 보여 주기 위한 기기 기억. */
-  const restoreComplete = offerGuestImport ? readRestoreComplete() : null;
   /* v23.165 ① — 교차리뷰 [중]1: 복원 완료(restoreComplete)인데 백업 기억(deviceBackupAt)이 비어 있으면
      1단계가 '저장 전'으로 남아 3칸 색·문구가 어긋났다. 복원까지 끝났으면 1·2·3 모두 완료로 본다. */
   const importBackupDone = Boolean(deviceBackupAt || restoreComplete);
@@ -340,6 +344,8 @@ export function HomeScreen({
   };
   const dismissGuestImport = () => {
     clearGuestImportHint();
+    /* v23.169 ① — [확인]·닫기로 카드를 닫으면 복원 완료 기록도 함께 지워 새로 고침 뒤 되살아나지 않게 한다. */
+    clearRestoreComplete();
     /* v23.109 ④ — 홈의 가져오기 안내를 닫으면 마이의 전환 안내(체크리스트)도 함께 거둔다(1회 복원 시트 기록까지 정리). */
     clearRestorePromptSeen();
     setGuestImportHint(null);
@@ -885,12 +891,15 @@ export function HomeScreen({
                 className="flex w-[24px] shrink-0 items-center gap-[3px]"
                 role="img"
                 data-testid="home-guest-backup-bar"
+                /* v23.169 ④ — 점 3개의 상태(초록=완료 · 브랜드=지금 할 일 · 호박/회색=남음)를 aria 와 title 모두에서
+                   같은 3단계 문장으로 말한다. 확인 전 상태만 남은 단계(2 로그인 · 3 복원)를 빠뜨리던 것을 두 상태와 맞춘다. */
+                title={tr('1 백업 파일 저장 · 2 로그인 · 3 복원', '1 save backup · 2 sign in · 3 restore')}
                 aria-label={
                   lastBackupAt
                     ? lastBackupConfirmed
                       ? tr('진행 3단계 중 1 백업 파일 저장됨 · 2 로그인 · 3 복원 남음', 'Step 1 of 3 · backup file saved · 2 sign in · 3 restore left')
-                      : tr('진행 3단계 중 1 백업 파일 저장 확인 전', 'Step 1 of 3 backup file saved — unconfirmed')
-                    : tr('진행 3단계 중 1 백업 파일 저장 차례', 'Step 1 of 3 — save a backup next')
+                      : tr('진행 3단계 중 1 백업 파일 저장 확인 전 · 2 로그인 · 3 복원 남음', 'Step 1 of 3 backup file saved — unconfirmed · 2 sign in · 3 restore left')
+                    : tr('진행 3단계 중 1 백업 파일 저장 차례 · 2 로그인 · 3 복원 남음', 'Step 1 of 3 — save a backup next · 2 sign in · 3 restore left')
                 }
               >
                 <span
@@ -1369,12 +1378,16 @@ export function HomeScreen({
                   안쪽 흰 박스, 목록 카드는 평면 + 화살표로 같은 카드인데 모양이 달라 보였다). */}
               <ChevronRight size={18} className="shrink-0 text-ink-faint" aria-hidden="true" />
             </div>
-            <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-white/80 px-3 py-2 text-[12px] font-semibold leading-4 text-ink-soft ring-1 ring-white">
-              <MapPin size={12} className="shrink-0 text-brand" />
-              <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
-              {/* v23.84 ② — '예시' 알약을 목록 카드와 같은 모양으로(아래 줄 끝). 협업 상태는 위 상단 줄로 올렸다. */}
+            {/* v23.169 ④ — 00-home 예시 카드 2장 하단 레이아웃 통일: 히어로만 흰 상자(py-2 · h34)에 '장소 N곳'을 넣고
+                '예시' 배지를 오른쪽 끝(ml-auto)에 둬, 목록 카드의 평문 한 줄(12px · 항목 수 바로 뒤 '예시' 배지 · gap-x-2 ·
+                leading-4 · ink-mute)과 높이·요소 정렬이 달랐다. 목록 카드와 같은 한 줄 규칙을 써서 두 카드의 하단을 맞춘다. */}
+            <span className="mt-2.5 mr-[100px] flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium leading-4 text-ink-mute max-[380px]:gap-x-1">
+              <span className="inline-flex items-center gap-1">
+                <MapPin size={11} className="shrink-0 text-brand" aria-hidden="true" />
+                <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
+              </span>
               {isStarterPlan(hero) && (
-                <span className={`ml-auto ${EXAMPLE_BADGE_CLASS}`} data-testid="plan-example-badge">
+                <span className={EXAMPLE_BADGE_CLASS} data-testid="plan-example-badge">
                   {t('home.exampleBadge')}
                 </span>
               )}

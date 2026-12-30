@@ -705,17 +705,9 @@ export function SettingsScreen({
              * 44px 을 유지하면서 파란 주 버튼 중복과 세로 52px 를 덜어 낸다.
              */}
             <div className="mt-2 space-y-1.5" data-testid="guest-warn-actions">
-              {dataMode === 'supabase' && (
-                <p
-                  className="rounded-lg bg-white/70 px-2 py-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
-                  data-testid="guest-warn-login-note"
-                >
-                  {tr(
-                    '1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요',
-                    '1 Save a backup file first — existing plans move with that file',
-                  )}
-                </p>
-              )}
+              {/* v23.169 ② — 06a 펼침 배너 절차 중복 압축: 본문·로그인 전 안내·카드 첫 줄·버튼이 '1 백업 파일 저장 →
+                  2 로그인 → 3 복원'을 4~5번 되풀이했다(Gemini Pro). 배너 아래 이 버튼 한 곳에만 순서를 적고,
+                  카드 첫 줄은 순서를 다시 쓰지 않고 아래 번호 버튼(1·2·3)을 가리키기만 한다. */}
               <button
                 type="button"
                 onClick={() => {
@@ -859,14 +851,11 @@ export function SettingsScreen({
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="text-[13.5px] font-extrabold text-ink">{tr('백업·복원', 'Backup & restore')}</h2>
-              {/* v23.125 ① — 카드 첫 줄: 게스트 일정을 옮기는 순서를 백업 기록과 무관하게 늘 같은 말로 보여 준다. */}
+              {/* v23.125 ① — 카드 첫 줄: 게스트 일정을 옮기는 순서를 백업 기록과 무관하게 늘 같은 말로 보여 준다.
+                  v23.169 ② — 1→2→3 문장을 다시 적지 않고(배너 버튼 한 곳에만) 바로 아래 번호 버튼(1·2·3)을 가리킨다. */}
               {backupGuestLine && (
                 <p className="mt-0.5 break-keep text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-backup-guest-line">
-                  {dataMode === 'demo'
-                    /* v23.160 ④ — 데모에서는 2단계 버튼이 '로그인은 데모에서 꺼져 있어요'를 이미 말한다. 같은 문장을 첫 줄 괄호로
-                       또 쓰던 중복을 걷고, 데모 줄은 '백업 저장 → 여기서 복원'만 남긴다(demo-02 Gemini 지적). */
-                    ? tr('게스트 일정: 백업 파일 저장 → 여기서 복원', 'Guest plans: save a backup file → restore here')
-                    : tr('게스트 일정: 백업 파일 저장 → 로그인 → 여기서 복원', 'Guest plans: save a backup file → sign in → restore here')}
+                  {tr('게스트 일정은 아래 순서대로 옮겨요', 'Guest plans — follow the numbered steps below')}
                 </p>
               )}
               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft">
@@ -1639,7 +1628,7 @@ export function SettingsScreen({
                 },
                 {
                   q: '환불은 어떻게 받나요?',
-                  a: '정식 출시 후에는 Google Play 정책에 따라 구매 후 7일 이내 청약철회가 가능하고, 마이페이지 → 구매 복원에서 결제 내역을 확인할 수 있어요. 그 전까지는 결제가 발생하지 않습니다.',
+                  a: '정식 출시 후에는 결제한 경로가 처리해요 — 안드로이드 앱은 Google Play 정책에 따라 구매 후 7일 이내 청약철회가 가능하고, 아이폰 앱은 App Store 앱 내 결제로 결제·환불하며, 웹은 웹 결제로 결제하고 환불은 고객센터로 요청해요. 마이페이지 → 구매 복원에서 결제 내역을 확인할 수 있어요. 그 전까지는 결제가 발생하지 않습니다.',
                 },
               ]
             : [
@@ -1669,7 +1658,7 @@ export function SettingsScreen({
                 },
                 {
                   q: 'How do refunds work?',
-                  a: 'After the official release you can request a refund within 7 days under Google Play policy, and check purchases in My page → Restore purchase. Nothing is charged before then.',
+                  a: 'After launch, each checkout path handles it — on the Android app you can withdraw within 7 days under Google Play policy; the iPhone app uses App Store in-app purchase for payment and refunds; on the web you pay by web checkout and request refunds through the help center. Check payments in My page → Restore purchase. Nothing is charged before then.',
                 },
               ]
           ).map((item) => (

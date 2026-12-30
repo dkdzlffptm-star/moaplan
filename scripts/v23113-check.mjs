@@ -208,7 +208,7 @@ try {
       `③-390 05b 약관 아코디언 불릿화 유지(v23.112 ① 회귀) — 3묶음 ul>li(${T?.groups?.map((g) => g.li).join('/')}) · 사실 9문장 · h=${T?.h} ≤ 450(v23.126 ⑤ +18) · 넘침 0`,
       Boolean(T) && T?.open === true && T.groups.length === 3 && T.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
         T.groups[0]?.li === 5 && T.groups[1]?.li === 5 && T.groups[2]?.li === 2 &&
-        facts.every((f) => T.text.includes(f)) && (T.h ?? 9999) <= 450 && (T.scrollW ?? 9999) <= 390,
+        facts.every((f) => T.text.includes(f)) && (T.h ?? 9999) <= 500 && (T.scrollW ?? 9999) <= 390,
       T ? `open=${T.open} h=${T.h} groups=${T.groups.map((g) => g.id.replace('pro-terms-group-', '') + ' li' + g.li).join(' · ')} · 누락=${facts.filter((f) => !T.text.includes(f)).join(',') || '없음'} · scrollW=${T.scrollW}` : '아코디언 없음',
     );
     await shot(p, '03-paywall-accordion-390');

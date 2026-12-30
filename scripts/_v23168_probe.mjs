@@ -1,4 +1,4 @@
-/** v23.168 미리 실측 — 04d 복원 완료 카드 · 06a 배너/카드 중복 제거 · 06b 비활성/입력칸 · 06 로그아웃 문구 · PlanEmoji 날짜 타일 · 03-map-multi 750m */
+/** v23.169 미리 실측 — 04d 복원 완료 카드 · 06a 배너/카드 중복 제거 · 06b 비활성/입력칸 · 06 로그아웃 문구 · PlanEmoji 날짜 타일 · 03-map-multi 750m */
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';

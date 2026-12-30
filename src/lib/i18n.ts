@@ -292,8 +292,10 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
        첫 문장을 글자 그대로 맞춘다(06a↔시트 게스트 안내 문구 일치). 390 에서 3줄(63px) 유지. */
     /* v23.163 ③ — 06a 펼침 배너 번호(1/2·2/2)와 카드 단계(1·2·3) 충돌 해소: 카드와 같은 정수 단계로 맞춘다. 첫 문장은 시트 요약과 글자 그대로 유지. */
     /* v23.166 ③ — 버튼 이름을 카드와 같은 '백업 파일 저장'으로, 로그인은 Google·카카오 셌을 밝혀 카카오 누락을 없앤다. */
-    ko: "이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요. 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원. 카카오 로그인은 새 계정으로 시작돼요.",
-    en: "Saved only in a temporary guest account on this phone — clearing history or switching devices erases it. 1 Save a backup file → 2 sign in (Google · Kakao) → 3 restore. Kakao sign-in starts a new account.",
+    /* v23.169 ② — 06a 펼침 배너 절차 중복 압축(Gemini Pro): 본문은 경고 한 문장(게스트 저장 시트 요약과 같은 문장)만 남기고,
+       1→2→3 순서는 배너 아래 카드로 이동하는 버튼 한 곳에만 적는다(카드 버튼 1·2·3 이 행동을 맡는다). */
+    ko: "이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요.",
+    en: "Saved only in a temporary guest account on this phone — clearing history or switching devices erases it.",
   },
   'me.guestWarnCta': { ko: 'Google로 로그인', en: 'Sign in with Google' },
   'me.guestWarnLater': { ko: '나중에', en: 'Later' },

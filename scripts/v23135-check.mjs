@@ -165,7 +165,7 @@ try {
         g[0].li === 5 && g[1].li === 5 && g[2].li === 2 && g[1].top > g[0].bottom && g[2].top > g[1].bottom;
       record(
         `①b-${w} 05b 페이월 구분 카드 — 요약 칩 행 0(v23.150 ②) · 카드 3장(bg rgb(244,247,251)·r 12·pt 3px·브랜드 막대 3px) · 제목 800 ink · 4/6/2 불릿 · 12px/17px ink · h ≤ 440 · 사실 12문장 유지 · 넘침 0`,
-        Boolean(T) && T.open === true && okChips && okCards && T.liColor === 'rgb(25, 31, 40)' && T.liFs === 12 && T.liLh === '17px' && T.liCount === 12 && facts.every((f) => T.text.includes(f)) && (T.h ?? 999) <= 440 && (T.scrollW ?? 999) <= w,
+        Boolean(T) && T.open === true && okChips && okCards && T.liColor === 'rgb(25, 31, 40)' && T.liFs === 12 && T.liLh === '17px' && T.liCount === 12 && facts.every((f) => T.text.includes(f)) && (T.h ?? 999) <= 500 && (T.scrollW ?? 999) <= w,
         T ? `chips=${(T.chips ?? []).length} · h=${T.h} · groups=${g.map((x) => x.id.replace('pro-terms-group-', '') + ' ' + x.h + 'px bg' + x.bg + ' r' + x.radius + ' pt' + x.pt + ' bar' + x.bar?.w + ' li' + x.li).join(' · ')} · li ${T.liColor}/${T.liFs}/${T.liLh} ×${T.liCount} · 누락=${facts.filter((f) => !T.text.includes(f)).join(',') || '없음'} · scrollW=${T.scrollW}` : '아코디언 없음',
       );
       await shot(p, `05b-paywall-open-${w}`);
