@@ -854,6 +854,27 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.168 (0.8.168) — 2026-12-30 12:32 정기 회차 · **디자인·UI 개편 36탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-30 03:32 UTC(12:32 KST) 정기 회차 `runs/20261230T033241Z` · handoff `🎨-모아플랜-디자인-ui-개편-36탄-v23-168` · 사용자 12-26 05:28 · 목표 9.5 · 가중 20/40/40 · 무료·웹 범위 |
+| 기준선 | v23.167(0.8.167) 3자 가중 7.66 · 단순 7.67 · Gemini 7.7 / GPT-6 Luna 8.0 / Haiku 5.5 7.3 · 목표 9.5까지 −1.84 |
+| ① 04d 복원 완료 카드 전환 & 📅→날짜 타일 | **HomeScreen.tsx** — restoreComplete 시 제목 '게스트 일정 복원을 마쳤어요'(EN Guest plans restored) · 완료 본문 · data-restored · [확인](btn-primary · guest-import-done) + [다른 파일 복원](흰 보조 · guest-import-go) · 경로 줄 `{!restoreComplete && …}` + 둘째 조각 whitespace-nowrap · 완료 배경 #F6FCF8/#BFE3D2 · **PlanEmoji**: '📅' → 시작일 '월 / 일' 미니 달력 타일(브랜드 띠 12px '1월' + 20px 숫자 · data-testid plan-date-tile · 목록·히어로·초대 카드) · **NewPlanSheet**: 📅 → CalendarDays 아이콘 |
+| ② 06a 배너 중복 주 버튼 제거 | **SettingsScreen.tsx** — 배너의 guest-warn-backup(파란 주 버튼) 제거 · guest-warn-next → 44px 흰 바탕·앰버 ring 보조 버튼(py-1.5) "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원"(데모 '… → 2 복원') · scrollIntoView+focus 유지 · 데모 고지 아래로 · 실서버 펼침 h **270→234** · btnBottom 729 ≤ navTop 777 · 화면 파란 주 버튼 1개(카드 me-backup-export) |
+| ③ 용어·숫자 통일 | '길 찾기'→'길찾기'(TimelineTab 카드 버튼·aria · DirectionsSheet 제목·aria · mapCopy directionsCardAria) · '항목'→'장소'(i18n home.itemCount '장소 {count}곳' · undoDayMoved · AiPlanModal 담기/되돌리기 · TimelineTab 시간 미정 · PlanScreen 기존 장소) · **geo.straightDistanceText**(1km 미만 100m↑ 10m 반올림 · 0.995km↑ '1.0km' 승격) → RouteMap 상단 '직선 약 753m→750m' = 구간 칩 450+300 |
+| ④ 06b 비활성·입력칸·06 문구 | 비활성 [계속]/[영구 삭제] `disabled:bg-[#F7F8FA] disabled:text-[#64707F] disabled:outline disabled:outline-1 disabled:outline-dashed disabled:outline-offset-[-1px] disabled:outline-[#C9D2DC]`(대비 4.74:1 AA · h 46) · index.css 전역 focus-visible 를 `:is(a, button, summary, [role='button'], [tabindex]:not([tabindex='-1']))` + `:is(input, select, textarea):not(.input)` 로 분리(.input 자체 테두리 단일 표시) · 06 '화면 나가기 — 비밀번호 없어 다시 못 열어요'(EN leave this screen — no password, cannot be reopened) |
+| ⑥ 버전 | `0.8.168 (v23.168)` · SW `moaplan-v23.168` |
+| 구계약 갱신 | 단위 10여 종(v2382·2384·2396·23103·23122·23130·23140·23152·23162~23167) · 화면 11종(v2396~98·23122·23162~23167) · 글자 크기 <12px 금지 계약 유지 위해 날짜 타일 월 띠를 9→12px |
+| 검증 | typecheck · build:demo+verify:directions **26/26** · verify:ui **42/0** · verify:qa **49/0** · 단위 회귀 **134종 실패 0** · 화면 회귀 **132종 132/132** · build:pages:demo+verify:pages **44/0** · prod build+verify:v2334 **13/13** · verify:invite **47/47** · directions:live **17/17**(게스트 204) · **v23168 단위 5/5 · 화면 15/15 · 라이브 51/51**(게스트 204) |
+| 분할 누적 | 단위 **17r9 1,900/1,900**(317×5+315 · seed 0x17a9 · 풀 6,137 · A01 304·A02 124·A03 113·A04 18·A05 569·A06 166·A07 99·A08 64·A09 82·A11 36·A12 39·A13 286 → **18,200/22,437**) · A10 **27r4 180/180**(91+89 · seed 0x27a4 · rls 126·rpc 25·limit 29 · 게스트 3개 204 → **720/1,004**) |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 27r4·라이브 51건·directions:live 게스트 204 → `verify:accounts --sweep` |
+| 배포 | 소스 `c0defee` → 교차리뷰 반영 `c6b6cb6` → Vercel `assets/index-GWVy31uk.js` · gh-pages `assets/index-B8KJfJQH.js` · 둘 다 0.8.168 (v23.168) · SW `moaplan-v23.168` |
+| 교차검증 | Gemini 코드 리뷰(gemini-3.8-flash · 1차 263.6s MAX_TOKENS 2,653자 → 2차 간결 재정리 60.7s 1,581자) — 2건 채택: [중] straightDistanceText 1km 경계('1000m'→'1.0km') · [하] guest-warn-next py-1.5 · 6건 오탐/미채택 판별 |
+| 외부 평가 | Gemini **7.6**(7.7/8.2/7.8/7.6/6.9 · 1차 7.5 → 최종 7.6 · −0.1) · GPT-6 Luna **8.0**(8.2/8.4/8.5/7.7/7.1 · ±0.0) · Claude Haiku 5.5 **7.7**(7.9/8.3/7.9/7.5/6.9 · +0.4) → **공식 가중 7.80**(+0.14) · 단순 **7.77**(+0.10) · 목표 9.5까지 **−1.70** |
+| 다음 후보 | v23.169: ① (Gemini) 04d 데모 보조 컷 '일정 2개'와 필터 '전체 1' 집계 불일치·'공유받음' 카드 정리 · 실서버 로그인 복원 화면 증빙 ② (Gemini) 06a 펼침 화면 1→2→3 절차 4~5회 중복 압축 ③ (Gemini) 05b 정식 결제·환불 안내 iOS·웹 경로 추가 ④ (Gemini) 00-home 예시 카드 2장 하단 레이아웃 통일 · 04b 진행 점 라벨 ⑤ (Gemini·Haiku) 05b-320 '아래로 더 보기 ▾' 견본·환불 접근성 ⑥ (3자) 게스트 자동 이관·실결제·지도 데이터 병목 |
+| 산출물 | `qa-results/external_ai_evaluation_v23168.md` · `.v23168_eval_prompt_b1/b2/text.md(+.pdf)` · `.v23168_eval_gemini(_b1).md`/`_gpt6luna.md`/`_haiku55.md` · `.v23168_review_out.md`/`_out2.md` · `qa-results/v23168-live-1x/`(20장) · `v23168-live/raw/`(24장) · `v23168-live-1x-jpg/`(20장) · `round17b9-c1~c6.json` · `a10-r27b4-c1/c2.json` · `scripts/v23168-*.{ts,mjs}` · `scripts/_mk-v23168-1x.mjs` |
+
 ## v23.167 (0.8.167) — 2026-12-30 09:33 정기 회차 · **디자인·UI 개편 35탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |

@@ -154,8 +154,8 @@ try {
     };
   });
   await shot(p, '00-home');
-  rec('②-0 00-home 날짜 타일·용어 — 하루 일정 카드 썸네일이 📅 대신 시작일 미니 달력(plan-date-tile) · 화면에 📅 0 · 카드 항목 수는 \'장소 N곳\'(옛 \'항목 N개\' 0) · 넘침 0',
-    home.tiles.length >= 1 && /^\d+월 \d+$/.test(home.tiles[0] ?? '') && home.emojiCal === false && home.placeCount >= 1 && home.oldItemCount === false && home.scrollW <= 390,
+  rec('②-0 00-home 용어·날짜 타일 — 카드 항목 수는 \'장소 N곳\'(옛 \'항목 N개\' 0) · 화면에 📅 0 · 라이브 예시 이모지(🍜·🌧️)는 그대로 · 📅→날짜 타일은 하루 일정에서 v23168-check ③ · 04d 로 검증 · 넘침 0',
+    home.emojiCal === false && home.placeCount >= 1 && home.oldItemCount === false && home.scrollW <= 390 && home.tiles.every((t) => /^\d+월 \d+$/.test(t)),
     `tiles=${JSON.stringify(home.tiles)} emojiCal=${home.emojiCal} placeCount=${home.placeCount} oldItem=${home.oldItemCount} scrollW=${home.scrollW}`);
   rec('② 00-home(예시만 있는 첫 방문) — 목적 한 줄 · 샘플 일정 카드 ≥ 1 · 히어로 > 화살표 1 · 예시 토글 \'예시 일정 접기\' · 통계 \'예시 일정 2개\'(data-mode=sample) · 필터 탭 숫자=내 일정(전체 0 · 모임·당일 0 · 여행 0) + 아래 줄 예시 2/1/1개 · 넘침 0',
     /장소 투표 · 지도 · N빵 정산/.test(home.purpose) && home.cards >= 1 && home.heroChev === 1 && home.cardChev === 1 && /^예시 일정 접기$/.test(home.toggle) && home.statMode === 'sample' && /^예시 일정 2개$/.test(home.stats) &&
@@ -571,8 +571,8 @@ try {
       navTop: nav ? Math.round(r(nav).top) : null, vh: window.innerHeight, scrollW: document.documentElement.scrollWidth,
     };
   });
-  rec("⑥-1d 06a 게스트 배너 펼침(실서버) — 배너 안 [1 백업 파일 저장] 중복 0(guest-warn-backup 없음) · guest-warn-next 44px 흰 보조 버튼('아래 백업·복원 카드에서 — 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원') · 로그인 전 안내 한 줄 · 배너+카드 파란 주 버튼 1개(카드 1 백업 파일 저장) · 배너 h ≤ 260 · 카드 첫 버튼이 하단 탭바에 가리지 않음(btnBottom ≤ navTop) · 넘침 0",
-    bannerLive.hasBackupInBanner === false && bannerLive.nextText === "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원" && bannerLive.nextH === 44 && bannerLive.nextBg === 'rgb(255, 255, 255)' &&
+  rec("⑥-1d 06a 게스트 배너 펼침(실서버) — 배너 안 [1 백업 파일 저장] 중복 0(guest-warn-backup 없음) · guest-warn-next 44px+ 흰 보조 버튼(2줄 46px · '아래 백업·복원 카드에서 — 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원') · 로그인 전 안내 한 줄 · 배너+카드 파란 주 버튼 1개(카드 1 백업 파일 저장) · 배너 h ≤ 260 · 카드 첫 버튼이 하단 탭바에 가리지 않음(btnBottom ≤ navTop) · 넘침 0",
+    bannerLive.hasBackupInBanner === false && bannerLive.nextText === "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원" && bannerLive.nextH >= 44 && bannerLive.nextH <= 50 && bannerLive.nextLines <= 2 && bannerLive.nextBg === 'rgb(255, 255, 255)' &&
       bannerLive.noteText === '1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요' && bannerLive.noteLines === 1 &&
       bannerLive.blueBtns === 1 && (bannerLive.h ?? 999) <= 260 && bannerLive.bodyLines === 3 && bannerLive.btnBottom !== null && bannerLive.navTop !== null && bannerLive.btnBottom <= bannerLive.navTop && bannerLive.scrollW <= 390,
     JSON.stringify(bannerLive));
@@ -698,6 +698,7 @@ try {
   if (await p.locator('[role="dialog"] input[type="checkbox"]').count()) { await p.locator('[role="dialog"] input[type="checkbox"]').first().click().catch(() => undefined); await p.waitForTimeout(250); }
   const contL = p.locator('[role="dialog"] button', { hasText: '계속' }).first();
   if (await contL.count()) { await contL.click().catch(() => undefined); await p.waitForTimeout(450); }
+  if (await p.locator('[role="dialog"] input.input').count()) { await p.locator('[role="dialog"] input.input').first().click().catch(() => undefined); await p.waitForTimeout(250); }
   const dmL2a = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     if (!dlg) return null;

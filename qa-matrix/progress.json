@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T03:10:00.000Z",
-  "version": "0.8.167 (v23.167)",
+  "updated_at": "2026-12-30T05:55:00.000Z",
+  "version": "0.8.168 (v23.168)",
   "total": 23441,
   "completed": 23441,
   "passed": 23365,
@@ -7654,7 +7654,7 @@
     },
     "external_eval": {
       "gemini": 7.7,
-      "gpt6_luna": 8.0,
+      "gpt6_luna": 8,
       "haiku55": 7.3,
       "weighted": 7.66,
       "simple": 7.67,
@@ -7673,5 +7673,87 @@
       "sw": "moaplan-v23.167"
     },
     "eval_note": "20장에 가져오기 띠 복원 완료 04d(데모 보조 컷 · 05b-paywall-360-top 대체) 포함 · 3자 7.66(−0.02) — Gemini 7.7(+0.1) · GPT 8.0(−0.2) · Haiku 7.3(+0.1)"
+  },
+  "note_v23168": {
+    "version": "0.8.168 (v23.168)",
+    "at": "2026-12-30T05:55:00.000Z",
+    "summary": "v23.168 디자인·UI 개편 36탄 — ① 04d 복원 완료 카드 상태 전환: 제목 '게스트 일정 복원을 마쳤어요' · 완료 본문 · [확인](btn-primary) 주 + [다른 파일 복원] 흰 보조 · 경로 줄은 복원 전만(둘째 조각 nowrap) · 📅 이모지 → 시작일 '월/일' 미니 달력 타일(PlanEmoji · 목록·히어로·초대 카드 · NewPlanSheet CalendarDays) ② 06a 펼침 배너 파란 [1 백업 파일 저장] 중복 제거 — 44px 흰 보조 버튼 guest-warn-next('아래 백업·복원 카드에서 — 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원' · scrollIntoView+focus) · 카드가 주 버튼 전담 · 배너 h 270→234 · 화면 파란 주 버튼 1개 ③ '길 찾기'→'길찾기' 통일 · 홈 '항목 N개'→'장소 N곳' · straightDistanceText 10m 반올림(753→750m = 450+300 · 1km 경계 '1.0km' 승격) ④ 06b 비활성 점선 테두리 톤(#F7F8FA/#64707F/#C9D2DC dashed · AA 4.74:1) · 전역 focus-visible 에서 .input 제외(입력칸 단일 테두리) · 06 로그아웃 '화면 나가기 — 비밀번호 없어 다시 못 열어요' ⑤ 구계약 갱신(단위 134종 · 화면 132종) · v23168 unit/check/live-shots 신규 · 교차리뷰 2건 채택(6건 오탐 판별)",
+    "unit_round17": {
+      "batch": "r17b9",
+      "size": 1900,
+      "passed": 1900,
+      "failed": 0,
+      "seed": "0x17a9",
+      "cumulative": "18,200/22,437",
+      "chunks": [
+        "round17b9-c1.json",
+        "round17b9-c2.json",
+        "round17b9-c3.json",
+        "round17b9-c4.json",
+        "round17b9-c5.json",
+        "round17b9-c6.json"
+      ],
+      "axes": {
+        "A01": 304,
+        "A02": 124,
+        "A03": 113,
+        "A04": 18,
+        "A05": 569,
+        "A06": 166,
+        "A07": 99,
+        "A08": 64,
+        "A09": 82,
+        "A11": 36,
+        "A12": 39,
+        "A13": 286
+      }
+    },
+    "a10_round27": {
+      "batch": "r27b4",
+      "size": 180,
+      "passed": 180,
+      "failed": 0,
+      "seed": "0x27a4",
+      "cumulative": "720/1,004 (rls 126·rpc 25·limit 29)",
+      "files": [
+        "a10-r27b4-c1.json",
+        "a10-r27b4-c2.json"
+      ],
+      "accounts_cleanup": "게스트 3개 재사용(가입 3회) → delete_my_account 204 → auth.users 7 (보호 7/7) · verify:accounts --sweep"
+    },
+    "checks": {
+      "v23168:unit": "5/5",
+      "verify:v23168": "15/15",
+      "v23168-live-shots": "51/51 (게스트 204)",
+      "screen_regression": "132/132",
+      "unit_regression": "134종 실패 0",
+      "verify:ui": "42/0",
+      "verify:qa": "49/0",
+      "verify:pages": "44/0",
+      "verify:invite": "47/47",
+      "verify:v2334": "13/13",
+      "verify:directions": "26/26",
+      "directions:live": "17/17 (게스트 204)"
+    },
+    "external_eval": {
+      "gemini": 7.6,
+      "gpt6_luna": 8.0,
+      "haiku55": 7.7,
+      "weighted": 7.8,
+      "simple": 7.77,
+      "prev_weighted": 7.66,
+      "gap_to_95": -1.7
+    },
+    "cross_review": {
+      "model": "gemini-3.8-flash (1차 263.6s MAX_TOKENS 2,653자 · 2차 간결 재정리 60.7s 1,581자)",
+      "findings": "채택 2건 — [중] straightDistanceText 1km 경계(0.995~0.999km '1000m'→'1.0km' 승격) · [하] guest-warn-next py-1.5. 오탐/미채택 — RouteMap EN 'Straight ~750m' 관례 · directionsLegAria 이미 '길찾기' · PlanEmoji aria-hidden 중복 · guest-import-go 두 갈래 testid · focus 대상 첫 button 고정 · aria-label 교체 라벨-인-네임 · .input 자체 포커스 표시"
+    },
+    "deploy": {
+      "source": "c6b6cb6",
+      "vercel": "assets/index-GWVy31uk.js",
+      "pages": "assets/index-B8KJfJQH.js",
+      "sw": "moaplan-v23.168"
+    },
+    "eval_note": "20장에 04d 복원 완료(데모 보조 컷) 포함 · 3자 7.80(+0.14) — Gemini 7.6(−0.1) · GPT 8.0(±0.0) · Haiku 7.7(+0.4) · 단순 7.77(+0.10) · 목표까지 −1.70"
   }
 }
