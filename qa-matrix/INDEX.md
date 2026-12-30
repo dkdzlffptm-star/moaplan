@@ -1496,3 +1496,25 @@
 | 배포 | 소스 `61a9358` → main `61a9358` Vercel `assets/index-Bk0S8jXd.js` · gh-pages `assets/index-BxMjgrSy.js` · 둘 다 0.8.172 (v23.172) · SW `moaplan-v23.172` |
 | 다음 후보 | v23.173: ① (Gemini) 05h·03d 밤 아이콘 대비·달 구분 ② (Gemini) 05b-320 펼침 단서 위 줄 반잘림 · 접힘/펼침 헤더 라벨 차이 · '개인정보 처리방침' 표기 통일 ③ (Gemini) 03 외부 지도 링크 문구 통일·무라벨 아이콘·구간 칩 장소명 ④ (Gemini) 05c 견본 환율 9.27 vs 818.35 정합 ⑤ 04d '백업 파일 저장' 구분 설명 ⑥ 단위 18라운드 2차 · A10 28r3 |
 | 산출물 | `qa-results/external_ai_evaluation_v23172.md` · `v23172-live-1x/`(20장) · `v23172-live/raw/`(20장+04d-meta) · `v23172-live-1x-jpg/`(20장) · `.v23172_eval_*` · `.v23172_review_out.md` · `round18b1-c1~c4.json` · `a10-r28b2-c1/c2.json` · `scripts/v23172-unit-entry.ts` · `scripts/v23172-check.mjs` · `scripts/v23172-live-shots.mjs` |
+
+
+## v23.173 (0.8.173) — 2026-12-31 03:06 UTC 새벽 집중 회차 · **디자인·UI 개편 41탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-30 15:32 UTC 정기 회차 `runs/20261230T153241Z` 직후 03:06 KST 새벽 집중 착수 · handoff `🌙-모아플랜-새벽-집중-테스트-v23-173` · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 41탄 · 목표 9.5 · 가중 Gemini 20·GPT 40·Haiku 40 · 무료·웹 범위 |
+| 기준선 | v23.172(0.8.172) 3자 가중 7.36 · 단순 7.40 · Gemini 7.6 / GPT-6 Luna 7.6 / Haiku 5.5 7.0 · 목표 9.5까지 −2.14 |
+| ① 05h·03d 밤 아이콘 대비·달 구분 (Gemini) | `is_day=0` 이면 코드 0/1/2 → 🌙(달) · 이슬비·소나기 51/53/55/80/81 → 🌧️ · `WeatherInfo.night` 추가 · 밤 이모지에 옅은 그림자(대비 보정)·`title '현지 밤'` · 라이브 캡처 현지 04:43 밤·이슬비 → 🌧️(05h 390·360 · 03d '이슬비' 문구 유지) |
+| ② 05b 표기·단서·반잘림 (Gemini) | 05b 직링크 '개인정보처리방침' 통일(aria '개인정보처리방침 열기') · 접힘 단서 라벨 `견본·무료 비교·이용 안내 펼쳐 보기 ▾`(=접이식 헤더 · 320 실측 185×22) · `max-[340px]` 8px 페이드 축소 제거 → 320 도 20px 페이드 · 단서 버튼 `max-w-full whitespace-nowrap`+truncate |
+| ③ 03 지도 문구 통일 · 하단 아이콘 눈글자 (Gemini) | '구글맵에서 확인'·'구글맵에서 보기' → **'구글맵에서 열기'** 하나로(카드 출처 'OSM · 구글맵에서 열기' · 1곳 알약 · PlaceSheet · EN 'Open … in Google Maps') · 동선 알약 '구글맵 길찾기' 유지 · 하단 액션 바 아이콘 버튼 2개에 눈글자 '보관함'·'순서'(9px · aria-hidden · h46 유지) |
+| ④ 05c 견본 고정 기준 환율 설명 (Gemini) | 반올림 주석 아래 한 줄 "견본은 기준 환율(1 JPY = 9.27원)로 계산한 예시예요 — 실제 정산은 지출을 기록한 날의 환율을 써요."(EN '9.27 KRW') — 산술·표기 유지 |
+| ⑤ 04d 홈 하단 구분 설명 (Gemini) | 하단 보조 링크 '백업 파일 저장' → **'백업 파일 저장 · 마이에서'**(`· 마이에서` span) · aria '백업 파일 저장 · 마이에서 — 마이페이지 백업·복원' · title '마이페이지의 백업·복원에서 이 기기의 일정을 JSON 파일로 내보내요' |
+| 교차검증 | `scripts/gemini-ask.mjs` **gemini-3.8-flash** 114.6s STOP 4,628자 6건(폴백 불필요) — **채택 4**(PlaceSheet EN aria 장소명 · ProModal hint nowrap/truncate/max-w-full · 05c EN '9.27 KRW' · TravelBar 밤 그림자 drop-shadow 유틸) · **기각 2**(TravelBar 이모지 aria-hidden — 슬림 띠 유일한 밤 표시 · HomeScreen title/aria 중복 — title 은 JSON 내보내기 설명) |
+| 구계약 갱신 | 단위 139종(버전 리터럴 185파일 + 05b 단서/표기 · 지도 문구 3종 · 05c 주석 · 04d footer 텍스트/aria · 페이드 20px · nightWeatherEmoji(2)=🌙) · 화면 137종 · v23173 unit 6/6 · check 18/18 · live 21/21 |
+| 검증 | typecheck · verify:v23173:unit **6/6** · verify:v23173 **18/18** · verify:directions **26/26** · verify:ui **42/0**(Maps 데모 키 한도 → OSM 폴백) · verify:qa **49/0** · verify:pages **44/0** · prod verify:v2334 **13/13** · verify:invite **47/47**(배포 전 46/47 → 배포 후 재실행) · directions:live **17/17** · 단위 회귀 **139종 실패 0** · 화면 회귀 **137/137** · v23173 라이브 **21/21**(게스트 204 · 1차 16/21는 ④ 🌙 한정 단언 + ⑤ 비동기 로딩 타이밍 플레이크 → 검사만 수정) |
+| 분할 누적 | 단위 **18r2 3,000/3,000**(500×6 · seed 0x18a2 · 18r1 1,900 제외 풀 20,537 · A01 479·A02 196·A03 179·A04 29·A05 897·A06 262·A07 157·A08 102·A09 129·A11 57·A12 62·A13 451 · 앱 결함 0 · 18라운드 누적 **4,900/22,437**) · A10 **28r3 180/180**(91+89 · seed 0x28a3 · rls 125·rpc 26·limit 29 · 게스트 3개 → 204×3 · 28라운드 누적 **540/1,004**) |
+| 외부 평가 (라이브 20장) | Gemini Pro 이미지 20장 **7.6**(0.0 · 1차 10→2차 10 · 1차 메시지 1,147자 ② 뒤 절단 → 후속 903자 · 항목 8.0/8.2/7.9/7.2/6.9) · GPT-6 Luna **7.5**(−0.1 · PDF 284KB · 응답 종합 7.5 vs 항목 평균 7.38) · Haiku 5.5 **6.5**(−0.5 · PDF · 04d 제외 19장 · 7.0/7.3/7.2/6.4/4.8) → **공식 가중 7.12(−0.24)** · 단순 7.20(−0.20) · 목표까지 −2.38 |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 28r3 게스트 204×3 · 라이브 게스트 204×2(1차·2차) · directions:live 게스트 204 → `verify:accounts --sweep` |
+| 배포 | 소스 `498122d` → main `498122d` Vercel `assets/index-D7xdyukI.js` · gh-pages `assets/index-LshXhY91.js` · 둘 다 0.8.173 (v23.173) · SW `moaplan-v23.173` |
+| 다음 후보 | v23.174: ① 05b-320 펼침 페이드 아래 줄 반흐림 잔존 · 공정 고지 줄바꿈 · 390 접힘 헤더 라벨 ② 05c 하단 CTA 윗줄 잘림 · 1 JPY vs ¥100 단위 통일 ③ 05h·03d 밤 비 아이콘 대비(터치 시 밤 표기)·'4° · 예보 밖' 축약·05h/03d 날씨 바 통일 ④ 06a-me-top 하단 불릿 절단 · 03d 토스트 밀착 ⑤ 03-map-multi 하단 패딩 · 구간 칩 장소명(보류) ⑥ 단위 18라운드 3차 · A10 28r4 |
+| 산출물 | `qa-results/external_ai_evaluation_v23173.md` · `v23173-live-1x/`(20장) · `v23173-live/raw/`(20장+04d-meta) · `v23173-live-1x-jpg/`(20장) · `.v23173_eval_*` · `.v23173_review_out.md` · `round18b2-c1~c6.json` · `a10-r28b3-c1/c2.json` · `scripts/v23173-unit-entry.ts` · `scripts/v23173-check.mjs` · `scripts/v23173-live-shots.mjs` · `scripts/_mk-v23173-1x.mjs` · `scripts/_mk-v23173-eval-pdf.mjs` · `scripts/_v23173_04d_shot.mjs` |

@@ -200,13 +200,13 @@ try {
       };
     });
     await shot(p, w === 390 ? '05h-landmark-followup' : '05h-landmark-followup-360');
-    rec(`④-${w} 05h 슬림 띠 — compact=1 · h ≤ 40 · rowH ≤ 28 · cw=sw(${F?.rowCW}/${F?.rowSW}) · 환율 '참고' 배지 · '현재' + '5° · 예보 밖'(가운뎃점이 예보 밖 앞) · 날씨→환율 여백 ${F?.gapFx}px(≥8) · 설명 hidden · 계산기 13px rgb(22,85,186) sw 2.25 · 지구본 해외 안내 · 밤이면 달(🌙)+그림자·title '현지 밤' · 넘침 0`,
+    rec(`④-${w} 05h 슬림 띠 — compact=1 · h ≤ 40 · rowH ≤ 28 · cw=sw(${F?.rowCW}/${F?.rowSW}) · 환율 '참고' 배지 · '현재' + '5° · 예보 밖'(가운뎃점이 예보 밖 앞) · 날씨→환율 여백 ${F?.gapFx}px(≥8) · 설명 hidden · 계산기 13px rgb(22,85,186) sw 2.25 · 지구본 해외 안내 · 밤이면 달·밤아이콘+그림자·title '현지 밤' · 넘침 0`,
       Boolean(F) && F.compact === '1' && (F.h ?? 999) <= 40 && (F.rowH ?? 999) <= 28 && F.rowCW === F.rowSW && F.src?.text === '참고' && F.src?.bg === 'rgb(232, 247, 239)' &&
         F.now?.display !== 'none' && F.now?.text === '현재' && (F.gapFx ?? 0) >= 8 &&
         F.out?.display !== 'none' && /예보 밖/.test(F.out?.text ?? '') && (F.out?.title ?? '').includes('16일 예보 범위 밖') && F.dot?.display !== 'none' && F.dot?.text === '·' && F.dot.right <= F.out.left &&
         F.wtext === 'none' && F.calc?.w === 13 && F.calc?.color === 'rgb(22, 85, 186)' && F.calc?.sw === '2.25' &&
         /현재 .+° · 예보 밖/.test(F.text) && /참고/.test(F.text) && /lucide-earth/.test(F.notice?.icon ?? '') && F.scrollW <= w &&
-        Boolean(F.emoji) && (F.emoji.night === '0' || (F.emoji.night === '1' && F.emoji.text === '🌙' && F.emoji.title === '현지 밤' && /drop-shadow/.test(F.emoji.filter))),
+        Boolean(F.emoji) && (F.emoji.night === '0' || (F.emoji.night === '1' && /^(🌙|🌧️|☁️|⛈️|🌫️|🌨️|❄️)$/.test(F.emoji.text) && F.emoji.title === '현지 밤' && /drop-shadow/.test(F.emoji.filter))),
       JSON.stringify(F));
   }
   await p.setViewportSize({ width: 390, height: 844 });
@@ -231,6 +231,9 @@ try {
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(300);
   /* ⑤-0 04b 홈(내 일정 생긴 게스트) — 2줄 제목 히어로 · 부제 목적지 핀 0 · 장소 수 파란 핀 1개 */
+  /* v23.173 — 일정 불러오기(비동기)가 끝나기 전에 재면 hero 가 없다(타이밍 플레이크) → hero 나올 때까지 최대 12초 기다린다. */
+  for (let i = 0; i < 40; i += 1) { if (await p.getByTestId('home-hero').count()) break; await p.waitForTimeout(300); }
+  await p.waitForTimeout(500);
   const H4B = await p.evaluate(() => {
     const hero = document.querySelector('[data-testid="home-hero"]');
     if (!hero) return null;
@@ -257,9 +260,11 @@ try {
     }
     if (!picked) { const sample = p.getByRole('button', { name: /오사카 2박 3일/ }).last(); if (await sample.count()) await sample.click().catch(() => undefined); }
     await p.waitForTimeout(2500);
+    for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('plan-subtab-map').count()) break; await p.waitForTimeout(400); }
   }
   const tab = p.getByTestId('plan-subtab-map');
   if (await tab.count()) { await tab.click().catch(() => undefined); await p.waitForTimeout(1300); }
+  for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('route-map-title').count()) break; await p.waitForTimeout(400); }
   for (let i = 0; i < 12; i += 1) { if (await p.getByTestId('route-map-title').count()) break; await p.evaluate(() => window.scrollBy(0, 320)); await p.waitForTimeout(300); }
   for (const [w, h] of [[390, 844], [360, 800]]) {
     await p.setViewportSize({ width: w, height: h });
