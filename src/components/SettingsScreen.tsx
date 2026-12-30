@@ -659,7 +659,7 @@ export function SettingsScreen({
         )}
         {user.is_guest && (
           <section
-            className="rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] p-3.5"
+            className="rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] px-3.5 py-3"
             data-testid="guest-save-warning"
             data-collapsed={guestWarnOpen ? 'false' : 'true'}
           >
@@ -680,8 +680,9 @@ export function SettingsScreen({
               </span>
             </button>
             {guestWarnOpen && (
-              <div className="mt-1.5" data-testid="guest-warning-body">
-                <p className="text-[13px] leading-relaxed text-[#7A5A12]/90">{t('me.guestWarnBody')}</p>
+              <div className="mt-1" data-testid="guest-warning-body">
+                {/* v23.167 ③ — 배너 세로 길이 압축: 본문 leading 21→19px(3줄 63→57) · 패딩 py-3 · mt-1/2 — 아래 백업·복원 카드 첫 버튼이 탭바에 가리지 않게. */}
+                <p className="text-[13px] leading-[19px] text-[#7A5A12]/90">{t('me.guestWarnBody')}</p>
               {/*
                * v23.50 ③ — 자동 1회 안내 시트를 닫은 게스트가 **다시 열 방법**을 마이에도 둔다.
                * 이 배너는 접혀 있으면 제목 한 줄만 보이므로, 펼친 본문 끝에 한 줄 링크로 붙인다
@@ -702,7 +703,7 @@ export function SettingsScreen({
              * v23.40: 데모(로컬 백엔드)에서는 연결이 꺼져 있으므로 Google 버튼 대신 이유를 한 줄로 적는다.
              * 1/2 백업 저장은 데모에서도 그대로 동작한다(exportBackup — 마이 백업·복원 카드와 같은 함수).
              */}
-            <div className="mt-2.5 space-y-1.5" data-testid="guest-warn-actions">
+            <div className="mt-2 space-y-1.5" data-testid="guest-warn-actions">
               {/* v23.99 ⑤ — 로그인 직전(마이 › 게스트 경고 카드)에 백업 먼저 안내를 한 줄로 고정한다. */}
               {/* v23.103 ④ — '로그인만으로는 안 옮겨진다'만 말하던 줄에 '기존 일정은 백업 파일로 옮길 수 있어요'라는
                   긍정 경로를 붙여, 로그인 버튼 바로 위에서 늘 같은 안내를 본다(Haiku 5.5). */}
