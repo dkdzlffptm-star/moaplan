@@ -849,8 +849,8 @@ try {
     };
   });
   rec(
-    "⑧-2 라이브 마이 배너 — 3줄 슬림화 · '1/2 백업 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 배너 h ≤ 215",
-    meBannerLive.lines >= 2 && meBannerLive.lines <= 3 && meBannerLive.bodyH <= 66 && /1\/2 백업 저장 → 2\/2 Google 로그인 → 복원/.test(meBannerLive.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(meBannerLive.body) && !/게스트 일정이 사라질/.test(meBannerLive.body) && !/불러오면 이어져요/.test(meBannerLive.body) && !/지금 일정 그대로 이어지고/.test(meBannerLive.body) && meBannerLive.bannerH <= 215,
+    "⑧-2 라이브 마이 배너 — 3줄 슬림화 · '1/2 백업 파일 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 배너 h ≤ 215",
+    meBannerLive.lines >= 2 && meBannerLive.lines <= 3 && meBannerLive.bodyH <= 66 && /1\/2 백업 파일 저장 → 2\/2 Google 로그인 → 복원/.test(meBannerLive.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(meBannerLive.body) && !/게스트 일정이 사라질/.test(meBannerLive.body) && !/불러오면 이어져요/.test(meBannerLive.body) && !/지금 일정 그대로 이어지고/.test(meBannerLive.body) && meBannerLive.bannerH <= 215,
     `본문 ${meBannerLive.lines}줄 h=${meBannerLive.bodyH} · 배너 h=${meBannerLive.bannerH} · "${meBannerLive.body.slice(0, 90)}"`,
   );
   const info = p.getByTestId('me-guest-save-info');
@@ -886,7 +886,7 @@ try {
     };
   });
   const sheet = await readSheetLive();
-  /* v23.87 ② — 백업 확인 전: 로그인 영역은 접힌 details(login-fold) 안이라 Google·카카오 버튼이 화면에 보이지 않고,
+  /* v23.87 ② — 백업 파일 저장 확인 전: 로그인 영역은 접힌 details(login-fold) 안이라 Google·카카오 버튼이 화면에 보이지 않고,
      주 버튼은 '백업 파일로 저장하러 가기' 하나(브랜드 채움)다. 접기를 펼치면 13px 로그인 고지 + outline Google 이 나온다. */
   const foldFirst = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');

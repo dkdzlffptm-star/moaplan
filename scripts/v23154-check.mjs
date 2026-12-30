@@ -1,5 +1,5 @@
 /**
- * v23.166 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
+ * v23.167 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 22탄(무료·웹).
  *   ① 05h 헤더 여행 모드 비행기 토글 시각 분리 — 해외(여행 모드 켜짐): data-on=true · 옅은 브랜드 틴트(bg rgb(238,245,255) · ring brand-200) · 비행기 rgb(22,85,186)
  *      국내(꺼짐): data-on=false · 흰 바탕(rgb(255,255,255)) · 비행기 ink-mute rgb(87,99,114) · role=switch[aria-label=여행 모드] · 70×32 · 목적지 ≥ 240(390)/180(360) · 넘침 0
  *      지도 1곳 알약 '구글맵에서 보기' 아이콘 = ArrowUpRight(lucide-arrow-up-right ↗) · 구간 칩은 CornerUpRight 유지
@@ -7,9 +7,9 @@
  *      약관 불릿 12건 모두 마침표로 끝남 · 360px 상태 띠 점 숨김(max-[380px])으로 좌우 여백 16px 이상 · 12사실 누락 0 · 3,900원 1곳
  *   ③ 06a 마이 백업·복원 카드 — 게스트에게 2단계 자리(데모: 안내 문단 me-backup-login-demo-note · '2단계 로그인은 데모에서 꺼져 있어요')가
  *      1·3단계 그리드 아래 · 하단 불릿 위 · 주 버튼 위계 유지(save 브랜드 채움 · restore brand-50 · data-backup-primary=save) · 카드 bottom ≤ 844
- *   ④ 05 게스트 저장 시트(백업 확인 상태) 압축 — '마지막 백업' 줄 0 · '파일이 없으면 다시 저장' 링크 0 · '파일 저장 확인됨 · 날짜' 1 · 다시 저장 주 버튼 1 · h ≤ 743
+ *   ④ 05 게스트 저장 시트(백업 확인 상태) 압축 — '마지막 백업' 줄 0 · '파일이 없으면 다시 저장' 링크 0 · '백업 파일 저장됨 · 날짜' 1 · 다시 저장 주 버튼 1 · h ≤ 743
  *      04b 홈 하단 용어 '백업 파일 저장'(aria '백업 파일 저장 — 마이페이지에서') · '백업 내보내기' 0 · 32px 이상
- *   ⑤ 마이 버전 0.8.166 (v23.166) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.167 (v23.167) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23154
  */
@@ -345,9 +345,9 @@ try {
     });
     await shot(p, '04-guest-save-sheet-confirmed-390');
     record(
-      "④-390 05 게스트 저장 시트(백업 확인 상태) — '마지막 백업' 줄 0 · '파일이 없으면 다시 저장' 링크 0 · '파일 저장 확인됨 · 날짜' 1 · 다시 저장 주 버튼 1('백업 파일 다시 저장') · 1 백업 저장 완료 칩 · h ≤ 743 · 스크롤 0",
-      Boolean(S) && S.last === null && S.again === null && /파일 저장 확인됨 · /.test(S.confirmed?.text ?? '') && /^백업 파일 다시 저장$/.test(S.backup?.text ?? '') &&
-        /1 백업 저장 완료/.test(S.steps?.text ?? '') && (S.text.match(/파일 저장 확인됨/g) ?? []).length === 1 && (S.text.match(/12월 28일/g) ?? []).length <= 1 &&
+      "④-390 05 게스트 저장 시트(백업 확인 상태) — '마지막 백업' 줄 0 · '파일이 없으면 다시 저장' 링크 0 · '백업 파일 저장됨 · 날짜' 1 · 다시 저장 주 버튼 1('백업 파일 다시 저장') · 1 백업 파일 저장됨 칩 · h ≤ 743 · 스크롤 0",
+      Boolean(S) && S.last === null && S.again === null && /백업 파일 저장됨 · /.test(S.confirmed?.text ?? '') && /^백업 파일 다시 저장$/.test(S.backup?.text ?? '') &&
+        /1 백업 파일 저장됨/.test(S.steps?.text ?? '') && (S.text.match(/백업 파일 저장됨/g) ?? []).length === 2 && (S.text.match(/12월 28일/g) ?? []).length <= 1 &&
         S.dlgH <= 743 && S.scrollH <= S.clientH + 1 && S.scrollW <= 390,
       S ? `dlg ${S.dlgH}px scroll ${S.scrollH}/${S.clientH} · last=${S.last} again=${S.again} · confirmed "${S.confirmed?.text}" · backup "${S.backup?.text}" · 날짜 ${(S.text.match(/12월 28일/g) ?? []).length}회 · scrollW=${S.scrollW}` : '시트 없음',
     );
@@ -390,7 +390,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.166' && PKG_TAG === 'v23.166' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.167' && PKG_TAG === 'v23.167' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -403,5 +403,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.166 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.167 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

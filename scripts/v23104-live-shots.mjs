@@ -1272,8 +1272,8 @@ try {
     };
   });
   rec(
-    "⑧-2 라이브 마이 배너 — 3줄 슬림화 · '1/2 백업 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 배너 h ≤ 320",
-    meBannerLive.lines >= 2 && meBannerLive.lines <= 3 && meBannerLive.bodyH <= 66 && /1\/2 백업 저장 → 2\/2 Google 로그인 → 복원/.test(meBannerLive.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(meBannerLive.body) && !/게스트 일정이 사라질/.test(meBannerLive.body) && !/불러오면 이어져요/.test(meBannerLive.body) && !/지금 일정 그대로 이어지고/.test(meBannerLive.body) && meBannerLive.bannerH <= 320,
+    "⑧-2 라이브 마이 배너 — 3줄 슬림화 · '1/2 백업 파일 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 배너 h ≤ 320",
+    meBannerLive.lines >= 2 && meBannerLive.lines <= 3 && meBannerLive.bodyH <= 66 && /1\/2 백업 파일 저장 → 2\/2 Google 로그인 → 복원/.test(meBannerLive.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(meBannerLive.body) && !/게스트 일정이 사라질/.test(meBannerLive.body) && !/불러오면 이어져요/.test(meBannerLive.body) && !/지금 일정 그대로 이어지고/.test(meBannerLive.body) && meBannerLive.bannerH <= 320,
     `본문 ${meBannerLive.lines}줄 h=${meBannerLive.bodyH} · 배너 h=${meBannerLive.bannerH} · "${meBannerLive.body.slice(0, 90)}"`,
   );
   /* v23.98 ① — 마이 경고 카드 버튼 우선순위를 게스트 저장 시트와 통일(1/2 백업 저장 주 강조 → 2/2 Google 보조) */
@@ -1341,7 +1341,7 @@ try {
     };
   });
   const sheet = await readSheetLive();
-  /* v23.87 ② — 백업 확인 전: 로그인 영역은 접힌 details(login-fold) 안이라 Google·카카오 버튼이 화면에 보이지 않고,
+  /* v23.87 ② — 백업 파일 저장 확인 전: 로그인 영역은 접힌 details(login-fold) 안이라 Google·카카오 버튼이 화면에 보이지 않고,
      주 버튼은 '백업 파일로 저장하러 가기' 하나(브랜드 채움)다. 접기를 펼치면 13px 로그인 고지 + outline Google 이 나온다. */
   const foldFirst = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
@@ -1391,7 +1391,7 @@ try {
   );
   rec(
     "⑦ 라이브 게스트 시트 첫 화면 — 주 버튼 1개(백업: 브랜드 채움 ≥46px · emphasis=primary) + 버튼 아래 상태 줄 0 · 다음 단계 띠 role=status '1단계 — 백업 파일을 먼저 저장해 두세요'(13px) · 1/2 → 2/2 단계 · 경로 한 줄 · 스크롤 0 · h ≤ 743",
-    Boolean(sheet.dlg) && sheet.bar && sheet.count12 === 2 && sheet.count22 === 1 && /^1단계 1\/2 백업 저장 → 2단계 2\/2 로그인 → 복원$/.test(sheet.steps ?? '') && !/1\/2 백업 저장 전/.test(sheet.bodyText ?? '') && !/아직 백업 파일을 받은 적이 없어요/.test(sheet.bodyText ?? '') && sheet.lastBackup === false && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids.length === 2 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && sheet.next?.role === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(23, 95, 214)' && (sheet.backup?.h ?? 0) >= 46 && foldFirst?.backupEmphasis === 'primary' && foldFirst?.statusText === '' && foldFirst?.statusState === null && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && /복원하면 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /마이 › '백업 파일에서 복원'/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
+    Boolean(sheet.dlg) && sheet.bar && sheet.count12 === 2 && sheet.count22 === 1 && /^1단계 1\/2 백업 파일 저장 → 2단계 2\/2 로그인 → 복원$/.test(sheet.steps ?? '') && !/1\/2 백업 저장 전/.test(sheet.bodyText ?? '') && !/아직 백업 파일을 받은 적이 없어요/.test(sheet.bodyText ?? '') && sheet.lastBackup === false && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids.length === 2 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && sheet.next?.role === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(23, 95, 214)' && (sheet.backup?.h ?? 0) >= 46 && foldFirst?.backupEmphasis === 'primary' && foldFirst?.statusText === '' && foldFirst?.statusState === null && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && /복원하면 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /마이 › '백업 파일에서 복원'/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.h} · steps h=${sheet.stepsH} · next step=${sheet.next?.step} fs=${sheet.next?.fs} · backup ${sheet.backup?.w}×${sheet.backup?.h} bg=${sheet.backup?.bg} emphasis=${foldFirst?.backupEmphasis} · status "${foldFirst?.statusText}"(${foldFirst?.statusState}/${foldFirst?.statusFs}px) · scrollH=${sheet.scrollH}/${sheet.clientH}` : '시트 없음',
   );
   /* v23.86 ① — 라이브 게스트 시트 슬림: 핵심 경고 13px 한 블록 + '자세히 보기' 접힘(3단 설명 숨김) */
@@ -1525,8 +1525,8 @@ try {
   await p.waitForTimeout(300);
   const shareGuest = await readLiveShare();
   rec(
-    "⑧-6 라이브 공유 시트 게스트 안내 통합(보조 컷 10-share-guest-transfer) — 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장 '이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 저장 → 2/2 로그인 → 복원' + 32px '백업·복원 안내' · 중복 자동 저장 줄 0 · 넘침 0",
-    Boolean(shareGuest.transfer && shareGuest.reopen && shareGuest.note) && shareGuest.noteInside === true && shareGuest.noteCount === 1 && /^이 기기에만 자동 저장돼요 · 공유 전에 1\/2 백업 저장 → 2\/2 로그인 → 복원$/.test(shareGuest.note?.text ?? '') && shareGuest.reopen?.text === '백업·복원 안내' && (shareGuest.reopen?.h ?? 0) >= 32 && shareGuest.oldLine === false && shareGuest.note?.fs === 12 && shareGuest.note?.color === 'rgb(122, 90, 18)' && shareGuest.scrollW <= 390,
+    "⑧-6 라이브 공유 시트 게스트 안내 통합(보조 컷 10-share-guest-transfer) — 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장 '이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 파일 저장 → 2/2 로그인 → 복원' + 32px '백업·복원 안내' · 중복 자동 저장 줄 0 · 넘침 0",
+    Boolean(shareGuest.transfer && shareGuest.reopen && shareGuest.note) && shareGuest.noteInside === true && shareGuest.noteCount === 1 && /^이 기기에만 자동 저장돼요 · 공유 전에 1\/2 백업 파일 저장 → 2\/2 로그인 → 복원$/.test(shareGuest.note?.text ?? '') && shareGuest.reopen?.text === '백업·복원 안내' && (shareGuest.reopen?.h ?? 0) >= 32 && shareGuest.oldLine === false && shareGuest.note?.fs === 12 && shareGuest.note?.color === 'rgb(122, 90, 18)' && shareGuest.scrollW <= 390,
     shareGuest.transfer ? `transfer "${shareGuest.transfer.text}" · note "${shareGuest.note?.text}" inside=${shareGuest.noteInside} count=${shareGuest.noteCount} fs=${shareGuest.note?.fs} ${shareGuest.note?.color} · reopen ${shareGuest.reopen?.w}×${shareGuest.reopen?.h} · oldLine=${shareGuest.oldLine} · scrollW=${shareGuest.scrollW}` : '공유 시트 게스트 안내 없음',
   );
   await shot(p, '10-share-guest-transfer');

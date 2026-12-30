@@ -1,4 +1,4 @@
-/** v23.166 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 34탄(무료·웹).
+/** v23.167 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 34탄(무료·웹).
  *   ① 05b 390/360 — 대화상자 538 · 5째 칸(포토북) 전폭 가운데 정렬(라벨·값 사이 6px · 좌우 빈 칸 대칭) + >340 머리줄 · 보조문 한 줄 · '계속 무료' 말줄임 0 · 넘침 0
  *   ② 05b 320 — 대화상자 544 · 부제목 둘째 줄이 '팀 패스는 한도 없이'(대시 첫머리 0 · 첫 줄 '링크 하나로 일행과 함께 —') · 보조문 두 줄 · 5행 h18 전부 노출 · 5째 칸 가운데 정렬 · 넘침 0
  *   ③ 06a(데모) 펼침 배너 — '1 백업 파일 저장'(44px · 배지 1 · primary) → 데모 고지 · 중복 Google/나중에 버튼 0 · 높이 ≤ 270
@@ -6,7 +6,7 @@
  *   ⑤ 06b 2단계(예시만) — '…아래에 삭제를 입력해 주세요.'('삭제 를' 공백 0) · 버튼 '게스트 데이터 영구 삭제' 한 줄(390·360·320) · 높이 46
  *   ⑥ 04b 내 일정 1개 만든 뒤 — 홈 백업 띠 점 무리 role=img + aria-label(진행 3단계) · 누름 띠 after ±6px · 06b 1단계가 '내 일정 1개…' + 예시 별도 줄
  *   ⑦ 03-map-multi — 구간 칩 두 줄('1→2 직선 약 …' / '도보 약 …') · 390·360 두 칩 완전 노출 · aria '추정' · 넘침 0
- *   ⑧ 마이 버전 0.8.166 (v23.166) · pageerror 0
+ *   ⑧ 마이 버전 0.8.167 (v23.167) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23166
  */
@@ -246,9 +246,9 @@ try {
   });
   await shot(p, '05-guest-save-sheet-390');
   record(
-    '④ 05 게스트 저장 시트 막대(데모 · 백업 전) — 3칸 · 1칸 지금 rgb(23,95,214) · 2·3칸 남음 rgb(213,219,227) · data-state current/todo/todo · h 6',
+    '④ 05 게스트 저장 시트 막대(데모 · 백업 파일 저장 전) — 3칸 · 1칸 지금 rgb(23,95,214) · 2·3칸 남음 rgb(213,219,227) · data-state current/todo/todo · h 6',
     Boolean(BAR) && BAR.segs.length === 3 && BAR.segs.map((s) => s.seg).join(',') === '1,2,3' && BAR.segs.map((s) => s.state).join(',') === 'current,todo,todo' &&
-      BAR.segs[0].bg === 'rgb(23, 95, 214)' && BAR.segs[1].bg === 'rgb(213, 219, 227)' && BAR.segs[2].bg === 'rgb(213, 219, 227)' && BAR.segs.every((s) => s.h === 6) && /1 백업 저장/.test(BAR.steps),
+      BAR.segs[0].bg === 'rgb(23, 95, 214)' && BAR.segs[1].bg === 'rgb(213, 219, 227)' && BAR.segs[2].bg === 'rgb(213, 219, 227)' && BAR.segs.every((s) => s.h === 6) && /1 백업 파일 저장/.test(BAR.steps),
     BAR ? `segs=${JSON.stringify(BAR.segs)} steps "${BAR.steps}"` : '막대 없음',
   );
   await p.keyboard.press('Escape').catch(() => undefined);
@@ -402,7 +402,7 @@ try {
     };
   });
   await shot(p, '10-home-guest-backup-dots-390');
-  /* v23.166 ④ — 04b 진행 점 띠(home-guest-backup-nudge 전체 띠)는 실서버 게스트 전용이다. 데모에서는 내 일정이 생겨도
+  /* v23.167 ④ — 04b 진행 점 띠(home-guest-backup-nudge 전체 띠)는 실서버 게스트 전용이다. 데모에서는 내 일정이 생겨도
      실서버 띠가 뜨지 않으므로(guestLive = dataMode !== 'demo') 데모 검사는 '띠 없음 + 넘침 0'만 확인하고,
      role=img · aria-label 실측은 v23166-live-shots(⑤-1/⑤-2)가 맡는다. 데모 첫 방문 light 띠는 홈 화면에서 확인한다. */
   record(
@@ -442,13 +442,13 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.166 (v23.166)'));
-  record('⑧ 마이 버전 0.8.166 (v23.166) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.167 (v23.167)'));
+  record('⑧ 마이 버전 0.8.167 (v23.167) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.166 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.167 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

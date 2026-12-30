@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -85,7 +85,7 @@ check("③ 게스트 시트 안내 정리 — 상태 줄 제거 · 다음 단계
   ok(/<span className="sr-only">\{tr\('2단계 ', 'Step 2 '\)\}<\/span>/.test(g), '2단계 칩의 스크린리더 이름이 없다');
   ok(/이제 2단계 — Google로 로그인한 뒤 복원해 주세요\./.test(g), '백업 완료 토스트의 단계 번호가 2단계로 통일되지 않았다');
   ok(!/② Google로 로그인하고 ③ 복원/.test(g), '옛 ②③ 번호가 남았다');
-  ok(/1 백업 저장 완료/.test(g) && /2 로그인/.test(g) && /3 복원/.test(g), '단계 칩 문구가 바뀌었다');
+  ok(/1 백업 파일 저장됨/.test(g) && /2 로그인/.test(g) && /3 복원/.test(g), '단계 칩 문구가 바뀌었다');
   return '상태 줄 0 · next-step role=status · 1단계/2단계 본문 + sr-only 칩 · 토스트 2단계';
 });
 

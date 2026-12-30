@@ -229,7 +229,7 @@ try {
           progress: prog ? { text: (prog.innerText ?? '').replace(/\s+/g, ' ').trim(), step: prog.getAttribute('data-progress'), h: Math.round(prog.getBoundingClientRect().height), t: Math.round(prog.getBoundingClientRect().top), b: Math.round(prog.getBoundingClientRect().bottom), fs: parseFloat(getComputedStyle(prog).fontSize) } : null,
           headline: (document.querySelector('[role="dialog"] h2')?.innerText ?? '').trim(),
           finish: one('guest-sheet-finish'), note: one('guest-sheet-steps-note'), next: one('guest-sheet-next-step'), steps: one('guest-sheet-steps'), path: one('guest-sheet-backup-path'), help: one('guest-sheet-path-help'), backup: one('guest-sheet-backup'),
-          count12: ((dlg?.innerText ?? '').match(/(?:1 백업 저장|2 로그인|3 복원)/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
+          count12: ((dlg?.innerText ?? '').match(/(?:1 백업 파일 저장|2 로그인|3 복원)/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
         };
       });
       record(
@@ -278,9 +278,9 @@ try {
         return { dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, progress: one('guest-restore-progress'), body: one('guest-restore-body'), steps: one('guest-restore-steps'), stepsRole: document.querySelector('[data-testid="guest-restore-steps"]')?.getAttribute('role') ?? null, stepsData: document.querySelector('[data-testid="guest-restore-steps"]')?.getAttribute('data-step') ?? null, check: one('guest-restore-check'), howto: one('guest-restore-howto'), go: one('guest-restore-go'), scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `⑤-${w} 06b-guest-restore-prompt 진행 상태(v23.145 ② 보정) — 제목 아래 알약(guest-restore-progress) 없음 · 단계 칩 한 줄이 role=status·data-step=3(1 백업 저장 완료 → 2 로그인 완료 → 3 복원 남음) · 확인 문장은 howto 2 에(v23.146 ② 별도 상자 0) · 대화상자 ≤ 640 · 넘침 0`,
+        `⑤-${w} 06b-guest-restore-prompt 진행 상태(v23.145 ② 보정) — 제목 아래 알약(guest-restore-progress) 없음 · 단계 칩 한 줄이 role=status·data-step=3(1 백업 파일 저장됨 → 2 로그인 완료 → 3 복원 남음) · 확인 문장은 howto 2 에(v23.146 ② 별도 상자 0) · 대화상자 ≤ 640 · 넘침 0`,
         Boolean(G && G.body && G.steps && G.howto && G.go) && !G.progress && G.check === null && G.stepsRole === 'status' && G.stepsData === '3' && (G.steps?.t ?? 0) >= (G.body?.b ?? 9999) - 1 &&
-          /1 백업 저장 완료 → 2 로그인 완료 → 3 복원 남음/.test(G.steps?.text ?? '') && /홈에 새 일정이 보이면 완료예요/.test(G.howto?.text ?? '') && (G.go?.t ?? 0) >= (G.howto?.b ?? 9999) - 1 &&
+          /1 백업 파일 저장됨 → 2 로그인 완료 → 3 복원 남음/.test(G.steps?.text ?? '') && /홈에 새 일정이 보이면 완료예요/.test(G.howto?.text ?? '') && (G.go?.t ?? 0) >= (G.howto?.b ?? 9999) - 1 &&
           (G.dlgH ?? 9999) <= 640 && (G.scrollW ?? 999) <= w,
         `dlgH=${G.dlgH} · progress ${G.progress ? '있음(FAIL)' : '없음'} · body @${G.body?.t} · steps "${G.steps?.text}" role=${G.stepsRole} data-step=${G.stepsData} · howto @${G.howto?.t}~${G.howto?.b} · go @${G.go?.t} · scrollW=${G.scrollW}`,
       );

@@ -6,7 +6,7 @@
  *   ③ '근거 더 보기' 펼침 배지 밀도 — 배지 문구를 줄이고 `contents` 로 한 줄에 이어 붙인다(접힘 계약 유지)
  *   ④ 빈 일정 CTA 위계 — 1차(장소 추가·AI 10초 코스)만 브랜드 채움, 메모·지도·공개 코스는 보조 칩
  *   ⑤ 팀 패스 상태 문구 — '실결제·자동 전환 없음' 한 곳 + 고지는 금액 안내만(중복 제거)
- *   ⑥ 게스트 백업 3단계 — '백업 저장 → 로그인 → 복원' 한 줄
+ *   ⑥ 게스트 백업 3단계 — '백업 파일 저장 → 로그인 → 복원' 한 줄
  *   ⑦ 무료 원칙·보류 항목 불변 · 신설 검사 3종 등록
  *
  *   npm run verify:v2367:unit
@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -141,12 +141,12 @@ check("⑤ 팀 패스 상태 문구 — '실결제·자동 전환 없음' 한 �
 });
 
 /* ⑥ */
-check("⑥ 게스트 백업 3단계 — '백업 저장 → 로그인 → 복원' 한 줄(기존 시트 계약 유지)", () => {
+check("⑥ 게스트 백업 3단계 — '백업 파일 저장 → 로그인 → 복원' 한 줄(기존 시트 계약 유지)", () => {
   const sheet = code('src/components/GuestSaveSheet.tsx');
   const at = sheet.indexOf('data-testid="guest-sheet-steps"');
   ok(at > 0, '3단계 줄(guest-sheet-steps)이 없다');
   const line = sheet.slice(at - 120, at + 3000); /* v23.70 — 상태 문구가 붙어 길어졌다 */
-  for (const word of ['백업 저장', '로그인', '복원']) ok(line.includes(word), `3단계에 '${word}' 가 없다`);
+  for (const word of ['백업 파일 저장', '로그인', '복원']) ok(line.includes(word), `3단계에 '${word}' 가 없다`);
   ok(/→/.test(line), '단계 사이 화살표가 없다');
   ok(/flex flex-wrap items-center/.test(line), '3단계가 한 줄 흐름으로 배치되지 않았다');
   /* v23.143 ② — '자세히 보기'(3단 설명)가 맨 아래로 내려가 steps 앞에 있지는 않다. 단계 줄은 안전 섹션 안·마지막 백업·확인 버튼 앞에 그대로. */
@@ -155,7 +155,7 @@ check("⑥ 게스트 백업 3단계 — '백업 저장 → 로그인 → 복원'
   for (const keep of ['data-testid="guest-sheet-backup-confirm"', 'data-testid="guest-sheet-backup-confirmed"', 'data-testid="guest-sheet-last-backup"', 'data-testid="guest-sheet-login-note"', 'data-testid="guest-sheet-backup"', 'data-testid="guest-save-sheet"']) {
     ok(sheet.includes(keep), `${keep} 계약이 사라졌다`);
   }
-  return '1 백업 저장 → 2 로그인 → 3 복원 (한 줄) · 기존 시트 testid 유지';
+  return '1 백업 파일 저장 → 2 로그인 → 3 복원 (한 줄) · 기존 시트 testid 유지';
 });
 
 /* ⑦ */

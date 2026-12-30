@@ -12,7 +12,7 @@
  *      home-example-group / home-example-toggle · AI 코스 카드 뒤에 예시 묶음 · isStarterPlan 분리
  *   ⑥ 03c 지도 메타 아코디언 펼침 높이 절감 — map-meta-body mt-1 · 배지 gap-0.5/px-1.5 py-0 ·
  *      근거 상자 py-[1px] leading-[15px] · 기본 줄 mt-0.5
- *   ⑦ 게스트 이전 안내 재노출 — 공유 시트 share-guest-transfer(백업 전/후 상태 문구) + 32px share-store-reopen(백업·복원 안내) ·
+ *   ⑦ 게스트 이전 안내 재노출 — 공유 시트 share-guest-transfer(백업 파일 저장 전/후 상태 문구) + 32px share-store-reopen(백업·복원 안내) ·
  *      share-store-note 12px ink-soft · 마이 게스트 경고 카드 guest-warn-login-note(로그인 전 백업)
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -140,16 +140,16 @@ check('⑥ 03c 지도 메타 아코디언 펼침 높이 절감 — map-meta-body
 });
 
 /* ⑦ */
-check("⑦ 게스트 이전 안내 재노출 — 공유 시트 share-guest-transfer(백업 전/후 문구) + 32px '백업·복원 안내' · 마이 guest-warn-login-note", () => {
+check("⑦ 게스트 이전 안내 재노출 — 공유 시트 share-guest-transfer(백업 파일 저장 전/후 문구) + 32px '백업·복원 안내' · 마이 guest-warn-login-note", () => {
   const ps = code('src/components/plan/PlanScreen.tsx');
   ok(/const guestBackupAt = user\.is_guest \? readLastBackupAt\(\) : null;/.test(ps), '공유 시트 백업 상태를 읽지 않는다');
   ok(/data-testid="share-guest-transfer"/.test(ps), 'share-guest-transfer 안내 상자가 없다');
-  ok(/이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원/.test(ps) && /1 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요/.test(ps), '백업 전/후 상태 문구가 없다');
+  ok(/이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원/.test(ps) && /1 백업 파일 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요/.test(ps), '백업 파일 저장 전/후 상태 문구가 없다');
   ok(/inline-flex min-h-\[32px\] shrink-0 items-center gap-0\.5 rounded-full bg-white px-2\.5 text-\[12px\] font-bold text-brand ring-1 ring-brand-200 active:bg-brand-50"[\s\S]*?data-testid="share-store-reopen"/.test(ps), '공유 시트 재진입 버튼이 32px 로 바뀌지 않았다');
   ok(/flex min-w-0 flex-1 items-start gap-1 text-\[12px\] font-semibold leading-snug text-\[#7A5A12\]"[\s\S]{0,80}data-testid="share-store-note"/.test(ps), 'share-store-note(v23.100 통합 상자)가 없다');
   const st = code('src/components/SettingsScreen.tsx');
-  ok(/data-testid="guest-warn-login-note"/.test(st) && /로그인 전에 1 백업 파일 저장을 먼저/.test(st), '마이 로그인 직전 안내가 없다');
-  return 'share-guest-transfer(통합 상자·백업 전/후) + 32px 백업·복원 안내(share-store-reopen) · share-store-note 12px · guest-warn-login-note';
+  ok(/data-testid="guest-warn-login-note"/.test(st) && /1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요/.test(st), '마이 로그인 직전 안내가 없다');
+  return 'share-guest-transfer(통합 상자·백업 파일 저장 전/후) + 32px 백업·복원 안내(share-store-reopen) · share-store-note 12px · guest-warn-login-note';
 });
 
 /* ⑧ */

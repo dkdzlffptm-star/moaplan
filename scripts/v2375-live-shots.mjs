@@ -181,7 +181,7 @@ try {
     };
   });
   const lightOk = Boolean(homeGuest) && homeGuest.variant === 'light' && (homeGuest.h ?? 999) <= 34 && /예시 일정/.test(homeGuest.text ?? '') && /내 일정을 만들면/.test(homeGuest.text ?? '') && homeGuest.progress === false && homeGuest.hasPath === false && (homeGuest.fs ?? 0) >= 11.5 && (homeGuest.right ?? 999) <= 390 && homeGuest.scrollW <= 390;
-  const fullOk = Boolean(homeGuest) && homeGuest.variant === 'full' && homeGuest.progress && (homeGuest.h ?? 999) <= 76 && homeGuest.sameRow && /1 백업 저장/.test(homeGuest.statusText ?? '') && /2 로그인 전/.test(homeGuest.statusText ?? '') && /3 복원 남음/.test(homeGuest.statusText ?? '') && /아직 백업한 적 없어요|마지막 백업/.test(homeGuest.stateText ?? '') && homeGuest.hasPath === false && (homeGuest.right ?? 999) <= 390 && homeGuest.scrollW <= 390;
+  const fullOk = Boolean(homeGuest) && homeGuest.variant === 'full' && homeGuest.progress && (homeGuest.h ?? 999) <= 76 && homeGuest.sameRow && /1 백업 파일 저장/.test(homeGuest.statusText ?? '') && /2 로그인 전/.test(homeGuest.statusText ?? '') && /3 복원 남음/.test(homeGuest.statusText ?? '') && /아직 백업한 적 없어요|마지막 백업/.test(homeGuest.stateText ?? '') && homeGuest.hasPath === false && (homeGuest.right ?? 999) <= 390 && homeGuest.scrollW <= 390;
   rec(
     '⑦-0 라이브 홈 게스트 백업 — 예시 일정만 있는 첫 방문은 가벼운 한 줄(light · h ≤ 34 · 11.5px) / 내 일정 있으면 66px 카드',
     lightOk || fullOk,
@@ -628,8 +628,8 @@ try {
     loginNote ? `"${loginNote.text}" h=${loginNote.h}@${loginNote.top}~${loginNote.bottom} ≤ Google ${loginNote.googleTop} · kakaoBox=${loginNote.kakaoBox}` : '없음(로그인 버튼 미노출)',
   );
   rec(
-    "⑦ 라이브 게스트 시트 — 진행 막대 + 한 줄 상태(1 백업 저장 전 · 2 로그인 전 · 3 복원 남음) + 경로 한 줄(다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 백업 파일에서 복원) · 중복 띠 0 · 스크롤 0 · h ≤ 743",
-    Boolean(sheet.dlg) && sheet.bar && /1 백업 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && /복원까지 해야 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /백업 파일에서 복원/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
+    "⑦ 라이브 게스트 시트 — 진행 막대 + 한 줄 상태(1 백업 파일 저장 전 · 2 로그인 전 · 3 복원 남음) + 경로 한 줄(다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 백업 파일에서 복원) · 중복 띠 0 · 스크롤 0 · h ≤ 743",
+    Boolean(sheet.dlg) && sheet.bar && /1 백업 파일 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && /복원까지 해야 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /백업 파일에서 복원/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.h} · 상태 "${sheet.steps}" · 경로 "${sheet.path.slice(0, 50)}" · scrollH=${sheet.scrollH}/${sheet.clientH}` : '시트 없음',
   );
   await shot(p, '05-guest-save-sheet');

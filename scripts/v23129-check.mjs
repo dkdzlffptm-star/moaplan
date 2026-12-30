@@ -132,7 +132,7 @@ try {
     await shot(p, `01-second-nudge-no-double-${w}`);
     record(
       `①-${w} 상단 토스트(v23.132 ①) — 둘째 일정 알약이 뜬 동안 '위치 공유' 말풍선(live-hint)은 숨김(display none · h=0 · state 유지) · AI 코스·랜드마크·하단 칩 겹침 0 · 헤더 자리 확보 ≥ 38 · toast bottom ≤ header bottom · 넘침 0`,
-      first.second === null && second.text === '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원' && second.second === 'done' && Boolean(second.toast) &&
+      first.second === null && second.text === '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원' && second.second === 'done' && Boolean(second.toast) &&
         second.placement === 'top' && second.topAttr === '1' && (second.toast?.top ?? 0) >= 104 && (second.toast?.top ?? 0) <= 112 && (second.toast?.bottom ?? 999) <= (second.headerB ?? 0) && (second.spacerH ?? 0) >= 38 &&
         second.trunc === false && second.overlapQuick === false && second.overlapAi === false && second.overlapLm === false && (second.toast?.h ?? 99) <= 40 &&
         second.hint?.display === 'none' && second.hint?.h === 0 &&
@@ -250,7 +250,7 @@ try {
         return {
           h: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, scrollH: dlg?.scrollHeight, clientH: dlg?.clientHeight,
           note: one('guest-sheet-steps-note'), steps: one('guest-sheet-steps'), next: one('guest-sheet-next-step'), path: one('guest-sheet-backup-path'), backup: one('guest-sheet-backup'), prog: one('guest-sheet-progress'),
-          count12: ((dlg?.innerText ?? '').match(/(?:1 백업 저장|2 로그인|3 복원)/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
+          count12: ((dlg?.innerText ?? '').match(/(?:1 백업 파일 저장|2 로그인|3 복원)/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
         };
       });
       const noteLines = S.note ? Math.round(S.note.h / 17) : 0;
@@ -258,8 +258,8 @@ try {
         `③-${w} 05-guest-save-sheet 문구 압축(v23.132 ③) — 13px 안내 '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'(390 1줄 h ≤ 18) · 경로 '다운로드 › moaplan-backup-날짜.json' / \"마이 › '백업 파일에서 복원'\" · 진행 박스(칩·알약) 유지 · 시트 h ≤ 743 · 스크롤 0 · 1/2×1 · 넘침 0`,
         Boolean(S.note && S.steps && !S.next && S.path && S.backup && !S.prog) && S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' && S.note?.fs === 13 &&
           (w === 360 ? S.note.h <= 36 : S.note.h <= 18) &&
-          /^다운로드 › moaplan-backup-날짜\.json 마이 › '백업 파일에서 복원'$/.test(S.path?.text ?? '') && !/백업 저장 →/.test(S.path?.text ?? '') && !/로그인 →/.test(S.path?.text ?? '') &&
-          S.steps?.text.includes('1 백업 저장') &&
+          /^다운로드 › moaplan-backup-날짜\.json 마이 › '백업 파일에서 복원'$/.test(S.path?.text ?? '') && !/백업 파일 저장 →/.test(S.path?.text ?? '') && !/로그인 →/.test(S.path?.text ?? '') &&
+          S.steps?.text.includes('1 백업 파일 저장') &&
           S.count12 === 3 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · note "${S.note?.text}" ${S.note?.fs}px h=${S.note?.h} (${noteLines}줄) · path "${S.path?.text}" · prog "${S.prog?.text}" · 1/2×${S.count12} · scrollW=${S.scrollW}`,
       );

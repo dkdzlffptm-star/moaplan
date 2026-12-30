@@ -1,12 +1,12 @@
 /**
- * v23.166 단위 검증 — 디자인·UI 개편 27탄 (무료·웹 범위).
+ * v23.167 단위 검증 — 디자인·UI 개편 27탄 (무료·웹 범위).
  *   ① 통계 잔여 혼선 완전 해소 — 홈 필터 탭 숫자=내 일정만 · 예시는 아래 줄 '예시 N개' · 06a 내 일정/모은 장소 own 만 + note 줄 · 로그아웃 가드 ownPlans
  *   ② 05-guest-save-sheet 번호 배지 정리 — Google '2' 배지 제거(카카오와 대칭) · 경로 줄 1/2·2/2 배지 제거 → Download·FolderOpen 아이콘 · 번호는 단계 칩 한 줄만
- *   ③ 04b 홈 백업 띠 (1/2) 상태 구분 — '백업 전 · 0/2' · '백업 확인 전 · 0/2' · '백업 완료 · 1/2'
+ *   ③ 04b 홈 백업 띠 (1/2) 상태 구분 — '백업 파일 저장 전 · 0/2' · '백업 파일 저장 확인 전 · 0/2' · '백업 완료 · 1/2'
  *   ④ 05h 지구본 토글 분리 — 위치 공유와 세로 구분선(h-4 w-px) · 여행 토글 rounded-[11px] · gap-1 · pl-1 pr-0.5
  *   ⑤ 05b 페이월 — 2열 격자 gap-x-2 · 범례 두 칩(무료/팀 패스) · 펼침 스크롤 힌트(pro-scroll-hint)
  *   ⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노출 0(복사 줄 '탭해서 복사' · 푸터 '문의: 고객센터' · 연락 창구 유지)
- *   ⑦ 버전·서비스 워커 0.8.166 / v23.166 / moaplan-v23.166 · 검사 3종 등록 · 이전 회차 스크립트 유지
+ *   ⑦ 버전·서비스 워커 0.8.167 / v23.167 / moaplan-v23.167 · 검사 3종 등록 · 이전 회차 스크립트 유지
  *
  *   npm run verify:v23159:unit
  */
@@ -48,7 +48,7 @@ check('① 통계 잔여 혼선 완전 해소 — 홈 필터 탭 숫자=내 일�
   ok(/data-testid="me-stat-plans" data-own=\{stats\.ownPlans\} data-sample=\{stats\.samplePlans\}/.test(ss), 'me-stat-plans data 속성이 없다');
   ok(/data-testid="me-stats-note"/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)는 빼고 셌어요/.test(ss), "06a note 줄('예시 …는 빼고 셌어요')이 없다");
   ok(/user\.is_guest && stats\.ownPlans > 0 && !readLastBackupAt\(\)/.test(ss), '로그아웃 가드가 ownPlans 를 쓰지 않는다');
-  ok(/stats\.ownPlans > 0 && \(/.test(ss) && /내 일정 \$\{stats\.ownPlans\}개/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)도 함께 지워져요\./.test(ss), '탈퇴 안내는 내 일정(own)만 세고 예시는 별도 줄로 분리한다(v23.166)');
+  ok(/stats\.ownPlans > 0 && \(/.test(ss) && /내 일정 \$\{stats\.ownPlans\}개/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)도 함께 지워져요\./.test(ss), '탈퇴 안내는 내 일정(own)만 세고 예시는 별도 줄로 분리한다(v23.167)');
   return '탭 own/예시 분리 · 06a ownPlans/ownItems + note 줄 · 로그아웃 가드 ownPlans · 탈퇴 안내는 전체 유지';
 });
 
@@ -65,8 +65,8 @@ check("② 05-guest-save-sheet 번호 배지 정리 — Google '2' 배지 제거
   ok(/<FolderOpen size=\{12\} className="shrink-0 text-ink-faint" aria-hidden="true" \/>/.test(pathBlock), '경로 2줄 아이콘(FolderOpen 12px)이 없다');
   ok(/다운로드 › moaplan-backup-날짜\.json/.test(pathBlock) && /마이 › '백업 파일에서 복원'/.test(pathBlock), '경로 문구가 바뀌었다');
   ok(!/1\/2|2\/2/.test(pathBlock), '경로 줄에 번호가 남았다');
-  for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장', '2 로그인', '3 복원']) ok(gs.includes(word), `단계 칩 문구 '${word}' 가 없다`);
-  ok((gs.match(/[12]\/2/g) ?? []).length === 0 && (gs.match(/tr\('[123] (백업 저장|로그인|복원)/g) ?? []).length >= 5, `1/2·2/2 토큰이 남았다: ${(gs.match(/[12]\/2/g) ?? []).length}`);
+  for (const word of ['1 백업 파일 저장됨', '1 백업 파일 저장 확인 전', '1 백업 파일 저장', '2 로그인', '3 복원']) ok(gs.includes(word), `단계 칩 문구 '${word}' 가 없다`);
+  ok((gs.match(/[12]\/2/g) ?? []).length === 0 && (gs.match(/tr\('[123] (백업 파일 저장|로그인|복원)/g) ?? []).length >= 5, `1/2·2/2 토큰이 남았다: ${(gs.match(/[12]\/2/g) ?? []).length}`);
   /* 버튼 두 곳(열림·접힘) 모두 아이콘+문구만 — Google G 15 · ring-brand-200 · 흰 바탕 유지 */
   ok(/<GoogleGIcon size=\{15\} \/> \{linking \? tr\('연결 중…', 'Linking…'\) : tr\('Google로 로그인', 'Sign in with Google'\)\}/.test(gs), 'Google 버튼 아이콘+문구 구조가 바뀌었다');
   ok((gs.match(/<KakaoBubbleIcon size=\{15\} \/> \{tr\('카카오로 로그인', 'Sign in with Kakao'\)\}/g) ?? []).length === 2, '카카오 버튼 라벨 대칭이 아니다');
@@ -74,16 +74,16 @@ check("② 05-guest-save-sheet 번호 배지 정리 — Google '2' 배지 제거
 });
 
 /* ③ */
-check("③ 04b 홈 백업 띠 (1/2) 상태 구분 — '백업 전 · 0/2' · '백업 확인 전 · 0/2' · '백업 완료 · 1/2' (괄호 (1/2) 공유 제거)", () => {
+check("③ 04b 홈 백업 띠 (1/2) 상태 구분 — '백업 파일 저장 전 · 0/2' · '백업 파일 저장 확인 전 · 0/2' · '백업 완료 · 1/2' (괄호 (1/2) 공유 제거)", () => {
   const hs = code('src/components/HomeScreen.tsx');
   const at = hs.indexOf('data-testid="home-guest-backup-status"');
   const block = hs.slice(at - 200, at + 1400);
-  ok(block.includes("tr('백업 확인됨', 'Backup confirmed')"), "'백업 완료 · 1/2' 가 없다");
-  ok(block.includes("tr('백업 확인 전', 'Backup unconfirmed')"), "'백업 확인 전 · 0/2' 가 없다");
-  ok(block.includes("tr('백업 전', 'Backup due')"), "'백업 전 · 0/2' 가 없다");
+  ok(block.includes("tr('백업 파일 저장됨', 'Backup file saved')"), "'백업 완료 · 1/2' 가 없다");
+  ok(block.includes("tr('백업 파일 저장 확인 전', 'Backup file unconfirmed')"), "'백업 파일 저장 확인 전 · 0/2' 가 없다");
+  ok(block.includes("tr('백업 파일 저장 전', 'Backup file due')"), "'백업 파일 저장 전 · 0/2' 가 없다");
   ok(!/백업 (전|완료|확인 전) \(1\/2\)/.test(hs), '옛 (1/2) 상태 문구가 남았다');
-  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 저장 → 2 로그인 → 3 복원`/.test(hs), '접근성 이름의 다음 단계 안내가 바뀌었다');
-  return "'백업 전 · 0/2' / '백업 확인 전 · 0/2' / '백업 완료 · 1/2' · aria 유지";
+  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 파일 저장 → 2 로그인 → 3 복원`/.test(hs), '접근성 이름의 다음 단계 안내가 바뀌었다');
+  return "'백업 파일 저장 전 · 0/2' / '백업 파일 저장 확인 전 · 0/2' / '백업 완료 · 1/2' · aria 유지";
 });
 
 /* ④ */
@@ -141,14 +141,14 @@ check("⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노�
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치 · 0.8.166 (v23.166) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑦ 버전·서비스 워커 표기 일치 · 0.8.167 (v23.167) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166' && pkg.version === '0.8.166', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.167' && pkg.version === '0.8.167', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23159:unit'] === 'string', 'verify:v23159:unit 미등록');
   ok(typeof scripts['verify:v23159'] === 'string', 'verify:v23159 미등록');
@@ -159,5 +159,5 @@ check('⑦ 버전·서비스 워커 표기 일치 · 0.8.166 (v23.166) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.166 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.167 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

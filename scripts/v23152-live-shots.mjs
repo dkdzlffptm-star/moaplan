@@ -6,7 +6,7 @@
  *   ② 00-home — 게스트 홈 · 목적 한 줄 · 샘플 일정 카드 · 넘침 0  (평가 컷 00-home)
  *   ③ 05h 해외 상세(오사카 · 랜드마크 1탭 직후) — TravelBar 한 줄 슬림 띠(data-compact=1 · h ≤ 40) · 첫 장소 카드 top ≤ 290 · 지도 카드 top ≤ 560 · 헤더 98~106 · 390/360 캡처
  *   ④ 05 페이월 기본 모달(접힘) — h ≤ 510/526 · details 1개 닫힘 · 가시 글자 < 400자 · 가치 한 줄 기본 숨김 · 3,900원 1곳 → 펼침(견본 버튼 → 가치 한 줄 → 기준 문단 '위 표' → 마지막 날 정산 → 약관 12사실) → 견본 리포트 05c-sample-report 캡처
- *   ⑤ 04b 홈 게스트 백업 띠 다음 행동(내 일정 있는 게스트) — 백업 전 '백업 저장'(data-next=backup) → 백업 확인 상태 주입 후 재로드 '로그인 · 복원'(data-next=login)
+ *   ⑤ 04b 홈 게스트 백업 띠 다음 행동(내 일정 있는 게스트) — 백업 파일 저장 전 '백업 파일 저장'(data-next=backup) → 백업 확인 상태 주입 후 재로드 '로그인 · 복원'(data-next=login)
  *   ⑥ 06a 마이 상단 · 05 게스트 저장 시트 · 06 마이 버전 캡처 · ⑦ 03 맵 기본 캡처(오사카 일정 지도 탭) · ⑧ pageerror 0 · ⑨ 게스트 정리 204
  *   npm run v23152-live-shots
  */
@@ -247,8 +247,8 @@ try {
   }
   await shot(p, '04b-home-density');
   rec(
-    "⑤-1 04b 홈 게스트 백업 띠(내 일정 있음) — 백업 전: CTA '백업 저장' · data-next=backup · aria 3단계 유지 · 넘침 0",
-    Boolean(nudge) && nudge.variant === 'full' && nudge.cta === '백업 저장' && nudge.next === 'backup' && /1\/2 백업 저장 → 2\/2 로그인 → 복원/.test(nudge.aria ?? '') && nudge.scrollW <= 390,
+    "⑤-1 04b 홈 게스트 백업 띠(내 일정 있음) — 백업 파일 저장 전: CTA '백업 파일 저장' · data-next=backup · aria 3단계 유지 · 넘침 0",
+    Boolean(nudge) && nudge.variant === 'full' && nudge.cta === '백업 파일 저장' && nudge.next === 'backup' && /1\/2 백업 파일 저장 → 2\/2 로그인 → 복원/.test(nudge.aria ?? '') && nudge.scrollW <= 390,
     nudge ? `variant=${nudge.variant} cta="${nudge.cta}" next=${nudge.next} status="${nudge.status}" h=${nudge.h}` : '게스트 백업 띠 없음',
   );
   /* 백업 확인 상태 주입 → 다음 행동이 '로그인 · 복원'(2/2)으로 바뀐다 */

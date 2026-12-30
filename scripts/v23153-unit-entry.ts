@@ -1,14 +1,14 @@
 /**
- * v23.166 단위 검증 — 디자인·UI 개편 21탄 (무료·웹 범위).
+ * v23.167 단위 검증 — 디자인·UI 개편 21탄 (무료·웹 범위).
  *   ① 05h 지도 1곳(구간 0개) 상태 분기 — 도크 문구 '구간 길찾기는 2곳부터' · 알약은 보조 톤(흰 바탕·브랜드 글자)
  *      '구글맵에서 보기'(data-single=true · 36px) · 2곳 이상일 때만 '구간 탭 시 길찾기' + 브랜드 채움 알약.
  *      해외 알약 단서 — 구간 있음(해외)은 '구글맵 길찾기', 국내는 '외부 지도 길찾기' 그대로 · aria/title 도 분기.
  *   ② 05 페이월 가치 한 줄 위치·서사 — pro-vs-alt 를 기본(접힘) 화면(격자 아래 · 계속 무료 위)으로 되살렸다.
  *      중복 베타 고지 두 줄(CTA 아래 '30일 뒤 자동으로 무료 플랜으로 돌아가요' · 푸터 아이폰 웹앱 체험 힌트)을
  *      접힘 화면에서 걷고, 두 사실은 약관 12사실(글자 그대로)에만 남긴다. 용어 '오프라인 팩' 통일(접힘 격자).
- *   ③ 06a 마이 백업·복원 카드 위계 — 게스트인 동안은 백업 전·후 모두 '백업 파일 저장'이 주 버튼(1단계),
+ *   ③ 06a 마이 백업·복원 카드 위계 — 게스트인 동안은 백업 파일 저장 전·후 모두 '백업 파일 저장'이 주 버튼(1단계),
  *      로그인 계정(게스트 이전 포함)에서만 '백업 파일에서 복원'이 주 버튼(3단계) — data-backup-primary=save|restore.
- *   ④ 버전·서비스 워커 표기 일치(0.8.166 / v23.166) · 검사 3종 등록(verify:v23153:unit · verify:v23153 · v23153-live-shots)
+ *   ④ 버전·서비스 워커 표기 일치(0.8.167 / v23.167) · 검사 3종 등록(verify:v23153:unit · verify:v23153 · v23153-live-shots)
  *
  *   npm run verify:v23153:unit
  */
@@ -101,7 +101,7 @@ check("② 05 페이월 가치 한 줄·서사 — pro-vs-alt 기본(접힘) 화
 });
 
 /* ③ */
-check("③ 06a 마이 백업·복원 카드 위계 — backupSavePrimary = user.is_guest(게스트 백업 전·후 모두 저장이 주 버튼) · 로그인 계정에서만 복원이 주 버튼 · data-backup-primary=save|restore · 44px", () => {
+check("③ 06a 마이 백업·복원 카드 위계 — backupSavePrimary = user.is_guest(게스트 백업 파일 저장 전·후 모두 저장이 주 버튼) · 로그인 계정에서만 복원이 주 버튼 · data-backup-primary=save|restore · 44px", () => {
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/const backupSavePrimary = user\.is_guest;/.test(ss), 'backupSavePrimary 판정식이 user.is_guest 가 아니다');
   ok(!/const backupSavePrimary = user\.is_guest && !lastBackupAt;/.test(ss), 'v23.147 식(게스트 저장 뒤 복원 주 버튼)이 남았다');
@@ -111,18 +111,18 @@ check("③ 06a 마이 백업·복원 카드 위계 — backupSavePrimary = user.
   ok(/min-h-\[44px\]/.test(ss.slice(ss.indexOf('data-testid="me-backup-card"'), ss.indexOf('data-testid="me-backup-export"') + 400)), '저장 버튼 44px 가 아니다');
   const chk = read('scripts/v23153-check.mjs');
   ok(chk.includes('data-backup-primary') && chk.includes('me-restore-file') && chk.includes('저장한 뒤'), '화면 검사가 게스트 저장 뒤 위계를 확인하지 않는다');
-  return '게스트(백업 전·후) 저장 브랜드 채움 · 계정 복원 브랜드 채움 · data-backup-primary · 44px';
+  return '게스트(백업 파일 저장 전·후) 저장 브랜드 채움 · 계정 복원 브랜드 채움 · data-backup-primary · 44px';
 });
 
 /* ④ */
-check('④ 버전·서비스 워커 표기 일치 · 0.8.166 (v23.166) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('④ 버전·서비스 워커 표기 일치 · 0.8.167 (v23.167) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166' && pkg.version === '0.8.166', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.167' && pkg.version === '0.8.167', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23153:unit'] === 'string', 'verify:v23153:unit 미등록');
   ok(typeof scripts['verify:v23153'] === 'string', 'verify:v23153 미등록');
@@ -133,5 +133,5 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.166 (v23.166) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.166 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.167 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

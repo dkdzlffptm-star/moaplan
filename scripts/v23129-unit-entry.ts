@@ -79,7 +79,7 @@ check("③ 05-guest-save-sheet 문구 압축 — 13px 안내 '복원하면 계�
   ok(/mt-1 text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g), '안내 13px 클래스가 바뀌었다');
   ok(g.includes("tr('다운로드 › moaplan-backup-날짜.json', 'Downloads › moaplan-backup-date.json')"), '백업 경로 1행 문구가 다르다');
   ok(g.includes("tr(\"마이 › '백업 파일에서 복원'\", \"My › 'Restore from backup file'\")"), '복원 경로 2행 문구가 다르다');
-  ok(!g.includes('백업 저장 → 다운로드') && !/(?<!Google로 )로그인 → 마이 › '백업 파일에서 복원'/.test(g), '단계 이름 중복이 남았다');
+  ok(!g.includes('백업 파일 저장 → 다운로드') && !/(?<!Google로 )로그인 → 마이 › '백업 파일에서 복원'/.test(g), '단계 이름 중복이 남았다');
   ok(g.includes('data-testid="guest-sheet-steps-wrap"') && g.includes('data-testid="guest-sheet-steps"') && g.includes('data-testid="guest-sheet-steps-bar"'), '진행 박스(막대·칩)가 사라졌다');
   ok(!g.includes('계정으로 옮기기') && /data-testid="guest-sheet-steps"[\s\S]{0,200}role="status"/.test(g), 'v23.144 진행 알약 제거·단계 칩 role=status 가 아니다');
   return '13px 안내 1문장(290px ≤ 310) · 경로 2행 단계 이름 제거 · 진행 박스/알약 유지';
@@ -158,11 +158,11 @@ check('⑥ v23.132 라이브·1x 등록 — v23129-live 경로 · _mk-v23129-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.166' && BUILD_TAG === 'v23.166', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.167' && BUILD_TAG === 'v23.167', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(pkg.version === '0.8.167', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

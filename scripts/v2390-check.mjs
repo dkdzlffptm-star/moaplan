@@ -1,6 +1,6 @@
 /**
  * v23.90 화면 검증 (데모, 390×844 · 360×800)
- *   ① 마이 배너 슬림화 — 3줄(≤66px) · '1 백업 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 ·
+ *   ① 마이 배너 슬림화 — 3줄(≤66px) · '1 백업 파일 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 ·
  *      '저장·백업 안내 다시 보기' 시트에 복원 경로('마이 › 백업 파일에서 복원') 유지 · 접힘 ≤ 80px
  *   ② 랜드마크 1탭 직후 — 완료 토스트가 상단(헤더 아래 104px) 컴팩트 알약(≤40px) · 헤더·후속 안내·지도와 겹침 0 · 눌러서 닫기
  *      · 후속 안내 중 '이 기기에만 저장' 미니 칩(guest-device-chip ≤22px) 유지 · 위치 공유 말풍선은 비켜남 · 닫으면 복귀
@@ -159,10 +159,10 @@ try {
     };
   });
   record(
-    "①-1 390px — 마이 배너 슬림화 — 본문 3줄(≤66px) · '1 백업 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 접힘 ≤ 80px · 넘침 0",
+    "①-1 390px — 마이 배너 슬림화 — 본문 3줄(≤66px) · '1 백업 파일 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 접힘 ≤ 80px · 넘침 0",
     Boolean(meBanner) && meBanner.bodyLines >= 2 && meBanner.bodyLines <= 3 && meBanner.bodyH <= 66 &&
       /1 백업 파일 저장 → 2 로그인\(Google·카카오\) → 3 복원/.test(meBanner.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(meBanner.body) &&
-      !/게스트 일정이 사라질/.test(meBanner.body) && !/불러오면 이어져요/.test(meBanner.body) && meBanner.bannerH <= 285 && /* v23.98 ① 펼친 본문 '1 백업 저장' 버튼 행(+44px) 반영 */
+      !/게스트 일정이 사라질/.test(meBanner.body) && !/불러오면 이어져요/.test(meBanner.body) && meBanner.bannerH <= 285 && /* v23.98 ① 펼친 본문 '1 백업 파일 저장' 버튼 행(+44px) 반영 */
       Boolean(collapsed) && collapsed.collapsed === 'true' && (collapsed.h ?? 999) <= 80 &&
       Boolean(meBanner.info) && meBanner.info?.text === '저장·백업 안내 다시 보기' && meBanner.scrollW <= 390,
     meBanner ? `본문 ${meBanner.bodyLines}줄 h=${meBanner.bodyH} · 배너 h=${meBanner.bannerH} · 접힘 h=${collapsed?.h} · "${meBanner.body.slice(0, 80)}" · 정보버튼 "${meBanner.info?.text}"` : '배너 없음',

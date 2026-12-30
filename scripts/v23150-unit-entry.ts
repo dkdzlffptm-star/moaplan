@@ -10,7 +10,7 @@
  *      PlanScreen 이 `compact={Boolean(landmarkFollowUp && dayItems.length > 0)}` 로 켠다 · 소스 순서상 기존 카드는 그대로 먼저 ·
  *      wrap pt-1 · guest-device-chip mb-0 · landmark-next-action mb-1.5 py-1.
  *   ③ 홈 게스트 백업 띠 다음 행동 — home-guest-backup-cta 가 백업 확인 상태(lastBackupConfirmed)에 따라
- *      '로그인 · 복원'(data-next="login") / '백업 저장'(data-next="backup") 로 갈리고 aria-label 계약은 유지.
+ *      '로그인 · 복원'(data-next="login") / '백업 파일 저장'(data-next="backup") 로 갈리고 aria-label 계약은 유지.
  *   ④ 버전·서비스 워커 표기 일치(0.8.150 / v23.150) · 검사 3종 등록(verify:v23150:unit · verify:v23150 · v23150-live-shots)
  *
  *   npm run verify:v23150:unit
@@ -54,9 +54,9 @@ check('① 05 페이월 기본 모달 — 상태 띠 → 혜택 2열 5칸 + 가�
   /* v23.151 ① — 접이식 두 줄(pro-more-details + pro-terms-accordion)을 한 줄(pro-terms-accordion)로 합쳤다. */
   ok(!/data-testid="pro-more-details"/.test(pro), 'v23.150 의 두 번째 접이식(pro-more-details)이 남았다');
   ok((pro.match(/<details/g) ?? []).length === 1, `접이식이 ${(pro.match(/<details/g) ?? []).length}개 — 한 개여야 한다`);
-  /* v23.166 ② 계약 갱신 — 가치 한 줄(pro-vs-alt)을 기본(접힘)에서 접이식 안(견본 버튼 바로 아래·기준 문단 위)으로 내렸다. */
-  ok(glanceAt < baseAt && baseAt < unlocksAt && unlocksAt < vsAt && vsAt < freeAt && freeAt < termsAt, '혜택 카드 순서가 상태 띠 → 패스에서 열려요 → 가치 한 줄 → 계속 무료 한 줄 → 접이식 이 아니다(v23.166 ②)');
-  ok(vsAt < termsAt, '가치 한 줄(pro-vs-alt)이 접이식(pro-terms-accordion) 안으로 들어갔다(v23.166 ② 기본 화면 복원)');
+  /* v23.167 ② 계약 갱신 — 가치 한 줄(pro-vs-alt)을 기본(접힘)에서 접이식 안(견본 버튼 바로 아래·기준 문단 위)으로 내렸다. */
+  ok(glanceAt < baseAt && baseAt < unlocksAt && unlocksAt < vsAt && vsAt < freeAt && freeAt < termsAt, '혜택 카드 순서가 상태 띠 → 패스에서 열려요 → 가치 한 줄 → 계속 무료 한 줄 → 접이식 이 아니다(v23.167 ②)');
+  ok(vsAt < termsAt, '가치 한 줄(pro-vs-alt)이 접이식(pro-terms-accordion) 안으로 들어갔다(v23.167 ② 기본 화면 복원)');
   ok(termsAt < prevAt && prevAt < noteAt && noteAt < exampleAt && exampleAt < paidAt && paidAt < groupsAt, '접이식(pro-terms-accordion) 안 순서가 견본 버튼 → 기준 문단 → 효용 예시 → 약관 3묶음 이 아니다');
   ok(/<details[^>]*data-testid="pro-terms-accordion"/.test(pro), 'pro-terms-accordion 이 details 가 아니다');
   const more = pro.slice(pro.lastIndexOf('<details', termsAt), pro.indexOf('</details>', termsAt));
@@ -64,7 +64,7 @@ check('① 05 페이월 기본 모달 — 상태 띠 → 혜택 2열 5칸 + 가�
   ok(/견본 · 무료 비교 · 이용 안내 \(가격·결제·환불\)/.test(more), "접이식 요약 라벨이 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불)' 이 아니다");
   ok(/border-b border-\[#EEF1F5\] bg-\[#F4F7FB\] text-center text-\[12px\]" data-testid="pro-free-baseline"/.test(pro), '상태 띠(pro-free-baseline)가 혜택 카드 맨 위 띠가 아니다');
   ok(/grid-cols-2/.test(pro.slice(unlocksAt, vsAt)), '해금 격자 2열이 아니다');
-  ok((pro.slice(unlocksAt, vsAt).match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length === 5, '해금 격자 5칸(두 줄 칸 · v23.166)이 아니다');
+  ok((pro.slice(unlocksAt, vsAt).match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length === 5, '해금 격자 5칸(두 줄 칸 · v23.167)이 아니다');
   /* v23.151 ② — 5칸 중 마지막 홀수 칸(포토북)은 가운데 정렬 · v23.151 ③ — 카톡 투표·구글 시트 대신 가치 한 줄 */
   ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1/.test(pro.slice(unlocksAt, vsAt)) && /tr\('미리보기 →', 'Preview →'\)/.test(pro.slice(unlocksAt, vsAt)), '포토북 칸이 두 칸 폭으로 바뀌지 않았다');
   ok(pro.includes("tr('카톡 투표·구글 시트 대신', 'Instead of Kakao polls · Sheets')") && /' — '/.test(pro) && /한도 없이, 정산 파일까지/.test(pro), '무료 대안 대비 가치 한 줄이 없다(v23.151)');
@@ -120,17 +120,17 @@ check('② 05h 해외 상세 상단 적재 완화 — TravelBar compact(한 줄 
 });
 
 /* ③ */
-check("③ 홈 게스트 백업 띠 다음 행동 — home-guest-backup-cta 가 백업 확인 상태에 따라 '로그인 · 복원'(data-next=login) / '백업 저장'(data-next=backup) · aria-label 계약 유지", () => {
+check("③ 홈 게스트 백업 띠 다음 행동 — home-guest-backup-cta 가 백업 확인 상태에 따라 '로그인 · 복원'(data-next=login) / '백업 파일 저장'(data-next=backup) · aria-label 계약 유지", () => {
   const hs = code('src/components/HomeScreen.tsx');
   const at = hs.indexOf('data-testid="home-guest-backup-cta"');
   ok(at > 0, 'home-guest-backup-cta 가 없다');
   const block = hs.slice(at - 600, at + 600);
   ok(/data-next=\{lastBackupConfirmed \? 'login' : 'backup'\}/.test(block), "data-next 상태 분기가 없다");
-  ok(/lastBackupConfirmed \? tr\('로그인 · 복원', 'Sign in · restore'\) : tr\('백업 저장', 'Back up'\)/.test(block), 'CTA 라벨 상태 분기가 아니다');
-  ok(/1 백업 저장 → 2 로그인 → 3 복원/.test(hs.slice(at - 6000, at + 600)), 'aria-label 3단계 계약이 바뀌었다');
+  ok(/lastBackupConfirmed \? tr\('로그인 · 복원', 'Sign in · restore'\) : tr\('백업 파일 저장', 'Save backup'\)/.test(block), 'CTA 라벨 상태 분기가 아니다');
+  ok(/1 백업 파일 저장 → 2 로그인 → 3 복원/.test(hs.slice(at - 6000, at + 600)), 'aria-label 3단계 계약이 바뀌었다');
   const bm = code('src/lib/backupMemory.ts');
   ok(/export function isBackupConfirmed/.test(bm) && /moaplan\.backup\.confirmedAt/.test(bm), 'isBackupConfirmed 계약이 없다');
-  return "CTA 라벨 '백업 저장' ↔ '로그인 · 복원' · data-next login/backup · aria 3단계 유지";
+  return "CTA 라벨 '백업 파일 저장' ↔ '로그인 · 복원' · data-next login/backup · aria 3단계 유지";
 });
 
 /* ④ */
@@ -141,7 +141,7 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166' && pkg.version === '0.8.166', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.167' && pkg.version === '0.8.167', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23150:unit'] === 'string', 'verify:v23150:unit 미등록');
   ok(typeof scripts['verify:v23150'] === 'string', 'verify:v23150 미등록');

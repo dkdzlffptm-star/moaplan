@@ -288,9 +288,9 @@ export function GuestSaveSheet({
                 <span className="sr-only">{tr('1단계 ', 'Step 1 ')}</span>
                 {lastBackupAt
                   ? backupConfirmed
-                    ? tr('1 백업 저장 완료', '1 Backup saved')
-                    : tr('1 백업 저장 확인 전', '1 Backup unconfirmed')
-                  : tr('1 백업 저장', '1 Save backup')}
+                    ? tr('1 백업 파일 저장됨', '1 Backup file saved')
+                    : tr('1 백업 파일 저장 확인 전', '1 Backup file unconfirmed')
+                  : tr('1 백업 파일 저장', '1 Save backup file')}
                 {backupConfirmed && <CheckCircle2 size={11} className="ml-0.5 inline-block align-[-1px] text-[#0B6E3B]" aria-hidden="true" />}
               </span>
               <span aria-hidden="true" className="text-ink-faint">→</span>
@@ -395,8 +395,8 @@ export function GuestSaveSheet({
                 <p className="flex items-center gap-1 text-[12px] font-bold text-ink">
                   <CheckCircle2 size={12} />
                   {tr(
-                    `파일 저장 확인됨 · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
-                    `File confirmed · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
+                    `백업 파일 저장됨 · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
+                    `Backup file saved · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
                   )}
                 </p>
                 {/*

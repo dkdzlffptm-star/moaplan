@@ -3,7 +3,7 @@
  *   ① 마이 복원 안내 — 백업 파일을 고르면 복원 전 미리보기 모달 → 취소 시 복원 안 됨(회귀 유지)
  *   ② 랜드마크 1탭 직후 — 상단 완료 토스트(13px · 3.8초 · 헤더 안 자리 확보 40px) 겹침 0 +
  *      길게 누르면(≥400ms) 사라지지 않고 손을 떼면 남은 시간+1.6초 유지 · 짧게 누르면 바로 닫힘 · 360px
- *   ③ 게스트 시트 녹색 박스 축약 — 칩 '1 백업 저장'(전 없음) · '아직 백업 파일을 받은 적이 없어요' 0 ·
+ *   ③ 게스트 시트 녹색 박스 축약 — 칩 '1 백업 파일 저장'(전 없음) · '아직 백업 파일을 받은 적이 없어요' 0 ·
  *      경로 상자·복원 안내 유지 · h ≤ 743 · 스크롤 0 · 390/360
  *   ④ 페이월 옵션 카드 두 줄 — '베타 기간: 이 기기 1대 무료 체험' / '출시 후: 1명 결제·최대 10명' ·
  *      CTA 위에 안 가림 · 경계 카드 아래 ≤ CTA 위 · 이용 안내 3묶음 유지 · 390/360
@@ -178,15 +178,15 @@ try {
     const s = await readSheet();
     const okSheet =
       Boolean(s) && s.stepKids.length === 3 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' && s.stepKids[2]?.step === '3' &&
-      /1단계 1 백업 저장(?! 전)/.test(s.steps?.text ?? '') && /2단계 2 로그인 → 3단계 3 복원/.test(s.steps?.text ?? '') && s.steps?.fs === 12 &&
-      !/1 백업 저장 전/.test(s.bodyText) && !/아직 백업 파일을 받은 적이 없어요/.test(s.bodyText) && s.lastBackup === null &&
+      /1단계 1 백업 파일 저장(?! 전)/.test(s.steps?.text ?? '') && /2단계 2 로그인 → 3단계 3 복원/.test(s.steps?.text ?? '') && s.steps?.fs === 12 &&
+      !/1 백업 파일 저장 전/.test(s.bodyText) && !/아직 백업 파일을 받은 적이 없어요/.test(s.bodyText) && s.lastBackup === null &&
       s.next === null && s.steps?.role === 'status' && s.steps?.step === '1' &&
       /^백업 파일 저장$/.test(s.backup?.text ?? '') &&
       /복원하면 계정에 남아요/.test(s.bodyText) &&
       /다운로드 › moaplan-backup-날짜\.json/.test(s.bodyText) && /마이 › '백업 파일에서 복원'/.test(s.bodyText) &&
       s.scrollH <= s.clientH + 1 && s.h <= 743 && s.scrollW <= w;
     record(
-      `③ ${w}px — 게스트 시트 녹색 박스 축약: 칩 '1 백업 저장'(전 없음) · '아직 백업 파일을 받은 적이 없어요' 0 · 마지막 백업 줄 0(백업 전) · 경로·복원 안내·다음 단계 띠 role=status 유지 · h ≤ 743 · 스크롤 0`,
+      `③ ${w}px — 게스트 시트 녹색 박스 축약: 칩 '1 백업 파일 저장'(전 없음) · '아직 백업 파일을 받은 적이 없어요' 0 · 마지막 백업 줄 0(백업 파일 저장 전) · 경로·복원 안내·다음 단계 띠 role=status 유지 · h ≤ 743 · 스크롤 0`,
       okSheet,
       s ? `h=${s.h} safeH=${s.safeH} scroll=${s.scrollH}/${s.clientH} · steps "${s.steps?.text}" · lastBackup=${s.lastBackup ? '있음' : '없음'} · next step=${s.next?.step}/${s.next?.role} · scrollW=${s.scrollW}` : '시트 없음',
     );

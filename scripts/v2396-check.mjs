@@ -204,7 +204,7 @@ try {
   });
   record(
     "⑥-3 게스트 띠 탭 → 바로 저장·백업 시트(data-nudge=strip) · 첫 문장 '로그인 전, 백업 파일을 먼저 받아 두세요' · 1단계 백업 버튼 보임 · 넘침 0",
-    Boolean(stripSheet) && stripSheet?.nudge === 'strip' && stripSheet?.headline === '로그인 전, 백업 파일을 먼저 받아 두세요' && /1단계 1 백업 저장/.test(stripSheet?.step ?? '') && /백업 파일 저장/.test(stripSheet?.backup ?? '') && (stripSheet?.backupH ?? 0) >= 40 && (stripSheet?.h ?? 999) <= 760 && (stripSheet?.scrollW ?? 999) <= 390,
+    Boolean(stripSheet) && stripSheet?.nudge === 'strip' && stripSheet?.headline === '로그인 전, 백업 파일을 먼저 받아 두세요' && /1단계 1 백업 파일 저장/.test(stripSheet?.step ?? '') && /백업 파일 저장/.test(stripSheet?.backup ?? '') && (stripSheet?.backupH ?? 0) >= 40 && (stripSheet?.h ?? 999) <= 760 && (stripSheet?.scrollW ?? 999) <= 390,
     stripSheet ? `nudge=${stripSheet.nudge} headline="${stripSheet.headline}" step="${stripSheet.step}" backup="${stripSheet.backup}" h=${stripSheet.h} · scrollW=${stripSheet.scrollW}` : '시트 안 열림',
   );
   await shot(p, '02b-guest-strip-sheet-390');
@@ -391,7 +391,7 @@ try {
   const afterCancel = await p.evaluate(() => ({ preview: Boolean(document.querySelector('[data-testid="restore-preview"]')), notice: Boolean(document.querySelector('[data-testid="restore-complete-notice"]')) }));
   record('④-c 미리보기 취소 → 모달 닫힘 · 복원 0', afterCancel.preview === false && afterCancel.notice === false, `preview=${afterCancel.preview} notice=${afterCancel.notice}`);
 
-  /* v23.98 ① — 마이 경고 카드(펼침) 버튼 우선순위: 1 백업 저장(주 강조) → 데모 고지 → 나중에(390/360) */
+  /* v23.98 ① — 마이 경고 카드(펼침) 버튼 우선순위: 1 백업 파일 저장(주 강조) → 데모 고지 → 나중에(390/360) */
   const warnToggle = p.getByTestId('guest-warning-toggle');
   if (await warnToggle.count()) {
     const expandedNow = await p.evaluate(() => document.querySelector('[data-testid="guest-warning-toggle"]')?.getAttribute('aria-expanded'));
@@ -414,11 +414,11 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    /* v23.166 ③ 계약 갱신 — 배너는 '1 백업 파일 저장' 하나만 직접 맡고(중복 Google·'나중에' 버튼 제거), 2·3단계는 아래 카드 안내(guest-warn-next, 실서버)로 잇는다. */
+    /* v23.167 ③ 계약 갱신 — 배너는 '1 백업 파일 저장' 하나만 직접 맡고(중복 Google·'나중에' 버튼 제거), 2·3단계는 아래 카드 안내(guest-warn-next, 실서버)로 잇는다. */
     const okWarn = Boolean(warn.backup && warn.demoNote) && warn.later === null && /^1\s*백업 파일 저장$/.test(warn.backup?.text ?? '') && warn.backup?.emphasis === 'primary' && warn.backup?.bg === 'rgb(23, 95, 214)' && /255, 255, 255/.test(warn.backup?.color ?? '') && (warn.backup?.h ?? 0) >= 44 && (warn.backup?.scrollW ?? 999) <= (warn.backup?.clientW ?? 0) + 1 && warn.demoNote?.text === '데모에서는 계정 연결이 꺼져 있어요' && warn.demoNote?.fs === 12 && (warn.demoNote?.scrollW ?? 999) <= (warn.demoNote?.clientW ?? 0) + 1 && (warn.demoNote?.top ?? 0) > (warn.backup?.bottom ?? 9999) && warn.scrollW <= w;
     record(
       w === 390
-        ? "⑩ 390px — 마이 경고 카드 버튼 우선순위(v23.166 ③): '1 백업 파일 저장' 주 강조(브랜드 채움 rgb(23, 95, 214) · 흰 글자 · ≥44px · primary) → 데모 고지 12px · 중복 Google/'나중에' 버튼 0 · 잘림 0 · 넘침 0"
+        ? "⑩ 390px — 마이 경고 카드 버튼 우선순위(v23.167 ③): '1 백업 파일 저장' 주 강조(브랜드 채움 rgb(23, 95, 214) · 흰 글자 · ≥44px · primary) → 데모 고지 12px · 중복 Google/'나중에' 버튼 0 · 잘림 0 · 넘침 0"
         : '⑩-b 360px — 마이 경고 카드 1 백업 파일 저장 주 버튼 · 데모 고지 12px 한 줄 · 나중에 0 · 가로 넘침 0',
       okWarn,
       warn.backup ? `backup "${warn.backup.text}" ${warn.backup.h}px bg=${warn.backup.bg} emphasis=${warn.backup.emphasis} top=${warn.backup.top} · note "${warn.demoNote?.text}" fs=${warn.demoNote?.fs} · later ${warn.later?.h}px top=${warn.later?.top} · bannerH=${warn.bannerH} · scrollW=${warn.scrollW}` : '경고 카드 버튼 없음',
@@ -491,10 +491,10 @@ try {
       const col = [lis[0], lis[1]].map((el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
       return { count: lis.length, lastText: (last.innerText ?? '').replace(/\s+/g, ' ').trim(), cells, col, lastH: Math.round(last.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
     });
-    /* v23.166 ② 계약 갱신 — 포토북 행은 전폭 한 줄 가운데 정렬(justify-center gap-1.5 · 좌우 빈 칸 대칭 · 라벨·값 같은 높이 · h 23). */ const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 2 && photoRow.cells.every((c) => c.h <= 18 && c.radius === 0 && c.bg === 'rgba(0, 0, 0, 0)') && (photoRow.cells[0].left - (photoRow.col[0]?.left ?? 0)) >= 20 && Math.abs((photoRow.cells[0].left - (photoRow.col[0]?.left ?? 0)) - ((photoRow.col[1]?.right ?? 0) - photoRow.cells[1].right)) <= 3 && (photoRow.cells[1].left - photoRow.cells[0].right) <= 10 && photoRow.cells[0].right < photoRow.cells[1].left && photoRow.cells[0].text === '포토북 사진 담기' && photoRow.cells[1].text === '30장 → 무제한' && photoRow.lastText === '포토북 사진 담기 30장 → 무제한' && photoRow.lastH === 23 && (photoRow.scrollW ?? 999) <= w;
+    /* v23.167 ② 계약 갱신 — 포토북 행은 전폭 한 줄 가운데 정렬(justify-center gap-1.5 · 좌우 빈 칸 대칭 · 라벨·값 같은 높이 · h 23). */ const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 2 && photoRow.cells.every((c) => c.h <= 18 && c.radius === 0 && c.bg === 'rgba(0, 0, 0, 0)') && (photoRow.cells[0].left - (photoRow.col[0]?.left ?? 0)) >= 20 && Math.abs((photoRow.cells[0].left - (photoRow.col[0]?.left ?? 0)) - ((photoRow.col[1]?.right ?? 0) - photoRow.cells[1].right)) <= 3 && (photoRow.cells[1].left - photoRow.cells[0].right) <= 10 && photoRow.cells[0].right < photoRow.cells[1].left && photoRow.cells[0].text === '포토북 사진 담기' && photoRow.cells[1].text === '30장 → 무제한' && photoRow.lastText === '포토북 사진 담기 30장 → 무제한' && photoRow.lastH === 23 && (photoRow.scrollW ?? 999) <= w;
     record(
       w === 390
-        ? "②-3 390px — '패스에서 열려요' 포토북 행(v23.166 ②): 전폭 한 줄 가운데 정렬(라벨·값 사이 ≤10px · 좌우 빈 칸 대칭 · h 23) · 문구 유지 · 넘침 0"
+        ? "②-3 390px — '패스에서 열려요' 포토북 행(v23.167 ②): 전폭 한 줄 가운데 정렬(라벨·값 사이 ≤10px · 좌우 빈 칸 대칭 · h 23) · 문구 유지 · 넘침 0"
         : '②-3b 360px — 포토북 행 한 칸 정렬 유지 · 가로 넘침 0',
       okPhoto,
       photoRow ? `li ${photoRow.count}개 · cells ${photoRow.cells.map((c) => `"${c.text}" ${c.left}~${c.right} h=${c.h}`).join(' | ')} · col ${photoRow.col.map((c) => c ? `${c.left}~${c.right}` : 'x').join(' / ')} · lastH=${photoRow.lastH} · scrollW=${photoRow.scrollW}` : '포토북 행 없음',

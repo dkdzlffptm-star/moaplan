@@ -4,7 +4,7 @@
  *   ② 지도 상단 바 한 줄 통합 — 제공자 탭 + 크게 보기/지도 조작 같은 줄(bar h ≤ 44, 지도 바로 아래 · 지도 248px)
  *      · 간격 8px · 히트 띠 ±7px · 390/360 넘침 0
  *   ③ 지도 메타 접힘 토글 '지도 안내' → 펼침 '안내 접기' → 다시 접힘 · '자세히' 유지 · map-note h ≤ 120
- *   ④ 게스트 시트 — 백업 버튼 클릭 → 즉시 1단계 초록 '1 백업 저장 완료' · 2단계 브랜드 활성 · next-step 전환
+ *   ④ 게스트 시트 — 백업 버튼 클릭 → 즉시 1단계 초록 '1 백업 파일 저장됨' · 2단계 브랜드 활성 · next-step 전환
  *      · 파일 다운로드(moaplan-backup-*.json) · localStorage 기록 · 시트 h ≤ 743 · 내부 스크롤 0
  *   ⑤ 버전 0.8.77 (v23.77) · ⑥ pageerror 0
  *
@@ -338,8 +338,8 @@ try {
   });
   const before = await readSheet();
   record(
-    "④ 390px — 게스트 시트(백업 전): '1 백업 저장 전' 노랑 활성 · next-step 1 · 백업 버튼 브랜드 48px · h ≤ 743 · 스크롤 0",
-    Boolean(before.dlg) && /1 백업 저장/.test(before.stepsText) && before.stepKids[0]?.active === 'true' && before.stepKids[0]?.bg === 'rgb(255, 255, 255)' && !before.next && before.stepsRole === 'status' && before.stepsStep === '1' && Boolean(before.backup) && before.backup?.bg === 'rgb(23, 95, 214)' && (before.backup?.h ?? 0) >= 46 && (before.dlg?.scrollH ?? 9999) <= (before.dlg?.clientH ?? 0) + 1 && (before.dlg?.h ?? 9999) <= 743,
+    "④ 390px — 게스트 시트(백업 파일 저장 전): '1 백업 파일 저장 전' 노랑 활성 · next-step 1 · 백업 버튼 브랜드 48px · h ≤ 743 · 스크롤 0",
+    Boolean(before.dlg) && /1 백업 파일 저장/.test(before.stepsText) && before.stepKids[0]?.active === 'true' && before.stepKids[0]?.bg === 'rgb(255, 255, 255)' && !before.next && before.stepsRole === 'status' && before.stepsStep === '1' && Boolean(before.backup) && before.backup?.bg === 'rgb(23, 95, 214)' && (before.backup?.h ?? 0) >= 46 && (before.dlg?.scrollH ?? 9999) <= (before.dlg?.clientH ?? 0) + 1 && (before.dlg?.h ?? 9999) <= 743,
     before.dlg ? `h=${before.dlg.h} scrollH=${before.dlg.scrollH}/${before.dlg.clientH} · steps \"${before.stepsText}\" · next step=${before.next?.step} · backup ${before.backup?.w}×${before.backup?.h} ${before.backup?.bg}` : '시트 없음',
   );
   await shot(p, '04-guest-sheet-before');
@@ -353,8 +353,8 @@ try {
   const ls = await p.evaluate(() => ({ last: localStorage.getItem('moaplan.backup.lastAt'), conf: localStorage.getItem('moaplan.backup.confirmedAt'), count: localStorage.getItem('moaplan.backup.count') }));
   const dlName = download ? download.suggestedFilename() : 'none';
   record(
-    "④-2 390px — 백업 버튼 클릭 → 같은 시트에서 즉시 1단계 초록('1 백업 저장 완료' bg #E8F7EF) · 2단계 브랜드 활성 · next-step 완료 안내 · '다시 저장' 문구",
-    Boolean(after.dlg) && /1 백업 저장 완료/.test(after.stepsText) && after.stepKids[0]?.active === 'false' && after.stepKids[0]?.bg === 'rgb(255, 255, 255)' && after.stepKids[0]?.color === 'rgb(25, 31, 40)' && after.stepKids[1]?.active === 'true' && after.stepKids[1]?.bg === 'rgb(23, 95, 214)' && after.stepKids[1]?.color === 'rgb(255, 255, 255)' && !after.next && after.stepsRole === 'status' && after.stepsStep === '2' && /백업 파일 다시 저장/.test(after.backup?.text ?? '') && Boolean(after.confirmed) && Boolean(after.count),
+    "④-2 390px — 백업 버튼 클릭 → 같은 시트에서 즉시 1단계 초록('1 백업 파일 저장됨' bg #E8F7EF) · 2단계 브랜드 활성 · next-step 완료 안내 · '다시 저장' 문구",
+    Boolean(after.dlg) && /1 백업 파일 저장됨/.test(after.stepsText) && after.stepKids[0]?.active === 'false' && after.stepKids[0]?.bg === 'rgb(255, 255, 255)' && after.stepKids[0]?.color === 'rgb(25, 31, 40)' && after.stepKids[1]?.active === 'true' && after.stepKids[1]?.bg === 'rgb(23, 95, 214)' && after.stepKids[1]?.color === 'rgb(255, 255, 255)' && !after.next && after.stepsRole === 'status' && after.stepsStep === '2' && /백업 파일 다시 저장/.test(after.backup?.text ?? '') && Boolean(after.confirmed) && Boolean(after.count),
     after.dlg ? `steps \"${after.stepsText}\" · step1 bg=${after.stepKids[0]?.bg} · step2 bg=${after.stepKids[1]?.bg} · next=\"${after.next?.text}\" · backup=\"${after.backup?.text}\" · confirmed h=${after.confirmed?.h} · count=\"${after.count?.text}\"` : '시트 없음',
   );
   record(

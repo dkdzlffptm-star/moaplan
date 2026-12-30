@@ -234,7 +234,7 @@ try {
     /* flex 로 늘어난 상자 높이가 아니라 **글자 줄 수**를 센다(Range 사각형). */
     let noteLines = null;
     if (note) {
-      /* v23.166 — 아이콘(Info)이 함께 있는 줄은 요소 전체 Range 가 아이콘 상자까지 세어 줄 수가 2가 된다 — 글자 노드만 센다. */
+      /* v23.167 — 아이콘(Info)이 함께 있는 줄은 요소 전체 Range 가 아이콘 상자까지 세어 줄 수가 2가 된다 — 글자 노드만 센다. */
       const tops = new Set(); const walker = document.createTreeWalker(note, NodeFilter.SHOW_TEXT); let nn;
       while ((nn = walker.nextNode())) { const r2 = document.createRange(); r2.selectNodeContents(nn); for (const rr of r2.getClientRects()) tops.add(Math.round(rr.top)); }
       noteLines = tops.size;
@@ -249,8 +249,8 @@ try {
   });
   record('④ 화면 이동 후 마이는 맨 위에서 열린다(스크롤 0)', meScrollY === 0, `scrollY ${meScrollY}`);
   record('④ 데모 안내가 한 줄', me.noteLines === 1 && /데모에서는 계정 연결이 꺼져 있어요/.test(me.noteText ?? ''), `${me.noteLines}줄 · ${me.noteText ?? '없음'}`);
-  /* v23.89 ① 계약 갱신 — 1 백업 저장 → 2/2 Google 로그인 → 복원 흐름 문구로 늘어 4줄(227px) → 232px 이하
-     v23.98 ① 계약 갱신 — 펼친 본문에 '1 백업 저장' 주 버튼(44px) 행이 생겨 265px → 285px 이하 */
+  /* v23.89 ① 계약 갱신 — 1 백업 파일 저장 → 2/2 Google 로그인 → 복원 흐름 문구로 늘어 4줄(227px) → 232px 이하
+     v23.98 ① 계약 갱신 — 펼친 본문에 '1 백업 파일 저장' 주 버튼(44px) 행이 생겨 265px → 285px 이하 */
   record('④ 데모 배너가 285px 이하(v23.84 ③ 본문 13px 상향 · v23.89 ① 흐름 문구 · v23.98 ① 1/2 백업 버튼 행)', (me.bannerH ?? 9e9) <= 285, `배너 ${me.bannerH}px`);
   /* v23.47 — 회차마다 고치지 않게 package.json 과 대조한다(v23.44 ①·v23.45 ④ 와 같은 방식). */
   const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;

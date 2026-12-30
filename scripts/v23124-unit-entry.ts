@@ -1,6 +1,6 @@
 /**
  * v23.126 단위 검증 — v23.123 3자 외부 평가(평균 8.3 · Gemini 8.7 / GPT 8.2 / Haiku 8.0) 후보 5건을 무료·웹 범위에서 보완.
- *   ① 로그인 화면 login-guest-backup-note 라이브 캡처 + 3단계 문구('백업 저장 → 로그인 → 마이에서 복원')
+ *   ① 로그인 화면 login-guest-backup-note 라이브 캡처 + 3단계 문구('백업 파일 저장 → 로그인 → 마이에서 복원')
  *   ② 게스트 이관 안내 3단계 행동 순서 정렬(로그인 화면·마이 힌트·게스트 시트가 같은 말)
  *   ③ 지도 폴백 한계 근접 배치 — 폴백 상자 안 '이동시간은 추정'(map-fallback-estimate) 칩
  *   ④ 무료 한도 vs 팀 패스 가치 비교 한 카드(코드 변경 없음 확인 — 이미 한 카드에 숫자·CSV/PDF·최대 10명)
@@ -49,12 +49,12 @@ const fakeLocalStorage = {
 };
 Object.defineProperty(globalThis, 'localStorage', { value: fakeLocalStorage, configurable: true, writable: true });
 
-const LOGIN_KO = '게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원';
-const LOGIN_EN = 'Guest plans stay separate — save backup → sign in → restore in My';
-const ME_HINT_KO = "게스트 때 백업해 두었다면 — 백업 저장 → 로그인 → 여기서 '백업 파일에서 복원'으로 불러와요.";
+const LOGIN_KO = '게스트 일정은 계정으로 안 넘어가요 — 백업 파일 저장 → 로그인 → 마이에서 복원';
+const LOGIN_EN = 'Guest plans stay separate — save a backup file → sign in → restore in My';
+const ME_HINT_KO = "게스트 때 백업해 두었다면 — 백업 파일 저장 → 로그인 → 여기서 '백업 파일에서 복원'으로 불러와요.";
 
 /* ① */
-check("① 로그인 화면 게스트 백업 한 줄 — login-guest-backup-note · 3단계 순서 '백업 저장 → 로그인 → 마이에서 복원' · readGuestImportHint() 있을 때만 · 자동 이관 아님 · v23124 라이브 캡처", () => {
+check("① 로그인 화면 게스트 백업 한 줄 — login-guest-backup-note · 3단계 순서 '백업 파일 저장 → 로그인 → 마이에서 복원' · readGuestImportHint() 있을 때만 · 자동 이관 아님 · v23124 라이브 캡처", () => {
   const ls = code('src/components/LoginScreen.tsx');
   const at = ls.indexOf('data-testid="login-guest-backup-note"');
   ok(at > 0, 'login-guest-backup-note 가 없다');
@@ -78,7 +78,7 @@ check("① 로그인 화면 게스트 백업 한 줄 — login-guest-backup-note
 });
 
 /* ② */
-check("② 게스트 이관 안내 3단계 행동 순서 정렬 — 로그인 화면 · 마이 힌트('백업 저장 → 로그인 → 여기서 복원') · 게스트 시트(1 백업 저장 → 2 로그인 → 3 복원)가 같은 말 · 자동 이관 표현 0", () => {
+check("② 게스트 이관 안내 3단계 행동 순서 정렬 — 로그인 화면 · 마이 힌트('백업 파일 저장 → 로그인 → 여기서 복원') · 게스트 시트(1 백업 파일 저장 → 2 로그인 → 3 복원)가 같은 말 · 자동 이관 표현 0", () => {
   const me = code('src/components/SettingsScreen.tsx');
   ok(me.includes(`"${ME_HINT_KO}"`), '마이 힌트 문구(3단계 순서)가 없다');
   ok(/data-testid="me-guest-restore-hint"/.test(me), 'me-guest-restore-hint 가 없다');
@@ -88,7 +88,7 @@ check("② 게스트 이관 안내 3단계 행동 순서 정렬 — 로그인 �
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(g.includes("다운로드 › moaplan-backup-날짜.json"), '게스트 시트 1단계 경로 문구가 바뀌었다');
   ok(g.includes("마이 › '백업 파일에서 복원'"), '게스트 시트 2단계 경로 문구가 바뀌었다');
-  ok(!g.includes('계정으로 옮기기') && g.includes('data-testid="guest-sheet-steps"') && g.includes('1 백업 저장') && g.includes('2 로그인'), '게스트 시트 단계 칩(v23.144: 진행 알약 제거)이 바뀌었다');
+  ok(!g.includes('계정으로 옮기기') && g.includes('data-testid="guest-sheet-steps"') && g.includes('1 백업 파일 저장') && g.includes('2 로그인'), '게스트 시트 단계 칩(v23.144: 진행 알약 제거)이 바뀌었다');
   const gr = code('src/components/GuestRestorePrompt.tsx');
   /* v23.145 ② — 진행 알약을 걷고(GuestSaveSheet v23.144 ①과 같은 압축) 단계 칩 한 줄이 role=status·data-step=2 를 맡는다. */
   ok(!gr.includes('계정으로 옮기기 2/2 — 복원') && /data-testid="guest-restore-steps"[\s\S]{0,160}role="status"[\s\S]{0,60}data-step="3"/.test(gr), '복원 안내 시트 단계 표시(v23.145: 알약 제거·단계 칩 role=status)가 바뀌었다');
@@ -96,7 +96,7 @@ check("② 게스트 이관 안내 3단계 행동 순서 정렬 — 로그인 �
   ok(gr.includes("마이 맨 위 '백업 파일에서 복원'") && gr.includes('위 백업 파일을 고르면 이 계정으로 불러와요'), '복원 안내 시트 단계 안내가 바뀌었다');
   const all = me + g + gr + code('src/components/LoginScreen.tsx');
   ok(!/자동으로 옮|자동 이관/.test(all.replace(/자동 이관은 여전히 보류|자동 이관은 보류|자동 이관 보류|자동 이관 아님|자동으로 넘어오지 않습니다|자동으로 넘어오지 않아요/g, '')), '자동 이관을 약속하는 문구가 생겼다');
-  return "로그인 화면·마이 힌트·게스트 시트가 '백업 저장 → 로그인 → 복원' 같은 순서 · 자동 이관 0";
+  return "로그인 화면·마이 힌트·게스트 시트가 '백업 파일 저장 → 로그인 → 복원' 같은 순서 · 자동 이관 0";
 });
 
 /* ③ */
@@ -134,7 +134,7 @@ check('④ 무료 한도 vs 팀 패스 가치 비교 한 카드(코드 변경 �
 });
 
 /* ⑤ */
-check("⑤ 게스트 백업 안내 시점 최적화 — takeSecondPlanNudge: 게스트·일정 2개 이상·기기당 1회 · NewPlanSheet 두 생성 경로(일반·빠른 시작)에서 첫 일정 토스트와 배타(else-if) · 4600ms · '백업 저장 → 로그인 → 복원'", () => {
+check("⑤ 게스트 백업 안내 시점 최적화 — takeSecondPlanNudge: 게스트·일정 2개 이상·기기당 1회 · NewPlanSheet 두 생성 경로(일반·빠른 시작)에서 첫 일정 토스트와 배타(else-if) · 4600ms · '백업 파일 저장 → 로그인 → 복원'", () => {
   store.clear();
   ok(takeSecondPlanNudge(false, 2) === false, '계정 사용자에게 둘째 일정 안내가 떠요');
   ok(takeSecondPlanNudge(true, 1) === false, '첫 일정(개수 1)에서 둘째 일정 안내가 떠요');
@@ -151,8 +151,8 @@ check("⑤ 게스트 백업 안내 시점 최적화 — takeSecondPlanNudge: 게
   ok(/import \{ takeFirstPlanNudge \} from '\.\.\/lib\/guestNudge';/.test(np), '첫 일정 import 계약이 깨졌다');
   ok((np.match(/takeFirstPlanNudge\(isGuest\)/g) ?? []).length === 2, '첫 일정 안내가 두 경로에 그대로 있어야 한다');
   ok((np.match(/takeSecondPlanNudge\(isGuest, (plansBefore|quickPlansBefore) \+ 1\)/g) ?? []).length === 2, '두 생성 경로에 둘째 일정 안내가 없다');
-  ok((np.match(/일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'/g) ?? []).length === 2, '둘째 일정 토스트 문구가 두 경로에 없다');
-  ok(np.includes('Plans are piling up — backup → sign in → restore'), '영문 문구가 없다');
+  ok((np.match(/일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원'/g) ?? []).length === 2, '둘째 일정 토스트 문구가 두 경로에 없다');
+  ok(np.includes('Plans are piling up — save a backup file → sign in → restore'), '영문 문구가 없다');
   ok((np.match(/duration: 4600/g) ?? []).length === 2, '토스트 표시 시간(4600ms)이 두 경로에 없다');
   ok((np.match(/else if \(takeSecondPlanNudge\(/g) ?? []).length === 2, '첫 일정 토스트와 배타(else if)가 아니다 — 단일 토스트 슬롯을 덮는다');
   ok((np.match(/= \(await db\.listPlans\(\)\)\.length/g) ?? []).length === 2, '만들기 전 일정 수를 세지 않는다');
@@ -179,11 +179,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23124-live-shots(로그인 캡처 �
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.166' && BUILD_TAG === 'v23.166', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.167' && BUILD_TAG === 'v23.167', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(pkg.version === '0.8.167', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

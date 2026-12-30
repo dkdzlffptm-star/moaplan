@@ -84,7 +84,7 @@ check("② 00-home-360 게스트 안내문 1줄 압축 — '예시 일정 둘러
   ok(!/>\s*\{tr\('예시 일정으로 둘러보는 중이에요/.test(light), '옛 2줄 문구가 본문에 남았다');
   ok(/whitespace-nowrap/.test(light.slice(0, 1400)), '한 줄 고정(whitespace-nowrap)이 없다');
   ok(/title=\{tr\('예시 일정으로 둘러보는 중이에요 · 내 일정을 만들면 백업을 안내해요'/.test(light.slice(0, 1400)), '전체 문장이 title 에 없다');
-  ok(/aria-label=\{tr\('게스트 일정 백업 저장 안내 열기 — 예시 일정으로 둘러보는 중이에요 · 내 일정을 만들면 백업을 안내해요'/.test(light.slice(0, 1600)), '전체 문장이 aria-label 에 없다');
+  ok(/aria-label=\{tr\('게스트 일정 백업 파일 저장 안내 열기 — 예시 일정으로 둘러보는 중이에요 · 내 일정을 만들면 백업을 안내해요'/.test(light.slice(0, 1600)), '전체 문장이 aria-label 에 없다');
   ok(/data-variant="light"/.test(light) && /px-1 py-0\.5/.test(light), 'light 변형 여백이 바뀌었다');
   ok(!/home-guest-backup-progress|home-guest-backup-state|home-guest-backup-status/.test(light), 'light 안에 본격 띠 요소가 들어갔다');
   const s = '예시 일정 둘러보는 중 · 내 일정 만들면 백업 안내';
@@ -140,7 +140,7 @@ check("⑤ 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·�
   ok(/data-testid="guest-restore-body"/.test(g) && !/guest-restore-check/.test(g) && /data-testid="guest-restore-note"/.test(g) && /data-testid="guest-restore-steps"/.test(g) && /data-testid="guest-restore-file"/.test(g) && /data-testid="guest-restore-howto"/.test(g), '시트 요소(testid)가 바뀌었다(v23.146 ②)');
   ok(/text-\[13px\] leading-relaxed text-ink-soft" data-testid="guest-restore-body"/.test(g), '본문 13px 계약이 바뀌었다');
   ok(/text-\[13px\] font-semibold leading-snug text-\[#7A5A12\]" data-testid="guest-restore-note"/.test(g), '노트 13px 계약이 바뀌었다');
-  ok(/1 백업 저장 완료/.test(g) && /2 로그인 완료/.test(g) && /3 복원 남음/.test(g), '단계 칩 문구가 바뀌었다');
+  ok(/1 백업 파일 저장됨/.test(g) && /2 로그인 완료/.test(g) && /3 복원 남음/.test(g), '단계 칩 문구가 바뀌었다');
   ok(/복원하러 가기/.test(g) && /나중에 \(홈에서 다시 볼게요\)/.test(g), '버튼 문구가 바뀌었다');
   const ss = code('src/components/SettingsScreen.tsx');
   ok(ss.includes("'복원 뒤 확인: 홈에 새 일정이 보이면 완료예요. 안 보이면 한 번 더 눌러요.'"), '마이 me-login-restore-check 문장이 시트와 다르다');
@@ -151,11 +151,11 @@ check("⑤ 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·�
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.166' && BUILD_TAG === 'v23.166', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.167' && BUILD_TAG === 'v23.167', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(pkg.version === '0.8.167', pkg.version);
   for (const name of ['verify:v23114:unit', 'verify:v23114', 'v23114-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

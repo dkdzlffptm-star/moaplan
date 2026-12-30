@@ -95,13 +95,13 @@ try {
         return {
           dlgH: Math.round(dlg.getBoundingClientRect().height), scrollH: dlg.scrollHeight, clientH: dlg.clientHeight, scrollW: document.documentElement.scrollWidth,
           progress: box('guest-sheet-progress'), next: box('guest-sheet-next-step'), steps: box('guest-sheet-steps'), note: box('guest-sheet-steps-note'), path: box('guest-sheet-backup-path'), backup: box('guest-sheet-backup'), safe: box('guest-sheet-safe-card'),
-          count12: (body.match(/(?:1 백업 저장|2 로그인|3 복원)/g) ?? []).length, body,
+          count12: (body.match(/(?:1 백업 파일 저장|2 로그인|3 복원)/g) ?? []).length, body,
         };
       });
       if (w === 390) await shot(p, '01-guest-sheet-compressed-390');
       record(
         `①-${w} 게스트 저장 시트(09) 4중→2곳 구조 압축(v23.144 ①) — 진행 알약 0 · 지금 할 일 줄 0 · 단계 칩 한 줄 role=status·data-step=1(12px · 18px) · 복원 안내 13px · 경로 2줄 · 주 버튼 '백업 파일 저장' 48px 브랜드 · 1/2×1(칩) · 칩→안내→경로→버튼 순서 · 시트 ≤ 385(376 · 전 423) · 스크롤 0 · 넘침 0`,
-        Boolean(S) && S.dlgH <= 385 && S.scrollH <= S.clientH + 1 && S.scrollW <= w && S.progress === null && S.next === null && S.steps?.role === 'status' && S.steps?.step === '1' && S.steps?.fs === 12 && /^1단계 1 백업 저장 → 2단계 2 로그인 → 3단계 3 복원$/.test(S.steps?.text ?? '') &&
+        Boolean(S) && S.dlgH <= 385 && S.scrollH <= S.clientH + 1 && S.scrollW <= w && S.progress === null && S.next === null && S.steps?.role === 'status' && S.steps?.step === '1' && S.steps?.fs === 12 && /^1단계 1 백업 파일 저장 → 2단계 2 로그인 → 3단계 3 복원$/.test(S.steps?.text ?? '') &&
           /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(S.note?.text ?? '') && S.note?.fs === 13 && /다운로드 › moaplan-backup-날짜\.json/.test(S.path?.text ?? '') && /마이 › '백업 파일에서 복원'/.test(S.path?.text ?? '') &&
           /^백업 파일 저장$/.test(S.backup?.text ?? '') && S.backup?.h === 48 && S.backup?.bg === 'rgb(23, 95, 214)' && S.count12 === 3 &&
           (S.steps?.b ?? 9999) <= (S.note?.t ?? 0) + 1 && (S.note?.b ?? 9999) <= (S.path?.t ?? 0) + 1 && (S.path?.b ?? 9999) <= (S.backup?.t ?? 0) + 1 && (S.safe?.h ?? 999) <= 104,

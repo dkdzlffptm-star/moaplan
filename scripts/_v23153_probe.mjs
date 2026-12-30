@@ -1,5 +1,5 @@
 /**
- * v23.163 실측 프로브 — ① 지도 1곳(구간 0) 도크 상태 분기 · 해외 알약 앱 단서 · ② 페이월 접힘/펼침(가치 한 줄 위치·글자 수) · ③ 마이 백업 카드 위계(게스트·백업 전/후)
+ * v23.163 실측 프로브 — ① 지도 1곳(구간 0) 도크 상태 분기 · 해외 알약 앱 단서 · ② 페이월 접힘/펼침(가치 한 줄 위치·글자 수) · ③ 마이 백업 카드 위계(게스트·백업 파일 저장 전/후)
  *   npm run build:demo 선행 후  node scripts/_v23153_probe.mjs [tag]
  */
 import { preview } from 'vite';
@@ -153,7 +153,7 @@ try {
     await c3.close();
   }
 
-  /* ③ 마이 백업 카드 위계 — 게스트(백업 전/후) */
+  /* ③ 마이 백업 카드 위계 — 게스트(백업 파일 저장 전/후) */
   {
     const c4 = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await c4.addInitScript(initScript);

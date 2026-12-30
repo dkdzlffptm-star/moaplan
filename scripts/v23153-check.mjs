@@ -1,14 +1,14 @@
 /**
- * v23.166 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 21탄(무료·웹).
+ * v23.167 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 21탄(무료·웹).
  *   ① 05 페이월 — 가치 한 줄(pro-vs-alt)이 기본(접힘) 화면 격자 아래·계속 무료 위에 보인다 · 가시 글자 < 400자 · 대화상자 ≤ 510/526
  *      · 중복 베타 고지 제거(pro-cta-after · pro-iphone-webapp-hint 없음) · details 1개 닫힘 · 3,900원 1곳 · 접힘 격자 '오프라인 팩'(띄어쓰기 통일)
  *      · 펼침 — 견본 버튼 → 기준 문단 → 마지막 날 정산 → 약관 3묶음 12사실 글자 그대로 · 넘침 0
  *   ② 05h 해외 상세 지도 카드 — 1곳(구간 0개): 도크 '구간 길찾기는 2곳부터' · 알약 보조 톤(흰 바탕·브랜드 글자) '구글맵에서 보기'(data-single=true · 36px)
  *      · 구간 있음(여러 곳): 도크 '구간 탭 시 길찾기' · 알약 브랜드 채움 '구글맵 길찾기'(경유지 포함 · data-single=false) · 카드 ≤ 570 · 넘침 0
- *   ③ 06a 마이 백업·복원 카드 — 게스트(백업 전·후 모두) 주 버튼 '백업 파일 저장' · 복원은 보조(brand-50) · data-backup-primary=save · 44px
+ *   ③ 06a 마이 백업·복원 카드 — 게스트(백업 파일 저장 전·후 모두) 주 버튼 '백업 파일 저장' · 복원은 보조(brand-50) · data-backup-primary=save · 44px
  *      · (계정 위계는 v23153:unit ③ 로 고정 — 데모에는 로그인 계정 상태가 없다) · 넘침 0
  *   ④ 접근성 자동 점검(페이월 · 해외 상세 지도) — 이름 없는 버튼/링크 0 · alt 없는 img 0 · 저대비 텍스트 0
- *   ⑤ 마이 버전 0.8.166 (v23.166) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.167 (v23.167) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23153
  */
@@ -388,7 +388,7 @@ try {
     await ctx.close();
   }
 
-  /* ③ 06a 마이 백업·복원 카드 위계 — 게스트 백업 전/후 모두 저장이 주 버튼 */
+  /* ③ 06a 마이 백업·복원 카드 위계 — 게스트 백업 파일 저장 전/후 모두 저장이 주 버튼 */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -409,11 +409,11 @@ try {
     const B1 = await readBackup();
     await shot(p, '03-me-backup-guest-before-390');
     record(
-      "③-1 06a 마이(게스트 · 백업 전) — 주 버튼 '백업 파일 저장'(브랜드 채움 rgb(23,95,214)·흰 글자) · 복원은 보조(brand-50 rgb(238,245,255)) · data-backup-primary=save · 44px · 넘침 0",
+      "③-1 06a 마이(게스트 · 백업 파일 저장 전) — 주 버튼 '백업 파일 저장'(브랜드 채움 rgb(23,95,214)·흰 글자) · 복원은 보조(brand-50 rgb(238,245,255)) · data-backup-primary=save · 44px · 넘침 0",
       B1.primary === 'save' && B1.save?.bg === 'rgb(23, 95, 214)' && B1.save?.color === 'rgb(255, 255, 255)' && B1.restore?.bg === 'rgb(238, 245, 255)' && B1.save?.h === 44 && B1.restore?.h === 44 && B1.scrollW <= 390,
       `primary=${B1.primary} · save ${B1.save?.w}×${B1.save?.h} bg=${B1.save?.bg} · restore bg=${B1.restore?.bg} · scrollW=${B1.scrollW}`,
     );
-    /* 백업 기록이 생긴 게스트(저장 뒤) — 예전에는 복원이 주 버튼으로 뒤집혔다(v23.147). v23.166 은 게스트인 동안 계속 저장이 주 버튼. */
+    /* 백업 기록이 생긴 게스트(저장 뒤) — 예전에는 복원이 주 버튼으로 뒤집혔다(v23.147). v23.167 은 게스트인 동안 계속 저장이 주 버튼. */
     await p.evaluate(() => { const now = new Date().toISOString(); localStorage.setItem('moaplan.backup.lastAt', now); localStorage.setItem('moaplan.backup.confirmedAt', now); });
     await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1800);
@@ -441,7 +441,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.166' && PKG_TAG === 'v23.166' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑤ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.167' && PKG_TAG === 'v23.167' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -454,5 +454,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.166 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.167 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

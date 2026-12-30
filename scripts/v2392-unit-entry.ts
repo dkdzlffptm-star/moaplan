@@ -1,7 +1,7 @@
 /**
  * v23.92 단위 검증 — 외부 평가 v23.91 의 무료 범위 후보 4건을 실제 코드로 확인한다.
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.92 / v23.92)
- *   ② 게스트 시트 녹색 박스 축약 — 단계 칩 '1 백업 저장'(전 없음) · 백업 전 '아직 백업 파일을 받은 적이 없어요' 0 ·
+ *   ② 게스트 시트 녹색 박스 축약 — 단계 칩 '1 백업 파일 저장'(전 없음) · 백업 파일 저장 전 '아직 백업 파일을 받은 적이 없어요' 0 ·
  *      마지막 백업 줄은 lastBackupAt 일 때만 · 경로 상자·복원 안내·다음 단계 띠 role=status 유지
  *   ③ 페이월 상단 옵션 카드 두 줄 명료화 — '베타 기간: 이 기기 1대 무료 체험' + '출시 후: 1명 결제·최대 10명' ·
  *      두 줄 모두 렌더 · 3,900원 화면 1곳 · 이용 안내 3묶음 유지
@@ -42,24 +42,24 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check("② 게스트 시트 녹색 박스 축약 — '1 백업 저장'(전 없음) · 백업 전 '아직 없어요' 0 · 마지막 백업은 있을 때만", () => {
+check("② 게스트 시트 녹색 박스 축약 — '1 백업 파일 저장'(전 없음) · 백업 파일 저장 전 '아직 없어요' 0 · 마지막 백업은 있을 때만", () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(g.includes("tr('1 백업 저장', '1 Save backup')"), "'1 백업 저장'(전 없음) 칩이 없다");
+  ok(g.includes("tr('1 백업 파일 저장', '1 Save backup file')"), "'1 백업 파일 저장'(전 없음) 칩이 없다");
   ok(!g.includes('1/2 백업 저장 전'), "옛 '1/2 백업 저장 전' 문구가 남았다");
-  ok(!g.includes('아직 백업 파일을 받은 적이 없어요'), "백업 전 '아직 백업 파일을 받은 적이 없어요' 문구가 남았다");
+  ok(!g.includes('아직 백업 파일을 받은 적이 없어요'), "백업 파일 저장 전 '아직 백업 파일을 받은 적이 없어요' 문구가 남았다");
   ok(/typeof lastBackupAt === 'string' && lastBackupAt && !backupConfirmed && \(\s*<p[^>]*data-testid="guest-sheet-last-backup"/.test(g), '마지막 백업 줄이 lastBackupAt · 확인 전일 때만 보이지 않는다');
-  ok(/1 백업 저장 완료/.test(g) && /1 백업 저장 확인 전/.test(g) && /2 로그인/.test(g) && /3 복원/.test(g), '완료·확인 전·2 로그인·3 복원 칩 문구가 바뀌었다');
+  ok(/1 백업 파일 저장됨/.test(g) && /1 백업 파일 저장 확인 전/.test(g) && /2 로그인/.test(g) && /3 복원/.test(g), '완료·확인 전·2 로그인·3 복원 칩 문구가 바뀌었다');
   ok(/다운로드 › moaplan-backup-날짜\.json/.test(g) && /마이 › '백업 파일에서 복원'/.test(g), '백업 경로 상자 두 줄이 바뀌었다');
   ok(/복원하면 계정에 남아요/.test(g), '복원 안내 한 줄이 사라졌다');
   ok(/data-testid="guest-sheet-steps"[\s\S]{0,220}?role="status"/.test(g), '단계 칩 줄이 role=status 가 아니다');
   ok(/data-testid="guest-sheet-steps-bar"/.test(g) && /data-testid="guest-sheet-steps"/.test(g), '진행 막대·단계 칩이 없다');
-  return "칩 '1 백업 저장' · '아직 없어요' 제거 · 마지막 백업은 lastBackupAt && !backupConfirmed · 경로 2줄·복원 안내 유지";
+  return "칩 '1 백업 파일 저장' · '아직 없어요' 제거 · 마지막 백업은 lastBackupAt && !backupConfirmed · 경로 2줄·복원 안내 유지";
 });
 
 /* ③ */

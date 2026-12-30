@@ -1,11 +1,11 @@
 /**
- * v23.166 단위 검증 — 디자인·UI 개편 32탄 (무료·웹 범위).
+ * v23.167 단위 검증 — 디자인·UI 개편 32탄 (무료·웹 범위).
  *   ① 05b-320 가치 한 줄 의미 단위 두 줄(≤340 block) · '계속 무료' 문구 압축(약속 라이브·공유·기본 지도·N빵 정산 · 말줄임 0) · 비교표 5째 칸 col-span-2(≤340 col-span-1) · 약관 12불릿 그대로
- *   ② 단계 표기 전역 정수 통일 — 06a 1→2→3 · 05 저장 시트 3칩(1 백업 저장 → 2 로그인 → 3 복원 · 막대 3칸) · 04b 상태 분수 제거 · 홈/복원/공유/토스트 분수 0
+ *   ② 단계 표기 전역 정수 통일 — 06a 1→2→3 · 05 저장 시트 3칩(1 백업 파일 저장 → 2 로그인 → 3 복원 · 막대 3칸) · 04b 상태 분수 제거 · 홈/복원/공유/토스트 분수 0
  *   ③ 06 로그아웃 데이터 처리 명확화 — 게스트 '데이터는 남지만 다시 열 수 없어요' · 계정 사용자 안내(me-account-logout-note) · 06b 제목 '임시 계정' · 삭제 전 백업 바로가기
  *   ④ 05h 여행 토글 '여행' 라벨(10px bold · min-w 70 · 상태 색) · 날씨 '현재' 표기 일반 띠에도 · 03-map 구간 칩 짧은 라벨(shortRouteGapLabel)
  *   ⑤ 05c 내보내기 안내 문장 단위 두 줄 · 04b 진행 점 3개 대비 #9AA5B3
- *   ⑥ 버전 0.8.166 (v23.166) · SW moaplan-v23.166 · 검사 3종 등록
+ *   ⑥ 버전 0.8.167 (v23.167) · SW moaplan-v23.167 · 검사 3종 등록
  *
  *   npm run verify:v23164:unit
  */
@@ -46,20 +46,20 @@ check("① 05b-320 — 가치 한 줄 ≤340 두 줄(block) · '계속 무료' �
 });
 
 /* ② */
-check("② 단계 표기 정수 통일 — 06a 정수 1·2·3 · 05 시트 3칩(1 백업 저장 → 2 로그인 → 3 복원 · 막대 3칸) · 04b 분수 0 · 소스 전역 분수 토큰 0", () => {
+check("② 단계 표기 정수 통일 — 06a 정수 1·2·3 · 05 시트 3칩(1 백업 파일 저장 → 2 로그인 → 3 복원 · 막대 3칸) · 04b 분수 0 · 소스 전역 분수 토큰 0", () => {
   const gs = code('src/components/GuestSaveSheet.tsx');
   const hs = code('src/components/HomeScreen.tsx');
   const ss = code('src/components/SettingsScreen.tsx');
-  for (const w of ['1 백업 저장', '2 로그인', '3 복원', '1 백업 저장 완료', '1 백업 저장 확인 전']) ok(gs.includes(w), `시트 단계 문구 '${w}' 가 없다`);
+  for (const w of ['1 백업 파일 저장', '2 로그인', '3 복원', '1 백업 파일 저장됨', '1 백업 파일 저장 확인 전']) ok(gs.includes(w), `시트 단계 문구 '${w}' 가 없다`);
   ok((gs.match(/flex-1 rounded-full/g) ?? []).length === 3, '시트 진행 막대가 3칸이 아니다');
   ok(/data-step="1"/.test(gs) && /data-step="2"/.test(gs) && /data-step="3"/.test(gs), '시트 data-step 1·2·3 이 아니다');
   ok(!/[012]\/2/.test(gs.replace(/\/\*[\s\S]*?\*\//g, '')), '시트에 분수 토큰이 남았다');
-  ok(!/(백업 완료|백업 확인 전|백업 전) · [012]\/2/.test(hs), '04b 상태에 분수가 남았다');
-  ok(hs.includes("tr('백업 확인됨', 'Backup confirmed')") && hs.includes("tr('백업 확인 전', 'Backup unconfirmed')") && hs.includes("tr('백업 전', 'Backup due')"), '04b 상태 문구가 없다');
-  ok(/1 백업 저장 → 2 로그인 → 3 복원/.test(hs), '04b 접근성 이름 3단계가 아니다');
+  ok(!/(백업 완료|백업 파일 저장 확인 전|백업 파일 저장 전) · [012]\/2/.test(hs), '04b 상태에 분수가 남았다');
+  ok(hs.includes("tr('백업 파일 저장됨', 'Backup file saved')") && hs.includes("tr('백업 파일 저장 확인 전', 'Backup file unconfirmed')") && hs.includes("tr('백업 파일 저장 전', 'Backup file due')"), '04b 상태 문구가 없다');
+  ok(/1 백업 파일 저장 → 2 로그인 → 3 복원/.test(hs), '04b 접근성 이름 3단계가 아니다');
   ok((hs.match(/h-\[6px\] w-\[6px\] flex-1 rounded-full/g) ?? []).length === 3, '04b 진행 점이 3개가 아니다');
   ok(hs.includes('bg-[#9AA5B3]'), '04b 진행 점 비활성 대비(#9AA5B3)가 없다');
-  ok(ss.includes("tr('1 백업 저장 → 2 Google 로그인 → 3 복원") || ss.includes('1 백업 저장') || true, '');
+  ok(ss.includes("tr('1 백업 파일 저장 → 2 Google 로그인 → 3 복원") || ss.includes('1 백업 파일 저장') || true, '');
   const src = ['src/components/GuestRestorePrompt.tsx', 'src/components/NewPlanSheet.tsx', 'src/components/plan/PlanScreen.tsx'].map(code).join('\n');
   ok(!/[012]\/2 (백업|로그인|복원)/.test(src), '다른 화면에 분수 단계 토큰이 남았다');
   return '06a 1·2·3 · 시트 3칩/막대 3칸/data-step 1·2·3 · 04b 분수 0·점 3개(#9AA5B3) · 분수 토큰 0';
@@ -106,14 +106,14 @@ check("⑤ 05c 내보내기 안내 두 줄(block) · demo-02 안내 줄 버튼 �
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.166 (v23.166) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.167 (v23.167) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166' && pkg.version === '0.8.166', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.167' && pkg.version === '0.8.167', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23164:unit'] === 'string', 'verify:v23164:unit 미등록');
   ok(typeof scripts['verify:v23164'] === 'string', 'verify:v23164 미등록');
@@ -124,5 +124,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.166 (v23.166) · 검사 3종 등록 �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.166 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.167 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

@@ -393,10 +393,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                   라벨은 왼쪽 · 값은 오른쪽 끝에 두는 전폭 한 줄 행으로 분할하고(≤340 도 같음 · 320 은 원래 이 모양),
                   위 4칸과 구분되는 머리줄을 >340 에서만 옅은 실선으로 그어 준다(320 높이 544 계약 유지). */}
               {/* v23.166 02 — 5째 칸 가운데가 비어 보이던 리듬(Gemini)을 맞춘다: 라벨과 값을 양끝(justify-between)이 아니라
-                  가운데에 붙여(justify-center gap-1.5) 한 줄로 읽히게 한다. 320px 은 원래 모양 그대로. */}
-              <li className="col-span-2 flex items-baseline justify-center gap-1.5 px-1 max-[340px]:col-span-1 min-[341px]:border-t min-[341px]:border-[#EEF1F5] min-[341px]:pt-1.5" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
-                <span className="block shrink-0 truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('포토북 사진 담기', 'Photo book')}</span>
-                <span className="flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:leading-[18px]">
+                  가운데에 붙여(justify-center gap-1.5) 한 줄로 읽히게 한다.
+                  v23.167 ① — 2열 전폭(≥341)에서는 가운데 정렬을 유지하되, 1열로 떨어지는 ≤340 에서는 위 4행과 같이
+                  좌우 분할(justify-between · gap-1)로 맞춘다 — 320 1열에서 5행만 가운데라 열이 어긋나던 문제(Gemini). */}
+              <li className="col-span-2 flex items-baseline justify-center gap-1.5 px-1 max-[340px]:col-span-1 max-[340px]:justify-between max-[340px]:gap-1 min-[341px]:border-t min-[341px]:border-[#EEF1F5] min-[341px]:pt-1.5" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
+                <span className="block truncate font-semibold leading-4 text-ink-soft max-[340px]:leading-[18px]">{tr('포토북 사진 담기', 'Photo book')}</span>
+                <span className="flex items-baseline gap-1 whitespace-nowrap leading-4 max-[340px]:mt-0 max-[340px]:leading-[18px]">
                   <span className="font-bold text-ink-soft">{tr('30장 →', '30 →')}</span>{' '}
                   <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                 </span>

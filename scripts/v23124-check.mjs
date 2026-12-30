@@ -216,8 +216,8 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), weight: cs.fontWeight, color: cs.color, bg: cs.backgroundColor, h: Math.round(r.height), l: Math.round(r.left), r: Math.round(r.right), lines: Math.round(r.height / lh), role: el.getAttribute('role'), nextTop: cr ? Math.round(cr.top) : null, bottom: Math.round(r.bottom), scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `③-${w} 로그인 화면 게스트 백업 한 줄(v23.126 ④) — moaplan.guestImport.v1 있으면 login-guest-backup-note '게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원' 12px semibold brand-700 · 두 줄 이내 · role=note · 로그인 버튼 위 · 넘침 0`,
-        Boolean(L) && L?.text === '게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원' && L?.fs === 12 && L?.weight === '600' && (L?.lines ?? 99) <= 2 && L?.role === 'note' && (L?.h ?? 99) <= 44 &&
+        `③-${w} 로그인 화면 게스트 백업 한 줄(v23.126 ④) — moaplan.guestImport.v1 있으면 login-guest-backup-note '게스트 일정은 계정으로 안 넘어가요 — 백업 파일 저장 → 로그인 → 마이에서 복원' 12px semibold brand-700 · 두 줄 이내 · role=note · 로그인 버튼 위 · 넘침 0`,
+        Boolean(L) && L?.text === '게스트 일정은 계정으로 안 넘어가요 — 백업 파일 저장 → 로그인 → 마이에서 복원' && L?.fs === 12 && L?.weight === '600' && (L?.lines ?? 99) <= 2 && L?.role === 'note' && (L?.h ?? 99) <= 44 &&
           (L?.l ?? 0) >= 16 && (L?.r ?? 9999) <= w - 16 && (L?.bottom ?? 9999) <= (L?.nextTop ?? 0) + 1 && (L?.scrollW ?? 999) <= w,
         `note "${L?.text}" ${L?.fs}px w${L?.weight} ${L?.color} bg=${L?.bg} h=${L?.h} lines=${L?.lines} (${L?.l}~${L?.r}) ≤ 버튼 top ${L?.nextTop} · role=${L?.role} · scrollW=${L?.scrollW}`,
       );
@@ -434,9 +434,9 @@ try {
     await p.waitForTimeout(4900);
     const third = await makePlan();
     record(
-      "⑩ 390 게스트 둘째 일정 백업 권유(v23.132 ① 1줄 + 상단 알약) — 1번째 '이 기기에만 저장돼요 · 1 백업 저장'(firstPlanNudge) → 2번째 '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'(4600ms · secondPlanNudge=done) → 3번째는 일반 생성 토스트(재노출 0) · 넘침 0",
-      /이 기기에만 저장돼요 · 1 백업 저장/.test(first.text) && first.second === null &&
-        second.text === '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원' && second.second === 'done' && /#\/plan\//.test(second.hash) && (second.scrollW ?? 999) <= 390 &&
+      "⑩ 390 게스트 둘째 일정 백업 권유(v23.132 ① 1줄 + 상단 알약) — 1번째 '이 기기에만 저장돼요 · 1 백업 파일 저장'(firstPlanNudge) → 2번째 '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원'(4600ms · secondPlanNudge=done) → 3번째는 일반 생성 토스트(재노출 0) · 넘침 0",
+      /이 기기에만 저장돼요 · 1 백업 파일 저장/.test(first.text) && first.second === null &&
+        second.text === '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원' && second.second === 'done' && /#\/plan\//.test(second.hash) && (second.scrollW ?? 999) <= 390 &&
         !/일정이 쌓였어요/.test(third.text) && third.second === 'done',
       `1st "${first.text.slice(0, 44)}" second=${first.second} · 2nd "${second.text.slice(0, 60)}" second=${second.second} hash=${second.hash} · 3rd "${third.text.slice(0, 40)}"`,
     );

@@ -1,6 +1,6 @@
 /**
  * v23.126 단위 검증 — v23.124 3자 외부 평가(평균 8.3 · Gemini 8.6 / GPT 8.3 / Haiku 8.1) 후보 5건을 무료·웹 범위에서 보완.
- *   ① 마이 백업·복원 카드 첫 줄에 3단계 순서 상시 노출 — '게스트 일정: 백업 저장 → 로그인 → 여기서 복원'(me-backup-guest-line)
+ *   ① 마이 백업·복원 카드 첫 줄에 3단계 순서 상시 노출 — '게스트 일정: 백업 파일 저장 → 로그인 → 여기서 복원'(me-backup-guest-line)
  *   ② 게스트 둘째 일정 백업 권유 토스트 실화면 캡처를 라이브 세트·1x EXTRA 에 포함(07-second-plan-nudge)
  *   ③ 복원 완료 배너 경량화(한 문장 요약 · 버튼 한 줄 · p-3) + 게스트 시트 문장 밀도 완화(12px · px-2.5 py-1.5)
  *   ④ 외부 지도 길찾기 링크 출발지·도착지 미리 채우기 — googleRouteUrl 장소명·주소 텍스트(주소 없으면 좌표) · directionUrlForApp google 이름만 있는 출발지 허용
@@ -34,11 +34,11 @@ function ok(cond: boolean, message: string) {
 const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-const GUEST_LINE_KO = '게스트 일정: 백업 저장 → 로그인 → 여기서 복원';
-const GUEST_LINE_EN = 'Guest plans: save backup → sign in → restore here';
+const GUEST_LINE_KO = '게스트 일정: 백업 파일 저장 → 로그인 → 여기서 복원';
+const GUEST_LINE_EN = 'Guest plans: save a backup file → sign in → restore here';
 
 /* ① */
-check("① 마이 백업·복원 카드 첫 줄 상시 노출 — me-backup-guest-line '게스트 일정: 백업 저장 → 로그인 → 여기서 복원' · 12px semibold brand-700 · 제목 바로 아래 · 조건부 두 안내가 보일 때만 접힘", () => {
+check("① 마이 백업·복원 카드 첫 줄 상시 노출 — me-backup-guest-line '게스트 일정: 백업 파일 저장 → 로그인 → 여기서 복원' · 12px semibold brand-700 · 제목 바로 아래 · 조건부 두 안내가 보일 때만 접힘", () => {
   const me = code('src/components/SettingsScreen.tsx');
   const at = me.indexOf('data-testid="me-backup-guest-line"');
   ok(at > 0, 'me-backup-guest-line 이 없다');
@@ -68,7 +68,7 @@ check("① 마이 백업·복원 카드 첫 줄 상시 노출 — me-backup-gues
 check('② 둘째 일정 백업 권유 토스트 실화면 캡처 — v23125-live-shots 07-second-plan-nudge(둘째 일정에서만 · 문구 · 4600ms) · _mk-v23125-1x EXTRA · 새 게스트 204 정리', () => {
   const live = read('scripts/v23125-live-shots.mjs');
   ok(live.includes("shot(np, '07-second-plan-nudge')"), '라이브 캡처 07-second-plan-nudge 가 없다');
-  ok(live.includes('일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요'), '라이브 검사가 토스트 문구를 확인하지 않는다');
+  ok(live.includes('일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원으로 계정에 옮겨 두세요'), '라이브 검사가 토스트 문구를 확인하지 않는다');
   ok(live.includes('moaplan.secondPlanNudge.v1') && live.includes("secondNudge.second === 'done'"), 'secondPlanNudge 기록을 확인하지 않는다');
   ok(live.includes('⑪ 둘째 일정 토스트 게스트 정리 delete_my_account'), '둘째 일정용 새 게스트 정리(204)가 없다');
   ok(live.includes('let extraToken = null;') && live.includes('extraToken && ENV.url && ENV.anon'), 'extraToken 정리가 없다');
@@ -180,11 +180,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23125-live 경로 · _mk-v23125-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.166' && BUILD_TAG === 'v23.166', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.167' && BUILD_TAG === 'v23.167', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(pkg.version === '0.8.167', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

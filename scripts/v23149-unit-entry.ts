@@ -7,7 +7,7 @@
  *      같은 사실은 12개 불릿에 그대로 둔다(약관 아코디언 429→407px). 아코디언 요약 라벨은 '자세한 이용 안내 (가격·결제·환불)'로 축약.
  *   ③ 홈 카드 스트레스 상태(공유받음+투표+일행) 캡처를 평가 세트에 추가 — v23149-check/v23149-live-shots 가
  *      1x 컷을 남기도록 스크립트에 추가(화면 계약은 v23148 ③ 그대로).
- *   ④ 점검(변경 없음 · 근거 기록) — 첫 저장 직후 3단계 안내는 이미 '1/2 백업 저장 → 2/2 로그인·복원' 진행 막대 한 곳으로
+ *   ④ 점검(변경 없음 · 근거 기록) — 첫 저장 직후 3단계 안내는 이미 '1/2 백업 파일 저장 → 2/2 로그인·복원' 진행 막대 한 곳으로
  *      통합돼 있다(GuestSaveSheet · v23188 ③·v23191 ②·v23144 ①). '외부 지도 길찾기' 클릭 익명 카운트는 서버 이벤트
  *      카운터/RPC 가 없고(공개 Edge Function 8개는 AI 전용), 새 엔드포인트·테이블·레이트리밋 없이는 신뢰할 수 없어 보류.
  *   ⑤ 버전·서비스 워커 표기 일치(0.8.150 / v23.150) · 검사 3종 등록
@@ -119,9 +119,9 @@ check('③ 홈 카드 스트레스 상태(공유받음+투표+일행) 평가 캡
 });
 
 /* ④ */
-check("④ 점검(변경 없음 · 근거 기록) — 첫 저장 직후 3단계 안내는 이미 '1/2 백업 저장 → 2/2 로그인·복원' 진행 막대 한 곳으로 통합(GuestSaveSheet) · '외부 지도 길찾기' 익명 클릭 카운트는 서버 카운터/RPC 없음(공개 RPC 27종은 일정·투표·초대·정산용) · 새 엔드포인트 없이 보류", () => {
+check("④ 점검(변경 없음 · 근거 기록) — 첫 저장 직후 3단계 안내는 이미 '1/2 백업 파일 저장 → 2/2 로그인·복원' 진행 막대 한 곳으로 통합(GuestSaveSheet) · '외부 지도 길찾기' 익명 클릭 카운트는 서버 카운터/RPC 없음(공개 RPC 27종은 일정·투표·초대·정산용) · 새 엔드포인트 없이 보류", () => {
   const gs = code('src/components/GuestSaveSheet.tsx');
-  ok(/1 백업 저장/.test(gs) && /2 로그인/.test(gs) && /3 복원/.test(gs), 'GuestSaveSheet 3단계 흐름이 없다');
+  ok(/1 백업 파일 저장/.test(gs) && /2 로그인/.test(gs) && /3 복원/.test(gs), 'GuestSaveSheet 3단계 흐름이 없다');
   ok(!/3단계로|1단계 → 2단계 → 3단계/.test(gs), '옛 3단계 안내가 남아 있다');
   const sb = code('src/services/supabaseBackend.ts');
   ok(!/track_event|trackEvent|record_event|log_event|analytics/i.test(sb), '클릭 카운트용 RPC 가 생겼다 — 이 점검을 갱신하라');
@@ -129,7 +129,7 @@ check("④ 점검(변경 없음 · 근거 기록) — 첫 저장 직후 3단계 
   const ml = code('src/lib/mapLinks.ts');
   ok(/data-testid="map-external-directions"/.test(rm) && /href=\{googleRoute\}/.test(rm) && /https:\/\/www\.google\.com\/maps\/dir\//.test(ml), '외부 지도 길찾기 링크가 없다');
   ok(/map-directions-app-/.test(rm) && /directionUrlForApp/.test(rm), '지도 앱 딥링크 줄이 없다');
-  return "3단계 안내 = 이미 GuestSaveSheet 2단계 진행 막대(1/2 백업 저장 → 2/2 로그인·복원)로 통합 · 익명 클릭 카운트 RPC/테이블 없음 → 새 엔드포인트·레이트리밋 부채를 늘리지 않고 보류(근거 기록)";
+  return "3단계 안내 = 이미 GuestSaveSheet 2단계 진행 막대(1/2 백업 파일 저장 → 2/2 로그인·복원)로 통합 · 익명 클릭 카운트 RPC/테이블 없음 → 새 엔드포인트·레이트리밋 부채를 늘리지 않고 보류(근거 기록)";
 });
 
 /* ⑤ */
@@ -140,8 +140,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23149:unit') && scripts.includes('verify:v23149') && scripts.includes('v23149-live-shots'), 'v23149 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23149:unit'].includes('v23149-unit-entry.ts'), 'unit 엔트리가 다르다');

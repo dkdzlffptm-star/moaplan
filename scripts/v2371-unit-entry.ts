@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -122,7 +122,7 @@ check('⑤ 게스트 백업 3단계 단순화 + 경로 — 진행 막대·한 �
   ok(/data-testid="guest-sheet-steps-bar"/.test(g), '게스트 시트 진행 막대가 없다');
   const stepsAt = g.indexOf('data-testid="guest-sheet-steps-bar"');
   const stepsBlock = g.slice(stepsAt, stepsAt + 3600);
-  for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장', '2 로그인', '3 복원']) {
+  for (const word of ['1 백업 파일 저장됨', '1 백업 파일 저장 확인 전', '1 백업 파일 저장', '2 로그인', '3 복원']) {
     ok(stepsBlock.includes(word), `게스트 시트 3단계 상태 '${word}' 가 없다`);
   }
   ok(/backupConfirmed/.test(stepsBlock) && /lastBackupAt/.test(stepsBlock), '백업 상태에 따라 표시가 갈리지 않는다');
@@ -138,14 +138,14 @@ check('⑤ 게스트 백업 3단계 단순화 + 경로 — 진행 막대·한 �
   const statusAt = hs.indexOf('data-testid="home-guest-backup-status"');
   const status = hs.slice(statusAt, statusAt + 2400);
   /* v23.126 ③ — 보이는 상태 줄은 지금 단계(1/2)만 말하고, 다음 단계(2/2 로그인 → 복원)는 접근성 이름(aria-label)이 맡는다. */
-  for (const word of ['백업 확인됨', '백업 확인 전', '백업 전']) {
+  for (const word of ['백업 파일 저장됨', '백업 파일 저장 확인 전', '백업 파일 저장 전']) {
     ok(status.includes(word), `홈 게스트 상태 줄에 '${word}' 가 없다`);
   }
-  ok(status.includes('2 로그인') || /aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 저장 → 2 로그인 → 3 복원`/.test(hs), '홈 게스트 다음 단계(2 로그인) 안내가 사라졌다');
+  ok(status.includes('2 로그인') || /aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 파일 저장 → 2 로그인 → 3 복원`/.test(hs), '홈 게스트 다음 단계(2 로그인) 안내가 사라졌다');
   ok(/data-testid="home-guest-backup-progress"/.test(hs) && /data-testid="home-guest-import-path"/.test(hs) && !/data-testid="home-guest-backup-path"/.test(hs), '홈 백업 카드 밀도 계약(경로는 시트로)이 바뀌었다');
   const impAt = hs.indexOf('data-testid="home-guest-import-steps"');
   const imp = hs.slice(impAt, impAt + 1300);
-  for (const word of ['1 백업 저장 완료', '1 백업 저장', '3 복원 완료', '3 복원 남음']) {
+  for (const word of ['1 백업 파일 저장됨', '1 백업 파일 저장', '3 복원 완료', '3 복원 남음']) {
     ok(imp.includes(word), `로그인 직후 3단계 상태 '${word}' 가 없다`);
   }
   ok(/readRestoreComplete/.test(hs) && /restoreComplete/.test(imp), '복원 완료 여부를 기기 기억에서 읽지 않는다');

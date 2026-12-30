@@ -110,9 +110,9 @@ check("⑤ 게스트 이관 문구 통일 + 가격·조건 근접 — 홈 칩 '�
   const rp = code('src/components/GuestRestorePrompt.tsx');
   ok(/tr\('3 복원 남음', '3 Restore pending'\)/.test(rp), "복원 안내 3단계가 '3 복원 남음'이 아니다");
   ok(!/2\/2 로그인 완료 · 복원 남음/.test(rp), '옛 단계 문구가 남았다');
-  ok(/tr\('1 백업 저장 완료', '1 Backup saved'\)/.test(rp), '1단계 문구가 바뀌었다');
+  ok(/tr\('1 백업 파일 저장됨', '1 Backup file saved'\)/.test(rp), '1단계 문구가 바뀌었다');
   const gs = code('src/components/GuestSaveSheet.tsx');
-  ok(/tr\('1 백업 저장'/.test(gs) && /2 로그인/.test(gs) && /3 복원/.test(gs), '게스트 시트 3단계 흐름이 사라졌다');
+  ok(/tr\('1 백업 파일 저장'/.test(gs) && /2 로그인/.test(gs) && /3 복원/.test(gs), '게스트 시트 3단계 흐름이 사라졌다');
   const pro = code('src/components/ProModal.tsx');
   const outside = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outside.match(/3,900원/g) ?? []).length === 1, '약관 밖 3,900원 표기가 1곳이 아니다');
@@ -139,11 +139,11 @@ check('⑥ 무료 한도 도달 다음 행동 — ReceiptScanSheet receipt-limit
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.166' && BUILD_TAG === 'v23.166', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.167' && BUILD_TAG === 'v23.167', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(pkg.version === '0.8.167', pkg.version);
   for (const name of ['verify:v23116:unit', 'verify:v23116', 'v23116-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

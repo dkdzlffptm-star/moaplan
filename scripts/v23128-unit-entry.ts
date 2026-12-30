@@ -36,10 +36,10 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check("① 07-second-plan-nudge 토스트 — 1줄 '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원' + 상단 컴팩트 알약(placement top) ×2 경로 · 헤더 자리 확보(spacer) · 아래 영역 겹침 0", () => {
+check("① 07-second-plan-nudge 토스트 — 1줄 '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원' + 상단 컴팩트 알약(placement top) ×2 경로 · 헤더 자리 확보(spacer) · 아래 영역 겹침 0", () => {
   ok(LAYOUT.toastLiftSecondPlanNudge === 96, 'lift 상수가 바뀌었다');
   const n = code('src/components/NewPlanSheet.tsx');
-  ok((n.match(/일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'/g) ?? []).length === 2, '1줄 문구가 두 경로에 없다');
+  ok((n.match(/일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원'/g) ?? []).length === 2, '1줄 문구가 두 경로에 없다');
   ok(!n.includes('복원으로 계정에 옮겨 두세요'), '옛 두 줄 문구가 남았다');
   ok((n.match(/duration: 4600, placement: 'top', hint: false/g) ?? []).length === 2, "placement: 'top'·hint:false 가 두 경로에 없다");
   const tt = code('src/components/ui/Toast.tsx');
@@ -144,11 +144,11 @@ check('⑦ v23.132 라이브·1x 등록 — v23128-live 경로 · _mk-v23128-1x 
 check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.132 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.166' && BUILD_TAG === 'v23.166', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.167' && BUILD_TAG === 'v23.167', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(pkg.version === '0.8.167', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

@@ -6,7 +6,7 @@
  *   ③ 게스트 시트 — 로그인 직전 3단계 재안내(guest-sheet-login-steps) · 시트 h ≤ 743 · 내부 스크롤 0
  *   ④ 계정(비게스트) 빈 일정에는 게스트 한 줄이 없다
  *   ⑤ 팀 패스 — pro-positioning 이 '한도 없이 · CSV·PDF · 오프라인 팩'까지 말한다(2~3줄) · 베타 칩 유지
- *   ⑥ 로그인 직후 홈 '게스트 일정 가져오기' 카드에 3단계(1 백업 저장 → 2 로그인 완료 → 3 복원만 남았어요)
+ *   ⑥ 로그인 직후 홈 '게스트 일정 가져오기' 카드에 3단계(1 백업 파일 저장 → 2 로그인 완료 → 3 복원만 남았어요)
  *   ⑦ 복원 완료 배너 — 새로 고침 뒤 마이 맨 위 '백업 복원 완료 — 이제 계정에 저장돼요' · 확인으로 닫힘
  *   ⑧ 버전 0.8.69 (v23.69) · ⑨ pageerror 0
  *
@@ -323,8 +323,8 @@ try {
     return { text: (steps?.innerText ?? '').replace(/\s+/g, ' ').trim(), cardW: Math.round(r.width), stepsH: steps ? Math.round(steps.getBoundingClientRect().height) : null };
   });
   record(
-    '⑥ 로그인 직후 홈 — 게스트 가져오기 카드에 3단계 상태(1 백업 저장 전 → 2 로그인 완료 → 3 복원 남음)',
-    Boolean(imp) && /1 백업 저장/.test(imp?.text ?? '') && /3 복원 남음/.test(imp?.text ?? '') && (imp?.cardW ?? 999) <= 390,
+    '⑥ 로그인 직후 홈 — 게스트 가져오기 카드에 3단계 상태(1 백업 파일 저장 전 → 2 로그인 완료 → 3 복원 남음)',
+    Boolean(imp) && /1 백업 파일 저장/.test(imp?.text ?? '') && /3 복원 남음/.test(imp?.text ?? '') && (imp?.cardW ?? 999) <= 390,
     imp ? `"${imp.text}" · 카드 ${imp.cardW}px` : '없음',
   );
   await shot(p, '06-home-guest-import-steps');

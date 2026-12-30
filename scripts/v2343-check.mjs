@@ -130,7 +130,7 @@ try {
     const me = await p.evaluate(() => {
       const warn = document.querySelector('[data-testid="guest-save-warning"]');
       const body = document.body.innerText;
-      /* v23.126 ① 계약 갱신 — 마이 백업·복원 카드 첫 줄 '게스트 일정: 백업 저장 → 로그인 → 여기서 복원'은
+      /* v23.126 ① 계약 갱신 — 마이 백업·복원 카드 첫 줄 '게스트 일정: 백업 파일 저장 → 로그인 → 여기서 복원'은
          반복 라벨이 아니라 옮기는 순서 안내다. 이 줄을 뺀 나머지 게스트 표기만 센다(중복 라벨 ≤3 유지). */
       const clone = document.body.cloneNode(true);
       clone.querySelector('[data-testid="me-backup-guest-line"]')?.remove();
@@ -142,7 +142,7 @@ try {
       };
     });
     record('③ 노란 배너가 로그인 전환을 안내한다', Boolean(me.warn) && /1 백업 파일 저장 → 2 로그인\(Google·카카오\) → 3 복원/.test(me.warn ?? ''), (me.warn ?? '없음').slice(0, 70));
-    record('③ 게스트 표기가 4회 이하(이름·배지·임시 게스트 계정 안내)', me.guestCount <= 4, `${me.guestCount}회 · 제공자 줄 ${me.providerLine}`); /* v23.166 ④ — 배너 본문 첫 문장을 시트와 맞춰 '임시 게스트 계정'이 한 번 더 나온다(설명 문장) */
+    record('③ 게스트 표기가 4회 이하(이름·배지·임시 게스트 계정 안내)', me.guestCount <= 4, `${me.guestCount}회 · 제공자 줄 ${me.providerLine}`); /* v23.167 ④ — 배너 본문 첫 문장을 시트와 맞춰 '임시 게스트 계정'이 한 번 더 나온다(설명 문장) */
     await shot(p, 'c03-mypage');
     /* 버전은 '고급' 안에 있다(v2342 와 같은 경로) */
     const adv = p.getByTestId('me-advanced-toggle');

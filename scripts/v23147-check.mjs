@@ -1,6 +1,6 @@
 /**
  * v23.148 화면 검증 (데모, 390×844 · 360×800) — 새벽 집중 + 디자인·UI 개편 15탄(무료·웹).
- *   ① 마이 백업·복원 카드 주 강조 상태별 정리 — 게스트(백업 전)엔 '백업 파일 저장'이 브랜드 채움(주 강조) · '복원'은 보조 ·
+ *   ① 마이 백업·복원 카드 주 강조 상태별 정리 — 게스트(백업 파일 저장 전)엔 '백업 파일 저장'이 브랜드 채움(주 강조) · '복원'은 보조 ·
  *      저장 뒤·로그인 계정엔 '복원'이 브랜드 채움 · data-backup-primary=save|restore · 390/360 · ≥44px
  *   ② 구간 칩 '4km/h 추정' 점선 배지 — 좌표 있는 첫 구간에만(route-gap-estimate ×1) · 나머지 구간은 거리·도보 칩과 길찾기 링크만
  *   ③ 빈 상태 마감 — 공동 보관함 새 보드 0건(data-empty-scope=board) · 지역 필터 0건(전용 문구 + '전체 장소 보기' → 전체 복귀) ·
@@ -107,7 +107,7 @@ try {
     const g390 = await readCard();
     await shot(p, '01-me-backup-save-primary-390');
     record(
-      "①-a 390 게스트(백업 전) — 백업·복원 카드 주 강조가 '백업 파일 저장'(브랜드 채움 rgb(23,95,214) · 흰 글자) · '백업 파일에서 복원'은 보조(brand-50 rgb(238,245,255)) · data-backup-primary=save · 둘 다 ≥44px · 넘침 0",
+      "①-a 390 게스트(백업 파일 저장 전) — 백업·복원 카드 주 강조가 '백업 파일 저장'(브랜드 채움 rgb(23,95,214) · 흰 글자) · '백업 파일에서 복원'은 보조(brand-50 rgb(238,245,255)) · data-backup-primary=save · 둘 다 ≥44px · 넘침 0",
       Boolean(g390.exp && g390.res) && g390.primary === 'save' && g390.exp?.bg === 'rgb(23, 95, 214)' && /255, 255, 255/.test(g390.exp?.color ?? '') && g390.res?.bg === 'rgb(238, 245, 255)' && (g390.exp?.h ?? 0) >= 44 && (g390.res?.h ?? 0) >= 44 && g390.scrollW <= 390,
       g390.exp ? `primary=${g390.primary} · 저장 bg=${g390.exp.bg} color=${g390.exp.color} h=${g390.exp.h} · 복원 bg=${g390.res?.bg} h=${g390.res?.h} · scrollW=${g390.scrollW}` : '백업 카드 없음',
     );
@@ -116,7 +116,7 @@ try {
     const g360 = await readCard();
     await shot(p, '01b-me-backup-save-primary-360');
     record(
-      "①-b 360 게스트(백업 전) — 같은 위계(저장 브랜드 채움 · 복원 brand-50) · data-backup-primary=save · 넘침 0",
+      "①-b 360 게스트(백업 파일 저장 전) — 같은 위계(저장 브랜드 채움 · 복원 brand-50) · data-backup-primary=save · 넘침 0",
       Boolean(g360.exp && g360.res) && g360.primary === 'save' && g360.exp?.bg === 'rgb(23, 95, 214)' && g360.res?.bg === 'rgb(238, 245, 255)' && g360.scrollW <= 360,
       g360.exp ? `primary=${g360.primary} · 저장 bg=${g360.exp.bg} · 복원 bg=${g360.res?.bg} · scrollW=${g360.scrollW}` : '백업 카드 없음',
     );
@@ -131,7 +131,7 @@ try {
     const after = await readCard();
     await shot(p, '01c-me-backup-restore-primary-390');
     record(
-      "①-c 저장 뒤(게스트 · v23.166 계약 갱신) — 게스트인 동안은 주 강조가 '백업 파일 저장'(브랜드 채움) 그대로다(1단계 완료 · 다음은 로그인) · 복원은 보조(brand-50) · data-backup-primary=save · 다운로드 moaplan-backup-YYYY-MM-DD.json · 넘침 0",
+      "①-c 저장 뒤(게스트 · v23.167 계약 갱신) — 게스트인 동안은 주 강조가 '백업 파일 저장'(브랜드 채움) 그대로다(1단계 완료 · 다음은 로그인) · 복원은 보조(brand-50) · data-backup-primary=save · 다운로드 moaplan-backup-YYYY-MM-DD.json · 넘침 0",
       Boolean(dl) && /^moaplan-backup-\d{4}-\d{2}-\d{2}\.json$/.test(dl ? dl.suggestedFilename() : '') && after.primary === 'save' && after.exp?.bg === 'rgb(23, 95, 214)' && after.res?.bg === 'rgb(238, 245, 255)' && after.scrollW <= 390,
       `download=${dl ? dl.suggestedFilename() : 'none'} · primary=${after.primary} · 저장 bg=${after.exp?.bg} · 복원 bg=${after.res?.bg} · scrollW=${after.scrollW}`,
     );

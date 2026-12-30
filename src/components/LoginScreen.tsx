@@ -217,8 +217,8 @@ export function LoginScreen({ onLogin, errorMessage }: { onLogin: (user: AppUser
               {/* v23.124 ② — GPT·Haiku: 옮기는 순서를 다른 안내(게스트 시트·마이 단계)와 같은 말로 맞춘다.
                   '백업 저장 → 로그인 → 마이에서 복원' 세 단계가 한 줄에 이어지고, 자동 이관은 아니다. */}
               {tr(
-                '게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원',
-                'Guest plans stay separate — save backup → sign in → restore in My',
+                '게스트 일정은 계정으로 안 넘어가요 — 백업 파일 저장 → 로그인 → 마이에서 복원',
+                'Guest plans stay separate — save a backup file → sign in → restore in My',
               )}
             </p>
           )}

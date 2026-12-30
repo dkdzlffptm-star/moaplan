@@ -588,7 +588,7 @@ try {
       stored: localStorage.getItem('moaplan.backup.confirmedAt'),
     }));
     rec(
-      "⑤ 게스트 백업 확인 — '다운로드 폴더에 저장했어요' → '파일 저장 확인됨'(기기 기록)",
+      "⑤ 게스트 백업 확인 — '다운로드 폴더에 저장했어요' → '백업 파일 저장됨'(기기 기록)",
       hasConfirm > 0 && /확인됨/.test(confirmed2.text) && Boolean(confirmed2.stored),
       `버튼=${hasConfirm} · "${confirmed2.text}" · stored=${Boolean(confirmed2.stored)}`,
     );

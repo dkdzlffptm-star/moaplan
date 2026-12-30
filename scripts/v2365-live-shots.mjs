@@ -232,7 +232,7 @@ try {
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(400);
   await shot('01b-guest-first-save-strip');
-  /* 스트립을 누르면 저장·백업 시트가 열리고, 닫아도 스트립은 남는다(백업 확인 전). */
+  /* 스트립을 누르면 저장·백업 시트가 열리고, 닫아도 스트립은 남는다(백업 파일 저장 확인 전). */
   if (await p.getByTestId('guest-first-save-strip').count()) {
     await p.getByTestId('guest-first-save-strip').click().catch(() => undefined);
     await p.waitForTimeout(1000);

@@ -78,7 +78,7 @@ export function GuestRestorePrompt({
           data-step="3"
         >
           <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F7EF] px-2 py-[1px] text-[#0B6B4F] ring-1 ring-[#BFE3D2]">
-            <CheckCircle2 size={12} /> {tr('1 백업 저장 완료', '1 Backup saved')}
+            <CheckCircle2 size={12} /> {tr('1 백업 파일 저장됨', '1 Backup file saved')}
           </span>
           <span aria-hidden="true" className="text-ink-faint">→</span>
           <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F7EF] px-2 py-[1px] text-[#0B6B4F] ring-1 ring-[#BFE3D2]">

@@ -204,7 +204,7 @@ try {
   });
   record(
     "⑥-3 게스트 띠 탭 → 바로 저장·백업 시트(data-nudge=strip) · 첫 문장 '로그인 전, 백업 파일을 먼저 받아 두세요' · 1단계 백업 버튼 보임 · 넘침 0",
-    Boolean(stripSheet) && stripSheet?.nudge === 'strip' && stripSheet?.headline === '로그인 전, 백업 파일을 먼저 받아 두세요' && /1단계 1 백업 저장/.test(stripSheet?.step ?? '') && /백업 파일 저장/.test(stripSheet?.backup ?? '') && (stripSheet?.backupH ?? 0) >= 40 && (stripSheet?.h ?? 999) <= 760 && (stripSheet?.scrollW ?? 999) <= 390,
+    Boolean(stripSheet) && stripSheet?.nudge === 'strip' && stripSheet?.headline === '로그인 전, 백업 파일을 먼저 받아 두세요' && /1단계 1 백업 파일 저장/.test(stripSheet?.step ?? '') && /백업 파일 저장/.test(stripSheet?.backup ?? '') && (stripSheet?.backupH ?? 0) >= 40 && (stripSheet?.h ?? 999) <= 760 && (stripSheet?.scrollW ?? 999) <= 390,
     stripSheet ? `nudge=${stripSheet.nudge} headline="${stripSheet.headline}" step="${stripSheet.step}" backup="${stripSheet.backup}" h=${stripSheet.h} · scrollW=${stripSheet.scrollW}` : '시트 안 열림',
   );
   await shot(p, '02b-guest-strip-sheet-390');

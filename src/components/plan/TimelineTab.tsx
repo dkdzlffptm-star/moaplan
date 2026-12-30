@@ -50,6 +50,7 @@ import type { Voter } from '../../lib/polls';
 import { won, wonCompact } from '../../lib/format';
 import { hasTime } from '../../lib/itemOrder';
 import { haversineKm, isClosedOnDay, realCoordsOf, routeGapLabel, weekdayKo } from '../../lib/geo';
+import { AI_FREE_TRIES } from '../../lib/freeLimits';
 import { directionsUrl, mapAppUrl, osmSourceUrl } from '../../lib/mapLinks';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
@@ -574,6 +575,7 @@ export function TimelineTab({
   onToggleEditing,
   hintOpen = false,
   isGuest = false,
+  aiFreeLeft,
 }: {
   plan: Plan;
   items: PlanItem[];
@@ -624,7 +626,15 @@ export function TimelineTab({
   hintOpen?: boolean;
   /** 게스트(로그인 전) — 빈 일정 화면에서 '로그인 없이 바로 시작' 안내 한 줄을 보여 준다(v23.69 ①). */
   isGuest?: boolean;
+  /** v23.167 ④ — 빈 일정 AI 코스 버튼의 무료 한도 배지(홈 '무료 N/2회'와 같은 숫자 · Infinity = 팀 패스 무제한). */
+  aiFreeLeft?: number;
 }) {
+  const aiFreeBadge =
+    aiFreeLeft === undefined
+      ? null
+      : aiFreeLeft === Infinity
+        ? tr('무제한', 'Unlimited')
+        : tr(`무료 ${aiFreeLeft}/${AI_FREE_TRIES}회`, `${aiFreeLeft}/${AI_FREE_TRIES} free`);
   useLang();
   const [local, setLocal] = useState<PlanItem[]>(items);
   const [tbdOnly, setTbdOnly] = useState(false);
@@ -1084,6 +1094,14 @@ export function TimelineTab({
                 data-testid="empty-ai-fill"
               >
                 ✨ {tr('AI 코스', 'AI course')}
+                {aiFreeBadge && (
+                  <span
+                    className="rounded-full bg-white px-1.5 py-[1px] text-[11px] font-extrabold text-brand ring-1 ring-brand-100"
+                    data-testid="empty-ai-free-badge"
+                  >
+                    {aiFreeBadge}
+                  </span>
+                )}
               </button>
             )}
             {/*

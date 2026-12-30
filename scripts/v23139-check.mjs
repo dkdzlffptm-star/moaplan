@@ -220,7 +220,7 @@ try {
           S.summary?.bg === 'rgb(255, 255, 255)' && S.summary?.shadow === 'none' && S.summary?.borderTop === 0 &&
           S.safe?.bg === 'rgba(0, 0, 0, 0)' && S.safe?.borderTop === 1 && S.more?.bg === 'rgba(0, 0, 0, 0)' && S.moreOpen === false &&
           (S.more?.t ?? 0) > (S.backup?.b ?? 9999) &&
-          !S.progress && /^1단계 1 백업 저장/.test(S.steps?.text ?? '') && S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' && !S.next && /다운로드 › moaplan-backup-날짜\.json/.test(S.path?.text ?? '') && /마이 › '백업 파일에서 복원'/.test(S.path?.text ?? '') && (S.backup?.h ?? 0) >= 46 &&
+          !S.progress && /^1단계 1 백업 파일 저장/.test(S.steps?.text ?? '') && S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' && !S.next && /다운로드 › moaplan-backup-날짜\.json/.test(S.path?.text ?? '') && /마이 › '백업 파일에서 복원'/.test(S.path?.text ?? '') && (S.backup?.h ?? 0) >= 46 &&
           (S.note?.t ?? 0) >= (S.steps?.b ?? 9999) + 3 && (S.path?.t ?? 0) >= (S.note?.b ?? 9999) + 3,
         S ? `dlgH=${S.dlgH} scroll=${S.scrollH}/${S.clientH} · boxes=${S.boxes.length}[${S.boxes.map((b) => b.id).join(',')}] · summary bg=${S.summary?.bg} shadow=${S.summary?.shadow} border=${S.summary?.borderTop} · safe bg=${S.safe?.bg} borderTop=${S.safe?.borderTop} h=${S.safe?.h} · more bg=${S.more?.bg} t=${S.more?.t} > backup b=${S.backup?.b} · gaps ${(S.note?.t ?? 0) - (S.steps?.b ?? 0)}/${(S.next?.t ?? 0) - (S.note?.b ?? 0)}/${(S.path?.t ?? 0) - (S.next?.b ?? 0)} · scrollW=${S.scrollW}` : '시트 없음',
       );

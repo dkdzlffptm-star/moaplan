@@ -7,7 +7,7 @@
  *   ③ 홈 카드 상단 배지 줄바꿈 정리 — 공유받음+투표·일행이 몰릴 때 협업 상태를 shrink-0·nowrap 으로 묶어
  *      통째로 다음 줄에 내린다(flex-wrap + gap-y-1). 목록 카드·히어로 모두.
  *   ④ 게스트 데이터 경고 일관성 점검(코드 확인) — 홈 칩·홈 백업 띠·일정 상단 띠·마이 경고 카드·로그인 화면·
- *      공유 시트·저장 시트 모두 같은 '이 기기에만' 문구와 '백업 저장 → 로그인 → 복원' 순서를 쓴다(변경 없음).
+ *      공유 시트·저장 시트 모두 같은 '이 기기에만' 문구와 '백업 파일 저장 → 로그인 → 복원' 순서를 쓴다(변경 없음).
  *   ⑤ 버전·서비스 워커 표기 일치(0.8.148 / v23.148) · 검사 3종 등록
  *
  *   npm run verify:v23148:unit
@@ -58,7 +58,7 @@ check("① 지도 카드 추정 문구 3중 반복 통합 — '이동시간은 �
   const detAt = rm.indexOf('data-testid="map-note-detail"');
   ok(detAt > 0, 'map-note-detail 이 없다');
   const detBlock = rm.slice(Math.max(0, detAt - 300), detAt + 1500);
-  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : trText\('구간 탭 시 길찾기', 'tap a leg for map directions'\)/.test(detBlock), "도크 힌트 1곳/2곳 이상 분기(v23.166 ①)가 없다");
+  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : trText\('구간 탭 시 길찾기', 'tap a leg for map directions'\)/.test(detBlock), "도크 힌트 1곳/2곳 이상 분기(v23.167 ①)가 없다");
   ok(!/4km\/h 추정|도보 시속 4km/.test(detBlock.replace(/title=\{trText\([^)]*\)\}/g, '')), '도크에 추정 문구가 남았다');
   ok(/data-testid="map-external-directions"/.test(rm), '외부 지도 길찾기 알약이 사라졌다');
   ok(/data-testid="route-map-seg"/.test(rm) && /routeGapLabel\(seg\.km, seg\.fromTitle, seg\.toTitle\)/.test(rm), '구간 칩(거리·도보 시간)이 사라졌다');
@@ -111,10 +111,10 @@ check("④ 게스트 데이터 경고 일관성 점검 — 홈 칩('이 기기�
   ok(hs.includes("tr('이 기기에만 저장', 'This device only')") && /data-testid="home-store-chip"/.test(hs), '홈 상시 칩이 없다');
   ok(/data-testid="home-guest-backup-nudge"/.test(hs) && /data-testid="home-guest-backup-status"/.test(hs), '홈 백업 띠가 없다');
   ok(/data-testid="guest-first-save-strip"/.test(ps) && ps.includes("tr('이 기기에만 있어요', 'On this device only')"), '일정 상단 게스트 띠가 없다');
-  ok(/data-testid="guest-warn-login-note"/.test(ss) && ss.includes("'로그인 전에 1 백업 파일 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요'"), '마이 로그인 직전 안내가 없다');
-  ok(ls.includes("'게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원'"), '로그인 화면 게스트 안내가 없다');
-  ok(/data-testid="share-guest-transfer"/.test(ps) && ps.includes("'이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원'"), '공유 시트 게스트 안내가 없다');
-  return "7곳(홈 칩·홈 백업 띠·일정 띠·마이 경고 카드·로그인 직전 한 줄·로그인 화면·공유 시트) 모두 '이 기기에만' + '백업 저장 → 로그인 → 복원' 순서로 일관 — 누락 0";
+  ok(/data-testid="guest-warn-login-note"/.test(ss) && ss.includes("'1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요'"), '마이 로그인 직전 안내가 없다');
+  ok(ls.includes("'게스트 일정은 계정으로 안 넘어가요 — 백업 파일 저장 → 로그인 → 마이에서 복원'"), '로그인 화면 게스트 안내가 없다');
+  ok(/data-testid="share-guest-transfer"/.test(ps) && ps.includes("'이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원'"), '공유 시트 게스트 안내가 없다');
+  return "7곳(홈 칩·홈 백업 띠·일정 띠·마이 경고 카드·로그인 직전 한 줄·로그인 화면·공유 시트) 모두 '이 기기에만' + '백업 파일 저장 → 로그인 → 복원' 순서로 일관 — 누락 0";
 });
 
 /* ⑤ */
@@ -125,8 +125,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.148 (v23.148) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23148:unit') && scripts.includes('verify:v23148') && scripts.includes('v23148-live-shots'), 'v23148 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23148:unit'].includes('v23148-unit-entry.ts'), 'unit 엔트리가 다르다');

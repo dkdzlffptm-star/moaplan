@@ -76,7 +76,7 @@ check("② 05-paywall-boundary 접힌 상태 요약 다이어트 — 한 줄 상
   ok(posAt > 0, 'pro-positioning 이 없다');
   const posBlock = pro.slice(posAt, posAt + 400);
   ok(/<p className="mt-0 text-balance text-\[12px\] leading-snug text-ink-soft" data-testid="pro-positioning">/.test(pro), '소개 문단이 12px/leading-snug 가 아니다');
-  ok(/링크 하나로 일행과 함께/.test(posBlock) && /팀 패스는 한도 없이/.test(posBlock) && /—<\/span>\{' '\}/.test(posBlock), '1줄 보조문 문구가 다르다(v23.166 대시 묶음)');
+  ok(/링크 하나로 일행과 함께/.test(posBlock) && /팀 패스는 한도 없이/.test(posBlock) && /—<\/span>\{' '\}/.test(posBlock), '1줄 보조문 문구가 다르다(v23.167 대시 묶음)');
   ok(!/짜는 일정/.test(posBlock) && !/리포트 CSV·PDF·오프라인 팩까지 열어요/.test(posBlock), '옛 2줄 보조문이 남았다');
 
   /* 3) 법적·환불·조건 문장은 아코디언에 글자 그대로 */
@@ -130,15 +130,15 @@ check('④ 04b 홈 게스트 백업 배너 슬림화 — 3줄 카드 → 1줄 �
   const hs = code('src/components/HomeScreen.tsx');
   const at = hs.indexOf('data-testid="home-guest-backup-nudge"');
   ok(at > 0, 'home-guest-backup-nudge 가 없다');
-  const block = hs.slice(at - 900, at + 3600); /* v23.166 ④ — 막대 aria-label 추가로 +600 */
+  const block = hs.slice(at - 900, at + 3600); /* v23.167 ④ — 막대 aria-label 추가로 +600 */
   ok(/className="mt-2 flex w-full items-center gap-1 rounded-xl border border-\[#EEF1F4\] bg-\[#FBFCFD\] px-2\.5 py-1 /.test(block), '1줄 인라인 띠(flex items-center · py-1 · 같은 톤)가 아니다');
   ok(!/items-start gap-2 rounded-xl|py-1\.5 text-left/.test(block.slice(700, 1400)), '옛 3줄 카드 여백/정렬이 남았다');
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\}/.test(block), '접근성 이름(aria-label)에 상태 문구가 없다');
   ok(/title=\{guestBackupStateText\}/.test(block), 'title 툴팁에 상태 문구가 없다');
   ok(/<span className="sr-only" data-testid="home-guest-backup-state">\{guestBackupStateText\}<\/span>/.test(block), 'sr-only 상태 문구가 없다');
   ok(/data-testid="home-guest-backup-progress"/.test(block) && /data-testid="home-guest-backup-bar"/.test(block) && /data-testid="home-guest-backup-status"/.test(block), '진행 막대·상태 토큰이 없다');
-  for (const word of ['백업 확인됨', '백업 확인 전', '백업 전']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);
-  ok(block.includes("tr('백업 저장', 'Back up')"), '백업 저장 CTA 가 없다');
+  for (const word of ['백업 파일 저장됨', '백업 파일 저장 확인 전', '백업 파일 저장 전']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);
+  ok(block.includes("tr('백업 파일 저장', 'Save backup')"), '백업 저장 CTA 가 없다');
   ok(/const guestBackupStateText = lastBackupAt/.test(hs) && /아직 백업한 적 없어요/.test(hs) && /기기를 바꿔도 이어가요/.test(hs) && /새 기기에서도 이어가요/.test(hs), '상태 문구(마지막 백업/아직 없음)가 사라졌다');
   /* light 변형은 그대로 */
   const lightAt = hs.indexOf('data-variant="light"');
@@ -170,11 +170,11 @@ check("⑤ 06b '복원 뒤 확인' 줄 노출 — 마이 체크리스트 아래 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.166' && BUILD_TAG === 'v23.166', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.167' && BUILD_TAG === 'v23.167', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(pkg.version === '0.8.167', pkg.version);
   for (const name of ['verify:v23113:unit', 'verify:v23113', 'v23113-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

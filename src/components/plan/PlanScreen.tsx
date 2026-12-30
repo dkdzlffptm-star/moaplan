@@ -123,6 +123,7 @@ import { pollWinner } from '../../lib/polls';
 import { navigate, shareUrl } from '../../lib/router';
 import { encodeShareSnapshot } from '../../lib/sharePayload';
 import { usePro } from '../../lib/pro';
+import { aiTriesLeft } from '../../lib/freeLimits';
 import {
   loadOfflinePack,
   notifyOfflinePackChanged,
@@ -2849,6 +2850,7 @@ export function PlanScreen({
             onAdd={openAdd}
             onAddMemo={openMemoAdd}
             onFillAi={() => setAiFillOpen(true)}
+            aiFreeLeft={aiTriesLeft(user.id, Boolean(pro))}
             onFillCourse={() => setCourseFillOpen(true)}
             landmarkSuggestions={landmarkSuggestions}
             onAddLandmark={quickAddLandmark}
@@ -3438,8 +3440,8 @@ export function PlanScreen({
                   <ShieldCheck size={12} className="mt-[2px] shrink-0 text-[#7A5200]" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     {guestBackupAt
-                      ? tr('1 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요', '1 backed up · sign in, then restore from My page')
-                      : tr('이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원', 'Saved on this device only · 1 back up → 2 sign in → 3 restore before sharing')}
+                      ? tr('1 백업 파일 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요', '1 backup file saved · sign in, then restore from My page')
+                      : tr('이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원', 'Saved on this device only · 1 save a backup file → 2 sign in → 3 restore before sharing')}
                   </span>
                 </p>
                 <button

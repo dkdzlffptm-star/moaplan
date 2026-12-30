@@ -713,8 +713,8 @@ export function SettingsScreen({
                   data-testid="guest-warn-login-note"
                 >
                   {tr(
-                    '로그인 전에 1 백업 파일 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요',
-                    'Save a 1 backup file first — the backup file is how existing plans move over',
+                    '1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요',
+                    'Save a 1 backup file first — existing plans move with that file',
                   )}
                 </p>
               )}
@@ -750,7 +750,7 @@ export function SettingsScreen({
                   className="flex min-h-[32px] w-full items-center justify-center gap-1 px-1 text-center text-[12px] font-bold leading-snug text-[#7A5A12] underline underline-offset-2"
                   data-testid="guest-warn-next"
                 >
-                  {tr("2 로그인(Google·카카오) → 3 복원은 아래 '백업·복원' 카드에서 이어서 해요", "Continue with 2 sign-in (Google · Kakao) → 3 restore in the 'Backup & restore' card below")}
+                  {tr("2 로그인(Google·카카오) → 3 복원은 아래 '백업·복원' 카드에서", "2 sign-in (Google · Kakao) → 3 restore in the 'Backup & restore' card below")}
                 </button>
               ) : (
                 <p
@@ -880,8 +880,8 @@ export function SettingsScreen({
                   {dataMode === 'demo'
                     /* v23.160 ④ — 데모에서는 2단계 버튼이 '로그인은 데모에서 꺼져 있어요'를 이미 말한다. 같은 문장을 첫 줄 괄호로
                        또 쓰던 중복을 걷고, 데모 줄은 '백업 저장 → 여기서 복원'만 남긴다(demo-02 Gemini 지적). */
-                    ? tr('게스트 일정: 백업 저장 → 여기서 복원', 'Guest plans: save backup → restore here')
-                    : tr('게스트 일정: 백업 저장 → 로그인 → 여기서 복원', 'Guest plans: save backup → sign in → restore here')}
+                    ? tr('게스트 일정: 백업 파일 저장 → 여기서 복원', 'Guest plans: save a backup file → restore here')
+                    : tr('게스트 일정: 백업 파일 저장 → 로그인 → 여기서 복원', 'Guest plans: save a backup file → sign in → restore here')}
                 </p>
               )}
               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft">
@@ -896,8 +896,8 @@ export function SettingsScreen({
             <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-guest-restore-hint">
               {/* v23.124 ② — 로그인 화면·게스트 시트와 같은 순서 말('백업 저장 → 로그인 → 복원')로 맞춘다(자동 이관 아님). */}
               {tr(
-                "게스트 때 백업해 두었다면 — 백업 저장 → 로그인 → 여기서 '백업 파일에서 복원'으로 불러와요.",
-                "Backed up as a guest? Save backup → sign in → 'Restore from a backup file' here.",
+                "게스트 때 백업해 두었다면 — 백업 파일 저장 → 로그인 → 여기서 '백업 파일에서 복원'으로 불러와요.",
+                "Backed up as a guest? Save a backup file → sign in → 'Restore from a backup file' here.",
               )}
             </p>
           )}

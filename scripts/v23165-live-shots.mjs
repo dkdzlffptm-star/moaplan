@@ -5,7 +5,7 @@
  *   ③ 05h 해외 상세(새 오사카 일정 · 랜드마크 1탭 직후) — TravelBar 한 줄 슬림 띠 · 헤더 여행 모드 지구본(lucide-earth · tint · 색) · 03-map-basic 캡처
  *   ③-d 오사카 예시(다구간 · 긴 제목) — 헤더 h1 text-balance 2줄 외톨이 0(390·360) · 지도 카드 제목 81/81 말줄임 0 · 03-map-multi-390/360 캡처 · 구간 ≥ 1
  *   ④ 05 페이월 — 접힘 390/360(화살표 → 통일 · '↑' 0 · 칸 넘침 0 · 509px · 글자 < 400) · 펼침(약관 12건 마침표 · 12번 베타 체험 문맥 문장 · 12사실) · 견본 리포트 캡처
- *   ⑤ 04b 홈 게스트 백업 띠 다음 행동(백업 전 '백업 저장' → 확인 후 '로그인 · 복원') · 홈 하단 '백업 파일 저장'
+ *   ⑤ 04b 홈 게스트 백업 띠 다음 행동(백업 파일 저장 전 '백업 파일 저장' → 확인 후 '로그인 · 복원') · 홈 하단 '백업 파일 저장'
  *   ⑥ 06a 마이 상단(실서버) — 1→2→3 세로 흐름: ① 저장(브랜드) → ② Google(G 4색 SVG) + 카카오(노랑) → ③ 복원(brand-50) · 44px · 카드 bottom ≤ 844
  *      05 게스트 저장 시트(실서버) — 경로 줄 1/2·2/2 통일 · Google G 아이콘 · h ≤ 743 · 06 마이 버전 캡처
  *   ⑦ pageerror 0 · ⑨ 게스트 정리 delete_my_account 204
@@ -420,8 +420,8 @@ try {
   let nudge = await readNudge();
   if (!nudge) { await p.waitForTimeout(1200); nudge = await readNudge(); }
   await shot(p, '04b-home-density');
-  rec("⑤-1 04b 홈 게스트 백업 띠(내 일정 있음) — 백업 전: 상태 '백업 전' · CTA '백업 저장' · data-next=backup · 진행 점 6px 3개(1=지금 브랜드 rgb(23,95,214) · 2·3=남음 rgb(154,165,179)) · hero 부제 목적지 잘림 0 · aria 3단계 유지 · 넘침 0",
-    Boolean(nudge) && nudge.variant === 'full' && nudge.status === '백업 전' && nudge.cta === '백업 저장' && nudge.next === 'backup' && /1 백업 저장 → 2 로그인 → 3 복원/.test(nudge.aria ?? '') && nudge.scrollW <= 390 &&
+  rec("⑤-1 04b 홈 게스트 백업 띠(내 일정 있음) — 백업 파일 저장 전: 상태 '백업 파일 저장 전' · CTA '백업 파일 저장' · data-next=backup · 진행 점 6px 3개(1=지금 브랜드 rgb(23,95,214) · 2·3=남음 rgb(154,165,179)) · hero 부제 목적지 잘림 0 · aria 3단계 유지 · 넘침 0",
+    Boolean(nudge) && nudge.variant === 'full' && nudge.status === '백업 파일 저장 전' && nudge.cta === '백업 파일 저장' && nudge.next === 'backup' && /1 백업 파일 저장 → 2 로그인 → 3 복원/.test(nudge.aria ?? '') && nudge.scrollW <= 390 &&
       nudge.dots.length === 3 && nudge.dots.every((d) => d.w === 6 && d.h === 6) && nudge.dots[0].bg === 'rgb(23, 95, 214)' && nudge.dots[1].bg === 'rgb(154, 165, 179)' && nudge.dots[2].bg === 'rgb(154, 165, 179)' &&
       Boolean(nudge.heroSub) && nudge.heroSub.dest === '일본 오사카' && nudge.heroSub.destCw === nudge.heroSub.destSw && /일본 오사카/.test(nudge.heroSub.text) && /2박 3일/.test(nudge.heroSub.text),
     nudge ? `variant=${nudge.variant} cta="${nudge.cta}" next=${nudge.next} status="${nudge.status}" h=${nudge.h} · dots=${JSON.stringify(nudge.dots)} · heroSub=${JSON.stringify(nudge.heroSub)}` : '게스트 백업 띠 없음');
@@ -436,8 +436,8 @@ try {
   await p.waitForTimeout(300);
   const nudgeAfter = await readNudge();
   await shot(p, '04b-home-backup-login');
-  rec("⑤-2 백업 확인 상태 — CTA '로그인 · 복원' · data-next=login · 상태 '백업 확인됨'(옛 '백업 완료' 0) · 진행 점 6px 3개(1=완료 초록 rgb(46,158,107) · 2=다음 브랜드 rgb(23,95,214) · 3=남음 rgb(154,165,179)) · hero 부제 '1.20 (수) ~ 1.22 (금) · 2박 3일' + 둘째 줄 핀 '일본 오사카' 잘림 0(말줄임 0) · 넘침 0",
-    Boolean(nudgeAfter) && nudgeAfter.cta === '로그인 · 복원' && nudgeAfter.next === 'login' && nudgeAfter.status === '백업 확인됨' && nudgeAfter.scrollW <= 390 &&
+  rec("⑤-2 백업 확인 상태 — CTA '로그인 · 복원' · data-next=login · 상태 '백업 파일 저장됨'(옛 '백업 완료' 0) · 진행 점 6px 3개(1=완료 초록 rgb(46,158,107) · 2=다음 브랜드 rgb(23,95,214) · 3=남음 rgb(154,165,179)) · hero 부제 '1.20 (수) ~ 1.22 (금) · 2박 3일' + 둘째 줄 핀 '일본 오사카' 잘림 0(말줄임 0) · 넘침 0",
+    Boolean(nudgeAfter) && nudgeAfter.cta === '로그인 · 복원' && nudgeAfter.next === 'login' && nudgeAfter.status === '백업 파일 저장됨' && nudgeAfter.scrollW <= 390 &&
       nudgeAfter.dots.length === 3 && nudgeAfter.dots.every((d) => d.w === 6 && d.h === 6) && nudgeAfter.dots[0].bg === 'rgb(46, 158, 107)' && nudgeAfter.dots[1].bg === 'rgb(23, 95, 214)' && nudgeAfter.dots[2].bg === 'rgb(154, 165, 179)' &&
       Boolean(nudgeAfter.heroSub) && nudgeAfter.heroSub.dest === '일본 오사카' && nudgeAfter.heroSub.destCw === nudgeAfter.heroSub.destSw && nudgeAfter.heroSub.h === 36 && /일본 오사카/.test(nudgeAfter.heroSub.text) && !/…|\.\.\./.test(nudgeAfter.heroSub.text),
     nudgeAfter ? `cta="${nudgeAfter.cta}" next=${nudgeAfter.next} status="${nudgeAfter.status}" h=${nudgeAfter.h} · dots=${JSON.stringify(nudgeAfter.dots)} · heroSub=${JSON.stringify(nudgeAfter.heroSub)}` : '게스트 백업 띠 없음');
@@ -532,7 +532,7 @@ try {
       backup: Boolean(document.querySelector('[data-testid="guest-sheet-backup"]')),
       backupText: (document.querySelector('[data-testid="guest-sheet-backup"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
       confirmed: Boolean(document.querySelector('[data-testid="guest-sheet-backup-confirmed"]')), last: Boolean(document.querySelector('[data-testid="guest-sheet-last-backup"]')), again: Boolean(document.querySelector('[data-testid="guest-sheet-backup-again"]')),
-      confirmCount: (txt.match(/파일 저장 확인됨/g) ?? []).length,
+      confirmCount: (txt.match(/백업 파일 저장됨/g) ?? []).length,
       pathText: (path?.innerText ?? '').replace(/\s+/g, ' ').trim(), beforeContent: firstSpan ? getComputedStyle(firstSpan, '::before').content : null,
       standalone: (txt.match(/(^|\s)[12](\s|$)/g) ?? []).length,
       gIcon: Boolean(gg), gPaths: gg ? gg.querySelectorAll('path').length : 0,
@@ -558,10 +558,10 @@ try {
   });
   await shot(p, '05-guest-save-sheet');
   rec('⑥-2 05 게스트 저장 시트 — 열림 · h ≤ 743 · 스크롤 없음 · 넘침 0', Boolean(sheet) && sheet.h <= 743 && sheet.scrollH <= sheet.clientH + 1 && sheet.scrollW <= 390 && sheet.backup, sheet ? `h=${sheet.h} scroll=${sheet.scrollH}/${sheet.clientH} scrollW=${sheet.scrollW}` : '시트 없음');
-  rec("⑥-2b 05 게스트 저장 시트(실서버 · 백업 확인) — Google 버튼 흰 바탕(rgb(255,255,255) · ink 글자 · 48px · ring-brand-200 · data-emphasis=primary · 번호 배지 0) ↔ 카카오 버튼 노랑(번호 배지 0 · 대칭) · 연결 문구 '…옮겨요' · 경로 두 줄은 아이콘(Download · FolderOpen)만 · 1/2·2/2 토큰은 단계 칩 1 백업 저장 완료 → 2 로그인 → 3단계 3 복원 2회뿐 · 단독 숫자 0 · Google G 4색(15px) · 카카오 말풍선 · '백업 파일 다시 저장' · 확인 1회",
+  rec("⑥-2b 05 게스트 저장 시트(실서버 · 백업 확인) — Google 버튼 흰 바탕(rgb(255,255,255) · ink 글자 · 48px · ring-brand-200 · data-emphasis=primary · 번호 배지 0) ↔ 카카오 버튼 노랑(번호 배지 0 · 대칭) · 연결 문구 '…옮겨요' · 경로 두 줄은 아이콘(Download · FolderOpen)만 · 1/2·2/2 토큰은 단계 칩 1 백업 파일 저장됨 → 2 로그인 → 3단계 3 복원 2회뿐 · 단독 숫자 0 · Google G 4색(15px) · 카카오 말풍선 · '백업 파일 다시 저장' · 확인 1회",
     Boolean(sheet) && /^다운로드 › /.test(sheet.pathText ?? '') && /마이 › '백업 파일에서 복원'/.test(sheet.pathText ?? '') && (sheet.beforeContent === 'none' || sheet.beforeContent === 'normal') && sheet.standalone <= 3 &&
       sheet.slash === 0 && sheet.pathNumbers === false && sheet.pathIcons === 2 && sheet.backupBtnBadges === 0 && sheet.googleBtnBadges === 0 && sheet.googleNumSpan === 0 && sheet.kakaoBtn === true && sheet.kakaoIcon === true &&
-      sheet.gIcon === true && sheet.gPaths === 4 && /1 백업 저장 완료/.test(sheet.stepsText ?? '') && /2 로그인 → 3단계 3 복원/.test(sheet.stepsText ?? '') && /^백업 파일 다시 저장$/.test(sheet.backupText ?? '') && sheet.confirmed === true && sheet.last === false && sheet.again === false && sheet.confirmCount === 1 &&
+      sheet.gIcon === true && sheet.gPaths === 4 && /1 백업 파일 저장됨/.test(sheet.stepsText ?? '') && /2 로그인 → 3단계 3 복원/.test(sheet.stepsText ?? '') && /^백업 파일 다시 저장$/.test(sheet.backupText ?? '') && sheet.confirmed === true && sheet.last === false && sheet.again === false && sheet.confirmCount === 1 &&
       sheet.googleBg === 'rgb(255, 255, 255)' && sheet.googleColor === 'rgb(25, 31, 40)' && sheet.googleH === 48 && sheet.googleEmphasis === 'primary' && /rgb\(185, 214, 255\)/.test(sheet.googleRing ?? '') && /백업 파일로 옮겨요 · 카카오는 새 계정이에요/.test(sheet.noteText ?? '') &&
       /* v23.165 02 — Google 버튼 '2' 배지 제거로 카카오와 대칭 (G 15px · ring-brand-200 · text-ink 유지) */
       sheet.googleGSize === 15 && sheet.googleSpans === 0,
@@ -602,9 +602,9 @@ try {
     };
   });
   await shot(p, '06-me-account-actions');
-  rec("⑥-4 06 로그아웃↔삭제 구분 + 06a 배너 번호 — 두 줄(로그아웃 · 화면 나가기 — 데이터는 남지만 다시 열 수 없어요 / 삭제 · 일정·장소·임시 계정을 지금 영구 삭제) · 배너 1 백업 저장 · 2 Google로 로그인(1/2·2/2 0) · 행 2개",
+  rec("⑥-4 06 로그아웃↔삭제 구분 + 06a 배너 번호 — 두 줄(로그아웃 · 화면 나가기 — 데이터는 남지만 다시 열 수 없어요 / 삭제 · 일정·장소·임시 계정을 지금 영구 삭제) · 배너 1 백업 파일 저장 · 2 Google로 로그인(1/2·2/2 0) · 행 2개",
     /로그아웃 · 화면 나가기 — 데이터는 남지만 다시 열 수 없어요/.test(meAcc.note) && /삭제 · 일정·장소·임시 계정을 지금 영구 삭제/.test(meAcc.note) && JSON.stringify(meAcc.rows) === '["로그아웃","게스트 데이터·임시 계정 삭제"]' &&
-      meAcc.backupBadge === '1' && meAcc.googleBadge === '2' && meAcc.backupText === '1 백업 저장' && meAcc.googleText === '2 Google로 로그인',
+      meAcc.backupBadge === '1' && meAcc.googleBadge === '2' && meAcc.backupText === '1 백업 파일 저장' && meAcc.googleText === '2 Google로 로그인',
     `note "${meAcc.note}" · rows=${JSON.stringify(meAcc.rows)} · backup="${meAcc.backupText}" google="${meAcc.googleText}"`);
   const delBtnL = p.locator('[data-testid="me-account-actions"] button').last();
   if (await delBtnL.count()) { await delBtnL.click().catch(() => undefined); await p.waitForTimeout(650); }

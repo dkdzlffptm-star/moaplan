@@ -385,8 +385,8 @@ try {
     };
   });
   rec(
-    "⑦ 라이브 게스트 시트 — 3단계 상태(1 백업 저장 전 · 2 로그인 전 · 3 복원 남음) + 복원 안내 + 로그인 직전 재안내 · 스크롤 0 · h ≤ 743",
-    Boolean(sheet.dlg) && /1 백업 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && /복원까지 해야 계정에 남아요/.test(sheet.note ?? '') && /1 백업 저장/.test(sheet.login ?? '') && /2 로그인/.test(sheet.login ?? '') && /3 복원/.test(sheet.login ?? '') && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
+    "⑦ 라이브 게스트 시트 — 3단계 상태(1 백업 파일 저장 전 · 2 로그인 전 · 3 복원 남음) + 복원 안내 + 로그인 직전 재안내 · 스크롤 0 · h ≤ 743",
+    Boolean(sheet.dlg) && /1 백업 파일 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && /복원까지 해야 계정에 남아요/.test(sheet.note ?? '') && /1 백업 파일 저장/.test(sheet.login ?? '') && /2 로그인/.test(sheet.login ?? '') && /3 복원/.test(sheet.login ?? '') && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.h} · 상태 "${sheet.steps}" · 재안내 "${sheet.login}" · scrollH=${sheet.scrollH}/${sheet.clientH}` : '시트 없음',
   );
   await shot(p, '05-guest-save-sheet');

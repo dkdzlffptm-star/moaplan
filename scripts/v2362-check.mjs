@@ -368,8 +368,8 @@ try {
     `시트=${opened} · 확인버튼=${confirmBefore}`,
   );
   record(
-    "⑤ 확인을 누르면 '파일 저장 확인됨'으로 바뀌고 기기에 남는다",
-    confirmed > 0 && /확인됨/.test(confirmedText ?? ''),
+    "⑤ 확인을 누르면 '백업 파일 저장됨'으로 바뀌고 기기에 남는다",
+    confirmed > 0 && /백업 파일 저장됨/.test(confirmedText ?? ''),
     confirmedText.replace(/\s+/g, ' ').trim() || '없음',
   );
   await shot(p, '08-guest-backup-confirmed');

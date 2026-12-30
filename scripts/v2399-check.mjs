@@ -9,7 +9,7 @@
  *   ④ 03c 지도 메타 아코디언 펼침 높이 절감 — 접힘 대비 펼침 증가 ≤ 92px · 펼침 전체 ≤ 196px · 배지 4개 한 줄 · 390
  *   ⑤ 외부 API(날씨) 실패 상태 UI — Open-Meteo 429 → checklist-weather-fallback('날씨 연결이 안 돼요') +
  *      checklist-weather-retry('다시 시도' ≥32px) · 정상 응답 뒤 '다시 시도' → 기존 checklist-weather 카드 복귀
- *   ⑥ 공유 시트 게스트 이전 안내 — share-guest-transfer('아직 이 기기에만 있어요 · 공유 전에 백업 저장 → 로그인 → 복원') +
+ *   ⑥ 공유 시트 게스트 이전 안내 — share-guest-transfer('아직 이 기기에만 있어요 · 공유 전에 백업 파일 저장 → 로그인 → 복원') +
  *      32px '백업·복원 안내'(share-store-reopen) 탭 → guest-save-sheet · share-store-note 12px ink-soft
  *   ⑦ 버전 0.8.99 (v23.99) · ⑧ pageerror 0 · 360px 가로 넘침 0
  *
@@ -425,8 +425,8 @@ try {
       return { transfer: one('share-guest-transfer'), reopen: one('share-store-reopen'), note: one('share-store-note'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "⑥-1 390px — 공유 시트 게스트 이전 안내 통합(v23.100 계약 갱신): share-guest-transfer 노란 상자 하나 · '이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원' + 32px '백업·복원 안내'",
-      Boolean(share.transfer && share.reopen && share.note) && /이 기기에만 자동 저장돼요 · 공유 전에 1 백업 저장 → 2 로그인 → 3 복원/.test(share.transfer?.text ?? '') && share.reopen?.text === '백업·복원 안내' && (share.reopen?.h ?? 0) >= 32 && share.note?.fs === 12 && share.note?.color === 'rgb(122, 90, 18)' && share.scrollW <= 390,
+      "⑥-1 390px — 공유 시트 게스트 이전 안내 통합(v23.100 계약 갱신): share-guest-transfer 노란 상자 하나 · '이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원' + 32px '백업·복원 안내'",
+      Boolean(share.transfer && share.reopen && share.note) && /이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원/.test(share.transfer?.text ?? '') && share.reopen?.text === '백업·복원 안내' && (share.reopen?.h ?? 0) >= 32 && share.note?.fs === 12 && share.note?.color === 'rgb(122, 90, 18)' && share.scrollW <= 390,
       share.transfer ? `transfer "${share.transfer.text}" · reopen "${share.reopen?.text}" ${share.reopen?.h}px · note fs=${share.note?.fs} ${share.note?.color} · scrollW=${share.scrollW}` : '공유 게스트 안내 없음',
     );
     await shot(p, '09-share-guest-transfer-390');

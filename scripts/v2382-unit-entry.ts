@@ -1,7 +1,7 @@
 /**
  * v23.82 단위 검증 — v23.81 3자 외부 평가의 공통 지적을 무료 범위에서 정면 보완
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.82 / v23.82)
- *   ② GuestSaveSheet 문구 모순 해소 — ① 백업 저장 → Google로 로그인 → ③ 마이 › 고급에서 복원 순서 통일,
+ *   ② GuestSaveSheet 문구 모순 해소 — ① 백업 파일 저장 → Google로 로그인 → ③ 마이 › 고급에서 복원 순서 통일,
  *      'Google로 연결하면 이어져요'·'연결하고 이어 쓰기' 같은 자동 이관 오해 문구 0(자동 이관 보류 유지)
  *   ③ 남은 12px 미만 텍스트 정리 — 지도 배지·페이월 기준 줄·게스트 경로·로그인 고지·홈 캡션을 12px 이상으로
  *   ④ 페이월 베타 고지 다이어트 — 반복되던 베타·무료 고지를 기준 줄 + CTA 2곳으로 (상단 칩·옵션 부제·비교 줄 정리)
@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -62,7 +62,7 @@ check('② GuestSaveSheet 문구 모순 해소 — ① 백업 → ② 로그인 
   /* v23.83 ② — 복원 문장은 초록 카드 한 곳(③ 단계 아래)이 맡고, 로그인 고지는 이관 없음·카카오 새 계정만 남긴다. */
   ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g) && /카카오는 새 계정이에요/.test(g), '로그인 고지 요소가 사라졌다');
   ok((g.match(/복원하면 계정에 남아요/g) ?? []).length === 1, '복원 안내 문장이 한 곳이 아니다');
-  ok(/1 백업 저장/.test(g) && /2 로그인/.test(g) && /3 복원/.test(g), '단계 칩 문구(1 → 2 → 3)가 바뀌었다');
+  ok(/1 백업 파일 저장/.test(g) && /2 로그인/.test(g) && /3 복원/.test(g), '단계 칩 문구(1 → 2 → 3)가 바뀌었다');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(g), '게스트 시트에 12px 미만 글자가 남았다');
   ok(!/자동으로 옮|자동 이관 시작|저절로 넘어온다/.test(g), '자동 이관을 약속한다(보류 항목 위반)');
   return '① 백업 → ② 로그인 → ③ 복원 순서 통일 · 자동 이관 오해 0 · 게스트 시트 12px 미만 0';

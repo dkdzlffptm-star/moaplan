@@ -3,7 +3,7 @@
  *   ① 페이월 — 팀 패스 효용이 **무료 / 팀 패스 2열 칩**으로 나뉘어 한눈에 대비된다
  *      (왼쪽·오른쪽 나란히 · 두 칸 높이 ≤ 60px · 3,900원 화면 1회 · 5행 상세 가림 0)
  *   ② 정산 — 실제 인원수로 `이번 일정 N명 · 1인당 약 N원꼴 · 일정 1건에 한 번 · 자동 결제 없음`
- *   ③ 게스트 저장 시트 — '파일 저장 확인됨' 뒤에도 '파일이 없으면 다시 저장' 길이 남는다
+ *   ③ 게스트 저장 시트 — '백업 파일 저장됨' 뒤에도 '파일이 없으면 다시 저장' 길이 남는다
  *   ④ 지도 — 크게 보기 첫 1회 라벨 힌트(누르면 사라지고 기기에 기록) · 이동 잠금↔크게 보기 **8px** 간격
  *   ⑤ 지도 폴백 — 지도 아래 `구글맵 앱에서 이 동선 보기` 원클릭 링크(무료, 새 창, 좌표 있는 장소만)
  *   ⑥ 일정 상단 — 스크롤하면 날씨·환율 칩과 1회 안내가 함께 접힌다(헤더 z-[600]·여행 모드 스위치 불변)
@@ -247,8 +247,8 @@ try {
     };
   });
   record(
-    "③ 확인 뒤 다시 저장 입구 하나(v23.166 ④ 계약 갱신) — '파일이 없으면 다시 저장' 링크 0 · '파일 저장 확인됨' 유지 · 주 버튼 '백업 파일 다시 저장' ≥44px · 넘침 0",
-    Boolean(again.confirmed) && /파일 저장 확인됨/.test(again.confirmed ?? '') && again.again === false && /백업 파일 다시 저장/.test(again.btn ?? '') && (again.btnH ?? 0) >= 44 && again.scrollW <= 390,
+    "③ 확인 뒤 다시 저장 입구 하나(v23.167 ④ 계약 갱신) — '파일이 없으면 다시 저장' 링크 0 · '백업 파일 저장됨' 유지 · 주 버튼 '백업 파일 다시 저장' ≥44px · 넘침 0",
+    Boolean(again.confirmed) && /백업 파일 저장됨/.test(again.confirmed ?? '') && again.again === false && /백업 파일 다시 저장/.test(again.btn ?? '') && (again.btnH ?? 0) >= 44 && again.scrollW <= 390,
     `confirmed "${again.confirmed}" · again=${again.again} · btn "${again.btn}" ${again.btnH}px · scrollW=${again.scrollW}`,
   );
   await shot(p, '04-guest-backup-again');
@@ -333,7 +333,7 @@ try {
   await enterGuest(pFb);
   await openMapOnPlan(pFb, /오사카/);
   await pFb.waitForTimeout(900);
-  /* v23.166 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
+  /* v23.167 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
      동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약(map-external-directions · googleRoute · 경유지 포함) 하나가 맡는다. */
   const fb = await pFb.evaluate(() => {
     const a = document.querySelector('[data-testid="map-external-directions"]');

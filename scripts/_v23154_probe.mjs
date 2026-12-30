@@ -142,7 +142,7 @@ try {
     await c3.close();
   }
 
-  /* ③ 마이 백업 카드(게스트 · 백업 전/후) */
+  /* ③ 마이 백업 카드(게스트 · 백업 파일 저장 전/후) */
   {
     const c4 = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await c4.addInitScript(initScript);

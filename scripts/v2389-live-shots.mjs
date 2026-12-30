@@ -849,7 +849,7 @@ try {
     };
   });
   const sheet = await readSheetLive();
-  /* v23.87 ② — 백업 확인 전: 로그인 영역은 접힌 details(login-fold) 안이라 Google·카카오 버튼이 화면에 보이지 않고,
+  /* v23.87 ② — 백업 파일 저장 확인 전: 로그인 영역은 접힌 details(login-fold) 안이라 Google·카카오 버튼이 화면에 보이지 않고,
      주 버튼은 '백업 파일로 저장하러 가기' 하나(브랜드 채움)다. 접기를 펼치면 13px 로그인 고지 + outline Google 이 나온다. */
   const foldFirst = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');

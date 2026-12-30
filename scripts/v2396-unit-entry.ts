@@ -45,8 +45,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -54,7 +54,7 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
 });
 
 /* ② */
-check("② 마이 경고 카드 버튼 우선순위(v23.166 ③) — 1 백업 파일 저장(주 강조 · 44px · primary) → 2 로그인·3 복원은 아래 카드 안내 · 배너 중복 버튼(Google·나중에) 0 · demo note 12px", () => {
+check("② 마이 경고 카드 버튼 우선순위(v23.167 ③) — 1 백업 파일 저장(주 강조 · 44px · primary) → 2 로그인·3 복원은 아래 카드 안내 · 배너 중복 버튼(Google·나중에) 0 · demo note 12px", () => {
   const me = code('src/components/SettingsScreen.tsx');
   const actionsAt = me.indexOf('data-testid="guest-warn-actions"');
   ok(actionsAt > 0, 'guest-warn-actions 묶음이 없다');
@@ -135,7 +135,7 @@ check("⑤ 페이월 '패스에서 열려요' 포토북 행 정렬 통일 — �
   const liAt = pro.indexOf('포토북 사진 담기') >= 0 ? pro.lastIndexOf('<li', pro.indexOf('포토북 사진 담기')) : -1;
   ok(liAt > 0, '포토북 칸 li 가 없다');
   const liBlock = pro.slice(liAt, liAt + 920);
-  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:shrink-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock), '포토북 li 가 v23.166 두 줄 칸(px-1 · 다른 칸과 같은 모양)이 아니다');
+  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:shrink-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock), '포토북 li 가 v23.167 두 줄 칸(px-1 · 다른 칸과 같은 모양)이 아니다');
   ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장 →', '30 →'\)\}<\/span>\{' '\}\s*<span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구가 바뀌었다');
   ok((pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length >= 5, '두 줄 칸 값 줄 수가 모자라다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
@@ -149,7 +149,7 @@ check("⑤ 페이월 '패스에서 열려요' 포토북 행 정렬 통일 — �
 /* ⑥ */
 check('⑥ 게스트 시트 1/2 → 2/2 순서 불변 · 평가 보조 컷 02-guest-strip · 08-faq-toast 촬영 등록', () => {
   const gs = code('src/components/GuestSaveSheet.tsx');
-  ok(/1 백업 저장/.test(gs) && /2 로그인/.test(gs) && /3 복원/.test(gs), '게스트 시트 1 → 2 → 3 단계 문구가 사라졌다');
+  ok(/1 백업 파일 저장/.test(gs) && /2 로그인/.test(gs) && /3 복원/.test(gs), '게스트 시트 1 → 2 → 3 단계 문구가 사라졌다');
   const live = read('scripts/v2397-live-shots.mjs');
   ok(/shot\(p, '02-guest-strip'\)/.test(live), '02-guest-strip 촬영이 없다');
   ok(/shot\(p, '08-faq-toast'\)/.test(live), '08-faq-toast 촬영이 없다');

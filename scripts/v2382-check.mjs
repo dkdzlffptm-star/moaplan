@@ -402,7 +402,7 @@ try {
   const okPrompt =
     Boolean(prompt) &&
     prompt.seen === '1' &&
-    /1 백업 저장 완료/.test(prompt.steps?.text ?? '') && /3 복원 남음/.test(prompt.steps?.text ?? '') &&
+    /1 백업 파일 저장됨/.test(prompt.steps?.text ?? '') && /3 복원 남음/.test(prompt.steps?.text ?? '') &&
     /moaplan-backup-날짜\.json/.test(prompt.file?.text ?? '') &&
     /* v23.145 ② — 노트가 '마이로 이동해 파일 선택 창이 열려요'로 바뀌어 경로 이름('백업 파일에서 복원')은 howto 1 이 맡는다. */
     /백업 파일에서 복원/.test((prompt.body?.text ?? '') + ' ' + (prompt.note?.text ?? '') + ' ' + (prompt.howto?.text ?? '')) &&

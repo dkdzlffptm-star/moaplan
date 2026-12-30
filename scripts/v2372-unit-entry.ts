@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -146,8 +146,8 @@ check('⑤ 홈 게스트 백업 띠(v23.126 ④ 1줄 슬림) — 아이콘·게�
   /* v23.126 ④ — 한 줄 인라인 띠(3줄 카드 → 1줄): flex items-center · py-1 */
   ok(/flex w-full items-center gap-1 rounded-xl[^"]*px-2\.5 py-1 /.test(block.slice(0, 900)), '한 줄 인라인 띠(flex items-center · py-1)가 아니다');
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요/.test(block), '접근성 이름(아직 백업·마지막 백업)이 없다');
-  const ctaAt = block.indexOf("tr('백업 저장', 'Back up')");
-  ok(ctaAt > 0, "한 줄 오른쪽 '백업 저장' CTA 가 없다");
+  const ctaAt = block.indexOf("tr('백업 파일 저장', 'Save backup')");
+  ok(ctaAt > 0, "한 줄 오른쪽 '백업 파일 저장' CTA 가 없다");
   /* 진행 막대 + 3단계가 한 줄(부모 flex items-center) 안에 나란히 */
   const progAt = block.indexOf('data-testid="home-guest-backup-progress"');
   const barAt = block.indexOf('data-testid="home-guest-backup-bar"');
@@ -155,7 +155,7 @@ check('⑤ 홈 게스트 백업 띠(v23.126 ④ 1줄 슬림) — 아이콘·게�
   ok(progAt > 0 && barAt > progAt && statAt > barAt, '진행 막대·상태 줄 구조가 아니다');
   ok(/flex min-w-0 flex-1 items-center gap-1/.test(block.slice(progAt - 200, progAt)), '진행 막대와 상태가 한 줄 flex 가 아니다');
   ok(/flex w-\[24px\] shrink-0 items-center gap-\[3px\]/.test(block.slice(barAt - 200, barAt)), '막대가 상태 옆 고정 폭(w-24px)이 아니다');
-  for (const word of ['백업 확인됨', '백업 확인 전', '백업 전']) {
+  for (const word of ['백업 파일 저장됨', '백업 파일 저장 확인 전', '백업 파일 저장 전']) {
     ok(block.includes(word), `홈 게스트 상태 줄에 '${word}' 가 없다`);
   }
   ok(/<span className="sr-only" data-testid="home-guest-backup-state">\{guestBackupStateText\}<\/span>/.test(block) && /아직 백업한 적 없어요/.test(hs) && /기기를 바꿔도 이어가요/.test(hs), '접근성용 상태 문구(sr-only)가 없다');

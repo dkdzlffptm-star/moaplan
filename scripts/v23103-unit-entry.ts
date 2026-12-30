@@ -70,8 +70,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   for (const name of ['verify:v23103:unit', 'verify:v23103', 'v23103-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -132,11 +132,11 @@ check("④ 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬
   const liAt = pm.indexOf('포토북 사진 담기') >= 0 ? pm.lastIndexOf('<li', pm.indexOf('포토북 사진 담기')) : -1;
   ok(liAt > 0, '포토북 칸 li 가 없다');
   const liBlock = pm.slice(liAt, liAt + 920);
-  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:shrink-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock) && !/ring-\[#EAF0F7\]/.test(pm), '포토북 칸이 v23.166 두 줄 칸(px-1 · 라벨 위/값 아래) 구조가 아니다');
+  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:shrink-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock) && !/ring-\[#EAF0F7\]/.test(pm), '포토북 칸이 v23.167 두 줄 칸(px-1 · 라벨 위/값 아래) 구조가 아니다');
   ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장 →', '30 →'\)\}<\/span>\{' '\}\s*<span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구·색 구분이 바뀌었다');
   ok((pm.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length >= 5, '두 줄 칸 값 줄 수가 모자라다');
   const chk = read('scripts/v23103-check.mjs');
-  /* v23.166 계약 갱신 — v23.151 에서 포토북 홀수 칸이 가운데 정렬(justify-content center)로 바뀌어 화면 검사도 center 를 본다. */
+  /* v23.167 계약 갱신 — v23.151 에서 포토북 홀수 칸이 가운데 정렬(justify-content center)로 바뀌어 화면 검사도 center 를 본다. */
   ok(/hasDupNote/.test(chk) && /countLaunchOne/.test(chk) && /P.lastBox\?\.h === 23/.test(chk), '화면 검사가 중복 고지·포토북 두 줄 칸을 확인하지 않는다');
   return "하단 고지 '누르면 바로 켜져요'(출시 후 조건은 기준 줄 한 곳) · 칩 '실결제·자동 전환 없음' 유지 · 포토북 한 칸(h-6 justify-between) 정렬";
 });
@@ -165,7 +165,7 @@ check("⑥ 게스트 로그인 전환 안내 상시화 — 로그인 버튼 위 
   ok(noteSegs.length === 2 && noteSegs.every((seg) => { const at = seg.indexOf('data-testid="guest-sheet-link-google"'); return at > 0 && at < 900; }), '로그인 고지가 Google 로그인 버튼 위에 있지 않다');
   const me = code('src/components/SettingsScreen.tsx');
   ok(/data-testid="guest-warn-login-note"/.test(me), '마이 guest-warn-login-note 가 없다');
-  ok(/tr\(\s*'로그인 전에 1 백업 파일 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요'/.test(me), '마이 로그인 전환 안내 문구가 바뀌었다(v23.166 버튼 이름 통일)');
+  ok(/tr\(\s*'1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요'/.test(me), '마이 로그인 전환 안내 문구가 바뀌었다(v23.167 버튼 이름 통일)');
   ok(/data-testid="guest-warn-login-note"[\s\S]{0,1800}data-testid="guest-warn-backup"/.test(me), '마이 안내가 백업 파일 저장 버튼 위에 있지 않다');
   const live = read('scripts/v23103-live-shots.mjs');
   ok(/⑦-f 라이브 게스트 시트 로그인 버튼 바로 위 전환 안내 상시화/.test(live) && /⑧-2d 라이브 마이 경고 카드 로그인 전환 안내/.test(live), '라이브 검사가 전환 안내 상시화를 확인하지 않는다');

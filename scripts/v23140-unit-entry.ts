@@ -98,7 +98,7 @@ check('④ 접근성 — 키보드 :focus-visible 2px 브랜드 테두리(#1b6be
 });
 
 /* ⑤ */
-check("⑤ 게스트 이전 안내 5곳 중복 점검 기록 — 서로 다른 순간(홈 첫 안내·투어·로그인 화면·복원 안내 시트·마이)에 하나씩만 보이며 '백업 저장 → 로그인 → 복원' 같은 말 — 통합 없음(코드 변경 0)", () => {
+check("⑤ 게스트 이전 안내 5곳 중복 점검 기록 — 서로 다른 순간(홈 첫 안내·투어·로그인 화면·복원 안내 시트·마이)에 하나씩만 보이며 '백업 파일 저장 → 로그인 → 복원' 같은 말 — 통합 없음(코드 변경 0)", () => {
   const home = code('src/components/HomeScreen.tsx');
   const tour = code('src/components/plan/SuperappTour.tsx');
   const login = code('src/components/LoginScreen.tsx');
@@ -106,7 +106,7 @@ check("⑤ 게스트 이전 안내 5곳 중복 점검 기록 — 서로 다른 �
   const settings = code('src/components/SettingsScreen.tsx');
   ok(home.includes('data-testid="home-flow-guide"'), '홈 흐름 안내(home-flow-guide)가 없다');
   ok(tour.includes('tour-overlay'), '투어(SuperappTour)가 없다');
-  ok(login.includes('data-testid="login-guest-backup-note"') && login.includes('백업 저장 → 로그인 → 마이에서 복원'), '로그인 화면 게스트 백업 안내가 없다');
+  ok(login.includes('data-testid="login-guest-backup-note"') && login.includes('백업 파일 저장 → 로그인 → 마이에서 복원'), '로그인 화면 게스트 백업 안내가 없다');
   ok(prompt.includes('data-testid="guest-restore-prompt"'), 'GuestRestorePrompt 가 없다');
   ok(settings.includes('data-testid="me-backup-guest-line"') && settings.includes('data-testid="me-guest-restore-hint"'), '마이 06b 안내가 없다');
   return '5곳 존재 · 시점이 달라 동시 노출 0(홈=첫 진입 · 투어=일정 첫 진입 1회 · 로그인=게스트 세션 뒤 · 시트=로그인 직후 1회 · 마이=계정 화면) · 문구 같은 말 → 통합 없음';
@@ -120,8 +120,8 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.166$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(/^v23\.167$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23140:unit') && scripts.includes('verify:v23140') && scripts.includes('v23140-live-shots'), 'v23140 검사 스크립트 등록이 없다');
   ok(scripts.includes('verify:v23140:unit') && pkg.scripts['verify:v23140:unit'].includes('v23140-unit-entry.ts'), 'unit 엔트리가 다르다');

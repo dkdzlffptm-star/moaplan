@@ -219,7 +219,7 @@ try {
       });
       record(
         `③-${w} 05h 핀 1곳 다음 행동 힌트(v23.126 ③) — '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' 12px · brand-700 · role=note · 지도에 1곳 · 넘침 0`,
-        Boolean(H) && H?.text === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && H?.fs === 12 && H?.color === 'rgb(22, 85, 186)' && H?.role === 'note' && /* v23.166 ① 계약 갱신 — 360px 에서도 머리말('지도에 '·'총 ')을 숨기지 않는다(390·360 동일 표기). */ /지도에 1곳/.test(H?.chip ?? '') && (H?.right ?? 9999) <= w && (H?.scrollW ?? 999) <= w,
+        Boolean(H) && H?.text === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && H?.fs === 12 && H?.color === 'rgb(22, 85, 186)' && H?.role === 'note' && /* v23.167 ① 계약 갱신 — 360px 에서도 머리말('지도에 '·'총 ')을 숨기지 않는다(390·360 동일 표기). */ /지도에 1곳/.test(H?.chip ?? '') && (H?.right ?? 9999) <= w && (H?.scrollW ?? 999) <= w,
         H ? `"${H.text}" fs=${H.fs} color=${H.color} role=${H.role} h=${H.h} right=${H.right} · chip "${H.chip}" · scrollW=${H.scrollW}` : '1곳 힌트 없음',
       );
       if (w === 390) await shot(p, '03-single-place-hint-390');
@@ -228,7 +228,7 @@ try {
     await ctx.close();
   }
 
-  /* ④ 05-guest-save-sheet 단계 시각 대비 — 백업 전(현재 1단계) → 확인 후(완료 1단계 + 현재 2단계) */
+  /* ④ 05-guest-save-sheet 단계 시각 대비 — 백업 파일 저장 전(현재 1단계) → 확인 후(완료 1단계 + 현재 2단계) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -258,7 +258,7 @@ try {
       await p.waitForTimeout(450);
       const S = await readSteps();
       record(
-        `④-${w} 게스트 시트 단계 시각 대비(백업 전 · v23.126 ⑤) — 현재 1단계(흰 배경 + 브랜드 글자 + 브랜드 링 2px) · 다음 2단계(투명 + 옅은 링 + 흐린 글자) · 막대 첫 칸 브랜드 · 스크롤 0 · h ≤ 743`,
+        `④-${w} 게스트 시트 단계 시각 대비(백업 파일 저장 전 · v23.126 ⑤) — 현재 1단계(흰 배경 + 브랜드 글자 + 브랜드 링 2px) · 다음 2단계(투명 + 옅은 링 + 흐린 글자) · 막대 첫 칸 브랜드 · 스크롤 0 · h ≤ 743`,
         Boolean(S) && S.kids.length === 3 && S.kids[0].active === 'true' && S.kids[0].bg === 'rgb(255, 255, 255)' && S.kids[0].color === 'rgb(23, 95, 214)' && /rgb\(23, 95, 214\)/.test(S.kids[0].shadow) && S.kids[1].active === 'false' && S.kids[1].bg === 'rgba(0, 0, 0, 0)' && /rgb\(184, 194, 206\)/.test(S.kids[1].shadow) && S.kids[2].active === 'false' && S.bar1 === 'rgb(23, 95, 214)' && S.bar2 === 'rgb(213, 219, 227)' && S.bar3 === 'rgb(213, 219, 227)' && S.scrollH <= S.clientH + 1 && S.h <= 743 && S.scrollW <= w,
         S ? `step1 active=${S.kids[0].active} bg=${S.kids[0].bg} color=${S.kids[0].color} shadow=${S.kids[0].shadow.slice(0, 44)} · step2 active=${S.kids[1].active} bg=${S.kids[1].bg} color=${S.kids[1].color} shadow=${S.kids[1].shadow.slice(0, 44)} · bar=${S.bar1}/${S.bar2} · h=${S.h} scroll=${S.scrollH}/${S.clientH} · scrollW=${S.scrollW}` : '시트 없음',
       );

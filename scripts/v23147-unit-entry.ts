@@ -1,6 +1,6 @@
 /**
  * v23.148 단위 검증 — 새벽 집중 테스트 + 디자인·UI 개편 15탄 (직전 v23.146 3자 평가 후보 반영 · 무료·웹 범위).
- *   ① 마이 백업·복원 카드 주 강조 상태별 정리 — 게스트(백업 전)에는 '백업 파일 저장'이 주 강조(브랜드 채움),
+ *   ① 마이 백업·복원 카드 주 강조 상태별 정리 — 게스트(백업 파일 저장 전)에는 '백업 파일 저장'이 주 강조(브랜드 채움),
  *      백업 파일을 받은 뒤·로그인 계정에서는 '복원'이 주 강조. data-backup-primary=save|restore · 44px·복원 포커스 링 유지.
  *   ② 구간 칩 '4km/h 추정' 점선 배지 반복 정리 — 좌표 있는 첫 구간(firstEstGapIndex)에만 배지, 나머지 구간은
  *      거리·도보 시간 칩(route-gap-km)과 길찾기 링크(route-go · title/aria 추정 근거)만 유지.
@@ -32,9 +32,9 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 마이 백업 카드 주 강조 상태별 정리 — v23.166 계약 갱신: 게스트(백업 전·후 모두) backupSavePrimary = user.is_guest · 로그인 계정만 복원 주 버튼 · data-backup-primary=save|restore · 저장/복원 44px', () => {
+check('① 마이 백업 카드 주 강조 상태별 정리 — v23.167 계약 갱신: 게스트(백업 파일 저장 전·후 모두) backupSavePrimary = user.is_guest · 로그인 계정만 복원 주 버튼 · data-backup-primary=save|restore · 저장/복원 44px', () => {
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(/const backupSavePrimary = user\.is_guest;/.test(ss), 'v23.166 backupSavePrimary 판정식(user.is_guest)이 없다');
+  ok(/const backupSavePrimary = user\.is_guest;/.test(ss), 'v23.167 backupSavePrimary 판정식(user.is_guest)이 없다');
   ok(ss.includes("data-backup-primary={backupSavePrimary ? 'save' : 'restore'}"), '그리드의 data-backup-primary 가 없다');
   const expAt = ss.lastIndexOf('data-testid="me-backup-export"');
   ok(expAt > 0, 'me-backup-export 가 없다');
@@ -48,7 +48,7 @@ check('① 마이 백업 카드 주 강조 상태별 정리 — v23.166 계약 �
   ok(/min-h-\[44px\]/.test(resBlock), '복원 버튼 44px 가 없다');
   ok(/restoreFocus \? 'ring-2 ring-brand ring-offset-2' : ''/.test(resBlock), '복원 포커스 링 강조가 사라졌다');
   ok(!/className="flex min-h-\[44px\].*bg-brand px-2 text-\[13px\] font-bold text-white/.test(ss), '복원 버튼에 고정 bg-brand 가 남았다');
-  return 'backupSavePrimary(게스트∧백업 전) → 저장 브랜드 채움 · 복원 보조 / 그 외 → 복원 브랜드 채움 · 저장 보조 · data-backup-primary · 44px · ring 유지';
+  return 'backupSavePrimary(게스트∧백업 파일 저장 전) → 저장 브랜드 채움 · 복원 보조 / 그 외 → 복원 브랜드 채움 · 저장 보조 · data-backup-primary · 44px · ring 유지';
 });
 
 /* ② */
@@ -102,8 +102,8 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.148 (v23.148) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23147:unit') && scripts.includes('verify:v23147') && scripts.includes('v23147-live-shots'), 'v23147 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23147:unit'].includes('v23147-unit-entry.ts'), 'unit 엔트리가 다르다');

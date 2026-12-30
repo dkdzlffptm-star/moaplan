@@ -1,6 +1,6 @@
 /**
  * v23.144 단위 검증 — 디자인·UI 개편 12탄 (직전 v23.143 평가 후보 반영 · 무료·웹 범위).
- *   ① 게스트 저장 시트(09) '1 백업 저장' 4중 문구 → 2곳 구조 압축 — 진행 알약(guest-sheet-progress)·지금 할 일 줄(guest-sheet-next-step) 제거,
+ *   ① 게스트 저장 시트(09) '1 백업 파일 저장' 4중 문구 → 2곳 구조 압축 — 진행 알약(guest-sheet-progress)·지금 할 일 줄(guest-sheet-next-step) 제거,
  *      단계 칩 한 줄(guest-sheet-steps)이 role=status·data-step 을 맡고, 주 버튼 라벨이 동작을 말한다('백업 파일 저장') · nextStep = backupConfirmed ? 2 : 1
  *   ② 페이월(05·05b) 중첩 박스 구조 통합 — 예시 2열을 경계 카드(pro-compare-glance) 안 맨 위 평평한 2열로, 해금 격자의 흰 알약·회색 띠·초록 띠 배경 제거,
  *      CTA 고지 상자(pro-cta-note-row) 평평한 두 줄로 · 법적 고지 12문장 의미 보존
@@ -44,7 +44,7 @@ check("① 게스트 저장 시트(09) 4중→2곳 구조 압축 — 진행 알�
   ok(/tr\('백업 파일 저장', 'Save backup file'\)/.test(g) && /tr\('백업 파일 다시 저장', 'Save the backup again'\)/.test(g), "주 버튼 라벨이 '백업 파일 저장'/'백업 파일 다시 저장' 이 아니다");
   ok(!/저장하러 가기/.test(g), "옛 '저장하러 가기' 라벨이 남았다(누르면 그 자리에서 내려받는다)");
   /* 1/2 문구는 단계 칩 + 버튼 배지 두 곳 — 진행 알약·다음 할 일 문구 없음 */
-  for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장', '2 로그인', '3 복원']) ok(g.includes(word), `단계 칩 문구 '${word}' 가 없다`);
+  for (const word of ['1 백업 파일 저장됨', '1 백업 파일 저장 확인 전', '1 백업 파일 저장', '2 로그인', '3 복원']) ok(g.includes(word), `단계 칩 문구 '${word}' 가 없다`);
   for (const banned of ['1단계 — 백업 파일을 먼저 저장해 두세요', '2단계 — Google로 로그인 → 마이', '계정으로 옮기기 1/2 — 백업 저장']) ok(!g.includes(banned), `압축 전 문구가 남았다: ${banned}`);
   ok(/복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료/.test(g), '복원 안내 한 줄이 사라졌다');
   ok(/다운로드 › moaplan-backup-날짜\.json/.test(g) && /마이 › '백업 파일에서 복원'/.test(g), '경로 두 줄이 사라졌다');
@@ -78,7 +78,7 @@ check('② 페이월(05·05b) 중첩 박스 구조 통합 — 예시 2열이 경
   ok(/<p className="mt-1 flex items-center gap-1 border-t border-\[#EEF1F5\] pt-1 text-\[12px\] leading-4" data-testid="pro-pass-free-box">/.test(pro) && /<div className="rounded-\[12px\] bg-\[#F4F7FB\] px-2 py-\[3px\]" data-testid="pro-pass-paid-box">/.test(pro), '계속 무료 한 줄·마지막 날 정산 칸이 없다(v23.150)');
   ok(!/bg-\[#F1F8F3\]/.test(pro) && !/rounded-lg bg-\[#F1F8F3\]/.test(pro), '예시 무료 칸 초록 틴트 박스가 남았다');
   ok(!/ring-\[#EAF0F7\]/.test(pro) && !/rounded-md bg-white/.test(pro), '해금 격자 흰 알약(ring)이 남았다');
-  ok((pro.match(/<li\s+className="(?:col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?)?px-1(?: max-\[340px\]:[^"]*)?"/g) ?? []).length === 5 && (pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length === 5 && !/ring-\[#EAF0F7\]/.test(pro), '해금 격자 칸이 평평한 두 줄 칸(px-1 · v23.166)이 아니다');
+  ok((pro.match(/<li\s+className="(?:col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?)?px-1(?: max-\[340px\]:[^"]*)?"/g) ?? []).length === 5 && (pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length === 5 && !/ring-\[#EAF0F7\]/.test(pro), '해금 격자 칸이 평평한 두 줄 칸(px-1 · v23.167)이 아니다');
   ok(!/bg-\[#FBFCFD\]/.test(pro), '해금 격자 회색 배경(#FBFCFD)이 남았다');
   ok(/<div className="border-t border-\[#EEF1F5\] px-2 py-0" data-testid="pro-pass-unlocks">/.test(pro), '해금 격자 구분선(상단 1px · 같은 면)이 아니다');
   ok(!/bg-\[#F4F9F6\]/.test(pro), '지금(베타) 상태 띠 초록 배경이 남았다');
@@ -129,8 +129,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.145 (v23.145) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.166$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(/^v23\.167$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23144:unit') && scripts.includes('verify:v23144') && scripts.includes('v23144-live-shots'), 'v23144 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23144:unit'].includes('v23144-unit-entry.ts'), 'unit 엔트리가 다르다');

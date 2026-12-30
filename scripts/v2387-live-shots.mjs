@@ -183,7 +183,7 @@ try {
     };
   });
   const lightOk = Boolean(homeGuest) && homeGuest.variant === 'light' && (homeGuest.h ?? 999) <= 34 && /예시 일정/.test(homeGuest.text ?? '') && /내 일정을 만들면/.test(homeGuest.text ?? '') && homeGuest.progress === false && homeGuest.hasPath === false && (homeGuest.fs ?? 0) >= 11.5 && (homeGuest.right ?? 999) <= 390 && homeGuest.scrollW <= 390;
-  const fullOk = Boolean(homeGuest) && homeGuest.variant === 'full' && homeGuest.progress && (homeGuest.h ?? 999) <= 76 && homeGuest.sameRow && /1 백업 저장/.test(homeGuest.statusText ?? '') && /2 로그인 전/.test(homeGuest.statusText ?? '') && /3 복원 남음/.test(homeGuest.statusText ?? '') && /아직 백업한 적 없어요|마지막 백업/.test(homeGuest.stateText ?? '') && homeGuest.hasPath === false && (homeGuest.right ?? 999) <= 390 && homeGuest.scrollW <= 390;
+  const fullOk = Boolean(homeGuest) && homeGuest.variant === 'full' && homeGuest.progress && (homeGuest.h ?? 999) <= 76 && homeGuest.sameRow && /1 백업 파일 저장/.test(homeGuest.statusText ?? '') && /2 로그인 전/.test(homeGuest.statusText ?? '') && /3 복원 남음/.test(homeGuest.statusText ?? '') && /아직 백업한 적 없어요|마지막 백업/.test(homeGuest.stateText ?? '') && homeGuest.hasPath === false && (homeGuest.right ?? 999) <= 390 && homeGuest.scrollW <= 390;
   rec(
     '⑦-0 라이브 홈 게스트 백업 — 예시 일정만 있는 첫 방문은 가벼운 한 줄(light · h ≤ 34 · 11.5px) / 내 일정 있으면 66px 카드',
     lightOk || fullOk,
@@ -808,7 +808,7 @@ try {
     };
   });
   const sheet = await readSheetLive();
-  /* v23.87 ② — 백업 확인 전: 로그인 영역은 접힌 details(login-fold) 안이라 Google·카카오 버튼이 화면에 보이지 않고,
+  /* v23.87 ② — 백업 파일 저장 확인 전: 로그인 영역은 접힌 details(login-fold) 안이라 Google·카카오 버튼이 화면에 보이지 않고,
      주 버튼은 '백업 파일로 저장하러 가기' 하나(브랜드 채움)다. 접기를 펼치면 13px 로그인 고지 + outline Google 이 나온다. */
   const foldFirst = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
@@ -858,7 +858,7 @@ try {
   );
   rec(
     "⑦ 라이브 게스트 시트 첫 화면 — 주 버튼 1개(백업: 브랜드 채움 ≥46px · emphasis=primary) + 백업 상태 '아직 저장 전'(12px · data-state=none) · next-step 1단계 · 경로 한 줄 · 스크롤 0 · h ≤ 743",
-    Boolean(sheet.dlg) && sheet.bar && /1 백업 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && /지금 할 일/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(23, 95, 214)' && (sheet.backup?.h ?? 0) >= 46 && foldFirst?.backupEmphasis === 'primary' && Boolean(foldFirst?.statusText) && foldFirst?.statusState === 'none' && foldFirst?.statusFs === 12 && /백업 상태 · 아직 저장 전/.test(foldFirst?.statusText ?? '') && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && /③ 복원까지 해야 이 계정에 남아요/.test(sheet.note ?? '') && /① 다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /② 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
+    Boolean(sheet.dlg) && sheet.bar && /1 백업 파일 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && /지금 할 일/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(23, 95, 214)' && (sheet.backup?.h ?? 0) >= 46 && foldFirst?.backupEmphasis === 'primary' && Boolean(foldFirst?.statusText) && foldFirst?.statusState === 'none' && foldFirst?.statusFs === 12 && /백업 상태 · 아직 저장 전/.test(foldFirst?.statusText ?? '') && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && /③ 복원까지 해야 이 계정에 남아요/.test(sheet.note ?? '') && /① 다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /② 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.h} · steps h=${sheet.stepsH} · next step=${sheet.next?.step} fs=${sheet.next?.fs} · backup ${sheet.backup?.w}×${sheet.backup?.h} bg=${sheet.backup?.bg} emphasis=${foldFirst?.backupEmphasis} · status "${foldFirst?.statusText}"(${foldFirst?.statusState}/${foldFirst?.statusFs}px) · scrollH=${sheet.scrollH}/${sheet.clientH}` : '시트 없음',
   );
   /* v23.86 ① — 라이브 게스트 시트 슬림: 핵심 경고 13px 한 블록 + '자세히 보기' 접힘(3단 설명 숨김) */

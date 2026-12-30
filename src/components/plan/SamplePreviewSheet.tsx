@@ -125,7 +125,7 @@ export function SamplePreviewSheet({
               <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px]">
                 <span className="font-bold text-ink-soft">JPY ¥ · 12{tr('건', ' items')}</span>
                 <span className="tnum text-ink-mute">
-                  ¥98,400 <span className="text-[9px] text-ink-faint">(1JPY = 9.27원)</span> ≈ <b className="text-ink">₩912,000</b>
+                  ¥98,400 <span className="text-[9px] text-ink-faint">(1 JPY = 9.27원)</span> ≈ <b className="text-ink">₩912,000</b>
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px]">

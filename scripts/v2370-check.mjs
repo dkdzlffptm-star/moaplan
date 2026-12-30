@@ -6,7 +6,7 @@
  *   ③ 게스트 시트 — 3단계 상태(백업 저장 전/확인 전/완료 · 로그인 전 · 복원 남음) + 로그인 직전 재안내 · h ≤ 743 · 내부 스크롤 0
  *   ④ 계정(비게스트) 빈 일정에는 게스트 한 줄이 없다
  *   ⑤ 팀 패스 — pro-positioning + 기능 단위 2열 대비(2회 이후→무제한·3장 이후→무제한·정산 CSV·PDF·복사·오프라인 팩·포토북 30장 이후) · 경계 카드 CTA 위
- *   ⑥ 로그인 직후 홈 '게스트 일정 가져오기' 카드에 3단계 상태(1 백업 저장 전/완료 → 2 로그인 완료 → 3 복원 남음/완료)
+ *   ⑥ 로그인 직후 홈 '게스트 일정 가져오기' 카드에 3단계 상태(1 백업 파일 저장 전/완료 → 2 로그인 완료 → 3 복원 남음/완료)
  *   ⑦ 복원 완료 배너 — 새로 고침 뒤 마이 맨 위 '백업 복원 완료 — 이제 계정에 저장돼요' · 확인으로 닫힘
  *   ⑧ 지도 카드 — 길찾기 한계 한 줄('대중교통·운전은 미계산') · 폴백 안내 여백·title 툴팁(요청 차단 폴백)
  *   ⑨ 버전 0.8.70 (v23.70) · ⑩ pageerror 0
@@ -257,8 +257,8 @@ try {
     };
   });
   record(
-    "③ 게스트 시트 — 진행 막대 + 한 줄 상태: '1 백업 저장 전 → 2 로그인 전 → 3 복원 남음' · h ≤ 26",
-    Boolean(sheet.dlg) && sheet.hasBar === true && /1 백업 저장/.test(sheet.stepsText ?? '') && /2 로그인 → 3단계 3 복원/.test(sheet.stepsText ?? '') && (sheet.stepsH ?? 99) <= 26,
+    "③ 게스트 시트 — 진행 막대 + 한 줄 상태: '1 백업 파일 저장 전 → 2 로그인 전 → 3 복원 남음' · h ≤ 26",
+    Boolean(sheet.dlg) && sheet.hasBar === true && /1 백업 파일 저장/.test(sheet.stepsText ?? '') && /2 로그인 → 3단계 3 복원/.test(sheet.stepsText ?? '') && (sheet.stepsH ?? 99) <= 26,
     sheet.dlg ? `"${sheet.stepsText}" h=${sheet.stepsH}` : '시트 없음',
   );
   record(
@@ -305,8 +305,8 @@ try {
     };
   });
   record(
-    "③ 백업 저장을 확인하면 첫 단계가 '1 백업 저장 완료'로 바뀐다 · 한 줄 유지",
-    sheet2.dlg && /1 백업 저장 완료/.test(sheet2.text ?? '') && /2 로그인 → 3단계 3 복원/.test(sheet2.text ?? '') && (sheet2.h ?? 99) <= 26,
+    "③ 백업 저장을 확인하면 첫 단계가 '1 백업 파일 저장됨'로 바뀐다 · 한 줄 유지",
+    sheet2.dlg && /1 백업 파일 저장됨/.test(sheet2.text ?? '') && /2 로그인 → 3단계 3 복원/.test(sheet2.text ?? '') && (sheet2.h ?? 99) <= 26,
     sheet2.dlg ? `"${sheet2.text}" h=${sheet2.h}` : '시트 없음',
   );
   await p.keyboard.press('Escape').catch(() => undefined);
@@ -404,8 +404,8 @@ try {
     return { text: (steps?.innerText ?? '').replace(/\s+/g, ' ').trim(), cardW: Math.round(r.width), stepsH: steps ? Math.round(steps.getBoundingClientRect().height) : null };
   });
   record(
-    '⑥ 로그인 직후 홈 — 게스트 가져오기 카드 3단계 상태(1 백업 저장 완료 → 2 로그인 완료 → 3 복원 남음)',
-    Boolean(imp) && /1 백업 저장 완료/.test(imp?.text ?? '') && /3 복원 남음/.test(imp?.text ?? '') && (imp?.cardW ?? 999) <= 390,
+    '⑥ 로그인 직후 홈 — 게스트 가져오기 카드 3단계 상태(1 백업 파일 저장됨 → 2 로그인 완료 → 3 복원 남음)',
+    Boolean(imp) && /1 백업 파일 저장됨/.test(imp?.text ?? '') && /3 복원 남음/.test(imp?.text ?? '') && (imp?.cardW ?? 999) <= 390,
     imp ? `"${imp.text}" · 카드 ${imp.cardW}px` : '없음',
   );
   await shot(p, '06-home-guest-import-steps');
@@ -424,7 +424,7 @@ try {
   });
   record(
     "⑥ 복원을 마치면 3단계가 '3 복원 완료'로 바뀐다",
-    /1 백업 저장 완료/.test(impDone ?? '') && /3 복원 완료/.test(impDone ?? ''),
+    /1 백업 파일 저장됨/.test(impDone ?? '') && /3 복원 완료/.test(impDone ?? ''),
     impDone ?? '없음',
   );
   await p.evaluate(() => localStorage.removeItem('moaplan.guestImport.v1'));

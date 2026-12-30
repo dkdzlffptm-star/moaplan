@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -77,7 +77,7 @@ check("② 페이월 '자세한 이용 안내' — 불릿 7줄 → 가격·자�
 });
 
 /* ③ */
-check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로그인 접기(login-fold) · 백업 상태 표시 · 확인 후 Google 주 버튼', () => {
+check('③ 게스트 시트 첫 화면 단일 액션 — 백업 파일 저장 확인 전 로그인 접기(login-fold) · 백업 상태 표시 · 확인 후 Google 주 버튼', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
   /* v23.91 ② — 버튼 아래 '백업 상태' 줄은 걷어내고 다음 단계 띠(next-step)가 role=status 로 상태를 맡는다. */
   ok(!/guest-sheet-backup-status/.test(g), '버튼 아래 백업 상태 줄이 남았다');
@@ -101,7 +101,7 @@ check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로�
   ok(/data-testid="guest-sheet-backup"/.test(g) && /data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(g), '백업 버튼 강조 전환이 없다');
   /* 카카오·자동 이관 약속 없음 */
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다');
-  return '백업 확인 전: 백업 버튼 1개(primary) + 로그인 접기(outline) · 상태 표시 none→done · 확인 후 Google primary';
+  return '백업 파일 저장 확인 전: 백업 버튼 1개(primary) + 로그인 접기(outline) · 상태 표시 none→done · 확인 후 Google primary';
 });
 
 /* ④ */

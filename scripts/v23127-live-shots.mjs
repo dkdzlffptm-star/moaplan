@@ -200,7 +200,7 @@ try {
     };
   });
   const lightOk = Boolean(homeGuest) && homeGuest.variant === 'light' && (homeGuest.h ?? 999) <= 34 && /예시 일정/.test(homeGuest.text ?? '') && /내 일정 만들면/.test(homeGuest.text ?? '') && homeGuest.progress === false && homeGuest.hasPath === false && (homeGuest.fs ?? 0) >= 11.5 && (homeGuest.right ?? 999) <= 390 && homeGuest.scrollW <= 390;
-  const fullOk = Boolean(homeGuest) && homeGuest.variant === 'full' && homeGuest.progress && (homeGuest.h ?? 999) <= 36 && homeGuest.sameRow && /^(백업 전|백업 확인 전|백업 완료) \(1\/2\)$/.test(homeGuest.statusText ?? '') && !/2\/2 로그인 → 복원/.test(homeGuest.statusText ?? '') && /2\/2 로그인 → 복원/.test(homeGuest.aria ?? '') && /아직 백업한 적 없어요|마지막 백업/.test(homeGuest.stateText ?? '') && homeGuest.hasPath === false && (homeGuest.right ?? 999) <= 390 && homeGuest.scrollW <= 390;
+  const fullOk = Boolean(homeGuest) && homeGuest.variant === 'full' && homeGuest.progress && (homeGuest.h ?? 999) <= 36 && homeGuest.sameRow && /^(백업 파일 저장 전|백업 파일 저장 확인 전|백업 완료) \(1\/2\)$/.test(homeGuest.statusText ?? '') && !/2\/2 로그인 → 복원/.test(homeGuest.statusText ?? '') && /2\/2 로그인 → 복원/.test(homeGuest.aria ?? '') && /아직 백업한 적 없어요|마지막 백업/.test(homeGuest.stateText ?? '') && homeGuest.hasPath === false && (homeGuest.right ?? 999) <= 390 && homeGuest.scrollW <= 390;
   rec(
     '⑦-0 라이브 홈 게스트 백업 — 예시 일정만 있는 첫 방문은 가벼운 한 줄(light · h ≤ 34 · 11.5px) / 내 일정 있으면 66px 카드',
     lightOk || fullOk,
@@ -1382,8 +1382,8 @@ try {
     "④-g 라이브 04b 홈 게스트 백업 배너 1줄 슬림 + 위계 정리(v23.126 ③) — h ≤ 36 · 한 줄(flex row) · 막대+지금 단계 같은 줄 · 보이는 2/2 단계 0(aria 가 맡음) · [백업 저장] 브랜드 알약 버튼 · 잘림 0 · 경로 줄 0 · 넘침 0",
     Boolean(slimNudge) && (slimNudge?.h ?? 999) <= 36 && slimNudge?.dir === 'row' && slimNudge?.sameRow === true && slimNudge?.progress === true && slimNudge?.stateSr === true &&
       /게스트 일정, 백업해 두면 안심이에요/.test(slimNudge?.aria ?? '') && /아직 백업한 적 없어요|마지막 백업/.test(slimNudge?.stateText ?? '') && /아직 백업한 적 없어요|마지막 백업/.test(slimNudge?.title ?? '') &&
-      /^(백업 전|백업 확인 전|백업 완료) \(1\/2\)$/.test(slimNudge?.statusText ?? '') && !/2\/2 로그인 → 복원/.test(slimNudge?.statusText ?? '') && /2\/2 로그인 → 복원/.test(slimNudge?.aria ?? '') && (slimNudge?.statusSW ?? 999) <= (slimNudge?.statusCW ?? 0) + 1 &&
-      /백업 저장/.test(slimNudge?.text ?? '') && slimNudge?.cta?.text === '백업 저장' && /rgb\(23, 95, 214\)/.test(slimNudge?.cta?.bg ?? '') && /rgb\(255, 255, 255\)/.test(slimNudge?.cta?.color ?? '') && slimNudge?.hasPath === false && (slimNudge?.right ?? 999) <= 390 && (slimNudge?.scrollW ?? 999) <= 390,
+      /^(백업 파일 저장 전|백업 파일 저장 확인 전|백업 완료) \(1\/2\)$/.test(slimNudge?.statusText ?? '') && !/2\/2 로그인 → 복원/.test(slimNudge?.statusText ?? '') && /2\/2 로그인 → 복원/.test(slimNudge?.aria ?? '') && (slimNudge?.statusSW ?? 999) <= (slimNudge?.statusCW ?? 0) + 1 &&
+      /백업 저장/.test(slimNudge?.text ?? '') && slimNudge?.cta?.text === '백업 파일 저장' && /rgb\(23, 95, 214\)/.test(slimNudge?.cta?.bg ?? '') && /rgb\(255, 255, 255\)/.test(slimNudge?.cta?.color ?? '') && slimNudge?.hasPath === false && (slimNudge?.right ?? 999) <= 390 && (slimNudge?.scrollW ?? 999) <= 390,
     slimNudge ? `h=${slimNudge.h} dir=${slimNudge.dir} sameRow=${slimNudge.sameRow} · "${slimNudge.text.slice(0, 50)}" · cta=${slimNudge.cta?.text}/${slimNudge.cta?.bg} · status ${slimNudge.statusSW}/${slimNudge.statusCW} · 경로줄=${slimNudge.hasPath} · scrollW=${slimNudge.scrollW}` : '슬림 배너 없음',
   );
   await shot(p, '04b-home-density');
@@ -1816,8 +1816,8 @@ try {
     };
   });
   rec(
-    "⑧-2 라이브 마이 배너 — 3줄 슬림화 · '1/2 백업 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 배너 h ≤ 320",
-    meBannerLive.lines >= 2 && meBannerLive.lines <= 3 && meBannerLive.bodyH <= 66 && /1\/2 백업 저장 → 2\/2 Google 로그인 → 복원/.test(meBannerLive.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(meBannerLive.body) && !/게스트 일정이 사라질/.test(meBannerLive.body) && !/불러오면 이어져요/.test(meBannerLive.body) && !/지금 일정 그대로 이어지고/.test(meBannerLive.body) && meBannerLive.bannerH <= 320,
+    "⑧-2 라이브 마이 배너 — 3줄 슬림화 · '1/2 백업 파일 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 배너 h ≤ 320",
+    meBannerLive.lines >= 2 && meBannerLive.lines <= 3 && meBannerLive.bodyH <= 66 && /1\/2 백업 파일 저장 → 2\/2 Google 로그인 → 복원/.test(meBannerLive.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(meBannerLive.body) && !/게스트 일정이 사라질/.test(meBannerLive.body) && !/불러오면 이어져요/.test(meBannerLive.body) && !/지금 일정 그대로 이어지고/.test(meBannerLive.body) && meBannerLive.bannerH <= 320,
     `본문 ${meBannerLive.lines}줄 h=${meBannerLive.bodyH} · 배너 h=${meBannerLive.bannerH} · "${meBannerLive.body.slice(0, 90)}"`,
   );
   /* v23.98 ① — 마이 경고 카드 버튼 우선순위를 게스트 저장 시트와 통일(1/2 백업 저장 주 강조 → 2/2 Google 보조) */
@@ -1901,7 +1901,7 @@ try {
     };
   });
   const sheet = await readSheetLive();
-  /* v23.87 ② — 백업 확인 전: 로그인 영역은 접힌 details(login-fold) 안이라 Google·카카오 버튼이 화면에 보이지 않고,
+  /* v23.87 ② — 백업 파일 저장 확인 전: 로그인 영역은 접힌 details(login-fold) 안이라 Google·카카오 버튼이 화면에 보이지 않고,
      주 버튼은 '백업 파일로 저장하러 가기' 하나(브랜드 채움)다. 접기를 펼치면 13px 로그인 고지 + outline Google 이 나온다. */
   const foldFirst = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
@@ -1972,7 +1972,7 @@ try {
   );
   rec(
     "⑦ 라이브 게스트 시트 첫 화면 — 주 버튼 1개(백업: 브랜드 채움 ≥46px · emphasis=primary) + 버튼 아래 상태 줄 0 · 다음 단계 띠 role=status '1단계 — 백업 파일을 먼저 저장해 두세요'(13px) · 1/2 → 2/2 단계 · 경로 한 줄 · 스크롤 0 · h ≤ 743",
-    Boolean(sheet.dlg) && sheet.bar && sheet.count12 === 3 && sheet.count22 === 1 /* v23.126 ⑥ 진행 알약 +1 */ && /^1단계 1\/2 백업 저장 → 2단계 2\/2 로그인 → 복원$/.test(sheet.steps ?? '') && !/1\/2 백업 저장 전/.test(sheet.bodyText ?? '') && !/아직 백업 파일을 받은 적이 없어요/.test(sheet.bodyText ?? '') && sheet.lastBackup === false && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids.length === 2 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 255, 255)' && sheet.stepKids[1]?.active === 'false' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && sheet.next?.role === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(23, 95, 214)' && (sheet.backup?.h ?? 0) >= 46 && foldFirst?.backupEmphasis === 'primary' && foldFirst?.statusText === '' && foldFirst?.statusState === null && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && /복원하면 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /마이 › '백업 파일에서 복원'/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
+    Boolean(sheet.dlg) && sheet.bar && sheet.count12 === 3 && sheet.count22 === 1 /* v23.126 ⑥ 진행 알약 +1 */ && /^1단계 1\/2 백업 파일 저장 → 2단계 2\/2 로그인 → 복원$/.test(sheet.steps ?? '') && !/1\/2 백업 저장 전/.test(sheet.bodyText ?? '') && !/아직 백업 파일을 받은 적이 없어요/.test(sheet.bodyText ?? '') && sheet.lastBackup === false && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids.length === 2 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 255, 255)' && sheet.stepKids[1]?.active === 'false' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && sheet.next?.role === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(23, 95, 214)' && (sheet.backup?.h ?? 0) >= 46 && foldFirst?.backupEmphasis === 'primary' && foldFirst?.statusText === '' && foldFirst?.statusState === null && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && /복원하면 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /마이 › '백업 파일에서 복원'/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.h} · steps h=${sheet.stepsH} · next step=${sheet.next?.step} fs=${sheet.next?.fs} · backup ${sheet.backup?.w}×${sheet.backup?.h} bg=${sheet.backup?.bg} emphasis=${foldFirst?.backupEmphasis} · status "${foldFirst?.statusText}"(${foldFirst?.statusState}/${foldFirst?.statusFs}px) · scrollH=${sheet.scrollH}/${sheet.clientH}` : '시트 없음',
   );
   /* v23.86 ① — 라이브 게스트 시트 슬림: 핵심 경고 13px 한 블록 + '자세히 보기' 접힘(3단 설명 숨김) */
@@ -2163,8 +2163,8 @@ try {
   await p.waitForTimeout(300);
   const shareGuest = await readLiveShare();
   rec(
-    "⑧-6 라이브 공유 시트 게스트 안내 통합(보조 컷 10-share-guest-transfer) — 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장 '이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 저장 → 2/2 로그인 → 복원' + 32px '백업·복원 안내' · 중복 자동 저장 줄 0 · 넘침 0",
-    Boolean(shareGuest.transfer && shareGuest.reopen && shareGuest.note) && shareGuest.noteInside === true && shareGuest.noteCount === 1 && /^이 기기에만 자동 저장돼요 · 공유 전에 1\/2 백업 저장 → 2\/2 로그인 → 복원$/.test(shareGuest.note?.text ?? '') && shareGuest.reopen?.text === '백업·복원 안내' && (shareGuest.reopen?.h ?? 0) >= 32 && shareGuest.oldLine === false && shareGuest.note?.fs === 12 && shareGuest.note?.color === 'rgb(122, 90, 18)' && shareGuest.scrollW <= 390,
+    "⑧-6 라이브 공유 시트 게스트 안내 통합(보조 컷 10-share-guest-transfer) — 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장 '이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 파일 저장 → 2/2 로그인 → 복원' + 32px '백업·복원 안내' · 중복 자동 저장 줄 0 · 넘침 0",
+    Boolean(shareGuest.transfer && shareGuest.reopen && shareGuest.note) && shareGuest.noteInside === true && shareGuest.noteCount === 1 && /^이 기기에만 자동 저장돼요 · 공유 전에 1\/2 백업 파일 저장 → 2\/2 로그인 → 복원$/.test(shareGuest.note?.text ?? '') && shareGuest.reopen?.text === '백업·복원 안내' && (shareGuest.reopen?.h ?? 0) >= 32 && shareGuest.oldLine === false && shareGuest.note?.fs === 12 && shareGuest.note?.color === 'rgb(122, 90, 18)' && shareGuest.scrollW <= 390,
     shareGuest.transfer ? `transfer "${shareGuest.transfer.text}" · note "${shareGuest.note?.text}" inside=${shareGuest.noteInside} count=${shareGuest.noteCount} fs=${shareGuest.note?.fs} ${shareGuest.note?.color} · reopen ${shareGuest.reopen?.w}×${shareGuest.reopen?.h} · oldLine=${shareGuest.oldLine} · scrollW=${shareGuest.scrollW}` : '공유 시트 게스트 안내 없음',
   );
   rec(
@@ -2264,8 +2264,8 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), weight: cs.fontWeight, color: cs.color, h: Math.round(r.height), right: Math.round(r.right), inCard: Boolean(card && card.contains(el)), afterH2: Boolean(heading && r.top >= heading.getBoundingClientRect().bottom - 1), l: Math.round(r.left), scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    '⑧-0c 라이브 06a-me-top 마이 백업·복원 카드 첫 줄(v23.126 ①) — "게스트 일정: 백업 저장 → 로그인 → 여기서 복원" · 12px semibold brand-700 · 카드 안 제목 아래 · 넘침 0',
-    Boolean(backupGuestLineLive) && backupGuestLineLive?.text === '게스트 일정: 백업 저장 → 로그인 → 여기서 복원' && backupGuestLineLive?.fs === 12 && backupGuestLineLive?.weight === '600' && /rgb\(22, 85, 186\)/.test(backupGuestLineLive?.color ?? '') && backupGuestLineLive?.inCard === true && backupGuestLineLive?.afterH2 === true && (backupGuestLineLive?.right ?? 9999) <= 390 && (backupGuestLineLive?.scrollW ?? 999) <= 390,
+    '⑧-0c 라이브 06a-me-top 마이 백업·복원 카드 첫 줄(v23.126 ①) — "게스트 일정: 백업 파일 저장 → 로그인 → 여기서 복원" · 12px semibold brand-700 · 카드 안 제목 아래 · 넘침 0',
+    Boolean(backupGuestLineLive) && backupGuestLineLive?.text === '게스트 일정: 백업 파일 저장 → 로그인 → 여기서 복원' && backupGuestLineLive?.fs === 12 && backupGuestLineLive?.weight === '600' && /rgb\(22, 85, 186\)/.test(backupGuestLineLive?.color ?? '') && backupGuestLineLive?.inCard === true && backupGuestLineLive?.afterH2 === true && (backupGuestLineLive?.right ?? 9999) <= 390 && (backupGuestLineLive?.scrollW ?? 999) <= 390,
     backupGuestLineLive ? `"${backupGuestLineLive.text}" ${backupGuestLineLive.fs}px w${backupGuestLineLive.weight} ${backupGuestLineLive.color} h=${backupGuestLineLive.h} @${backupGuestLineLive.l}~${backupGuestLineLive.right} inCard=${backupGuestLineLive.inCard} afterH2=${backupGuestLineLive.afterH2} · scrollW=${backupGuestLineLive.scrollW}` : 'me-backup-guest-line 없음',
   );
   /* v23.98 ⑧ — 보조 컷: 복원 전 미리보기 모달(restore-preview)을 라이브에서 열어 일정 제목까지 촬영 → 취소(복원 안 함) */
@@ -3026,7 +3026,7 @@ try {
     if (restoreDoneLive.notice) await shot(p, '06b-restore-complete-me');
     rec(
       "⑭-b 라이브 복원 완료 후 마이 배너(v23.126 ③ 캡처 보강 + ① 첫 줄) — restore-complete-notice: '복원된 일정 2개 — 계정에 저장됨' 알약 · '복원된 일정 · 오사카 2박 3일 · 성수동 저녁'(12px) · '홈에 새 일정이 보이면 완료예요 — 안 보이면 홈 새로 고침' · [홈에서 확인하기]·[확인] 한 줄 · 제목 아래 3단계 첫 줄(me-backup-guest-line) · 첫 화면 안(t ≤ 400) · 넘침 0",
-      Boolean(restoreDoneLive.notice && restoreDoneLive.count && restoreDoneLive.titles && restoreDoneLive.check && restoreDoneLive.home && restoreDoneLive.dismiss) && /복원된 일정 2개 — 계정에 저장됨/.test(restoreDoneLive.count?.text ?? '') && /^복원된 일정 · 오사카 2박 3일 · 성수동 저녁$/.test(restoreDoneLive.titles?.text ?? '') && restoreDoneLive.titles?.fs === 12 && /홈에 새 일정이 보이면 완료예요/.test(restoreDoneLive.check?.text ?? '') && /홈에서 확인하기/.test(restoreDoneLive.home?.text ?? '') && restoreDoneLive.guestLine?.text === '게스트 일정: 백업 저장 → 로그인 → 여기서 복원' && (restoreDoneLive.home?.h ?? 0) >= 32 && Math.abs((restoreDoneLive.home?.t ?? 0) - (restoreDoneLive.dismiss?.t ?? 999)) <= 1 && (restoreDoneLive.notice?.h ?? 999) <= 170 && (restoreDoneLive.notice?.t ?? 9999) <= 400 && (restoreDoneLive.scrollW ?? 999) <= 390,
+      Boolean(restoreDoneLive.notice && restoreDoneLive.count && restoreDoneLive.titles && restoreDoneLive.check && restoreDoneLive.home && restoreDoneLive.dismiss) && /복원된 일정 2개 — 계정에 저장됨/.test(restoreDoneLive.count?.text ?? '') && /^복원된 일정 · 오사카 2박 3일 · 성수동 저녁$/.test(restoreDoneLive.titles?.text ?? '') && restoreDoneLive.titles?.fs === 12 && /홈에 새 일정이 보이면 완료예요/.test(restoreDoneLive.check?.text ?? '') && /홈에서 확인하기/.test(restoreDoneLive.home?.text ?? '') && restoreDoneLive.guestLine?.text === '게스트 일정: 백업 파일 저장 → 로그인 → 여기서 복원' && (restoreDoneLive.home?.h ?? 0) >= 32 && Math.abs((restoreDoneLive.home?.t ?? 0) - (restoreDoneLive.dismiss?.t ?? 999)) <= 1 && (restoreDoneLive.notice?.h ?? 999) <= 170 && (restoreDoneLive.notice?.t ?? 9999) <= 400 && (restoreDoneLive.scrollW ?? 999) <= 390,
       restoreDoneLive.notice ? `notice ${restoreDoneLive.notice.t}~${restoreDoneLive.notice.b} h=${restoreDoneLive.notice.h} · titles "${restoreDoneLive.titles?.text}" fs=${restoreDoneLive.titles?.fs} · check h=${restoreDoneLive.check?.h} · home ${restoreDoneLive.home?.t} dismiss ${restoreDoneLive.dismiss?.t} · guestLine "${restoreDoneLive.guestLine?.text}" · scrollW=${restoreDoneLive.scrollW}` : '복원 완료 배너 없음',
     );
     await p.evaluate(() => { try { localStorage.removeItem('moaplan.restoreComplete.v1'); } catch { /* ignore */ } }).catch(() => undefined);
@@ -3058,8 +3058,8 @@ try {
     });
     if (loginLive) await shot(lp, 'login-guest-backup-note');
     rec(
-      "①b 라이브 로그인 화면 게스트 백업 한 줄(v23.126 ①·② · 보조 컷 login-guest-backup-note) — moaplan.guestImport.v1 있으면 '게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원' 12px semibold brand-700 · 두 줄 이내 · role=note · 로그인 버튼 위 · 넘침 0",
-      Boolean(loginLive) && loginLive?.text === '게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원' && loginLive?.fs === 12 && loginLive?.weight === '600' && (loginLive?.lines ?? 99) <= 2 && (loginLive?.h ?? 99) <= 44 && loginLive?.role === 'note' && (loginLive?.l ?? 0) >= 16 && (loginLive?.right ?? 9999) <= 390 - 16 && (loginLive?.bottom ?? 9999) <= (loginLive?.nextTop ?? 0) + 1 && (loginLive?.scrollW ?? 999) <= 390,
+      "①b 라이브 로그인 화면 게스트 백업 한 줄(v23.126 ①·② · 보조 컷 login-guest-backup-note) — moaplan.guestImport.v1 있으면 '게스트 일정은 계정으로 안 넘어가요 — 백업 파일 저장 → 로그인 → 마이에서 복원' 12px semibold brand-700 · 두 줄 이내 · role=note · 로그인 버튼 위 · 넘침 0",
+      Boolean(loginLive) && loginLive?.text === '게스트 일정은 계정으로 안 넘어가요 — 백업 파일 저장 → 로그인 → 마이에서 복원' && loginLive?.fs === 12 && loginLive?.weight === '600' && (loginLive?.lines ?? 99) <= 2 && (loginLive?.h ?? 99) <= 44 && loginLive?.role === 'note' && (loginLive?.l ?? 0) >= 16 && (loginLive?.right ?? 9999) <= 390 - 16 && (loginLive?.bottom ?? 9999) <= (loginLive?.nextTop ?? 0) + 1 && (loginLive?.scrollW ?? 999) <= 390,
       loginLive ? `note "${loginLive.text}" ${loginLive.fs}px w${loginLive.weight} ${loginLive.color} h=${loginLive.h} w=${loginLive.w} lines=${loginLive.lines} @${loginLive.l}~${loginLive.right} bottom=${loginLive.bottom} ≤ next top=${loginLive.nextTop} role=${loginLive.role} · scrollW=${loginLive.scrollW}` : 'login-guest-backup-note 없음',
     );
     await lctx.close();
@@ -3138,9 +3138,9 @@ try {
     await shot(np, '07-second-plan-nudge');
     await np.waitForTimeout(250);
     rec(
-      "⑫ 라이브 게스트 둘째 일정 백업 권유 토스트(v23.126 ② · v23.127 ① lift 96px · 보조 컷 07-second-plan-nudge) — 첫 일정 '이 기기에만 저장돼요 · 1/2 백업 저장' → 둘째 일정 '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요'(4600ms · secondPlanNudge=done) 실화면 · 빈 일정 하단 칩(일행 초대·장소 투표)과 겹침 0(토스트 아래 ≤ 칩 윗변 − 8) · 넘침 0",
+      "⑫ 라이브 게스트 둘째 일정 백업 권유 토스트(v23.126 ② · v23.127 ① lift 96px · 보조 컷 07-second-plan-nudge) — 첫 일정 '이 기기에만 저장돼요 · 1/2 백업 저장' → 둘째 일정 '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원으로 계정에 옮겨 두세요'(4600ms · secondPlanNudge=done) 실화면 · 빈 일정 하단 칩(일행 초대·장소 투표)과 겹침 0(토스트 아래 ≤ 칩 윗변 − 8) · 넘침 0",
       /이 기기에만 저장돼요 · 1\/2 백업 저장/.test(firstNudge.text) && firstNudge.second === null &&
-        secondNudge.text === '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요' && secondNudge.second === 'done' && Boolean(secondNudge.rect) && secondNudge.overlapQuick === false && (secondNudge.gapAboveChips ?? -1) >= 8 && (secondNudge.rect?.right ?? 9999) <= 390 && (secondNudge.scrollW ?? 999) <= 390,
+        secondNudge.text === '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원으로 계정에 옮겨 두세요' && secondNudge.second === 'done' && Boolean(secondNudge.rect) && secondNudge.overlapQuick === false && (secondNudge.gapAboveChips ?? -1) >= 8 && (secondNudge.rect?.right ?? 9999) <= 390 && (secondNudge.scrollW ?? 999) <= 390,
       `1st "${firstNudge.text.slice(0, 40)}" second=${firstNudge.second} · 2nd "${secondNudge.text}" second=${secondNudge.second} rect=${JSON.stringify(secondNudge.rect)} quick=${JSON.stringify(secondNudge.quick)} overlap=${secondNudge.overlapQuick} gap=${secondNudge.gapAboveChips} · scrollW=${secondNudge.scrollW}`,
     );
     await nctx.close();

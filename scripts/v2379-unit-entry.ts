@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -59,7 +59,7 @@ check('② 지도 폴백 카드 한 줄 스트립 — 고지 왼쪽 + 구글맵 
   ok(/data-testid="map-route-fallback-why"/.test(block), 'sr-only 이유가 없다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(block), '이유 title 툴팁이 없다');
   ok(/data-testid="map-switch-fallback-hint"[\s\S]{0,160}role="status"/.test(rm), 'role=status 가 없다(v23.126 — 힌트가 맡는다)');
-  /* v23.166 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)는 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나가 맡는다. */
+  /* v23.167 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)는 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나가 맡는다. */
   ok(!/data-testid="map-google-route"/.test(rm) && !/fallbackRouteOnly/.test(rm) && !/mapGoogleRouteLink/.test(rm), 'v23.151 해외 풀폭 동선 버튼이 남았다');
   const linkAt = rm.indexOf('data-testid="map-external-directions"');
   ok(linkAt > 0, '외부 지도 길찾기 알약이 없다');
@@ -102,7 +102,7 @@ check('④ AI 코스·보조 진입점 텍스트 미니멀화 — 빈 일정 AI 
   const aiAt = hs.indexOf('data-testid="home-quick-ai"');
   const aiCard = hs.slice(aiAt, aiAt + 1500);
   ok(!/home\.aiDesc/.test(aiCard), '홈 AI 보조 줄에 설명 문단이 남았다');
-  ok(/tr\('백업 파일 저장', 'Save backup'\)/.test(hs), "홈 하단 버튼 라벨이 '백업 파일 저장'(v23.166 ④ 용어 통일)이 아니다");
+  ok(/tr\('백업 파일 저장', 'Save backup'\)/.test(hs), "홈 하단 버튼 라벨이 '백업 파일 저장'(v23.167 ④ 용어 통일)이 아니다");
   /* 핵심 행동(첫 장소 추가 48px)과 공개 코스·협업 칩은 그대로. */
   ok(/min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-xl bg-brand px-3 py-3 text-\[14\.5px\] font-extrabold text-white/.test(tl), '첫 장소 추가 48px 버튼이 바뀌었다');
   ok(/data-testid="empty-course-fill"/.test(tl) && /data-testid="empty-invite-chip"/.test(tl) && /data-testid="empty-poll-chip"/.test(tl), '보조·협업 칩이 사라졌다');
@@ -120,7 +120,7 @@ check("⑤ 백업 후 로그인·복원 안내 일관성 — 시트 step2 = 마�
   ok(/백업 파일에서 복원/.test(hs), '홈 가져오기 경로에 메뉴 이름이 없다');
   const me = code('src/components/SettingsScreen.tsx');
   ok(/data-testid="me-guest-restore-hint"/.test(me), '마이 게스트 복원 힌트가 없다');
-  ok(/게스트 때 백업해 두었다면 — 백업 저장 → 로그인 → 여기서 '백업 파일에서 복원'으로 불러와요\./.test(me), '마이 힌트 문구가 시트·홈과 어긋난다(v23.84 ① 상단 카드 · v23.126 ② 3단계 순서)');
+  ok(/게스트 때 백업해 두었다면 — 백업 파일 저장 → 로그인 → 여기서 '백업 파일에서 복원'으로 불러와요\./.test(me), '마이 힌트 문구가 시트·홈과 어긋난다(v23.84 ① 상단 카드 · v23.126 ② 3단계 순서)');
   ok(/\{!user\.is_guest && loginRestoreHint && !lastBackupAt && !restoreNotice && \(/.test(me), '마이 힌트 노출 조건이 로그인 사용자·백업 존재로 한정되지 않는다');
   ok(!/자동으로 옮|자동 이관/.test(g + hs + me), '자동 이관을 약속하고 있다(보류 항목)');
   return "시트·홈·마이 모두 '마이 › 고급 › 백업 파일에서 복원' · 홈 복원 완료 '복원 완료 · …' · 마이 게스트 힌트 · 자동 이관 0";

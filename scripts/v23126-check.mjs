@@ -108,7 +108,7 @@ try {
           sentences: (body.match(/[.!?](\s|$)/g) ?? []).length, bodyLen: body.length,
           moreOpen: more?.hasAttribute('open') ?? null, hasHelpText: /받은 파일은 폰 다운로드 폴더에 남고/.test(body),
           hasFinishText: /복원을 마치면 홈에 새 일정/.test(body),
-          count12: (body.match(/(?:1 백업 저장|2 로그인|3 복원)/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
+          count12: (body.match(/(?:1 백업 파일 저장|2 로그인|3 복원)/g) ?? []).length, scrollW: document.documentElement.scrollWidth,
         };
       });
       record(

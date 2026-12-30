@@ -126,7 +126,7 @@ try {
       const terms = P.details.find((d) => d.id === 'pro-terms-accordion');
       /* v23.151 ① 계약 갱신 — 접이식 두 줄이 한 줄(pro-terms-accordion · '견본 · 무료 비교 · 이용 안내')로 합쳐졌다. */
       record(
-        `①-${w} 05 페이월 기본(접힘) — 대화상자 h ≤ ${w === 390 ? 560 : 580}(v23.166 두 줄 칸 → ${P.dialog?.h}) · 가시 글자 ≤ 430자(v23.150 397 → ${P.visTextLen}) · 접이식 1개 닫힘 · 상태 띠 연회색·아래 구분선 h ≤ 24 · 격자 5칸 두 줄 h 34 · 계속 무료 한 줄 h ≤ 22 · 가시 베타 1곳 · 3,900원 1곳 · 넘침 0`,
+        `①-${w} 05 페이월 기본(접힘) — 대화상자 h ≤ ${w === 390 ? 560 : 580}(v23.167 두 줄 칸 → ${P.dialog?.h}) · 가시 글자 ≤ 430자(v23.150 397 → ${P.visTextLen}) · 접이식 1개 닫힘 · 상태 띠 연회색·아래 구분선 h ≤ 24 · 격자 5칸 두 줄 h 34 · 계속 무료 한 줄 h ≤ 22 · 가시 베타 1곳 · 3,900원 1곳 · 넘침 0`,
         Boolean(P.dialog) && (P.dialog?.h ?? 999) <= (w === 390 ? 560 : 580) && P.visTextLen <= 430 && P.details.length === 1 && P.details.every((d) => d.open === false) &&
           /견본 · 무료 비교 · 이용 안내/.test(terms?.summary ?? '') && more === undefined &&
           P.baseline?.bg === 'rgb(244, 247, 251)' && P.baseline?.bb === '1px' && P.baseline?.bt === '0px' && (P.baseline?.h ?? 99) <= 24 &&
@@ -245,7 +245,7 @@ try {
     await p.waitForTimeout(700);
     const src = readFileSync(path.join(ROOT, 'src/components/HomeScreen.tsx'), 'utf8');
     const demoNudge = await p.evaluate(() => Boolean(document.querySelector('[data-testid="home-guest-backup-nudge"]')));
-    const srcOk = /data-next=\{lastBackupConfirmed \? 'login' : 'backup'\}/.test(src) && /lastBackupConfirmed \? tr\('로그인 · 복원', 'Sign in · restore'\) : tr\('백업 저장', 'Back up'\)/.test(src) && /const guestLive = dataMode !== 'demo' && user\.is_guest;/.test(src);
+    const srcOk = /data-next=\{lastBackupConfirmed \? 'login' : 'backup'\}/.test(src) && /lastBackupConfirmed \? tr\('로그인 · 복원', 'Sign in · restore'\) : tr\('백업 파일 저장', 'Save backup'\)/.test(src) && /const guestLive = dataMode !== 'demo' && user\.is_guest;/.test(src);
     record('③ 홈 게스트 백업 띠 다음 행동 — 데모 모드 띠 숨김(guestLive=false 설계) · 상태 분기 소스 계약(data-next login/backup · 라벨 로그인·복원/백업 저장) · 실동작은 라이브 검사에서', demoNudge === false && srcOk, `demoNudge=${demoNudge} · srcOk=${srcOk}`);
     await ctx.close();
   }
@@ -264,7 +264,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`④ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.166' && PKG_TAG === 'v23.166' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`④ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.167' && PKG_TAG === 'v23.167' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 

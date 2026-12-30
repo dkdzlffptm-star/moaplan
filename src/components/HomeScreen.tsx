@@ -839,7 +839,7 @@ export function HomeScreen({
                자세한 상태 문구(아직 백업·마지막 백업)는 접근성 이름(aria-label·title)과 sr-only 로 그대로 유지한다. */
             className="mt-2 flex w-full items-center gap-1 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1 text-left active:bg-[#F4F6F8] dark:border-white/10 dark:bg-white/5 dark:active:bg-white/10 relative after:absolute after:-inset-y-[6px] after:inset-x-0 after:content-['']"
             data-testid="home-guest-backup-nudge"
-            aria-label={tr(`게스트 일정, 백업해 두면 안심이에요 — ${guestBackupStateText} · 1 백업 저장 → 2 로그인 → 3 복원`, `Guest plans — a backup keeps them safe — ${guestBackupStateText} · 1 save backup → 2 sign in → 3 restore`)}
+            aria-label={tr(`게스트 일정, 백업해 두면 안심이에요 — ${guestBackupStateText} · 1 백업 파일 저장 → 2 로그인 → 3 복원`, `Guest plans — a backup keeps them safe — ${guestBackupStateText} · 1 save backup file → 2 sign in → 3 restore`)}
             title={guestBackupStateText}
           >
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#EEF1F5] px-1.5 py-[1px] text-[12px] font-semibold leading-4 text-ink-soft dark:bg-white/10 dark:text-white/80">
@@ -864,8 +864,8 @@ export function HomeScreen({
                 aria-label={
                   lastBackupAt
                     ? lastBackupConfirmed
-                      ? tr('진행 3단계 중 1 백업 확인됨 · 2 로그인 · 3 복원 남음', 'Step 1 of 3 confirmed · 2 sign in · 3 restore left')
-                      : tr('진행 3단계 중 1 백업 저장 확인 전', 'Step 1 of 3 backup saved — unconfirmed')
+                      ? tr('진행 3단계 중 1 백업 파일 저장됨 · 2 로그인 · 3 복원 남음', 'Step 1 of 3 · backup file saved · 2 sign in · 3 restore left')
+                      : tr('진행 3단계 중 1 백업 파일 저장 확인 전', 'Step 1 of 3 backup file saved — unconfirmed')
                     : tr('진행 3단계 중 1 백업 파일 저장 차례', 'Step 1 of 3 — save a backup next')
                 }
               >
@@ -888,9 +888,9 @@ export function HomeScreen({
                       '백업 확인됨'으로 바꾼다. 바로 옆 CTA '로그인 · 복원'과 2·3점(회색/브랜드)이 남은 단계를 말한다. */}
                   {lastBackupAt
                     ? lastBackupConfirmed
-                      ? tr('백업 확인됨', 'Backup confirmed')
-                      : tr('백업 확인 전', 'Backup unconfirmed')
-                    : tr('백업 전', 'Backup due')}
+                      ? tr('백업 파일 저장됨', 'Backup file saved')
+                      : tr('백업 파일 저장 확인 전', 'Backup file unconfirmed')
+                    : tr('백업 파일 저장 전', 'Backup file due')}
                 </span>
               </span>
             </span>
@@ -902,7 +902,7 @@ export function HomeScreen({
               data-testid="home-guest-backup-cta"
               data-next={lastBackupConfirmed ? 'login' : 'backup'}
             >
-              {lastBackupConfirmed ? tr('로그인 · 복원', 'Sign in · restore') : tr('백업 저장', 'Back up')}
+              {lastBackupConfirmed ? tr('로그인 · 복원', 'Sign in · restore') : tr('백업 파일 저장', 'Save backup')}
             </span>
             <span className="sr-only" data-testid="home-guest-backup-state">{guestBackupStateText}</span>
           </button>
@@ -916,7 +916,7 @@ export function HomeScreen({
               type="button"
               onClick={() => setSaveSheetOpen(true)}
               className="mt-1 flex w-full items-center gap-1.5 px-1 py-0.5 text-left text-[12px] font-semibold leading-snug text-ink-soft active:opacity-70 dark:text-white/70"
-              aria-label={tr('게스트 일정 백업 저장 안내 열기 — 예시 일정으로 둘러보는 중이에요 · 내 일정을 만들면 백업을 안내해요', 'Open guest backup guidance — browsing sample plans, backup guidance once you make your own')}
+              aria-label={tr('게스트 일정 백업 파일 저장 안내 열기 — 예시 일정으로 둘러보는 중이에요 · 내 일정을 만들면 백업을 안내해요', 'Open guest backup guidance — browsing sample plans, backup guidance once you make your own')}
               data-testid="home-guest-backup-nudge"
               data-variant="light"
             >
@@ -969,7 +969,7 @@ export function HomeScreen({
               data-testid="home-guest-import-steps"
             >
               <span className={importBackupDone ? 'text-[#0B6B4F]' : 'text-ink-soft'}>
-                {importBackupDone ? tr('1 백업 저장 완료', '1 Backup saved') : tr('1 백업 저장 전', '1 Save backup')}
+                {importBackupDone ? tr('1 백업 파일 저장됨', '1 Backup file saved') : tr('1 백업 파일 저장 전', '1 Save backup file')}
               </span>
               <span aria-hidden="true" className="text-ink-faint">→</span>
               <span className="text-[#0B6B4F]">{tr('2 로그인 완료', '2 Signed in')}</span>

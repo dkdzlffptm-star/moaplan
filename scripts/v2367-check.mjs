@@ -5,7 +5,7 @@
  *   ② '근거 더 보기' 펼침 배지 — 390 에서 한 줄(h≤24) · 축약 문구 · 360 은 두 줄 이내 · 넘침 0
  *   ③ 빈 일정 CTA 위계 — 1차 2개(브랜드 채움) 나란히 · 보조 3개(흰 칩) 한 줄 · 흐름 안내는 위
  *   ④ 페이월 상태 문구 — '실결제 없음' 칩 + '정식 요금은 출시 때 따로 안내' 한 줄, 결제 없음 1곳
- *   ⑤ 게스트 백업 3단계 — '1 백업 저장 → 2 로그인 → 3 복원' 한 줄, 시트가 화면 안에 들어온다(내부 스크롤 0)
+ *   ⑤ 게스트 백업 3단계 — '1 백업 파일 저장 → 2 로그인 → 3 복원' 한 줄, 시트가 화면 안에 들어온다(내부 스크롤 0)
  *   ⑥ 버전 · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v2367
@@ -210,7 +210,7 @@ try {
       record(
         `② ${w}px — 펼친 배지 4개가 한 줄(h=${opened?.h})에 들어가고 문구가 짧아졌다`,
         Boolean(opened) && opened.h <= 24 && opened.oneRow === true && opened.scrollW <= w &&
-          /지도 · (OSM|구글|Google|카카오|Kakao)/.test(opened.text) /* v23.166 계약 갱신 — v23.128 ⑤ 에서 지도 출처 배지를 '구글'·'카카오' 한글로 줄였다(구글 지도가 실제로 뜨면 '지도 · 구글'). */ && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && !/근거 더 보기/.test(opened.text),
+          /지도 · (OSM|구글|Google|카카오|Kakao)/.test(opened.text) /* v23.167 계약 갱신 — v23.128 ⑤ 에서 지도 출처 배지를 '구글'·'카카오' 한글로 줄였다(구글 지도가 실제로 뜨면 '지도 · 구글'). */ && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && !/근거 더 보기/.test(opened.text),
         opened ? `h=${opened.h} 한줄=${opened.oneRow} · "${opened.text}"` : '없음',
       );
     } else {
@@ -400,8 +400,8 @@ try {
     };
   });
   record(
-    "⑤ 게스트 저장 시트 — '1 백업 저장 → 2 로그인 → 3 복원' 이 한 줄",
-    Boolean(sheet.steps) && /백업 저장/.test(sheet.steps?.text ?? '') && /로그인/.test(sheet.steps?.text ?? '') && /복원/.test(sheet.steps?.text ?? '') && /→/.test(sheet.steps?.text ?? '') && (sheet.steps?.h ?? 99) <= 44 && (sheet.steps?.right ?? 999) <= 390,
+    "⑤ 게스트 저장 시트 — '1 백업 파일 저장 → 2 로그인 → 3 복원' 이 한 줄",
+    Boolean(sheet.steps) && /백업 파일 저장/.test(sheet.steps?.text ?? '') && /로그인/.test(sheet.steps?.text ?? '') && /복원/.test(sheet.steps?.text ?? '') && /→/.test(sheet.steps?.text ?? '') && (sheet.steps?.h ?? 99) <= 44 && (sheet.steps?.right ?? 999) <= 390,
     sheet.steps ? `"${sheet.steps.text}" · ${sheet.steps.w}×${sheet.steps.h}` : '없음',
   );
   record(

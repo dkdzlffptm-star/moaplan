@@ -195,8 +195,8 @@ try {
     });
     await shot(p, '05-restore-prompt-v23145-390');
     record(
-      '②-a 게스트 복원 안내 시트 압축(v23.146 ②) — 진행 알약(guest-restore-progress) 0 · 별도 확인 상자(guest-restore-check) 0 · 단계 칩 한 줄이 role=status·data-step=2(1 백업 저장 완료 → 2 로그인 완료 → 3 복원 남음) · 대화상자 높이 ≤ 600 · 스크롤 0 · 넘침 0',
-      Boolean(G) && G.progress === null && G.check === null && G.steps?.role === 'status' && G.steps?.step === '3' && /1 백업 저장 완료/.test(G.steps?.text ?? '') && /3 복원 남음/.test(G.steps?.text ?? '') &&
+      '②-a 게스트 복원 안내 시트 압축(v23.146 ②) — 진행 알약(guest-restore-progress) 0 · 별도 확인 상자(guest-restore-check) 0 · 단계 칩 한 줄이 role=status·data-step=2(1 백업 파일 저장됨 → 2 로그인 완료 → 3 복원 남음) · 대화상자 높이 ≤ 600 · 스크롤 0 · 넘침 0',
+      Boolean(G) && G.progress === null && G.check === null && G.steps?.role === 'status' && G.steps?.step === '3' && /1 백업 파일 저장됨/.test(G.steps?.text ?? '') && /3 복원 남음/.test(G.steps?.text ?? '') &&
         G.note?.text === '누르면 마이로 이동해 파일 선택 창이 바로 열려요.' && G.note?.fs === 13 &&
         G.items.length === 2 && (G.items[0]?.text ?? '').includes("창이 안 열리면 마이 맨 위 '백업 파일에서 복원'을 누르세요.") && (G.items[1]?.text ?? '').includes('위 백업 파일을 고르면 이 계정으로 불러와요 — 홈에 새 일정이 보이면 완료예요.') &&
         (G.dlgH ?? 9999) <= 600 && (G.scrollH ?? 9999) <= (G.clientH ?? 0) + 1 && (G.scrollW ?? 999) <= 390 && (G.go?.t ?? 0) >= (G.howto?.b ?? 9999) - 1 && /복원하러 가기/.test(G.go?.text ?? ''),

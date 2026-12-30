@@ -432,8 +432,8 @@ try {
     };
   });
   rec(
-    "⑦ 라이브 게스트 시트 — 진행 막대 + 한 줄 상태(1 백업 저장 전 · 2 로그인 전 · 3 복원 남음) + 경로 한 줄(다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 백업 파일에서 복원) · 중복 띠 0 · 스크롤 0 · h ≤ 743",
-    Boolean(sheet.dlg) && sheet.bar && /1 백업 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && /복원까지 해야 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /백업 파일에서 복원/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
+    "⑦ 라이브 게스트 시트 — 진행 막대 + 한 줄 상태(1 백업 파일 저장 전 · 2 로그인 전 · 3 복원 남음) + 경로 한 줄(다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 백업 파일에서 복원) · 중복 띠 0 · 스크롤 0 · h ≤ 743",
+    Boolean(sheet.dlg) && sheet.bar && /1 백업 파일 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && /복원까지 해야 계정에 남아요/.test(sheet.note ?? '') && /다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /백업 파일에서 복원/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.h} · 상태 "${sheet.steps}" · 경로 "${sheet.path.slice(0, 50)}" · scrollH=${sheet.scrollH}/${sheet.clientH}` : '시트 없음',
   );
   await shot(p, '05-guest-save-sheet');

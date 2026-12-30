@@ -24,21 +24,21 @@ try {
     el.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-family:Pretendard,Apple SD Gothic Neo,system-ui,sans-serif;font-size:13.5px;font-weight:600;letter-spacing:0';
     document.body.appendChild(el);
     const cands = [
-      '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요',
-      '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원',
+      '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원으로 계정에 옮겨 두세요',
+      '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원',
       '일정이 쌓였어요 — 백업 → 로그인 → 복원',
-      '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 옮겨요',
-      '일정이 쌓였어요 · 백업 저장 → 로그인 → 복원',
+      '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원으로 옮겨요',
+      '일정이 쌓였어요 · 백업 파일 저장 → 로그인 → 복원',
       '일정이 쌓였어요 — 백업 저장·로그인·복원으로 옮겨요',
-      '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에',
-      '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원 (계정으로)',
-      '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 옮겨 두세요',
+      '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원으로 계정에',
+      '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원 (계정으로)',
+      '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원으로 옮겨 두세요',
     ];
     const out = cands.map((t) => { el.textContent = t; return { t, w: Math.round(el.getBoundingClientRect().width * 10) / 10 }; });
     el.style.fontSize = '13px';
-    const out13 = ['일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'].map((t) => { el.textContent = t; return { t: t + ' @13', w: Math.round(el.getBoundingClientRect().width * 10) / 10 }; });
+    const out13 = ['일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원'].map((t) => { el.textContent = t; return { t: t + ' @13', w: Math.round(el.getBoundingClientRect().width * 10) / 10 }; });
     el.style.fontSize = '12.5px';
-    const out125 = ['일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'].map((t) => { el.textContent = t; return { t: t + ' @12.5', w: Math.round(el.getBoundingClientRect().width * 10) / 10 }; });
+    const out125 = ['일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원'].map((t) => { el.textContent = t; return { t: t + ' @12.5', w: Math.round(el.getBoundingClientRect().width * 10) / 10 }; });
     return [...out, ...out13, ...out125];
   });
   console.log(JSON.stringify(res, null, 1));

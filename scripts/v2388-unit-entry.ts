@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.166', BUILD_TAG);
-  ok(pkg.version === '0.8.166', pkg.version);
+  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
+  ok(pkg.version === '0.8.167', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -107,35 +107,35 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
   const barAt = g.indexOf('data-testid="guest-sheet-steps-bar"');
   const bar = g.slice(barAt, g.indexOf('</span>', barAt));
   ok((bar.match(/flex-1 rounded-full/g) ?? []).length === 3, '진행 막대가 3칸이 아니다');
-  for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장', '2 로그인', '3 복원']) {
+  for (const word of ['1 백업 파일 저장됨', '1 백업 파일 저장 확인 전', '1 백업 파일 저장', '2 로그인', '3 복원']) {
     ok(g.includes(word), `게스트 시트 2단계 문구 '${word}' 가 없다`);
   }
-  ok(/1 백업 저장 완료/.test(g) && /2 로그인/.test(g) && /3 복원/.test(g), '3단계 토큰(1 저장 → 2 로그인 → 3 복원)이 없다');
+  ok(/1 백업 파일 저장됨/.test(g) && /2 로그인/.test(g) && /3 복원/.test(g), '3단계 토큰(1 저장 → 2 로그인 → 3 복원)이 없다');
   ok(/data-step="1"/.test(g) && /data-step="2"/.test(g) && /data-step="3"/.test(g), '단계 칩 data-step 이 1·2·3 이 아니다');
-  ok(/1 백업 저장|2 로그인/.test(g) && /data-step=\{nextStep\}/.test(g), '다음 할 일 표시가 단계 값(data-step)을 싣지 않는다(v23.89 ① 숫자 배지 제거)');
+  ok(/1 백업 파일 저장|2 로그인/.test(g) && /data-step=\{nextStep\}/.test(g), '다음 할 일 표시가 단계 값(data-step)을 싣지 않는다(v23.89 ① 숫자 배지 제거)');
   ok(!/guest-sheet-backup-status/.test(g) && !/guest-sheet-next-step/.test(g), '상태 줄·다음 단계 띠가 남았다(v23.144: 단계 칩이 맡는다)');
   ok(/다운로드 › moaplan-backup-날짜\.json/.test(g) && /마이 › '백업 파일에서 복원'/.test(g), '경로 줄이 1/2 → 2/2 가 아니다');
   /* Gemini Pro 교차검증 [하] — 단계 배지 1/2·2/2 를 aria-hidden 으로 숨기면 스크린리더가 단계 숫자를 못 읽는다. */
-  /* v23.166 ② — 시트 번호는 단계 칩 한 곳만. 경로 두 줄은 번호 배지 대신 아이콘(Download · FolderOpen)으로 구분한다. */
-  ok(!/>\s*\n?\s*(1\/2|2\/2)\s*\n?\s*<\/span>/.test(g), '경로 줄에 1/2·2/2 번호 배지가 남았다(v23.166 02)');
+  /* v23.167 ② — 시트 번호는 단계 칩 한 곳만. 경로 두 줄은 번호 배지 대신 아이콘(Download · FolderOpen)으로 구분한다. */
+  ok(!/>\s*\n?\s*(1\/2|2\/2)\s*\n?\s*<\/span>/.test(g), '경로 줄에 1/2·2/2 번호 배지가 남았다(v23.167 02)');
   const pathAt = g.indexOf('data-testid="guest-sheet-backup-path"');
   const pathEnd = g.indexOf('</p>', pathAt);
   const pathBlock = g.slice(pathAt, pathEnd);
-  ok(pathAt > 0 && /<Download size=\{12\}/.test(pathBlock) && /<FolderOpen size=\{12\}/.test(pathBlock) && !/1\/2|2\/2/.test(pathBlock), '경로 줄이 아이콘 두 줄 · 번호 0 으로 정리되지 않았다(v23.166 02)');
+  ok(pathAt > 0 && /<Download size=\{12\}/.test(pathBlock) && /<FolderOpen size=\{12\}/.test(pathBlock) && !/1\/2|2\/2/.test(pathBlock), '경로 줄이 아이콘 두 줄 · 번호 0 으로 정리되지 않았다(v23.167 02)');
 
   const rp = code('src/components/GuestRestorePrompt.tsx');
-  ok(/1 백업 저장 완료/.test(rp) && /2 로그인 완료/.test(rp) && /3 복원 남음/.test(rp), '복원 안내 시트가 1 → 2 → 3 이 아니다');
-  ok(/3 복원 남음/.test(rp) && /1 백업 저장 완료/.test(rp), '복원 안내 시트에 3단계 토큰이 없다');
+  ok(/1 백업 파일 저장됨/.test(rp) && /2 로그인 완료/.test(rp) && /3 복원 남음/.test(rp), '복원 안내 시트가 1 → 2 → 3 이 아니다');
+  ok(/3 복원 남음/.test(rp) && /1 백업 파일 저장됨/.test(rp), '복원 안내 시트에 3단계 토큰이 없다');
 
   const hs = code('src/components/HomeScreen.tsx');
   const nudge = hs.slice(hs.indexOf('data-testid="home-guest-backup-status"') - 200, hs.indexOf('data-testid="home-guest-backup-status"') + 1400);
   /* v23.126 ③ — 보이는 줄은 지금 단계(1/2)만, 다음 단계(2/2 로그인 → 복원)는 aria-label 이 맡는다. */
-  for (const word of ['백업 확인됨', '백업 확인 전', '백업 전']) {
+  for (const word of ['백업 파일 저장됨', '백업 파일 저장 확인 전', '백업 파일 저장 전']) {
     ok(nudge.includes(word), `홈 백업 상태 줄에 '${word}' 가 없다`);
   }
-  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 저장 → 2 로그인 → 3 복원`/.test(hs), '홈 백업 다음 단계(2 로그인) 안내가 사라졌다');
+  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1 백업 파일 저장 → 2 로그인 → 3 복원`/.test(hs), '홈 백업 다음 단계(2 로그인) 안내가 사라졌다');
   const imp = hs.slice(hs.indexOf('data-testid="home-guest-import-steps"') - 200, hs.indexOf('data-testid="home-guest-import-steps"') + 1300);
-  for (const word of ['1 백업 저장 완료', '1 백업 저장', '3 복원 완료', '3 복원 남음']) {
+  for (const word of ['1 백업 파일 저장됨', '1 백업 파일 저장', '3 복원 완료', '3 복원 남음']) {
     ok(imp.includes(word), `홈 가져오기 카드에 '${word}' 가 없다`);
   }
   ok(/3 복원 남음/.test(hs) && /2 로그인 완료/.test(hs), '홈 카드에 3단계 토큰이 없다');

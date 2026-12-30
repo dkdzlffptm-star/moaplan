@@ -805,7 +805,7 @@ try {
     await info.first().click().catch(() => undefined);
     await p.waitForTimeout(1000);
   }
-  /* v23.67 ⑤ — '1 백업 저장 → 2 로그인 → 3 복원' 한 줄 · 시트가 화면 안에 들어온다 */
+  /* v23.67 ⑤ — '1 백업 파일 저장 → 2 로그인 → 3 복원' 한 줄 · 시트가 화면 안에 들어온다 */
   const sheetSteps = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     const steps = document.querySelector('[data-testid="guest-sheet-steps"]');
@@ -814,7 +814,7 @@ try {
     return { text: (steps.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), dialogH: Math.round(dlg.getBoundingClientRect().height), scrollH: dlg.scrollHeight, clientH: dlg.clientHeight, scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "⑤ 라이브 게스트 시트 — '1 백업 저장 → 2 로그인 → 3 복원' 한 줄 · 시트가 화면 안(내부 스크롤 0)",
+    "⑤ 라이브 게스트 시트 — '1 백업 파일 저장 → 2 로그인 → 3 복원' 한 줄 · 시트가 화면 안(내부 스크롤 0)",
     Boolean(sheetSteps) && /백업 저장/.test(sheetSteps?.text ?? '') && /로그인/.test(sheetSteps?.text ?? '') && /복원/.test(sheetSteps?.text ?? '') && /→/.test(sheetSteps?.text ?? '') && (sheetSteps?.h ?? 99) <= 26 &&
       (sheetSteps?.dialogH ?? 999) <= 743 && (sheetSteps?.scrollH ?? 9999) <= (sheetSteps?.clientH ?? 0) + 1 && (sheetSteps?.scrollW ?? 999) <= 390,
     sheetSteps ? `"${sheetSteps.text}" ${sheetSteps.w}×${sheetSteps.h} · 시트 h=${sheetSteps.dialogH} scrollH=${sheetSteps.scrollH}/clientH=${sheetSteps.clientH}` : '없음',

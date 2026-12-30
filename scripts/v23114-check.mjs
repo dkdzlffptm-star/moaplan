@@ -256,7 +256,7 @@ try {
     record(
       `⑤-390 06b-guest-restore-prompt 텍스트 다이어트(v23.146 ②) — 별도 확인 상자 0 · 본문·노트 축약 문구 · 시트 h=${G?.dlgH} ≤ 640 · 요소 순서(단계→파일→노트) · 넘침 0`,
       Boolean(G) && G.check === null && G.body?.text === '게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요.' && G.note?.text === '누르면 마이로 이동해 파일 선택 창이 바로 열려요.' &&
-        /1 백업 저장 완료/.test(G.steps?.text ?? '') && /3 복원 남음/.test(G.steps?.text ?? '') && /moaplan-backup-날짜\.json/.test(G.file?.text ?? '') &&
+        /1 백업 파일 저장됨/.test(G.steps?.text ?? '') && /3 복원 남음/.test(G.steps?.text ?? '') && /moaplan-backup-날짜\.json/.test(G.file?.text ?? '') &&
         G.body?.fs === 13 && G.note?.fs === 13 && (G.dlgH ?? 999) <= 640 && (G.file?.top ?? 0) >= (G.steps?.bottom ?? 0) - 1 && (G.note?.top ?? 0) >= (G.file?.bottom ?? 0) - 1 &&
         (G.go?.h ?? 0) >= 44 && /복원하러 가기/.test(G.go?.text ?? '') && /나중에/.test(G.later?.text ?? '') && (G.scrollW ?? 999) <= 390,
       G?.body ? `dlg h=${G.dlgH} · body ${G.body.h}px "${G.body.text.slice(0, 24)}…" · check ${G.check?.h}px "${G.check?.text.slice(0, 22)}…" · note "${G.note?.text}" · file "${G.file?.text.slice(0, 30)}…" · scrollW=${G.scrollW}` : '복원 안내 시트 없음',
