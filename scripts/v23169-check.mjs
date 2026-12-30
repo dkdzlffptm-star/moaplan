@@ -373,7 +373,8 @@ try {
       path: Boolean(document.querySelector('[data-testid="home-guest-import-path"]')),
     };
   });
-  await p.evaluate(() => { try { document.querySelector('[data-testid="home-guest-import"]')?.scrollIntoView({ block: 'start' }); } catch { /* ignore */ } });
+  /* 카드 제목까지 한 화면에 담기도록 헤더(58px) 바로 아래에 카드 윗선을 맞춘다. */
+  await p.evaluate(() => { const el = document.querySelector('[data-testid="home-guest-import"]'); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 66)); });
   await p.waitForTimeout(400);
   await shot(p, '04-home-import-restored-390');
   const ownCards = (DONE?.cards ?? []).filter((c) => !c.example);

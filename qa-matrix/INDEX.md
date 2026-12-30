@@ -1413,3 +1413,25 @@
 | 배포 | main `6d9bc80` → Vercel `assets/index-BxxNmmeU.js`(CSS `index-C56PTXKS.css`) · gh-pages `assets/index-IfHSBmPO.js`(CSS `index-BmtKCFRn.css`) · 둘 다 0.8.140 (v23.140) · SW `moaplan-v23.140` |
 | 다음 후보 | v23.141: ① (Gemini) 홈 하단 링크 줄 무게중심 ② (Gemini) 지도 화면 세로 밀도 ③ (GPT·Haiku) 실사용자 5명 과제 테스트·퍼널 완료율 ④ (Haiku) 접근성 자동 감사 ⑤ (Haiku) 첫 일정 저장 3단계 체크리스트 ⑥ (GPT) 팀 패스 지불 의향 근거 |
 | 산출물 | `qa-results/external_ai_evaluation_v23140.md` · `.v23140_eval_prompt_b1/b2/text.md` · `.v23140_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23140_gemini_review_raw.md` · `.v23140_src.diff` · `qa-results/v23140-live-1x/`(51장) · `scripts/v23140-*.{ts,mjs}` · `scripts/_mk-v23140-1x.mjs` |
+
+
+## v23.169 (0.8.169) — 2026-12-30 14:32 UTC 정기 회차 · **디자인·UI 개편 37탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-30 06:32 UTC(15:32 KST) 정기 회차 `runs/20261230T063241Z` · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 37탄 · 12-25 12:26 목표 9.5 · 12-25 14:31 가중 Gemini 20%·GPT 40%·Haiku 40% · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.168(0.8.168) 3자 가중 7.80 · 단순 7.77 · Gemini 7.6 / GPT-6 Luna 8.0 / Haiku 5.5 7.7 · 목표 9.5까지 −1.70 |
+| ① 04d 복원 완료 카드 도달성·정합 (Gemini 1순위) | **HomeScreen.tsx** `offerGuestImport = shouldOfferGuestImport(...) \|\| Boolean(restoreComplete)`(복원 성공 때 힌트가 지워져 카드가 안 뜨던 도달 불가 상태 해소) · `dismissGuestImport` 에 `clearRestoreComplete()` · 데모 보조 컷을 실제 복원 흐름(게스트 2개→백업→Google 전환→마이 복원)으로 재촬영: '일정 2개' ↔ 필터 '전체 2 / 예시 3개 · 모임·당일 1 · 여행 1' ↔ 카드 2장(장소 2곳·3곳) · '공유받음' 0 · 카드 h 192 |
+| ② 06a 펼침 배너 절차 압축 (Gemini 2순위) | 본문 `me.guestWarnBody` 경고 한 문장(47자 · 2줄 38px) · guest-warn-login-note 삭제 · 카드 첫 줄 '게스트 일정은 아래 순서대로 옮겨요' · 1→2→3 문장은 guest-warn-next 한 곳 · 실서버 배너 h **234→184(−50)** · 카드 첫 버튼 635~679 ≤ 탭바 777 · 화면 파란 주 버튼 1개 |
+| ③ 05b iOS·웹 결제·환불 경로 (Gemini 3순위) | Android 불릿에 '아이폰 앱은 App Store 앱 내 결제로 결제하고 환불도 App Store에서 처리해요. 웹은 웹 결제로 결제하고 환불은 고객센터로 요청해요.' 이어 붙임 · 12불릿 5/5/2 유지 · 약관 묶음 390 447 / 360 464 · FAQ 환불 답변 세 경로 |
+| ④ 00-home 카드 하단 통일 + 04b 점 라벨 (Gemini 4순위) | 히어로 흰 상자(h34) → 목록과 같은 평문 한 줄(12px/500/16px rgb(87,99,114) · MapPin 11px aria-hidden · 예시 배지 gap 8/4) · 메타 줄 18/18 동일 · 04b 점 title '1 백업 파일 저장 · 2 로그인 · 3 복원' + aria 3상태 통일(남은 단계 명시) |
+| ⑤ 05b-320 '아래로 더 보기 ▾' (Gemini·Haiku 5순위) | aria-hidden span → 진짜 button(aria-label '아래로 더 보기 — 견본·무료 비교·이용 안내 (가격·결제·환불)' · aria-controls=pro-terms-accordion · 대비 6.45:1) → 누르면 접이식까지 스크롤 + summary 초점(320 scrollTop 58 · summary 356~374 · 대비 7.11:1) → Enter 펼침 · 대화상자 544(12~556) · 비교표 5행 노출 |
+| 교차검증 | `scripts/gemini-ask.mjs` gemini-3.8-flash 80.1s STOP 5,415자 — **채택 2**(히어로 핀 aria-hidden · 스크롤→초점 순서) · **오탐 1**(핀 크기 11px = 목록 동일) · **차기 후보 1**(힌트 자동 펼침 · 320 sticky 헤더 가림 보정 필요 → v23.170) · **설계 유지 1**(restoreComplete 는 확인·닫기로 지움) |
+| 구계약 갱신 | 단위 135종(버전 리터럴 20파일 + 06a/04b/05b 계약 25종) · 화면 133종(아코디언 높이 450→500 · v23112 li 54→90 · v23131 FAB 겹침 내용 상자 기준 · 06a/04b 문구 갱신) |
+| 검증 | typecheck · build:demo+verify:directions **26/26** · verify:ui **42/0** · verify:qa **49/0** · build:pages:demo+verify:pages 통과 · prod build+verify:v2334 **13/13** · verify:invite **47/47** · directions:live **17/17**(게스트 204) · 단위 회귀 **135종 실패 0** · 화면 회귀 **133종 133/133** · v23169 단위 5/5 · v23169 화면 16/16 · v23169 라이브 **51/51**(게스트 204) |
+| 분할 누적 | 단위 **17r10 1,900/1,900**(317×5+315 · seed 0x17a10 · 17r1~9 18,200 제외 풀 4,237 · A01 303·A02 124·A03 114·A04 18·A05 568·A06 166·A07 100·A08 65·A09 81·A11 36·A12 40·A13 285 · 앱 결함 0) → **17라운드 20,100/22,437**. A10 실서버 **27r5 180/180**(rls 125·rpc 26·limit 29 · 게스트 3개 204 삭제) → **27라운드 900/1,004** |
+| 외부 평가 (라이브 20장) | Gemini Pro 이미지 20장 **7.7**(+0.1 · 1차 7.6→2차 7.7) · GPT-6 Luna **8.1**(+0.1 · PDF) · Haiku 5.5 **7.8**(+0.1 · PDF · 표 칸 7.7/본문 최종 7.8 → 본문 기록) → **공식 가중 7.90(+0.10)** · 단순 **7.87(+0.10)** · 목표 9.5까지 **−1.60** |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 27r5 게스트 204×3 · 라이브 게스트 204 → `verify:accounts --sweep` |
+| 배포 | 소스 `4b6aca9` → main `4b6aca9` Vercel `assets/index-BbpW8kYC.js` · gh-pages `assets/index-B0W2ZdLt.js` · 둘 다 0.8.169 (v23.169) · SW `moaplan-v23.169` |
+| 다음 후보 | v23.170: ① (Gemini·GPT 공통) 05b '청약철회는 결제 후 7일 이내' 불릿에 스토어별 정책 우선 단서 ② (Gemini) 05b-320 힌트 누름 시 접이식 자동 펼침 + 문구 구체화(sticky 헤더 가림 보정) ③ (Gemini) 00-home·04d 오사카 카드 장소 수 아이콘 통일(파란 핀과 농도) · 04b 파란 핀 두 줄 겹침 ④ (Gemini) 05h 여행 띠 '참고 · 예보 밖' 표기 · 03d 하단 유틸리티 위계 ⑤ (3자 공통 · 범위 밖) 게스트 자동 이관·실결제·해외 지도 데이터는 보류 유지 |
+| 산출물 | `qa-results/external_ai_evaluation_v23169.md` · `v23169-live-1x/`(20장) · `v23169-live/raw/`(25장) · `v23169-live-1x-jpg/`(20장) · `.v23169_eval_*` · `.v23169_review_out.md` · `round17b10-c1~c6.json` · `a10-r27b5-c1/c2.json` · `scripts/v23169-unit-entry.ts` · `v23169-check.mjs` · `v23169-live-shots.mjs` · `_pick-round17b10-unit.mjs` · `_pick-round27b5.mjs` · `_mk-v23169-1x.mjs` · `_mk-v23169-eval-pdf.mjs` · `_run-v23169-screen.mjs` · `_run-v23169-units.sh` |

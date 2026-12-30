@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T05:55:00.000Z",
-  "version": "0.8.168 (v23.168)",
+  "updated_at": "2026-12-30T08:55:00.000Z",
+  "version": "0.8.169 (v23.169)",
   "total": 23441,
   "completed": 23441,
   "passed": 23365,
@@ -7737,7 +7737,7 @@
     },
     "external_eval": {
       "gemini": 7.6,
-      "gpt6_luna": 8.0,
+      "gpt6_luna": 8,
       "haiku55": 7.7,
       "weighted": 7.8,
       "simple": 7.77,
@@ -7755,5 +7755,87 @@
       "sw": "moaplan-v23.168"
     },
     "eval_note": "20장에 04d 복원 완료(데모 보조 컷) 포함 · 3자 7.80(+0.14) — Gemini 7.6(−0.1) · GPT 8.0(±0.0) · Haiku 7.7(+0.4) · 단순 7.77(+0.10) · 목표까지 −1.70"
+  },
+  "note_v23169": {
+    "version": "0.8.169 (v23.169)",
+    "at": "2026-12-30T08:55:00.000Z",
+    "summary": "v23.169 디자인·UI 개편 37탄 — ① 04d 복원 완료 카드 도달성 수정: restoreComplete 만 있어도 카드 표시(복원 성공 때 힌트가 지워져 카드가 안 뜨던 도달 불가 상태 해소) · dismissGuestImport 에 clearRestoreComplete() 추가 · 데모 보조 컷을 실제 복원 흐름(게스트 일정 2개 → 백업 파일 → Google 전환 → 마이에서 복원)으로 다시 찍어 '복원 완료 · 일정 2개' ↔ 필터 '전체 2(예시 3개) · 모임·당일 1 · 여행 1' ↔ 카드 '장소 2곳/3곳' 정합 · '공유받음' 0 · 카드 h 192 ② 06a 펼침 배너 절차 중복 압축: 본문 경고 한 문장(47자·2줄 38px) · guest-warn-login-note 삭제 · 카드 첫 줄 '게스트 일정은 아래 순서대로 옮겨요' · 1→2→3 문장은 guest-warn-next 한 곳 · 실서버 배너 h 234→184(−50) · 카드 첫 버튼 635~679 ≤ 탭바 777 ③ 05b 정식 결제·환불 iOS·웹 경로: Android 불릿에 '아이폰 앱은 App Store 앱 내 결제로 결제하고 환불도 App Store에서 처리해요. 웹은 웹 결제로 결제하고 환불은 고객센터로 요청해요.' 이어 붙임(12불릿 5/5/2 유지 · 약관 묶음 390 447/360 464) · FAQ 환불 답변 세 경로 ④ 00-home 히어로 하단 통일: 흰 상자(h34) → 목록과 같은 평문 한 줄(12px/500/16px ink-mute rgb(87,99,114) · MapPin 11px aria-hidden · 예시 배지 gap 8/4) · 메타 줄 18/18 · 04b 점 title '1 백업 파일 저장 · 2 로그인 · 3 복원' + aria 3상태 통일(남은 단계 명시) ⑤ 05b-320 '아래로 더 보기 ▾' aria-hidden span → 진짜 button(aria-label·aria-controls=pro-terms-accordion · 대비 6.45:1) → 누르면 접이식까지 스크롤 + summary 초점(320 scrollTop 58 · summary 356~374 · 대비 7.11:1) → Enter 펼침 · 대화상자 544(12~556) ⑥ 교차리뷰(gemini-3.8-flash 80.1s · 5,415자) 채택 2(히어로 핀 aria-hidden · 스크롤→초점 순서) · 오탐 1(핀 크기) · 후보 1(힌트 자동 펼침 v23.170) · 설계 유지 1(restoreComplete 는 확인·닫기로 지움) ⑦ 구계약 갱신(단위 135종 · 화면 133종) · v23169 unit/check/live-shots 신규",
+    "unit_round17": {
+      "batch": "r17b10",
+      "size": 1900,
+      "passed": 1900,
+      "failed": 0,
+      "seed": "0x17a10",
+      "cumulative": "20,100/22,437",
+      "chunks": [
+        "round17b10-c1.json",
+        "round17b10-c2.json",
+        "round17b10-c3.json",
+        "round17b10-c4.json",
+        "round17b10-c5.json",
+        "round17b10-c6.json"
+      ],
+      "axes": {
+        "A01": 303,
+        "A02": 124,
+        "A03": 114,
+        "A04": 18,
+        "A05": 568,
+        "A06": 166,
+        "A07": 100,
+        "A08": 65,
+        "A09": 81,
+        "A11": 36,
+        "A12": 40,
+        "A13": 285
+      }
+    },
+    "a10_round27": {
+      "batch": "r27b5",
+      "size": 180,
+      "passed": 180,
+      "failed": 0,
+      "seed": "0x27a5",
+      "cumulative": "900/1,004 (rls 125·rpc 26·limit 29)",
+      "files": [
+        "a10-r27b5-c1.json",
+        "a10-r27b5-c2.json"
+      ],
+      "accounts_cleanup": "게스트 3개 생성 → delete_my_account 204×3 → auth.users 7 (보호 7/7) · verify:accounts --sweep"
+    },
+    "checks": {
+      "v23169:unit": "5/5",
+      "verify:v23169": "16/16",
+      "v23169-live-shots": "51/51 (게스트 204)",
+      "screen_regression": "133/133",
+      "unit_regression": "135종 실패 0",
+      "verify:ui": "42/0",
+      "verify:qa": "49/0",
+      "verify:pages": "통과",
+      "verify:invite": "47/47",
+      "verify:v2334": "13/13",
+      "verify:directions": "26/26",
+      "directions:live": "17/17 (게스트 204)"
+    },
+    "external_eval": {
+      "gemini": 7.7,
+      "gpt6_luna": 8.1,
+      "haiku55": 7.8,
+      "weighted": 7.9,
+      "simple": 7.87,
+      "prev_weighted": 7.8,
+      "gap_to_95": -1.6
+    },
+    "cross_review": {
+      "model": "gemini-3.8-flash (80.1s STOP 5,415자)",
+      "findings": "채택 2건 — 히어로 MapPin aria-hidden 누락 · jumpToTerms 스크롤→초점 순서. 오탐 1건 — 핀 크기 11px(목록도 11px). 차기 후보 1건 — 힌트 누름 시 접이식 자동 펼침(v23.170 · sticky 헤더 아래 가림 보정 필요). 설계 유지 1건 — restoreComplete 는 확인·닫기로만 지움"
+    },
+    "deploy": {
+      "source": "4b6aca9",
+      "vercel": "assets/index-BbpW8kYC.js",
+      "pages": "assets/index-B0W2ZdLt.js",
+      "sw": "moaplan-v23.169"
+    },
+    "eval_note": "20장에 04d 복원 완료(실제 복원 흐름 데모 보조 컷) 포함 · 05d 중복 컷 대신 05b-paywall-360-top · 3자 7.90(+0.10) — Gemini 7.7(+0.1) · GPT 8.1(+0.1) · Haiku 7.8(+0.1) · 단순 7.87(+0.10) · 목표까지 −1.60"
   }
 }
