@@ -247,9 +247,13 @@ function PlanCard({
               목적지 글자는 핀 없이 둔다(핀이 같은 줄에 둘이 되지 않게 · 04b 에서 두 줄로 겹치던 핀도 이 규칙으로 사라진다). */}
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 pr-[48px] text-[12px] font-medium leading-4 text-ink-mute max-[380px]:gap-x-1">
             {plan.destination && (
-              <span className="inline-flex min-w-0 items-center">
-                <span className="truncate font-semibold text-ink-soft" aria-label={tr(`목적지 ${planDestinationLabel(plan)}`, `Destination ${planDestinationLabel(plan)}`)}>{planDestinationLabel(plan)}</span>
-              </span>
+              <>
+                <span className="inline-flex min-w-0 items-center">
+                  <span className="truncate font-semibold text-ink-soft" aria-label={tr(`목적지 ${planDestinationLabel(plan)}`, `Destination ${planDestinationLabel(plan)}`)}>{planDestinationLabel(plan)}</span>
+                </span>
+                {/* v23.171 ① — 목적지와 '📍 장소 N곳' 사이에 가운뎃점 구분자(히어로 메타 줄과 같은 규칙). */}
+                <span aria-hidden="true" className="shrink-0 text-ink-faint">·</span>
+              </>
             )}
             <span className="inline-flex items-center gap-1">
               <MapPin size={11} className="shrink-0 text-brand" aria-hidden="true" /> {t('home.itemCount', { count })}
@@ -1357,24 +1361,17 @@ export function HomeScreen({
                   {hero.title}
                 </h3>
                 {/*
-                 * v23.165 ② — 04b 히어로 날짜 줄에서 지역명이 '· 일본 오...'로 잘리던 문제(3자 2차 평가 · Gemini).
-                 * 한 줄 truncate 안에 날짜와 목적지를 욱여넣지 않고, 목적지는 핀 아이콘과 함께 떨어질 수 있게
-                 * flex-wrap 으로 둔다 — 들어가면 한 줄, 넘치면 둘째 줄에 통째로 보여 잘림이 없다.
+                 * v23.171 ① — 홈 지역명 배치 통일(디자인·UI 개편 39탄 · Gemini 2차).
+                 * v23.165~170 은 히어로만 날짜 줄 오른쪽에 목적지를 붙였고(넘치면 둘째 줄), 목록 카드는 메타 줄
+                 * '장소 N곳' 앞에 두어 같은 홈 안에 배치가 섞였다(성수동 날짜 줄 뒤 / 오사카 핀 앞 / 04b 별도 줄).
+                 * 이제 모든 카드가 같은 규칙을 쓴다: 날짜 줄은 날짜만, 목적지는 메타 줄 맨 앞(점 구분자 뒤 '📍 장소 N곳').
+                 * 그래서 '오사카 📍 장소 6곳'처럼 목적지와 핀이 붙어 읽히던 구분자 문제도 함께 사라진다.
                  */}
                 <span
-                  className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] font-medium leading-[18px] text-ink-soft"
+                  className="mt-0.5 block truncate text-[13px] font-medium leading-[18px] text-ink-soft"
                   data-testid="home-hero-sub"
                 >
-                  <span className="whitespace-nowrap">{planDateLine(hero)}</span>
-                  {hero.destination && (
-                    <span className="inline-flex min-w-0 max-w-full items-center whitespace-nowrap font-semibold">
-                      {/* v23.170 ③ — 히어로 목적지의 파란 핀을 걷었다. 두 줄 제목(04b)에서 목적지가 둘째 줄로 내려가면
-                          바로 아래 '장소 N곳'의 파란 핀과 세로로 겹쳐 보였다(핀 두 줄 겹침 · Gemini). 파란 핀은 '장소 N곳' 한 곳에만 쓴다. */}
-                      <span className="min-w-0 truncate" data-testid="home-hero-destination" aria-label={tr(`목적지 ${planDestinationLabel(hero)}`, `Destination ${planDestinationLabel(hero)}`)}>
-                        {planDestinationLabel(hero)}
-                      </span>
-                    </span>
-                  )}
+                  {planDateLine(hero)}
                 </span>
               </span>
               {/* v23.157 ④ — 목록 카드와 같은 '>' 진입 화살표를 히어로에도 둔다(Gemini Pro: 히어로는 화살표 없이
@@ -1385,6 +1382,18 @@ export function HomeScreen({
                 '예시' 배지를 오른쪽 끝(ml-auto)에 둬, 목록 카드의 평문 한 줄(12px · 항목 수 바로 뒤 '예시' 배지 · gap-x-2 ·
                 leading-4 · ink-mute)과 높이·요소 정렬이 달랐다. 목록 카드와 같은 한 줄 규칙을 써서 두 카드의 하단을 맞춘다. */}
             <span className="mt-2.5 mr-[100px] flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium leading-4 text-ink-mute max-[380px]:gap-x-1">
+              {hero.destination && (
+                <>
+                  <span className="inline-flex min-w-0 items-center">
+                    {/* v23.171 ① — 히어로 목적지를 메타 줄 맨 앞으로 옮긴다(핀 없는 글자 · aria-label '목적지 …' 그대로).
+                        뒤의 가운뎃점이 '오사카'와 '📍 장소 N곳'을 갈라 준다. */}
+                    <span className="truncate font-semibold text-ink-soft" data-testid="home-hero-destination" aria-label={tr(`목적지 ${planDestinationLabel(hero)}`, `Destination ${planDestinationLabel(hero)}`)}>
+                      {planDestinationLabel(hero)}
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="shrink-0 text-ink-faint">·</span>
+                </>
+              )}
               <span className="inline-flex items-center gap-1">
                 <MapPin size={11} className="shrink-0 text-brand" aria-hidden="true" />
                 <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>

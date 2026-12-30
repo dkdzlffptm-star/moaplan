@@ -118,7 +118,7 @@ try {
       const meta = list ? [...list.querySelectorAll('div')].find((d) => /pr-\[48px\]/.test(d.className ?? '')) ?? null : null;
       const metaCs = meta ? getComputedStyle(meta) : null;
       const spans = meta ? [...meta.children].map((el) => ({ text: (el.innerText ?? '').trim(), gap: getComputedStyle(el).columnGap, fs: getComputedStyle(el).fontSize })) : [];
-      /* v23.170 ④ — 히어로 하단도 목록 카드와 같은 평문 메타 줄(mr-[100px] · leading-4). */
+      /* v23.171 ④ — 히어로 하단도 목록 카드와 같은 평문 메타 줄(mr-[100px] · leading-4). */
       const heroMeta = hero ? [...hero.querySelectorAll('span')].find((s) => /mr-\[100px\]/.test(s.className ?? '') && /곳|items|places/.test(s.innerText ?? '')) ?? null : null;
       const heroCs = heroMeta ? getComputedStyle(heroMeta) : null;
       const ex = list?.querySelector('[data-testid="plan-example-badge"]');
@@ -311,7 +311,7 @@ try {
   });
   record(
     '③-b 이용 안내 펼침 — 가격·결제·환불·청약철회·아이폰·패스 복원 문구 유지',
-    Boolean(terms?.open) && /Google Play에서 결제와 환불/.test(terms?.text ?? '') && /청약철회/.test(terms?.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(terms?.text ?? '') && /패스 복원/.test(terms?.text ?? '') && /VAT가 포함된 금액/.test(terms?.text ?? ''),
+    Boolean(terms?.open) && /Google Play에서, 아이폰 앱은 App Store에서 결제와 환불/.test(terms?.text ?? '') && /청약철회/.test(terms?.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(terms?.text ?? '') && /패스 복원/.test(terms?.text ?? '') && /VAT가 포함된 금액/.test(terms?.text ?? ''),
     terms ? `open=${terms.open} · ${terms.text.length}자 · VAT=${/VAT가 포함된 금액/.test(terms.text)}` : '아코디언 없음',
   );
   await p.keyboard.press('Escape').catch(() => undefined);

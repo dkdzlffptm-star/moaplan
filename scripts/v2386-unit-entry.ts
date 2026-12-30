@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.170', BUILD_TAG);
-  ok(pkg.version === '0.8.170', pkg.version);
+  ok(BUILD_TAG === 'v23.171', BUILD_TAG);
+  ok(pkg.version === '0.8.171', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -95,7 +95,7 @@ check('③ 페이월·지도 수식어 감축 — 의미·금액·필수 계약 
   ok(!/일정이에요 —/.test(pro), '옛 군더더기 문장이 남았다');
   ok(/지금 베타 · 이 기기만/.test(pro) && /출시 후 1명 결제 · 최대 10명/.test(pro), '상태 두 줄이 사라졌다');
   ok(/표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요\./.test(pro), '가격 표시 문구가 없다');
-  for (const line of ['Google Play에서 결제와 환불', '청약철회', '아이폰(사파리 홈 화면 앱)', '패스 복원']) {
+  for (const line of ['는 Google Play에서, ', '청약철회', '아이폰(사파리 홈 화면 앱)', '패스 복원']) {
     ok(pro.includes(line), `${line} 문구가 사라졌다`);
   }
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
@@ -131,9 +131,9 @@ check('⑤ 홈 카드 메타 줄 간격 정돈 — 목록 카드 gap-y-1 · lead
   const metaAt = hs.indexOf('gap-x-2 gap-y-1 pr-[48px] text-[12px] font-medium leading-4 text-ink-mute');
   ok(metaAt > 0, '목록 카드 메타 줄 간격(gap-y-1 · leading-4)이 아니다');
   const meta = hs.slice(metaAt - 100, metaAt + 900);
-  /* v23.170 ③ — 목적지 글자는 핀 없이, 장소 수(파란 핀)만 gap-1 로 아이콘·글자를 붙인다. */
+  /* v23.171 ③ — 목적지 글자는 핀 없이, 장소 수(파란 핀)만 gap-1 로 아이콘·글자를 붙인다. */
   ok(/inline-flex min-w-0 items-center"/.test(meta) && /inline-flex items-center gap-1"/.test(meta), '메타 줄 아이콘·글자 사이 간격(gap-1)이 아니다');
-  /* v23.170 ④ — 히어로 하단도 목록 카드와 같은 평문 메타 줄(leading-4)로 통일. */
+  /* v23.171 ④ — 히어로 하단도 목록 카드와 같은 평문 메타 줄(leading-4)로 통일. */
   const heroAt = hs.indexOf('mt-2.5 mr-[100px] flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium leading-4 text-ink-mute');
   ok(heroAt > 0, '히어로 메타 줄 line-height 가 16px 가 아니다');
   return '목록 카드 gap-y-1 · leading-4 · gap-1 / 히어로 leading-4';

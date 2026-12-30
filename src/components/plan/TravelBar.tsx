@@ -444,13 +444,18 @@ export function TravelBar({
                     {dataText(weather.text)}
                   </span>
                   {outOfForecastNote && (
-                    <span
-                      className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-faint max-[340px]:hidden"
-                      data-testid="travelbar-weather-out"
-                      title={tr('선택한 날짜가 16일 예보 범위 밖이라 지금 이곳 날씨를 보여 줘요', 'That date is beyond the 16-day forecast — showing current weather here')}
-                    >
-                      {tr('예보 밖', 'Out of forecast')}
-                    </span>
+                    <>
+                      {/* v23.171 ② — '6° 예보 밖'이 한 덩어리로 읽혀 모호했다(Gemini: 가운뎃점 권고).
+                          기온과 '예보 밖' 사이에 가운뎃점을 두고(≤340 은 '예보 밖'과 함께 숨김) 온도와 범위 안내를 갈라 준다. */}
+                      <span aria-hidden="true" className="shrink-0 text-ink-faint max-[340px]:hidden" data-testid="travelbar-weather-out-dot">·</span>
+                      <span
+                        className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-faint max-[340px]:hidden"
+                        data-testid="travelbar-weather-out"
+                        title={tr('선택한 날짜가 16일 예보 범위 밖이라 지금 이곳 날씨를 보여 줘요', 'That date is beyond the 16-day forecast — showing current weather here')}
+                      >
+                        {tr('예보 밖', 'Out of forecast')}
+                      </span>
+                    </>
                   )}
                 </>
               ) : stale ? (
@@ -496,8 +501,9 @@ export function TravelBar({
                     {rateBadge}
                   </span>
                 )}
-                {/* v23.170 ④ — 390·360 에서는 환율이 눌러서 1초 계산기가 열린다는 계산기 아이콘을 유지(≤359 만 폭 때문에 숨김). */}
-                {plan.currency !== 'KRW' && <Calculator size={12} className="shrink-0 text-brand max-[359px]:hidden" />}
+                {/* v23.170 ④ — 390·360 에서는 환율이 눌러서 1초 계산기가 열린다는 계산기 아이콘을 유지(≤359 만 폭 때문에 숨김).
+                    v23.171 ② — 옅다는 지적(Gemini): 12px brand(흰 바탕 5.77:1) → 13px brand-700(6.90:1) · 굵은 선(2.25). */}
+                {plan.currency !== 'KRW' && <Calculator size={13} strokeWidth={2.25} className="shrink-0 text-brand-700 max-[359px]:hidden" data-testid="travelbar-calc-icon" />}
               </button>
             </span>
           </div>

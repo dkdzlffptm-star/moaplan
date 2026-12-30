@@ -1,4 +1,4 @@
-/** v23.170 미리 실측 — 00-home 예시 카드 2장 하단 레이아웃 · 04b 진행 점/상태/aria · 05b-320 접힌 페이월 견본·환불 접근성 (라이브 v23.170 기준) */
+/** v23.171 미리 실측 — 00-home 예시 카드 2장 하단 레이아웃 · 04b 진행 점/상태/aria · 05b-320 접힌 페이월 견본·환불 접근성 (라이브 v23.171 기준) */
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';

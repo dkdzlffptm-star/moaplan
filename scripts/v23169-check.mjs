@@ -1,4 +1,4 @@
-/** v23.170 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 37탄(무료·웹).
+/** v23.171 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 37탄(무료·웹).
  *   ① 00-home 예시 카드 2장 하단 레이아웃 통일 — 히어로도 목록 카드와 같은 평문 한 줄(12px · 장소 수 바로 뒤 '예시' 배지 · 흰 상자 0) · 두 카드 메타 줄 높이 같음 · 넘침 0
  *   ② 06a 펼침 배너 절차 압축 — 본문 경고 한 문장(1→2→3 0) · guest-warn-login-note 0 · 카드 첫 줄 '게스트 일정은 아래 순서대로 옮겨요' ·
  *      1→2→3 문장은 guest-warn-next 한 곳뿐 · 배너 h ≤ 200 · 누르면 카드 첫 버튼 초점 + 탭바 위 노출(가림 0) · 고아 줄 0
@@ -9,7 +9,7 @@
  *   ⑤ 05b-320 '아래로 더 보기 ▾' — 진짜 버튼(aria-label · aria-controls=pro-terms-accordion · aria-hidden 밖) · 대비 ≥ 4.5 ·
  *      누르면 대화상자가 접이식까지 내려가고 summary 에 초점(activeElement) · Enter 로 펼침 · 환불 문구까지 도달 · 스크롤 끝에서 힌트 사라짐
  *   ⑥ 06 로그아웃 안내 · 06b 1단계 비활성 [계속] 점선 톤(변경 없음 확인)
- *   ⑦ 마이 버전 0.8.170 (v23.170) · pageerror 0
+ *   ⑦ 마이 버전 0.8.171 (v23.171) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23169
  */
@@ -147,7 +147,7 @@ try {
         H.heroEx.bg === H.listEx.bg && H.heroEx.fs === H.listEx.fs && H.heroEx.h === H.listEx.h &&
         H.heroInvite.l === H.listInvite.l && H.heroInvite.b === H.hero.b - 12 && H.listInvite.b === H.list.b - 12 &&
         H.heroMeta.r <= H.heroInvite.l - 16 && H.heroEx.r <= H.heroInvite.l - 16 && H.listEx.r <= H.listInvite.l &&
-        /^장소 \d+곳\s*예시$/.test(H.heroMetaText) && H.scrollW <= w,
+        /^(?:.+? · )?장소 \d+곳\s*예시$/.test(H.heroMetaText) && H.scrollW <= w,
       `heroMeta ${JSON.stringify(H.heroMeta)} "${H.heroMetaText}" · listMeta ${JSON.stringify(H.listMeta)} "${H.listMetaText}" · heroEx ${JSON.stringify(H.heroEx)} gap ${H.heroExGap} · listEx gap ${H.listExGap} · whiteBox=${H.heroWhiteBox} · heroInvite ${JSON.stringify(H.heroInvite)} listInvite ${JSON.stringify(H.listInvite)} · scrollW=${H.scrollW}`,
     );
   }
@@ -428,13 +428,13 @@ try {
     const groups = [...document.querySelectorAll('[data-testid^="pro-terms-group-"]')].map((g) => ({ id: g.getAttribute('data-testid'), li: g.querySelectorAll('li').length, text: (g.innerText ?? '').replace(/\s+/g, ' ').trim() }));
     const lis = [...document.querySelectorAll('[data-testid="pro-terms-groups"] li')].map((li) => (li.innerText ?? '').replace(/\s+/g, ' ').trim());
     const after = document.querySelector('[data-testid="pro-terms-group-after"]');
-    const newLi = [...(after?.querySelectorAll('li') ?? [])].find((li) => /App Store 앱 내 결제/.test(li.innerText ?? ''));
+    const newLi = [...(after?.querySelectorAll('li') ?? [])].find((li) => /아이폰 앱은 App Store에서 결제와 환불을 처리해요/.test(li.innerText ?? ''));
     const cs = newLi ? getComputedStyle(newLi) : null;
     return {
       liCount: lis.length, groups, allDot: lis.every((t) => t.endsWith('.')),
-      hasAndroid: lis.some((t) => t.includes('안드로이드는 Google Play에서 결제와 환불을 처리해요.')),
-      hasIos: lis.some((t) => t.includes('아이폰 앱은 App Store 앱 내 결제로 결제하고 환불도 App Store에서 처리해요.')),
-      hasWeb: lis.some((t) => t.includes('웹은 웹 결제로 결제하고 환불은 고객센터로 요청해요.')),
+      hasAndroid: lis.some((t) => t.includes('안드로이드는 Google Play에서, 아이폰 앱은 App Store에서 결제와 환불을 처리해요.')),
+      hasIos: lis.some((t) => t.includes('아이폰 앱은 App Store에서 결제와 환불을 처리해요.')),
+      hasWeb: lis.some((t) => t.includes('웹은 웹에서 결제하고 환불은 고객센터로 요청해요.')),
       newLiText: (newLi?.innerText ?? '').replace(/\s+/g, ' ').trim(), color: cs?.color ?? null, fs: cs?.fontSize ?? null,
       dialogSW: dlg?.scrollWidth ?? null, dialogCW: dlg?.clientWidth ?? null, scrollW: document.documentElement.scrollWidth,
       hintAfterExpand: Boolean(document.querySelector('[data-testid="pro-scroll-hint"]')),
@@ -505,14 +505,14 @@ try {
   });
   await shot(p, '06b-paywall-320-jumped');
   record('⑤-2 힌트 버튼 누름 — 대화상자가 접이식까지 내려가 summary 가 고정 띠 위에 완전히 보이고 초점(activeElement=SUMMARY) · 남은 내용이 없어 힌트 사라짐', (AFTERJUMP.top ?? 0) > 0 && AFTERJUMP.activeIsSummary === true && AFTERJUMP.visible === true && AFTERJUMP.hintGone === true, JSON.stringify(AFTERJUMP));
-  /* v23.170 ② — 힌트 한 번 누르면 이미 펼쳐졌다(자동 펼침). 닫혀 있을 때만 Enter 로 펼친다. */
+  /* v23.171 ② — 힌트 한 번 누르면 이미 펼쳐졌다(자동 펼침). 닫혀 있을 때만 Enter 로 펼친다. */
   if (!(await p.evaluate(() => Boolean(document.querySelector('[data-testid="pro-terms-accordion"]')?.open)))) await p.keyboard.press('Enter').catch(() => undefined);
   await p.waitForTimeout(900);
   const EXP320 = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     const acc = document.querySelector('[data-testid="pro-terms-accordion"]');
     const after = document.querySelector('[data-testid="pro-terms-group-after"]');
-    const li = [...(after?.querySelectorAll('li') ?? [])].find((x) => /App Store 앱 내 결제/.test(x.innerText ?? ''));
+    const li = [...(after?.querySelectorAll('li') ?? [])].find((x) => /아이폰 앱은 App Store에서 결제와 환불을 처리해요/.test(x.innerText ?? ''));
     const r = li?.getBoundingClientRect();
     const foot = document.querySelector('[data-testid="pro-trial-start"]')?.closest('div.sticky')?.getBoundingClientRect();
     /* 펼친 약관에서 환불 문장까지 내려가 보이는지 — 대화상자 안에서 그 문장 위치로 스크롤 */
@@ -522,14 +522,14 @@ try {
   await p.waitForTimeout(350);
   const EXP320v = await p.evaluate(() => {
     const after = document.querySelector('[data-testid="pro-terms-group-after"]');
-    const li = [...(after?.querySelectorAll('li') ?? [])].find((x) => /App Store 앱 내 결제/.test(x.innerText ?? ''));
+    const li = [...(after?.querySelectorAll('li') ?? [])].find((x) => /아이폰 앱은 App Store에서 결제와 환불을 처리해요/.test(x.innerText ?? ''));
     const r = li?.getBoundingClientRect();
     const dlg = document.querySelector('[role="dialog"]')?.getBoundingClientRect();
     const foot = document.querySelector('[data-testid="pro-trial-start"]')?.closest('div.sticky')?.getBoundingClientRect();
     return { visible: Boolean(r && dlg && foot) && r.top >= dlg.top && r.bottom <= foot.top, t: r ? Math.round(r.top) : null, b: r ? Math.round(r.bottom) : null, footT: foot ? Math.round(foot.top) : null };
   });
   await shot(p, '06c-paywall-320-terms-refund');
-  record('⑤-3 Enter 로 접이식 펼침 — 320 에서도 약관 12불릿 · 새 iOS App Store·웹 결제 문장이 고정 띠 위에 보임 · 대화상자 가로 넘침 0', EXP320.open === true && EXP320.liCount === 12 && /아이폰 앱은 App Store 앱 내 결제로/.test(EXP320.liText ?? '') && EXP320.dlgSW === EXP320.dlgCW && EXP320.scrollW <= 320 && EXP320v.visible === true, `open=${EXP320.open} li=${EXP320.liCount} dlg ${EXP320.dlgSW}/${EXP320.dlgCW} scrollW=${EXP320.scrollW} liPos ${EXP320v.t}~${EXP320v.b} footTop ${EXP320v.footT} visible=${EXP320v.visible}`);
+  record('⑤-3 Enter 로 접이식 펼침 — 320 에서도 약관 12불릿 · 새 iOS App Store·웹 결제 문장이 고정 띠 위에 보임 · 대화상자 가로 넘침 0', EXP320.open === true && EXP320.liCount === 12 && /아이폰 앱은 App Store에서 결제와 환불을 처리해요/.test(EXP320.liText ?? '') && EXP320.dlgSW === EXP320.dlgCW && EXP320.scrollW <= 320 && EXP320v.visible === true, `open=${EXP320.open} li=${EXP320.liCount} dlg ${EXP320.dlgSW}/${EXP320.dlgCW} scrollW=${EXP320.scrollW} liPos ${EXP320v.t}~${EXP320v.b} footTop ${EXP320v.footT} visible=${EXP320v.visible}`);
   await p.keyboard.press('Escape').catch(() => undefined);
   await p.waitForTimeout(400);
   await p.setViewportSize({ width: 390, height: 844 });
@@ -562,13 +562,13 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.170 (v23.170)'));
-  record('⑦ 마이 버전 0.8.170 (v23.170) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.171 (v23.171)'));
+  record('⑦ 마이 버전 0.8.171 (v23.171) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots, made: MADE, restoredFlow: restored }, null, 1));
-  console.log(`\n==== v23.170 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.171 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

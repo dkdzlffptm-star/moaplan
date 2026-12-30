@@ -1007,7 +1007,7 @@ export function SettingsScreen({
                       >
                         <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
                         <span className="min-w-0 break-keep text-center">
-                          {tr('또는 · Google은 기존 계정, 카카오는 새 계정이에요', 'or · Google uses your account, Kakao starts a new one')}
+                          {tr('또는 · Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요', 'or · Google keeps your plans here · Kakao starts a new account')}
                         </span>
                         <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
                       </p>
@@ -1628,7 +1628,7 @@ export function SettingsScreen({
                 },
                 {
                   q: '환불은 어떻게 받나요?',
-                  a: '정식 출시 후에는 결제한 경로가 처리해요 — 안드로이드 앱은 Google Play 정책에 따라 구매 후 7일 이내 청약철회가 가능하고, 아이폰 앱은 App Store 앱 내 결제로 결제·환불하며, 웹은 웹 결제로 결제하고 환불은 고객센터로 요청해요. 마이페이지 → 구매 복원에서 결제 내역을 확인할 수 있어요. 그 전까지는 결제가 발생하지 않습니다.',
+                  a: '정식 출시 후에는 결제한 경로가 처리해요 — 안드로이드 앱은 Google Play 정책에 따라 구매 후 7일 이내 청약철회가 가능하고, 아이폰 앱은 App Store에서 결제·환불하며, 웹은 웹에서 결제하고 환불은 고객센터로 요청해요. 마이페이지 → 구매 복원에서 결제 내역을 확인할 수 있어요. 그 전까지는 결제가 발생하지 않습니다.',
                 },
               ]
             : [
@@ -1658,7 +1658,7 @@ export function SettingsScreen({
                 },
                 {
                   q: 'How do refunds work?',
-                  a: 'After launch, each checkout path handles it — on the Android app you can withdraw within 7 days under Google Play policy; the iPhone app uses App Store in-app purchase for payment and refunds; on the web you pay by web checkout and request refunds through the help center. Check payments in My page → Restore purchase. Nothing is charged before then.',
+                  a: 'After launch, each checkout path handles it — on the Android app you can withdraw within 7 days under Google Play policy; the iPhone app pays and refunds through the App Store; on the web you pay on the web and request refunds through the help center. Check payments in My page → Restore purchase. Nothing is charged before then.',
                 },
               ]
           ).map((item) => (

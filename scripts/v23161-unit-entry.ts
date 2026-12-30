@@ -1,11 +1,11 @@
 /**
- * v23.170 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
+ * v23.171 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
  *   ① 06-me 게스트 용어 — '회원 탈퇴' → '게스트 데이터·임시 계정 삭제' · 모달·동의·확인 단어 · 계정은 '회원 탈퇴' 유지
  *   ② 06 고급 — '데이터 저장 방식'·'앱 버전' 행 꺾쇠 0(trailing="none")
  *   ③ 04b 홈 통계 중복 정리 — 다가오는 수 = 전체 수면 '다가오는 일정 N개' 한 번만(data-dedup) · 다를 때만 둘 다
  *   ④ 05b 페이월 — 펼침 자동 스크롤(onToggle) · 320px 비교표 1열(grid-cols-1) + 상태 줄 wrap · 약관 '해지' 제거 · 아이폰 불릿 '지금 (베타)'로 이동(5/5/2=12)
  *   ⑤ 영문 로케일 게스트 이름 비교 ['게스트', 'Guest']
- *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.170 / v23.170 / moaplan-v23.170
+ *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.171 / v23.171 / moaplan-v23.171
  *
  *   npm run verify:v23161:unit
  */
@@ -47,7 +47,7 @@ check('① 통계 잔여 혼선 완전 해소 — 홈 필터 탭 숫자=내 일�
   ok(/data-testid="me-stat-plans" data-own=\{stats\.ownPlans\} data-sample=\{stats\.samplePlans\}/.test(ss), 'me-stat-plans data 속성이 없다');
   ok(/data-testid="me-stats-note"/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)는 빼고 셌어요/.test(ss), "06a note 줄('예시 …는 빼고 셌어요')이 없다");
   ok(/user\.is_guest && stats\.ownPlans > 0 && !readLastBackupAt\(\)/.test(ss), '로그아웃 가드가 ownPlans 를 쓰지 않는다');
-  ok(/stats\.ownPlans > 0 && \(/.test(ss) && /내 일정 \$\{stats\.ownPlans\}개/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)도 함께 지워져요\./.test(ss), '탈퇴 안내는 내 일정(own)만 세고 예시는 별도 줄로 분리한다(v23.170)');
+  ok(/stats\.ownPlans > 0 && \(/.test(ss) && /내 일정 \$\{stats\.ownPlans\}개/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)도 함께 지워져요\./.test(ss), '탈퇴 안내는 내 일정(own)만 세고 예시는 별도 줄로 분리한다(v23.171)');
   return '탭 own/예시 분리 · 06a ownPlans/ownItems + note 줄 · 로그아웃 가드 ownPlans · 탈퇴 안내는 전체 유지';
 });
 
@@ -118,12 +118,12 @@ check('⑤ 05b 페이월 — 2열 격자 gap-x-2 gap-y-[2px] · 범례 두 칩(�
   ok(/dlg\.addEventListener\('scroll', update, \{ passive: true \}\)/.test(pm) && /new ResizeObserver\(update\)/.test(pm), '스크롤·크기 변화 감지가 없다');
   ok(/ref=\{accordionRef\}/.test(pm) && /useRef<HTMLDetailsElement \| null>\(null\)/.test(pm), '약관 아코디언 ref 가 없다');
   ok(/data-testid="pro-scroll-hint"/.test(pm) && /tr\('견본·환불 안내 펼쳐 보기', 'Open samples & refunds'\)/.test(pm), '스크롤 힌트 알약이 없다');
-  /* v23.170 ⑤ — 스크롤 힌트는 장식이 아니라 진짜 버튼(aria-label · aria-controls)으로 바뀌었다 — 접이식(환불 안내)으로 초점 이동. */
+  /* v23.171 ⑤ — 스크롤 힌트는 장식이 아니라 진짜 버튼(aria-label · aria-controls)으로 바뀌었다 — 접이식(환불 안내)으로 초점 이동. */
   ok(/<button[\s\S]{0,900}data-testid="pro-scroll-hint"/.test(pm) && /aria-controls="pro-terms-accordion"/.test(pm) && !/aria-hidden="true">\s*<span[\s\S]{0,260}data-testid="pro-scroll-hint"/.test(pm), '스크롤 힌트가 버튼(aria-label)으로 바뀌지 않았다');
   const stickyAt = pm.indexOf('sticky -bottom-5 -mx-5 mt-2.5');
   const hintAt = pm.indexOf('pro-scroll-hint');
   ok(stickyAt > 0 && hintAt > stickyAt, '스크롤 힌트가 고정 CTA 바 안쪽이 아니다(본문 비가림)');
-  ok(pm.includes("실결제 없이 이 기기에서만 30일 체험해요.") && (pm.match(/<li>\{tr\(/g) ?? []).length === 12, '약관 12불릿이 유지되지 않았다');
+  ok(pm.includes("실결제 없이 이 기기에서만 30일 체험해요.") && (pm.slice(pm.indexOf('data-testid="pro-terms-groups"'), pm.indexOf('</details>')).match(/<li>/g) ?? []).length === 12, '약관 12불릿이 유지되지 않았다');
   return 'gap-x-2 · 범례 무료/팀패스 두 칩 · pro-scroll-hint(스크롤·ResizeObserver · CTA 바 안쪽 · 끝에서 사라짐) · 약관 12불릿 유지';
 });
 
@@ -141,14 +141,14 @@ check("⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노�
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치 · 0.8.170 (v23.170) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑦ 버전·서비스 워커 표기 일치 · 0.8.171 (v23.171) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.170' && pkg.version === '0.8.170', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.171' && pkg.version === '0.8.171', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23161:unit'] === 'string', 'verify:v23161:unit 미등록');
   ok(typeof scripts['verify:v23161'] === 'string', 'verify:v23161 미등록');
@@ -158,7 +158,7 @@ check('⑦ 버전·서비스 워커 표기 일치 · 0.8.170 (v23.170) · 검사
 });
 
 
-/* ── v23.170 신규 ── */
+/* ── v23.171 신규 ── */
 check('① 06-me 게스트 용어 해소 — 게스트는 \'게스트 데이터·임시 계정 삭제\' · 모달 \'게스트 데이터 삭제\' · 동의 문구 · 확인 단어 \'삭제\' · 계정 사용자는 \'회원 탈퇴\' 유지', () => {
   const i18n = read('src/lib/i18n.ts');
   ok(i18n.includes("'me.deleteGuestAccount': { ko: '게스트 데이터·임시 계정 삭제', en: 'Delete guest data & temp account' }"), '게스트 삭제 라벨 i18n 키가 없다');
@@ -206,7 +206,7 @@ check('④ 05b 페이월 — 펼침 자동 스크롤(onToggle · scale) · 320px
   ok(/max-\[340px\]:grid-cols-1/.test(pm), '320px 비교표 1열 분기가 없다');
   ok(/max-\[340px\]:flex-wrap/.test(pm), '320px 상태 줄 wrap 분기가 없다');
   ok(!/(결제·해지|해지·환불|, cancellation)/.test(pm), '약관에 \'해지\' 가 남았다');
-  ok(pm.includes("tr('안드로이드는 Google Play에서 결제와 환불을 처리해요.', 'On Android, Google Play handles payment and refunds.')"), '안드로이드 불릿이 \'결제와 환불\' 로 바뀌지 않았다');
+  ok(pm.includes("tr('는 Google Play에서, ', ' handles payment and refunds through Google Play, ')") && pm.includes("tr('은 App Store에서 결제와 환불을 처리해요. ', ' through the App Store. ')"), '플랫폼 결제·환불 조각이 바뀌었다');
   const nowAt = pm.indexOf('data-testid="pro-terms-group-now"');
   const afterAt = pm.indexOf('data-testid="pro-terms-group-after"');
   const dataAt = pm.indexOf('data-testid="pro-terms-group-data"');
@@ -215,7 +215,7 @@ check('④ 05b 페이월 — 펼침 자동 스크롤(onToggle · scale) · 320px
   const afterBlock = pm.slice(afterAt, dataAt);
   ok(/아이폰\(사파리 홈 화면 앱\)은 스토어 결제 전까지 베타 체험으로만 켜져요\./.test(nowBlock), '아이폰 불릿이 \'지금 (베타)\' 묶음에 없다');
   ok(!/아이폰\(사파리 홈 화면 앱\)/.test(afterBlock), '옛 아이폰 불릿이 \'정식 출시 후\' 에 남았다');
-  ok((nowBlock.match(/<li>\{tr\(/g) ?? []).length === 5 && (afterBlock.match(/<li>\{tr\(/g) ?? []).length === 5 && (pm.match(/<li>\{tr\(/g) ?? []).length === 12, '약관 불릿 5/5/2=12 가 아니다');
+  ok((nowBlock.match(/<li>/g) ?? []).length === 5 && (afterBlock.match(/<li>/g) ?? []).length === 5 && (pm.slice(pm.indexOf('data-testid="pro-terms-groups"'), pm.indexOf('</details>')).match(/<li>/g) ?? []).length === 12, '약관 불릿 5/5/2=12 가 아니다');
   return '자동 스크롤 핸들러 · 320 1열 + 상태 줄 wrap · 해지 0 · 결제와 환불 · 5/5/2 = 12사실';
 });
 check("⑤ 영문 로케일 게스트 이름 비교 — ['게스트', 'Guest'] 둘 다 같으면 칩 숨김", () => {
@@ -225,7 +225,7 @@ check("⑤ 영문 로케일 게스트 이름 비교 — ['게스트', 'Guest'] �
   return "['게스트', 'Guest'] 포함 시 칩 숨김";
 });
 
-/* ── v23.170 신규 ── */
+/* ── v23.171 신규 ── */
 check('① 03-map-multi 총 거리 표기 390/360 통일 — 머리말 숨김 클래스 0 · route-map-stat-prefix · 360 좁은 라벨 추가', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(!/hidden min-\[380px\]:inline/.test(rm), '좁은 폭 머리말 숨김이 남았다');
@@ -252,12 +252,12 @@ check('③ 05b 비교표 두 줄 칸 — 5칸 라벨 위/값 아래 · 정산 �
 check('④ demo-02 중복 정리 — 게스트 이름과 같은 칩 숨김 · 데모 게스트 줄 괄호 제거 · 06a 통계 note 데모 표기', () => {
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/!\['게스트', 'Guest'\]\.includes\(user\.name\.trim\(\)\) \? <span className="chip bg-white\/10 text-white">/.test(ss), '게스트 칩 중복 가드([게스트,Guest])가 없다');
-  ok(ss.includes("tr('게스트 일정은 아래 순서대로 옮겨요', 'Guest plans — follow the numbered steps below')"), 'v23.170 카드 첫 줄이 없다');
+  ok(ss.includes("tr('게스트 일정은 아래 순서대로 옮겨요', 'Guest plans — follow the numbered steps below')"), 'v23.171 카드 첫 줄이 없다');
   ok(/데모 예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)는 빼고 셌어요/.test(ss), '데모 통계 note 표기가 없다');
   return '칩 중복 가드 · 줄 괄호 제거 · 데모 note';
 });
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.170 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.171 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

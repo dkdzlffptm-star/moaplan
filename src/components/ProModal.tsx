@@ -371,15 +371,16 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           <div className="border-b border-[#EEF1F5] bg-[#F4F7FB] text-center text-[12px]" data-testid="pro-free-baseline">
             <div className="flex items-center justify-center gap-1 px-1 py-[1px] max-[340px]:flex-wrap" data-testid="pro-status-now-row">
               <p className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-bold leading-4 text-[#3A7B64]" data-testid="pro-status-now">
-                {/* v23.154 ③ — 360px 좁은 폭에서는 점(●)을 숨겨 좌우 여백을 6px→16px 확보(두 줄·잘림 0 유지). */}
-                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#3A7B64] max-[380px]:hidden" aria-hidden="true" />
+                {/* v23.171 ③ — 390 에만 보이던 앞점(●)을 360·320 에도 같이 보인다(디자인·UI 개편 39탄 · Gemini: 05(390)·05b(360·320) 앞점 불일치).
+                    v23.154 ③ 은 360 좁은 폭에서 점을 숨겨 여백을 벌였으나, 점이 없는 쪽이 더 어색했다(390 과 다른 모습). */}
+                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#3A7B64]" aria-hidden="true" />
                 {tr('지금 베타 · 이 기기만', 'Beta now · this device only')}
               </p>
               {/* v23.163 ② — 320px 에서 화살표(→)만 첫 줄 끝에 남던 꼬리: 화살표와 '출시 후' 문장을 한 묶음으로 묶어 줄바꿈돼도 함께 간다(390·360 은 한 줄 그대로). */}
               <span className="inline-flex min-w-0 items-center gap-1" data-testid="pro-status-launch-group">
                 <span aria-hidden="true" className="shrink-0 text-[12px] font-bold leading-4 text-ink-faint">→</span>
                 <span className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold leading-4 text-[#8A6A24]" data-testid="pro-status-launch">
-                  <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B08A3E] max-[380px]:hidden" aria-hidden="true" />
+                  <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B08A3E]" aria-hidden="true" />
                   {tr('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10')}
                 </span>
               </span>
@@ -571,7 +572,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <li>{tr('일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.', 'One plan costs ₩3,900 for 30 days, and it never auto-renews.')}</li>
               <li>{tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</li>
               <li>{tr('총무 1명 결제로 일행 최대 10명이 함께 써요.', 'One treasurer pays and up to 10 people share it.')}</li>
-              <li>{tr('안드로이드는 Google Play에서 결제와 환불을 처리해요.', 'On Android, Google Play handles payment and refunds.')}{' '}{tr('아이폰 앱은 App Store 앱 내 결제로 결제하고 환불도 App Store에서 처리해요. 웹은 웹 결제로 결제하고 환불은 고객센터로 요청해요.', 'On the iPhone app, App Store in-app purchase handles payment and refunds. On the web you pay by web checkout and request refunds through the help center.')}</li>
+              <li><strong className="font-bold text-ink">{tr('안드로이드', 'Android')}</strong>{tr('는 Google Play에서, ', ' handles payment and refunds through Google Play, ')}<strong className="font-bold text-ink">{tr('아이폰 앱', 'the iPhone app')}</strong>{tr('은 App Store에서 결제와 환불을 처리해요. ', ' through the App Store. ')}<strong className="font-bold text-ink">{tr('웹', 'Web')}</strong>{tr('은 웹에서 결제하고 환불은 고객센터로 요청해요.', ' pays on the web; refunds go through the help center.')}</li>
               {/* v23.170 ① — 스토어 결제(App Store·Google Play)는 스토어 환불 정책이 우선한다는 단서를 붙여, 위의 3경로 환불 안내와 부딪혀 보이지 않게 한다(Gemini·GPT 공통). */}
               <li>{tr('청약철회는 결제 후 7일 이내에 요청할 수 있어요. 스토어에서 결제했다면 그 스토어의 환불 정책이 우선해요.', 'You can withdraw within 7 days of purchase. If you paid through a store, that store\'s refund policy takes priority.')}</li>
             </ul>
@@ -606,7 +607,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               onClick={jumpToTerms}
               aria-controls="pro-terms-accordion"
               aria-label={tr('견본·환불 안내 펼쳐 보기 — 무료 비교·가격·결제·환불 안내', 'Open samples & refunds — free compare, price, billing and refund details')}
-              className="inline-flex items-center gap-0.5 rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft outline-offset-2 max-[340px]:py-[1px]"
+              className="relative inline-flex items-center gap-0.5 rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft outline-offset-2 max-[340px]:py-[3px] after:absolute after:inset-x-0 after:-top-[7px] after:bottom-0 after:content-['']"
               data-testid="pro-scroll-hint"
             >
               {tr('견본·환불 안내 펼쳐 보기', 'Open samples & refunds')} <span aria-hidden="true">▾</span>

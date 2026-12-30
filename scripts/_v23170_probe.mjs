@@ -1,4 +1,4 @@
-/** v23.170 미리 실측 (로컬 데모) — 카드 장소 수 아이콘 · 05h 슬림 띠 폭 · 03d 유틸 위계 · 05b-320 스티키 헤더/접이식 */
+/** v23.171 미리 실측 (로컬 데모) — 카드 장소 수 아이콘 · 05h 슬림 띠 폭 · 03d 유틸 위계 · 05b-320 스티키 헤더/접이식 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';

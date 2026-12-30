@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.170', BUILD_TAG);
-  ok(pkg.version === '0.8.170', pkg.version);
+  ok(BUILD_TAG === 'v23.171', BUILD_TAG);
+  ok(pkg.version === '0.8.171', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -66,7 +66,7 @@ check("② 페이월 '자세한 이용 안내' — 불릿 7줄 → 가격·자�
   /* v23.126 ① — 문단 3개 → 3묶음 각각 <div> 안의 불릿 목록(<ul><li>). */
   ok((block.match(/<div data-testid="pro-terms-group-/g) ?? []).length === 3 && (block.match(/<ul /g) ?? []).length === 3, '묶음 3개가 불릿 목록(ul)으로 바뀌지 않았다');
   /* 약관 사실 유지 */
-  for (const fact of ['일정 1건은 3,900원', '30일', '자동 갱신은 없어요', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제와 환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원']) {
+  for (const fact of ['일정 1건은 3,900원', '30일', '자동 갱신은 없어요', '정식 출시 예정가이며 VAT가 포함된 금액', '는 Google Play에서, ', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원']) {
     ok(block.includes(fact), `약관 사실 누락: ${fact}`);
   }
   ok(/text-\[12px\]/.test(block) && /leading-\[17px\]/.test(block), '본문 12px·17px 줄간격이 아니다(v23.143)');

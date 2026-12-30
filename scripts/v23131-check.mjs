@@ -107,7 +107,7 @@ try {
       const end = await read();
       const lastBottom = Math.max(end.pwa?.b ?? 0, end.store?.b ?? 0, end.row?.b ?? 0);
       const clearance = end.fab ? end.fab.t - lastBottom : null;
-      /* v23.170 ④ — 히어로 하단 통일로 카드가 18px 짧아져 scroll0 에서 링크 줄 상자가 FAB 띠 안으로 7px 들어온다.
+      /* v23.171 ④ — 히어로 하단 통일로 카드가 18px 짧아져 scroll0 에서 링크 줄 상자가 FAB 띠 안으로 7px 들어온다.
          하지만 FAB 근처에서는 줄이 pr-104px 로 오른쪽을 비워 글자가 FAB 아래로 가지 않는다(내용 상자 기준으로 잰다). */
       const rowContentR = top.row ? top.row.r - (parseFloat(top.pr ?? '0') || 0) : 0;
       const overlap = top.fab && top.row ? Math.max(0, Math.min(top.fab.r, rowContentR) - Math.max(top.fab.l, top.row.l)) * Math.max(0, Math.min(top.fab.b, top.row.b) - Math.max(top.fab.t, top.row.t)) : 0;
@@ -238,7 +238,7 @@ try {
         Boolean(T) && T.open === true && T.liColor === 'rgb(25, 31, 40)' && T.groupColor === 'rgb(25, 31, 40)' && (T.ratio ?? 0) >= 12 &&
           T.liFs === 12 && T.liLh === '17px' && T.liWeight === '400' && T.headColor === 'rgb(25, 31, 40)' && T.headWeight === '800' && T.sumColor === 'rgb(78, 89, 104)' &&
           T.groups === 3 && T.liCount === 12 && (T.h ?? 999) <= 500 &&
-          /일정 1건은 3,900원/.test(T.text ?? '') && /VAT가 포함된 금액/.test(T.text ?? '') && /Google Play에서 결제와 환불/.test(T.text ?? '') && /청약철회는 결제 후 7일 이내/.test(T.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(T.text ?? '') && /패스 복원/.test(T.text ?? '') &&
+          /일정 1건은 3,900원/.test(T.text ?? '') && /VAT가 포함된 금액/.test(T.text ?? '') && /Google Play에서, 아이폰 앱은 App Store에서 결제와 환불/.test(T.text ?? '') && /청약철회는 결제 후 7일 이내/.test(T.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(T.text ?? '') && /패스 복원/.test(T.text ?? '') &&
           (T.scrollW ?? 999) <= w,
         T ? `h=${T.h} · li ${T.liColor} ${T.liFs}/${T.liLh} w${T.liWeight} 대비 ${T.ratio}:1 · head ${T.headColor}/${T.headWeight} · summary ${T.sumColor} · groups=${T.groups} li=${T.liCount} · ${T.text.length}자 · scrollW=${T.scrollW}` : '아코디언 없음',
       );
