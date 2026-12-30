@@ -1120,7 +1120,7 @@ export function TimelineTab({
                       key={lm.id}
                       type="button"
                       onClick={() => onAddLandmark(lm)}
-                      className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-100"
+                      className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-brand-200 bg-white px-2.5 text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50"
                       data-testid={`empty-landmark-chip-${lm.id}`}
                     >
                       <Plus size={12} strokeWidth={2.6} />
@@ -1139,11 +1139,16 @@ export function TimelineTab({
              *   두 묶음 사이에 세로 구분점(empty-quick-divider)을 두고, 협업 2개는 브랜드 틴트 알약(bg-brand-50 · ring-brand-200 · px-2)으로
              *   감싸 '지금 눌러 협업을 시작하는 버튼'으로 읽히게 한다. 보조 3개는 투명 배경 글자 링크 그대로다.
              */}
+            {/*
+             * v23.170 ④ — 03d 하단 유틸리티 위계 정리(디자인·UI 개편 38탄 · Gemini: '하단 평문 메뉴 버튼 인지가 약함').
+             * 도구 3개(메모·지도 선택·공개 코스)가 회색 글자만이라 버튼으로 읽히지 않았다 → 흰 바탕·연회색 테두리 알약으로
+             * 도구임을 드러낸다(보조 위계). 협업 2개는 브랜드 틴트 알약 그대로, 추천 랜드마크 칩은 흰 바탕+브랜드 테두리로 낮췄다.
+             * 세로±6px 누름 띠(44px)·testid·문구는 그대로다. */}
             <div className="flex w-[340px] max-w-[calc(100vw-32px)] flex-wrap items-center justify-center gap-x-0.5 gap-y-1" data-testid="empty-quick-fill">
               <button
                 type="button"
                 onClick={onAddMemo}
-                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[12px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-[#8A95A3] bg-white px-1.5 text-[12px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                 data-testid="memo-add-empty"
               >
                 {tr('메모', 'Note')}
@@ -1151,7 +1156,7 @@ export function TimelineTab({
               <button
                 type="button"
                 onClick={actions.onOpenMapPicker}
-                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[12px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-[#8A95A3] bg-white px-1.5 text-[12px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                 data-testid="map-add-place-empty"
               >
                 {tr('지도 선택', 'On map')}
@@ -1160,7 +1165,7 @@ export function TimelineTab({
                 <button
                   type="button"
                   onClick={onFillCourse}
-                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[12px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-[#8A95A3] bg-white px-1.5 text-[12px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                   data-testid="empty-course-fill"
                 >
                   {tr('공개 코스', 'Public')}
@@ -1170,7 +1175,7 @@ export function TimelineTab({
                * v23.71 ⑤ 의 협업 트리거 칩(일행 초대·장소 투표)은 같은 줄 안에서 브랜드 글자+아이콘으로 남긴다.
                * 별도 알약 줄을 없애 두 줄의 3:2 빈틈과 시각 소음이 사라진다.
                */}
-              <span className="contents" data-testid="empty-collab-chips">
+              <span className="inline-flex items-center gap-x-0.5" data-testid="empty-collab-chips">
                 <span
                   aria-hidden="true"
                   className="mx-0.5 inline-block h-3 w-px self-center bg-[#D5DDE6]"

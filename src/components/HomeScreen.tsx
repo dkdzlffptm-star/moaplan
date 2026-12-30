@@ -242,15 +242,17 @@ function PlanCard({
           <p className="mt-0.5 truncate text-[13px] font-medium leading-[18px] text-ink-soft">{planDateLine(plan)}</p>
           {/* v23.86 ② — 메타 줄 간격 정돈: 줄 간격 gap-y-1(4px)·line-height 16px·아이콘과 글자 사이 gap-1 로 목록 카드 기준을 통일. */}
           {/* v23.107 ③ — 360px 에서 메타 줄의 '예시' 알약이 아래 줄로 떨어지던 것: ≤380px 에서만 gap-x-1 로 좁혀 한 줄(오사카 목적지 45 + 항목 6개 56 + 예시 32 + 간격 8 = 141 ≤ 146)로 유지. */}
+          {/* v23.170 ③ — '장소 N곳' 아이콘 통일(디자인·UI 개편 38탄 · Gemini): 목록 카드만 흐린 CalendarPlus 를 써서
+              히어로 카드·부산 카드의 파란 핀과 달랐다. 장소 수는 히어로와 같은 파란 MapPin 으로 맞추고,
+              목적지 글자는 핀 없이 둔다(핀이 같은 줄에 둘이 되지 않게 · 04b 에서 두 줄로 겹치던 핀도 이 규칙으로 사라진다). */}
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 pr-[48px] text-[12px] font-medium leading-4 text-ink-mute max-[380px]:gap-x-1">
             {plan.destination && (
-              <span className="inline-flex min-w-0 items-center gap-1">
-                <MapPin size={11} className="shrink-0 text-brand" />
-                <span className="truncate">{planDestinationLabel(plan)}</span>
+              <span className="inline-flex min-w-0 items-center">
+                <span className="truncate font-semibold text-ink-soft" aria-label={tr(`목적지 ${planDestinationLabel(plan)}`, `Destination ${planDestinationLabel(plan)}`)}>{planDestinationLabel(plan)}</span>
               </span>
             )}
             <span className="inline-flex items-center gap-1">
-              <CalendarPlus size={11} /> {t('home.itemCount', { count })}
+              <MapPin size={11} className="shrink-0 text-brand" aria-hidden="true" /> {t('home.itemCount', { count })}
             </span>
             {/* v23.73 ④·v23.84 ② — '예시' 알약은 아래 메타 줄 끝, 히어로와 같은 모양. */}
             {isStarterPlan(plan) && (
@@ -1365,9 +1367,10 @@ export function HomeScreen({
                 >
                   <span className="whitespace-nowrap">{planDateLine(hero)}</span>
                   {hero.destination && (
-                    <span className="inline-flex min-w-0 max-w-full items-center gap-0.5 whitespace-nowrap font-semibold">
-                      <MapPin size={11} className="shrink-0 text-brand" aria-hidden="true" />
-                      <span className="min-w-0 truncate" data-testid="home-hero-destination">
+                    <span className="inline-flex min-w-0 max-w-full items-center whitespace-nowrap font-semibold">
+                      {/* v23.170 ③ — 히어로 목적지의 파란 핀을 걷었다. 두 줄 제목(04b)에서 목적지가 둘째 줄로 내려가면
+                          바로 아래 '장소 N곳'의 파란 핀과 세로로 겹쳐 보였다(핀 두 줄 겹침 · Gemini). 파란 핀은 '장소 N곳' 한 곳에만 쓴다. */}
+                      <span className="min-w-0 truncate" data-testid="home-hero-destination" aria-label={tr(`목적지 ${planDestinationLabel(hero)}`, `Destination ${planDestinationLabel(hero)}`)}>
                         {planDestinationLabel(hero)}
                       </span>
                     </span>

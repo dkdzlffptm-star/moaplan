@@ -1,5 +1,5 @@
 /**
- * v23.169 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 31탄(무료·웹).
+ * v23.170 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 31탄(무료·웹).
  *   ① 06b 게스트 삭제 모달 — 비활성 [계속] 중립 회색(rgb(242,244,246) · rgb(78,89,104) · 대비 ≥ 4.5) · ring #DDE1E6 · cursor not-allowed · 체크 전 안내
  *      → 체크하면 빨간 활성(rgb(185,47,47)) · step2 비활성 + 입력 전 안내 → '삭제' 입력하면 활성
  *   ② 06a 번호 — 배너 1·2(1/2·2/2 0) · 본문 '1 백업 파일 저장 → 2 Google 로그인 → 3 복원' · 카드 1 → (데모 안내, 배지 0) → 2 · 게스트 일정 안내 문구와 정합
@@ -9,7 +9,7 @@
  *   ⑥ 05b 360 — 헤더 sticky · 대화상자 ≤ 576 · 제목 1줄
  *   ⑦ 05b 320 — 대화상자 544(12~556) · 제목 1줄 17px · 보조문 2줄 · 화살표가 '출시 후' 줄에 붙음 · 비교표 5행 h18 전부 노출 · 가치 한 줄 완전 노출(절단 0) · 8px 페이드 · 넘침 0
  *   ⑧ 05c 정산 리포트 표 헤더 — 지출(₩) · 부담(₩) · 잔액(₩)
- *   ⑨ 마이 버전 0.8.169 (v23.169) · pageerror 0
+ *   ⑨ 마이 버전 0.8.170 (v23.170) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23163
  */
@@ -122,9 +122,9 @@ try {
   });
   await shot(p, '01a-me-guest-banner-390');
   record(
-    '② 06a 배너(v23.169 ② 계약 갱신) — 배너 안 파란 저장 버튼 0(guest-warn-backup 없음 · 중복 제거) · 카드 이동 보조 버튼 44px 흰 바탕 · 카드 1→(안내)→2 · 본문 1→2→3 · 게스트 일정 문구와 정합',
+    '② 06a 배너(v23.170 ② 계약 갱신) — 배너 안 파란 저장 버튼 0(guest-warn-backup 없음 · 중복 제거) · 카드 이동 보조 버튼 44px 흰 바탕 · 카드 1→(안내)→2 · 본문 1→2→3 · 게스트 일정 문구와 정합',
     BANNER.backupInBanner === false && BANNER.next?.h === 44 && BANNER.next?.bg === 'rgb(255, 255, 255)' && /^아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 복원$/.test(BANNER.next?.text ?? '') && BANNER.google === null && BANNER.bannerText === false &&
-      /* v23.169 ② — 데모 본문은 경고 한 문장만, 절차는 배너 버튼(2단계) 한 곳에만. */
+      /* v23.170 ② — 데모 본문은 경고 한 문장만, 절차는 배너 버튼(2단계) 한 곳에만. */
       BANNER.body === '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요.' && !/1 백업 파일 저장/.test(BANNER.body) && /1\/2|2\/2/.test(BANNER.body) === false &&
       BANNER.note === '' &&
       BANNER.flow?.[0]?.badge === '1' && BANNER.flow?.[0]?.step === '1' && BANNER.flow?.[1]?.testid === 'me-backup-login-demo-note' && BANNER.flow?.[1]?.badge === null && BANNER.flow?.[1]?.step === null && BANNER.flow?.[2]?.badge === '2' && BANNER.flow?.[2]?.step === '2' &&
@@ -142,7 +142,7 @@ try {
   const SENT = '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요';
   record(
     '③ 06a↔게스트 저장 시트 문구 일치 — 배너 본문 = 시트 요약 문장(글자 그대로 한 문장)',
-    /* v23.169 ② — 배너 본문 = 시트 요약 문장 한 줄(카카오 한 줄은 카드 구분선·배너 버튼으로 이동). */
+    /* v23.170 ② — 배너 본문 = 시트 요약 문장 한 줄(카카오 한 줄은 카드 구분선·배너 버튼으로 이동). */
     BANNER.body === SENT + '.' && SH.summary === SENT && SH.scrollW <= 390,
     `banner "${BANNER.body.slice(0, 48)}…" · sheet "${SH.summary}" · scrollW=${SH.scrollW}`,
   );
@@ -372,8 +372,8 @@ try {
   await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1200);
   { const a2 = p.getByTestId('me-advanced-toggle').first(); if (await a2.count()) { await a2.click().catch(() => undefined); await p.waitForTimeout(600); } }
-  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.169 (v23.169)');
-  record(`⑨ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.169' && PKG_TAG === 'v23.169' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
+  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.170 (v23.170)');
+  record(`⑨ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.170' && PKG_TAG === 'v23.170' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
   record('⑩ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
   await ctx.close();
 } catch (error) {
@@ -384,5 +384,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.169 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.170 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

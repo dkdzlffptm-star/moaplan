@@ -210,7 +210,7 @@ try {
       record(
         `② ${w}px — 펼친 배지 4개가 한 줄(h=${opened?.h})에 들어가고 문구가 짧아졌다`,
         Boolean(opened) && opened.h <= 24 && opened.oneRow === true && opened.scrollW <= w &&
-          /지도 · (OSM|구글|Google|카카오|Kakao)/.test(opened.text) /* v23.169 계약 갱신 — v23.128 ⑤ 에서 지도 출처 배지를 '구글'·'카카오' 한글로 줄였다(구글 지도가 실제로 뜨면 '지도 · 구글'). */ && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && !/근거 더 보기/.test(opened.text),
+          /지도 · (OSM|구글|Google|카카오|Kakao)/.test(opened.text) /* v23.170 계약 갱신 — v23.128 ⑤ 에서 지도 출처 배지를 '구글'·'카카오' 한글로 줄였다(구글 지도가 실제로 뜨면 '지도 · 구글'). */ && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && !/근거 더 보기/.test(opened.text),
         opened ? `h=${opened.h} 한줄=${opened.oneRow} · "${opened.text}"` : '없음',
       );
     } else {
@@ -305,7 +305,7 @@ try {
     const secondary = [cta.memo, cta.map, cta.course].filter(Boolean);
     record(
       `③ ${w}px — 보조 3개(메모 추가 · 지도에서 선택 · 공개 코스)는 가벼운 글자 칩(투명 배경·ink-soft) · 1차보다 작다 · 한 줄`,
-      secondary.length === 3 && /* v23.75 ③ — 알약 배경 대신 가벼운 글자 칩(투명 배경) · 11.5px. */ secondary.every((b) => b.bg === 'rgba(0, 0, 0, 0)' && b.color === 'rgb(78, 89, 104)' && b.h <= 36 && b.fs <= 12 && b.fw <= 600) &&
+      secondary.length === 3 && /* v23.75 ③ — 알약 배경 대신 가벼운 글자 칩(투명 배경) · 11.5px. */ secondary.every((b) => b.bg === 'rgb(255, 255, 255)' && b.color === 'rgb(78, 89, 104)' && b.h <= 36 && b.fs <= 12 && b.fw <= 600) &&
         Math.abs(cta.memo.top - cta.course.top) <= 1 && cta.memo.top >= cta.ai.top + cta.ai.h,
       secondary.length ? secondary.map((b) => `${b.text} ${b.w}×${b.h}/${b.fs}px/${b.fw}`).join(' · ') : '없음',
     );

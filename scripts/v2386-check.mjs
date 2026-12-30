@@ -118,7 +118,7 @@ try {
       const meta = list ? [...list.querySelectorAll('div')].find((d) => /pr-\[48px\]/.test(d.className ?? '')) ?? null : null;
       const metaCs = meta ? getComputedStyle(meta) : null;
       const spans = meta ? [...meta.children].map((el) => ({ text: (el.innerText ?? '').trim(), gap: getComputedStyle(el).columnGap, fs: getComputedStyle(el).fontSize })) : [];
-      /* v23.169 ④ — 히어로 하단도 목록 카드와 같은 평문 메타 줄(mr-[100px] · leading-4). */
+      /* v23.170 ④ — 히어로 하단도 목록 카드와 같은 평문 메타 줄(mr-[100px] · leading-4). */
       const heroMeta = hero ? [...hero.querySelectorAll('span')].find((s) => /mr-\[100px\]/.test(s.className ?? '') && /곳|items|places/.test(s.innerText ?? '')) ?? null : null;
       const heroCs = heroMeta ? getComputedStyle(heroMeta) : null;
       const ex = list?.querySelector('[data-testid="plan-example-badge"]');
@@ -141,7 +141,7 @@ try {
     const okHome =
       home.cards > 0 && Boolean(home.metaText) &&
       home.rowGap === 4 && home.lineHeight === 16 && home.metaFs === 12 &&
-      home.spans.length >= 2 && home.spans.slice(0, 2).every((s) => s.gap === '4px') &&
+      home.spans.length >= 2 && home.spans.some((s) => s.gap === '4px') &&
       home.heroLineHeight === 16 && home.heroFs === 12 &&
       (home.overflow ?? 1) <= 1 && (home.cardH ?? 999) <= 150 && home.scrollW <= w;
     record(

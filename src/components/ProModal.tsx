@@ -60,6 +60,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
    */
   const accordionRef = useRef<HTMLDetailsElement | null>(null);
   const [hasMoreBelow, setHasMoreBelow] = useState(false);
+  /** v23.170 ② — '견본·환불 안내 펼쳐 보기' 힌트로 펼친 직후에는 힌트를 감춘다(이미 펼쳐 놓았으니 다시 권하지 않는다).
+   *  사용자가 스크롤하면 다시 보일 수 있고, 접이식을 닫으면 초기화한다. */
+  const [hintJumped, setHintJumped] = useState(false);
+  const hintJumpedRef = useRef(false);
+  /** 힌트로 펼쳤을 때 우리가 옮겨 둔 scrollTop — 사용자가 그 자리에서 8px 넘게 스크롤하면 힌트를 다시 푼다. */
+  const hintJumpTargetRef = useRef(-1);
   /**
    * v23.163 ② — 헤더(제목·닫기 X)를 대화상자 맨 위에 sticky 로 고정한다. 약관을 펼쳐 자동 스크롤해도
    * 닫기 버튼이 화면 밖으로 밀리지 않는다. 스크롤이 시작되면(stuck) 헤더 아래 8px 흰 그라데이션으로 글자가
@@ -70,6 +76,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
     if (!open) {
       setHasMoreBelow(false);
       setHeaderStuck(false);
+      setHintJumped(false);
+      hintJumpedRef.current = false;
+      hintJumpTargetRef.current = -1;
       return;
     }
     const dlg = accordionRef.current?.closest('[role="dialog"]') as HTMLElement | null;
@@ -77,6 +86,11 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
     const update = () => {
       setHasMoreBelow(dlg.scrollHeight - dlg.scrollTop - dlg.clientHeight > 24);
       setHeaderStuck(dlg.scrollTop > 2);
+      /* 힌트로 펼치며 옮겨 둔 자리에서 사용자가 스크롤하면 힌트를 다시 보일 수 있게 푼다(시간 타이머 대신 위치 비교 — 경합 없음). */
+      if (hintJumpedRef.current && Math.abs(dlg.scrollTop - hintJumpTargetRef.current) > 8) {
+        hintJumpedRef.current = false;
+        setHintJumped(false);
+      }
     };
     update();
     dlg.addEventListener('scroll', update, { passive: true });
@@ -106,18 +120,18 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
     const d = accordionRef.current;
     if (!d) return;
     const sum = d.querySelector('summary') as HTMLElement | null;
-    const dlg = d.closest('[role="dialog"]') as HTMLElement | null;
-    if (!dlg) {
-      d.scrollIntoView({ block: 'start' });
+    /* v23.170 ② — v23.169 는 스크롤만 하고 두 번째 탭에서야 펼쳐졌다(2단계 동선 · Gemini).
+       이제 한 번 누르면 접이식을 바로 펼치고(toggle → onAccordionToggle 이 스티키 헤더 아래로 스크롤),
+       summary 로 초점을 옮긴다. 이미 펼쳐져 있으면 그대로 초점만 맞춘다. */
+    if (!d.open) {
+      hintJumpedRef.current = true;
+      hintJumpTargetRef.current = -1;
+      setHintJumped(true);
+      d.open = true;
+      requestAnimationFrame(() => sum?.focus({ preventScroll: true }));
+    } else {
       sum?.focus({ preventScroll: true });
-      return;
     }
-    const delta = d.getBoundingClientRect().top - dlg.getBoundingClientRect().top - 8;
-    const max = dlg.scrollHeight - dlg.clientHeight;
-    const next = Math.max(0, Math.min(max, dlg.scrollTop + delta));
-    /* 스크롤을 먼저 시작하고 초점은 preventScroll 로 옮긴다(iOS VoiceOver 가 초점 이동 때 스크롤을 가로채지 않도록). */
-    dlg.scrollTo({ top: next, behavior: 'smooth' });
-    sum?.focus({ preventScroll: true });
   };
 
   /**
@@ -128,16 +142,27 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
    */
   const onAccordionToggle = (e: SyntheticEvent<HTMLDetailsElement>) => {
     const d = e.currentTarget;
-    if (!d.open) return;
+    if (!d.open) {
+      hintJumpedRef.current = false;
+      hintJumpTargetRef.current = -1;
+      setHintJumped(false);
+      return;
+    }
+    /* v23.170 ② — 힌트로 펼친 경우에만 스티키 헤더(높이 100px 안팎) 아래로 summary 가 드러나게 스크롤을 보정한다.
+       (직접 summary 를 누른 펼침은 기존처럼 펼친 내용 전체가 고정 띠 위에 들어오도록 내려 준다.) */
+    const fromHint = hintJumpedRef.current;
     requestAnimationFrame(() => {
       const dlg = d.closest('[role="dialog"]') as HTMLElement | null;
       if (!dlg) return;
-      const delta = d.getBoundingClientRect().top - dlg.getBoundingClientRect().top - 8;
+      const hdr = fromHint ? (dlg.querySelector('[data-testid="pro-sticky-header"]') as HTMLElement | null) : null;
+      const hdrH = hdr ? Math.round(hdr.getBoundingClientRect().height) : 0;
+      const delta = d.getBoundingClientRect().top - dlg.getBoundingClientRect().top - hdrH - 8;
       const max = dlg.scrollHeight - dlg.clientHeight;
       let next = Math.max(0, Math.min(max, dlg.scrollTop + delta));
       /* 360px 처럼 펼친 내용이 조금만 더 길어 남은 거리가 한두 줄(≤80px)이면 끝까지 내려 마지막 줄이 페이드에 걸리지 않게 한다. */
       if (max - next > 0 && max - next <= 80) next = max;
       dlg.scrollTop = next;
+      if (fromHint) hintJumpTargetRef.current = dlg.scrollTop;
     });
   };
 
@@ -547,7 +572,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <li>{tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</li>
               <li>{tr('총무 1명 결제로 일행 최대 10명이 함께 써요.', 'One treasurer pays and up to 10 people share it.')}</li>
               <li>{tr('안드로이드는 Google Play에서 결제와 환불을 처리해요.', 'On Android, Google Play handles payment and refunds.')}{' '}{tr('아이폰 앱은 App Store 앱 내 결제로 결제하고 환불도 App Store에서 처리해요. 웹은 웹 결제로 결제하고 환불은 고객센터로 요청해요.', 'On the iPhone app, App Store in-app purchase handles payment and refunds. On the web you pay by web checkout and request refunds through the help center.')}</li>
-              <li>{tr('청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'You can withdraw within 7 days of purchase.')}</li>
+              {/* v23.170 ① — 스토어 결제(App Store·Google Play)는 스토어 환불 정책이 우선한다는 단서를 붙여, 위의 3경로 환불 안내와 부딪혀 보이지 않게 한다(Gemini·GPT 공통). */}
+              <li>{tr('청약철회는 결제 후 7일 이내에 요청할 수 있어요. 스토어에서 결제했다면 그 스토어의 환불 정책이 우선해요.', 'You can withdraw within 7 days of purchase. If you paid through a store, that store\'s refund policy takes priority.')}</li>
             </ul>
           </div>
           <div data-testid="pro-terms-group-data" className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]">
@@ -573,17 +599,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         {/* v23.159 ⑤ — 펼친 내용이 화면 아래로 더 이어질 때만 보이는 스크롤 힌트(끝까지 내리면 사라진다).
             본문을 가리지 않도록 고정 CTA 바 안쪽 맨 위에 한 줄로 둔다.
             v23.169 ⑤ — 장식이 아닌 진짜 버튼(pro-scroll-hint) — 누르면 접이식(견본·결제·환불 안내)으로 내려가 초점을 옮긴다. */}
-        {hasMoreBelow && (
+        {hasMoreBelow && !hintJumped && (
           <div className="-mt-0.5 mb-1 flex justify-center max-[340px]:mb-0.5">
             <button
               type="button"
               onClick={jumpToTerms}
               aria-controls="pro-terms-accordion"
-              aria-label={tr('아래로 더 보기 — 견본·무료 비교·이용 안내 (가격·결제·환불)', 'More below — samples · free compare · details (price, billing, refunds)')}
+              aria-label={tr('견본·환불 안내 펼쳐 보기 — 무료 비교·가격·결제·환불 안내', 'Open samples & refunds — free compare, price, billing and refund details')}
               className="inline-flex items-center gap-0.5 rounded-full bg-[#F1F4F8] px-2.5 py-[3px] text-[12px] font-bold leading-4 text-ink-soft outline-offset-2 max-[340px]:py-[1px]"
               data-testid="pro-scroll-hint"
             >
-              {tr('아래로 더 보기', 'More below')} <span aria-hidden="true">▾</span>
+              {tr('견본·환불 안내 펼쳐 보기', 'Open samples & refunds')} <span aria-hidden="true">▾</span>
             </button>
           </div>
         )}

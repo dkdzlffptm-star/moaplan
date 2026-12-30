@@ -1,6 +1,6 @@
 /**
  * v23.126 화면 검증 (데모, 390×844 · 360×800) — v23.113 3자 평가 후보 5건(무료·웹 범위)의 실제 화면.
- *   ① 01-plan-empty 하단 링크 5종 시각 위계(v23.126 ①) — 보조 3 투명 글자 · 구분점(empty-quick-divider) · 협업 2 브랜드 틴트 알약 · 한 줄 · 넘침 0
+ *   ① 01-plan-empty 하단 링크 5종 시각 위계(v23.126 ① → v23.170 ④) — 보조 3 흰 바탕·회색 테두리 알약 · 구분점(empty-quick-divider) · 협업 2 브랜드 틴트 알약 · 한 줄 · 넘침 0
  *   ② 00-home-360 게스트 안내문 1줄 압축(v23.126 ②) — '예시 일정 둘러보는 중 · 내 일정 만들면 백업 안내' · h ≤ 22(한 줄) · title/aria 전체 문장 · 넘침 0
  *   ③ 03-map-basic '구글맵 대체' 탭 비활성 시각(v23.126 ③) — 대체 탭 ink-faint·opacity 0.8·회색 테두리 · '대체' 회색 알약 · 기본 지도 활성
  *   ④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약(v23.126 ④) — 390·360 모두 1줄 · fs 12 · 3,900원 1곳 · 넘침 0
@@ -123,10 +123,10 @@ try {
       const five = [C.memo, C.map, C.course, C.invite, C.poll].filter(Boolean);
       const sameRow = five.length === 5 && five.every((b) => Math.abs(b.t - C.memo.t) <= 2);
       record(
-        `①-${w} 01-plan-empty 하단 링크 5종 — 보조 3(투명 글자) ↔ 구분점(${C.div?.w}×${C.div?.h}) ↔ 협업 2(브랜드 틴트 알약 bg=${C.invite?.bg} · radius ${C.invite?.radius} · ring) · 한 줄 · 넘침 0`,
+        `①-${w} 01-plan-empty 하단 링크 5종 — 보조 3(흰 바탕·회색 테두리 알약) ↔ 구분점(${C.div?.w}×${C.div?.h}) ↔ 협업 2(브랜드 틴트 알약 bg=${C.invite?.bg} · radius ${C.invite?.radius} · ring) · 한 줄 · 넘침 0`,
         Boolean(C.quick && C.div && C.invite && C.poll) && five.length === 5 && sameRow &&
           C.memo?.text === '메모' && C.map?.text === '지도 선택' && /공개 코스/.test(C.course?.text ?? '') && /일행 초대/.test(C.invite?.text ?? '') && /장소 투표/.test(C.poll?.text ?? '') &&
-          C.memo?.bg === 'rgba(0, 0, 0, 0)' && C.map?.bg === 'rgba(0, 0, 0, 0)' && C.course?.bg === 'rgba(0, 0, 0, 0)' &&
+          C.memo?.bg === 'rgb(255, 255, 255)' && C.map?.bg === 'rgb(255, 255, 255)' && C.course?.bg === 'rgb(255, 255, 255)' &&
           C.invite?.bg === C.poll?.bg && C.invite?.bg !== 'rgba(0, 0, 0, 0)' && C.invite?.radius === 9999 && /rgb/.test(C.invite?.shadow ?? '') &&
           (C.div?.h ?? 0) >= 8 && (C.div?.w ?? 0) >= 1 && (C.div?.r ?? 0) <= (C.invite?.l ?? 0) &&
           five.every((b) => b.h >= 30 && b.h <= 36 && b.fs === 12 && b.r <= w) && (C.poll?.r ?? 999) <= w && (C.scrollW ?? 999) <= w,

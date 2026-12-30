@@ -1,4 +1,4 @@
-/** v23.169 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 37탄(무료·웹).
+/** v23.170 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 37탄(무료·웹).
  *   ① 00-home 예시 카드 2장 하단 레이아웃 통일 — 히어로도 목록 카드와 같은 평문 한 줄(12px · 장소 수 바로 뒤 '예시' 배지 · 흰 상자 0) · 두 카드 메타 줄 높이 같음 · 넘침 0
  *   ② 06a 펼침 배너 절차 압축 — 본문 경고 한 문장(1→2→3 0) · guest-warn-login-note 0 · 카드 첫 줄 '게스트 일정은 아래 순서대로 옮겨요' ·
  *      1→2→3 문장은 guest-warn-next 한 곳뿐 · 배너 h ≤ 200 · 누르면 카드 첫 버튼 초점 + 탭바 위 노출(가림 0) · 고아 줄 0
@@ -9,7 +9,7 @@
  *   ⑤ 05b-320 '아래로 더 보기 ▾' — 진짜 버튼(aria-label · aria-controls=pro-terms-accordion · aria-hidden 밖) · 대비 ≥ 4.5 ·
  *      누르면 대화상자가 접이식까지 내려가고 summary 에 초점(activeElement) · Enter 로 펼침 · 환불 문구까지 도달 · 스크롤 끝에서 힌트 사라짐
  *   ⑥ 06 로그아웃 안내 · 06b 1단계 비활성 [계속] 점선 톤(변경 없음 확인)
- *   ⑦ 마이 버전 0.8.169 (v23.169) · pageerror 0
+ *   ⑦ 마이 버전 0.8.170 (v23.170) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23169
  */
@@ -484,7 +484,7 @@ try {
     "⑤-1 05b 320 접힘 견본 — 대화상자 544(12~556) · 비교표 5행 전부 노출 · '계속 무료' 한 줄 노출 · 접이식(견본·가격·결제·환불)은 고정 띠 아래로 가려져 있고(견본: 어디까지 보이는지 = 5행 + 계속 무료까지) '아래로 더 보기 ▾'가 진짜 버튼 · aria-hidden 밖 · aria-label '아래로 더 보기 — 견본·무료 비교·이용 안내 (가격·결제·환불)' · aria-controls=pro-terms-accordion · 대비 ≥ 4.5 · 넘침 0",
     Boolean(P320.dlg) && P320.dlg.h === 544 && P320.dlg.t === 12 && P320.rowsFull === 5 && Boolean(P320.free) &&
       P320.sumHiddenBehindFooter === true && P320.sumVisibleAtTop === false &&
-      P320.hint?.tag === 'BUTTON' && P320.hint?.hiddenAncestor === false && P320.hint?.text === '아래로 더 보기 ▾' && P320.hint?.controls === 'pro-terms-accordion' && /^아래로 더 보기 — 견본·무료 비교·이용 안내 \(가격·결제·환불\)$/.test(P320.hint?.aria ?? '') && (P320.hint?.contrast ?? 0) >= 4.5 && P320.hint?.h >= 18 &&
+      P320.hint?.tag === 'BUTTON' && P320.hint?.hiddenAncestor === false && P320.hint?.text === '견본·환불 안내 펼쳐 보기 ▾' && P320.hint?.controls === 'pro-terms-accordion' && /^견본·환불 안내 펼쳐 보기 — 무료 비교·가격·결제·환불 안내$/.test(P320.hint?.aria ?? '') && (P320.hint?.contrast ?? 0) >= 4.5 && P320.hint?.h >= 18 &&
       (P320.sum?.contrast ?? 0) >= 4.5 && P320.scrollW <= 320 && P320.dlgScroll.sh > P320.dlgScroll.ch,
     `dlg ${JSON.stringify(P320.dlg)} scroll ${JSON.stringify(P320.dlgScroll)} foot ${JSON.stringify(P320.foot)} free ${JSON.stringify(P320.free)} hint ${JSON.stringify(P320.hint)} sum ${JSON.stringify(P320.sum)} visibleTop=${P320.sumVisibleAtTop} hidden=${P320.sumHiddenBehindFooter} rowsFull=${P320.rowsFull} scrollW=${P320.scrollW}`,
   );
@@ -505,8 +505,8 @@ try {
   });
   await shot(p, '06b-paywall-320-jumped');
   record('⑤-2 힌트 버튼 누름 — 대화상자가 접이식까지 내려가 summary 가 고정 띠 위에 완전히 보이고 초점(activeElement=SUMMARY) · 남은 내용이 없어 힌트 사라짐', (AFTERJUMP.top ?? 0) > 0 && AFTERJUMP.activeIsSummary === true && AFTERJUMP.visible === true && AFTERJUMP.hintGone === true, JSON.stringify(AFTERJUMP));
-  /* Enter 로 펼침 — 환불 문구까지 도달 */
-  await p.keyboard.press('Enter').catch(() => undefined);
+  /* v23.170 ② — 힌트 한 번 누르면 이미 펼쳐졌다(자동 펼침). 닫혀 있을 때만 Enter 로 펼친다. */
+  if (!(await p.evaluate(() => Boolean(document.querySelector('[data-testid="pro-terms-accordion"]')?.open)))) await p.keyboard.press('Enter').catch(() => undefined);
   await p.waitForTimeout(900);
   const EXP320 = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
@@ -562,13 +562,13 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.169 (v23.169)'));
-  record('⑦ 마이 버전 0.8.169 (v23.169) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.170 (v23.170)'));
+  record('⑦ 마이 버전 0.8.170 (v23.170) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots, made: MADE, restoredFlow: restored }, null, 1));
-  console.log(`\n==== v23.169 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.170 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

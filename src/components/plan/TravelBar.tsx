@@ -95,6 +95,8 @@ export function TravelBar({
    * (예: 출발 D-20 일정의 6° 구름 조금) 짧은 '현재' 표기를 붙인다.
    */
   const compactWeatherNow = hasForecastRange && (selectedDate ? !dayForecast : startIn > 15);
+  /** v23.170 ④ — 비압축 띠의 '출발 D-N · 예보 밖' 칩과 같은 조건(선택한 날짜가 16일 예보 범위 밖). 슬림 띠에서는 '현재' 자리에 '예보 밖'을 쓴다. */
+  const outOfForecastNote = Boolean(selectedDate && hasForecastRange && !dayForecast);
 
   const changeCurrency = (next: string) => {
     setCurrency(next);
@@ -389,12 +391,11 @@ export function TravelBar({
         </div>
       </div>
       ) : (
-        <div
-          className="mx-4 mb-1 flex items-center overflow-hidden rounded-[14px] border border-[#E9EDF2] bg-white px-2.5 py-1 shadow-card"
+          <div className="mx-4 mb-1 flex items-center overflow-hidden rounded-[14px] border border-[#E9EDF2] bg-white px-2.5 py-1 shadow-card"
           data-testid="travelbar"
           data-compact="1"
         >
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap text-[12px] leading-4" data-testid="travelbar-row">
+          <div className="flex min-w-0 flex-1 items-center gap-1 whitespace-nowrap text-[12px] leading-4" data-testid="travelbar-row">
             {showLocalTime && (
               <span
                 className="flex shrink-0 items-center gap-1 text-ink-soft"
@@ -417,7 +418,11 @@ export function TravelBar({
             >
               {weather ? (
                 <>
-                  {compactWeatherNow && (
+                  {/* v23.170 ④ — 05h 슬림 띠에 '참고'·'예보 밖' 표기 보강(디자인·UI 개편 38탄 · Gemini).
+                      비압축 띠(03d)는 '현재' 라벨 + '출발 D-21 · 예보 밖' 칩 + 환율 '참고' 배지를 보여 주는데,
+                      슬림 띠(05h)만 셋이 빠져 있었다. 좁은 한 줄이라 예보 범위 밖일 때는 '현재' 자리에 같은 뜻의
+                      '예보 밖'을 두고(날씨 설명은 390 에서도 숨김), 환율에는 '참고' 배지를 붙인다. ≤340 은 '예보 밖'을 숨겨 넘침 0. */}
+                  {compactWeatherNow && !outOfForecastNote && (
                     <span
                       className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-faint"
                       data-testid="travelbar-weather-now"
@@ -430,14 +435,23 @@ export function TravelBar({
                   <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
                   {/* v23.157 ② — 360px 슬림 띠에서 '현재' 표기가 더해지면 날씨 상태 문구가 '대체로 …'로 잘렸다
                       (디자인·UI 개편 25탄 · Gemini Pro 2차 360 컷). '현재' 표기가 붙는 예보 범위 밖 일정에서는
-                      ≤380px 에서 상태 문구를 숨겨 '현지 시각 · 현재 ☀️ 6° · 환율'만 한 줄로 깔끔하게 남긴다.
-                      emoji·기온·'현재'는 그대로라 지금 날씨라는 사실은 유지되고, 390px 이상에서는 전문이 그대로 보인다. */}
+                      상태 문구를 숨긴다. v23.170 ④ — '예보 밖'·'참고'가 들어오며 390 에서도 설명을 접는다(전문은 title). */}
                   <span
-                    className={`truncate text-ink-soft ${compactWeatherNow ? 'max-[380px]:hidden' : ''}`}
+                    className={`truncate text-ink-soft ${compactWeatherNow ? 'hidden' : ''}`}
                     data-testid="travelbar-weather-text"
+                    title={dataText(weather.text)}
                   >
                     {dataText(weather.text)}
                   </span>
+                  {outOfForecastNote && (
+                    <span
+                      className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-faint max-[340px]:hidden"
+                      data-testid="travelbar-weather-out"
+                      title={tr('선택한 날짜가 16일 예보 범위 밖이라 지금 이곳 날씨를 보여 줘요', 'That date is beyond the 16-day forecast — showing current weather here')}
+                    >
+                      {tr('예보 밖', 'Out of forecast')}
+                    </span>
+                  )}
                 </>
               ) : stale ? (
                 <span className="flex min-w-0 items-center gap-1" data-testid="travelbar-weather-stale-chip">
@@ -472,7 +486,18 @@ export function TravelBar({
               >
                 <span className="text-ink-faint">{symbol}</span>
                 {rateLabel}
-                {plan.currency !== 'KRW' && <Calculator size={12} className="text-brand" />}
+                {rateBadge && (
+                  <span
+                    className={`rounded-full px-1.5 py-[1px] text-[12px] font-extrabold ${
+                      fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF4E5] text-[#9C5F00]'
+                    }`}
+                    data-testid="travelbar-rate-source"
+                  >
+                    {rateBadge}
+                  </span>
+                )}
+                {/* v23.170 ④ — 390·360 에서는 환율이 눌러서 1초 계산기가 열린다는 계산기 아이콘을 유지(≤359 만 폭 때문에 숨김). */}
+                {plan.currency !== 'KRW' && <Calculator size={12} className="shrink-0 text-brand max-[359px]:hidden" />}
               </button>
             </span>
           </div>

@@ -197,7 +197,7 @@ try {
     });
     record(
       `② ${w}px — 기존 CTA 위계 유지(첫 장소 추가 48px 브랜드 · 게스트 한 줄 · AI 코스 테두리 · 보조 3칩)`,
-      Boolean(cta.add && cta.ai && cta.memo && cta.map && cta.course) && cta.add.bg === 'rgb(23, 95, 214)' && cta.add.h >= 48 && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.h >= 44 && /* v23.75 ③ — 보조 칩은 알약 배경·테두리를 걷어낸 가벼운 글자 칩(투명 배경 · 브랜드 아닌 ink-soft). */ cta.memo.bg === 'rgba(0, 0, 0, 0)' && cta.memo.color === 'rgb(78, 89, 104)' && Math.abs(cta.memo.top - cta.course.top) <= 1 && Math.abs(cta.memo.top - cta.invite.top) <= 1 && (cta.flow?.bottom ?? 9999) <= cta.add.top && cta.scrollW <= w,
+      Boolean(cta.add && cta.ai && cta.memo && cta.map && cta.course) && cta.add.bg === 'rgb(23, 95, 214)' && cta.add.h >= 48 && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.h >= 44 && /* v23.75 ③ — 보조 칩은 알약 배경·테두리를 걷어낸 가벼운 글자 칩(투명 배경 · 브랜드 아닌 ink-soft). */ cta.memo.bg === 'rgb(255, 255, 255)' && cta.memo.color === 'rgb(78, 89, 104)' && Math.abs(cta.memo.top - cta.course.top) <= 1 && Math.abs(cta.memo.top - cta.invite.top) <= 1 && (cta.flow?.bottom ?? 9999) <= cta.add.top && cta.scrollW <= w,
       `장소 ${cta.add?.w}×${cta.add?.h} · AI ${cta.ai?.w}×${cta.ai?.h} · 보조 ${cta.memo?.h}px · 넘침 ${cta.scrollW}`,
     );
     record(
@@ -354,7 +354,7 @@ try {
     };
   });
   record(
-    "③ 백업 확인 뒤 첫 단계가 '1 백업 파일 저장됨' · 진행 막대 첫 칸 완료 초록(rgb(46, 158, 107) · v23.169 ② 완료=초록)",
+    "③ 백업 확인 뒤 첫 단계가 '1 백업 파일 저장됨' · 진행 막대 첫 칸 완료 초록(rgb(46, 158, 107) · v23.170 ② 완료=초록)",
     sheet2.dlg && /1 백업 파일 저장됨/.test(sheet2.text ?? '') && /2 로그인 → 3단계 3 복원/.test(sheet2.text ?? '') && (sheet2.h ?? 99) <= 26 && sheet2.barColor === 'rgb(46, 158, 107)',
     sheet2.dlg ? `"${sheet2.text}" h=${sheet2.h} bar=${sheet2.barColor}` : '시트 없음',
   );
