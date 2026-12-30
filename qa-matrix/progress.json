@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-30T11:55:00.000Z",
- "version": "0.8.170 (v23.170)",
+ "updated_at": "2026-12-30T14:40:00.000Z",
+ "version": "0.8.171 (v23.171)",
  "total": 23441,
  "completed": 23441,
  "passed": 23365,
@@ -7923,6 +7923,89 @@
   "remaining": {
    "round17_unit": 437,
    "a10_round28": "신규 착수(27라운드 완주) — 차기 v23.171 후보"
+  }
+ },
+ "note_v23171": {
+  "version": "0.8.171 (v23.171)",
+  "at": "2026-12-30T14:40:00.000Z",
+  "summary": "v23.171 디자인·UI 개편 39탄 — ① 홈 지역명 배치 통일(히어로·목록 모두 날짜 줄은 날짜만 '1.2 (토)', 목적지는 메타 줄 맨 앞 핀 없는 font-semibold + 가운뎃점 '·'(aria-hidden) + 파란 MapPin 11px '장소 N곳' + 예시 배지 → '성수동 · 📍 장소 3곳 예시' / '오사카 · 📍 장소 6곳 예시' · 390/360 한 줄 h18 · 320 허용 · 히어로 카드 h154 유지) ② 05h 슬림 띠 '5° · 예보 밖' 가운뎃점(≤340 숨김) + 계산기 13px brand-700 #1655BA sw 2.25(5.77→6.90:1) ③ 05b 앞점(●) 390·360·320 모두 표시(360 한 줄 278px·여백 7/6 · 320 두 줄) + 320 힌트 py-[3px](h18→22) · after:-top-[7px] 히트 29px(푸터 경계까지 · 본문 침범 0 · CTA 간격 2px) ④ 05b 4번 불릿 플랫폼 3개 굵은 강조 + '결제로 결제하고' 중복 제거('안드로이드는 Google Play에서, 아이폰 앱은 App Store에서 결제와 환불을 처리해요. 웹은 웹에서 결제하고 환불은 고객센터로 요청해요.' · EN 동일 · FAQ 한국어·영어 동일 결 · 12불릿 5/5/2 · 390 h447/320 li4 68px) ⑤ 06a 구분선 '또는 · Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요' ⑥ 교차리뷰(gemini-3.8-flash 503×2 → 3.5-flash-lite 폴백 13.1s STOP 2,507자) 채택 2(힌트 히트 푸터 경계 7px로 축소 · EN FAQ 통일) · 오탐/기각 3 ⑦ 구계약 갱신(단위 137종 · 화면 135종 · 버전 리터럴 196파일 + 이스케이프 20파일) · v23171 unit 6/6 · check 14/14 · live 21/21 신규",
+  "unit_round17": {
+   "batch": "r17b12",
+   "size": 437,
+   "passed": 437,
+   "failed": 0,
+   "seed": "0x17a12",
+   "cumulative": "22,437/22,437 (100% 완주 · 잔여 0)",
+   "chunks": [
+    "round17b12-c1.json",
+    "round17b12-c2.json"
+   ],
+   "axes": {
+    "A01": 70,
+    "A02": 28,
+    "A03": 26,
+    "A04": 4,
+    "A05": 131,
+    "A06": 38,
+    "A07": 23,
+    "A08": 15,
+    "A09": 19,
+    "A11": 8,
+    "A12": 9,
+    "A13": 66
+   }
+  },
+  "a10_round28": {
+   "batch": "r28b1",
+   "size": 180,
+   "passed": 180,
+   "failed": 0,
+   "seed": "0x28a1",
+   "cumulative": "28라운드 180/1,004 (새 라운드 착수 · rls 125·rpc 26·limit 29)",
+   "files": [
+    "a10-r28b1-c1.json",
+    "a10-r28b1-c2.json"
+   ],
+   "accounts_cleanup": "게스트 3개 생성(c1) → c2 재사용 → 종료 시 delete_my_account 204×3 → auth.users 7 (보호 7/7) · verify:accounts --sweep"
+  },
+  "checks": {
+   "v23171:unit": "6/6",
+   "verify:v23171": "14/14 (화면)",
+   "v23171-live-shots": "21/21 (게스트 204)",
+   "screen_regression": "135/135",
+   "unit_regression": "137종 실패 0",
+   "verify:ui": "42/0",
+   "verify:qa": "49/0",
+   "verify:pages": "44/0",
+   "verify:invite": "47/47",
+   "verify:v2334": "13/13",
+   "verify:directions": "26/26",
+   "directions:live": "17/17 (게스트 204)"
+  },
+  "external_eval": {
+   "gemini": 7.9,
+   "gpt6_luna": 7.5,
+   "haiku55": 6.9,
+   "weighted": 7.34,
+   "simple": 7.43,
+   "prev_weighted": 7.36,
+   "gap_to_95": -2.16
+  },
+  "cross_review": {
+   "model": "gemini-3.8-flash 503×2 → gemini-3.5-flash-lite 폴백 (13.1s · STOP · 2,507자)",
+   "findings": "채택 2건 — 320 힌트 히트 확장을 푸터 경계 7px(after:-top-[7px] → 히트 29px)로 축소해 스크롤 본문 침범 0 · EN FAQ 환불 답변 한국어와 통일. 오탐/기각 3건 — TravelBar 가운뎃점 간격 넘침(실측 390/360 한 줄 cw=sw) · aria-label 중복 낭독(기존 계약 그대로) · 4번 불릿 JSX 공백(렌더 문장 실측 일치)"
+  },
+  "deploy": {
+   "source": "d6a6b1d",
+   "vercel": "assets/index-NfhmCdUo.js",
+   "pages": "assets/index-D2IxxgZa.js",
+   "sw": "moaplan-v23.171"
+  },
+  "eval_note": "20장 = 라이브 19 + 데모 보조 04d 1(RAW v23171-live/raw · 1x v23171-live-1x · JPEG v23171-live-1x-jpg) · Gemini 7.9(+0.1 · 이미지 20장 1차 10→2차 10 · 대화 08b42732397b76b2) · GPT-6 Luna 7.5(−0.4 · PDF 262KB · duck.ai 1a772951) · Haiku 5.5 6.9(+0.3 · PDF · duck.ai 2ff97be9) → 공식 가중 7.34(−0.02) · 단순 7.43(0.00) · 목표까지 −2.16 · 그대로 기록(재시도 없음)",
+  "honest": "Google Maps 데모 키 일일 한도 소진(verify:ui 5·verify:qa 4회 'Maps Demo Key limit reached' → OSM 폴백) · Open-Meteo(5° ⛅)·open.er-api(¥100 = 818.35원) 정상 · verify:ui 에서 open.er-api KRW 1회 ERR_ABORTED(그 테스트 시점) · Gemini 코드리뷰 3.8-flash 503 폴백 · Gemini 웹 1차 메시지를 1,264자로 줄여 보내 ③까지 전달 → 자체 5영역 7.845 응답 → 이어진 652자로 ④⑤·[1차 요청] 전달 → 5항목 1차 7.8 확정 → 2차 10장 733자로 최종 7.9 · GPT-6 Luna 항목 합 37.2÷5=7.44 인데 모델 최종 표기 7.5 — 제시값 그대로 기록 · 04d 는 데모 빌드 보조 컷",
+  "remaining": {
+   "unit_round17": "완주 22,437/22,437 (100%)",
+   "a10_round28": "180/1,004 — 28라운드 계속(잔여 824) · 차기 v23.172 후보"
   }
  }
 }
