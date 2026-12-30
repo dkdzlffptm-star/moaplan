@@ -113,6 +113,7 @@ check("③ 용어·숫자 — '길찾기' 통일(길 찾기 0) · 홈 '장소 N�
   ok(straightDistanceText(0.449) === '450m' && straightDistanceText(0.300) === '300m', `구간 반올림 ${straightDistanceText(0.449)} / ${straightDistanceText(0.300)}`);
   ok(distanceLabel(0.753).startsWith('직선 약 750m'), `distanceLabel ${distanceLabel(0.753)}`);
   ok(straightDistanceText(2.34) === '2.3km' && straightDistanceText(0.0499) === '50m', `km/100m 미만 ${straightDistanceText(2.34)} / ${straightDistanceText(0.0499)}`);
+  ok(straightDistanceText(0.995) === '1.0km' && straightDistanceText(0.999) === '1.0km' && straightDistanceText(0.994) === '990m', `1km 경계 반올림 ${straightDistanceText(0.995)} / ${straightDistanceText(0.994)}`);
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/straightDistanceText\(totalKm\)/.test(rm) && (rm.match(/straightDistanceText\(totalKm\)/g) ?? []).length === 2, 'RouteMap 이 합계를 straightDistanceText 로 두 곳(aria·글자)에서 쓰지 않는다');
   ok(!/Math\.round\(totalKm \* 1000\)/.test(rm), 'RouteMap 에 옛 1m 반올림이 남았다');

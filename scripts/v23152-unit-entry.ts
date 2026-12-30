@@ -113,7 +113,7 @@ check("③ 접근성 — 게스트 단계 배지 '1/2' 저대비(흰 글자 on �
      칩의 현재 단계(흰 바탕 + 브랜드 글자 + 브랜드 링)와 완료 단계(흰 바탕 + ink + 회색 링) 대비를 확인한다. */
   ok(/bg-white text-brand ring-2 ring-brand/.test(gs) && /bg-white text-ink ring-1 ring-\[#8B95A1\]/.test(gs), 'GuestSaveSheet 단계 칩(1/2) 대비 규격이 바뀌었다');
   ok(!/bg-\[#F2F4F6\] px-1 text-\[12px\] font-black/.test(gs), 'GuestSaveSheet 경로 2/2 배지가 남았다(v23.168 02)');
-  ok(ss.includes('rounded-xl bg-white px-2 text-center text-[12.5px] font-bold leading-snug text-[#7A5A12] ring-1 ring-[#F3D9A4]'), 'SettingsScreen 배너 보조 버튼이 흰 바탕 + 앰버 글씨(대비 5.6:1)가 아니다');
+  ok(ss.includes('rounded-xl bg-white px-2 py-1.5 text-center text-[12.5px] font-bold leading-snug text-[#7A5A12] ring-1 ring-[#F3D9A4]'), 'SettingsScreen 배너 보조 버튼이 흰 바탕 + 앰버 글씨(대비 5.6:1)가 아니다');
   const chk = read('scripts/v23152-check.mjs');
   ok(chk.includes('function a11yAudit()') && chk.includes('unnamed.length === 0') && chk.includes('imgNoAlt === 0') && chk.includes('lowContrastCount === 0'), '화면 검사에 접근성 자동 점검이 없다');
   ok(chk.includes('a11yOk(payA11y)') && chk.includes('a11yOk(mapA11y)') && chk.includes('a11yOk(homeA11y)') && chk.includes('a11yOk(sheetA11y)'), '화면 검사가 페이월·지도·홈·저장 시트 접근성 점검을 다 하지 않는다');

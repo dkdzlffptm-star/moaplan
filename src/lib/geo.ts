@@ -103,7 +103,10 @@ export function straightDistanceText(km: number): string {
   if (!Number.isFinite(km) || km <= 0) return '0m';
   if (km < 1) {
     const meters = km * 1000;
-    return `${meters < 100 ? Math.round(meters) : Math.round(meters / 10) * 10}m`;
+    const rounded = meters < 100 ? Math.round(meters) : Math.round(meters / 10) * 10;
+    /* v23.168 교차리뷰 반영 — 0.995~0.999km 는 10m 반올림하면 1000m 가 된다(1.000km 는 '1.0km'). 1000m 대신 '1.0km' 로 승격. */
+    if (rounded >= 1000) return '1.0km';
+    return `${rounded}m`;
   }
   return `${km.toFixed(1)}km`;
 }

@@ -725,7 +725,7 @@ export function SettingsScreen({
                   card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   card?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
                 }}
-                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 break-keep rounded-xl bg-white px-2 text-center text-[12.5px] font-bold leading-snug text-[#7A5A12] ring-1 ring-[#F3D9A4] active:bg-[#FFFDF7]"
+                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 break-keep rounded-xl bg-white px-2 py-1.5 text-center text-[12.5px] font-bold leading-snug text-[#7A5A12] ring-1 ring-[#F3D9A4] active:bg-[#FFFDF7]"
                 data-testid="guest-warn-next"
               >
                 <ArrowDown size={14} className="shrink-0" aria-hidden="true" />
