@@ -391,18 +391,20 @@ export function TravelBar({
         </div>
       </div>
       ) : (
-          <div className="mx-4 mb-1 flex items-center overflow-hidden rounded-[14px] border border-[#E9EDF2] bg-white px-2.5 py-1 shadow-card"
+          <div className="mx-4 mb-1 flex items-center overflow-hidden rounded-[14px] border border-[#E9EDF2] bg-white px-2 py-1 shadow-card"
           data-testid="travelbar"
           data-compact="1"
         >
-          <div className="flex min-w-0 flex-1 items-center gap-1 whitespace-nowrap text-[12px] leading-4" data-testid="travelbar-row">
+          {/* v23.172 ② — '현재' 표기를 예보 범위 밖 일정에도 되살리면서(아래) 360px 한 줄에 여백을 만들기 위해
+              슬림 띠 안쪽 간격만 촘촘하게 조정(px 2.5→2 · gap 1→0.5 · 참고 배지 px 1.5→1 · ≤380 시계 아이콘 숨김). */}
+          <div className="flex min-w-0 flex-1 items-center gap-x-0.5 whitespace-nowrap text-[12px] leading-4" data-testid="travelbar-row">
             {showLocalTime && (
               <span
-                className="flex shrink-0 items-center gap-1 text-ink-soft"
+                className="flex shrink-0 items-center gap-0.5 text-ink-soft"
                 data-testid="plan-local-time"
                 title={`${planTz} · ${cityLabel} · ${offsetDiffLabel(planTz, getLang(), clock)}`}
               >
-                <Clock size={11} className="shrink-0 text-brand" />
+                <Clock size={11} className="shrink-0 text-brand max-[380px]:hidden" />
                 <span className="whitespace-nowrap font-extrabold text-ink" data-testid="plan-local-time-value">
                   {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
                 </span>
@@ -414,24 +416,25 @@ export function TravelBar({
               disabled={!onPickDestination}
               aria-label={tr('목적지 선택·변경', 'Choose or change destination')}
               data-testid="travelbar-destination"
-              className="flex min-w-0 shrink items-center gap-1 overflow-hidden text-[12px] text-left disabled:cursor-default"
+              className="flex min-w-0 shrink items-center gap-x-0.5 overflow-hidden text-[12px] text-left disabled:cursor-default"
             >
               {weather ? (
                 <>
                   {/* v23.170 ④ — 05h 슬림 띠에 '참고'·'예보 밖' 표기 보강(디자인·UI 개편 38탄 · Gemini).
                       비압축 띠(03d)는 '현재' 라벨 + '출발 D-21 · 예보 밖' 칩 + 환율 '참고' 배지를 보여 주는데,
-                      슬림 띠(05h)만 셋이 빠져 있었다. 좁은 한 줄이라 예보 범위 밖일 때는 '현재' 자리에 같은 뜻의
-                      '예보 밖'을 두고(날씨 설명은 390 에서도 숨김), 환율에는 '참고' 배지를 붙인다. ≤340 은 '예보 밖'을 숨겨 넘침 0. */}
-                  {compactWeatherNow && !outOfForecastNote && (
+                      슬림 띠(05h)만 셋이 빠져 있었다.
+                      v23.172 ② — 예보 범위 밖에서 '현재' 자리에 '예보 밖'을 쓴 탓에 '현재' 표기가 사라졌다(Gemini: 05h '현재' 부재).
+                      이제 범위 밖에서도 '현재'(지금 날씨)를 함께 보여 주고 '· 예보 밖'(그날 예보가 아니라 범위 밖)은 그대로 둔다. */}
+                  {compactWeatherNow && (
                     <span
-                      className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-faint"
+                      className="shrink-0 whitespace-nowrap text-[12px] font-bold leading-4 text-ink-faint"
                       data-testid="travelbar-weather-now"
                       title={tr('예보가 아니라 지금 이곳 날씨예요', 'Current weather here — not a forecast for that day')}
                     >
                       {tr('현재', 'Now')}
                     </span>
                   )}
-                  <span className="shrink-0 text-[13px]">{weather.emoji}</span>
+                  <span className="shrink-0 text-[12px]">{weather.emoji}</span>
                   <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
                   {/* v23.157 ② — 360px 슬림 띠에서 '현재' 표기가 더해지면 날씨 상태 문구가 '대체로 …'로 잘렸다
                       (디자인·UI 개편 25탄 · Gemini Pro 2차 360 컷). '현재' 표기가 붙는 예보 범위 밖 일정에서는
@@ -481,7 +484,7 @@ export function TravelBar({
               <button
                 type="button"
                 onClick={() => (plan.currency === 'KRW' ? setOpen(true) : setFxOpen(true))}
-                className="flex min-h-[24px] items-center gap-1 whitespace-nowrap text-[12px] font-semibold text-ink-soft active:opacity-70"
+                className="flex min-h-[24px] items-center gap-x-0.5 whitespace-nowrap text-[12px] font-semibold text-ink-soft active:opacity-70"
                 data-testid="travelbar-rate"
                 aria-label={
                   plan.currency === 'KRW'
@@ -493,7 +496,7 @@ export function TravelBar({
                 {rateLabel}
                 {rateBadge && (
                   <span
-                    className={`rounded-full px-1.5 py-[1px] text-[12px] font-extrabold ${
+                    className={`rounded-full px-1 py-[1px] text-[12px] font-extrabold ${
                       fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF4E5] text-[#9C5F00]'
                     }`}
                     data-testid="travelbar-rate-source"

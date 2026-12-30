@@ -300,7 +300,14 @@ export function planDestinationLabel(
 ): string {
   const raw = (plan?.destination ?? '').trim();
   if (!raw) return '';
-  if (getLang() !== 'en') return raw;
+  /* v23.172 ④ — 한국어 화면도 나라 접두어를 다듬어 도시명만 쓴다('일본 오사카' → '오사카').
+     홈 카드(00-home·04d 의 '오사카')와 새 일정 카드(04b 의 '일본 오사카')가 섞여 보이던 것을 맞춘다
+     (Gemini: 오사카/일본 오사카 접두어 정규화). 사전에 없거나 나라 전체(국가 단위)면 저장값 그대로. */
+  if (getLang() !== 'en') {
+    const knownKo = findDestination(raw);
+    if (knownKo && knownKo.city && !knownKo.countryLevel && knownKo.city !== raw) return knownKo.city;
+    return raw;
+  }
   const meta = plan?.destination_meta ?? null;
   const known = findDestination(raw);
   const cityEn = (meta?.cityEn ?? '').trim() || known?.cityEn?.trim() || '';

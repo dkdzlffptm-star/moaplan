@@ -1,5 +1,5 @@
 /**
- * v23.171 단위 검증 — 디자인·UI 개편 38탄 (무료·웹 범위 · 정기 회차).
+ * v23.172 단위 검증 — 디자인·UI 개편 38탄 (무료·웹 범위 · 정기 회차).
  *   ① 05b '청약철회 7일' 불릿에 스토어 환불 정책 우선 단서(한국·영문) · 불릿 12(5/5/2) 유지 · FAQ 3경로 유지.
  *   ② 05b-320 '견본·환불 안내 펼쳐 보기 ▾' 힌트 — 누르면 접이식을 바로 펼침(d.open=true) · 스티키 헤더 높이만큼
  *      스크롤 보정(onAccordionToggle) · 펼쳐진 동안 힌트 감춤(termsOpen) · 문구·aria 구체화.
@@ -7,7 +7,7 @@
  *      (04b 두 줄 겹침 해소) · CalendarPlus 는 장소 수에 쓰지 않는다.
  *   ④ 05h 슬림 띠 — 환율 '참고' 배지 · 예보 범위 밖이면 '예보 밖'(travelbar-weather-out · ≤340 숨김) · 설명은 숨김(전문 title).
  *   ⑤ 03d 하단 유틸리티 위계 — 메모·지도 선택·공개 코스는 흰 바탕·회색 테두리 알약 · 추천 랜드마크 칩은 흰 바탕+브랜드 테두리.
- *   ⑥ 버전 0.8.171 (v23.171) · SW moaplan-v23.171 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑥ 버전 0.8.172 (v23.172) · SW moaplan-v23.172 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23170:unit
  */
@@ -88,8 +88,8 @@ check('③ 장소 수 아이콘 통일 — 목록 카드도 파란 MapPin(aria-h
   const heroSubAt = hs.indexOf('data-testid="home-hero-sub"');
   const heroSub = hs.slice(heroSubAt, heroSubAt + 300);
   ok(!/MapPin/.test(heroSub), '히어로 날짜 줄에 파란 핀이 남았다');
-  /* v23.171 ① 계약 갱신 — 목적지는 히어로 메타 줄 맨 앞으로(날짜 줄에는 없다) */
-  ok(!/destination/i.test(heroSub), '히어로 날짜 줄에 목적지가 남았다(v23.171: 메타 줄로 이동)');
+  /* v23.172 ① 계약 갱신 — 목적지는 히어로 메타 줄 맨 앞으로(날짜 줄에는 없다) */
+  ok(!/destination/i.test(heroSub), '히어로 날짜 줄에 목적지가 남았다(v23.172: 메타 줄로 이동)');
   const heroFootAt = hs.indexOf('mr-[100px] flex flex-wrap');
   const heroFoot = hs.slice(heroFootAt, heroFootAt + 1700);
   ok(heroFoot.includes('data-testid="home-hero-destination"'), '히어로 메타 줄에 목적지 span 이 없다');
@@ -138,14 +138,14 @@ check('⑤ 03d 하단 유틸리티 위계 — 메모·지도 선택·공개 코�
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.171 (v23.171) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.172 (v23.172) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.171' && pkg.version === '0.8.171', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.172' && pkg.version === '0.8.172', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23170:unit'] === 'string', 'verify:v23170:unit 미등록');
   ok(typeof scripts['verify:v23170'] === 'string', 'verify:v23170 미등록');
@@ -155,5 +155,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.171 (v23.171) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.171 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.172 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

@@ -6,6 +6,8 @@ import { currentEntitlement, getProInfo, PRO_PASS_DAYS, PRO_TRIAL_DAYS, restoreE
 import { db, dataMode } from '../services/db';
 import { useTranslate } from '../lib/i18n';
 import { formatShort, localISODate } from '../lib/date';
+import { copyText } from '../lib/format';
+import { LegalModal } from './LegalModal';
 import { SamplePreviewSheet } from './plan/SamplePreviewSheet';
 
 interface PlanOption {
@@ -48,6 +50,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   const [selected, setSelected] = useState('team');
   /* v23.71 ① — 무료 사용자가 팀 패스 결과물(정산 PDF·오프라인 팩) 모양을 먼저 볼 수 있게 샘플 미리보기 모달 */
   const [sampleOpen, setSampleOpen] = useState<'report' | 'offline' | null>(null);
+  /** v23.172 ③ — 05b 안에서 이용약관·개인정보 처리방침으로 바로 열 수 있는 직링크(안내 접이식 안). */
+  const [legalDoc, setLegalDoc] = useState<'privacy' | 'terms' | null>(null);
   const toast = useToast();
   const tr = useTranslate();
   const pro = usePro();
@@ -186,7 +190,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   };
 
   return (
-    <Modal open={open} onClose={onClose} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')} dialogClassName="max-[340px]:max-h-[calc(100dvh-24px)]">
+    <Modal open={open} onClose={onClose} dismissable={legalDoc === null} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')} dialogClassName="max-[340px]:max-h-[calc(100dvh-24px)]">
       {/* v23.163 ② — 헤더 sticky(-top-5·-mx-5·-mt-5 + pt-5 로 대화상자 p-5 를 그대로 상쇄 → 높이·여백 변화 0).
           스크롤 컨테이너의 sticky 기준은 패딩 박스 안쪽이라 -top-5 여야 대화상자 맨 위(패딩 띠까지) 덮는다.
           약관 펼침 자동 스크롤 뒤에도 닫기(X)가 대화상자 안에 남는다. */}
@@ -471,10 +475,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             </p>
             {/* v23.150 ① — '계속 무료' 네 가지를 격자 아래 한 줄로(이전에는 접힌 비교 예시 카드 안에만 있었다). */}
             {/* v23.164 ② — 320px 말줄임에서 'N빵 정산'이 잘렸다 — 문구를 압축해 390·360·320 모두 한 줄 전체로 보이게 한다. */}
+            {/* v23.172 ③ — Gemini: 계속 무료 목록에 장소 투표·준비물이 빠졌다. 여섯 가지로 다시 엮고(
+                라이브·공유·투표·준비물·지도·N빵 정산) 320 175px 안에 들어가게 자간을 살짝 졸인다(tracking -0.02em · 실측 171.7px). */}
             <p className="mt-1 flex items-center gap-1 border-t border-[#EEF1F5] pt-1 text-[12px] leading-4" data-testid="pro-pass-free-box">
               <span className="shrink-0 font-extrabold text-[#12724B]">{tr('계속 무료', 'Always free')}</span>
-              <span className="min-w-0 truncate font-semibold text-ink-soft">
-                {tr('약속 라이브·공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')}
+              <span className="min-w-0 truncate font-semibold tracking-[-0.02em] text-ink-soft">
+                {tr('라이브·공유·투표·준비물·지도·N빵 정산', 'Live status·sharing·voting·checklist·map·splitting')}
               </span>
             </p>
           </div>
@@ -533,6 +539,52 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                   'Free caps count on this device · per-item limits above.',
                 )}
               </p>
+              {/* v23.172 ③ — 3,900원 1회 · 최대 10명에 AI·영수증·포토북 '무제한'을 붙임한 데 대한 공정 사용 기준 고지(Gemini). */}
+              {/* 공정 사용 고지는 문단(<p>)이 아니라 div — pro-free-note 의 '문단 1개' 계약(v2346)을 지키면서 문구는 그대로 보인다. */}
+              <div className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="pro-fair-use">
+                {tr(
+                  "'무제한'은 한 사람이 직접 쓰는 공정 사용 기준 안에서 제공돼요 · 자동화·대량 사용은 제한될 수 있어요",
+                  "'Unlimited' is subject to fair use for one person · automation or bulk use may be limited",
+                )}
+              </div>
+            </div>
+            {/* v23.172 ③ — 05b 안에서 고객센터·이용약관·개인정보 처리방침으로 바로 가는 직링크(Gemini: 05b 내부 직링크 부재). */}
+            <div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-[12px] font-bold text-brand-700" data-testid="pro-legal-links">
+              <button
+                type="button"
+                onClick={() => setLegalDoc('terms')}
+                className="relative inline-flex h-[28px] shrink-0 items-center whitespace-nowrap rounded-lg px-1 underline decoration-[#7FB0F5] decoration-1 underline-offset-2 after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50"
+                data-testid="pro-link-terms"
+                aria-label={tr('이용약관 열기', 'Open the terms')}
+              >
+                {tr('이용약관', 'Terms')}
+              </button>
+              <span aria-hidden="true" className="text-ink-faint">·</span>
+              <button
+                type="button"
+                onClick={() => setLegalDoc('privacy')}
+                className="relative inline-flex h-[28px] shrink-0 items-center whitespace-nowrap rounded-lg px-1 underline decoration-[#7FB0F5] decoration-1 underline-offset-2 after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50"
+                data-testid="pro-link-privacy"
+                aria-label={tr('개인정보 처리방침 열기', 'Open the privacy policy')}
+              >
+                {tr('개인정보 처리방침', 'Privacy')}
+              </button>
+              <span aria-hidden="true" className="text-ink-faint">·</span>
+              <button
+                type="button"
+                onClick={async () => {
+                  const ok = await copyText('dkdzlffptm@gmail.com');
+                  toast.show(
+                    ok ? tr('고객센터 이메일을 복사했어요. 메일 앱에서 붙여넣어 주세요.', 'Support email copied. Paste it into your mail app.') : tr('복사하지 못했어요.', "Couldn't copy."),
+                    ok ? 'success' : 'error',
+                  );
+                }}
+                className="relative inline-flex h-[28px] shrink-0 items-center whitespace-nowrap rounded-lg px-1 underline decoration-[#7FB0F5] decoration-1 underline-offset-2 after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50"
+                data-testid="pro-link-support"
+                aria-label={tr('고객센터 이메일 복사', 'Copy the support email')}
+              >
+                {tr('고객센터', 'Support')}
+              </button>
             </div>
             <div data-testid="pro-pass-example">
               <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-pass-paid-box">
@@ -613,6 +665,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {tr('견본·환불 안내 펼쳐 보기', 'Open samples & refunds')} <span aria-hidden="true">▾</span>
             </button>
           </div>
+        )}
+        {/* v23.172 ③ — 힌트로 펼친 뒤(= 05b-320-expanded)에도 아래로 더 내려갈 내용이 남았음을 알려 준다(Gemini: 하단 스크롤 단서 부재).
+            누를 수 있는 버튼이 아니라 한 줄 안내(장식)이고, 끝까지 내리면 hasMoreBelow 가 꺼져 스스로 사라진다. */}
+        {hasMoreBelow && hintJumped && (
+          <p
+            aria-hidden="true"
+            className="-mt-0.5 mb-1 flex items-center justify-center gap-0.5 text-[12px] font-semibold leading-4 text-ink-faint"
+            data-testid="pro-scroll-more"
+          >
+            {tr('아래로 더 내려가요', 'More below')} <span>▾</span>
+          </p>
         )}
         {!pro && (
           <button
@@ -721,6 +784,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         onClose={() => setSampleOpen(null)}
         onTryPass={startTrial}
       />
+      {/* v23.172 ③ — 05b 안의 이용약관·개인정보 직링크가 여는 법적 문서 모달. */}
+      <LegalModal open={legalDoc !== null} docId={legalDoc ?? 'terms'} onClose={() => setLegalDoc(null)} />
     </Modal>
   );
 }

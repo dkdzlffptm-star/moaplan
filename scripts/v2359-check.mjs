@@ -123,7 +123,7 @@ try {
     record(
       `① ${w}px — 팀 패스 효용 한 줄(무료로 충분 / 정산에 필요)이 경계 카드 위에 보인다`,
       /* v23.150 ① 계약 갱신 — '계속 무료'는 혜택 격자 아래 한 줄(pro-pass-free-box, 보임), '마지막 날 정산'은 접이식 상세 안으로. */
-      Boolean(pay.free) && (pay.free?.h ?? 0) > 0 && /계속 무료/.test(pay.free?.text ?? '') && /약속 라이브/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') && /마지막 날 정산/.test(pay.example?.text ?? '') && /총무/.test(pay.example?.text ?? '') && (pay.free?.bottom ?? 9999) <= (pay.unlocks?.bottom ?? 0) + 1 && pay.money === 1,
+      Boolean(pay.free) && (pay.free?.h ?? 0) > 0 && /계속 무료/.test(pay.free?.text ?? '') && /라이브/.test(pay.free?.text ?? '') && /투표/.test(pay.free?.text ?? '') && /준비물/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') && /마지막 날 정산/.test(pay.example?.text ?? '') && /총무/.test(pay.example?.text ?? '') && (pay.free?.bottom ?? 9999) <= (pay.unlocks?.bottom ?? 0) + 1 && pay.money === 1,
       pay.example ? `h=${pay.example.h} fs=${pay.example.fs} · ${pay.example.text.slice(0, 80)}` : '없음',
     );
     record(
@@ -133,7 +133,7 @@ try {
     );
     record(
       `② ${w}px — 3,900원 1회 · 중복 비교표 없음(v23.84 ④) · 경계 4+5 유지`,
-      pay.money === 1 && pay.compareOpen === null && /약속 라이브/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') && /포토북/.test(pay.unlocks?.text ?? '') && /30장 → 무제한/.test(pay.unlocks?.text ?? ''),
+      pay.money === 1 && pay.compareOpen === null && /라이브/.test(pay.free?.text ?? '') && /투표/.test(pay.free?.text ?? '') && /준비물/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') && /포토북/.test(pay.unlocks?.text ?? '') && /30장 → 무제한/.test(pay.unlocks?.text ?? ''),
       `금액 ${pay.money}곳 · 접힘 open=${pay.compareOpen}`,
     );
     await shot(p, w === 390 ? '01-paywall-example' : '02-paywall-example-360');

@@ -1206,9 +1206,9 @@ try {
         P.note?.text .startsWith('누르면 바로 켜져요') && !/출시 후/.test(P.note?.text ?? '') && (P.note?.h ?? 99) <= 24 && P.note?.fs === 12.5 &&
         P.countLaunchOne === 1 && P.hasDupNote === false &&
         P.chip?.text === '실결제·자동 전환 없음' && (P.chip?.top ?? -1) >= (P.cta?.bottom ?? 9999) - 1 && (P.chip?.top ?? 9999) - (P.cta?.bottom ?? 0) <= 40 && /* v23.126 ② — CTA 바로 아래 '실제 결제 없음 — 30일 뒤 …' 한 줄(+17px)이 칩 위에 들어가 24→40 */
-        P.cells.length === 2 && /* v23.171 ③ 계약 갱신 — 포토북 칸도 다른 칸과 같은 두 줄 칸(라벨 위/값 아래 · 1열과 같은 왼끝·오른끝 · 가운데 정렬 아님). */ P.cells[0].text === '포토북 사진 담기' && P.cells[1].text === '30장 → 무제한' && P.lastBox?.h === 23 && P.lastBox?.radius === 0 && P.lastBox?.bg === 'rgba(0, 0, 0, 0)' && P.lastBox?.w > (P.col[0]?.w ?? 0) &&
+        P.cells.length === 2 && /* v23.172 ③ 계약 갱신 — 포토북 칸도 다른 칸과 같은 두 줄 칸(라벨 위/값 아래 · 1열과 같은 왼끝·오른끝 · 가운데 정렬 아님). */ P.cells[0].text === '포토북 사진 담기' && P.cells[1].text === '30장 → 무제한' && P.lastBox?.h === 23 && P.lastBox?.radius === 0 && P.lastBox?.bg === 'rgba(0, 0, 0, 0)' && P.lastBox?.w > (P.col[0]?.w ?? 0) &&
         P.lastText === '포토북 사진 담기 30장 → 무제한' && P.inner.length === 3 && P.inner[0].t === '포토북 사진 담기' && P.inner[1].t === '30장 →' && P.inner[2].t === '무제한' &&
-        /* v23.171 ② — 5째 칸 가운데 정렬: 라벨·값 묶음이 전폭 행 가운데(좌우 빈 칸 대칭)이고 값 끝이 오른끝에 붙지 않는다. */ (P.inner[1].left ?? 0) > (P.inner[0].right ?? 0) && Math.abs(((P.cells[0]?.left ?? 0) - (P.lastBox?.left ?? 0)) - ((P.lastBox?.right ?? 0) - (P.cells[1]?.right ?? 0))) <= 3 && (P.cells[0]?.left ?? 0) - (P.lastBox?.left ?? 0) >= 20 &&
+        /* v23.172 ② — 5째 칸 가운데 정렬: 라벨·값 묶음이 전폭 행 가운데(좌우 빈 칸 대칭)이고 값 끝이 오른끝에 붙지 않는다. */ (P.inner[1].left ?? 0) > (P.inner[0].right ?? 0) && Math.abs(((P.cells[0]?.left ?? 0) - (P.lastBox?.left ?? 0)) - ((P.lastBox?.right ?? 0) - (P.cells[1]?.right ?? 0))) <= 3 && (P.cells[0]?.left ?? 0) - (P.lastBox?.left ?? 0) >= 20 &&
         (P.scrollW ?? 999) <= w;
       record(
         (w === 390 ? '㉑-1 390px' : '㉑-2 360px') + " — 05b 페이월 중복 고지 축약: 상단 기준 줄(베타 무료 / 출시 후 1명 결제)만 출시 후 조건 · CTA 옆 고지 '누르면 바로 켜져요' 한 줄(중복 0 · 칩 '실결제 없음' 버튼 바로 아래) · 포토북 행 한 칸(24px) 가운데 정렬 한 줄 · 넘침 0",

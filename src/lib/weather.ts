@@ -119,6 +119,18 @@ export function weatherMeta(code: number): { text: string; emoji: string } {
   return WEATHER_CODE[code] ?? { text: '맑음', emoji: '☀️' };
 }
 
+/**
+ * v23.172 ② — 지금(현지)이 밤이면 해가 들어간 낮 아이콘(☀️·🌤️·⛅·🌦️)을 밤 아이콘으로 바꾼다(Gemini: 05h 야간 해 아이콘).
+ * 00:43 오사카 맑음이 ☀️로 보이던 것을 🌙로 — 비·소나기 아이콘에 남은 해도 비구름(🌧️)으로.
+ * 구름·안개·눈·천둥은 원래 해가 없어 그대로 둔다.
+ */
+export function nightWeatherEmoji(code: number, dayEmoji: string): string {
+  if (code === 0 || code === 1) return '🌙';
+  if (code === 2) return '☁️';
+  if (code === 51 || code === 53 || code === 55 || code === 80 || code === 81) return '🌧️';
+  return dayEmoji;
+}
+
 function estimateWeather(climate: PlaceCoord['climate'], month: number): WeatherInfo {
   // 위도·계절 기반의 현실적인 추정값 (API 실패 시 표시)
   const seasonal: Record<string, number[]> = {
@@ -141,7 +153,7 @@ function estimateWeather(climate: PlaceCoord['climate'], month: number): Weather
 /** Open-Meteo 응답(current + daily) → 우리 예보 구조. 형식이 어긋나면 null. */
 export function parseOpenMeteo(payload: unknown, location: string): ForecastInfo | null {
   const data = payload as {
-    current?: { temperature_2m?: number; weather_code?: number };
+    current?: { temperature_2m?: number; weather_code?: number; is_day?: number };
     daily?: {
       time?: string[];
       weather_code?: number[];
@@ -181,10 +193,15 @@ export function parseOpenMeteo(payload: unknown, location: string): ForecastInfo
 
   const temp = Number(data?.current?.temperature_2m);
   const currentCode = Number(data?.current?.weather_code);
+  /* v23.172 ② — Open-Meteo current.is_day(0=밤 · 1=낮)로 지금 날씨 아이콘을 밤·낮에 맞춘다.
+     is_day 가 없는 응답(옛 캐시·모의 값)은 지금까지처럼 낮 아이콘이다. */
+  const nightNow = data?.current?.is_day === 0 || data?.current?.is_day === 1 ? data.current.is_day === 0 : false;
+  const curMeta = weatherMeta(Number.isFinite(currentCode) ? currentCode : days[0].code);
   const current: WeatherInfo | null = Number.isFinite(temp)
     ? {
         temp: Math.round(temp),
-        ...weatherMeta(Number.isFinite(currentCode) ? currentCode : days[0].code),
+        text: curMeta.text,
+        emoji: nightNow ? nightWeatherEmoji(Number.isFinite(currentCode) ? currentCode : days[0].code, curMeta.emoji) : curMeta.emoji,
         location,
         source: 'live',
       }
@@ -336,7 +353,7 @@ export async function fetchForecast(destination: string, force = false): Promise
     try {
       const url =
         `https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lng}` +
-        '&current=temperature_2m,weather_code' +
+        '&current=temperature_2m,weather_code,is_day' +
         '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
         '&forecast_days=16&timezone=auto';
       const res = await fetch(url, { signal: controller.signal });

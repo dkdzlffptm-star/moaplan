@@ -139,7 +139,7 @@ try {
       `① ${w}px — 효용이 무료/팀 패스 2열 칩으로 나란히 선다(왼쪽 무료 · 오른쪽 팀 패스)`,
       /* v23.150 ① 계약 갱신 — 2열 칩 대신 '계속 무료' 한 줄(혜택 카드) + '마지막 날 정산'(접이식 상세)로 분리. */
       Boolean(pay.free) && Boolean(pay.paid) && (pay.free.top ?? 0) >= (pay.card?.top ?? 0) - 1 &&
-        /계속 무료/.test(pay.free?.text ?? '') && /약속 라이브/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') &&
+        /계속 무료/.test(pay.free?.text ?? '') && /라이브/.test(pay.free?.text ?? '') && /투표/.test(pay.free?.text ?? '') && /준비물/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') &&
         /마지막 날 정산/.test(pay.paid?.text ?? '') && /총무/.test(pay.paid?.text ?? ''),
       `무료 ${pay.free?.left}~${pay.free?.w}px · 팀 패스 ${pay.paid?.left}~${pay.paid?.w}px`,
     );
@@ -247,7 +247,7 @@ try {
     };
   });
   record(
-    "③ 확인 뒤 다시 저장 입구 하나(v23.171 ④ 계약 갱신) — '파일이 없으면 다시 저장' 링크 0 · '백업 파일 저장됨' 유지 · 주 버튼 '백업 파일 다시 저장' ≥44px · 넘침 0",
+    "③ 확인 뒤 다시 저장 입구 하나(v23.172 ④ 계약 갱신) — '파일이 없으면 다시 저장' 링크 0 · '백업 파일 저장됨' 유지 · 주 버튼 '백업 파일 다시 저장' ≥44px · 넘침 0",
     Boolean(again.confirmed) && /백업 파일 저장됨/.test(again.confirmed ?? '') && again.again === false && /백업 파일 다시 저장/.test(again.btn ?? '') && (again.btnH ?? 0) >= 44 && again.scrollW <= 390,
     `confirmed "${again.confirmed}" · again=${again.again} · btn "${again.btn}" ${again.btnH}px · scrollW=${again.scrollW}`,
   );
@@ -333,7 +333,7 @@ try {
   await enterGuest(pFb);
   await openMapOnPlan(pFb, /오사카/);
   await pFb.waitForTimeout(900);
-  /* v23.171 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
+  /* v23.172 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
      동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약(map-external-directions · googleRoute · 경유지 포함) 하나가 맡는다. */
   const fb = await pFb.evaluate(() => {
     const a = document.querySelector('[data-testid="map-external-directions"]');

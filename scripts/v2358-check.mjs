@@ -1,6 +1,6 @@
 /**
  * v23.58 화면 검증 (데모, 390×844 · 360×800)
- *   ① 페이월 — '계속 무료'(약속 라이브·공유·기본 지도·N빵 정산)와 '패스에서 열려요'(다섯 경계)가
+ *   ① 페이월 — '계속 무료'(라이브·공유·투표·준비물·지도·N빵 정산)와 '패스에서 열려요'(다섯 경계)가
  *      접지 않은 한 카드에서 바로 읽힌다(390·360) · 가로 넘침 0 · 옵션 힌트가 고정 CTA에 가리지 않는다
  *   ② 페이월 — 3,900원 표기 1회 · 5행 상세는 기본 접힘(v23.47 ② 계약)
  *   ③ 지도 카드 하단 — 닫힌 상태는 한 줄(≤58px)이고 '자세히'를 누르면 4km 기준이 그 자리에서 열린다(390·360)
@@ -132,8 +132,8 @@ try {
     }
     const pay = await readPaywall(p);
     record(
-      `① ${w}px — '계속 무료' 네 가지가 접히지 않고 한 카드에 보인다`,
-      Boolean(pay.free) && (pay.free?.h ?? 0) > 0 && /약속 라이브/.test(pay.free?.text ?? '') && /공유/.test(pay.free?.text ?? '') && /기본 지도/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') && pay.insideDetails === false,
+      `① ${w}px — '계속 무료' 여섯 가지가 접히지 않고 한 카드에 보인다`,
+      Boolean(pay.free) && (pay.free?.h ?? 0) > 0 && /라이브/.test(pay.free?.text ?? '') && /공유/.test(pay.free?.text ?? '') && /투표/.test(pay.free?.text ?? '') && /준비물/.test(pay.free?.text ?? '') && /지도/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') && pay.insideDetails === false,
       pay.free ? `h=${pay.free.h} fs=${pay.free.fs} · ${pay.free.text.slice(0, 70)}` : '없음',
     );
     record(

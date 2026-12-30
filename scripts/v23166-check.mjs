@@ -1,4 +1,4 @@
-/** v23.171 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 34탄(무료·웹).
+/** v23.172 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 34탄(무료·웹).
  *   ① 05b 390/360 — 대화상자 538 · 5째 칸(포토북) 전폭 가운데 정렬(라벨·값 사이 6px · 좌우 빈 칸 대칭) + >340 머리줄 · 보조문 한 줄 · '계속 무료' 말줄임 0 · 넘침 0
  *   ② 05b 320 — 대화상자 544 · 부제목 둘째 줄이 '팀 패스는 한도 없이'(대시 첫머리 0 · 첫 줄 '링크 하나로 일행과 함께 —') · 보조문 두 줄 · 5행 h18 전부 노출 · 5째 칸 가운데 정렬 · 넘침 0
  *   ③ 06a(데모) 펼침 배너 — '1 백업 파일 저장'(44px · 배지 1 · primary) → 데모 고지 · 중복 Google/나중에 버튼 0 · 높이 ≤ 270
@@ -6,7 +6,7 @@
  *   ⑤ 06b 2단계(예시만) — '…아래에 삭제를 입력해 주세요.'('삭제 를' 공백 0) · 버튼 '게스트 데이터 영구 삭제' 한 줄(390·360·320) · 높이 46
  *   ⑥ 04b 내 일정 1개 만든 뒤 — 홈 백업 띠 점 무리 role=img + aria-label(진행 3단계) · 누름 띠 after ±6px · 06b 1단계가 '내 일정 1개…' + 예시 별도 줄
  *   ⑦ 03-map-multi — 구간 칩 두 줄('1→2 직선 약 …' / '도보 약 …') · 390·360 두 칩 완전 노출 · aria '추정' · 넘침 0
- *   ⑧ 마이 버전 0.8.171 (v23.171) · pageerror 0
+ *   ⑧ 마이 버전 0.8.172 (v23.172) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23166
  */
@@ -114,7 +114,7 @@ try {
   });
   await shot(p, '01-home-hero-sub-390');
   record(
-    "③ 04b 히어로 부제 — 날짜 줄은 날짜만('1.2 (토)' · 목적지 없음 · 한 줄 h 18) · 목적지 '성수동' 은 메타 줄 맨 앞('성수동 · 장소 N곳 예시') · 핀 0 · 넘침 0 (v23.171 ①)",
+    "③ 04b 히어로 부제 — 날짜 줄은 날짜만('1.2 (토)' · 목적지 없음 · 한 줄 h 18) · 목적지 '성수동' 은 메타 줄 맨 앞('성수동 · 장소 N곳 예시') · 핀 0 · 넘침 0 (v23.172 ①)",
     Boolean(HERO) && HERO.text === '1.2 (토)' && HERO.destInSub === false && HERO.dest === '성수동' && /^성수동 · 장소 \d+곳 예시$/.test(HERO.metaText) && HERO.h === 18 && HERO.dTrunc === false && HERO.scrollW <= 390,
     HERO ? `text "${HERO.text}" dest "${HERO.dest}" inSub=${HERO.destInSub} meta "${HERO.metaText}" h=${HERO.h} dTrunc=${HERO.dTrunc} scrollW=${HERO.scrollW}` : '히어로 부제 없음',
   );
@@ -160,7 +160,7 @@ try {
         r5?.borderTop === '1px' && r5?.borderTopColor === 'rgb(238, 241, 245)' && r5?.kids?.length === 2 && r5.kids[0].t === r5.kids[1].t &&
         Math.abs((r5.kids[0].l - r5.l) - (r5.r - r5.kids[1].r)) <= 3 && (r5.kids[1].l - r5.kids[0].r) <= 8 && r5.kids[0].l < r5.kids[1].l &&
         P.vs?.lines?.length === 1 && /카톡투표·구글시트대신—한도없이,정산파일까지/.test(P.vs?.lines?.[0] ?? '') && P.posLines?.length === 1 && /링크하나로일행과함께—팀패스는한도없이/.test(P.posLines?.[0] ?? '') &&
-        P.free?.truncated === false && /^계속 무료 약속 라이브·공유·기본 지도·N빵 정산$/.test(P.free?.text ?? '') && P.scrollW <= w,
+        P.free?.truncated === false && /^계속 무료 라이브·공유·투표·준비물·지도·N빵 정산$/.test(P.free?.text ?? '') && P.scrollW <= w,
       `dlg ${JSON.stringify(P.dlg)} · rows h=${P.rows.map((r) => r.h).join(',')} w=${P.rows.map((r) => r.w).join(',')} · 5째 ${JSON.stringify(r5)} · vs ${JSON.stringify(P.vs?.lines)} · pos ${JSON.stringify(P.posLines)} · free trunc=${P.free?.truncated} · scrollW=${P.scrollW}`,
     );
   }
@@ -235,9 +235,9 @@ try {
   });
   await shot(p, '05a-me-guest-banner-390');
   record(
-    "③ 06a(데모) 펼침 배너 — 배너 주 버튼 중복 0(guest-warn-backup 없음) → 카드 이동 보조 버튼(44px 흰 바탕 · '아래 백업·복원 카드에서 — 1 백업 파일 저장 → 2 복원') → '데모에서는 계정 연결이 꺼져 있어요' · 중복 Google·나중에 버튼 0 · 본문 '1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원' · 높이 ≤ 270 · 넘침 0",
+    "③ 06a(데모) 펼침 배너 — 배너 주 버튼 중복 0(guest-warn-backup 없음) → 카드 이동 보조 버튼(44px 흰 바탕 · '아래 백업·복원 카드에서 — 1 백업 파일 저장 → 2 복원') → '데모에서는 계정 연결이 꺼져 있어요' · 중복 Google·나중에 버튼 0 · 본문 '1 백업 파일 저장 → 2 로그인(Google 유지 · 카카오 새 계정) → 3 복원' · 높이 ≤ 270 · 넘침 0",
     BANNER.backup === null && BANNER.next?.text === "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 복원" && BANNER.next?.h === 44 && BANNER.next?.bg === 'rgb(255, 255, 255)' && BANNER.note?.text === '데모에서는 계정 연결이 꺼져 있어요' &&
-      /* v23.171 ② — 데모 본문은 경고 한 문장 + 배너 버튼(2단계) 한 곳에만 절차. */
+      /* v23.172 ② — 데모 본문은 경고 한 문장 + 배너 버튼(2단계) 한 곳에만 절차. */
       BANNER.google === false && BANNER.later === false && (BANNER.body.match(/이 휴대폰의 임시 게스트 계정에만 저장돼요/g) ?? []).length === 1 && /1 백업 파일 저장 → 2 복원/.test(BANNER.body) && !/1 백업 파일 저장 → 2 로그인/.test(BANNER.body) && BANNER.h <= 270 && BANNER.scrollW <= 390,
     BANNER ? `h=${BANNER.h} backup=${JSON.stringify(BANNER.backup)} note=${JSON.stringify(BANNER.note)} google=${BANNER.google} later=${BANNER.later} · body "${BANNER.body.slice(0, 80)}"` : '배너 없음',
   );
@@ -407,7 +407,7 @@ try {
     };
   });
   await shot(p, '10-home-guest-backup-dots-390');
-  /* v23.171 ④ — 04b 진행 점 띠(home-guest-backup-nudge 전체 띠)는 실서버 게스트 전용이다. 데모에서는 내 일정이 생겨도
+  /* v23.172 ④ — 04b 진행 점 띠(home-guest-backup-nudge 전체 띠)는 실서버 게스트 전용이다. 데모에서는 내 일정이 생겨도
      실서버 띠가 뜨지 않으므로(guestLive = dataMode !== 'demo') 데모 검사는 '띠 없음 + 넘침 0'만 확인하고,
      role=img · aria-label 실측은 v23166-live-shots(⑤-1/⑤-2)가 맡는다. 데모 첫 방문 light 띠는 홈 화면에서 확인한다. */
   record(
@@ -447,13 +447,13 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.171 (v23.171)'));
-  record('⑧ 마이 버전 0.8.171 (v23.171) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.172 (v23.172)'));
+  record('⑧ 마이 버전 0.8.172 (v23.172) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.171 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.172 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

@@ -722,9 +722,10 @@ export function SettingsScreen({
               >
                 <ArrowDown size={14} className="shrink-0" aria-hidden="true" />
                 {dataMode === 'supabase'
+                  /* v23.172 ① — 펼침 배너 버튼 문구를 아래 구분선과 정합: Google 은 일정을 그대로 이어 가고 카카오는 새 계정이다. */
                   ? tr(
-                      "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원",
-                      "In the 'Backup & restore' card below — 1 save a backup file → 2 sign in (Google · Kakao) → 3 restore",
+                      "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인(Google 유지 · 카카오 새 계정) → 3 복원",
+                      "In the 'Backup & restore' card below — 1 save a backup file → 2 sign in (Google keeps · Kakao new) → 3 restore",
                     )
                   : tr(
                       "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 복원",
@@ -1006,8 +1007,14 @@ export function SettingsScreen({
                         data-testid="me-backup-login-or"
                       >
                         <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
+                        {/* v23.172 ① — 390px 에서 '카카오는 새 / 계정이에요'로 관형사·명사가 갈리던 줄바꿈(Gemini).
+                            문장을 의미 단위 두 조각으로 나눠 마지막 '카카오는 새 계정이에요'를 통째로(nowrap) 둔다 —
+                            줄바꿈은 가운뎃점 뒤에서만 일어나 '또는 · Google은 지금 일정 그대로 이어져요 ·' / '카카오는 새 계정이에요'.
+                            화면에 읽히는 문장은 전과 같다(조각 사이 ' · '). */}
                         <span className="min-w-0 break-keep text-center">
-                          {tr('또는 · Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요', 'or · Google keeps your plans here · Kakao starts a new account')}
+                          {tr('또는 · Google은 지금 일정 그대로 이어져요', 'or · Google keeps your plans here')}{' '}
+                          <span aria-hidden="true" className="text-ink-faint">·</span>{' '}
+                          <span className="whitespace-nowrap">{tr('카카오는 새 계정이에요', 'Kakao starts a new account')}</span>
                         </span>
                         <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
                       </p>

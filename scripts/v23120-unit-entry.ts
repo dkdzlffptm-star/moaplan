@@ -34,18 +34,18 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check("① 페이월 2열 예시 축약 — 무료 목록 '약속 라이브·공유·기본 지도·N빵 정산' · 유료 제목 '마지막 날 정산' · 뜻·개수·testid 그대로", () => {
+check("① 페이월 2열 예시 축약 — 무료 목록 '라이브·공유·투표·준비물·지도·N빵 정산' · 유료 제목 '마지막 날 정산' · 뜻·개수·testid 그대로", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(pro.includes("tr('계속 무료', 'Always free')"), '무료 칸 제목이 바뀌었다');
-  ok(pro.includes("tr('약속 라이브·공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')"), '무료 목록 축약 문구가 없다');
+  ok(pro.includes("tr('라이브·공유·투표·준비물·지도·N빵 정산', 'Live status·sharing·voting·checklist·map·splitting')"), '무료 목록 축약 문구가 없다');
   ok(!pro.includes('약속 라이브 · 일정 공유'), '가운뎃점 앞뒤 공백이 남아 360px 3줄 위험이 있다');
   ok(pro.includes("tr('마지막 날 정산', 'Last-day settlement')"), '유료 칸 제목이 한 줄용으로 줄지 않았다');
   ok(pro.includes("tr('총무 정산을 파일로 남겨요'"), '유료 칸 본문이 바뀌었다');
   for (const id of ['pro-pass-example', 'pro-pass-free-box', 'pro-pass-paid-box']) ok(pro.includes(`data-testid="${id}"`), `${id} 가 사라졌다`);
   ok(/leading-\[15px\] text-ink-soft/.test(pro), '예시 본문 행간 15px 규칙이 바뀌었다');
   const chk = read('scripts/v23120-check.mjs');
-  ok(chk.includes('마지막 날 정산') && chk.includes('약속 라이브·공유·기본 지도·N빵 정산'), '화면 검사가 축약 문구를 확인하지 않는다');
-  return "무료 '약속 라이브·공유·기본 지도·N빵 정산' · 유료 '마지막 날 정산' · testid·행간 15px 유지";
+  ok(chk.includes('마지막 날 정산') && chk.includes('라이브·공유·투표·준비물·지도·N빵 정산'), '화면 검사가 축약 문구를 확인하지 않는다');
+  return "무료 '라이브·공유·투표·준비물·지도·N빵 정산' · 유료 '마지막 날 정산' · testid·행간 15px 유지";
 });
 
 /* ② */
@@ -142,11 +142,11 @@ check("⑥ 폴백·추정 정보 상태 + 다음 행동 — 이동시간 근거(
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.171' && BUILD_TAG === 'v23.171', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.172' && BUILD_TAG === 'v23.172', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.171', pkg.version);
+  ok(pkg.version === '0.8.172', pkg.version);
   for (const name of ['verify:v23120:unit', 'verify:v23120', 'v23120-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

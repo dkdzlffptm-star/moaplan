@@ -1,5 +1,5 @@
 /**
- * v23.171 단위 검증 — 디자인·UI 개편 39탄 (무료·웹 범위 · 정기 회차).
+ * v23.172 단위 검증 — 디자인·UI 개편 39탄 (무료·웹 범위 · 정기 회차).
  *   ① 홈 지역명 배치 통일 — 히어로 날짜 줄은 날짜만(목적지 없음) · 모든 카드 메타 줄 맨 앞에 목적지(핀 없는 글자)
  *      + 가운뎃점 '·' + 파란 MapPin '장소 N곳' — 목적지와 핀이 붙어 읽히던 '오사카 📍 장소 6곳' 구분자 정리.
  *   ② 05h 슬림 띠 — 기온과 '예보 밖' 사이 가운뎃점(travelbar-weather-out-dot · ≤340 함께 숨김) ·
@@ -9,7 +9,7 @@
  *   ④ 05b 4번 불릿 — 플랫폼별 굵은 강조(안드로이드 · 아이폰 앱 · 웹) · '결제로 결제하고' 중복 제거 ·
  *      '웹은 웹에서 결제하고 환불은 고객센터로 요청해요.' · FAQ 같은 결로 · 12불릿 5/5/2 유지.
  *   ⑤ 06a 문구 — '또는 · Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요' ('기존 계정' 표현 제거).
- *   ⑥ 버전 0.8.171 (v23.171) · SW moaplan-v23.171 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑥ 버전 0.8.172 (v23.172) · SW moaplan-v23.172 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23171:unit
  */
@@ -139,21 +139,21 @@ check("④ 05b 4번 불릿 — 플랫폼별 굵은 강조(안드로이드·아�
 /* ⑤ */
 check("⑤ 06a 문구 — '또는 · Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요' ('기존 계정' 0)", () => {
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(ss.includes("tr('또는 · Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요', 'or · Google keeps your plans here · Kakao starts a new account')"), '06a 구분선 문구가 바뀌지 않았다');
+  ok(ss.includes("{tr('또는 · Google은 지금 일정 그대로 이어져요', 'or · Google keeps your plans here')}") && ss.includes("<span className=\"whitespace-nowrap\">{tr('카카오는 새 계정이에요', 'Kakao starts a new account')}</span>"), '06a 구분선 문구가 바뀌지 않았다');
   ok(!ss.includes('Google은 기존 계정'), "'Google은 기존 계정' 이 남았다");
   ok(ss.includes("aria-label={tr('2단계 — 카카오로 로그인, 새 계정으로 시작'"), '카카오 버튼 aria-label 이 바뀌었다');
   return "'Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요' · 기존 계정 0";
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.171 (v23.171) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.172 (v23.172) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.171' && pkg.version === '0.8.171', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.172' && pkg.version === '0.8.172', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23171:unit'] === 'string', 'verify:v23171:unit 미등록');
   ok(typeof scripts['verify:v23171'] === 'string', 'verify:v23171 미등록');
@@ -163,5 +163,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.171 (v23.171) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.171 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.172 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

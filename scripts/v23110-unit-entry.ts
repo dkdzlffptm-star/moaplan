@@ -55,9 +55,9 @@ check("① 페이월 중복 문구·띠 압축 — '지금 무료' 1곳(옵션 �
   ok(freeAt > 0, '2열 무료 칸이 없다');
   const freeBox = pro.slice(freeAt, pro.indexOf('data-testid="pro-pass-paid-box"'));
   ok(freeBox.includes("tr('계속 무료', 'Always free')"), "무료 칸 제목이 '계속 무료'가 아니다");
-  ok(freeBox.includes("tr('약속 라이브·공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')"), '무료 칸 목록이 4가지로 정리되지 않았다');
+  ok(freeBox.includes("tr('라이브·공유·투표·준비물·지도·N빵 정산', 'Live status·sharing·voting·checklist·map·splitting')"), '무료 칸 목록이 4가지로 정리되지 않았다');
   ok(!pro.includes('무료로 충분한 것'), "옛 '무료로 충분한 것'이 남았다");
-  const freeLists = (pro.match(/약속 라이브·공유·기본 지도·N빵 정산/g) ?? []).length;
+  const freeLists = (pro.match(/라이브·공유·투표·준비물·지도·N빵 정산/g) ?? []).length;
   ok(freeLists === 1, `무료 목록이 ${freeLists}곳이다(1곳이어야)`);
   ok(/pro-pass-paid-box/.test(pro) && /마지막 날 정산/.test(pro), '유료 칸 대비가 사라졌다');
   const chk = read('scripts/v23110-check.mjs');
@@ -131,8 +131,8 @@ check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.171', BUILD_TAG);
-  ok(pkg.version === '0.8.171', pkg.version);
+  ok(BUILD_TAG === 'v23.172', BUILD_TAG);
+  ok(pkg.version === '0.8.172', pkg.version);
   for (const name of ['verify:v23110:unit', 'verify:v23110', 'v23110-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

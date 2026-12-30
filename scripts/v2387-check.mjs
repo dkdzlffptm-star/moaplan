@@ -191,14 +191,17 @@ try {
         const d = document.querySelector('[data-testid="pro-terms-accordion"]');
         const dlg = document.querySelector('[role="dialog"]');
         if (!d) return null;
-        const r = d.getBoundingClientRect();
+        /* v23.172 ③ — 공정 사용 고지·직링크가 접이식 안에 더해져 전체 접이식(견본~약관)은 스크롤 영역보다 길어졌다.
+           계약의 뜻(3묶음 약관이 고정 CTA 위에 온전히 보인다)을 그대로 재도록 마지막 3묶음(pro-terms-groups)을 잰다. */
+        const g = d.querySelector('[data-testid="pro-terms-groups"]');
+        const r = (g ?? d).getBoundingClientRect();
         const foot = dlg?.querySelector('.sticky.-bottom-5');
         return { top: Math.round(r.top), bottom: Math.round(r.bottom), ctaTop: foot ? Math.round(foot.getBoundingClientRect().top) : null };
       });
       record(
-        '①-b 390px — 이용 안내 펼친 뒤 끝까지 스크롤하면 접기·3묶음이 고정 CTA 위에 온전히 보임',
+        '①-b 390px — 이용 안내 펼친 뒤 끝까지 스크롤하면 약관 3묶음이 고정 CTA 위에 온전히 보임',
         Boolean(after) && after.top >= 0 && after.bottom <= (after.ctaTop ?? 0) + 1,
-        after ? `안내 ${after.top}~${after.bottom} ≤ CTA ${after.ctaTop}` : '측정 없음',
+        after ? `3묶음 ${after.top}~${after.bottom} ≤ CTA ${after.ctaTop}` : '측정 없음',
       );
       await shot(p, '01-paywall-terms-groups');
     }

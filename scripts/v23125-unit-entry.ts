@@ -34,7 +34,7 @@ function ok(cond: boolean, message: string) {
 const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-/* v23.171 ② — 카드 첫 줄은 1→2→3 문장을 다시 쓰지 않고 아래 번호 버튼을 가리킨다. */
+/* v23.172 ② — 카드 첫 줄은 1→2→3 문장을 다시 쓰지 않고 아래 번호 버튼을 가리킨다. */
 const GUEST_LINE_KO = '게스트 일정은 아래 순서대로 옮겨요';
 const GUEST_LINE_EN = 'Guest plans — follow the numbered steps below';
 
@@ -155,7 +155,7 @@ check("⑤ 페이월 유료 칸 문구 다이어트 — 항목 이름(PDF·CSV·
   const pro = code('src/components/ProModal.tsx');
   ok(pro.includes("tr('총무 정산을 파일로 남겨요'"), '유료 칸 새 문구가 없다');
   ok(!pro.includes('총무 리포트 PDF·CSV·오프라인팩'), '옛 유료 칸 문구가 남았다');
-  ok(pro.includes("tr('계속 무료', 'Always free')") && pro.includes("tr('약속 라이브·공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')"), '무료 칸 문구가 바뀌었다');
+  ok(pro.includes("tr('계속 무료', 'Always free')") && pro.includes("tr('라이브·공유·투표·준비물·지도·N빵 정산', 'Live status·sharing·voting·checklist·map·splitting')"), '무료 칸 문구가 바뀌었다');
   ok(pro.includes("tr('마지막 날 정산', 'Last-day settlement')"), '유료 칸 제목이 바뀌었다');
   for (const id of ['pro-pass-example', 'pro-pass-free-box', 'pro-pass-paid-box', 'pro-compare-glance']) ok(pro.includes(`data-testid="${id}"`), `${id} 가 사라졌다`);
   ok(/leading-\[15px\] text-ink-soft/.test(pro), '예시 본문 행간 15px 규칙이 바뀌었다');
@@ -181,11 +181,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23125-live 경로 · _mk-v23125-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.171' && BUILD_TAG === 'v23.171', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.172' && BUILD_TAG === 'v23.172', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.171', pkg.version);
+  ok(pkg.version === '0.8.172', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 
