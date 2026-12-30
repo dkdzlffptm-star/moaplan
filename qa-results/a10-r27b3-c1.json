@@ -1,0 +1,2281 @@
+{
+ "axis": "A10",
+ "version": "a10-live-matrix/1",
+ "startedAt": "2026-12-30T01:52:15.036Z",
+ "finishedAt": "2026-12-30T01:54:46.723Z",
+ "seconds": 152,
+ "total": 90,
+ "passed": 90,
+ "failed": 0,
+ "byFamily": {
+  "live.rls": {
+   "total": 63,
+   "passed": 63,
+   "failed": 0
+  },
+  "live.rpc": {
+   "total": 13,
+   "passed": 13,
+   "failed": 0
+  },
+  "live.limit": {
+   "total": 14,
+   "passed": 14,
+   "failed": 0
+  }
+ },
+ "evidence": {
+  "accounts": {
+   "owner": {
+    "uid": "663badf3-1522-417e-93f5-65336099d642",
+    "handle": "a10663bad"
+   },
+   "member": {
+    "uid": "774dd8c9-8219-4555-b352-9ab4989e90c5",
+    "handle": "a10774dd8"
+   },
+   "stranger": {
+    "uid": "7e9c0931-246f-4052-bcaa-17a7ae0d4203",
+    "handle": "a107e9c09"
+   },
+   "signups": 3
+  },
+  "notes": [
+   "[delete] 삭제 전 C 가 A 공유 일정 참여자: members=3",
+   "[delete] 삭제 전 C 소유 일정 보임: own=1",
+   "[delete] 삭제 전 C 가 공개 링크 미리보기: 200",
+   "[delete] C 를 가이드 일정에서 추방(추방자 상태): 200",
+   "[delete] delete_my_account 204/200: 204 ",
+   "[delete] 삭제된 계정의 옛 토큰은 남의 일정을 못 본다: 200 rows=0",
+   "[delete] 삭제된 계정의 옛 토큰으로 자기 일정도 없다: 200 rows=0",
+   "[delete] 삭제된 계정의 옛 토큰으로 새 일정은 못 만든다: 409 {\"code\":\"23503\",\"details\":\"Key is not present in table \\\"users\\\".\",\"hint\":null,\"message\":\"",
+   "[delete] JWT 회수 없음: 삭제 뒤에도 토큰 서명은 유효(만료 전). 데이터 접근은 0건·쓰기는 FK 로 거부됨",
+   "[delete] C 소유 일정은 함께 삭제(계단식): ownAfter=0",
+   "[delete] A 공유 일정은 남고 C 참여자 행만 사라짐: plans=1 members=2",
+   "[delete] C 가 결제한 지출은 정리(설계): [\"A 결제\"]",
+   "[delete] 남은 지출 금액 보존(참여자 잔재는 정산에서 걸러짐): total=30000 stale=1건(정산은 memberIds 로 걸러 계산)",
+   "[delete] C 표는 기록·득표 모두 남는다(정책): votes=[1,0]",
+   "[delete] A 가 쓴 공지는 남는다(작성자만 NULL): [\"663badf3\"]",
+   "[delete] 삭제 계정의 댓글은 남는다(작성자 FK 없음): [\"C\"]",
+   "[delete] C 가 없던 비공개 일정은 영향 없음: priv=1",
+   "[delete] 공개 링크 일정은 영향 없음(손님 없이도 열림): plans=1 rpc=200",
+   "[delete] 추방했던 일정도 변화 없음: members=1",
+   "[delete] 재로그인은 새 계정(uid 다름): old=7e9c0931 new=5e52e94d",
+   "[delete] 새 계정에 옛 일정이 없다: plans=0",
+   "[delete] 새 계정으로 일정 생성 가능: 201"
+  ],
+  "limits": {},
+  "cleanup": {
+   "C_delete": "204",
+   "plansDeleted": 3,
+   "accounts": {}
+  },
+  "usersBefore": {
+   "n": 7,
+   "names": "?,게스트6389,박성우,게스트2196,?,dkdzlffptm,게스트5553"
+  },
+  "deleteFacts": [
+   {
+    "group": "pre",
+    "name": "삭제 전 C 가 A 공유 일정 참여자",
+    "ok": true,
+    "detail": "members=3"
+   },
+   {
+    "group": "pre",
+    "name": "삭제 전 C 소유 일정 보임",
+    "ok": true,
+    "detail": "own=1"
+   },
+   {
+    "group": "pre",
+    "name": "삭제 전 C 가 공개 링크 미리보기",
+    "ok": true,
+    "detail": "200"
+   },
+   {
+    "group": "pre",
+    "name": "C 를 가이드 일정에서 추방(추방자 상태)",
+    "ok": true,
+    "detail": "200"
+   },
+   {
+    "group": "del",
+    "name": "delete_my_account 204/200",
+    "ok": true,
+    "detail": "204 "
+   },
+   {
+    "group": "del",
+    "name": "삭제된 계정의 옛 토큰은 남의 일정을 못 본다",
+    "ok": true,
+    "detail": "200 rows=0"
+   },
+   {
+    "group": "del",
+    "name": "삭제된 계정의 옛 토큰으로 자기 일정도 없다",
+    "ok": true,
+    "detail": "200 rows=0"
+   },
+   {
+    "group": "del",
+    "name": "삭제된 계정의 옛 토큰으로 새 일정은 못 만든다",
+    "ok": true,
+    "detail": "409 {\"code\":\"23503\",\"details\":\"Key is not present in table \\\"users\\\".\",\"hint\":null,\"message\":\""
+   },
+   {
+    "group": "post",
+    "name": "C 소유 일정은 함께 삭제(계단식)",
+    "ok": true,
+    "detail": "ownAfter=0"
+   },
+   {
+    "group": "post",
+    "name": "A 공유 일정은 남고 C 참여자 행만 사라짐",
+    "ok": true,
+    "detail": "plans=1 members=2"
+   },
+   {
+    "group": "post",
+    "name": "C 가 결제한 지출은 정리(설계)",
+    "ok": true,
+    "detail": "[\"A 결제\"]"
+   },
+   {
+    "group": "post",
+    "name": "남은 지출 금액 보존(참여자 잔재는 정산에서 걸러짐)",
+    "ok": true,
+    "detail": "total=30000 stale=1건(정산은 memberIds 로 걸러 계산)"
+   },
+   {
+    "group": "post",
+    "name": "C 표는 기록·득표 모두 남는다(정책)",
+    "ok": true,
+    "detail": "votes=[1,0]"
+   },
+   {
+    "group": "post",
+    "name": "A 가 쓴 공지는 남는다(작성자만 NULL)",
+    "ok": true,
+    "detail": "[\"663badf3\"]"
+   },
+   {
+    "group": "post",
+    "name": "삭제 계정의 댓글은 남는다(작성자 FK 없음)",
+    "ok": true,
+    "detail": "[\"C\"]"
+   },
+   {
+    "group": "post",
+    "name": "C 가 없던 비공개 일정은 영향 없음",
+    "ok": true,
+    "detail": "priv=1"
+   },
+   {
+    "group": "post",
+    "name": "공개 링크 일정은 영향 없음(손님 없이도 열림)",
+    "ok": true,
+    "detail": "plans=1 rpc=200"
+   },
+   {
+    "group": "post",
+    "name": "추방했던 일정도 변화 없음",
+    "ok": true,
+    "detail": "members=1"
+   },
+   {
+    "group": "relogin",
+    "name": "재로그인은 새 계정(uid 다름)",
+    "ok": true,
+    "detail": "old=7e9c0931 new=5e52e94d"
+   },
+   {
+    "group": "relogin",
+    "name": "새 계정에 옛 일정이 없다",
+    "ok": true,
+    "detail": "plans=0"
+   },
+   {
+    "group": "relogin",
+    "name": "새 계정으로 일정 생성 가능",
+    "ok": true,
+    "detail": "201"
+   }
+  ],
+  "usersAfter": {
+   "n": 10,
+   "names": "?,게스트6389,박성우,게스트2196,?,?,?,?,dkdzlffptm,게스트5553"
+  },
+  "usersLeftover": {
+   "n": 10
+  }
+ },
+ "failures": [],
+ "results": [
+  {
+   "id": "A10-0004",
+   "family": "live.rls",
+   "params": {
+    "op": "select_plan",
+    "actor": "owner",
+    "target": "preview_plan"
+   },
+   "title": "RLS owner select_plan preview_plan",
+   "ok": true,
+   "ms": 1001,
+   "checks": [
+    {
+     "name": "일정 행 읽기",
+     "ok": true,
+     "detail": "200 rows=1"
+    }
+   ]
+  },
+  {
+   "id": "A10-0020",
+   "family": "live.rls",
+   "params": {
+    "op": "select_plan",
+    "actor": "stranger",
+    "target": "deleted_plan"
+   },
+   "title": "RLS stranger select_plan deleted_plan",
+   "ok": true,
+   "ms": 2238,
+   "checks": [
+    {
+     "name": "일정 행 읽기",
+     "ok": true,
+     "detail": "200 rows=0"
+    }
+   ]
+  },
+  {
+   "id": "A10-0039",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_item",
+    "actor": "owner",
+    "target": "preview_plan"
+   },
+   "title": "RLS owner insert_item preview_plan",
+   "ok": true,
+   "ms": 1639,
+   "checks": [
+    {
+     "name": "장소 추가 권한",
+     "ok": true,
+     "detail": "201 0→1"
+    }
+   ]
+  },
+  {
+   "id": "A10-0050",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_item",
+    "actor": "guide",
+    "target": "deleted_plan"
+   },
+   "title": "RLS guide insert_item deleted_plan",
+   "ok": true,
+   "ms": 1965,
+   "checks": [
+    {
+     "name": "장소 추가 권한",
+     "ok": true,
+     "detail": "403 0→0"
+    }
+   ]
+  },
+  {
+   "id": "A10-0055",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_item",
+    "actor": "stranger",
+    "target": "deleted_plan"
+   },
+   "title": "RLS stranger insert_item deleted_plan",
+   "ok": true,
+   "ms": 1769,
+   "checks": [
+    {
+     "name": "장소 추가 권한",
+     "ok": true,
+     "detail": "403 0→0"
+    }
+   ]
+  },
+  {
+   "id": "A10-0059",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_item",
+    "actor": "kicked",
+    "target": "preview_plan"
+   },
+   "title": "RLS kicked insert_item preview_plan",
+   "ok": true,
+   "ms": 1679,
+   "checks": [
+    {
+     "name": "장소 추가 권한",
+     "ok": true,
+     "detail": "403 0→0"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0072",
+   "family": "live.rls",
+   "params": {
+    "op": "update_item",
+    "actor": "owner",
+    "target": "shared_plan"
+   },
+   "title": "RLS owner update_item shared_plan",
+   "ok": true,
+   "ms": 1093,
+   "checks": [
+    {
+     "name": "장소 수정 권한",
+     "ok": true,
+     "detail": "200 rows=1 title=A10 upd A10-0072"
+    }
+   ]
+  },
+  {
+   "id": "A10-0076",
+   "family": "live.rls",
+   "params": {
+    "op": "update_item",
+    "actor": "member",
+    "target": "own_plan"
+   },
+   "title": "RLS member update_item own_plan",
+   "ok": true,
+   "ms": 1537,
+   "checks": [
+    {
+     "name": "장소 수정 권한",
+     "ok": true,
+     "detail": "200 rows=1 title=A10 upd A10-0076"
+    }
+   ]
+  },
+  {
+   "id": "A10-0084",
+   "family": "live.rls",
+   "params": {
+    "op": "update_item",
+    "actor": "guide",
+    "target": "preview_plan"
+   },
+   "title": "RLS guide update_item preview_plan",
+   "ok": true,
+   "ms": 1621,
+   "checks": [
+    {
+     "name": "장소 수정 권한",
+     "ok": true,
+     "detail": "200 rows=1 title=A10 upd A10-0084"
+    }
+   ]
+  },
+  {
+   "id": "A10-0093",
+   "family": "live.rls",
+   "params": {
+    "op": "update_item",
+    "actor": "kicked",
+    "target": "private_plan"
+   },
+   "title": "RLS kicked update_item private_plan",
+   "ok": true,
+   "ms": 1533,
+   "checks": [
+    {
+     "name": "장소 수정 권한",
+     "ok": true,
+     "detail": "200 rows=0 title=A10 item"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0097",
+   "family": "live.rls",
+   "params": {
+    "op": "update_item",
+    "actor": "guest",
+    "target": "shared_plan"
+   },
+   "title": "RLS guest update_item shared_plan",
+   "ok": true,
+   "ms": 1214,
+   "checks": [
+    {
+     "name": "장소 수정 권한",
+     "ok": true,
+     "detail": "200 rows=0 title=A10 item"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0112",
+   "family": "live.rls",
+   "params": {
+    "op": "delete_item",
+    "actor": "member",
+    "target": "shared_plan"
+   },
+   "title": "RLS member delete_item shared_plan",
+   "ok": true,
+   "ms": 1205,
+   "checks": [
+    {
+     "name": "장소 삭제 권한",
+     "ok": true,
+     "detail": "200 rows=1 left=0"
+    }
+   ]
+  },
+  {
+   "id": "A10-0121",
+   "family": "live.rls",
+   "params": {
+    "op": "delete_item",
+    "actor": "stranger",
+    "target": "own_plan"
+   },
+   "title": "RLS stranger delete_item own_plan",
+   "ok": true,
+   "ms": 908,
+   "checks": [
+    {
+     "name": "장소 삭제 권한",
+     "ok": true,
+     "detail": "200 rows=1 left=0"
+    }
+   ]
+  },
+  {
+   "id": "A10-0128",
+   "family": "live.rls",
+   "params": {
+    "op": "delete_item",
+    "actor": "kicked",
+    "target": "private_plan"
+   },
+   "title": "RLS kicked delete_item private_plan",
+   "ok": true,
+   "ms": 1875,
+   "checks": [
+    {
+     "name": "장소 삭제 권한",
+     "ok": true,
+     "detail": "200 rows=0 left=1"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0144",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_expense",
+    "actor": "owner",
+    "target": "preview_plan"
+   },
+   "title": "RLS owner insert_expense preview_plan",
+   "ok": true,
+   "ms": 1425,
+   "checks": [
+    {
+     "name": "지출 추가 권한",
+     "ok": true,
+     "detail": "201 0→1"
+    }
+   ]
+  },
+  {
+   "id": "A10-0150",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_expense",
+    "actor": "member",
+    "target": "deleted_plan"
+   },
+   "title": "RLS member insert_expense deleted_plan",
+   "ok": true,
+   "ms": 1340,
+   "checks": [
+    {
+     "name": "지출 추가 권한",
+     "ok": true,
+     "detail": "403 0→0"
+    }
+   ]
+  },
+  {
+   "id": "A10-0154",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_expense",
+    "actor": "guide",
+    "target": "preview_plan"
+   },
+   "title": "RLS guide insert_expense preview_plan",
+   "ok": true,
+   "ms": 1206,
+   "checks": [
+    {
+     "name": "지출 추가 권한",
+     "ok": true,
+     "detail": "201 0→1"
+    }
+   ]
+  },
+  {
+   "id": "A10-0168",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_expense",
+    "actor": "guest",
+    "target": "private_plan"
+   },
+   "title": "RLS guest insert_expense private_plan",
+   "ok": true,
+   "ms": 2359,
+   "checks": [
+    {
+     "name": "지출 추가 권한",
+     "ok": true,
+     "detail": "403 0→0"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0170",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_expense",
+    "actor": "guest",
+    "target": "deleted_plan"
+   },
+   "title": "RLS guest insert_expense deleted_plan",
+   "ok": true,
+   "ms": 1641,
+   "checks": [
+    {
+     "name": "지출 추가 권한",
+     "ok": true,
+     "detail": "403 0→0"
+    }
+   ]
+  },
+  {
+   "id": "A10-0181",
+   "family": "live.rls",
+   "params": {
+    "op": "select_members",
+    "actor": "member",
+    "target": "own_plan"
+   },
+   "title": "RLS member select_members own_plan",
+   "ok": true,
+   "ms": 783,
+   "checks": [
+    {
+     "name": "참여자 명단 읽기",
+     "ok": true,
+     "detail": "200 rows=1/1"
+    }
+   ]
+  },
+  {
+   "id": "A10-0198",
+   "family": "live.rls",
+   "params": {
+    "op": "select_members",
+    "actor": "kicked",
+    "target": "private_plan"
+   },
+   "title": "RLS kicked select_members private_plan",
+   "ok": true,
+   "ms": 1338,
+   "checks": [
+    {
+     "name": "참여자 명단 읽기",
+     "ok": true,
+     "detail": "200 rows=0/2"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0210",
+   "family": "live.rls",
+   "params": {
+    "op": "select_members",
+    "actor": "anon",
+    "target": "deleted_plan"
+   },
+   "title": "RLS anon select_members deleted_plan",
+   "ok": true,
+   "ms": 1048,
+   "checks": [
+    {
+     "name": "참여자 명단 읽기",
+     "ok": true,
+     "detail": "200 rows=0/0"
+    }
+   ]
+  },
+  {
+   "id": "A10-0212",
+   "family": "live.rls",
+   "params": {
+    "op": "cast_vote",
+    "actor": "owner",
+    "target": "shared_plan"
+   },
+   "title": "RLS owner cast_vote shared_plan",
+   "ok": true,
+   "ms": 901,
+   "checks": [
+    {
+     "name": "투표 RPC 성공",
+     "ok": true,
+     "detail": "200"
+    },
+    {
+     "name": "같은 쓰기에서 득표수 갱신",
+     "ok": true,
+     "detail": "votes=[1,0]"
+    },
+    {
+     "name": "표 기록 1건",
+     "ok": true,
+     "detail": "ballots=1"
+    }
+   ]
+  },
+  {
+   "id": "A10-0220",
+   "family": "live.rls",
+   "params": {
+    "op": "cast_vote",
+    "actor": "member",
+    "target": "deleted_plan"
+   },
+   "title": "RLS member cast_vote deleted_plan",
+   "ok": true,
+   "ms": 1039,
+   "checks": [
+    {
+     "name": "권한 없는 투표 거부",
+     "ok": true,
+     "detail": "400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"no access to this plan\"}"
+    }
+   ]
+  },
+  {
+   "id": "A10-0230",
+   "family": "live.rls",
+   "params": {
+    "op": "cast_vote",
+    "actor": "stranger",
+    "target": "deleted_plan"
+   },
+   "title": "RLS stranger cast_vote deleted_plan",
+   "ok": true,
+   "ms": 970,
+   "checks": [
+    {
+     "name": "권한 없는 투표 거부",
+     "ok": true,
+     "detail": "400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"no access to this plan\"}"
+    }
+   ]
+  },
+  {
+   "id": "A10-0242",
+   "family": "live.rls",
+   "params": {
+    "op": "cast_vote",
+    "actor": "anon",
+    "target": "shared_plan"
+   },
+   "title": "RLS anon cast_vote shared_plan",
+   "ok": true,
+   "ms": 1036,
+   "checks": [
+    {
+     "name": "권한 없는 투표 거부",
+     "ok": true,
+     "detail": "400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"login required\"}"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0244",
+   "family": "live.rls",
+   "params": {
+    "op": "cast_vote",
+    "actor": "anon",
+    "target": "preview_plan"
+   },
+   "title": "RLS anon cast_vote preview_plan",
+   "ok": true,
+   "ms": 1062,
+   "checks": [
+    {
+     "name": "권한 없는 투표 거부",
+     "ok": true,
+     "detail": "400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"login required\"}"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0254",
+   "family": "live.rls",
+   "params": {
+    "op": "remove_member",
+    "actor": "member",
+    "target": "preview_plan"
+   },
+   "title": "RLS member remove_member preview_plan",
+   "ok": true,
+   "ms": 1219,
+   "checks": [
+    {
+     "name": "주최자가 아니면 내보내기 거부",
+     "ok": true,
+     "detail": "400 members=3→3"
+    },
+    {
+     "name": "거부 사유가 명확",
+     "ok": true,
+     "detail": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"only the host can remove a member\"}"
+    }
+   ]
+  },
+  {
+   "id": "A10-0268",
+   "family": "live.rls",
+   "params": {
+    "op": "remove_member",
+    "actor": "kicked",
+    "target": "private_plan"
+   },
+   "title": "RLS kicked remove_member private_plan",
+   "ok": true,
+   "ms": 1575,
+   "checks": [
+    {
+     "name": "주최자가 아니면 내보내기 거부",
+     "ok": true,
+     "detail": "400 members=2→2"
+    },
+    {
+     "name": "거부 사유가 명확",
+     "ok": true,
+     "detail": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"only the host can remove a member\"}"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0279",
+   "family": "live.rls",
+   "params": {
+    "op": "remove_member",
+    "actor": "anon",
+    "target": "preview_plan"
+   },
+   "title": "RLS anon remove_member preview_plan",
+   "ok": true,
+   "ms": 1233,
+   "checks": [
+    {
+     "name": "주최자가 아니면 내보내기 거부",
+     "ok": true,
+     "detail": "400 members=2→2"
+    },
+    {
+     "name": "거부 사유가 명확",
+     "ok": true,
+     "detail": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"login required\"}"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0288",
+   "family": "live.rls",
+   "params": {
+    "op": "leave_plan",
+    "actor": "member",
+    "target": "private_plan"
+   },
+   "title": "RLS member leave_plan private_plan",
+   "ok": true,
+   "ms": 1209,
+   "checks": [
+    {
+     "name": "참여자는 나갈 수 있다",
+     "ok": true,
+     "detail": "200 3→2"
+    },
+    {
+     "name": "내 참여자 행만 사라진다",
+     "ok": true,
+     "detail": "[\"663bad\",\"7e9c09\"]"
+    }
+   ]
+  },
+  {
+   "id": "A10-0291",
+   "family": "live.rls",
+   "params": {
+    "op": "leave_plan",
+    "actor": "guide",
+    "target": "own_plan"
+   },
+   "title": "RLS guide leave_plan own_plan",
+   "ok": true,
+   "ms": 890,
+   "checks": [
+    {
+     "name": "주최자는 나갈 수 없다",
+     "ok": true,
+     "detail": "400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"host cannot leave — delete the plan instead\"}"
+    }
+   ]
+  },
+  {
+   "id": "A10-0294",
+   "family": "live.rls",
+   "params": {
+    "op": "leave_plan",
+    "actor": "guide",
+    "target": "preview_plan"
+   },
+   "title": "RLS guide leave_plan preview_plan",
+   "ok": true,
+   "ms": 1201,
+   "checks": [
+    {
+     "name": "참여자는 나갈 수 있다",
+     "ok": true,
+     "detail": "200 3→2"
+    },
+    {
+     "name": "내 참여자 행만 사라진다",
+     "ok": true,
+     "detail": "[\"663bad\",\"7e9c09\"]"
+    }
+   ]
+  },
+  {
+   "id": "A10-0297",
+   "family": "live.rls",
+   "params": {
+    "op": "leave_plan",
+    "actor": "stranger",
+    "target": "shared_plan"
+   },
+   "title": "RLS stranger leave_plan shared_plan",
+   "ok": true,
+   "ms": 1642,
+   "checks": [
+    {
+     "name": "참여자가 아니면 변화 없음",
+     "ok": true,
+     "detail": "200 2→2"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0309",
+   "family": "live.rls",
+   "params": {
+    "op": "leave_plan",
+    "actor": "guest",
+    "target": "preview_plan"
+   },
+   "title": "RLS guest leave_plan preview_plan",
+   "ok": true,
+   "ms": 2011,
+   "checks": [
+    {
+     "name": "참여자가 아니면 변화 없음",
+     "ok": true,
+     "detail": "200 2→2"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0326",
+   "family": "live.rls",
+   "params": {
+    "op": "set_settled",
+    "actor": "guide",
+    "target": "own_plan"
+   },
+   "title": "RLS guide set_settled own_plan",
+   "ok": true,
+   "ms": 741,
+   "checks": [
+    {
+     "name": "송금 완료 기록",
+     "ok": true,
+     "detail": "200 {\"736d42c9-b026-488c-8512-3a5c762663c4>736d42c9-b026-488c-8512-3a5c762663c4\":{\"by\":\"774dd8c9-8219-4555-b352-9ab4989e90c5"
+    },
+    {
+     "name": "서버 저장값과 일치",
+     "ok": true,
+     "detail": "{\"736d42c9-b026-488c-8512-3a5c762663c4>736d42c9-b026-488c-8512-3a5c762663c4\":{\"by\":\"774dd8c9-8219-4555-b352-9ab4989e90c5"
+    }
+   ]
+  },
+  {
+   "id": "A10-0337",
+   "family": "live.rls",
+   "params": {
+    "op": "set_settled",
+    "actor": "kicked",
+    "target": "shared_plan"
+   },
+   "title": "RLS kicked set_settled shared_plan",
+   "ok": true,
+   "ms": 1607,
+   "checks": [
+    {
+     "name": "권한 없는 정산 표시 거부",
+     "ok": true,
+     "detail": "400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"no access to this plan\"}"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0345",
+   "family": "live.rls",
+   "params": {
+    "op": "set_settled",
+    "actor": "guest",
+    "target": "deleted_plan"
+   },
+   "title": "RLS guest set_settled deleted_plan",
+   "ok": true,
+   "ms": 912,
+   "checks": [
+    {
+     "name": "권한 없는 정산 표시 거부",
+     "ok": true,
+     "detail": "400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"no access to this plan\"}"
+    }
+   ]
+  },
+  {
+   "id": "A10-0397",
+   "family": "live.rls",
+   "params": {
+    "op": "join_by_link",
+    "actor": "guide",
+    "target": "shared_plan"
+   },
+   "title": "RLS guide join_by_link shared_plan",
+   "ok": true,
+   "ms": 1261,
+   "checks": [
+    {
+     "name": "공개가 아니거나 이미 참여면 새 행 없음",
+     "ok": true,
+     "detail": "200 3→3 {\"id\": \"62c3a3da-017a-4685-962b-2d0c8b063543\", \"kind\": \"travel\", \"memo"
+    }
+   ]
+  },
+  {
+   "id": "A10-0407",
+   "family": "live.rls",
+   "params": {
+    "op": "join_by_link",
+    "actor": "kicked",
+    "target": "shared_plan"
+   },
+   "title": "RLS kicked join_by_link shared_plan",
+   "ok": true,
+   "ms": 2304,
+   "checks": [
+    {
+     "name": "공개 링크로 참여",
+     "ok": true,
+     "detail": "200 2→3"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0415",
+   "family": "live.rls",
+   "params": {
+    "op": "join_by_link",
+    "actor": "guest",
+    "target": "deleted_plan"
+   },
+   "title": "RLS guest join_by_link deleted_plan",
+   "ok": true,
+   "ms": 1214,
+   "checks": [
+    {
+     "name": "공개가 아니거나 이미 참여면 새 행 없음",
+     "ok": true,
+     "detail": "400 0→0 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"invite not found"
+    }
+   ]
+  },
+  {
+   "id": "A10-0434",
+   "family": "live.rls",
+   "params": {
+    "op": "update_plan",
+    "actor": "guide",
+    "target": "preview_plan"
+   },
+   "title": "RLS guide update_plan preview_plan",
+   "ok": true,
+   "ms": 1115,
+   "checks": [
+    {
+     "name": "참여자·외부인은 일정 정보를 못 바꾼다",
+     "ok": true,
+     "detail": "403 rows=0"
+    },
+    {
+     "name": "바뀐 제목이 남지 않는다",
+     "ok": true,
+     "detail": "A10 a10my9hdpom15fceheq"
+    },
+    {
+     "name": "거부 사유가 명확(주최자만)",
+     "ok": true,
+     "detail": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"only the host can change the plan de"
+    }
+   ]
+  },
+  {
+   "id": "A10-0471",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_notice",
+    "actor": "stranger",
+    "target": "own_plan"
+   },
+   "title": "RLS stranger insert_notice own_plan",
+   "ok": true,
+   "ms": 765,
+   "checks": [
+    {
+     "name": "주최자·가이드는 공지 작성",
+     "ok": true,
+     "detail": "200 notices=1"
+    }
+   ]
+  },
+  {
+   "id": "A10-0485",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_notice",
+    "actor": "guest",
+    "target": "deleted_plan"
+   },
+   "title": "RLS guest insert_notice deleted_plan",
+   "ok": true,
+   "ms": 1071,
+   "checks": [
+    {
+     "name": "참여자·외부인은 공지 작성 불가",
+     "ok": true,
+     "detail": "400 notices=0"
+    },
+    {
+     "name": "거부 사유가 명확",
+     "ok": true,
+     "detail": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"only the host or a guide can post a "
+    }
+   ]
+  },
+  {
+   "id": "A10-0491",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_check",
+    "actor": "owner",
+    "target": "own_plan"
+   },
+   "title": "RLS owner insert_check own_plan",
+   "ok": true,
+   "ms": 754,
+   "checks": [
+    {
+     "name": "공지 체크",
+     "ok": true,
+     "detail": "200 {\"done\":1,\"total\":1,\"notice_id\":\"a26afc8e-ddc5-497d-ac29-4f28d33f756c\"}"
+    }
+   ]
+  },
+  {
+   "id": "A10-0500",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_check",
+    "actor": "member",
+    "target": "deleted_plan"
+   },
+   "title": "RLS member insert_check deleted_plan",
+   "ok": true,
+   "ms": 1209,
+   "checks": [
+    {
+     "name": "권한 없는 공지 체크 거부",
+     "ok": true,
+     "detail": "400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"notice not found\"}"
+    }
+   ]
+  },
+  {
+   "id": "A10-0508",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_check",
+    "actor": "stranger",
+    "target": "private_plan"
+   },
+   "title": "RLS stranger insert_check private_plan",
+   "ok": true,
+   "ms": 1425,
+   "checks": [
+    {
+     "name": "권한 없는 공지 체크 거부",
+     "ok": true,
+     "detail": "400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"no access to this plan\"}"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0516",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_check",
+    "actor": "guest",
+    "target": "own_plan"
+   },
+   "title": "RLS guest insert_check own_plan",
+   "ok": true,
+   "ms": 772,
+   "checks": [
+    {
+     "name": "공지 체크",
+     "ok": true,
+     "detail": "200 {\"done\":1,\"total\":1,\"notice_id\":\"87662f6e-670f-41c5-b03e-7059c30bf717\"}"
+    }
+   ]
+  },
+  {
+   "id": "A10-0545",
+   "family": "live.rls",
+   "params": {
+    "op": "select_items",
+    "actor": "stranger",
+    "target": "deleted_plan"
+   },
+   "title": "RLS stranger select_items deleted_plan",
+   "ok": true,
+   "ms": 1256,
+   "checks": [
+    {
+     "name": "장소 목록 읽기",
+     "ok": true,
+     "detail": "200 rows=0/0"
+    }
+   ]
+  },
+  {
+   "id": "A10-0558",
+   "family": "live.rls",
+   "params": {
+    "op": "select_items",
+    "actor": "anon",
+    "target": "private_plan"
+   },
+   "title": "RLS anon select_items private_plan",
+   "ok": true,
+   "ms": 1272,
+   "checks": [
+    {
+     "name": "장소 목록 읽기",
+     "ok": true,
+     "detail": "200 rows=0/1"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0569",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_comment",
+    "actor": "member",
+    "target": "preview_plan"
+   },
+   "title": "RLS member insert_comment preview_plan",
+   "ok": true,
+   "ms": 1377,
+   "checks": [
+    {
+     "name": "댓글 작성 권한(내 이름으로만)",
+     "ok": true,
+     "detail": "201 0→1"
+    }
+   ]
+  },
+  {
+   "id": "A10-0583",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_comment",
+    "actor": "kicked",
+    "target": "private_plan"
+   },
+   "title": "RLS kicked insert_comment private_plan",
+   "ok": true,
+   "ms": 1720,
+   "checks": [
+    {
+     "name": "댓글 작성 권한(내 이름으로만)",
+     "ok": true,
+     "detail": "403 0→0"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0592",
+   "family": "live.rls",
+   "params": {
+    "op": "insert_comment",
+    "actor": "anon",
+    "target": "shared_plan"
+   },
+   "title": "RLS anon insert_comment shared_plan",
+   "ok": true,
+   "ms": 1413,
+   "checks": [
+    {
+     "name": "댓글 작성 권한(내 이름으로만)",
+     "ok": true,
+     "detail": "401 0→0"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0602",
+   "family": "live.rls",
+   "params": {
+    "op": "delete_comment",
+    "actor": "member",
+    "target": "shared_plan"
+   },
+   "title": "RLS member delete_comment shared_plan",
+   "ok": true,
+   "ms": 1375,
+   "checks": [
+    {
+     "name": "내 댓글만 삭제",
+     "ok": true,
+     "detail": "200 deleted=1 left=0"
+    }
+   ]
+  },
+  {
+   "id": "A10-0612",
+   "family": "live.rls",
+   "params": {
+    "op": "delete_comment",
+    "actor": "stranger",
+    "target": "shared_plan"
+   },
+   "title": "RLS stranger delete_comment shared_plan",
+   "ok": true,
+   "ms": 1210,
+   "checks": [
+    {
+     "name": "내 댓글만 삭제",
+     "ok": true,
+     "detail": "200 deleted=0 left=0"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0617",
+   "family": "live.rls",
+   "params": {
+    "op": "delete_comment",
+    "actor": "kicked",
+    "target": "shared_plan"
+   },
+   "title": "RLS kicked delete_comment shared_plan",
+   "ok": true,
+   "ms": 1609,
+   "checks": [
+    {
+     "name": "내 댓글만 삭제",
+     "ok": true,
+     "detail": "200 deleted=0 left=0"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0635",
+   "family": "live.rls",
+   "params": {
+    "op": "seed_starter",
+    "actor": "owner",
+    "target": "deleted_plan"
+   },
+   "title": "RLS owner seed_starter deleted_plan",
+   "ok": true,
+   "ms": 1623,
+   "checks": [
+    {
+     "name": "두 번째 호출은 아무것도 만들지 않는다(멱등)",
+     "ok": true,
+     "detail": "200/200 0→2→2"
+    },
+    {
+     "name": "시작 일정은 내 계정에만(0 또는 2개 추가)",
+     "ok": true,
+     "detail": "0→2"
+    }
+   ]
+  },
+  {
+   "id": "A10-0654",
+   "family": "live.rls",
+   "params": {
+    "op": "seed_starter",
+    "actor": "kicked",
+    "target": "preview_plan"
+   },
+   "title": "RLS kicked seed_starter preview_plan",
+   "ok": true,
+   "ms": 1885,
+   "checks": [
+    {
+     "name": "두 번째 호출은 아무것도 만들지 않는다(멱등)",
+     "ok": true,
+     "detail": "200/200 0→2→2"
+    },
+    {
+     "name": "시작 일정은 내 계정에만(0 또는 2개 추가)",
+     "ok": true,
+     "detail": "0→2"
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0669",
+   "family": "live.rls",
+   "params": {
+    "op": "copy_plan",
+    "actor": "owner",
+    "target": "preview_plan"
+   },
+   "title": "RLS owner copy_plan preview_plan",
+   "ok": true,
+   "ms": 1670,
+   "checks": [
+    {
+     "name": "원본을 볼 수 있는 만큼만 복사",
+     "ok": true,
+     "detail": "src=1 items=1 copied=1"
+    },
+    {
+     "name": "복사본은 내 소유",
+     "ok": true,
+     "detail": "201 owner=663badf3"
+    },
+    {
+     "name": "복사본 투표는 0표에서 시작",
+     "ok": true,
+     "detail": "[0,0]"
+    }
+   ]
+  },
+  {
+   "id": "A10-0674",
+   "family": "live.rls",
+   "params": {
+    "op": "copy_plan",
+    "actor": "member",
+    "target": "preview_plan"
+   },
+   "title": "RLS member copy_plan preview_plan",
+   "ok": true,
+   "ms": 1871,
+   "checks": [
+    {
+     "name": "원본을 볼 수 있는 만큼만 복사",
+     "ok": true,
+     "detail": "src=1 items=1 copied=1"
+    },
+    {
+     "name": "복사본은 내 소유",
+     "ok": true,
+     "detail": "201 owner=774dd8c9"
+    },
+    {
+     "name": "복사본 투표는 0표에서 시작",
+     "ok": true,
+     "detail": "[0,0]"
+    }
+   ]
+  },
+  {
+   "id": "A10-0692",
+   "family": "live.rls",
+   "params": {
+    "op": "copy_plan",
+    "actor": "guest",
+    "target": "shared_plan"
+   },
+   "title": "RLS guest copy_plan shared_plan",
+   "ok": true,
+   "ms": 1688,
+   "checks": [
+    {
+     "name": "원본을 볼 수 있는 만큼만 복사",
+     "ok": true,
+     "detail": "src=0 items=0 copied=0"
+    },
+    {
+     "name": "복사본은 내 소유",
+     "ok": true,
+     "detail": "201 owner=7e9c0931"
+    },
+    {
+     "name": "복사본 투표는 0표에서 시작",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "거부 뒤 일정 데이터 보존",
+     "ok": true,
+     "detail": "alive=true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0713",
+   "family": "live.rpc",
+   "params": {
+    "seq": "create→invite→join→vote→settle",
+    "n": 8,
+    "variant": 0
+   },
+   "title": "RPC create→invite→join→vote→settle 8인 #0",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "아이디(@handle) 초대 생성",
+     "ok": true,
+     "detail": "200 {\"id\":\"ac4522c5-ef97-4af7-a13c-d57aa9bb7c19\",\"name\":\"A10 774dd8\",\"handle\":\"a10774dd8\",\"status\":\"pend"
+    },
+    {
+     "name": "초대 수락으로 참여자 합류",
+     "ok": true,
+     "detail": "200 members=8"
+    },
+    {
+     "name": "투표가 같은 쓰기에서 득표수 갱신",
+     "ok": true,
+     "detail": "200 [1,0]"
+    }
+   ],
+   "run": "create→invite→join→vote→settle n=8"
+  },
+  {
+   "id": "A10-0727",
+   "family": "live.rpc",
+   "params": {
+    "seq": "create→kick(payer)→report",
+    "n": 3,
+    "variant": 2
+   },
+   "title": "RPC create→kick(payer)→report 3인 #2",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "두 번째 추방은 거부",
+     "ok": true,
+     "detail": "400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"member not found\"}"
+    },
+    {
+     "name": "추방 뒤 당사자는 일정을 못 본다",
+     "ok": true,
+     "detail": "200 0"
+    }
+   ],
+   "run": "create→kick(payer)→report n=3"
+  },
+  {
+   "id": "A10-0741",
+   "family": "live.rpc",
+   "params": {
+    "seq": "create→leave(owner)",
+    "n": 2,
+    "variant": 1
+   },
+   "title": "RPC create→leave(owner) 2인 #1",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "일정과 인원이 그대로",
+     "ok": true,
+     "detail": "plans=1"
+    }
+   ],
+   "run": "create→leave(owner) n=2"
+  },
+  {
+   "id": "A10-0744",
+   "family": "live.rpc",
+   "params": {
+    "seq": "create→leave(owner)",
+    "n": 3,
+    "variant": 1
+   },
+   "title": "RPC create→leave(owner) 3인 #1",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "일정과 인원이 그대로",
+     "ok": true,
+     "detail": "plans=1"
+    }
+   ],
+   "run": "create→leave(owner) n=3"
+  },
+  {
+   "id": "A10-0748",
+   "family": "live.rpc",
+   "params": {
+    "seq": "create→leave(owner)",
+    "n": 5,
+    "variant": 2
+   },
+   "title": "RPC create→leave(owner) 5인 #2",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "참여자는 스스로 나갈 수 있다",
+     "ok": true,
+     "detail": "200 5→4"
+    }
+   ],
+   "run": "create→leave(owner) n=5"
+  },
+  {
+   "id": "A10-0754",
+   "family": "live.rpc",
+   "params": {
+    "seq": "create→leave(owner)",
+    "n": 15,
+    "variant": 2
+   },
+   "title": "RPC create→leave(owner) 15인 #2",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "참여자는 스스로 나갈 수 있다",
+     "ok": true,
+     "detail": "200 15→14"
+    }
+   ],
+   "run": "create→leave(owner) n=15"
+  },
+  {
+   "id": "A10-0757",
+   "family": "live.rpc",
+   "params": {
+    "seq": "create→vote→kick(voter)→vote",
+    "n": 1,
+    "variant": 2
+   },
+   "title": "RPC create→vote→kick(voter)→vote 1인 #2",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "추방자의 재투표는 거부",
+     "ok": true,
+     "detail": "400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"no access to this plan\"}"
+    },
+    {
+     "name": "주최자 투표는 반영",
+     "ok": true,
+     "detail": "200"
+    }
+   ],
+   "run": "create→vote→kick(voter)→vote n=1"
+  },
+  {
+   "id": "A10-0768",
+   "family": "live.rpc",
+   "params": {
+    "seq": "create→vote→kick(voter)→vote",
+    "n": 8,
+    "variant": 1
+   },
+   "title": "RPC create→vote→kick(voter)→vote 8인 #1",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "득표 합 = 표 기록 합",
+     "ok": true,
+     "detail": "[1,1]"
+    }
+   ],
+   "run": "create→vote→kick(voter)→vote n=8"
+  },
+  {
+   "id": "A10-0773",
+   "family": "live.rpc",
+   "params": {
+    "seq": "create→settle→edit_expense→settle",
+    "n": 1,
+    "variant": 0
+   },
+   "title": "RPC create→settle→edit_expense→settle 1인 #0",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "지출 수정이 저장됨",
+     "ok": true,
+     "detail": "200 amount=7000"
+    }
+   ],
+   "run": "create→settle→edit_expense→settle n=1"
+  },
+  {
+   "id": "A10-0802",
+   "family": "live.rpc",
+   "params": {
+    "seq": "create→copy→fresh_polls",
+    "n": 5,
+    "variant": 2
+   },
+   "title": "RPC create→copy→fresh_polls 5인 #2",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "원본 투표는 그대로",
+     "ok": true,
+     "detail": "srcBallots=1"
+    }
+   ],
+   "run": "create→copy→fresh_polls n=5"
+  },
+  {
+   "id": "A10-0838",
+   "family": "live.rpc",
+   "params": {
+    "seq": "create→31days→offline_pack",
+    "n": 5,
+    "variant": 2
+   },
+   "title": "RPC create→31days→offline_pack 5인 #2",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "오프라인 팩이 같은 입력에 같은 서명(결정적)",
+     "ok": true,
+     "detail": "days=31 places=5"
+    }
+   ],
+   "run": "create→31days→offline_pack n=5"
+  },
+  {
+   "id": "A10-0849",
+   "family": "live.limit",
+   "params": {
+    "kind": "anon_15",
+    "count": 5,
+    "variant": 0
+   },
+   "title": "한도 anon_15 5회 #0",
+   "ok": true,
+   "ms": 904,
+   "checks": [
+    {
+     "name": "익명 가입 한도 설정값 = 15/시간",
+     "ok": true,
+     "detail": "rate_limit_anonymous_users=15"
+    },
+    {
+     "name": "한도 프리미티브 호출이 실제로 동작",
+     "ok": true,
+     "detail": "200"
+    }
+   ]
+  },
+  {
+   "id": "A10-0864",
+   "family": "live.limit",
+   "params": {
+    "kind": "anon_15",
+    "count": 40,
+    "variant": 3
+   },
+   "title": "한도 anon_15 40회 #3",
+   "ok": true,
+   "ms": 6896,
+   "checks": [
+    {
+     "name": "한도 뒤 새 창은 다시 통과(복구)",
+     "ok": true,
+     "detail": "200 false"
+    },
+    {
+     "name": "한도 프리미티브 호출이 실제로 동작",
+     "ok": true,
+     "detail": "200"
+    }
+   ]
+  },
+  {
+   "id": "A10-0872",
+   "family": "live.limit",
+   "params": {
+    "kind": "anon_16",
+    "count": 5,
+    "variant": 3
+   },
+   "title": "한도 anon_16 5회 #3",
+   "ok": true,
+   "ms": 748,
+   "checks": [
+    {
+     "name": "한도 뒤 새 창은 다시 통과(복구)",
+     "ok": true,
+     "detail": "200 true"
+    },
+    {
+     "name": "한도 프리미티브 호출이 실제로 동작",
+     "ok": true,
+     "detail": "200"
+    }
+   ]
+  },
+  {
+   "id": "A10-0876",
+   "family": "live.limit",
+   "params": {
+    "kind": "anon_16",
+    "count": 10,
+    "variant": 3
+   },
+   "title": "한도 anon_16 10회 #3",
+   "ok": true,
+   "ms": 1515,
+   "checks": [
+    {
+     "name": "한도 뒤 새 창은 다시 통과(복구)",
+     "ok": true,
+     "detail": "200 true"
+    },
+    {
+     "name": "한도 프리미티브 호출이 실제로 동작",
+     "ok": true,
+     "detail": "200"
+    }
+   ]
+  },
+  {
+   "id": "A10-0890",
+   "family": "live.limit",
+   "params": {
+    "kind": "same_ip_burst",
+    "count": 5,
+    "variant": 1
+   },
+   "title": "한도 same_ip_burst 5회 #1",
+   "ok": true,
+   "ms": 402,
+   "checks": [
+    {
+     "name": "동시 요청이 서로를 막지 않는다",
+     "ok": true,
+     "detail": "5/5"
+    }
+   ]
+  },
+  {
+   "id": "A10-0899",
+   "family": "live.limit",
+   "params": {
+    "kind": "same_ip_burst",
+    "count": 20,
+    "variant": 2
+   },
+   "title": "한도 same_ip_burst 20회 #2",
+   "ok": true,
+   "ms": 145,
+   "checks": [
+    {
+     "name": "폭주 뒤에도 정상 요청 통과(복구)",
+     "ok": true,
+     "detail": "200"
+    }
+   ]
+  },
+  {
+   "id": "A10-0920",
+   "family": "live.limit",
+   "params": {
+    "kind": "edge_search",
+    "count": 20,
+    "variant": 3
+   },
+   "title": "한도 edge_search 20회 #3",
+   "ok": true,
+   "ms": 4916,
+   "checks": [
+    {
+     "name": "창이 지나면 한도가 회복",
+     "ok": true,
+     "detail": "reset=true after=true"
+    },
+    {
+     "name": "프리미티브 한도값이 실제 설정과 일치",
+     "ok": true,
+     "detail": "resolve-place-query 60/분"
+    }
+   ]
+  },
+  {
+   "id": "A10-0923",
+   "family": "live.limit",
+   "params": {
+    "kind": "edge_search",
+    "count": 40,
+    "variant": 2
+   },
+   "title": "한도 edge_search 40회 #2",
+   "ok": true,
+   "ms": 6164,
+   "checks": [
+    {
+     "name": "새 창(다른 subject)은 다시 통과",
+     "ok": true,
+     "detail": "200 true"
+    },
+    {
+     "name": "프리미티브 한도값이 실제 설정과 일치",
+     "ok": true,
+     "detail": "resolve-place-query 60/분"
+    }
+   ]
+  },
+  {
+   "id": "A10-0947",
+   "family": "live.limit",
+   "params": {
+    "kind": "edge_flights",
+    "count": 1,
+    "variant": 2
+   },
+   "title": "한도 edge_flights 1회 #2",
+   "ok": true,
+   "ms": 290,
+   "checks": [
+    {
+     "name": "새 창(다른 subject)은 다시 통과",
+     "ok": true,
+     "detail": "200 true"
+    },
+    {
+     "name": "프리미티브 한도값이 실제 설정과 일치",
+     "ok": true,
+     "detail": "search-flights 30/분"
+    }
+   ]
+  },
+  {
+   "id": "A10-0958",
+   "family": "live.limit",
+   "params": {
+    "kind": "edge_flights",
+    "count": 20,
+    "variant": 1
+   },
+   "title": "한도 edge_flights 20회 #1",
+   "ok": true,
+   "ms": 3052,
+   "checks": [
+    {
+     "name": "한도 초과 요청 거부(429 경로)",
+     "ok": true,
+     "detail": "firstDeniedAt=null count=20 limit=30"
+    },
+    {
+     "name": "프리미티브 한도값이 실제 설정과 일치",
+     "ok": true,
+     "detail": "search-flights 30/분"
+    }
+   ]
+  },
+  {
+   "id": "A10-0966",
+   "family": "live.limit",
+   "params": {
+    "kind": "pdf_export",
+    "count": 1,
+    "variant": 1
+   },
+   "title": "한도 pdf_export 1회 #1",
+   "ok": true,
+   "ms": 1181,
+   "checks": [
+    {
+     "name": "레이트리밋 버킷에 기록 없음",
+     "ok": true,
+     "detail": "[{\"n\":0}]"
+    }
+   ]
+  },
+  {
+   "id": "A10-0968",
+   "family": "live.limit",
+   "params": {
+    "kind": "pdf_export",
+    "count": 1,
+    "variant": 3
+   },
+   "title": "한도 pdf_export 1회 #3",
+   "ok": true,
+   "ms": 171,
+   "checks": [
+    {
+     "name": "내보내기용 데이터 조회는 429 없이 통과",
+     "ok": true,
+     "detail": "1/1"
+    }
+   ]
+  },
+  {
+   "id": "A10-0979",
+   "family": "live.limit",
+   "params": {
+    "kind": "pdf_export",
+    "count": 20,
+    "variant": 2
+   },
+   "title": "한도 pdf_export 20회 #2",
+   "ok": true,
+   "ms": 147,
+   "checks": [
+    {
+     "name": "내보내기 횟수는 서버 한도에 걸리지 않는다",
+     "ok": true,
+     "detail": "200 true"
+    }
+   ]
+  },
+  {
+   "id": "A10-0989",
+   "family": "live.limit",
+   "params": {
+    "kind": "csv_export",
+    "count": 5,
+    "variant": 0
+   },
+   "title": "한도 csv_export 5회 #0",
+   "ok": true,
+   "ms": 31,
+   "checks": [
+    {
+     "name": "해당 엣지 함수 없음(404) — 서버 한도 없음",
+     "ok": true,
+     "detail": "404"
+    }
+   ]
+  },
+  {
+   "id": "A10-0364",
+   "family": "live.rls",
+   "params": {
+    "op": "delete_account",
+    "actor": "guide",
+    "target": "preview_plan"
+   },
+   "title": "RLS guide delete_account preview_plan",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "추방했던 일정도 변화 없음 (post)",
+     "ok": true,
+     "detail": "members=1"
+    },
+    {
+     "name": "공개 링크 일정은 영향 없음(손님 없이도 열림) (post)",
+     "ok": true,
+     "detail": "plans=1 rpc=200"
+    },
+    {
+     "name": "계정 삭제는 본인 계정만(인자 없음)",
+     "ok": true,
+     "detail": "delete_my_account() — 대상 계정 인자가 없는 SECURITY DEFINER 함수"
+    },
+    {
+     "name": "삭제 뒤 보호 계정 데이터 무영향",
+     "ok": true,
+     "detail": "B 소유 일정 유지 확인"
+    }
+   ],
+   "deleteEvent": true
+  },
+  {
+   "id": "A10-0374",
+   "family": "live.rls",
+   "params": {
+    "op": "delete_account",
+    "actor": "kicked",
+    "target": "preview_plan"
+   },
+   "title": "RLS kicked delete_account preview_plan",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "추방했던 일정도 변화 없음 (post)",
+     "ok": true,
+     "detail": "members=1"
+    },
+    {
+     "name": "공개 링크 일정은 영향 없음(손님 없이도 열림) (post)",
+     "ok": true,
+     "detail": "plans=1 rpc=200"
+    },
+    {
+     "name": "계정 삭제는 본인 계정만(인자 없음)",
+     "ok": true,
+     "detail": "delete_my_account() — 대상 계정 인자가 없는 SECURITY DEFINER 함수"
+    },
+    {
+     "name": "삭제 뒤 보호 계정 데이터 무영향",
+     "ok": true,
+     "detail": "B 소유 일정 유지 확인"
+    }
+   ],
+   "deleteEvent": true
+  },
+  {
+   "id": "A10-0817",
+   "family": "live.rpc",
+   "params": {
+    "seq": "guest→delete→relogin",
+    "n": 3,
+    "variant": 2
+   },
+   "title": "RPC guest→delete→relogin 3인 #2",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "삭제 전 C 가 A 공유 일정 참여자",
+     "ok": true,
+     "detail": "members=3"
+    },
+    {
+     "name": "삭제 전 C 소유 일정 보임",
+     "ok": true,
+     "detail": "own=1"
+    },
+    {
+     "name": "삭제 전 C 가 공개 링크 미리보기",
+     "ok": true,
+     "detail": "200"
+    },
+    {
+     "name": "C 를 가이드 일정에서 추방(추방자 상태)",
+     "ok": true,
+     "detail": "200"
+    },
+    {
+     "name": "재로그인은 새 계정(uid 다름)",
+     "ok": true,
+     "detail": "old=7e9c0931 new=5e52e94d"
+    },
+    {
+     "name": "새 계정에 옛 일정이 없다",
+     "ok": true,
+     "detail": "plans=0"
+    },
+    {
+     "name": "새 계정으로 일정 생성 가능",
+     "ok": true,
+     "detail": "201"
+    }
+   ],
+   "run": "deleteSequence"
+  },
+  {
+   "id": "A10-0824",
+   "family": "live.rpc",
+   "params": {
+    "seq": "guest→delete→relogin",
+    "n": 15,
+    "variant": 0
+   },
+   "title": "RPC guest→delete→relogin 15인 #0",
+   "ok": true,
+   "ms": 0,
+   "checks": [
+    {
+     "name": "delete_my_account 204/200",
+     "ok": true,
+     "detail": "204 "
+    },
+    {
+     "name": "삭제된 계정의 옛 토큰은 남의 일정을 못 본다",
+     "ok": true,
+     "detail": "200 rows=0"
+    },
+    {
+     "name": "삭제된 계정의 옛 토큰으로 자기 일정도 없다",
+     "ok": true,
+     "detail": "200 rows=0"
+    },
+    {
+     "name": "삭제된 계정의 옛 토큰으로 새 일정은 못 만든다",
+     "ok": true,
+     "detail": "409 {\"code\":\"23503\",\"details\":\"Key is not present in table \\\"users\\\".\",\"hint\":null,\"message\":\""
+    }
+   ],
+   "run": "deleteSequence"
+  }
+ ]
+}

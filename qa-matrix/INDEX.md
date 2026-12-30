@@ -854,6 +854,27 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.167 (0.8.167) — 2026-12-30 09:33 정기 회차 · **디자인·UI 개편 35탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-30 00:32 UTC(09:32 KST) 정기 회차 `runs/20261230T003241Z` · handoff `🎨-모아플랜-디자인-ui-개편-35탄-v23-167` · 사용자 12-26 05:28 · 목표 9.5 · 가중 20/40/40 · 무료·웹 범위 |
+| 기준선 | v23.166(0.8.166) 3자 가중 7.68 · 단순 7.67 · Gemini 7.6 / GPT-6 Luna 8.2 / Haiku 5.5 7.2 · 목표 9.5까지 −1.82 |
+| ① 05b-320 5째 칸 정렬 통일 | **ProModal.tsx** 5째 칸(포토북) `col-span-2 flex items-baseline justify-center gap-1.5 px-1 max-[340px]:col-span-1 max-[340px]:justify-between max-[340px]:gap-1 min-[341px]:border-t …` · 라벨 `block min-w-0 truncate`(리뷰로 min-w-0 추가) · 값 `max-[340px]:mt-0` → 320 실측 5행 모두 좌우 분할(라벨 왼쪽 끝 53 · 값 오른쪽 끝 267 · h 18) · 390/360 은 2열 전폭 가운데(262 · h 23) · 341 도 center 유지 · 대화상자 320 544 · 390/360 538 |
+| ② 백업 용어 전역 통일 | 행동 '**백업 파일 저장**' · 완료 '**백업 파일 저장됨**' · 확인 전 '**백업 파일 저장 확인 전**' · 전 '**백업 파일 저장 전**' (영문 Save backup file / Backup file saved / Backup file unconfirmed / Backup file due) — HomeScreen(04b 상태·CTA·aria·가져오기 띠·nudge aria) · GuestSaveSheet(칩·확인 줄) · GuestRestorePrompt 칩 · NewPlanSheet 토스트 · LoginScreen · SettingsScreen · PlanScreen 공유 안내. 옛 표기('백업 저장'·'백업 확인됨'·'파일 저장 확인됨'·'1 백업 저장 완료') 화면 코드 0 |
+| ③ 06a 펼침 배너 정리·압축 | guest-warn-next `2 로그인(Google·카카오) → 3 복원은 아래 '백업·복원' 카드에서`(고아 줄 '이어서 해요' 제거 · break-keep) · 로그인 전 안내 `1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요` · 섹션 `px-3.5 py-3` · 본문 `leading-[19px]` · `mt-1`/`mt-2` → 실서버 펼침 h **284→270** · 아래 카드 첫 버튼 btnBottom ≤ navTop(가림 0) |
+| ④ 03d AI 코스 무료 한도 · 05c 1 JPY | TimelineTab 새 prop `aiFreeLeft` ← PlanScreen `aiTriesLeft(user.id, pro)` → 빈 일정 '✨ AI 코스 [무료 2/2회]' 배지(팀 패스 '무제한' · data-testid empty-ai-free-badge) · SamplePreviewSheet `(1 JPY = 9.27원)` |
+| ⑥ 버전 | `0.8.167 (v23.167)` · SW `moaplan-v23.167` |
+| 구계약 갱신 | 용어 일괄 치환(단위·화면 스크립트) · 05b 5째 칸 클래스 · v2342/43/46 흐름 문구 · v2379/v23154 EN · v2396/v23103 라벨 · v23150 check EN · v23166/23167 |
+| 검증 | typecheck · build:demo+verify:directions **26/26** · verify:ui **42/0** · verify:qa **49/0** · 단위 회귀 **133종 실패 0** · 화면 회귀 **131종 131/131** · build:pages:demo+verify:pages **44/0** · prod build+verify:v2334 **13/13** · verify:invite **47/47** · directions:live **17/17**(게스트 204) · **v23167 단위 5/5 · 화면 10/10 · 라이브 48/48**(게스트 204) |
+| 분할 누적 | 단위 **17r8 1,900/1,900**(317×5+315 · seed 0x17a8 · 풀 8,037 · A01 303·A02 125·A03 114·A04 19·A05 568·A06 166·A07 99·A08 64·A09 81·A11 36·A12 40·A13 285 → 17r 누적 **16,300/22,437**) · A10 **27r3 180/180**(90+90 · seed 0x27a3 · 풀 644 · rls/rpc/limit · 게스트 3개 204 → **540/1,004**) |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 27r3·라이브 48건·directions:live 게스트 204 → `verify:accounts --sweep` |
+| 배포 | 소스 `a734170` + 교차리뷰 반영 `bce2af9` + 06a 추가 압축 `db9f0c2` → Vercel `assets/index-DeaTy6qV.js` · gh-pages `assets/index-_WaAqg6e.js` · 둘 다 0.8.167 (v23.167) · SW `moaplan-v23.167` |
+| 교차검증 | Gemini 코드 리뷰(gemini-3.8-flash · 429 try1 후 166.0s · 21,251 tokens · 4,185자) — 5건 중 4건 채택(min-w-0 · EN '1 Save a backup file first' · Save backup file ×5 · '1 Backup file due' · break-keep) · 1건 오탐(배지 다크모드 — 부모에 dark: 없음 · home-ai-free-badge 동일 클래스) · 리뷰 반영 후 라이브 실측에서 06a h 284로 실패 → 추가 압축(db9f0c2)으로 270 통과 |
+| 외부 평가 | Gemini **7.7**(7.7/8.2/7.8/7.5/7.1 · 1차 7.6 → 최종 7.7 · +0.1) · GPT-6 Luna **8.0**(8.1/8.4/8.2/7.8/7.2 · −0.2) · Claude Haiku 5.5 **7.3**(7.5/8.0/7.5/7.0/6.5 · +0.1) → **공식 가중 7.66**(7.68 → −0.02) · 단순 **7.67**(±0.00) · 목표 9.5까지 −1.84. 20장에 가져오기 띠 복원 완료 04d(데모 보조 컷) 포함 |
+| 다음 후보 | v23.168: ① (Gemini) 04d 복원 완료 카드 상태 전환 — 완료 후 제목 '게스트 때 만든 일정이 있나요?'·주 버튼 '게스트 일정 가져오기' 그대로인 모순, 경로 고아 줄, July 달력 아이콘 ② (Gemini) 06a 펼침 시 동일 [1 백업 파일 저장] 버튼 2개 중복 ③ (Gemini) 길 찾기/길찾기 · 항목/장소 용어 통일 ④ (Gemini) 06b 비활성 [계속] 시인성 · 2단계 입력칸 이중 테두리 ⑤ (3자) 실서버 로그인 복원 + 투표·약속 라이브·정산 입력 화면 증빙 ⑥ (Haiku·GPT) 증거 범위 한계 · 지도 데이터 |
+| 산출물 | `qa-results/external_ai_evaluation_v23167.md` · `.v23167_eval_prompt_b1/b2/text.md(+.pdf)` · `.v23167_eval_gemini.md`/`_gpt6luna.md`/`_haiku55.md` · `.v23167_review_out.md` · `qa-results/v23167-live-1x/`(20장) · `v23167-live/raw/`(24장) · `v23167-live-1x-jpg/`(20장) · `round17b8-c1~c6.json` · `a10-r27b3-c1/c2.json` · `scripts/v23167-*.{ts,mjs}` · `scripts/_mk-v23167-1x.mjs` |
+
 ## v23.166 (0.8.166) — 2026-12-30 08:32 정기 회차 · **디자인·UI 개편 34탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
