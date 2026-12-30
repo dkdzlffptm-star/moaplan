@@ -174,7 +174,7 @@ try {
       const row = document.querySelector('[data-testid="travelbar-row"]');
       if (!el || !row) return null;
       const out = document.querySelector('[data-testid="travelbar-weather-out"]');
-      const dot = document.querySelector('[data-testid="travelbar-weather-out-dot"]');
+      const dot = null;
       const src = document.querySelector('[data-testid="travelbar-rate-source"]');
       const txt = document.querySelector('[data-testid="travelbar-weather-text"]');
       const svg = el.querySelector('svg.lucide-calculator');
@@ -190,7 +190,7 @@ try {
         now: nowEl ? { text: (nowEl.innerText ?? '').trim(), display: getComputedStyle(nowEl).display } : null,
         emoji: emoEl ? { text: (emoEl.innerText ?? '').trim(), night: emoEl.getAttribute('data-night'), title: emoEl.getAttribute('title') ?? '', filter: getComputedStyle(emoEl).filter } : null,
         gapFx: dbR && fbR ? Math.round(fbR.left - dbR.right) : null,
-        out: out ? { text: (out.innerText ?? '').trim(), display: getComputedStyle(out).display, title: out.getAttribute('title') ?? '', left: Math.round(orr.left) } : null,
+        out: out ? { text: (out.innerText ?? '').trim(), display: getComputedStyle(out).display, title: out.getAttribute('title') ?? '', left: Math.round(orr.left), tag: out.tagName } : null,
         dot: dot ? { text: (dot.innerText ?? '').trim(), display: getComputedStyle(dot).display, right: Math.round(drr.right) } : null,
         src: src ? { text: (src.innerText ?? '').trim(), bg: getComputedStyle(src).backgroundColor } : null,
         wtext: txt ? getComputedStyle(txt).display : null,
@@ -203,9 +203,9 @@ try {
     rec(`④-${w} 05h 슬림 띠 — compact=1 · h ≤ 40 · rowH ≤ 28 · cw=sw(${F?.rowCW}/${F?.rowSW}) · 환율 '참고' 배지 · '현재' + '5° · 예보 밖'(가운뎃점이 예보 밖 앞) · 날씨→환율 여백 ${F?.gapFx}px(≥8) · 설명 hidden · 계산기 13px rgb(22,85,186) sw 2.25 · 지구본 해외 안내 · 밤이면 달·밤아이콘+그림자·title '현지 밤' · 넘침 0`,
       Boolean(F) && F.compact === '1' && (F.h ?? 999) <= 40 && (F.rowH ?? 999) <= 28 && F.rowCW === F.rowSW && F.src?.text === '참고' && F.src?.bg === 'rgb(232, 247, 239)' &&
         F.now?.display !== 'none' && F.now?.text === '현재' && (F.gapFx ?? 0) >= 8 &&
-        F.out?.display !== 'none' && /예보 밖/.test(F.out?.text ?? '') && (F.out?.title ?? '').includes('16일 예보 범위 밖') && F.dot?.display !== 'none' && F.dot?.text === '·' && F.dot.right <= F.out.left &&
+        F.out?.display !== 'none' && /예보 밖/.test(F.out?.text ?? '') && (F.out?.title ?? '').includes('16일 예보 범위 밖') && F.out?.tag === 'SPAN' &&
         F.wtext === 'none' && F.calc?.w === 13 && F.calc?.color === 'rgb(22, 85, 186)' && F.calc?.sw === '2.25' &&
-        /현재 .+° · 예보 밖/.test(F.text) && /참고/.test(F.text) && /lucide-earth/.test(F.notice?.icon ?? '') && F.scrollW <= w &&
+        /현재 .+° ?예보 밖/.test(F.text) && /참고/.test(F.text) && /lucide-earth/.test(F.notice?.icon ?? '') && F.scrollW <= w &&
         Boolean(F.emoji) && (F.emoji.night === '0' || (F.emoji.night === '1' && /^(🌙|🌧️|☁️|⛈️|🌫️|🌨️|❄️)$/.test(F.emoji.text) && F.emoji.title === '현지 밤' && /drop-shadow/.test(F.emoji.filter))),
       JSON.stringify(F));
   }
@@ -278,11 +278,20 @@ try {
       const chips = [...document.querySelectorAll('[data-testid="route-map-seg"]')].map((a) => ({ main: (a.querySelector('[data-testid="route-map-seg-main"]')?.innerText ?? '').trim(), sub: (a.querySelector('[data-testid="route-map-seg-sub"]')?.innerText ?? '').trim() }));
       return { title: title ? { text: title.innerText, cw: title.clientWidth, sw: title.scrollWidth } : null, stat: stat ? stat.innerText.trim() : null, segs: chips.length, chips: chips.slice(0, 2), dock: dock ? (dock.innerText ?? '').replace(/\s+/g, ' ').trim() : null, stash: stash ? (stash.innerText ?? '').replace(/\s+/g, ' ').trim() : null, bulk: bulk ? (bulk.innerText ?? '').replace(/\s+/g, ' ').trim() : null, scrollW: document.documentElement.scrollWidth };
     });
-    await p.evaluate(() => { try { document.querySelector('[data-testid="route-map-title"]')?.scrollIntoView({ block: 'start' }); } catch { /* ignore */ } window.scrollBy(0, -64); });
+    /* v23.174 ① — 맨 아래까지 스크롤한 상태(하단 액션 바가 탭바 위에 온전히 올라오는 자리)를 캡처한다. */
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await p.waitForTimeout(600);
+    const AB2 = await p.evaluate(() => {
+      const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0') ?? document.querySelector('nav.fixed');
+      const bar = document.querySelector('.timeline-action-bar');
+      const b = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); const l = el?.querySelector('span[aria-hidden="true"]'); const r = el?.getBoundingClientRect(); const lr = l?.getBoundingClientRect(); return el && r && lr ? { h: Math.round(r.height), label: (l.innerText ?? '').trim(), fs: parseFloat(getComputedStyle(l).fontSize), inBar: lr.bottom <= r.bottom - 1 && lr.top >= r.top + 1 } : null; };
+      const br = bar?.getBoundingClientRect(); const nr = nav?.getBoundingClientRect();
+      return { navTop: nr ? Math.round(nr.top) : null, barBottom: br ? Math.round(br.bottom) : null, stash: b('timeline-open-stash'), bulk: b('timeline-bulk-order') };
+    });
     await shot(p, w === 390 ? '03-map-multi-390' : '03-map-multi-360');
-    rec(`⑤-${w} 오사카 예시 다구간 지도 — 제목 'Day 1 동선 지도' 말줄임 0(cw=sw ${MM.title?.cw}/${MM.title?.sw}) · 구간 ${MM.segs} ≥ 1 · 합계 '${MM.stat}' · 알약 '구글맵 길찾기' · 하단 눈글자 '보관함'·'순서' · 넘침 0`,
-      MM.title?.text === 'Day 1 동선 지도' && MM.title?.cw === MM.title?.sw && MM.segs >= 1 && /^직선 약 /.test(MM.stat ?? '') && /^구글맵 길찾기/.test(MM.dock ?? '') && MM.stash === '보관함' && MM.bulk === '순서' && MM.scrollW <= w, JSON.stringify(MM));
+    rec(`⑤-${w} 오사카 예시 다구간 지도 — 제목 'Day 1 동선 지도' 말줄임 0(cw=sw ${MM.title?.cw}/${MM.title?.sw}) · 구간 ${MM.segs} ≥ 1 · 합계 '${MM.stat}' · 알약 '구글맵 길찾기' · 하단 눈글자 '보관함'·'순서'(h48·10px·탭바 위 간격 ≥8·잘림 0) · 넘침 0`,
+      MM.title?.text === 'Day 1 동선 지도' && MM.title?.cw === MM.title?.sw && MM.segs >= 1 && /^직선 약 /.test(MM.stat ?? '') && /^구글맵 길찾기/.test(MM.dock ?? '') && MM.stash === '보관함' && MM.bulk === '순서' && MM.scrollW <= w &&
+        Boolean(AB2.stash && AB2.bulk) && (AB2.barBottom ?? 9999) <= (AB2.navTop ?? 0) - 8 && AB2.stash.inBar === true && AB2.bulk.inBar === true && AB2.stash.fs === 10 && AB2.bulk.fs === 10 && AB2.stash.h === 48 && AB2.bulk.h === 48, JSON.stringify(MM));
   }
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(400);
@@ -415,9 +424,9 @@ try {
   await p.waitForTimeout(350);
   await p.getByTestId('pro-sample-report').click().catch(() => undefined);
   await p.waitForTimeout(900);
-  const SR = await p.evaluate(() => { const n = document.querySelector('[data-testid="sample-report-fx-note"]'); return { sheet: Boolean(document.querySelector('[data-testid="sample-preview-sheet"]')), page: Boolean(document.querySelector('[data-testid="sample-report-page"]')), approx: (document.querySelector('[data-testid="sample-report-page"]')?.innerText ?? '').includes('≈ ₩912,000'), fx: n ? (n.innerText ?? '').replace(/\s+/g, ' ').trim() : null, fxSW: n?.scrollWidth ?? null, fxCW: n?.clientWidth ?? null, scrollW: document.documentElement.scrollWidth }; });
+  const SR = await p.evaluate(() => { const n = document.querySelector('[data-testid="sample-report-fx-note"]'); return { sheet: Boolean(document.querySelector('[data-testid="sample-preview-sheet"]')), page: Boolean(document.querySelector('[data-testid="sample-report-page"]')), approx: (document.querySelector('[data-testid="sample-report-page"]')?.innerText ?? '').includes('≈ ₩912,000'), fx: n ? (n.innerText ?? '').replace(/\s+/g, ' ').trim() : null, fxOld: (document.body.innerText ?? '').includes('1 JPY'), ctaBottom: (() => { const c = document.querySelector('[data-testid="sample-preview-try-pass"]')?.getBoundingClientRect(); const d = document.querySelector('[data-testid="sample-preview-sheet"]')?.closest('[role="dialog"]')?.getBoundingClientRect(); return c && d ? { c: Math.round(c.bottom), d: Math.round(d.bottom), h: Math.round(c.height) } : null; })(), fxSW: n?.scrollWidth ?? null, fxCW: n?.clientWidth ?? null, scrollW: document.documentElement.scrollWidth }; });
   await shot(p, '05c-sample-report');
-  rec("⑦-3 05c 견본 리포트 — 샘플 리포트 시트 · 환산 '≈ ₩912,000' · 고정 기준 환율 설명 · 넘침 0", SR.sheet && SR.page && SR.approx && SR.fx === '견본은 기준 환율(1 JPY = 9.27원)로 계산한 예시예요 — 실제 정산은 지출을 기록한 날의 환율을 써요.' && (SR.fxSW ?? 999) <= (SR.fxCW ?? 0) && SR.scrollW <= 390, JSON.stringify(SR));
+  rec("⑦-3 05c 견본 리포트 — 샘플 리포트 시트 · 환산 '≈ ₩912,000' · 기준 환율 ¥100 = 927원 · CTA 잘림 0 · 넘침 0", SR.sheet && SR.page && SR.approx && SR.fx === '견본은 기준 환율(¥100 = 927원)로 계산한 예시예요 — 실제 정산은 지출을 기록한 날의 환율을 써요.' && SR.fxOld === false && (SR.fxSW ?? 999) <= (SR.fxCW ?? 0) && SR.ctaBottom && SR.ctaBottom.c <= SR.ctaBottom.d + 1 && SR.ctaBottom.h >= 40 && SR.scrollW <= 390, JSON.stringify(SR));
   await p.keyboard.press('Escape').catch(() => undefined);
   await p.waitForTimeout(300);
   await p.keyboard.press('Escape').catch(() => undefined);

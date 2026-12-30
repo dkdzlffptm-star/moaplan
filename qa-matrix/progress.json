@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-31T05:40:00.000Z",
- "version": "0.8.173 (v23.173)",
+ "updated_at": "2026-12-30T22:49:15.000Z",
+ "version": "0.8.174 (v23.174)",
  "total": 23441,
  "completed": 23441,
  "passed": 23365,
@@ -8206,5 +8206,87 @@
   "eval_note": "20장 = 라이브 19 + 데모 보조 04d 1(RAW v23173-live/raw · 1x v23173-live-1x · JPEG v23173-live-1x-jpg) · Gemini 7.6(0.0 · 이미지 20장 1차 10→2차 10 · 1차 메시지 1,147자 ②에서 잘림 → 후속 903자 · 항목 8.0/8.2/7.9/7.2/6.9) · GPT-6 Luna 7.5(−0.1 · PDF 284KB + 372자 · 응답 종합 7.5 vs 항목 평균 7.38) · Haiku 5.5 6.5(−0.5 · PDF · 04d 보조 컷 제외 19장 채점 · 항목 7.0/7.3/7.2/6.4/4.8) → 공식 가중 7.12(−0.24) · 단순 7.20(−0.20) · 목표까지 −2.38",
   "honest": "Google Maps 데모 키 일일 한도 소진(verify:ui 5·verify:qa 4 → OSM 폴백) · Open-Meteo is_day 정상(현지 04:43 밤·이슬비 → 🌧️) · open.er-api 818.35원 정상(ERR_ABORTED 1건) · photon 오류 없음 · Gemini 1차 메시지 절단 · Gemini 2차 입력 시 툴팁 1회 차단(Esc 후 전송) · GPT 종합/항목 평균 불일치 · Haiku 04d 제외·직전 비교 보류 · live-shots 1차 16/21 타이밍·단언 → 검사만 수정 후 21/21(앱 코드 변경 없음) · verify:invite 배포 전 46/47 → 배포 후 47/47",
   "remaining": "① 05b-320 펼침 20px 페이드 아래 줄 여전히 반흐림 · 공정 고지 줄바꿈 · 390 접힘 헤더에 '펼쳐 보기' 없음 ② 05c 하단 CTA 윗줄 잘림 · 1 JPY vs ¥100 단위 혼용 ③ 05h·03d 밤 비 아이콘 대비 여전히 약함(터치 시 title 안 보임) · '4° · 예보 밖' 축약 · 05h/03d 날씨 바 정보 불일치 ④ 06a-me-top 하단 불릿 절단 · 03d 토스트 밀착·'· 1 백업 파일 저장' 어구 ⑤ 03-map-multi 하단 패딩 · 구간 칩 장소명(보류 유지) ⑥ 단위 18라운드 3차 · A10 28r4 ⑦ 보류(자동 이관·실결제·유료 지도·커스텀 도메인·대중교통 계산)"
+ },
+ "note_v23174": {
+  "version": "0.8.174 (v23.174)",
+  "at": "2026-12-30T22:49:15.000Z",
+  "summary": "v23.174 디자인·UI 개편 42탄 — ① 03 하단 액션 바 '보관함'·'순서' 잘림 해소(버튼 48px h-12 · 눈글자 10px leading-none · 간격 2px · 바 아래 8px · 지도 펼침 시 자동 스크롤 · 390/360 맨 아래 간격 49px) ② 05b 페이드 20px(아래 55% 불투명) · pro-free-basis·공정 고지 break-keep · 접힘 헤더 '펼쳐 보기' 단서(390/360 · 320 은 하단 단서 버튼) ③ 05c 환율 100단위 '(¥100 = 927원)' · '¥98,400 ÷ 100 × 927 = ₩912,168.' · 하단 안내·CTA sticky 고정 ④ 05h·03d 밤 이모지 짙은 남색 알약(#26364D·흰 글자) · 03d '밤' 눈표기 칩 · '예보 밖' 12px 알약(가운뎃점 제거 · ≤340 숨김) ⑤ 첫 일정 토스트 '이 기기에만 저장돼요 · 백업 파일 저장은 마이에서' · 마이 하단 여백 104px ⑥ 교차리뷰(gemini-3.8-flash 503/429 → gemini-3.5-flash-lite 폴백 89.0s · 2,495자 · 5건) 채택 2 · 기각 3 ⑦ 구계약 갱신(단위 140종·화면 138종·버전 리터럴) · v23174 unit 6/6 · check 20/20 · live 21/21 신규",
+  "unit_round18": {
+   "batch": "r18b3",
+   "size": 1900,
+   "passed": 1900,
+   "failed": 0,
+   "seed": "0x18a3",
+   "cumulative": "18라운드 6,800/22,437 (r18b1 1,900 + r18b2 3,000 + r18b3 1,900 · r18b3 제외 풀 17,537 · 475×4)",
+   "chunks": [
+    "round18b3-c1.json",
+    "round18b3-c2.json",
+    "round18b3-c3.json",
+    "round18b3-c4.json"
+   ],
+   "axes": {
+    "A01": 303,
+    "A02": 125,
+    "A03": 113,
+    "A04": 19,
+    "A05": 568,
+    "A06": 166,
+    "A07": 100,
+    "A08": 64,
+    "A09": 82,
+    "A11": 36,
+    "A12": 39,
+    "A13": 285
+   }
+  },
+  "a10_round28": {
+   "batch": "r28b4",
+   "size": 180,
+   "passed": 180,
+   "failed": 0,
+   "seed": "0x28a4",
+   "cumulative": "28라운드 720/1,004 (r28b1~b4 각 180 · rls 125·rpc 26·limit 29)",
+   "files": [
+    "a10-r28b4-c1.json",
+    "a10-r28b4-c2.json"
+   ],
+   "accounts_cleanup": "c1 auto-cleanup(91/91) + c2 fresh guests auto-cleanup(89/89) → 종료 후 verify:accounts --sweep auth.users 7 (보호 7/7 · 보호 외 0)"
+  },
+  "checks": {
+   "v23174:unit": "6/6",
+   "verify:v23174": "20/20 (화면)",
+   "v23174-live-shots": "21/21 (게스트 204 · 1회 통과)",
+   "screen_regression": "138/138",
+   "unit_regression": "140종 실패 0",
+   "verify:ui": "42/0 (Google Maps 데모 키 한도 → OSM 폴백)",
+   "verify:qa": "49/0",
+   "verify:pages": "44/0",
+   "verify:invite": "47/47",
+   "verify:v2334": "13/13",
+   "verify:directions": "26/26",
+   "directions:live": "17/17 (게스트 204)"
+  },
+  "external_eval": {
+   "gemini": 7.6,
+   "gpt6_luna": 7.2,
+   "haiku55": 6.6,
+   "weighted": 7.04,
+   "simple": 7.13,
+   "prev_weighted": 7.12,
+   "gap_to_95": -2.46
+  },
+  "cross_review": {
+   "model": "gemini-3.8-flash 503/429 → gemini-3.5-flash-lite 폴백 (89.0s · STOP · 2,495자 · 5건)",
+   "findings": "채택 2건 — pro-free-basis keep-all 을 인라인 style 대신 Tailwind break-keep 유틸리티 · 10px 눈글자 leading-none. 기각 3건 — sticky 바 음수 마진 위험(실측 CTA 하단 773 ≤ 대화상자 793) · 360 summary 넘침 우려(한 줄 264 ≤ 266) · 밤 알약·텍스트 칩 중복(텍스트 칩 03d 전용)"
+  },
+  "deploy": {
+   "source": "5dbb19c",
+   "vercel": "assets/index-DTv95xQg.js",
+   "pages": "assets/index-Dkh16z84.js",
+   "sw": "moaplan-v23.174"
+  },
+  "eval_note": "20장 = 라이브 19 + 데모 보조 04d 1(RAW v23174-live/raw · 1x v23174-live-1x · JPEG v23174-live-1x-jpg) · Gemini 7.6(0.0 · 이미지 20장 1차 10→2차 10 · 항목 7.8/7.9/7.6/7.3/7.5 · 1차 7.40→최종 7.62) · GPT-6 Luna 7.2(−0.3 · PDF 278KB + 525자 · 항목 7.3/7.6/7.5/7.0/6.4) · Haiku 5.5 6.6(+0.1 · PDF · 항목 6.8/7.2/7.0/6.6/5.6) → 공식 가중 7.04(−0.08) · 단순 7.13(−0.07) · 목표까지 −2.46",
+  "honest": "Google Maps 데모 키 일일 한도 소진(verify:ui 5 → OSM 폴백) · Open-Meteo 낮(is_day=1 · 현지 07:22 🌦️ 이슬비) → 야간 알약·'밤' 표기 캡처 미노출(3모델 모두 미확인 처리) · open.er-api 818.35원 정상 · photon 오류 없음 · Gemini 교차리뷰 3.5-flash-lite 폴백 · Gemini 툴팁 1회 차단(Esc 후 입력 · 재시도 아님) · Haiku 첫 생성 '첨부 확인 불가' 거절 → 문서 재읽기 후 본 평가 재생성(본문 그대로 기록) · 42탄 ①의 자동 스크롤로 360 캡처에서 지도 카드 상단 헤더 절반 잘림(새 결함 지적)",
+  "remaining": "① 03-map-multi-360 자동 스크롤 시 지도 카드 상단 헤더 절반 잘림 — sticky 헤더 높이 보정 ② 03d 빈 Day 토스트가 하단 보조 칩 5개 덮음 · 위 안내와 중복 ③ 05h '현재 4° 예보 밖' 상태 문구 상실·'예보 밖' 알약 대비 옅음 ④ 05b-320 펼침 페이드 경계 줄 반흐림 · 불릿(•) 중복 ⑤ 05c 반올림 주석 스크롤 경계 걸침 ⑥ 야간 날씨 알약·'밤' 표기 라이브 실증 ⑦ 보류 유지(자동 이관·실결제·유료 지도·커스텀 도메인·대중교통 계산)"
  }
 }

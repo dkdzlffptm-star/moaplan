@@ -1518,3 +1518,24 @@
 | 배포 | 소스 `498122d` → main `498122d` Vercel `assets/index-D7xdyukI.js` · gh-pages `assets/index-LshXhY91.js` · 둘 다 0.8.173 (v23.173) · SW `moaplan-v23.173` |
 | 다음 후보 | v23.174: ① 05b-320 펼침 페이드 아래 줄 반흐림 잔존 · 공정 고지 줄바꿈 · 390 접힘 헤더 라벨 ② 05c 하단 CTA 윗줄 잘림 · 1 JPY vs ¥100 단위 통일 ③ 05h·03d 밤 비 아이콘 대비(터치 시 밤 표기)·'4° · 예보 밖' 축약·05h/03d 날씨 바 통일 ④ 06a-me-top 하단 불릿 절단 · 03d 토스트 밀착 ⑤ 03-map-multi 하단 패딩 · 구간 칩 장소명(보류) ⑥ 단위 18라운드 3차 · A10 28r4 |
 | 산출물 | `qa-results/external_ai_evaluation_v23173.md` · `v23173-live-1x/`(20장) · `v23173-live/raw/`(20장+04d-meta) · `v23173-live-1x-jpg/`(20장) · `.v23173_eval_*` · `.v23173_review_out.md` · `round18b2-c1~c6.json` · `a10-r28b3-c1/c2.json` · `scripts/v23173-unit-entry.ts` · `scripts/v23173-check.mjs` · `scripts/v23173-live-shots.mjs` · `scripts/_mk-v23173-1x.mjs` · `scripts/_mk-v23173-eval-pdf.mjs` · `scripts/_v23173_04d_shot.mjs` |
+
+## v23.174 (0.8.174) — 2026-12-31 07:50 KST 정기 회차 · **디자인·UI 개편 42탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-30 20:32 UTC(12-31 05:32 KST) 정기 회차 `runs/20261230T203241Z` · handoff `🎨-모아플랜-디자인-ui-개편-42탄-v23-174` · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 42탄 · 목표 9.5 · 가중 Gemini 20·GPT 40·Haiku 40 · 무료·웹 범위 |
+| 기준선 | v23.173(0.8.173) 3자 가중 7.12 · 단순 7.20 · Gemini 7.6 / GPT-6 Luna 7.5 / Haiku 5.5 6.5 · 목표 9.5까지 −2.38 · 세 모델 공통 "문구·미세 조정 위주라 체감 개선이 작다" |
+| ① 03 하단 액션 바 '보관함'·'순서' 잘림 해소 | 버튼 46→48px(`h-12 w-12`) · 눈글자 9→10px `leading-none` · 간격 2px · `.timeline-action-bar` 아래 패딩 `max(0.5rem, safe-area)` · 지도 펼침(show 상승) 시 자동 스크롤 · 라이브 390·360 맨 아래 간격 49px · 잘림 0 |
+| ② 05b 페이월 | 페이드 20px + 아래 55% 불투명 흰색 그라데이션 · `pro-free-basis` inner span `break-keep` · `pro-fair-use` keep-all · 아코디언 헤더 flex + 접힘 전용 `펼쳐 보기` 단서 12px(390·360 · `group-open:hidden` · ≤340 숨김) |
+| ③ 05c 견본 리포트 | 환율 100단위 통일 `(¥100 = 927원)` · fx-note · `¥98,400 ÷ 100 × 927 = ₩912,168.` · 하단 안내 줄+[닫기][결제 없이 30일 체험 켜기] `sticky -bottom-5` 흰 바 고정(CTA 하단 773 ≤ 대화상자 793 · 잘림 0) |
+| ④ 05h·03d 날씨 | 밤 이모지 짙은 남색 알약(`bg-[#26364D] text-white`) · 03d '밤' 눈표기 칩 12px · '4° · 예보 밖' 가운뎃점 제거 → '예보 밖' 12px 알약(≤340 숨김 · 점 표식 삭제) · 이번 캡처는 현지 07:22 낮이라 밤 표기 미노출 |
+| ⑤ 첫 일정 토스트·마이 여백 | 토스트 `이 기기에만 저장돼요 · 백업 파일 저장은 마이에서`(EN `Saved on this device only · back up in My`) · SettingsScreen `pb 92→104px` |
+| 교차검증 | `scripts/gemini-ask.mjs` gemini-3.8-flash 503/429 → **gemini-3.5-flash-lite 폴백** 89.0s STOP 2,495자 5건 — **채택 2**(`break-keep` 유틸리티 · 10px `leading-none`) · **기각 3**(sticky 바 음수 마진 · 360 summary 넘침 · 밤 알약·텍스트 칩 중복 — 모두 실측 반박) |
+| 구계약 갱신 | 단위 140종(버전 리터럴 `v23\.173`→`v23\.174` 20파일 포함 · 페이드 20px/55% · keep-all · '펼쳐 보기' · ¥100 · 토스트 · 48px · night 알약) · 화면 138종 · v23174 unit 6/6 · check 20/20 · live 21/21 |
+| 검증 | typecheck · verify:v23174:unit **6/6** · verify:v23174 **20/20** · verify:directions **26/26** · verify:ui **42/0**(Maps 데모 키 한도 → OSM 폴백) · verify:qa **49/0** · verify:pages **44/0** · prod verify:v2334 **13/13** · verify:invite **47/47** · directions:live **17/17**(게스트 204) · 단위 회귀 **140종 실패 0** · 화면 회귀 **138/138** · v23174 라이브 **21/21**(게스트 204) |
+| 분할 누적 | 단위 **18r3 1,900/1,900**(475×4 · seed 0x18a3 · A01 303·A02 125·A03 113·A04 19·A05 568·A06 166·A07 100·A08 64·A09 82·A11 36·A12 39·A13 285 · 누적 **6,800/22,437**) · A10 **28r4 180/180**(91+89 · seed 0x28a4 · rls 125·rpc 26·limit 29 · 누적 **720/1,004**) |
+| 외부 평가 (라이브 20장) | Gemini Pro 이미지 20장 **7.6**(0.0 · 1차 7.40→최종 7.62 · 항목 7.8/7.9/7.6/7.3/7.5 · 대화 `2980c711818b722b`) · GPT-6 Luna **7.2**(−0.3 · PDF 278KB + 525자 · 항목 7.3/7.6/7.5/7.0/6.4) · Haiku 5.5 **6.6**(+0.1 · PDF · 항목 6.8/7.2/7.0/6.6/5.6) → **공식 가중 7.04(−0.08)** · 단순 **7.13(−0.07)** · 목표까지 **−2.46** |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 28r4 auto-cleanup · 라이브 게스트 204 · directions:live 게스트 204 → `verify:accounts --sweep` |
+| 배포 | 소스 `5dbb19c` → Vercel `assets/index-DTv95xQg.js` · gh-pages `assets/index-Dkh16z84.js` · 둘 다 0.8.174 (v23.174) · SW `moaplan-v23.174` |
+| 다음 후보 | v23.175: ① 03-map-multi-360 자동 스크롤 시 지도 카드 상단 헤더 절반 잘림 ② 03d 빈 Day 토스트가 하단 보조 칩 5개 덮음·위 안내 중복 ③ 05h '현재 4° 예보 밖' 상태 문구 복원·'예보 밖' 알약 대비 ④ 05b-320 펼침 페이드 경계 줄 반흐림·불릿 중복 ⑤ 05c 반올림 주석 스크롤 경계 ⑥ 야간 날씨 알약 라이브 실증 ⑦ 보류 유지(자동 이관·실결제·유료 지도·커스텀 도메인·대중교통 계산) |
+| 산출물 | `qa-results/external_ai_evaluation_v23174.md` · `v23174-live-1x/` · `v23174-live/raw/` · `v23174-live-1x-jpg/` · `.v23174_eval_*` · `.v23174_review_out.md` · `round18b3-c1~c4.json` · `a10-r28b4-c1/c2.json` · `scripts/v23174-*` |
