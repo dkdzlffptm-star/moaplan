@@ -93,6 +93,21 @@ export function dayDistanceKm(_plan: { destination: string }, items: PlanItem[])
  * v23.30 — 1.5km 안쪽은 `직선 약 450m · 도심 도보 약 7~8분` 으로. 도심(골목·횡단보도·신호) 기준임과
  *   범위를 함께 적어, 4km/h 직선 환산값이 실제 걸음보다 짧아 보이지 않게 한다.
  */
+/**
+ * v23.168 ③ — 지도 상단 '직선 약' 합계 표기.
+ *   구간 칩(distanceLabel·shortRouteGapParts)은 100m 이상을 10m 단위로 반올림해 '450m'처럼 적는데,
+ *   합계는 1m 단위로 반올림해 '753m'처럼 적어 구간 합(450+300=750m)과 어긌냈다(Gemini Pro 2차).
+ *   합계도 같은 10m 단위(100m 이상)로 반올림해 '약 750m'로 적는다.
+ */
+export function straightDistanceText(km: number): string {
+  if (!Number.isFinite(km) || km <= 0) return '0m';
+  if (km < 1) {
+    const meters = km * 1000;
+    return `${meters < 100 ? Math.round(meters) : Math.round(meters / 10) * 10}m`;
+  }
+  return `${km.toFixed(1)}km`;
+}
+
 export function distanceLabel(km: number): string {
   const en = getLang() === 'en';
   if (!Number.isFinite(km) || km <= 0) return en ? 'Right next to each other' : '바로 인접';

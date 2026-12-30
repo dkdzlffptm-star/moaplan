@@ -4047,7 +4047,7 @@ export function PlanScreen({
             <span className="min-w-0 flex-1">
               <span className="block text-[13.5px] font-semibold text-ink">{tr('AI 10초 코스로 채우기', 'Fill with a 10-sec AI course')}</span>
               <span className="mt-0.5 block text-[10.5px] text-ink-mute">
-                {tr('요청한 Day에만 담아요 · 기존 항목은 그대로', 'Adds to the day you choose · keeps what is already there')}
+                {tr('요청한 Day에만 담아요 · 기존 장소는 그대로', 'Adds to the day you choose · keeps what is already there')}
               </span>
             </span>
           </button>

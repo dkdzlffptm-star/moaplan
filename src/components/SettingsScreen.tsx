@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowDown,
   AtSign,
   Check,
   CheckCircle2,
@@ -697,17 +698,13 @@ export function SettingsScreen({
                 {tr('저장·백업 안내 다시 보기', 'See where my plans are saved')}
               </button>
             {/*
-             * v23.96 ① — 버튼 우선순위를 게스트 저장 시트(GuestSaveSheet)와 같은 2단계로 맞춘다(Gemini Pro):
-             * 1/2 백업 저장(주 강조 · 브랜드 채움) → 2/2 Google로 로그인(보조 · 흰 테두리) → 복원.
-             * 예전에는 이 카드만 'Google로 로그인'이 파란 주 버튼이라 진입 경로에 따라 행동 순서가 달라 보였다.
-             * v23.40: 데모(로컬 백엔드)에서는 연결이 꺼져 있으므로 Google 버튼 대신 이유를 한 줄로 적는다.
-             * 1/2 백업 저장은 데모에서도 그대로 동작한다(exportBackup — 마이 백업·복원 카드와 같은 함수).
+             * v23.168 ② — 06a 펼침 배너와 바로 아래 '백업·복원' 카드에 똑같은 파란 주 버튼
+             * [1 백업 파일 저장] 이 두 개 동시에 보여 시선이 분산됐다(Gemini Pro 2차).
+             * 배너는 경고·순서 안내만 맡고, 저장·로그인·복원 주 행동은 바로 아래 카드가 전담한다.
+             * 배너의 버튼은 카드로 내려가 첫 버튼(1 백업 파일 저장)으로 초점을 옮기는 보조 링크 버튼 하나다.
+             * 44px 을 유지하면서 파란 주 버튼 중복과 세로 52px 를 덜어 낸다.
              */}
             <div className="mt-2 space-y-1.5" data-testid="guest-warn-actions">
-              {/* v23.99 ⑤ — 로그인 직전(마이 › 게스트 경고 카드)에 백업 먼저 안내를 한 줄로 고정한다. */}
-              {/* v23.103 ④ — '로그인만으로는 안 옮겨진다'만 말하던 줄에 '기존 일정은 백업 파일로 옮길 수 있어요'라는
-                  긍정 경로를 붙여, 로그인 버튼 바로 위에서 늘 같은 안내를 본다(Haiku 5.5). */}
-              {/* v23.166 ③ — 버튼 이름을 아래 카드와 같은 '백업 파일 저장'으로 통일한다(옛 '백업 저장'). */}
               {dataMode === 'supabase' && (
                 <p
                   className="rounded-lg bg-white/70 px-2 py-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
@@ -721,45 +718,32 @@ export function SettingsScreen({
               )}
               <button
                 type="button"
-                disabled={backupBusy === 'export'}
-                onClick={() => void exportBackup()}
-                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-brand py-2 text-[13px] font-bold text-white disabled:opacity-60"
-                data-testid="guest-warn-backup"
-                data-emphasis="primary"
+                onClick={() => {
+                  /* 스크롤만 움직이면 키보드·스크린리더의 초점은 배너에 남는다.
+                     카드로 내려가면서 카드의 첫 버튼(1 백업 파일 저장)으로 초점도 옮겨 시야와 초점을 맞춥니다. */
+                  const card = document.getElementById('me-backup-section');
+                  card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  card?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+                }}
+                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 break-keep rounded-xl bg-white px-2 text-center text-[12.5px] font-bold leading-snug text-[#7A5A12] ring-1 ring-[#F3D9A4] active:bg-[#FFFDF7]"
+                data-testid="guest-warn-next"
               >
-                {/* v23.163 ③ — 배너 번호를 카드 단계(1·2·3)와 같은 정수로 맞춘다(1/2·2/2 ↔ 1·2·2·3 충돌 해소). */}
-                <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white px-1 text-[12px] font-black leading-none text-brand">
-                  1
-                </span>
-                <Download size={15} aria-hidden="true" />
-                {backupBusy === 'export' ? tr('백업 만드는 중…', 'Preparing backup…') : tr('백업 파일 저장', 'Save backup file')}
+                <ArrowDown size={14} className="shrink-0" aria-hidden="true" />
+                {dataMode === 'supabase'
+                  ? tr(
+                      "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원",
+                      "In the 'Backup & restore' card below — 1 save a backup file → 2 sign in (Google · Kakao) → 3 restore",
+                    )
+                  : tr(
+                      "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 복원",
+                      "In the 'Backup & restore' card below — 1 save a backup file → 2 restore",
+                    )}
               </button>
-              {/* v23.166 ③ — 06a 펼침 배너 ↔ 아래 '백업·복원' 카드 동선 중복 정리(디자인·UI 개편 34탄 · Gemini·GPT).
-                  전에는 배너 안에 [2 Google로 로그인] 버튼을 따로 두어 아래 카드의 1→2→3 흐름과 겹쳤고, 카드에 있는 카카오 로그인은
-                  배너에 없었다. 이제 배너는 1단계 저장만 직접 맡고, 2 로그인(Google·카카오)·3 복원은 바로 아래 카드가 맡는다는 것을
-                  한 줄(누르면 카드로 이동)로 잇는다. 중복 버튼이 사라져 펼침 높이도 줄고 '나중에'는 위 '접기' 토글이 대신한다. */}
-              {dataMode === 'supabase' ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    /* v23.166 교차리뷰 반영 [하] — 스크롤만 움직이면 키보드·스크린리더의 초점은 배너에 남는다.
-                       카드로 내려가면서 카드의 첫 버튼(1 백업 파일 저장)으로 초점도 옮겨 시야와 초점을 맞춥니다. */
-                    const card = document.getElementById('me-backup-section');
-                    card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    card?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
-                  }}
-                  className="flex min-h-[32px] w-full items-center justify-center gap-1 break-keep px-1 text-center text-[12px] font-bold leading-snug text-[#7A5A12] underline underline-offset-2"
-                  data-testid="guest-warn-next"
-                >
-                  {tr("2 로그인(Google·카카오) → 3 복원은 아래 '백업·복원' 카드에서", "2 sign-in (Google · Kakao) → 3 restore in the 'Backup & restore' card below")}
-                </button>
-              ) : (
+              {dataMode !== 'supabase' && (
                 <p
-                  className="flex min-h-[32px] w-full items-center justify-center gap-1.5 px-0.5 text-[12px] font-semibold leading-snug text-[#7A5A12]"
+                  className="flex min-h-[24px] w-full items-center justify-center gap-1.5 px-0.5 text-[12px] font-semibold leading-snug text-[#7A5A12]"
                   data-testid="guest-link-demo-note"
                 >
-                  {/* v23.46 — 흰 상자에 두 줄로 들어가며 바로 위 본문('Google로 연결하면 이어지고…')과 같은 말을
-                      되풀이했다. 데모에서만 다른 사실(연결이 꺼져 있다)만 한 줄로 남긴다. */}
                   <Info size={13} className="shrink-0 text-[#7A5A12]" aria-hidden="true" />
                   {tr('데모에서는 계정 연결이 꺼져 있어요', 'Linking is off in this demo')}
                 </p>
@@ -1494,11 +1478,13 @@ export function SettingsScreen({
               data-testid="me-guest-logout-note"
             >
               {/* v23.163 ④ — 게스트에게 '로그아웃'과 '임시 계정 삭제'의 차이를 두 줄로 분명히: 나가기(계정은 다시 못 엶) vs 즉시 영구 삭제.
-                  v23.164 ③ — 로그아웃이 데이터를 지우는 것이 아니라 임시 계정에 남지만 다시 열 수 없음도 분명히 한다. */}
+                  v23.164 ③ — 로그아웃이 데이터를 지우는 것이 아니라 임시 계정에 남지만 다시 열 수 없음도 분명히 한다.
+                  v23.168 ④ — Gemini Pro: '데이터는 남지만 다시 열 수 없어요' 만으로는 '남았는데 왜 못 여나' 의문이 남는다.
+                  '비밀번호 없는 임시 계정'이라 다시 로그인할 수 없다는 이유를 말해 한 줄로 다듬는다. */}
               <span className="block">
                 <strong className="font-extrabold text-ink">{tr('로그아웃', 'Sign out')}</strong>
                 {' · '}
-                {tr('화면 나가기 — 데이터는 남지만 다시 열 수 없어요', 'leave this screen — data stays but cannot be reopened')}
+                {tr('화면 나가기 — 비밀번호 없어 다시 못 열어요', 'leave this screen — no password, cannot be reopened')}
               </span>
               <span className="block">
                 <strong className="font-extrabold text-[#B92F2F]">{tr('삭제', 'Delete')}</strong>
@@ -1979,9 +1965,10 @@ export function SettingsScreen({
                 type="button"
                 disabled={!agreed}
                 onClick={() => setStep(2)}
-                /* v23.163 ① — 비활성 [계속] 은 중립 회색 톤(#F2F4F6 바탕 · #4E5968 글씨 6.46:1 · ring #DDE1E6)으로 '꺼진 버튼'임을 분명히 하고,
-                   빨간 강조는 동의해 활성화됐을 때만 준다(옛 옅은 장밋빛이 활성 보조 위험 버튼처럼 보이던 지적). */
-                className="flex flex-1 items-center justify-center rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#F2F4F6] disabled:text-[#4E5968] disabled:ring-1 disabled:ring-inset disabled:ring-[#DDE1E6]"
+                /* v23.163 ① — 비활성 [계속] 은 중립 회색 톤으로 '꺼진 버튼'임을 분명히 하고, 빨간 강조는 동의해 활성화됐을 때만 준다.
+                   v23.168 ④ — Gemini Pro: 밝은 회색 바탕 + 진한 글씨(#4E5968)가 활성 보조 버튼처럼 보였다.
+                   바탕을 더 밝게(#F7F8FA) · 글씨를 한 단계 낮추고(#64707F · AA 4.78:1) 점선 테두리로 '빈 슬롯(꺼짐)'임을 드러낸다. */
+                className="flex flex-1 items-center justify-center rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#F7F8FA] disabled:text-[#64707F] disabled:outline disabled:outline-1 disabled:outline-dashed disabled:outline-offset-[-1px] disabled:outline-[#C9D2DC]"
               >
                 {tr('계속', 'Continue')}
               </button>
@@ -2023,7 +2010,7 @@ export function SettingsScreen({
                 disabled={confirmText.trim() !== (user.is_guest ? tr('삭제', 'DELETE') : tr('탈퇴', 'DELETE')) || deleting}
                 onClick={doDelete}
                 data-testid="delete-confirm-btn"
-                className="flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#F2F4F6] disabled:text-[#4E5968] disabled:ring-1 disabled:ring-inset disabled:ring-[#DDE1E6]"
+                className="flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-[#B92F2F] py-3 text-[14px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#F7F8FA] disabled:text-[#64707F] disabled:outline disabled:outline-1 disabled:outline-dashed disabled:outline-offset-[-1px] disabled:outline-[#C9D2DC]"
               >
                 <Trash2 size={15} /> {deleting ? tr('삭제 중…', 'Deleting…') : user.is_guest ? tr('게스트 데이터 영구 삭제', 'Delete guest data for good') : tr('계정 영구 삭제', 'Delete account for good')}
               </button>

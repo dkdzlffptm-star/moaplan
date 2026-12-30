@@ -241,7 +241,7 @@ export function AiPlanModal({
       // 되돌리기는 일정 화면 밖(모달)에서 지우므로, 열려 있는 일정 화면이 스스로 다시 읽게 알린다.
       window.dispatchEvent(new CustomEvent('moaplan:data-changed', { detail: { planId: undoState.planId } }));
       setUndoState(null);
-      toast.show(tr('방금 담은 항목을 되돌렸어요.', 'Reverted the items just added.'), 'success');
+      toast.show(tr('방금 담은 장소를 되돌렸어요.', 'Reverted the places just added.'), 'success');
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('되돌리지 못했어요.', "Couldn't undo."), 'error');
     } finally {
@@ -646,7 +646,7 @@ export function AiPlanModal({
               <p className="mt-1.5 text-[11px] leading-relaxed text-ink-mute" data-testid="ai-existing-note">
                 {existingInDay.length > 0
                   ? tr(
-                      `이 Day에 이미 ${existingInDay.length}곳이 있어요 — 기존 항목은 그대로 두고 새 항목만 더해요.`,
+                      `이 Day에 이미 ${existingInDay.length}곳이 있어요 — 기존 장소는 그대로 두고 새 장소만 더해요.`,
                       `Day ${dayTarget} already has ${existingInDay.length} stops — nothing is removed, the new ones are added.`,
                     )
                   : tr('이 Day는 비어 있어요.', 'This day is empty.')}

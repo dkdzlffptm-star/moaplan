@@ -89,7 +89,7 @@ export const MAP_TEXT = {
     en: 'Searched the place name in Google Maps · pick the right spot to start directions.',
   },
   directionsCardAria: {
-    ko: '구글맵으로 {name} 길 찾기',
+    ko: '구글맵으로 {name} 길찾기',
     en: 'Directions to {name} with Google Maps',
   },
   directionsLegAria: {

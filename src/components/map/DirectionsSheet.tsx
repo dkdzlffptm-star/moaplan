@@ -55,7 +55,7 @@ export function DirectionsSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={tr('길 찾기', 'Directions')}
+      title={tr('길찾기', 'Directions')}
       subtitle={tr('쓰는 지도 앱을 고르면 바로 길 안내가 열려요.', 'Pick a map app to open directions right away.')}
     >
       <div className="space-y-2 pb-2" data-testid="directions-sheet">
@@ -83,7 +83,7 @@ export function DirectionsSheet({
               index === 0 ? 'border-brand-200 bg-brand-50/60' : 'border-[#E5E8EB] bg-white'
             }`}
             data-testid={`directions-${app}`}
-            aria-label={tr(`${MAP_APP_META[app].label}으로 길 찾기`, `Directions with ${mapAppText(app).label}`)}
+            aria-label={tr(`${MAP_APP_META[app].label}으로 길찾기`, `Directions with ${mapAppText(app).label}`)}
           >
             <span
               className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-black"

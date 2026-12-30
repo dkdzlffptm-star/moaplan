@@ -901,7 +901,8 @@ export function NewPlanSheet({
           </div>
 
           <p className="-mt-2 flex items-center gap-1 text-[11px] font-semibold text-brand" data-testid="plan-date-summary">
-            📅 {formatDay(start)}
+            {/* v23.168 ① — '📅' 이모지는 기기 글꼴에 따라 'July 17' 처럼 고정된 달력으로 그려져 날짜와 어긋난다 → 달력 아이콘. */}
+            <CalendarDays size={12} className="shrink-0" aria-hidden="true" /> {formatDay(start)}
             {end > start ? ` ~ ${formatDay(end)} · ${nightLabel(start, end)}` : ''}
           </p>
 

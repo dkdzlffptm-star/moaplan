@@ -1,4 +1,4 @@
-/** v23.167 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 34탄(무료·웹).
+/** v23.168 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 34탄(무료·웹).
  *   ① 05b 390/360 — 대화상자 538 · 5째 칸(포토북) 전폭 가운데 정렬(라벨·값 사이 6px · 좌우 빈 칸 대칭) + >340 머리줄 · 보조문 한 줄 · '계속 무료' 말줄임 0 · 넘침 0
  *   ② 05b 320 — 대화상자 544 · 부제목 둘째 줄이 '팀 패스는 한도 없이'(대시 첫머리 0 · 첫 줄 '링크 하나로 일행과 함께 —') · 보조문 두 줄 · 5행 h18 전부 노출 · 5째 칸 가운데 정렬 · 넘침 0
  *   ③ 06a(데모) 펼침 배너 — '1 백업 파일 저장'(44px · 배지 1 · primary) → 데모 고지 · 중복 Google/나중에 버튼 0 · 높이 ≤ 270
@@ -6,7 +6,7 @@
  *   ⑤ 06b 2단계(예시만) — '…아래에 삭제를 입력해 주세요.'('삭제 를' 공백 0) · 버튼 '게스트 데이터 영구 삭제' 한 줄(390·360·320) · 높이 46
  *   ⑥ 04b 내 일정 1개 만든 뒤 — 홈 백업 띠 점 무리 role=img + aria-label(진행 3단계) · 누름 띠 after ±6px · 06b 1단계가 '내 일정 1개…' + 예시 별도 줄
  *   ⑦ 03-map-multi — 구간 칩 두 줄('1→2 직선 약 …' / '도보 약 …') · 390·360 두 칩 완전 노출 · aria '추정' · 넘침 0
- *   ⑧ 마이 버전 0.8.167 (v23.167) · pageerror 0
+ *   ⑧ 마이 버전 0.8.168 (v23.168) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23166
  */
@@ -219,11 +219,13 @@ try {
   const BANNER = await p.evaluate(() => {
     const b = document.querySelector('[data-testid="guest-save-warning"]');
     const bk = document.querySelector('[data-testid="guest-warn-backup"]');
+    const nx = document.querySelector('[data-testid="guest-warn-next"]');
     const note = document.querySelector('[data-testid="guest-link-demo-note"]');
     const body = (document.querySelector('[data-testid="guest-warning-body"]')?.innerText ?? '').replace(/\s+/g, ' ').trim();
     return {
       h: b ? Math.round(b.getBoundingClientRect().height) : null,
       backup: bk ? { text: (bk.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(bk.getBoundingClientRect().height), badge: bk.querySelector('span')?.innerText?.trim() ?? '' } : null,
+      next: nx ? { text: (nx.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(nx.getBoundingClientRect().height), bg: getComputedStyle(nx).backgroundColor } : null,
       note: note ? { text: (note.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(note.getBoundingClientRect().height) } : null,
       google: Boolean(document.querySelector('[data-testid="guest-link-google"]')), later: Boolean(document.querySelector('[data-testid="guest-warn-later"]')),
       body, scrollW: document.documentElement.scrollWidth,
@@ -231,8 +233,8 @@ try {
   });
   await shot(p, '05a-me-guest-banner-390');
   record(
-    "③ 06a(데모) 펼침 배너 — '1 백업 파일 저장'(배지 1 · 44px · primary) → '데모에서는 계정 연결이 꺼져 있어요' · 중복 Google·나중에 버튼 0 · 본문 '1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원' · 높이 ≤ 270 · 넘침 0",
-    BANNER.backup?.text === '1 백업 파일 저장' && BANNER.backup?.badge === '1' && BANNER.backup?.h === 44 && BANNER.note?.text === '데모에서는 계정 연결이 꺼져 있어요' &&
+    "③ 06a(데모) 펼침 배너 — 배너 주 버튼 중복 0(guest-warn-backup 없음) → 카드 이동 보조 버튼(44px 흰 바탕 · '아래 백업·복원 카드에서 — 1 백업 파일 저장 → 2 복원') → '데모에서는 계정 연결이 꺼져 있어요' · 중복 Google·나중에 버튼 0 · 본문 '1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원' · 높이 ≤ 270 · 넘침 0",
+    BANNER.backup === null && BANNER.next?.text === "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 복원" && BANNER.next?.h === 44 && BANNER.next?.bg === 'rgb(255, 255, 255)' && BANNER.note?.text === '데모에서는 계정 연결이 꺼져 있어요' &&
       BANNER.google === false && BANNER.later === false && /1 백업 파일 저장 → 2 로그인\(Google·카카오\) → 3 복원/.test(BANNER.body) && BANNER.h <= 270 && BANNER.scrollW <= 390,
     BANNER ? `h=${BANNER.h} backup=${JSON.stringify(BANNER.backup)} note=${JSON.stringify(BANNER.note)} google=${BANNER.google} later=${BANNER.later} · body "${BANNER.body.slice(0, 80)}"` : '배너 없음',
   );
@@ -268,13 +270,13 @@ try {
     const cs = cont ? getComputedStyle(cont) : null;
     const cnt = dlg.querySelector('[data-testid="delete-count-line"]');
     const smp = dlg.querySelector('[data-testid="delete-sample-line"]');
-    return { h2: (h2?.innerText ?? '').trim(), h2Lines: window.__lines(h2), bk: bk ? { text: (bk.innerText ?? '').trim(), h: Math.round(bk.getBoundingClientRect().height), w: Math.round(bk.getBoundingClientRect().width) } : null, cont: cont ? { disabled: cont.disabled, bg: cs.backgroundColor, color: cs.color } : null, cnt: cnt ? (cnt.innerText ?? '').replace(/\s+/g, ' ').trim() : null, smp: smp ? (smp.innerText ?? '').replace(/\s+/g, ' ').trim() : null, dlgH: Math.round(dlg.getBoundingClientRect().height), dlgCw: dlg.clientWidth };
+    return { h2: (h2?.innerText ?? '').trim(), h2Lines: window.__lines(h2), bk: bk ? { text: (bk.innerText ?? '').trim(), h: Math.round(bk.getBoundingClientRect().height), w: Math.round(bk.getBoundingClientRect().width) } : null, cont: cont ? { disabled: cont.disabled, bg: cs.backgroundColor, color: cs.color, outlineStyle: cs.outlineStyle, outlineColor: cs.outlineColor } : null, cnt: cnt ? (cnt.innerText ?? '').replace(/\s+/g, ' ').trim() : null, smp: smp ? (smp.innerText ?? '').replace(/\s+/g, ' ').trim() : null, dlgH: Math.round(dlg.getBoundingClientRect().height), dlgCw: dlg.clientWidth };
   });
   await shot(p, '06-me-guest-delete-step1-390');
   record(
-    "⑤-a 06b 1단계(예시만) — 제목 '임시 계정 삭제 전 확인해 주세요' 1줄 · '내 일정 0개' 줄 없음 · '예시 일정 3개(장소 29곳)도 함께 지워져요.' 별도 줄 · 백업 바로가기 44px(전폭) · [계속] 비활성 중립 회색",
+    "⑤-a 06b 1단계(예시만) — 제목 '임시 계정 삭제 전 확인해 주세요' 1줄 · '내 일정 0개' 줄 없음 · '예시 일정 3개(장소 29곳)도 함께 지워져요.' 별도 줄 · 백업 바로가기 44px(전폭) · [계속] 비활성 점선 톤(rgb(247,248,250) · rgb(100,112,127) · dashed rgb(201,210,220))",
     DM?.h2 === '임시 계정 삭제 전 확인해 주세요' && DM?.h2Lines?.length === 1 && DM?.cnt === null && DM?.smp === '· 예시 일정 3개(장소 29곳)도 함께 지워져요.' && DM?.bk?.text === '지우기 전에 백업 파일 저장' && DM?.bk?.h === 44 && DM?.bk?.w === (DM?.dlgCw ?? 0) - 40 &&
-      DM?.cont?.disabled === true && DM?.cont?.bg === 'rgb(242, 244, 246)' && DM?.cont?.color === 'rgb(78, 89, 104)',
+      DM?.cont?.disabled === true && DM?.cont?.bg === 'rgb(247, 248, 250)' && DM?.cont?.color === 'rgb(100, 112, 127)' && DM?.cont?.outlineStyle === 'dashed' && DM?.cont?.outlineColor === 'rgb(201, 210, 220)',
     DM ? `h2 "${DM.h2}" lines=${DM.h2Lines?.length} · cnt=${JSON.stringify(DM.cnt)} · smp=${JSON.stringify(DM.smp)} · bk=${JSON.stringify(DM.bk)} · cont=${JSON.stringify(DM.cont)} · dlgH=${DM.dlgH}` : '모달 없음',
   );
   if (await p.locator('[role="dialog"] input[type="checkbox"]').count()) { await p.locator('[role="dialog"] input[type="checkbox"]').first().click().catch(() => undefined); await p.waitForTimeout(300); }
@@ -402,7 +404,7 @@ try {
     };
   });
   await shot(p, '10-home-guest-backup-dots-390');
-  /* v23.167 ④ — 04b 진행 점 띠(home-guest-backup-nudge 전체 띠)는 실서버 게스트 전용이다. 데모에서는 내 일정이 생겨도
+  /* v23.168 ④ — 04b 진행 점 띠(home-guest-backup-nudge 전체 띠)는 실서버 게스트 전용이다. 데모에서는 내 일정이 생겨도
      실서버 띠가 뜨지 않으므로(guestLive = dataMode !== 'demo') 데모 검사는 '띠 없음 + 넘침 0'만 확인하고,
      role=img · aria-label 실측은 v23166-live-shots(⑤-1/⑤-2)가 맡는다. 데모 첫 방문 light 띠는 홈 화면에서 확인한다. */
   record(
@@ -442,13 +444,13 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.167 (v23.167)'));
-  record('⑧ 마이 버전 0.8.167 (v23.167) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.168 (v23.168)'));
+  record('⑧ 마이 버전 0.8.168 (v23.168) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.167 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.168 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

@@ -132,7 +132,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'home.emptyBody2': { ko: 'AI가 10초 만에 코스를 만들어 드려요.', en: 'AI can draft the whole course in 10 seconds.' },
   'home.emptyCta': { ko: '새 일정 만들기', en: 'Create a plan' },
   'home.newPlan': { ko: '새 일정', en: 'New plan' },
-  'home.itemCount': { ko: '항목 {count}개', en: '{count} places' },
+  'home.itemCount': { ko: '장소 {count}곳', en: '{count} places' },
   'home.endedTitle': { ko: '종료된 일정', en: 'Past plans' },
   'home.endedExpand': { ko: '펼치기', en: 'Show' },
   'home.endedCollapse': { ko: '접기', en: 'Hide' },
@@ -203,7 +203,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'plan.deleted': { ko: "'{title}'을(를) 삭제했어요.", en: "Deleted '{title}'." },
   'plan.deletedMore': { ko: "'{title}' 외 {n}개를 삭제했어요.", en: "Deleted '{title}' and {n} more." },
   'plan.undo': { ko: '실행 취소', en: 'Undo' },
-  'plan.undoDayMoved': { ko: 'Day {day}에서 지운 항목을 되살렸어요.', en: 'Restored on Day {day}.' },
+  'plan.undoDayMoved': { ko: 'Day {day}에서 지운 장소를 되살렸어요.', en: 'Restored on Day {day}.' },
   'plan.undoN': { ko: '실행 취소 ({n})', en: 'Undo ({n})' },
 
   'timeline.customPin': { ko: '자유 핀', en: 'Custom pin' },

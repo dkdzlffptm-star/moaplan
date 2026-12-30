@@ -1,11 +1,11 @@
 /**
- * v23.167 단위 검증 — 디자인·UI 개편 34탄 (무료·웹 범위 · 정기 회차).
+ * v23.168 단위 검증 — 디자인·UI 개편 34탄 (무료·웹 범위 · 정기 회차).
  *   ① 06b 삭제 모달 카운트 실측 — '내 일정' 줄은 ownPlans/ownItems 만(예시 제외) · 예시 일정은 별도 줄 · 0곳 생략
  *      · 2단계 '삭제 를' 공백 제거 · [게스트 데이터 영구 삭제] 한 줄(whitespace-nowrap · '이전' shrink-0 px-4)
  *   ② 05b-320 부제목 대시 첫머리 정리(whitespace-nowrap '…함께 —') · 5째 칸 가운데 정렬(justify-center gap-1.5)
  *   ③ 06a 펼침 배너 — 버튼 '백업 파일 저장' 통일 · 중복 Google/나중에 버튼 제거 · '2 로그인(Google·카카오) → 3 복원' 카드 이동 한 줄 · 본문 1→2→3
  *   ④ 04b 진행 점 무라벨 보완 — role=img + aria-label 3상태 · 백업 띠 ::after ±6px 누름 영역
- *   ⑤ 버전 0.8.167 (v23.167) · SW moaplan-v23.167 · 검사 3종 등록 · 직전 회차 스크립트 유지
+ *   ⑤ 버전 0.8.168 (v23.168) · SW moaplan-v23.168 · 검사 3종 등록 · 직전 회차 스크립트 유지
  *
  *   npm run verify:v23166:unit
  */
@@ -71,7 +71,7 @@ check("② 05b — 부제목 대시가 앞 절과 한 덩어리(whitespace-nowra
   ok(/<span className="whitespace-nowrap">\{tr\('링크 하나로 일행과 함께', 'One link for your crew'\)\} —<\/span>\{' '\}/.test(pos), '부제목 앞 절 + 대시가 whitespace-nowrap 한 덩어리가 아니다');
   ok(/\{tr\('팀 패스는 한도 없이', 'Team Pass has no limits'\)\}/.test(pos), '부제목 뒷 절이 없다');
   ok(!/tr\(\s*'링크 하나로 일행과 함께 — 팀 패스는 한도 없이'/.test(pm), '옛 한 문자열 부제목이 남았다(대시 첫머리 줄바꿈 원인)');
-  ok(/<li className="col-span-2 flex items-baseline justify-center gap-1\.5 px-1 max-\[340px\]:col-span-1 max-\[340px\]:justify-between max-\[340px\]:gap-1 min-\[341px\]:border-t min-\[341px\]:border-\[#EEF1F5\] min-\[341px\]:pt-1\.5"/.test(pm), '5째 칸이 ≥341 가운데 정렬 + ≤340 좌우 분할(v23.167 ①)이 아니다');
+  ok(/<li className="col-span-2 flex items-baseline justify-center gap-1\.5 px-1 max-\[340px\]:col-span-1 max-\[340px\]:justify-between max-\[340px\]:gap-1 min-\[341px\]:border-t min-\[341px\]:border-\[#EEF1F5\] min-\[341px\]:pt-1\.5"/.test(pm), '5째 칸이 ≥341 가운데 정렬 + ≤340 좌우 분할(v23.168 ①)이 아니다');
   const li5At = pm.indexOf('col-span-2 flex items-baseline');
   ok(/max-\[340px\]:justify-between/.test(pm.slice(li5At, li5At + 260)) && /max-\[340px\]:gap-1(?!\d)/.test(pm.slice(li5At, li5At + 260)), '5째 칸 ≤340 이 위 4행과 같은 justify-between gap-1 이 아니다');
   /* 칩 한정어 — 화면은 '직선 약'·'도보 약', aria 에 '추정' (Haiku 지적 정합 확인) */
@@ -87,16 +87,15 @@ check("② 05b — 부제목 대시가 앞 절과 한 덩어리(whitespace-nowra
 check("③ 06a 펼침 배너 — 버튼 '백업 파일 저장' 통일 · 중복 Google/나중에 0 · '2 로그인(Google·카카오) → 3 복원' 카드 이동 한 줄 · 본문 1→2→3", () => {
   const ss = code('src/components/SettingsScreen.tsx');
   const i18n = read('src/lib/i18n.ts');
-  const bAt = ss.indexOf('data-testid="guest-warn-backup"');
-  const bBlock = ss.slice(bAt - 400, bAt + 500);
-  ok(/tr\('백업 파일 저장', 'Save backup file'\)/.test(bBlock), "배너 버튼 라벨이 '백업 파일 저장' 이 아니다");
+  ok(!ss.includes('data-testid="guest-warn-backup"'), '배너 중복 저장 버튼(guest-warn-backup)이 남았다(v23.168 ②)');
+  ok(ss.includes("tr('백업 파일 저장', 'Save backup file')"), "카드 버튼 라벨이 '백업 파일 저장' 이 아니다");
   ok(!/tr\('백업 저장'/.test(ss), "옛 '백업 저장' 라벨이 남았다");
   ok(!ss.includes('data-testid="guest-link-google"'), '배너 중복 Google 버튼이 남았다');
   ok(!ss.includes('data-testid="guest-warn-later"'), "배너 '나중에' 버튼이 남았다");
   const nAt = ss.indexOf('data-testid="guest-warn-next"');
   ok(nAt > 0, 'guest-warn-next 안내가 없다');
-  const nBlock = ss.slice(nAt - 500, nAt + 600);
-  ok(/2 로그인\(Google·카카오\) → 3 복원은 아래 '백업·복원' 카드에서/.test(nBlock) && !/이어서 해요/.test(nBlock), '2·3단계 안내 한 줄(v23.167 ③ · 고아 줄 0)이 없다');
+  const nBlock = ss.slice(nAt - 1300, nAt + 600);
+  ok(/아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인\(Google·카카오\) → 3 복원/.test(nBlock) && !/이어서 해요/.test(nBlock), '카드 안내 버튼 문구가 없다');
   ok(/getElementById\('me-backup-section'\)/.test(nBlock) && /\.scrollIntoView\(\{ behavior: 'smooth', block: 'center' \}\)/.test(nBlock) && /querySelector<HTMLButtonElement>\('button'\)\?\.focus\(\{ preventScroll: true \}\)/.test(nBlock), '카드로 이동하는 동작·초점 이동이 없다');
   ok(/<section id="me-backup-section" className="card p-3\.5" data-testid="me-backup-card">/.test(ss), '백업·복원 카드 id 가 없다');
   ok(ss.includes("'1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요'"), '로그인 전 안내 문구가 백업 파일 저장으로 통일되지 않았다');
@@ -124,14 +123,14 @@ check("④ 04b 진행 점 무라벨 보완 — role=img · aria-label 3상태(�
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.167 (v23.167) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.168 (v23.168) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.167' && pkg.version === '0.8.167', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.168' && pkg.version === '0.8.168', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23166:unit'] === 'string', 'verify:v23166:unit 미등록');
   ok(typeof scripts['verify:v23166'] === 'string', 'verify:v23166 미등록');
@@ -141,5 +140,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.167 (v23.167) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.167 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.168 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

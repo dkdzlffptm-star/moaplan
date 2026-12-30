@@ -1,11 +1,11 @@
 /**
- * v23.167 단위 검증 — 디자인·UI 개편 31탄 (무료·웹 범위).
+ * v23.168 단위 검증 — 디자인·UI 개편 31탄 (무료·웹 범위).
  *   ① 06b 비활성 [계속]·[영구 삭제] — 중립 회색 톤(#F2F4F6/#4E5968 6.46:1 · ring #DDE1E6) · cursor-not-allowed · 활성 시에만 빨강 · 체크/입력 전 안내 한 줄
  *   ② 05b sticky 헤더 경계 — 스크롤 시 1px 구분선(#DDE1E6)+옅은 그림자(흰 페이드 제거) · 320 대화상자 max-h 확대(dialogClassName)
  *   ③ 05b 320px — 상태 줄 화살표를 '출시 후' 문장 안으로(꼬리 0) · 비교표 행 leading 18px · gap-y-0.5 · footer/hint/note/meta 압축 · 약관 12불릿 그대로
  *   ④ 06a 번호 충돌 해소 — 배너 1·2(1/2·2/2 제거) · 본문 '1 백업 파일 저장 → 2 Google 로그인 → 3 복원' · demo-02 두 단계(1 저장 → 2 복원, 안내 줄 번호 배지 제거)
  *   ⑤ 06 로그아웃↔임시 계정 삭제 구분 · 05c 정산 표 헤더 ₩ 단위
- *   ⑥ 버전 0.8.167 (v23.167) · SW moaplan-v23.167 · 검사 3종 등록
+ *   ⑥ 버전 0.8.168 (v23.168) · SW moaplan-v23.168 · 검사 3종 등록
  *
  *   npm run verify:v23163:unit
  */
@@ -43,9 +43,9 @@ const contrast = (fg: string, bg: string) => {
 check('① 06b 비활성 버튼 — 중립 회색 톤(#F2F4F6 바탕 · #4E5968 글씨 · ring #DDE1E6 · cursor-not-allowed) 2곳 · 옅은 장미(#F6E3E4) 0 · 활성은 빨강(#B92F2F) · 체크/입력 전 안내 2곳', () => {
   const ss = code('src/components/SettingsScreen.tsx');
   ok(!/#F6E3E4|#7A2A2A|#E6C2C5/.test(ss), '옛 옅은 장미 비활성 톤이 남았다');
-  ok((ss.match(/disabled:cursor-not-allowed disabled:bg-\[#F2F4F6\] disabled:text-\[#4E5968\] disabled:ring-1 disabled:ring-inset disabled:ring-\[#DDE1E6\]/g) ?? []).length === 2, '중립 회색 비활성 스타일이 2곳(계속·영구 삭제)이 아니다');
+  ok((ss.match(/disabled:cursor-not-allowed disabled:bg-\[#F7F8FA\] disabled:text-\[#64707F\] disabled:outline disabled:outline-1 disabled:outline-dashed disabled:outline-offset-\[-1px\] disabled:outline-\[#C9D2DC\]/g) ?? []).length === 2, '점선 비활성 스타일이 2곳(계속·영구 삭제)이 아니다');
   ok((ss.match(/bg-\[#B92F2F\] py-3 text-\[14px\] font-bold text-white/g) ?? []).length === 2, '활성 빨강 버튼이 2곳이 아니다');
-  ok(contrast('#4E5968', '#F2F4F6') >= 4.5, `비활성 대비 ${contrast('#4E5968', '#F2F4F6')} < 4.5`);
+  ok(contrast('#64707F', '#F7F8FA') >= 4.5, `비활성 대비 ${contrast('#64707F', '#F7F8FA')} < 4.5`);
   ok(/data-testid="delete-agree-hint"/.test(ss) && /위 동의 항목을 체크하면 계속할 수 있어요/.test(ss), '체크 전 [계속] 안내(delete-agree-hint)가 없다');
   ok(/data-testid="delete-confirm-hint"/.test(ss) && /입력하면 버튼이 켜져요/.test(ss), '입력 전 [영구 삭제] 안내(delete-confirm-hint)가 없다');
   ok((ss.match(/min-h-\[16px\] text-center text-\[12px\] font-semibold leading-4 text-ink-mute/g) ?? []).length === 2, '안내 줄 높이 고정(min-h-[16px]) 2곳이 아니다');
@@ -93,12 +93,10 @@ check('④ 06a 번호 충돌 해소 — 배너 1·2(1/2·2/2 0) · 본문 1→2�
   const ss = code('src/components/SettingsScreen.tsx');
   const i18n = read('src/lib/i18n.ts');
   ok(!/>\s*\n\s*1\/2\s*\n\s*<\/span>/.test(ss) && !/>\s*\n\s*2\/2\s*\n\s*<\/span>/.test(ss), '배너 번호 배지 1/2·2/2 가 남았다');
-  const bAt = ss.indexOf('data-testid="guest-warn-backup"');
-  const bBlock = ss.slice(bAt - 700, bAt + 500);
-  ok(/>\s*\n\s*1\s*\n\s*<\/span>/.test(bBlock), '배너 저장 배지가 1 이 아니다');
-  /* v23.167 ③ — 배너 2단계 Google 버튼은 카드와 중복이라 걷고, 2 로그인(Google·카카오) → 3 복원은 아래 카드 안내 한 줄이 맡는다. */
+  /* v23.168 ② — 배너의 파란 [1 백업 파일 저장] 은 바로 아래 카드와 중복이라 걷는다(카드가 주 버튼 전담). */
+  ok(!ss.includes('data-testid="guest-warn-backup"'), '배너 중복 저장 버튼(guest-warn-backup)이 남았다');
   ok(!ss.includes('data-testid="guest-link-google"') && !ss.includes('data-testid="guest-warn-later"'), '배너에 중복 Google·나중에 버튼이 남았다');
-  ok(/data-testid="guest-warn-next"/.test(ss) && ss.includes("2 로그인(Google·카카오) → 3 복원은 아래 '백업·복원' 카드에서"), '배너 2·3단계 안내 한 줄이 없다');
+  ok(/data-testid="guest-warn-next"/.test(ss) && ss.includes("아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원"), '배너 카드 안내 버튼 문구가 없다');
   ok(ss.includes("'1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요'"), "로그인 전 안내가 '1 백업 파일 저장' 이 아니다");
   ok(i18n.includes('1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원.') && i18n.includes('1 Save a backup file → 2 sign in (Google · Kakao) → 3 restore.') && !i18n.includes('1/2 백업 파일 저장 → 2/2 Google 로그인 → 복원. 카카오'), '06a 본문 흐름이 1→2→3 이 아니다');
   ok(i18n.includes('이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요. 1 백업 파일 저장'), '본문 첫 문장(시트 요약 일치)이 깨졌다');
@@ -116,7 +114,7 @@ check("⑤ 06 로그아웃↔삭제 구분 두 줄 · 05c 정산 표 헤더 ₩ 
   const ss = code('src/components/SettingsScreen.tsx');
   const nAt = ss.indexOf('data-testid="me-guest-logout-note"');
   const nBlock = ss.slice(nAt, nAt + 1200);
-  ok(/tr\('로그아웃', 'Sign out'\)/.test(nBlock) && /화면 나가기 — 데이터는 남지만 다시 열 수 없어요/.test(nBlock), '로그아웃 설명 줄이 없다');
+  ok(/tr\('로그아웃', 'Sign out'\)/.test(nBlock) && /화면 나가기 — 비밀번호 없어 다시 못 열어요/.test(nBlock), '로그아웃 설명 줄이 없다');
   ok(/tr\('삭제', 'Delete'\)/.test(nBlock) && /일정·장소·임시 계정을 지금 영구 삭제/.test(nBlock), '삭제 설명 줄이 없다');
   ok((nBlock.match(/<span className="block">/g) ?? []).length === 2, '두 줄 구분이 아니다');
   const sp = code('src/components/plan/SamplePreviewSheet.tsx');
@@ -126,14 +124,14 @@ check("⑤ 06 로그아웃↔삭제 구분 두 줄 · 05c 정산 표 헤더 ₩ 
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.167 (v23.167) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.168 (v23.168) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.167' && pkg.version === '0.8.167', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.168' && pkg.version === '0.8.168', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23163:unit'] === 'string', 'verify:v23163:unit 미등록');
   ok(typeof scripts['verify:v23163'] === 'string', 'verify:v23163 미등록');
@@ -144,5 +142,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.167 (v23.167) · 검사 3종 등록 �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.167 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.168 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

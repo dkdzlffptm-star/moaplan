@@ -1,12 +1,12 @@
 /**
- * v23.167 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 32탄(무료·웹).
+ * v23.168 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 32탄(무료·웹).
  *   ① 05b 320 — 가치 한 줄 의미 단위 두 줄 · '계속 무료' 말줄임 0 · 비교표 5행 h18 전부 노출 · 대화상자 544 · 넘침 0
  *   ② 05b 390/360 — 대화상자 549 · 비교표 5째 칸 col-span-2(1열 폭의 2배) · 넘침 0
  *   ③ 06a 게스트 저장 시트(데모) — 단계 3칩(1 백업 파일 저장 → 2 로그인 → 3 복원) · 막대 3칸 · data-step 1·2·3
  *   ④ 06a 카드(데모) — 1 → (안내 줄, 버튼 모양 아님) → 2 · 배너 배지 1·2
  *   ⑤ 06 로그아웃↔삭제 — 두 줄(데이터는 남지만 다시 열 수 없어요 / 지금 영구 삭제) · h 50 · 넘침 0
  *   ⑥ 06b 게스트 삭제 — 제목 '임시 계정 삭제 전 확인해 주세요' 1줄 · 삭제 전 백업 바로가기 36px · 비활성 회색 → 체크 후 빨강 → 2단계 '임시 계정 삭제 — 마지막 확인이에요' → 입력 후 빨강
- *   ⑦ 마이 버전 0.8.167 (v23.167) · pageerror 0
+ *   ⑦ 마이 버전 0.8.168 (v23.168) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23164
  */
@@ -156,17 +156,17 @@ try {
     return {
       flow: flow ? [...flow.children].map((c) => ({ testid: c.getAttribute('data-testid'), step: c.getAttribute('data-step'), text: (c.innerText ?? '').replace(/\s+/g, ' ').trim(), badge: c.querySelector('span') ? (c.querySelector('span').innerText ?? '').trim() : null })) : null,
       demoNote: note ? { text: (note.innerText ?? '').trim(), bg: nc.backgroundColor, ring: nc.boxShadow, h: Math.round(note.getBoundingClientRect().height) } : null,
-      banner: btn('[data-testid="guest-warn-backup"]'),
+      banner: btn('[data-testid="guest-warn-next"]'), backupInBanner: Boolean(document.querySelector('[data-testid="guest-warn-backup"]')),
       bannerGoogle: document.querySelector('[data-testid="guest-link-google"]') ? true : null,
       body: (document.querySelector('[data-testid="guest-warning-body"] p')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
     };
   });
   await shot(p, '03-me-guest-banner-390');
   record(
-    '④ 06a 카드(데모) — 1 → (안내 줄, 버튼 모양 아님: 배경 투명 · ring none) → 2 · 배너 1 백업 파일 저장 · 본문 1→2→3 · 넘침 0',
+    '④ 06a 카드(데모) — 1 → (안내 줄, 버튼 모양 아님: 배경 투명 · ring none) → 2 · 배너 주 버튼 중복 0 + 카드 이동 보조 버튼 44px · 본문 1→2→3 · 넘침 0',
     ME.flow?.[0]?.badge === '1' && ME.flow?.[1]?.testid === 'me-backup-login-demo-note' && ME.flow?.[1]?.step === null && ME.flow?.[2]?.badge === '2' && ME.flow?.[2]?.step === '2' &&
       ME.demoNote?.text === '로그인은 데모에서 꺼져 있어요' && ME.demoNote?.bg === 'rgba(0, 0, 0, 0)' && ME.demoNote?.ring === 'none' && ME.demoNote?.h === 32 &&
-      ME.banner?.badge === '1' && ME.bannerGoogle === null && /1 백업 파일 저장 → 2 로그인\(Google·카카오\) → 3 복원/.test(ME.body),
+      ME.backupInBanner === false && ME.banner?.h === 44 && /^아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 복원$/.test(ME.banner?.text ?? '') && ME.bannerGoogle === null && /1 백업 파일 저장 → 2 로그인\(Google·카카오\) → 3 복원/.test(ME.body),
     `flow=${JSON.stringify(ME.flow?.map((f) => [f.testid, f.step, f.badge]))} · demoNote=${JSON.stringify(ME.demoNote)} · body="${ME.body.slice(0, 60)}…"`,
   );
 
@@ -204,7 +204,7 @@ try {
   await shot(p, '05-me-account-actions-390');
   record(
     '⑤ 06 로그아웃↔삭제 — 두 줄(화면 나가기 — 데이터는 남지만 다시 열 수 없어요 / 일정·장소·임시 계정을 지금 영구 삭제) · h 50 · 행 2개 · 넘침 0',
-    ACC.lines.length === 2 && /^로그아웃/.test(ACC.lines[0]) && /화면나가기—데이터는남지만다시열수없어요/.test(ACC.lines[0]) && /^삭제/.test(ACC.lines[1]) && /일정·장소·임시계정을지금영구삭제/.test(ACC.lines[1]) && ACC.h === 50 && JSON.stringify(ACC.rows) === '["로그아웃","게스트 데이터·임시 계정 삭제"]',
+    ACC.lines.length === 2 && /^로그아웃/.test(ACC.lines[0]) && /화면나가기—비밀번호없어다시못열어요/.test(ACC.lines[0]) && /^삭제/.test(ACC.lines[1]) && /일정·장소·임시계정을지금영구삭제/.test(ACC.lines[1]) && ACC.h === 50 && JSON.stringify(ACC.rows) === '["로그아웃","게스트 데이터·임시 계정 삭제"]',
     `lines=${JSON.stringify(ACC.lines)} h=${ACC.h} rows=${JSON.stringify(ACC.rows)}`,
   );
   const delBtn = p.locator('[data-testid="me-account-actions"] button').last();
@@ -216,12 +216,12 @@ try {
     const cont = [...dlg.querySelectorAll('button')].find((b) => (b.innerText ?? '').trim() === '계속');
     const bk = dlg.querySelector('[data-testid="delete-backup-first"]');
     const cs = cont ? getComputedStyle(cont) : null;
-    return { h2: (h2?.innerText ?? '').trim(), h2Lines: window.__lines(h2), bk: bk ? { text: (bk.innerText ?? '').trim(), h: Math.round(bk.getBoundingClientRect().height) } : null, cont: cont ? { disabled: cont.disabled, bg: cs.backgroundColor, color: cs.color } : null, dlgH: Math.round(dlg.getBoundingClientRect().height) };
+    return { h2: (h2?.innerText ?? '').trim(), h2Lines: window.__lines(h2), bk: bk ? { text: (bk.innerText ?? '').trim(), h: Math.round(bk.getBoundingClientRect().height) } : null, cont: cont ? { disabled: cont.disabled, bg: cs.backgroundColor, color: cs.color, outlineStyle: cs.outlineStyle, outlineColor: cs.outlineColor } : null, dlgH: Math.round(dlg.getBoundingClientRect().height) };
   });
   await shot(p, '06-me-guest-delete-step1-390');
   record(
-    "⑥-a 06b 1단계 — 제목 '임시 계정 삭제 전 확인해 주세요' 1줄 · 삭제 전 백업 바로가기 '지우기 전에 백업 파일 저장' 44px · [계속] 비활성 중립 회색(rgb(242,244,246)/rgb(78,89,104))",
-    DM?.h2 === '임시 계정 삭제 전 확인해 주세요' && DM?.h2Lines?.length === 1 && DM?.bk?.text === '지우기 전에 백업 파일 저장' && DM?.bk?.h === 44 && DM?.cont?.disabled === true && DM?.cont?.bg === 'rgb(242, 244, 246)' && DM?.cont?.color === 'rgb(78, 89, 104)',
+    "⑥-a 06b 1단계 — 제목 '임시 계정 삭제 전 확인해 주세요' 1줄 · 삭제 전 백업 바로가기 '지우기 전에 백업 파일 저장' 44px · [계속] 비활성 점선 톤(rgb(247,248,250)/rgb(100,112,127) · dashed rgb(201,210,220))",
+    DM?.h2 === '임시 계정 삭제 전 확인해 주세요' && DM?.h2Lines?.length === 1 && DM?.bk?.text === '지우기 전에 백업 파일 저장' && DM?.bk?.h === 44 && DM?.cont?.disabled === true && DM?.cont?.bg === 'rgb(247, 248, 250)' && DM?.cont?.color === 'rgb(100, 112, 127)' && DM?.cont?.outlineStyle === 'dashed' && DM?.cont?.outlineColor === 'rgb(201, 210, 220)',
     DM ? `h2 "${DM.h2}" lines=${DM.h2Lines?.length} · bk=${JSON.stringify(DM.bk)} · cont=${JSON.stringify(DM.cont)} · dlgH=${DM.dlgH}` : '모달 없음',
   );
   if (await p.locator('[role="dialog"] input[type="checkbox"]').count()) { await p.locator('[role="dialog"] input[type="checkbox"]').first().click().catch(() => undefined); await p.waitForTimeout(300); }
@@ -234,7 +234,7 @@ try {
     const btn = [...dlg.querySelectorAll('button')].find((b) => /영구 삭제/.test(b.innerText ?? ''));
     const hint = dlg.querySelector('[data-testid="delete-confirm-hint"]');
     const cs = btn ? getComputedStyle(btn) : null;
-    return { h2: (h2?.innerText ?? '').trim(), h2Lines: window.__lines(h2), btn: btn ? { disabled: btn.disabled, bg: cs.backgroundColor, color: cs.color } : null, hint: hint ? (hint.innerText ?? '').trim() : null };
+    return { h2: (h2?.innerText ?? '').trim(), h2Lines: window.__lines(h2), btn: btn ? { disabled: btn.disabled, bg: cs.backgroundColor, color: cs.color, outlineStyle: cs.outlineStyle, outlineColor: cs.outlineColor } : null, hint: hint ? (hint.innerText ?? '').trim() : null };
   });
   await shot(p, '07-me-guest-delete-step2-390');
   if (await p.locator('[role="dialog"] input.input').count()) { await p.locator('[role="dialog"] input.input').first().fill('삭제').catch(() => undefined); await p.waitForTimeout(350); }
@@ -245,7 +245,7 @@ try {
   });
   record(
     "⑥-b 06b 2단계 — 제목 '임시 계정 삭제 — 마지막 확인이에요' 1줄 · [게스트 데이터 영구 삭제] 비활성 회색(안내 \"위에 '삭제'를 입력하면 버튼이 켜져요\") → '삭제' 입력하면 빨간 활성(rgb(185,47,47))",
-    DM2?.h2 === '임시 계정 삭제 — 마지막 확인이에요' && DM2?.h2Lines?.length === 1 && DM2?.btn?.disabled === true && DM2?.btn?.bg === 'rgb(242, 244, 246)' && DM2?.btn?.color === 'rgb(78, 89, 104)' && DM2?.hint === "위에 '삭제'를 입력하면 버튼이 켜져요" && DM3?.disabled === false && DM3?.bg === 'rgb(185, 47, 47)',
+    DM2?.h2 === '임시 계정 삭제 — 마지막 확인이에요' && DM2?.h2Lines?.length === 1 && DM2?.btn?.disabled === true && DM2?.btn?.bg === 'rgb(247, 248, 250)' && DM2?.btn?.color === 'rgb(100, 112, 127)' && DM2?.btn?.outlineStyle === 'dashed' && DM2?.btn?.outlineColor === 'rgb(201, 210, 220)' && DM2?.hint === "위에 '삭제'를 입력하면 버튼이 켜져요" && DM3?.disabled === false && DM3?.bg === 'rgb(185, 47, 47)',
     `h2 "${DM2?.h2}" · btn=${JSON.stringify(DM2?.btn)} hint="${DM2?.hint}" → typed=${JSON.stringify(DM3)}`,
   );
   await p.keyboard.press('Escape').catch(() => undefined);
@@ -256,15 +256,15 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.167 (v23.167)'));
-  record('⑦ 마이 버전 0.8.167 (v23.167) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.168 (v23.168)'));
+  record('⑦ 마이 버전 0.8.168 (v23.168) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   record('⑧ pageerror 0 · 콘솔 오류 0', errors.length === 0, `pageerror=${errors.length}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.167 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.168 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

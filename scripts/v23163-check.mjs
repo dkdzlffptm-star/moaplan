@@ -1,5 +1,5 @@
 /**
- * v23.167 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 31탄(무료·웹).
+ * v23.168 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 31탄(무료·웹).
  *   ① 06b 게스트 삭제 모달 — 비활성 [계속] 중립 회색(rgb(242,244,246) · rgb(78,89,104) · 대비 ≥ 4.5) · ring #DDE1E6 · cursor not-allowed · 체크 전 안내
  *      → 체크하면 빨간 활성(rgb(185,47,47)) · step2 비활성 + 입력 전 안내 → '삭제' 입력하면 활성
  *   ② 06a 번호 — 배너 1·2(1/2·2/2 0) · 본문 '1 백업 파일 저장 → 2 Google 로그인 → 3 복원' · 카드 1 → (데모 안내, 배지 0) → 2 · 게스트 일정 안내 문구와 정합
@@ -9,7 +9,7 @@
  *   ⑥ 05b 360 — 헤더 sticky · 대화상자 ≤ 576 · 제목 1줄
  *   ⑦ 05b 320 — 대화상자 544(12~556) · 제목 1줄 17px · 보조문 2줄 · 화살표가 '출시 후' 줄에 붙음 · 비교표 5행 h18 전부 노출 · 가치 한 줄 완전 노출(절단 0) · 8px 페이드 · 넘침 0
  *   ⑧ 05c 정산 리포트 표 헤더 — 지출(₩) · 부담(₩) · 잔액(₩)
- *   ⑨ 마이 버전 0.8.167 (v23.167) · pageerror 0
+ *   ⑨ 마이 버전 0.8.168 (v23.168) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23163
  */
@@ -112,7 +112,8 @@ try {
     const note = (document.querySelector('[data-testid="guest-warn-login-note"]')?.innerText ?? '').replace(/\s+/g, ' ').trim();
     return {
       body, note,
-      backup: btn('[data-testid="guest-warn-backup"]'),
+      backupInBanner: Boolean(document.querySelector('[data-testid="guest-warn-backup"]')),
+      next: (() => { const el = document.querySelector('[data-testid="guest-warn-next"]'); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), bg: cs.backgroundColor }; })(),
       google: btn('[data-testid="guest-link-google"]'),
       flow: flow ? [...flow.children].map((c) => ({ testid: c.getAttribute('data-testid'), step: c.getAttribute('data-step'), text: (c.innerText ?? '').replace(/\s+/g, ' ').trim(), badge: c.querySelector('span') ? (c.querySelector('span').innerText ?? '').trim() : null, h: Math.round(c.getBoundingClientRect().height) })) : null,
       guestLine: (document.querySelector('[data-testid="me-backup-guest-line"]')?.innerText ?? '').trim(),
@@ -121,13 +122,13 @@ try {
   });
   await shot(p, '01a-me-guest-banner-390');
   record(
-    '② 06a 배너 번호 — 저장 배지 1(1/2 0) · 본문 1→2→3 · 로그인 전 1 백업 파일 저장 안내 · 카드 1→(안내, 배지 0)→2 · 게스트 일정 문구와 정합',
-    BANNER.backup?.badge === '1' && BANNER.google === null && BANNER.bannerText === false &&
+    '② 06a 배너(v23.168 ② 계약 갱신) — 배너 안 파란 저장 버튼 0(guest-warn-backup 없음 · 중복 제거) · 카드 이동 보조 버튼 44px 흰 바탕 · 카드 1→(안내)→2 · 본문 1→2→3 · 게스트 일정 문구와 정합',
+    BANNER.backupInBanner === false && BANNER.next?.h === 44 && BANNER.next?.bg === 'rgb(255, 255, 255)' && /^아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 복원$/.test(BANNER.next?.text ?? '') && BANNER.google === null && BANNER.bannerText === false &&
       /1 백업 파일 저장 → 2 로그인\(Google·카카오\) → 3 복원/.test(BANNER.body) && /1\/2|2\/2/.test(BANNER.body) === false &&
-      BANNER.note === '' && // 데모에서는 로그인 전 안내(supabase 전용)가 없다 — 문구는 v23163 단위 ④가 검사
+      BANNER.note === '' &&
       BANNER.flow?.[0]?.badge === '1' && BANNER.flow?.[0]?.step === '1' && BANNER.flow?.[1]?.testid === 'me-backup-login-demo-note' && BANNER.flow?.[1]?.badge === null && BANNER.flow?.[1]?.step === null && BANNER.flow?.[2]?.badge === '2' && BANNER.flow?.[2]?.step === '2' &&
       BANNER.guestLine === '게스트 일정: 백업 파일 저장 → 여기서 복원',
-    `backup=${JSON.stringify(BANNER.backup)} · note="${BANNER.note}" · flow=${JSON.stringify(BANNER.flow?.map((f) => [f.testid, f.step, f.badge]))} · line="${BANNER.guestLine}"`,
+    `next=${JSON.stringify(BANNER.next)} inBanner=${BANNER.backupInBanner} · note="${BANNER.note}" · flow=${JSON.stringify(BANNER.flow?.map((f) => [f.testid, f.step, f.badge]))} · line="${BANNER.guestLine}"`,
   );
 
   /* ③ 06a↔게스트 저장 시트 문구 일치 */
@@ -156,7 +157,7 @@ try {
   await shot(p, '01b-me-account-actions-390');
   record(
     '④ 06 로그아웃↔삭제 구분 — 두 줄(로그아웃: 나가기·다시 못 엶 / 삭제: 지금 영구 삭제) · 행 2개 유지 · 넘침 0',
-    MEACC.lines.length === 2 && /^로그아웃/.test(MEACC.lines[0]) && /화면나가기—데이터는남지만다시열수없어요/.test(MEACC.lines[0]) && /^삭제/.test(MEACC.lines[1]) && /일정·장소·임시계정을지금영구삭제/.test(MEACC.lines[1]) && JSON.stringify(MEACC.rows) === '["로그아웃","게스트 데이터·임시 계정 삭제"]',
+    MEACC.lines.length === 2 && /^로그아웃/.test(MEACC.lines[0]) && /화면나가기—비밀번호없어다시못열어요/.test(MEACC.lines[0]) && /^삭제/.test(MEACC.lines[1]) && /일정·장소·임시계정을지금영구삭제/.test(MEACC.lines[1]) && JSON.stringify(MEACC.rows) === '["로그아웃","게스트 데이터·임시 계정 삭제"]',
     `lines=${JSON.stringify(MEACC.lines)} h=${MEACC.h} rows=${JSON.stringify(MEACC.rows)}`,
   );
 
@@ -172,6 +173,7 @@ try {
     return {
       disabled: cont.disabled, bg: cs.backgroundColor, color: cs.color, opacity: Number(cs.opacity), cursor: cs.cursor,
       contrast: window.__contrast(cs.color, cs.backgroundColor), ring: cs.boxShadow,
+      outlineStyle: cs.outlineStyle, outlineColor: cs.outlineColor, outlineWidth: cs.outlineWidth,
       h: Math.round(cont.getBoundingClientRect().height),
       hint: hint ? { text: (hint.innerText ?? '').trim(), h: Math.round(hint.getBoundingClientRect().height) } : null,
       agreeBg: null,
@@ -179,9 +181,9 @@ try {
   });
   await shot(p, '02a-me-guest-delete-disabled-390');
   record(
-    '①-a 06b 비활성 [계속] — 중립 회색 rgb(242,244,246) 바탕 · rgb(78,89,104) 글씨 · 대비 ≥ 4.5(6.45) · ring #DDE1E6 · cursor not-allowed · h 46 · 체크 전 안내',
-    Boolean(DM) && DM.disabled === true && DM.opacity === 1 && DM.bg === 'rgb(242, 244, 246)' && DM.color === 'rgb(78, 89, 104)' && (DM.contrast ?? 0) >= 4.5 && /rgb\(221, 225, 230\)/.test(DM.ring ?? '') && DM.cursor === 'not-allowed' && DM.h === 46 && DM.hint?.text === '위 동의 항목을 체크하면 계속할 수 있어요' && DM.hint?.h === 16,
-    DM ? `disabled=${DM.disabled} bg=${DM.bg} color=${DM.color} contrast=${DM.contrast} cursor=${DM.cursor} h=${DM.h} hint=${JSON.stringify(DM.hint)}` : '모달 없음',
+    '①-a 06b 비활성 [계속] — 점선 테두리 rgb(201,210,220) 1px dashed · 바탕 rgb(247,248,250) · 글씨 rgb(100,112,127) · 대비 ≥ 4.5(4.74) · cursor not-allowed · h 46 · 체크 전 안내',
+    Boolean(DM) && DM.disabled === true && DM.opacity === 1 && DM.bg === 'rgb(247, 248, 250)' && DM.color === 'rgb(100, 112, 127)' && (DM.contrast ?? 0) >= 4.5 && DM.outlineStyle === 'dashed' && DM.outlineColor === 'rgb(201, 210, 220)' && DM.outlineWidth === '1px' && DM.cursor === 'not-allowed' && DM.h === 46 && DM.hint?.text === '위 동의 항목을 체크하면 계속할 수 있어요' && DM.hint?.h === 16,
+    DM ? `disabled=${DM.disabled} bg=${DM.bg} color=${DM.color} contrast=${DM.contrast} outline=${DM.outlineStyle}/${DM.outlineWidth}/${DM.outlineColor} cursor=${DM.cursor} h=${DM.h} hint=${JSON.stringify(DM.hint)}` : '모달 없음',
   );
   if (await p.locator('[role="dialog"] input[type="checkbox"]').count()) { await p.locator('[role="dialog"] input[type="checkbox"]').first().click().catch(() => undefined); await p.waitForTimeout(300); }
   const DM2 = await p.evaluate(() => {
@@ -206,7 +208,7 @@ try {
     if (!btn) return null;
     const cs = getComputedStyle(btn);
     const hint = dlg.querySelector('[data-testid="delete-confirm-hint"]');
-    return { disabled: btn.disabled, bg: cs.backgroundColor, color: cs.color, contrast: window.__contrast(cs.color, cs.backgroundColor), cursor: cs.cursor, h: Math.round(btn.getBoundingClientRect().height), hint: hint ? { text: (hint.innerText ?? '').trim(), h: Math.round(hint.getBoundingClientRect().height) } : null };
+    return { disabled: btn.disabled, bg: cs.backgroundColor, color: cs.color, contrast: window.__contrast(cs.color, cs.backgroundColor), outlineStyle: cs.outlineStyle, outlineColor: cs.outlineColor, outlineWidth: cs.outlineWidth, cursor: cs.cursor, h: Math.round(btn.getBoundingClientRect().height), hint: hint ? { text: (hint.innerText ?? '').trim(), h: Math.round(hint.getBoundingClientRect().height) } : null };
   });
   await shot(p, '02c-me-guest-delete-step2-390');
   /* 입력 → 활성 */
@@ -217,9 +219,9 @@ try {
     return btn ? { disabled: btn.disabled, bg: getComputedStyle(btn).backgroundColor } : null;
   });
   record(
-    '①-c 06b 2단계 비활성 [게스트 데이터 영구 삭제] — 중립 회색 · 대비 ≥ 4.5 · 안내 "위에 \'삭제\'를 입력하면…" → 입력하면 빨간 활성',
-    Boolean(DM3) && DM3.disabled === true && DM3.bg === 'rgb(242, 244, 246)' && DM3.color === 'rgb(78, 89, 104)' && (DM3.contrast ?? 0) >= 4.5 && DM3.cursor === 'not-allowed' && DM3.hint?.text === "위에 '삭제'를 입력하면 버튼이 켜져요" && DM3.hint?.h === 16 && DM4?.disabled === false && DM4?.bg === 'rgb(185, 47, 47)',
-    DM3 ? `disabled=${DM3.disabled} bg=${DM3.bg} contrast=${DM3.contrast} hint=${JSON.stringify(DM3.hint)} → typed=${JSON.stringify(DM4)}` : '2단계 없음',
+    '①-c 06b 2단계 비활성 [게스트 데이터 영구 삭제] — 점선 테두리 rgb(201,210,220) 1px dashed · 바탕 rgb(247,248,250) · 글씨 rgb(100,112,127) · 대비 ≥ 4.5 · 안내 "위에 \'삭제\'를 입력하면…" → 입력하면 빨간 활성',
+    Boolean(DM3) && DM3.disabled === true && DM3.bg === 'rgb(247, 248, 250)' && DM3.color === 'rgb(100, 112, 127)' && (DM3.contrast ?? 0) >= 4.5 && DM3.outlineStyle === 'dashed' && DM3.outlineColor === 'rgb(201, 210, 220)' && DM3.outlineWidth === '1px' && DM3.cursor === 'not-allowed' && DM3.hint?.text === "위에 '삭제'를 입력하면 버튼이 켜져요" && DM3.hint?.h === 16 && DM4?.disabled === false && DM4?.bg === 'rgb(185, 47, 47)',
+    DM3 ? `disabled=${DM3.disabled} bg=${DM3.bg} contrast=${DM3.contrast} outline=${DM3.outlineStyle}/${DM3.outlineWidth}/${DM3.outlineColor} hint=${JSON.stringify(DM3.hint)} → typed=${JSON.stringify(DM4)}` : '2단계 없음',
   );
   await p.keyboard.press('Escape').catch(() => undefined);
   await p.waitForTimeout(400);
@@ -368,8 +370,8 @@ try {
   await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1200);
   { const a2 = p.getByTestId('me-advanced-toggle').first(); if (await a2.count()) { await a2.click().catch(() => undefined); await p.waitForTimeout(600); } }
-  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.167 (v23.167)');
-  record(`⑨ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.167' && PKG_TAG === 'v23.167' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
+  const hasVersion = (await p.evaluate(() => document.body.innerText)).includes('0.8.168 (v23.168)');
+  record(`⑨ 마이·데이터 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.168' && PKG_TAG === 'v23.168' && hasVersion, `hasVersion=${hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
   record('⑩ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
   await ctx.close();
 } catch (error) {
@@ -380,5 +382,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.167 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.168 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

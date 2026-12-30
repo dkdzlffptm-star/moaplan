@@ -1,4 +1,4 @@
-/** v23.167 미리 실측 — 05b 320 보조문 대시 줄 · 05b 5째 칸 리듬 · 06a 배너(데모) · 06b 1단계 카운트/2단계 버튼 한 줄 · 04b 점 aria */
+/** v23.168 미리 실측 — 05b 320 보조문 대시 줄 · 05b 5째 칸 리듬 · 06a 배너(데모) · 06b 1단계 카운트/2단계 버튼 한 줄 · 04b 점 aria */
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';

@@ -94,6 +94,30 @@ function DdayBadge({ plan }: { plan: Plan }) {
   return <span className={`chip ${tone} font-extrabold`}>{info.label}</span>;
 }
 
+/**
+ * v23.168 ① — 일정 카드 썸네일 이모지.
+ *   하루/모임 일정의 기본 이모지 '📅' 은 기기 글꼴이 고정된 영문 달력('July 17')으로 그려
+ *   1월 2일 일정 옆에 두면 날짜가 틀린 것처럼 읽힌다(Gemini Pro 2차).
+ *   '📅' 은 일정 시작일의 '월 / 일' 미니 달력 타일로 바꾸고, 여행 이모지('✈️') 등은 그대로 둔다.
+ */
+function PlanEmoji({ emoji, startDate }: { emoji: string; startDate?: string | null }) {
+  const tr = useTranslate();
+  if (emoji !== '📅' || !startDate) return <>{emoji}</>;
+  const m = /^\d{4}-(\d{2})-(\d{2})/.exec(startDate);
+  if (!m) return <>{emoji}</>;
+  const month = Number(m[1]);
+  const day = Number(m[2]);
+  const MONTH_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  return (
+    <span className="flex flex-col items-center justify-center leading-none" data-testid="plan-date-tile" aria-hidden="true">
+      <span className="rounded-[5px] bg-brand px-1.5 py-[1px] text-[12px] font-extrabold leading-[13px] text-white">
+        {tr(`${month}월`, MONTH_EN[month - 1] ?? String(month))}
+      </span>
+      <span className="mt-[1px] text-[20px] font-black leading-[20px] tracking-[-0.04em] text-ink">{day}</span>
+    </span>
+  );
+}
+
 function PlanCard({
   plan,
   count,
@@ -150,7 +174,7 @@ function PlanCard({
               onError={() => setCoverBroken(true)}
             />
           ) : (
-            plan.emoji
+            <PlanEmoji emoji={plan.emoji} startDate={plan.start_date} />
           )}
         </div>
         <div className="min-w-0 flex-1">
@@ -936,19 +960,34 @@ export function HomeScreen({
 
         {offerGuestImport && (
           <section
-            className="mt-3 rounded-2xl border border-[#DCE9FF] bg-white p-3 shadow-card"
+            className={`mt-3 rounded-2xl border p-3 shadow-card ${restoreComplete ? 'border-[#BFE3D2] bg-[#F6FCF8]' : 'border-[#DCE9FF] bg-white'}`}
             data-testid="home-guest-import"
+            data-restored={restoreComplete ? '1' : '0'}
           >
-            <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-ink">
-              <CloudDownload size={13} className="shrink-0 text-brand" />
-              {tr('게스트 때 만든 일정이 있나요?', 'Have plans from guest mode?')}
-            </p>
-            <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute">
-              {/* v23.111 ④ — 행동 동사 중심으로 통일: '옮겨요 → 누르면 불러와요'(GuestRestorePrompt 본문과 같은 문구 체계). */}
-              {tr(
-                "백업 파일을 이 계정으로 옮겨요 — 마이 › '백업 파일에서 복원'을 누르면 새 일정으로 불러와요.",
-                "Move your backup file into this account — use 'Restore from backup file' at the top of My page to bring it in as new plans.",
+            {/* v23.168 ① — 복원 완료(restoreComplete) 뒤에도 제목 '게스트 때 만든 일정이 있나요?' · 주 버튼
+                '게스트 일정 가져오기'가 그대로 남아, 초록 3칸·'복원 완료' 칩과 상태가 모순이었다(Gemini Pro 2차).
+                완료 상태에서는 완료 제목·본문과 [확인] 주 버튼 + [다른 파일 복원] 보조 버튼으로 바꾼다. */}
+            <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-ink" data-testid="home-guest-import-title">
+              {restoreComplete ? (
+                <CheckCircle2 size={13} className="shrink-0 text-[#0B6B4F]" aria-hidden="true" />
+              ) : (
+                <CloudDownload size={13} className="shrink-0 text-brand" aria-hidden="true" />
               )}
+              {restoreComplete
+                ? tr('게스트 일정 복원을 마쳤어요', 'Guest plans restored')
+                : tr('게스트 때 만든 일정이 있나요?', 'Have plans from guest mode?')}
+            </p>
+            <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute" data-testid="home-guest-import-body">
+              {restoreComplete
+                ? tr(
+                    '백업 파일의 일정을 이 계정에 새 일정으로 불러왔어요. 홈에서 새 일정을 열어 확인해 보세요.',
+                    'The plans in your backup file are now in this account as new plans. Open them on Home to check.',
+                  )
+                : /* v23.111 ④ — 행동 동사 중심으로 통일: '옮겨요 → 누르면 불러와요'(GuestRestorePrompt 본문과 같은 문구 체계). */
+                  tr(
+                    "백업 파일을 이 계정으로 옮겨요 — 마이 › '백업 파일에서 복원'을 누르면 새 일정으로 불러와요.",
+                    "Move your backup file into this account — use 'Restore from backup file' at the top of My page to bring it in as new plans.",
+                  )}
             </p>
             {/*
              * v23.69 ② — 로그인 **직후**에도 3단계를 다시 붙인다(GPT 2순위: '로그인 직전·직후 반복 안내').
@@ -978,12 +1017,16 @@ export function HomeScreen({
                 {restoreComplete ? tr('3 복원 완료', '3 Restored') : tr('3 복원 남음', '3 Restore pending')}
               </span>
             </p>
-            <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute" data-testid="home-guest-import-path">
-              {tr(
-                "다운로드 › moaplan-backup-날짜.json → 마이 › '백업 파일에서 복원'",
-                "Downloads › moaplan-backup-date.json → My › 'Restore from backup file'",
-              )}
-            </p>
+            {/* v23.168 ① — 복원을 마친 뒤에는 경로 안내가 필요 없어 지운다. 남길 때도 '백업 파일에서 / 복원'
+                처럼 따옴표 안이 고아 줄로 끊기지 않게 두 번째 조각을 통째로(whitespace-nowrap) 둔다. */}
+            {!restoreComplete && (
+              <p className="mt-0.5 break-keep text-[12px] leading-relaxed text-ink-mute" data-testid="home-guest-import-path">
+                {tr('다운로드 › moaplan-backup-날짜.json → ', 'Downloads › moaplan-backup-date.json → ')}
+                <span className="whitespace-nowrap">
+                  {tr("마이 › '백업 파일에서 복원'", "My › 'Restore from backup file'")}
+                </span>
+              </p>
+            )}
             {/* v23.73 ③ — 복원 완료 확인 강화(GPT·Claude): 홈에서도 복원된 **일정 개수**를 분명히 보여 준다. */}
             {restoreComplete && (
               <p
@@ -996,24 +1039,45 @@ export function HomeScreen({
                   : tr('복원 완료 — 이 계정에 불러왔어요', 'Restore done — brought into this account')}
               </p>
             )}
-            <div className="mt-2 flex gap-1.5">
-              <button
-                type="button"
-                onClick={goGuestImport}
-                className="btn-primary min-h-[40px] flex-1 py-2 text-[12px]"
-                data-testid="guest-import-go"
-              >
-                {tr('게스트 일정 가져오기', 'Bring in guest plans')}
-              </button>
-              <button
-                type="button"
-                onClick={dismissGuestImport}
-                className="shrink-0 rounded-xl bg-[#F2F4F6] px-3 text-[12px] font-bold text-ink-soft active:bg-[#E5E8EB]"
-                data-testid="guest-import-dismiss"
-              >
-                {tr('닫기', 'Dismiss')}
-              </button>
-            </div>
+            {restoreComplete ? (
+              <div className="mt-2 flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={dismissGuestImport}
+                  className="btn-primary min-h-[40px] flex-1 py-2 text-[12px]"
+                  data-testid="guest-import-done"
+                >
+                  {tr('확인', 'Done')}
+                </button>
+                <button
+                  type="button"
+                  onClick={goGuestImport}
+                  className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl bg-white px-3 text-[12px] font-bold text-brand ring-1 ring-brand-200 active:bg-brand-50"
+                  data-testid="guest-import-go"
+                >
+                  {tr('다른 파일 복원', 'Restore another file')}
+                </button>
+              </div>
+            ) : (
+              <div className="mt-2 flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={goGuestImport}
+                  className="btn-primary min-h-[40px] flex-1 py-2 text-[12px]"
+                  data-testid="guest-import-go"
+                >
+                  {tr('게스트 일정 가져오기', 'Bring in guest plans')}
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissGuestImport}
+                  className="shrink-0 rounded-xl bg-[#F2F4F6] px-3 text-[12px] font-bold text-ink-soft active:bg-[#E5E8EB]"
+                  data-testid="guest-import-dismiss"
+                >
+                  {tr('닫기', 'Dismiss')}
+                </button>
+              </div>
+            )}
           </section>
         )}
 
@@ -1027,7 +1091,7 @@ export function HomeScreen({
               <div key={invite.id} className="card p-3.5" data-testid="invite-card">
                 <div className="flex items-start gap-2.5">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#EEF5FF] to-[#F4F0FF] text-[22px]">
-                    {invite.emoji}
+                    <PlanEmoji emoji={invite.emoji} startDate={invite.start_date} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14.5px] font-extrabold text-ink">{invite.title}</p>
@@ -1267,7 +1331,7 @@ export function HomeScreen({
             </span>
             <div className="mt-2.5 flex items-center gap-3">
               <span className="flex h-[56px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] bg-white text-[30px] shadow-[0_4px_14px_rgba(49,134,255,0.14)] ring-1 ring-white">
-                {hero.emoji}
+                <PlanEmoji emoji={hero.emoji} startDate={hero.start_date} />
               </span>
               <span className="min-w-0 flex-1">
                 {/*

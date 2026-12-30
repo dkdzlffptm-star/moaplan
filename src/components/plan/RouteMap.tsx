@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
-import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel, shortRouteGapParts } from '../../lib/geo';
+import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel, shortRouteGapParts, straightDistanceText } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
 import { MapView } from '../map/MapView';
 import { MapResizeHandle, useMapHeight } from '../map/MapResizeHandle';
@@ -610,7 +610,7 @@ export function RouteMap({
               located.length < 2
                 ? trText(`지도에 ${located.length}곳`, located.length === 1 ? '1 on map' : `${located.length} on map`)
                 /* v23.163 ③ — 상단 합계도 하단 구간 칩('직선 약 450m')과 같은 기준 표현으로 맞춘다 — 실제 도보·도로 거리로 오해하지 않게. */
-                : `${trText('직선 약', 'Straight ~')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`
+                : `${trText('직선 약', 'Straight ~')} ${straightDistanceText(totalKm)}`
             }
           >
             {/* v23.160 ① — 390px '총 753m' vs 360px '753m' 표기 불일치 해소: 좁은 폭(<380px)에서도 머리말('총 '/'지도에 ')을 숨기지 않는다.
@@ -623,7 +623,7 @@ export function RouteMap({
             ) : (
               <>
                 <span data-testid="route-map-stat-prefix">{trText('직선 약 ', 'Straight ~')}</span>
-                {totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}
+                {straightDistanceText(totalKm)}
               </>
             )}
           </span>

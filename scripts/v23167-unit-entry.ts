@@ -1,11 +1,11 @@
 /**
- * v23.167 단위 검증 — 디자인·UI 개편 35탄 (무료·웹 범위 · 정기 회차).
+ * v23.168 단위 검증 — 디자인·UI 개편 35탄 (무료·웹 범위 · 정기 회차).
  *   ① 05b 5째 칸(포토북) — ≥341 가운데 정렬 유지 · ≤340(1열) 좌우 분할(justify-between gap-1)로 위 4행과 정렬 통일
  *   ② 백업 용어 전역 통일 — 행동 이름 '백업 파일 저장' · 완료 상태 '백업 파일 저장됨' · 확인 전 '백업 파일 저장 확인 전' · 전 '백업 파일 저장 전'
  *      (옛 '백업 저장' / '1 백업 저장 완료' / '백업 확인됨' / '파일 저장 확인됨' 잔존 0)
  *   ③ 06a 펼침 배너 — guest-warn-next 고아 줄('이어서 해요') 제거 한 줄 · 로그인 전 안내 한 줄로 압축(세로 길이 절감)
  *   ④ 03d — 빈 일정 'AI 코스' 버튼에 무료 한도 배지(홈 '무료 N/2회'와 같은 숫자 · 팀 패스 '무제한') · 05c '(1 JPY = 9.27원)' 띄어쓰기
- *   ⑤ 버전 0.8.167 (v23.167) · SW moaplan-v23.167 · 검사 3종 등록 · 직전 회차 스크립트 유지
+ *   ⑤ 버전 0.8.168 (v23.168) · SW moaplan-v23.168 · 검사 3종 등록 · 직전 회차 스크립트 유지
  *
  *   npm run verify:v23167:unit
  */
@@ -39,7 +39,7 @@ check('① 05b 5째 칸 — ≥341 justify-center gap-1.5 유지 · ≤340 col-s
   const pm = code('src/components/ProModal.tsx');
   ok(
     pm.includes('className="col-span-2 flex items-baseline justify-center gap-1.5 px-1 max-[340px]:col-span-1 max-[340px]:justify-between max-[340px]:gap-1 min-[341px]:border-t min-[341px]:border-[#EEF1F5] min-[341px]:pt-1.5"'),
-    '5째 칸 클래스가 ≥341 가운데 · ≤340 좌우 분할(v23.167 ①)이 아니다',
+    '5째 칸 클래스가 ≥341 가운데 · ≤340 좌우 분할(v23.168 ①)이 아니다',
   );
   const liAt = pm.indexOf('col-span-2 flex items-baseline');
   const block = pm.slice(liAt - 400, liAt + 1100);
@@ -105,15 +105,15 @@ check("③ 06a 펼침 배너 — guest-warn-next 고아 줄 제거 한 줄(\"…
   const i18n = read('src/lib/i18n.ts');
   const nAt = ss.indexOf('data-testid="guest-warn-next"');
   ok(nAt > 0, 'guest-warn-next 가 없다');
-  const nBlock = ss.slice(nAt - 700, nAt + 600);
-  ok(nBlock.includes("\"2 로그인(Google·카카오) → 3 복원은 아래 '백업·복원' 카드에서\""), 'guest-warn-next 한 줄 문구가 없다');
+  const nBlock = ss.slice(nAt - 1300, nAt + 600);
+  ok(nBlock.includes("아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원"), 'guest-warn-next 카드 안내 문구가 없다');
   ok(!ss.includes('이어서 해요'), "고아 줄 '이어서 해요' 가 남았다");
   ok(/getElementById\('me-backup-section'\)/.test(nBlock) && /\.scrollIntoView\(\{ behavior: 'smooth', block: 'center' \}\)/.test(nBlock) && /querySelector<HTMLButtonElement>\('button'\)\?\.focus\(\{ preventScroll: true \}\)/.test(nBlock), '카드로 이동하는 동작·초점 이동이 사라졌다');
   ok(ss.includes("'1 백업 파일 저장 먼저 — 기존 일정은 그 파일로 옮겨요'"), '로그인 전 안내가 한 줄로 압축되지 않았다');
   ok(ss.includes("'1 Save a backup file first — existing plans move with that file'"), '로그인 전 안내 영문이 없다');
   ok(i18n.includes('1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원.') && i18n.includes('1 Save a backup file → 2 sign in (Google · Kakao) → 3 restore.'), '06a 본문 흐름이 1→2→3 이 아니다');
   ok(ss.includes("tr('이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요. 1 백업 파일 저장 → 2 로그인(Google·카카오) → 3 복원. 카카오 로그인은 새 계정으로 시작돼요.'") || i18n.includes('이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요. 1 백업 파일 저장'), '06a 본문 문장이 바뀌었다');
-  ok(ss.includes("tr('백업 파일 저장', 'Save backup file')") && /data-testid=\"guest-warn-backup\"/.test(ss), '배너 1단계 버튼이 없다');
+  ok(ss.includes("tr('백업 파일 저장', 'Save backup file')") && !ss.includes('data-testid="guest-warn-backup"'), '배너 저장 버튼 중복 제거(v23.168 ②)가 안 됐다');
   return "guest-warn-next '…카드에서' 한 줄 · '이어서 해요' 0 · 로그인 전 안내 한 줄 · scrollIntoView + focus 유지";
 });
 
@@ -133,14 +133,14 @@ check("④ 03d — 빈 일정 AI 코스 버튼에 무료 한도 배지(무료 N/
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.167 (v23.167) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.168 (v23.168) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.167' && pkg.version === '0.8.167', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.168' && pkg.version === '0.8.168', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23167:unit'] === 'string', 'verify:v23167:unit 미등록');
   ok(typeof scripts['verify:v23167'] === 'string', 'verify:v23167 미등록');
@@ -150,5 +150,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.167 (v23.167) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.167 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.168 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

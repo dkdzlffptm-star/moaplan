@@ -219,7 +219,7 @@ try {
       });
       record(
         `③-${w} 05h 핀 1곳 다음 행동 힌트(v23.126 ③) — '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' 12px · brand-700 · role=note · 지도에 1곳 · 넘침 0`,
-        Boolean(H) && H?.text === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && H?.fs === 12 && H?.color === 'rgb(22, 85, 186)' && H?.role === 'note' && /* v23.167 ① 계약 갱신 — 360px 에서도 머리말('지도에 '·'총 ')을 숨기지 않는다(390·360 동일 표기). */ /지도에 1곳/.test(H?.chip ?? '') && (H?.right ?? 9999) <= w && (H?.scrollW ?? 999) <= w,
+        Boolean(H) && H?.text === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && H?.fs === 12 && H?.color === 'rgb(22, 85, 186)' && H?.role === 'note' && /* v23.168 ① 계약 갱신 — 360px 에서도 머리말('지도에 '·'총 ')을 숨기지 않는다(390·360 동일 표기). */ /지도에 1곳/.test(H?.chip ?? '') && (H?.right ?? 9999) <= w && (H?.scrollW ?? 999) <= w,
         H ? `"${H.text}" fs=${H.fs} color=${H.color} role=${H.role} h=${H.h} right=${H.right} · chip "${H.chip}" · scrollW=${H.scrollW}` : '1곳 힌트 없음',
       );
       if (w === 390) await shot(p, '03-single-place-hint-390');

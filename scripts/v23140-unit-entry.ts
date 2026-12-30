@@ -87,7 +87,7 @@ check("③ 해외 장소 빈 정보 문구 일관 — 타임라인 카드 'OSM �
 /* ④ */
 check('④ 접근성 — 키보드 :focus-visible 2px 브랜드 테두리(#1b6be8) · 홈 하단 링크 44px 누름 띠 · 대비 4.5:1 이상(#1b6be8 on white)', () => {
   const css = read('src/index.css');
-  ok(/:is\(a, button, summary, input, select, textarea, \[role='button'\], \[tabindex\]:not\(\[tabindex='-1'\]\)\):focus-visible \{\s*outline: 2px solid #1b6be8;\s*outline-offset: 2px;\s*\}/.test(css), ':focus-visible 규칙이 없다(입력 포함 · tabindex=-1 제외)');
+  ok(/:is\(a, button, summary, \[role='button'\], \[tabindex\]:not\(\[tabindex='-1'\]\)\):focus-visible,\s*:is\(input, select, textarea\):not\(\.input\):focus-visible \{\s*outline: 2px solid #1b6be8;\s*outline-offset: 2px;\s*\}/.test(css), ':focus-visible 규칙이 없다(tabindex=-1 제외 · .input 은 자체 포커스 표시)');
   ok(css.includes('v23.140 ④'), 'v23.140 ④ 근거 주석이 없다');
   /* #1b6be8 on #ffffff 대비 ≈ 5.0:1 */
   const lum = (hex: string) => { const c = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
@@ -120,8 +120,8 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.167$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.167', pkg.version);
+  ok(/^v23\.168$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.168', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23140:unit') && scripts.includes('verify:v23140') && scripts.includes('v23140-live-shots'), 'v23140 검사 스크립트 등록이 없다');
   ok(scripts.includes('verify:v23140:unit') && pkg.scripts['verify:v23140:unit'].includes('v23140-unit-entry.ts'), 'unit 엔트리가 다르다');

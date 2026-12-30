@@ -444,11 +444,11 @@ function SortableItem({
                 aria-label={
                   abroadTarget
                     ? tr(MAP_TEXT.directionsCardAria.ko, MAP_TEXT.directionsCardAria.en, { name: item.title })
-                    : tr(`${item.title}로 길 찾기`, `Directions to ${item.title}`)
+                    : tr(`${item.title}로 길찾기`, `Directions to ${item.title}`)
                 }
                 title={abroadTarget ? tr('구글맵으로 열려요', 'Opens in Google Maps') : undefined}
               >
-                <Compass size={12} className="shrink-0" /> {tr('길 찾기', 'Go')}
+                <Compass size={12} className="shrink-0" /> {tr('길찾기', 'Go')}
               </button>
             )}
             <button
@@ -1399,7 +1399,7 @@ export function TimelineTab({
           )}
           {tbdOnly && local.length > 0 && rows.length === 0 && (
             <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/60 px-5 py-6 text-center text-[12px] text-ink-mute">
-              {tr('시간 미정 항목이 없어요.', 'No items without a time.')}
+              {tr('시간 미정 장소가 없어요.', 'No places without a time.')}
             </div>
           )}
           </div>

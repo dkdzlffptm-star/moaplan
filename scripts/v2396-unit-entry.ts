@@ -45,8 +45,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.167', BUILD_TAG);
-  ok(pkg.version === '0.8.167', pkg.version);
+  ok(BUILD_TAG === 'v23.168', BUILD_TAG);
+  ok(pkg.version === '0.8.168', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -54,21 +54,23 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
 });
 
 /* ② */
-check("② 마이 경고 카드 버튼 우선순위(v23.167 ③) — 1 백업 파일 저장(주 강조 · 44px · primary) → 2 로그인·3 복원은 아래 카드 안내 · 배너 중복 버튼(Google·나중에) 0 · demo note 12px", () => {
+check("② 마이 경고 카드 버튼 우선순위(v23.168 ② 계약 갱신) — 배너는 경고·순서 안내와 카드 이동 보조 버튼(guest-warn-next · 44px 흰 버튼)만 · 주 버튼 [1 백업 파일 저장] 은 바로 아래 백업·복원 카드가 전담(중복 0) · demo note 12px", () => {
   const me = code('src/components/SettingsScreen.tsx');
   const actionsAt = me.indexOf('data-testid="guest-warn-actions"');
   ok(actionsAt > 0, 'guest-warn-actions 묶음이 없다');
-  const backupAt = me.indexOf('data-testid="guest-warn-backup"');
+  ok(!me.includes('data-testid="guest-warn-backup"'), '배너에 중복 주 버튼(guest-warn-backup)이 남았다');
   const nextAt = me.indexOf('data-testid="guest-warn-next"');
-  ok(backupAt > actionsAt && nextAt > backupAt, '1 백업 파일 저장 버튼이 2·3단계 안내보다 앞에 있어야 한다');
-  const backupBlock = me.slice(backupAt - 520, backupAt + 520);
-  ok(/onClick=\{\(\) => void exportBackup\(\)\}/.test(backupBlock), '1 버튼이 exportBackup 을 부르지 않는다');
-  ok(/bg-brand\b/.test(backupBlock) && /min-h-\[44px\]/.test(backupBlock) && /text-white/.test(backupBlock), '1 버튼이 브랜드 채움 44px 주 버튼이 아니다');
-  ok(/data-emphasis="primary"/.test(backupBlock), '1 버튼 data-emphasis 가 primary 가 아니다');
-  ok(/>\s*1\s*</.test(backupBlock) && /백업 파일 저장/.test(backupBlock) && /Save backup/.test(backupBlock), "1 '백업 파일 저장' 라벨이 없다");
-  ok(!me.includes('data-testid="guest-link-google"') && !me.includes('data-testid="guest-warn-later"'), '배너에 중복 Google 버튼·나중에 버튼이 남았다');
-  const nextBlock = me.slice(nextAt - 620, nextAt + 620);
+  ok(nextAt > actionsAt, '카드 안내 버튼이 배너 actions 안에 없다');
+  const nextBlock = me.slice(nextAt - 1300, nextAt + 800);
+  ok(/<button/.test(nextBlock) && /min-h-\[44px\]/.test(nextBlock) && /bg-white/.test(nextBlock) && /ring-\[#F3D9A4\]/.test(nextBlock), '카드 안내 버튼이 44px 흰 보조 버튼이 아니다');
+  ok(/getElementById\('me-backup-section'\)/.test(nextBlock) && /scrollIntoView/.test(nextBlock) && /focus\(\{ preventScroll: true \}\)/.test(nextBlock), '카드 이동·초점 이동이 없다');
   ok(/Google·카카오/.test(nextBlock) && /me-backup-section/.test(nextBlock), '2·3단계 안내가 카카오·카드 이동을 말하지 않는다');
+  ok(!/exportBackup/.test(me.slice(actionsAt, nextAt + 400)), '배너 안에서 직접 백업 저장을 부른다');
+  const flowAt = me.indexOf('data-testid="me-backup-flow"');
+  const flowBlock = me.slice(flowAt, flowAt + 1600);
+  ok(flowAt > 0 && flowBlock.includes('data-testid="me-backup-export"') && /bg-brand/.test(flowBlock) && /min-h-\[44px\]/.test(flowBlock), '백업 카드의 1 백업 파일 저장 주 버튼이 없다');
+  ok(me.includes("tr('백업 파일 저장', 'Save backup file')"), "카드 버튼 라벨이 '백업 파일 저장' 이 아니다");
+  ok(!me.includes('data-testid="guest-link-google"') && !me.includes('data-testid="guest-warn-later"'), '배너에 중복 Google 버튼·나중에 버튼이 남았다');
   ok(/data-testid="guest-link-demo-note"/.test(me) && /데모에서는 계정 연결이 꺼져 있어요/.test(me), '데모 고지가 사라졌다');
   const demoNoteAt = me.indexOf('data-testid="guest-link-demo-note"');
   const demoBlock = me.slice(demoNoteAt - 260, demoNoteAt + 80);
@@ -77,7 +79,7 @@ check("② 마이 경고 카드 버튼 우선순위(v23.167 ③) — 1 백업 �
   const gsBackupAt = gs.indexOf('data-testid="guest-sheet-backup"');
   ok(gsBackupAt > 0 && gs.indexOf('data-testid="guest-sheet-link-google"') > gsBackupAt, 'GuestSaveSheet 순서가 바뀌었다');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(gs), 'GuestSaveSheet 백업 버튼 강조 상태가 바뀌었다');
-  return "guest-warn-backup(1 백업 파일 저장 · bg-brand · 44px · primary · exportBackup) → guest-warn-next(2 로그인 Google·카카오 → 3 복원 · 아래 카드) · 중복 Google/나중에 0 · demo note 12px";
+  return "배너 저장 버튼 0 · guest-warn-next(44px 흰 보조 · 카드 이동+focus) · 카드가 [1 백업 파일 저장] 주 버튼 전담 · 중복 Google/나중에 0 · demo note 12px";
 });
 
 /* ③ */
@@ -135,7 +137,7 @@ check("⑤ 페이월 '패스에서 열려요' 포토북 행 정렬 통일 — �
   const liAt = pro.indexOf('포토북 사진 담기') >= 0 ? pro.lastIndexOf('<li', pro.indexOf('포토북 사진 담기')) : -1;
   ok(liAt > 0, '포토북 칸 li 가 없다');
   const liBlock = pro.slice(liAt, liAt + 920);
-  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:min-w-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock), '포토북 li 가 v23.167 두 줄 칸(px-1 · 다른 칸과 같은 모양)이 아니다');
+  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:min-w-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock), '포토북 li 가 v23.168 두 줄 칸(px-1 · 다른 칸과 같은 모양)이 아니다');
   ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장 →', '30 →'\)\}<\/span>\{' '\}\s*<span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구가 바뀌었다');
   ok((pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length >= 5, '두 줄 칸 값 줄 수가 모자라다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
