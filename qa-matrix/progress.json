@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-30T14:40:00.000Z",
- "version": "0.8.171 (v23.171)",
+ "updated_at": "2026-12-31T03:20:00.000Z",
+ "version": "0.8.172 (v23.172)",
  "total": 23441,
  "completed": 23441,
  "passed": 23365,
@@ -8007,5 +8007,87 @@
    "unit_round17": "완주 22,437/22,437 (100%)",
    "a10_round28": "180/1,004 — 28라운드 계속(잔여 824) · 차기 v23.172 후보"
   }
+ },
+ "note_v23172": {
+  "version": "0.8.172 (v23.172)",
+  "at": "2026-12-31T03:20:00.000Z",
+  "summary": "v23.172 디자인·UI 개편 40탄 — ① 06a 구분선 '카카오는 새 계정이에요' nowrap 조각(390 '새 / 계정이에요' 어색한 줄바꿈 해소) + 펼침 배너 '2 로그인(Google 유지 · 카카오 새 계정)' 정합 ② 05h 슬림 띠 예보 밖에도 '현재'(12px) + '· 예보 밖' 공존 · 밤 아이콘(Open-Meteo is_day · 🌙/☁️/🌧️) · 360 여백 16px(390 33px · ≤380 시계 숨김 · 간격 축소) ③ 05b 계속 무료 '라이브·공유·투표·준비물·지도·N빵 정산'(320 172px 한 줄 · tracking -0.02em) + 공정 사용 고지('무제한'은 공정 사용 기준 안 · 자동화·대량 제한) + 이용약관·개인정보 처리방침·고객센터 직링크(LegalModal · h28 한 줄) + 펼침 뒤 '아래로 더 내려가요 ▾' ④ 목적지 접두어 정규화 planDestinationLabel('일본 오사카'→'오사카' · KO 사전 정확 라벨만 · EN 유지) ⑤ 교차리뷰(3.8-flash 503 → 3.5-flash-lite 폴백 12.4s) 채택 2(Modal inactive 중첩 모달 키 가둠 정지 · 정확 라벨 한정) · 오탐/기각 5 ⑥ 구계약 갱신(단위 138종 · 화면 136종 · 버전 리터럴 173파일) · v23172 unit 5/5 · check 13/13 · live 21/21 신규",
+  "unit_round18": {
+   "batch": "r18b1",
+   "size": 1900,
+   "passed": 1900,
+   "failed": 0,
+   "seed": "0x18a1",
+   "cumulative": "18라운드 1,900/22,437 (새 순환 착수 · 17라운드 22,437/22,437 완주 후 · 475×4)",
+   "chunks": [
+    "round18b1-c1.json",
+    "round18b1-c2.json",
+    "round18b1-c3.json",
+    "round18b1-c4.json"
+   ],
+   "axes": {
+    "A01": 303,
+    "A02": 125,
+    "A03": 113,
+    "A04": 18,
+    "A05": 568,
+    "A06": 166,
+    "A07": 100,
+    "A08": 64,
+    "A09": 82,
+    "A11": 36,
+    "A12": 40,
+    "A13": 285
+   }
+  },
+  "a10_round28": {
+   "batch": "r28b2",
+   "size": 180,
+   "passed": 180,
+   "failed": 0,
+   "seed": "0x28a2",
+   "cumulative": "28라운드 360/1,004 (r28b1 180 + r28b2 180 · rls 125·rpc 26·limit 29)",
+   "files": [
+    "a10-r28b2-c1.json",
+    "a10-r28b2-c2.json"
+   ],
+   "accounts_cleanup": "게스트 3개 생성(c1 --no-cleanup) → c2 재사용 → 종료 시 delete_my_account 204×3 → auth.users 7 (보호 7/7) · verify:accounts --sweep"
+  },
+  "checks": {
+   "v23172:unit": "5/5",
+   "verify:v23172": "13/13 (화면)",
+   "v23172-live-shots": "21/21 (게스트 204)",
+   "screen_regression": "136/136",
+   "unit_regression": "138종 실패 0",
+   "verify:ui": "42/0",
+   "verify:qa": "49/0",
+   "verify:pages": "44/0",
+   "verify:invite": "47/47",
+   "verify:v2334": "13/13",
+   "verify:directions": "26/26",
+   "directions:live": "17/17 (게스트 204)"
+  },
+  "external_eval": {
+   "gemini": 7.6,
+   "gpt6_luna": 7.6,
+   "haiku55": 7.0,
+   "weighted": 7.36,
+   "simple": 7.4,
+   "prev_weighted": 7.34,
+   "gap_to_95": -2.14
+  },
+  "cross_review": {
+   "model": "gemini-3.8-flash 503 → gemini-3.5-flash-lite 폴백 (12.4s · STOP · 3,713자)",
+   "findings": "채택 2건 — 모달 중첩 키 가둠 충돌(Modal inactive · ProModal inactive={legalDoc!==null}) · 목적지 정규화 정확 라벨 한정. 오탐/기각 5건 — 320 nowrap 넘침(106px 실측) · 밤 코드 3(낮 아이콘 ☁️) · scroll-more aria-hidden · ≤380 시계 숨김 · fair-use div(계약)"
+  },
+  "deploy": {
+   "source": "61a9358",
+   "vercel": "assets/index-Bk0S8jXd.js",
+   "pages": "assets/index-BxMjgrSy.js",
+   "sw": "moaplan-v23.172"
+  },
+  "eval_note": "20장 = 라이브 19 + 데모 보조 04d 1(RAW v23172-live/raw · 1x v23172-live-1x · JPEG v23172-live-1x-jpg) · Gemini 7.6(−0.3 · 이미지 20장 1차 10→2차 10 · 1차 메시지 1,190자 ②에서 잘림 → 후속 774자 · 1차 7.4→교차 7.6) · GPT-6 Luna 7.6(+0.1 · PDF 292KB + 341자) · Haiku 5.5 7.0(+0.1 · PDF · 04d 보조 컷을 20장 전체로 오독) → 공식 가중 7.36(+0.02) · 단순 7.40(−0.03) · 목표까지 −2.14",
+  "honest": "Google Maps 데모 키 일일 한도 소진(verify:ui 5·verify:qa 4 → OSM 폴백) · Open-Meteo is_day 정상 · open.er-api 818.35원 · Gemini 1차 메시지 절단 · Haiku 04d 오독 · v23170 화면 1회 Open-Meteo 일시 실패 후 재실행 통과",
+  "remaining": "① (Gemini) 05h·03d 밤 아이콘 대비·달 구분 ② (Gemini) 05b-320 펼침 단서 위 줄 반잘림 · 접힘/펼침 헤더 라벨 차이 · '개인정보 처리방침/개인정보처리방침' 통일 ③ (Gemini) 03 외부 지도 링크 문구 통일·무라벨 아이콘·구간 칩 장소명 ④ (Gemini) 05c 견본 환율 9.27원 vs 라이브 818.35원 정합 ⑤ 04d 하단 '백업 파일 저장' 구분 설명 ⑥ 18라운드 2차 · A10 28r3 ⑦ 보류(자동 이관·실결제·유료 지도·커스텀 도메인·대중교통 계산)"
  }
 }
