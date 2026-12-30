@@ -118,7 +118,7 @@ try {
       const meta = list ? [...list.querySelectorAll('div')].find((d) => /pr-\[48px\]/.test(d.className ?? '')) ?? null : null;
       const metaCs = meta ? getComputedStyle(meta) : null;
       const spans = meta ? [...meta.children].map((el) => ({ text: (el.innerText ?? '').trim(), gap: getComputedStyle(el).columnGap, fs: getComputedStyle(el).fontSize })) : [];
-      /* v23.173 ④ — 히어로 하단도 목록 카드와 같은 평문 메타 줄(mr-[100px] · leading-4). */
+      /* v23.174 ④ — 히어로 하단도 목록 카드와 같은 평문 메타 줄(mr-[100px] · leading-4). */
       const heroMeta = hero ? [...hero.querySelectorAll('span')].find((s) => /mr-\[100px\]/.test(s.className ?? '') && /곳|items|places/.test(s.innerText ?? '')) ?? null : null;
       const heroCs = heroMeta ? getComputedStyle(heroMeta) : null;
       const ex = list?.querySelector('[data-testid="plan-example-badge"]');

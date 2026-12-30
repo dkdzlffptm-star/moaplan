@@ -1,0 +1,472 @@
+/**
+ * v23.174 라이브 검사 (모아플랜 디자인·UI 개편 40탄 — 무료·웹).
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.174 / v23.174 / moaplan-v23.174
+ *   ② 00-home — 카드 3장 모두 장소 수 = 파란 MapPin 1개(CalendarPlus 0) · 목적지 글자 핀 없음 · 넘침 0 · 00-home 캡처
+ *   ③ 03d 새 오사카 일정 — 하단 유틸리티(메모·지도 선택·공개 코스) 흰 바탕·회색(#8A95A3) 테두리 알약 · 랜드마크 칩 흰 바탕+브랜드 테두리 · 협업 칩 틴트 · 한 줄 · 넘침 0 · 03d-multi-title-390 캡처
+ *   ④ 05h 랜드마크 1탭 직후 슬림 띠 — 환율 '참고' 배지 · '예보 밖'(390/360) · 설명 hidden · 한 줄 · 넘침 0 · 390/360 캡처 · 03-map-basic 캡처
+ *   ⑤ 오사카 예시 다구간 지도 — 03-map-multi-390/360 캡처
+ *   ⑥ 05b 페이월 — 390 접힘(05-paywall-boundary) · 약관 펼침(청약철회 불릿 스토어 정책 우선 단서 · 12불릿 5/5/2 · 05b-paywall-example) · 360 접힘(05b-paywall-360-top) · 320 힌트 '견본·무료 비교·이용 안내 펼쳐 보기 ▾'(05b-paywall-320) 한 번 누름 → 자동 펼침 · summary 헤더 아래 · 초점 · 힌트 사라짐
+ *   ⑦ 06a 마이 상단(06a-me-top) · 배너 펼침(06a-me-guest-banner-open) · 05 게스트 저장 시트(05-guest-save-sheet) · 05c 견본 리포트(05c-sample-report) · 06 버전(06-me-version) · 06b 삭제 모달(06b-me-guest-delete-live)
+ *   ⑧ pageerror 0 · ⑨ 게스트 정리 delete_my_account 204
+ *
+ *   npm run v23174-live-shots
+ */
+import { chromium } from 'playwright';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const OUT = path.join(ROOT, 'qa-results', 'v23174-live');
+const SRC = path.join(OUT, 'raw');
+mkdirSync(OUT, { recursive: true }); mkdirSync(SRC, { recursive: true });
+{
+  const sysroot = '/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu';
+  const deps = ['/workspace/.tools/chromedeps/usr/lib/x86_64-linux-gnu', '/workspace/.tools/chromedeps/lib/x86_64-linux-gnu', '/workspace/.tools/libs/usr/lib/x86_64-linux-gnu', '/workspace/.tools/libs/lib_x86_64-linux-gnu'];
+  const extra = [sysroot, ...deps].filter((d) => existsSync(d));
+  const cur = String(process.env.LD_LIBRARY_PATH ?? '');
+  const add = extra.filter((d) => !cur.includes(d));
+  if (add.length) process.env.LD_LIBRARY_PATH = [...add, cur].filter(Boolean).join(':');
+}
+const PKG_VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const PKG_TAG = (readFileSync(path.join(ROOT, 'src/lib/version.ts'), 'utf8').match(/BUILD_TAG = '([^']+)'/) ?? [])[1];
+const LABEL = `${PKG_VERSION} (${PKG_TAG})`;
+const BASE = process.env.LIVE_BASE ?? 'https://moaplan-app.vercel.app';
+const PAGES = 'https://dkdzlffptm-star.github.io/moaplan/';
+const ENV = (() => {
+  const txt = readFileSync(path.join(ROOT, '.env'), 'utf8');
+  const get = (k) => (txt.match(new RegExp(`^${k}=(.+)$`, 'm')) ?? [])[1]?.trim();
+  return { url: get('VITE_SUPABASE_URL'), anon: get('VITE_SUPABASE_ANON_KEY') };
+})();
+
+const results = [];
+const rec = (name, ok, detail) => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} · ${name} — ${detail}`); };
+const shots = [];
+const shot = async (p, name) => {
+  await p.evaluate(() => document.fonts.ready).catch(() => undefined);
+  await p.waitForTimeout(220);
+  await p.screenshot({ path: path.join(SRC, `${name}.png`) });
+  shots.push(name);
+};
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const errors = [];
+let token = null;
+let cleanup = 'skip';
+const initScript = () => {
+  try {
+    for (const [k, v] of Object.entries({
+      'moaplan.profile.skip': '1', 'moaplan.guide.v1': 'done', 'moaplan:tour:optout': '1', 'moaplan.storeNotice.v1': 'done',
+      'moaplan.lang.v1': 'ko', 'moaplan.guestSaveNudge.v1': 'done', 'moaplan.toastHint.v1': '2',
+    })) localStorage.setItem(k, v);
+  } catch { /* ignore */ }
+};
+const readTitle = () => {
+  const h1 = document.querySelector('header h1');
+  if (!h1) return null;
+  return { text: h1.innerText, cw: h1.clientWidth, sw: h1.scrollWidth, h: Math.round(h1.getBoundingClientRect().height), ws: getComputedStyle(h1).textWrap };
+};
+
+try {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+  await ctx.addInitScript(initScript);
+  await ctx.route('**://maps.googleapis.com/**', (r) => r.abort()).catch(() => undefined);
+  await ctx.route('**://maps.gstatic.com/**', (r) => r.abort()).catch(() => undefined);
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 160)));
+
+  /* ① 배포본 버전 */
+  for (const [label, url] of [['Vercel', `${BASE}/`], ['Pages', PAGES]]) {
+    const html = await fetch(url).then((r) => r.text()).catch(() => '');
+    const bundleUrl = (html.match(/assets\/(index-[A-Za-z0-9_-]+\.js)/) ?? [])[1] ?? null;
+    const sw = await fetch(new URL('sw.js', url)).then((r) => r.text()).catch(() => '');
+    const ver = (sw.match(/const VERSION = '([^']+)'/) ?? [])[1] ?? null;
+    rec(`① ${label} 번들·SW — ${LABEL}`, Boolean(bundleUrl) && ver === `moaplan-${PKG_TAG}`, `bundle=${bundleUrl} · sw=${ver}`);
+  }
+
+  /* 게스트 입장 */
+  await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await p.waitForTimeout(1200);
+  const enter = p.getByRole('button', { name: /둘러보기|게스트로 시작|체험/ }).first();
+  if (await enter.count()) { await enter.click().catch(() => undefined); await p.waitForTimeout(1800); }
+  if (await p.getByTestId('profile-save').count()) { await p.getByTestId('profile-save').click().catch(() => undefined); await p.waitForTimeout(2400); }
+  for (let i = 0; i < 25; i += 1) {
+    if (await p.evaluate(() => Boolean(document.querySelector('[data-testid="home-purpose"]')) && !document.querySelector('[data-testid="guest-entering"]'))) break;
+    await p.waitForTimeout(600);
+  }
+  await p.waitForTimeout(2400);
+  token = await p.evaluate(() => {
+    try {
+      const raw = Object.keys(localStorage).find((k) => k.includes('auth-token'));
+      const v = raw ? JSON.parse(localStorage.getItem(raw) ?? '{}') : null;
+      return v?.access_token ?? v?.currentSession?.access_token ?? null;
+    } catch { return null; }
+  });
+
+  /* ② 00-home */
+  for (let i = 0; i < 20; i += 1) { if (await p.evaluate(() => document.querySelectorAll('[data-testid="plan-card"]').length >= 1)) break; await p.waitForTimeout(400); }
+  await p.waitForTimeout(900);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.waitForTimeout(300);
+  const home = await p.evaluate(() => {
+    const cards = [...document.querySelectorAll('[data-testid="home-hero"], [data-testid="plan-card"]')].filter((c) => c.getBoundingClientRect().height > 0);
+    const info = cards.map((c) => {
+      const hero = c.getAttribute('data-testid') === 'home-hero';
+      const svgs = [...c.querySelectorAll('svg')].map((s) => ({ cls: String(s.getAttribute('class') ?? ''), w: Math.round(s.getBoundingClientRect().width), color: getComputedStyle(s).color, ariaHidden: s.getAttribute('aria-hidden') === 'true' }));
+      const pins = svgs.filter((s) => /lucide-map-pin/.test(s.cls));
+      const sub = c.querySelector('[data-testid="home-hero-sub"]');
+      return { hero, title: (c.querySelector('h3')?.innerText ?? '').replace(/\s+/g, ' ').trim(), pins, subPins: sub ? sub.querySelectorAll('svg').length : 0, subText: sub ? (sub.innerText ?? '').replace(/\s+/g, ' ').trim() : null, dest: (c.querySelector('[data-testid="home-hero-destination"]')?.innerText ?? '').trim(), calPlus: svgs.some((s) => /lucide-calendar-plus/.test(s.cls)), meta: (c.innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 160) };
+    });
+    return { n: cards.length, info, scrollW: document.documentElement.scrollWidth };
+  });
+  await shot(p, '00-home');
+  const homeOk = home.n >= 2 && home.info.every((c) => c.pins.length === 1 && c.pins[0].w === 11 && c.pins[0].color === 'rgb(23, 95, 214)' && c.pins[0].ariaHidden === true && c.calPlus === false && (!c.hero || c.subPins === 0));
+  const homePlaceOk = Boolean(home.info[0]?.hero) && home.info[0].subText === '1.2 (토)' && home.info[0].dest === '성수동' && /1\.2 \(토\) 성수동 · 장소 \d+곳 예시/.test(home.info[0]?.meta ?? '') && /오사카 · 장소 \d+곳 예시/.test(home.info[1]?.meta ?? '');
+  rec('② 00-home — 카드 모두 장소 수 = 파란 MapPin 1개(11px · aria-hidden) · CalendarPlus 0 · 히어로 날짜 줄 날짜만(1.2 (토)) · 메타 줄\'성수동 · 장소 3곳 예시\'\'오사카 · 장소 6곳 예시\' · 넘침 0', homeOk && homePlaceOk && home.scrollW <= 390, JSON.stringify(home).slice(0, 700));
+
+  /* ③ 03d 새 오사카 일정 */
+  const LONG_TITLE = '오사카 2박 3일 먹방 & 감성 여행';
+  const newBtn = (await p.getByTestId('home-new-plan').count()) ? p.getByTestId('home-new-plan').first() : p.getByTestId('home-start-new').first();
+  if (await newBtn.count()) {
+    await newBtn.click().catch(() => undefined);
+    await p.waitForSelector('[data-testid="newplan-quickcity-osaka"]', { timeout: 8000 }).catch(() => undefined);
+    if (await p.getByTestId('newplan-quickcity-osaka').count()) await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined);
+    await p.waitForSelector('[data-testid="newplan-submit"]', { timeout: 10000 }).catch(() => undefined);
+    if (await p.locator('#plan-title').count()) { await p.locator('#plan-title').fill(LONG_TITLE).catch(() => undefined); await p.waitForTimeout(250); }
+    if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
+    await p.waitForSelector('[data-testid="plan-travel-toggle"]', { timeout: 25000 }).catch(() => undefined);
+    await p.waitForTimeout(1200);
+    for (const label of ['건너뛰기', '나중에', '닫기']) {
+      const b = p.getByRole('button', { name: label, exact: true }).first();
+      if (await b.count()) { await b.click().catch(() => undefined); await p.waitForTimeout(300); }
+    }
+  }
+  for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('timeline-add-first').count()) break; await p.waitForTimeout(400); }
+  await p.waitForTimeout(700);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.waitForTimeout(300);
+  const d03 = await p.evaluate(() => {
+    const quick = document.querySelector('[data-testid="empty-quick-fill"]');
+    const chips = [...(quick?.querySelectorAll('button') ?? [])].map((b) => { const r = b.getBoundingClientRect(); const cs = getComputedStyle(b); return { id: b.getAttribute('data-testid'), t: Math.round(r.top), l: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height), bg: cs.backgroundColor, bw: cs.borderTopWidth, border: cs.borderTopColor }; });
+    const lm = [...document.querySelectorAll('[data-testid^="empty-landmark-chip-"]')].map((b) => { const cs = getComputedStyle(b); return { bg: cs.backgroundColor, border: cs.borderTopColor, color: cs.color }; });
+    return { quick: quick ? Math.round(quick.getBoundingClientRect().height) : null, chips, lm, scrollW: document.documentElement.scrollWidth };
+  });
+  await shot(p, '03d-multi-title-390');
+  const memo = d03.chips.find((c) => c.id === 'memo-add-empty');
+  const inv = d03.chips.find((c) => c.id === 'empty-invite-chip');
+  const toolsOk = ['memo-add-empty', 'map-add-place-empty', 'empty-course-fill'].every((id) => { const c = d03.chips.find((x) => x.id === id); return c && c.bg === 'rgb(255, 255, 255)' && c.bw === '1px' && c.border === 'rgb(138, 149, 163)' && c.h === 32; });
+  const rowOk = d03.chips.length === 5 && d03.chips.every((c) => c.t === memo?.t);
+  const lmOk = d03.lm.length > 0 && d03.lm.every((c) => c.bg === 'rgb(255, 255, 255)' && c.border === 'rgb(185, 214, 255)' && c.color === 'rgb(22, 85, 186)');
+  rec('③ 03d 빈 일정 하단 유틸리티 위계 — 도구 3종 흰 바탕·회색 #8A95A3 테두리 알약(32px) · 랜드마크 칩 흰 바탕+브랜드 테두리 · 협업 칩 브랜드 틴트 · 5칩 한 줄 · 넘침 0',
+    toolsOk && rowOk && inv?.bg === 'rgb(238, 245, 255)' && lmOk && d03.scrollW <= 390, JSON.stringify(d03).slice(0, 700));
+
+  /* ④ 05h 랜드마크 1탭 직후 슬림 띠 */
+  if (await p.locator('[data-testid^="empty-landmark-chip-"]').count()) {
+    await p.locator('[data-testid^="empty-landmark-chip-"]').first().click().catch(() => undefined);
+    for (let i = 0; i < 60; i += 1) { if (await p.getByTestId('landmark-next-action').count()) break; await p.waitForTimeout(250); }
+    await p.waitForTimeout(600);
+  }
+  for (const [w, h] of [[390, 844], [360, 800]]) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.waitForTimeout(500);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(250);
+    const F = await p.evaluate(() => {
+      const el = document.querySelector('[data-testid="travelbar"]');
+      const row = document.querySelector('[data-testid="travelbar-row"]');
+      if (!el || !row) return null;
+      const out = document.querySelector('[data-testid="travelbar-weather-out"]');
+      const dot = document.querySelector('[data-testid="travelbar-weather-out-dot"]');
+      const src = document.querySelector('[data-testid="travelbar-rate-source"]');
+      const txt = document.querySelector('[data-testid="travelbar-weather-text"]');
+      const svg = el.querySelector('svg.lucide-calculator');
+      const nowEl = document.querySelector('[data-testid="travelbar-weather-now"]');
+      const emoEl = document.querySelector('[data-testid="travelbar-weather-emoji"]');
+      const destEl = document.querySelector('[data-testid="travelbar-destination"]');
+      const fxEl = document.querySelector('[data-testid="travelbar-fx"]');
+      const dbR = destEl?.getBoundingClientRect(); const fbR = fxEl?.getBoundingClientRect();
+      const orr = out?.getBoundingClientRect(); const drr = dot?.getBoundingClientRect();
+      return {
+        compact: el.getAttribute('data-compact'), h: Math.round(el.getBoundingClientRect().height), rowH: Math.round(row.getBoundingClientRect().height), rowCW: row.clientWidth, rowSW: row.scrollWidth,
+        text: (row.innerText ?? '').replace(/\s+/g, ' ').trim(),
+        now: nowEl ? { text: (nowEl.innerText ?? '').trim(), display: getComputedStyle(nowEl).display } : null,
+        emoji: emoEl ? { text: (emoEl.innerText ?? '').trim(), night: emoEl.getAttribute('data-night'), title: emoEl.getAttribute('title') ?? '', filter: getComputedStyle(emoEl).filter } : null,
+        gapFx: dbR && fbR ? Math.round(fbR.left - dbR.right) : null,
+        out: out ? { text: (out.innerText ?? '').trim(), display: getComputedStyle(out).display, title: out.getAttribute('title') ?? '', left: Math.round(orr.left) } : null,
+        dot: dot ? { text: (dot.innerText ?? '').trim(), display: getComputedStyle(dot).display, right: Math.round(drr.right) } : null,
+        src: src ? { text: (src.innerText ?? '').trim(), bg: getComputedStyle(src).backgroundColor } : null,
+        wtext: txt ? getComputedStyle(txt).display : null,
+        calc: svg ? { w: Math.round(svg.getBoundingClientRect().width), color: getComputedStyle(svg).color, sw: svg.getAttribute('stroke-width') } : null,
+        notice: (() => { const n = document.querySelector('[data-testid="map-auto-notice"]'); const s = n?.querySelector('svg'); return n ? { text: (n.innerText ?? '').replace(/\s+/g, ' ').trim(), icon: s ? String(s.getAttribute('class') ?? '') : null } : null; })(),
+        scrollW: document.documentElement.scrollWidth,
+      };
+    });
+    await shot(p, w === 390 ? '05h-landmark-followup' : '05h-landmark-followup-360');
+    rec(`④-${w} 05h 슬림 띠 — compact=1 · h ≤ 40 · rowH ≤ 28 · cw=sw(${F?.rowCW}/${F?.rowSW}) · 환율 '참고' 배지 · '현재' + '5° · 예보 밖'(가운뎃점이 예보 밖 앞) · 날씨→환율 여백 ${F?.gapFx}px(≥8) · 설명 hidden · 계산기 13px rgb(22,85,186) sw 2.25 · 지구본 해외 안내 · 밤이면 달·밤아이콘+그림자·title '현지 밤' · 넘침 0`,
+      Boolean(F) && F.compact === '1' && (F.h ?? 999) <= 40 && (F.rowH ?? 999) <= 28 && F.rowCW === F.rowSW && F.src?.text === '참고' && F.src?.bg === 'rgb(232, 247, 239)' &&
+        F.now?.display !== 'none' && F.now?.text === '현재' && (F.gapFx ?? 0) >= 8 &&
+        F.out?.display !== 'none' && /예보 밖/.test(F.out?.text ?? '') && (F.out?.title ?? '').includes('16일 예보 범위 밖') && F.dot?.display !== 'none' && F.dot?.text === '·' && F.dot.right <= F.out.left &&
+        F.wtext === 'none' && F.calc?.w === 13 && F.calc?.color === 'rgb(22, 85, 186)' && F.calc?.sw === '2.25' &&
+        /현재 .+° · 예보 밖/.test(F.text) && /참고/.test(F.text) && /lucide-earth/.test(F.notice?.icon ?? '') && F.scrollW <= w &&
+        Boolean(F.emoji) && (F.emoji.night === '0' || (F.emoji.night === '1' && /^(🌙|🌧️|☁️|⛈️|🌫️|🌨️|❄️)$/.test(F.emoji.text) && F.emoji.title === '현지 밤' && /drop-shadow/.test(F.emoji.filter))),
+      JSON.stringify(F));
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(400);
+  /* 03-map-basic — 지도 카드 스크롤 캡처 */
+  {
+    await p.evaluate(() => { try { document.querySelector('[data-map-scope]')?.scrollIntoView({ block: 'start' }); } catch { /* ignore */ } });
+    await p.waitForTimeout(900);
+    const M = await p.evaluate(() => {
+      const sc = document.querySelector('[data-map-scope]');
+      const ext = document.querySelector('[data-testid="map-external-directions"]');
+      return { scope: Boolean(sc), active: sc?.getAttribute('data-map-active') ?? null, ext: ext ? (ext.innerText ?? '').trim() : '', extH: ext ? Math.round(ext.getBoundingClientRect().height) : null, dock: (document.querySelector('[data-testid="map-note-detail"]')?.innerText ?? '').trim(), scrollW: document.documentElement.scrollWidth };
+    });
+    await shot(p, '03-map-basic');
+    rec("④-m 03-map-basic — 지도 카드 스크롤 캡처(오사카 1곳) · 보조 알약 '구글맵에서 열기'(36px) · 도크 '구간 길찾기는 2곳부터' · 넘침 0",
+      M.scope && M.ext === '구글맵에서 열기' && M.extH === 36 && M.dock === '구간 길찾기는 2곳부터' && M.scrollW <= 390, JSON.stringify(M));
+  }
+
+  /* ⑤ 오사카 예시 다구간 지도 */
+  await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1700);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.waitForTimeout(300);
+  /* ⑤-0 04b 홈(내 일정 생긴 게스트) — 2줄 제목 히어로 · 부제 목적지 핀 0 · 장소 수 파란 핀 1개 */
+  /* v23.174 — 일정 불러오기(비동기)가 끝나기 전에 재면 hero 가 없다(타이밍 플레이크) → hero 나올 때까지 최대 12초 기다린다. */
+  for (let i = 0; i < 40; i += 1) { if (await p.getByTestId('home-hero').count()) break; await p.waitForTimeout(300); }
+  await p.waitForTimeout(500);
+  const H4B = await p.evaluate(() => {
+    const hero = document.querySelector('[data-testid="home-hero"]');
+    if (!hero) return null;
+    const sub = hero.querySelector('[data-testid="home-hero-sub"]');
+    const h3 = hero.querySelector('h3');
+    const svgs = [...hero.querySelectorAll('svg')].map((s) => String(s.getAttribute('class') ?? ''));
+    return { title: (h3?.innerText ?? '').replace(/\s+/g, ' ').trim(), titleH: h3 ? Math.round(h3.getBoundingClientRect().height) : null, sub: (sub?.innerText ?? '').replace(/\s+/g, ' ').trim(), subPins: sub ? sub.querySelectorAll('svg').length : null, pins: svgs.filter((c) => /lucide-map-pin/.test(c)).length, dest: (document.querySelector('[data-testid="home-hero-destination"]')?.innerText ?? '').trim(), destAria: document.querySelector('[data-testid="home-hero-destination"]')?.getAttribute('aria-label') ?? '', heroMeta: (hero.innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 160), scrollW: document.documentElement.scrollWidth };
+  });
+  await shot(p, '04b-home-density');
+  rec('⑤-0 04b 홈(내 일정 생긴 게스트) — 2줄 제목 히어로 · 날짜 줄 날짜만(목적지 0) · 메타 줄\'오사카 · 장소 1곳\'(접두어 정규화) · 부제 핀 0(파란 핀은 장소 수 1개뿐) · 목적지 aria-label · 넘침 0',
+    Boolean(H4B) && H4B.titleH >= 40 && H4B.subPins === 0 && H4B.pins === 1 && /^\d+\.\d+ \(.\) ~ \d+\.\d+ \(.\) · 2박 3일$/.test(H4B.sub ?? '') && H4B.dest === '오사카' && H4B.destAria === '목적지 오사카' && /오사카 · 장소 1곳/.test(H4B.heroMeta ?? '') && !/일본 오사카/.test(H4B.heroMeta ?? '') && H4B.scrollW <= 390, JSON.stringify(H4B));
+  {
+    const exToggle = p.getByTestId('home-example-toggle').first();
+    if (await exToggle.count()) {
+      const openState = await p.getByTestId('home-example-group').first().getAttribute('data-open');
+      if (openState !== '1') { await exToggle.click().catch(() => undefined); await p.waitForTimeout(600); }
+    }
+    const exCards = p.locator('#home-example-list [data-testid="plan-card"]');
+    const cnt = await exCards.count();
+    let picked = false;
+    for (let i = 0; i < cnt; i += 1) {
+      const t = (await exCards.nth(i).innerText().catch(() => '')) ?? '';
+      if (/오사카 2박 3일/.test(t)) { await exCards.nth(i).click().catch(() => undefined); picked = true; break; }
+    }
+    if (!picked) { const sample = p.getByRole('button', { name: /오사카 2박 3일/ }).last(); if (await sample.count()) await sample.click().catch(() => undefined); }
+    await p.waitForTimeout(2500);
+    for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('plan-subtab-map').count()) break; await p.waitForTimeout(400); }
+  }
+  const tab = p.getByTestId('plan-subtab-map');
+  if (await tab.count()) { await tab.click().catch(() => undefined); await p.waitForTimeout(1300); }
+  for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('route-map-title').count()) break; await p.waitForTimeout(400); }
+  for (let i = 0; i < 12; i += 1) { if (await p.getByTestId('route-map-title').count()) break; await p.evaluate(() => window.scrollBy(0, 320)); await p.waitForTimeout(300); }
+  for (const [w, h] of [[390, 844], [360, 800]]) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.waitForTimeout(450);
+    const MM = await p.evaluate(() => {
+      const title = document.querySelector('[data-testid="route-map-title"]');
+      const stat = document.querySelector('[data-testid="route-map-stat"]');
+      const dock = document.querySelector('[data-testid="map-external-directions"]');
+      const stash = document.querySelector('[data-testid="timeline-open-stash"]');
+      const bulk = document.querySelector('[data-testid="timeline-bulk-order"]');
+      const chips = [...document.querySelectorAll('[data-testid="route-map-seg"]')].map((a) => ({ main: (a.querySelector('[data-testid="route-map-seg-main"]')?.innerText ?? '').trim(), sub: (a.querySelector('[data-testid="route-map-seg-sub"]')?.innerText ?? '').trim() }));
+      return { title: title ? { text: title.innerText, cw: title.clientWidth, sw: title.scrollWidth } : null, stat: stat ? stat.innerText.trim() : null, segs: chips.length, chips: chips.slice(0, 2), dock: dock ? (dock.innerText ?? '').replace(/\s+/g, ' ').trim() : null, stash: stash ? (stash.innerText ?? '').replace(/\s+/g, ' ').trim() : null, bulk: bulk ? (bulk.innerText ?? '').replace(/\s+/g, ' ').trim() : null, scrollW: document.documentElement.scrollWidth };
+    });
+    await p.evaluate(() => { try { document.querySelector('[data-testid="route-map-title"]')?.scrollIntoView({ block: 'start' }); } catch { /* ignore */ } window.scrollBy(0, -64); });
+    await p.waitForTimeout(600);
+    await shot(p, w === 390 ? '03-map-multi-390' : '03-map-multi-360');
+    rec(`⑤-${w} 오사카 예시 다구간 지도 — 제목 'Day 1 동선 지도' 말줄임 0(cw=sw ${MM.title?.cw}/${MM.title?.sw}) · 구간 ${MM.segs} ≥ 1 · 합계 '${MM.stat}' · 알약 '구글맵 길찾기' · 하단 눈글자 '보관함'·'순서' · 넘침 0`,
+      MM.title?.text === 'Day 1 동선 지도' && MM.title?.cw === MM.title?.sw && MM.segs >= 1 && /^직선 약 /.test(MM.stat ?? '') && /^구글맵 길찾기/.test(MM.dock ?? '') && MM.stash === '보관함' && MM.bulk === '순서' && MM.scrollW <= w, JSON.stringify(MM));
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(400);
+
+  /* ⑥ 05b 페이월 */
+  await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1700);
+  await p.getByText(/팀 패스/).first().click().catch(() => undefined);
+  await p.waitForTimeout(1300);
+  await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = 0; });
+  await p.waitForTimeout(300);
+  const P390 = await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    const acc = document.querySelector('[data-testid="pro-terms-accordion"]');
+    const free = document.querySelector('[data-testid="pro-pass-free-box"]');
+    return { h: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, open: acc?.open ?? null, hint: Boolean(document.querySelector('[data-testid="pro-scroll-hint"]')), free: free ? (free.innerText ?? '').replace(/\s+/g, ' ').trim() : null, freeSW: free?.scrollWidth ?? null, freeCW: free?.clientWidth ?? null, scrollW: document.documentElement.scrollWidth };
+  });
+  await shot(p, '05-paywall-boundary');
+  rec("⑥-1 05b 390 접힘 — 대화상자 ≤ 743 · 접이식 닫힘 · 힌트 0 · '계속 무료 라이브·공유·투표·준비물·지도·N빵 정산'(말줄임 0) · 넘침 0", P390.open === false && (P390.h ?? 999) <= 743 && P390.hint === false && P390.free === '계속 무료 라이브·공유·투표·준비물·지도·N빵 정산' && P390.freeSW <= P390.freeCW && P390.scrollW <= 390, JSON.stringify(P390));
+  /* 약관 펼침 → 청약철회 불릿 */
+  await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && !d.open) d.querySelector('summary')?.click(); });
+  await p.waitForTimeout(900);
+  const TERMS = await p.evaluate(() => {
+    const lis = [...document.querySelectorAll('[data-testid="pro-terms-groups"] li')].map((li) => (li.innerText ?? '').replace(/\s+/g, ' ').trim());
+    const groups = [...document.querySelectorAll('[data-testid^="pro-terms-group-"]')].map((g) => g.querySelectorAll('li').length);
+    const w = [...document.querySelectorAll('[data-testid="pro-terms-groups"] li')].find((li) => /청약철회/.test(li.innerText ?? ''));
+    if (w) w.scrollIntoView({ block: 'center' });
+    const li4El = [...document.querySelectorAll('[data-testid="pro-terms-group-after"] li')][3];
+    const li4 = (li4El?.innerText ?? '').replace(/\s+/g, ' ').trim();
+    const li4Strong = li4El ? [...li4El.querySelectorAll('strong')].map((s) => ({ t: (s.innerText ?? '').trim(), fw: getComputedStyle(s).fontWeight })) : [];
+    const fair = document.querySelector('[data-testid="pro-fair-use"]');
+    const linkEls = [...document.querySelectorAll('[data-testid="pro-legal-links"] button')];
+    const links = linkEls.map((b) => ({ t: (b.innerText ?? '').trim(), top: Math.round(b.getBoundingClientRect().top), h: Math.round(b.getBoundingClientRect().height), sw: b.scrollWidth, cw: b.clientWidth }));
+    return { n: lis.length, groups, li4, li4Strong, li4SW: li4El?.scrollWidth ?? null, li4CW: li4El?.clientWidth ?? null, hasOldPhrase: lis.some((t) => t.includes('결제로 결제하고')), withdraw: lis.find((t) => /청약철회/.test(t)) ?? '', fair: fair ? (fair.innerText ?? '').replace(/\s+/g, ' ').trim() : null, fairSW: fair?.scrollWidth ?? null, fairCW: fair?.clientWidth ?? null, links, scrollW: document.documentElement.scrollWidth };
+  });
+  await p.waitForTimeout(450);
+  await shot(p, '05b-paywall-example');
+  const LI4_LIVE = '안드로이드는 Google Play에서, 아이폰 앱은 App Store에서 결제와 환불을 처리해요. 웹은 웹에서 결제하고 환불은 고객센터로 요청해요.';
+  rec("⑥-2 05b 약관 펼침 — 12불릿(5/5/2) · 4번 불릿 새 문장 · 청약철회 불릿 = 7일 + 스토어 정책 우선 · 공정 사용 고지 · 직링크 3(이용약관·개인정보처리방침·고객센터) 한 줄 · 넘침 0",
+    TERMS.n === 12 && JSON.stringify(TERMS.groups) === '[5,5,2]' && TERMS.li4 === LI4_LIVE && TERMS.li4Strong.length === 3 && JSON.stringify(TERMS.li4Strong.map((s) => s.t)) === '[\"안드로이드\",\"아이폰 앱\",\"웹\"]' && TERMS.li4Strong.every((s) => s.fw === '700') && TERMS.hasOldPhrase === false && TERMS.li4SW <= TERMS.li4CW && TERMS.withdraw === '청약철회는 결제 후 7일 이내에 요청할 수 있어요. 스토어에서 결제했다면 그 스토어의 환불 정책이 우선해요.' &&
+      TERMS.fair === "'무제한'은 한 사람이 직접 쓰는 공정 사용 기준 안에서 제공돼요 · 자동화·대량 사용은 제한될 수 있어요" && TERMS.fairSW <= TERMS.fairCW &&
+      TERMS.links.length === 3 && JSON.stringify(TERMS.links.map((l) => l.t)) === '[\"이용약관\",\"개인정보처리방침\",\"고객센터\"]' && TERMS.links.every((l) => l.h === 28 && l.sw <= l.cw && l.top === TERMS.links[0].top) && TERMS.scrollW <= 390, JSON.stringify(TERMS));
+  await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && d.open) d.querySelector('summary')?.click(); });
+  await p.waitForTimeout(500);
+  await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = 0; });
+  await p.waitForTimeout(300);
+  /* 360 접힘 */
+  await p.setViewportSize({ width: 360, height: 800 });
+  await p.waitForTimeout(500);
+  await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = 0; });
+  await p.waitForTimeout(300);
+  await shot(p, '05b-paywall-360-top');
+  /* 320 접힘 · 힌트 → 자동 펼침 */
+  await p.setViewportSize({ width: 320, height: 568 });
+  await p.waitForTimeout(550);
+  await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = 0; });
+  await p.waitForTimeout(400);
+  const P320 = await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    const hint = document.querySelector('[data-testid="pro-scroll-hint"]');
+    const acc = document.querySelector('[data-testid="pro-terms-accordion"]');
+    const hcs = hint ? getComputedStyle(hint) : null;
+    const lum = (c) => { const v = (c.match(/[0-9.]+/g) || ['0','0','0']).slice(0, 3).map(Number).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const contrast = hint ? (Math.max(lum(hcs.color), lum(hcs.backgroundColor)) + 0.05) / (Math.min(lum(hcs.color), lum(hcs.backgroundColor)) + 0.05) : 0;
+    const dots = [...document.querySelectorAll('[data-testid="pro-status-now-row"] span.h-1\\.5')].map((d) => ({ display: getComputedStyle(d).display, w: Math.round(d.getBoundingClientRect().width) }));
+    const hr = hint?.getBoundingClientRect();
+    const cta = document.querySelector('[data-testid="pro-trial-start"]')?.getBoundingClientRect();
+    const hit = hr ? (() => { const el = document.elementFromPoint(hr.left + hr.width / 2, hr.top - 5); return el ? (el === hint || hint.contains(el) ? 'hint' : (el.getAttribute('data-testid') ?? el.tagName)) : null; })() : null;
+    return { dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, open: acc?.open ?? null, dots, hit, ctaGap: hr && cta ? Math.round(cta.top - hr.bottom) : null, hint: hint ? { text: (hint.innerText ?? '').replace(/\s+/g, ' ').trim(), tag: hint.tagName, aria: hint.getAttribute('aria-label'), controls: hint.getAttribute('aria-controls'), contrast, h: Math.round(hint.getBoundingClientRect().height), w: Math.round(hint.getBoundingClientRect().width), dlgW: dlg?.clientWidth ?? null } : null, scrollW: document.documentElement.scrollWidth };
+  });
+  await shot(p, '05b-paywall-320');
+  rec("⑥-3 05b 320 접힘 — 대화상자 544 · 앞점 2개 표시 · 힌트 h 22(py 3px · 18→22) · 위 5px 히트(hit=hint · 히트 29px) · CTA 간격 2px · '견본·무료 비교·이용 안내 펼쳐 보기 ▾'(BUTTON · aria-label · aria-controls · 대비 ≥ 4.5 · 한 줄) · 넘침 0",
+    P320.dlgH === 544 && P320.open === false && P320.dots.length === 2 && P320.dots.every((d) => d.display !== 'none' && d.w === 6) && P320.hint?.h === 22 && P320.hit === 'hint' && P320.ctaGap === 2 && P320.hint?.tag === 'BUTTON' && P320.hint?.text === '견본·무료 비교·이용 안내 펼쳐 보기 ▾' && P320.hint?.aria === '견본·무료 비교·이용 안내 펼쳐 보기 — 가격·결제·환불 안내' && P320.hint?.controls === 'pro-terms-accordion' && (P320.hint?.contrast ?? 0) >= 4.5 && (P320.hint?.w ?? 999) <= (P320.hint?.dlgW ?? 0) && P320.scrollW <= 320,
+    JSON.stringify(P320));
+  const hb = p.getByTestId('pro-scroll-hint');
+  if (await hb.count()) { await hb.click().catch(() => undefined); await p.waitForTimeout(1000); }
+  const J = await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    const hdr = document.querySelector('[data-testid="pro-sticky-header"]');
+    const acc = document.querySelector('[data-testid="pro-terms-accordion"]');
+    const sum = acc?.querySelector('summary');
+    const foot = document.querySelector('[data-testid="pro-trial-start"]')?.closest('div.sticky');
+    const sr = sum?.getBoundingClientRect(); const hr = hdr?.getBoundingClientRect(); const fr = foot?.getBoundingClientRect();
+    const act = document.activeElement;
+    const moreEl = document.querySelector('[data-testid="pro-scroll-more"]');
+    const mr = moreEl?.getBoundingClientRect(); const cr = document.querySelector('[data-testid="pro-trial-start"]')?.getBoundingClientRect();
+    return { open: acc?.open ?? null, top: dlg ? Math.round(dlg.scrollTop) : null, activeIsSummary: act === sum, belowHeader: Boolean(sr && hr) && sr.top >= hr.bottom, aboveFooter: Boolean(sr && fr) && sr.bottom <= fr.top, hintGone: !document.querySelector('[data-testid="pro-scroll-hint"]'), more: moreEl ? (moreEl.innerText ?? '').replace(/\s+/g, ' ').trim() : null, moreAboveCta: Boolean(mr && cr) && mr.bottom <= cr.top, liCount: acc?.querySelectorAll('li').length ?? null, fadeH: foot ? getComputedStyle(foot, '::before').height : null, scrollW: document.documentElement.scrollWidth };
+  });
+  await shot(p, '05b-paywall-320-expanded');
+  rec("⑥-4 320 힌트 한 번 누름 — 접이식 자동 펼침(open=true) · summary 스티키 헤더 아래 · 초점(SUMMARY) · 힌트 사라짐 · '아래로 더 내려가요 ▾' CTA 위 노출 · 12불릿 · 넘침 0",
+    J.open === true && (J.top ?? 0) > 0 && J.activeIsSummary === true && J.belowHeader === true && J.aboveFooter === true && J.hintGone === true && J.more === '아래로 더 내려가요 ▾' && J.moreAboveCta === true && J.liCount === 12 && J.fadeH === '20px' && J.scrollW <= 320, JSON.stringify(J));
+  await p.keyboard.press('Escape').catch(() => undefined);
+  await p.waitForTimeout(400);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(400);
+
+  /* ⑦ 06a · 05 시트 · 05c 견본 · 06 버전 · 06b 삭제 */
+  await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1500);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.waitForTimeout(300);
+  await shot(p, '06a-me-top');
+  const warn = p.getByTestId('guest-warning-toggle').first();
+  if (await warn.count()) { await warn.click().catch(() => undefined); await p.waitForTimeout(500); }
+  const BAN = await p.evaluate(() => {
+    const b = document.querySelector('[data-testid="guest-save-warning"]');
+    const orEl = document.querySelector('[data-testid="me-backup-login-or"]');
+    const last = orEl?.querySelector('span.whitespace-nowrap');
+    return { h: b ? Math.round(b.getBoundingClientRect().height) : null, orText: orEl ? (orEl.innerText ?? '').replace(/\s+/g, ' ').trim() : null, orH: orEl ? Math.round(orEl.getBoundingClientRect().height) : null, orNoWrapLines: last ? last.getClientRects().length : null, hasOldAccountPhrase: (document.body.innerText ?? '').includes('Google은 기존 계정'), scrollW: document.documentElement.scrollWidth };
+  });
+  await shot(p, '06a-me-guest-banner-open');
+  rec("⑦-1 06a 게스트 배너 펼침 — 배너 h ≤ 260 · 구분선 문구 '또는 · Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요'('카카오는 새 계정이에요' 한 줄 nowrap · '기존 계정' 0) · 넘침 0", (BAN.h ?? 999) <= 260 && BAN.orText === '또는 · Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요' && BAN.orNoWrapLines === 1 && BAN.hasOldAccountPhrase === false && BAN.scrollW <= 390, JSON.stringify(BAN));
+  const info = p.getByTestId('me-guest-save-info');
+  if (await info.count()) { await info.first().click().catch(() => undefined); await p.waitForTimeout(1000); }
+  const S = await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    if (!dlg) return null;
+    return { h: Math.round(dlg.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
+  });
+  await shot(p, '05-guest-save-sheet');
+  rec('⑦-2 05 게스트 저장 시트 — 열림 · h ≤ 743 · 넘침 0', Boolean(S) && (S.h ?? 999) <= 743 && S.scrollW <= 390, JSON.stringify(S));
+  await p.keyboard.press('Escape').catch(() => undefined);
+  await p.waitForTimeout(400);
+  /* 05c 견본 리포트 — 페이월 → 약관 펼침 → 견본 리포트 */
+  await p.getByText(/팀 패스/).first().click().catch(() => undefined);
+  await p.waitForTimeout(1200);
+  await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && !d.open) d.querySelector('summary')?.click(); });
+  await p.waitForTimeout(800);
+  await p.evaluate(() => { try { document.querySelector('[data-testid="pro-sample-report"]')?.scrollIntoView({ block: 'center' }); } catch { /* ignore */ } });
+  await p.waitForTimeout(350);
+  await p.getByTestId('pro-sample-report').click().catch(() => undefined);
+  await p.waitForTimeout(900);
+  const SR = await p.evaluate(() => { const n = document.querySelector('[data-testid="sample-report-fx-note"]'); return { sheet: Boolean(document.querySelector('[data-testid="sample-preview-sheet"]')), page: Boolean(document.querySelector('[data-testid="sample-report-page"]')), approx: (document.querySelector('[data-testid="sample-report-page"]')?.innerText ?? '').includes('≈ ₩912,000'), fx: n ? (n.innerText ?? '').replace(/\s+/g, ' ').trim() : null, fxSW: n?.scrollWidth ?? null, fxCW: n?.clientWidth ?? null, scrollW: document.documentElement.scrollWidth }; });
+  await shot(p, '05c-sample-report');
+  rec("⑦-3 05c 견본 리포트 — 샘플 리포트 시트 · 환산 '≈ ₩912,000' · 고정 기준 환율 설명 · 넘침 0", SR.sheet && SR.page && SR.approx && SR.fx === '견본은 기준 환율(1 JPY = 9.27원)로 계산한 예시예요 — 실제 정산은 지출을 기록한 날의 환율을 써요.' && (SR.fxSW ?? 999) <= (SR.fxCW ?? 0) && SR.scrollW <= 390, JSON.stringify(SR));
+  await p.keyboard.press('Escape').catch(() => undefined);
+  await p.waitForTimeout(300);
+  await p.keyboard.press('Escape').catch(() => undefined);
+  await p.waitForTimeout(500);
+  /* 06 버전 */
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).catch(() => undefined);
+  await p.waitForTimeout(400);
+  let bodyText = await p.evaluate(() => document.body.innerText);
+  if (!bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`)) {
+    const adv = p.getByTestId('me-advanced-toggle').first();
+    if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
+  }
+  await p.evaluate(() => { const el = document.querySelector('[data-testid="me-advanced"]'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 58); }).catch(() => undefined);
+  await p.waitForTimeout(350);
+  await shot(p, '06-me-version');
+  rec(`⑦-4 06 마이 버전 — ${LABEL} 노출`, bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `has=${bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`)}`);
+  /* 06b 삭제 모달 */
+  await p.evaluate(() => { const el = document.querySelector('[data-testid="me-account-actions"]'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 58); }).catch(() => undefined);
+  await p.waitForTimeout(350);
+  const delBtn = p.locator('[data-testid="me-account-actions"] button').last();
+  if (await delBtn.count()) { await delBtn.click().catch(() => undefined); await p.waitForTimeout(650); }
+  const DM = await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    const cont = dlg ? [...dlg.querySelectorAll('button')].find((b) => (b.innerText ?? '').trim() === '계속') : null;
+    if (!cont) return null;
+    const cs = getComputedStyle(cont);
+    return { disabled: cont.disabled, bg: cs.backgroundColor, color: cs.color, outlineStyle: cs.outlineStyle, h: Math.round(cont.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
+  });
+  await shot(p, '06b-me-guest-delete-live');
+  rec('⑦-5 06b 삭제 모달 1단계 — 비활성 [계속] 점선 톤 · h 46 · 넘침 0', Boolean(DM) && DM.disabled === true && DM.bg === 'rgb(247, 248, 250)' && DM.color === 'rgb(100, 112, 127)' && DM.outlineStyle === 'dashed' && DM.h === 46 && DM.scrollW <= 390, JSON.stringify(DM));
+  await p.keyboard.press('Escape').catch(() => undefined);
+  await p.waitForTimeout(350);
+
+  /* ⑧ pageerror */
+  rec('⑧ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
+  await ctx.close();
+} catch (error) {
+  rec('실행 오류', false, error instanceof Error ? error.message : String(error));
+} finally {
+  if (token && ENV.url && ENV.anon) {
+    const res = await fetch(`${ENV.url}/rest/v1/rpc/delete_my_account`, { method: 'POST', headers: { apikey: ENV.anon, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => null);
+    cleanup = res ? String(res.status) : 'error';
+    rec('⑨ 게스트 정리 delete_my_account', cleanup === '204', `status=${cleanup}`);
+  } else {
+    rec('⑨ 게스트 정리', false, `token=${Boolean(token)}`);
+  }
+  writeFileSync(path.join(OUT, 'shots.json'), JSON.stringify({ at: new Date().toISOString(), version: LABEL, base: BASE, results, shots, raw: SRC, cleanup, errors: errors.slice(0, 5) }, null, 1));
+  await browser.close().catch(() => undefined);
+}
+const failed = results.filter((r) => !r.ok);
+console.log(`\n==== v23.174 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+if (failed.length) process.exitCode = 1;

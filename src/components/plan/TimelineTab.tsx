@@ -1424,12 +1424,12 @@ export function TimelineTab({
 
       {/* 장소가 없는 날은 빈 상태 카드에 같은 액션이 있으므로 하단 고정 바를 숨긴다. */}
       {local.length > 0 && (
-      <div className="timeline-action-bar flex items-stretch gap-1.5 pt-1">
+      <div className="timeline-action-bar flex items-stretch gap-1.5 pt-1" data-testid="timeline-action-bar">
         {/* 주 액션 — 장소 추가(지도 검색·자유 핀 포함) */}
         <button
           type="button"
           onClick={onAdd}
-          className="flex min-h-[46px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-btn bg-brand px-3 text-[13px] font-bold leading-none text-white shadow-sm transition-colors active:bg-brand-600"
+          className="flex min-h-[48px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-btn bg-brand px-3 text-[13px] font-bold leading-none text-white shadow-sm transition-colors active:bg-brand-600"
           data-testid="timeline-add-place"
         >
           <Plus size={17} strokeWidth={2.5} className="shrink-0" />
@@ -1439,7 +1439,7 @@ export function TimelineTab({
         <button
           type="button"
           onClick={onAddMemo}
-          className="flex min-h-[46px] shrink-0 items-center justify-center gap-1 rounded-btn border border-[#E5C98F] bg-[#FFF9EC] px-3 text-[12.5px] font-bold leading-none text-[#7A5A12] active:bg-[#FFF3D6] dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200"
+          className="flex min-h-[48px] shrink-0 items-center justify-center gap-1 rounded-btn border border-[#E5C98F] bg-[#FFF9EC] px-3 text-[12.5px] font-bold leading-none text-[#7A5A12] active:bg-[#FFF3D6] dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200"
           data-testid="timeline-add-memo"
           aria-label={tr('메모 추가', 'Add note')}
         >
@@ -1450,26 +1450,27 @@ export function TimelineTab({
         <button
           type="button"
           onClick={actions.onOpenStash}
-          className="flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center gap-[1px] rounded-btn border border-hairline bg-white text-ink-soft transition-colors active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
+          className="flex h-12 w-12 shrink-0 flex-col items-center justify-center gap-[2px] rounded-btn border border-hairline bg-white text-ink-soft transition-colors active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
           data-testid="timeline-open-stash"
           aria-label={tr('공동보관함에서 장소 담기', 'Pick places from the shared stash')}
           title={tr('공동보관함에서 장소 담기', 'Pick places from the shared stash')}
         >
-          {/* v23.173 ③ — 아이콘만 있던 하단 보조 버튼에 짧은 눈글자('보관함')를 더해 무라벨 아이콘을 없앤다(이름은 aria-label 유지). */}
+          {/* v23.174 ③ — 아이콘만 있던 하단 보조 버튼에 짧은 눈글자('보관함')를 더해 무라벨 아이콘을 없앤다(이름은 aria-label 유지).
+              v23.174 ① — 9px 눈글자가 잘려 보이던 지적: 버튼 높이 46→48 · 글자 10px · 간격 2px 로 또렷하게. */}
           <BookmarkPlus size={16} strokeWidth={2} aria-hidden="true" />
-          <span className="text-[9px] font-bold leading-none" aria-hidden="true">{tr('보관함', 'Stash')}</span>
+          <span className="text-[10px] font-bold leading-none" aria-hidden="true">{tr('보관함', 'Stash')}</span>
         </button>
         {/* 보조 — 일괄 순서 변경(아이콘 전용, 이름은 aria-label·title로 유지) */}
         <button
           type="button"
           onClick={actions.onOpenBulk}
-          className="flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center gap-[1px] rounded-btn border border-hairline bg-white text-ink-soft transition-colors active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
+          className="flex h-12 w-12 shrink-0 flex-col items-center justify-center gap-[2px] rounded-btn border border-hairline bg-white text-ink-soft transition-colors active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
           data-testid="timeline-bulk-order"
           aria-label={t('timeline.bulkOrder')}
           title={t('timeline.bulkOrder')}
         >
           <ArrowUpDown size={16} strokeWidth={2} aria-hidden="true" />
-          <span className="text-[9px] font-bold leading-none" aria-hidden="true">{tr('순서', 'Order')}</span>
+          <span className="text-[10px] font-bold leading-none" aria-hidden="true">{tr('순서', 'Order')}</span>
         </button>
       </div>
       )}

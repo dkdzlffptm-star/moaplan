@@ -180,6 +180,17 @@ export function RouteMap({
     const timer = window.setTimeout(scrollSegmentsAboveNav, LAYOUT.scrollCorrectionDelay);
     return () => window.clearTimeout(timer);
   }, [metaOpen, show]);
+  /* v23.174 ① — 지도를 '크게 보기'로 펼치는 순간에도 카드가 300px 가까이 길어져
+     맨 아래 하단 액션 바('보관함'·'순서')가 탭바 뒤에 걸렸다(Gemini 2차 지적).
+     펼침(show)이 닫힘→열림으로 바뀌는 순간에만 한 번, 액션 바까지 탭바 위로 올린다(처음 열림은 그대로). */
+  const showWas = useRef(show);
+  useEffect(() => {
+    const rising = show && !showWas.current;
+    showWas.current = show;
+    if (!rising) return;
+    const timer = window.setTimeout(scrollSegmentsAboveNav, LAYOUT.scrollCorrectionDelay);
+    return () => window.clearTimeout(timer);
+  }, [show]);
   /*
    * v23.102 보강(실화면 재확인) — 펼친 뒤 배지를 눌러 근거 상자(map-badge-detail)가 열릴 때도 카드가 ~30px
    * 더 길어져 마지막 구간 칩이 다시 탭바에 걸렸다. 근거가 열리는 순간에도 같은 보정을 한 번 더 한다.

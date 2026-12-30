@@ -499,10 +499,15 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5 max-[340px]:mt-2.5"
         data-testid="pro-terms-accordion"
       >
-          <summary className="cursor-pointer list-none text-[12px] font-bold text-ink-soft">
+          <summary className="flex cursor-pointer list-none items-center gap-1 text-[12px] font-bold text-ink-soft">
             <span className="inline-flex items-center gap-1">
               {tr('견본 · 무료 비교 · 이용 안내 (가격·결제·환불)', 'Samples · free compare · details (price, billing, refunds)')}
               <span className="text-ink-mute transition-transform group-open:rotate-180">▾</span>
+            </span>
+            {/* v23.174 ② — 390·360 접힘 헤더에도 '펼쳐 보기' 단서를 둔다(320 은 하단 단서 버튼이 같은 말을 맡는다 · Gemini).
+                펼치면(group-open) 사라진다. */}
+            <span className="shrink-0 text-[12px] font-semibold text-ink-faint group-open:hidden max-[340px]:hidden" data-testid="pro-accordion-open-hint">
+              {tr('펼쳐 보기', 'Open')}
             </span>
           </summary>
           <div className="mb-0.5 mt-0.5 space-y-1 text-[12px]" data-testid="pro-more-body">
@@ -534,14 +539,16 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 여기(펼침)에는 견본 버튼 → 기준 문단 → 마지막 날 정산 → 약관 3묶음이 순서대로 이어진다. */}
             <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-free-note">
               <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
-                {tr(
-                  '무료 한도는 이 기기 기준 · 항목별 한도는 위 표',
-                  'Free caps count on this device · per-item limits above.',
-                )}
+                <span className="break-keep">
+                  {tr(
+                    '무료 한도는 이 기기 기준 · 항목별 한도는 위 표',
+                    'Free caps count on this device · per-item limits above.',
+                  )}
+                </span>
               </p>
               {/* v23.172 ③ — 3,900원 1회 · 최대 10명에 AI·영수증·포토북 '무제한'을 붙임한 데 대한 공정 사용 기준 고지(Gemini). */}
               {/* 공정 사용 고지는 문단(<p>)이 아니라 div — pro-free-note 의 '문단 1개' 계약(v2346)을 지키면서 문구는 그대로 보인다. */}
-              <div className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="pro-fair-use">
+              <div className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft" data-testid="pro-fair-use">
                 {tr(
                   "'무제한'은 한 사람이 직접 쓰는 공정 사용 기준 안에서 제공돼요 · 자동화·대량 사용은 제한될 수 있어요",
                   "'Unlimited' is subject to fair use for one person · automation or bulk use may be limited",
@@ -549,7 +556,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               </div>
             </div>
             {/* v23.172 ③ — 05b 안에서 고객센터·이용약관·개인정보처리방침으로 바로 가는 직링크(Gemini: 05b 내부 직링크 부재).
-               v23.173 ② — 표기를 앱 전체(마이·법적 문서 제목·i18n)와 같은 '개인정보처리방침'으로 통일. */}
+               v23.174 ② — 표기를 앱 전체(마이·법적 문서 제목·i18n)와 같은 '개인정보처리방침'으로 통일. */}
             <div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-[12px] font-bold text-brand-700" data-testid="pro-legal-links">
               <button
                 type="button"
@@ -648,8 +655,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           v23.106 ① — 360px 아코디언 펼침에서 답답하다는 지적: 스크롤 본문 아래 여유를 mt-3→mt-4 로 넓히고,
           고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다.
           v23.160 ③ — 위쪽 본문이 고정 CTA 띠 경계에서 글자 중간이 수평으로 잘려 보이던 것('정식 출시 후' 절단 · Gemini)을
-          띠 바로 위 20px 페이드(−top-5 그라데이션)로 덮는다. 더 내려갈 내용이 있을 때(hasMoreBelow)만 보인다. */}
-      <div className={`sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5 max-[340px]:pb-3 max-[340px]:pt-2 ${hasMoreBelow ? 'before:pointer-events-none before:absolute before:inset-x-0 before:-top-5 before:h-5 before:bg-gradient-to-t before:from-white before:to-transparent before:content-\[\'\']' : ''}`}>
+          띠 바로 위 페이드로 덮는다. 더 내려갈 내용이 있을 때(hasMoreBelow)만 보인다.
+          v23.174 02 — 20px 그라데이션이 바로 위 줄을 반쯤 흐리게 남기던 지적(Gemini): 높이는 20px 그대로 두고
+          아래 55%를 불투명 흰색으로 채워 반투명 구간을 줄인다. */}
+      <div className={`sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5 max-[340px]:pb-3 max-[340px]:pt-2 ${hasMoreBelow ? 'before:pointer-events-none before:absolute before:inset-x-0 before:-top-5 before:h-5 before:bg-[linear-gradient(to_top,#fff_0%,#fff_55%,rgba(255,255,255,0)_100%)] before:content-\[\'\']' : ''}`}>
         {/* v23.159 ⑤ — 펼친 내용이 화면 아래로 더 이어질 때만 보이는 스크롤 힌트(끝까지 내리면 사라진다).
             본문을 가리지 않도록 고정 CTA 바 안쪽 맨 위에 한 줄로 둔다.
             v23.169 ⑤ — 장식이 아닌 진짜 버튼(pro-scroll-hint) — 누르면 접이식(견본·결제·환불 안내)으로 내려가 초점을 옮긴다. */}

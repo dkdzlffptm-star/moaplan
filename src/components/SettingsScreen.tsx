@@ -579,7 +579,7 @@ export function SettingsScreen({
         <h1 className="text-[16px] font-extrabold text-ink">{t('me.title')}</h1>
       </header>
 
-      <main className="flex-1 space-y-3 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-3">
+      <main className="flex-1 space-y-3 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-3">
         {/*
          * v23.69 ② — 백업 복원 완료 안내. 복원 성공 → 자동 새로 고침 뒤에도 이 배너가 이어져
          * "3번 복원까지 마쳤는지"를 화면에서 확인해 준다. 확인을 누르면 지운다(자동 이관 아님).

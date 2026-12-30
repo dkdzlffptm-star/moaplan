@@ -13,7 +13,7 @@ export interface WeatherInfo {
   emoji: string;
   location: string;
   source: 'live' | 'estimate';
-  /** v23.173 ① — 지금(현지)이 밤(is_day=0)인지. 밤 아이콘 대비(그림자)·밤 표시에 쓴다. */
+  /** v23.174 ① — 지금(현지)이 밤(is_day=0)인지. 밤 아이콘 대비(그림자)·밤 표시에 쓴다. */
   night?: boolean;
 }
 
@@ -128,7 +128,7 @@ export function weatherMeta(code: number): { text: string; emoji: string } {
  */
 export function nightWeatherEmoji(code: number, dayEmoji: string): string {
   if (code === 0 || code === 1) return '🌙';
-  /* v23.173 ① — 구름 조금(2)도 밤에는 달(🌙)로 보여 준다. v23.172 는 ☁️ 를 그대로 써서 밤인지 분간이 어렵고
+  /* v23.174 ① — 구름 조금(2)도 밤에는 달(🌙)로 보여 준다. v23.172 는 ☁️ 를 그대로 써서 밤인지 분간이 어렵고
      흰 배경에 회색 구름 대비가 약했다(Gemini). 구름 정보는 바로 옆 상태 문구('구름 조금')가 맡는다. */
   if (code === 2) return '🌙';
   if (code === 51 || code === 53 || code === 55 || code === 80 || code === 81) return '🌧️';

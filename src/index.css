@@ -148,7 +148,8 @@
 
   /* 타임라인 하단 액션 바 (v16) — 주 액션 + 보조 액션이 한 줄에, 44px 이상 터치 */
   .timeline-action-bar {
-    padding-bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
+    /* v23.174 ① — 하단 탭바에 바짝 붙어 눈글자('보관함'·'순서')가 잘려 보이던 지적: 바 아래 여유를 8px 로 늘린다. */
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
   }
 
   /* 세그먼트 컨트롤 — 버튼에 data-active 를 넣는다. v23.133: 알약(pill) 세그먼트 + 선택 항목은 흰 캡슐에 그림자 */

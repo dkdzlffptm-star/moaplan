@@ -2,7 +2,7 @@
  * v23.151 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 19탄(무료·웹).
  *   ① 05 페이월 접이식 위계 단정화 + 5칸 리듬 + 가치 한 줄
  *      · 기본(접힘): 대화상자 390 h ≤ 536(v23.150 536 → 526) · 360 h ≤ 552(552 → 542) · 가시 글자 ≤ 425자(397 → 414)
- *      · <details> 1개(pro-terms-accordion · 기본 닫힘) · 요약 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾' · pro-more-details 0
+ *      · <details> 1개(pro-terms-accordion · 기본 닫힘) · 요약 '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾ 펼쳐 보기' · pro-more-details 0
  *      · 5칸 h 24 · 5번째 칸(포토북) 가운데 정렬(justify-content center · gap 6px) · 문구 그대로
  *      · 가치 한 줄 pro-vs-alt '카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지' 12px · 한 줄 · 넘침 0
  *      · 상태 띠 연회색 rgb(244,247,251) · 계속 무료 한 줄 h ≤ 22 · 가시 '베타' 1곳 · 3,900원 1곳 · 넘침 0
@@ -106,7 +106,7 @@ try {
       }
       const details = [...document.querySelectorAll('[role="dialog"] details')].map((d) => ({ id: d.getAttribute('data-testid'), open: d.open, summary: (d.querySelector('summary')?.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(d.getBoundingClientRect().height), tag: d.tagName }));
       const cells = [...document.querySelectorAll('[data-testid="pro-pass-unlocks"] li')].map((li) => {
-        /* v23.173 ③ 계약 갱신 — 모든 칸이 '라벨(위) / 무료 → 팀 패스 값(아래)' 두 줄 칸이다(포토북도 같은 칸). */
+        /* v23.174 ③ 계약 갱신 — 모든 칸이 '라벨(위) / 무료 → 팀 패스 값(아래)' 두 줄 칸이다(포토북도 같은 칸). */
         const spans = [...li.querySelectorAll(':scope > span')];
         const label = spans[0]?.getBoundingClientRect();
         const value = spans[1]?.getBoundingClientRect();
@@ -121,7 +121,7 @@ try {
         money: (visText.match(/3,900원/g) ?? []).length,
         details,
         baseline: box('pro-free-baseline'), unlocks: box('pro-pass-unlocks'), free: box('pro-pass-free-box'), vs: box('pro-vs-alt'), glance: box('pro-compare-glance'),
-        /* v23.173 02 — 닫힌 details 안의 pro-vs-alt 은 레이아웃 상자가 남을 수 있어 checkVisibility 로 실제 보임을 가른다. */
+        /* v23.174 02 — 닫힌 details 안의 pro-vs-alt 은 레이아웃 상자가 남을 수 있어 checkVisibility 로 실제 보임을 가른다. */
         vsVisible: (() => { const el = document.querySelector('[data-testid="pro-vs-alt"]'); return el ? el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : null; })(),
         basis: box('pro-free-basis'), paid: box('pro-pass-paid-box'), report: box('pro-sample-report'), offline: box('pro-sample-offline'), groups: box('pro-terms-groups'),
         cta: box('pro-trial-start'),
@@ -143,11 +143,11 @@ try {
       record(
         `①-${w} 05 페이월 기본(접힘) — 대화상자 h ≤ ${w === 390 ? 520 : 536}(v23.151 526/542 → ${P.dialog?.h}) · 가시 글자 < 400자(v23.151 414 → ${P.visTextLen}) · details 1개 닫힘 · 요약 '견본 · 무료 비교 · 이용 안내' · 가치 한 줄 접힘 숨김 · pro-more-details 0`,
         Boolean(P.dialog) && (P.dialog?.h ?? 999) <= (w === 390 ? 560 : 576) && P.visTextLen < 410 && P.details.length === 1 && P.details.every((d) => d.open === false) &&
-          acc?.id === 'pro-terms-accordion' && acc?.summary === '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾' && !P.details.some((d) => d.id === 'pro-more-details') && P.vsVisible === true && P.scrollW <= w,
+          acc?.id === 'pro-terms-accordion' && acc?.summary === '견본 · 무료 비교 · 이용 안내 (가격·결제·환불) ▾ 펼쳐 보기' && !P.details.some((d) => d.id === 'pro-more-details') && P.vsVisible === true && P.scrollW <= w,
         P.dialog ? `dlg h=${P.dialog.h} (${P.dialog.t}~${P.dialog.b}) · 글자 ${P.visTextLen}자 · details=${P.details.map((d) => `${d.id}:${d.open ? 'open' : 'closed'}`).join(',')} · summary "${acc?.summary}" · vsVisible=${P.vsVisible} · scrollW=${P.scrollW}` : '페이월 없음',
       );
       record(
-        `①-${w} 05 혜택 2열 5칸 리듬(v23.173 두 줄 칸) — 5칸 모두 라벨 위·값 아래 두 줄(h 34) · 정산 리포트/오프라인 팩에도 무료 상태 '미리보기 →' · 포토북은 전폭 한 줄 가운데 정렬(v23.173 ② · 라벨·값 같은 높이 · 좌우 대칭) · 문구 그대로 · 상태 띠 rgb(244,247,251) · 계속 무료 h ≤ 22 · 베타 1 · 3,900원 1`,
+        `①-${w} 05 혜택 2열 5칸 리듬(v23.174 두 줄 칸) — 5칸 모두 라벨 위·값 아래 두 줄(h 34) · 정산 리포트/오프라인 팩에도 무료 상태 '미리보기 →' · 포토북은 전폭 한 줄 가운데 정렬(v23.174 ② · 라벨·값 같은 높이 · 좌우 대칭) · 문구 그대로 · 상태 띠 rgb(244,247,251) · 계속 무료 h ≤ 22 · 베타 1 · 3,900원 1`,
         P.cells.length === 5 && P.cells.slice(0, 4).every((c) => c.h === 34 && c.lines === 2 && c.stacked) && P.cells[4].h === 23 && P.cells[4].lines === 2 &&
           P.cells[0]?.text === 'AI 코스 2회 → 무제한' && P.cells[1]?.text === '영수증 3장 → 무제한' && P.cells[2]?.text === '정산 리포트 미리보기 → CSV·PDF' && P.cells[3]?.text === '오프라인 팩 미리보기 → 저장·열람' && c5?.text === '포토북 사진 담기 30장 → 무제한' &&
           P.cells[2]?.values.join(' ') === '미리보기 → CSV·PDF' && P.cells[3]?.values.join(' ') === '미리보기 → 저장·열람' && c5?.values.join(' ') === '30장 → 무제한' &&
@@ -156,7 +156,7 @@ try {
         `칸 ${P.cells.map((c) => `${c.h}${c.stacked ? '↕' : ''}/${c.lines}L`).join(' ')} · 5번째 "${c5?.text}" w=${c5?.w}/${P.cells[0]?.w} left=${c5?.labelL}/${P.cells[0]?.labelL} · 띠 ${P.baseline?.h}px ${P.baseline?.bg} · 무료줄 ${P.free?.h}px · 베타 ${P.betaVisible} · 3,900원 ${P.money}`,
       );
       record(
-        `①-${w} 05 가치 한 줄(pro-vs-alt)은 v23.173 기본(접힘) 화면에 복원 — 격자 바로 아래 · 계속 무료 줄 위 · 12px 한 줄 · 클리핑 0`,
+        `①-${w} 05 가치 한 줄(pro-vs-alt)은 v23.174 기본(접힘) 화면에 복원 — 격자 바로 아래 · 계속 무료 줄 위 · 12px 한 줄 · 클리핑 0`,
         P.vsVisible === true && /카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지/.test(P.dialog ? (await p.evaluate(() => document.querySelector('[role="dialog"]')?.innerText ?? '')) : '') && (P.vs?.t ?? 0) >= (P.gridBottom ?? 99999) - 2 && (P.vs?.b ?? 99999) <= (P.free?.t ?? 0) + 2 && (P.vs?.sh ?? 999) <= (P.vs?.h ?? 0) + 1,
         `vsVisible=${P.vsVisible} · 격자 끝 ${P.gridBottom} → vs ${P.vs?.t}~${P.vs?.b} → 계속 무료 ${P.free?.t}`,
       );
@@ -264,7 +264,7 @@ try {
         F.tbarCompact === '1' && (F.tbar?.h ?? 999) <= 40 && (F.header?.h ?? 0) >= 98 && (F.header?.h ?? 0) <= 106 && Boolean(F.banner) && (F.item?.t ?? 9999) <= 290 && (F.map?.t ?? 9999) <= 560 && F.scrollW <= w,
         `header ${F.header?.h}px · tbar ${F.tbar?.h}px compact=${F.tbarCompact} · banner ${F.banner?.h} · 첫 카드 ${F.item?.t} · 지도 ${F.map?.t} · scrollW=${F.scrollW}`,
       );
-      const expectStat = '지도에 1곳'; /* v23.173 ① — 360px 에서도 머리말('지도에 '·'총 ')을 숨기지 않는다 */
+      const expectStat = '지도에 1곳'; /* v23.174 ① — 360px 에서도 머리말('지도에 '·'총 ')을 숨기지 않는다 */
       record(
         `②-${w} 지도 카드 제목 말줄임 0 — 'Day 1 동선 지도' 온전히(clientWidth = scrollWidth = ${F.title?.cw}/${F.title?.sw}) · 수치 '${expectStat}'(aria '지도에 1곳') · 넘침 0`,
         F.title?.text === 'Day 1 동선 지도' && F.title?.cw === F.title?.sw && F.title?.aria === 'Day 1 이동 동선 지도' && F.stat?.text === expectStat && F.stat?.aria === '지도에 1곳' && F.scrollW <= w,
@@ -318,7 +318,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`③ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.173' && PKG_TAG === 'v23.173' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`③ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.174' && PKG_TAG === 'v23.174' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 

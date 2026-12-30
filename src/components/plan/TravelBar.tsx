@@ -260,15 +260,26 @@ export function TravelBar({
                     {tr('현재', 'Now')}
                   </span>
                 )}
-                {/* v23.173 ① — 밤(현지 is_day=0)이면 달 아이콘에 옅은 그림자를 더해 흰 배경 대비를 올리고 '현지 밤'을 title 로 알린다. */}
+                {/* v23.174 ① — 밤(현지 is_day=0)이면 달 아이콘에 옅은 그림자를 더해 흰 배경 대비를 올리고 '현지 밤'을 title 로 알린다. */}
+                {/* v23.174 ④ — 밤(현지 is_day=0) 이슬비 아이콘(🌧️)이 흰 배경에 묻히던 지적(Gemini·Haiku):
+                    밤 아이콘을 짙은 남색 알약 위에 올려 또렷하게 하고, 터치 화면에서도 보이도록 '밤' 눈표기를 붙인다. */}
                 <span
-                  className={`shrink-0 text-[15px] ${weather.night ? 'drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)]' : ''}`}
+                  className={`shrink-0 text-[15px] ${weather.night ? 'rounded-full bg-[#26364D] px-[5px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)]' : ''}`}
                   data-testid="travelbar-weather-emoji-lg"
                   data-night={weather.night ? '1' : '0'}
                   title={weather.night ? tr('현지 밤', 'Night here') : undefined}
                 >
                   {weather.emoji}
                 </span>
+                {weather.night && (
+                  <span
+                    className="shrink-0 rounded-full bg-[#EEF2F8] px-1 py-[1px] text-[12px] font-bold leading-none text-ink-soft"
+                    data-testid="travelbar-weather-night"
+                    aria-label={tr('현지 밤', 'Night here')}
+                  >
+                    {tr('밤', 'Night')}
+                  </span>
+                )}
                 <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
                 <span className="max-w-[92px] truncate text-ink-soft">{dataText(weather.text)}</span>
                 {/* 날씨 위치가 목적지와 같으면 생략 — 같은 줄에서 도시명이 세 번 반복되던 문제(v23.29). */}
@@ -442,9 +453,9 @@ export function TravelBar({
                       {tr('현재', 'Now')}
                     </span>
                   )}
-                  {/* v23.173 ① — 밤(현지 is_day=0)이면 달 아이콘 + 옅은 그림자(대비) + title '현지 밤' — 05h·03d 공통. */}
+                  {/* v23.174 ① — 밤(현지 is_day=0)이면 달 아이콘 + 옅은 그림자(대비) + title '현지 밤' — 05h·03d 공통. */}
                   <span
-                    className={`shrink-0 text-[12px] ${weather.night ? 'drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)]' : ''}`}
+                    className={`shrink-0 text-[12px] leading-none ${weather.night ? 'rounded-full bg-[#26364D] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)]' : ''}`}
                     data-testid="travelbar-weather-emoji"
                     data-night={weather.night ? '1' : '0'}
                     title={weather.night ? tr('현지 밤', 'Night here') : undefined}
@@ -463,18 +474,15 @@ export function TravelBar({
                     {dataText(weather.text)}
                   </span>
                   {outOfForecastNote && (
-                    <>
-                      {/* v23.171 ② — '6° 예보 밖'이 한 덩어리로 읽혀 모호했다(Gemini: 가운뎃점 권고).
-                          기온과 '예보 밖' 사이에 가운뎃점을 두고(≤340 은 '예보 밖'과 함께 숨김) 온도와 범위 안내를 갈라 준다. */}
-                      <span aria-hidden="true" className="shrink-0 text-ink-faint max-[340px]:hidden" data-testid="travelbar-weather-out-dot">·</span>
-                      <span
-                        className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-faint max-[340px]:hidden"
-                        data-testid="travelbar-weather-out"
-                        title={tr('선택한 날짜가 16일 예보 범위 밖이라 지금 이곳 날씨를 보여 줘요', 'That date is beyond the 16-day forecast — showing current weather here')}
-                      >
-                        {tr('예보 밖', 'Out of forecast')}
-                      </span>
-                    </>
+                    /* v23.174 ④ — '4° · 예보 밖'이 기온과 한 덩어리로 붙어 읽히던 지적(Gemini: 03d 와 불일치):
+                       03d 의 '예보 밖' 알약과 같은 모양의 작은 칩으로 갈라 붙인다(≤340 은 함께 숨김). */
+                    <span
+                      className="shrink-0 whitespace-nowrap rounded-full bg-[#F2F5F9] px-0.5 py-[1px] text-[12px] font-bold leading-tight text-ink-mute max-[340px]:hidden"
+                      data-testid="travelbar-weather-out"
+                      title={tr('선택한 날짜가 16일 예보 범위 밖이라 지금 이곳 날씨를 보여 줘요', 'That date is beyond the 16-day forecast — showing current weather here')}
+                    >
+                      {tr('예보 밖', 'Out of forecast')}
+                    </span>
                   )}
                 </>
               ) : stale ? (

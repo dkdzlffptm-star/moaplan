@@ -40,10 +40,10 @@ check("① 05b '패스 복원' 링크 시각 구분 — 브랜드 글자(brand-7
   ok(/font-bold/.test(btn) && /after:-inset-y-1\.5/.test(btn) && /after:inset-x-0/.test(btn), '굵은 글씨·44px 누름 띠가 아니다');
   ok(/tr\('패스 복원', 'Restore pass'\)/.test(btn), '문구가 바뀌었다');
   ok(/<RefreshCw size=\{11\} className="shrink-0" aria-hidden="true" \/>/.test(btn), '복원 아이콘이 없다');
-  /* v23.173 ② — 푸터 메타에서 아이폰 힌트·구분 점을 걷고 '패스 복원' 알약 하나만 남겼다. */
-  ok(!/data-testid="pro-iphone-webapp-hint"/.test(pro), '아이폰 힌트가 남아 있다(v23.173 ②)');
-  ok(!/text-\[12px\] leading-4 text-ink-faint/.test(pro) && !/text-ink-faint max-\[380px\]:hidden/.test(pro), '구분 점(text-ink-faint)이 남아 있다(v23.173 ②)');
-  ok(/mt-0\.5 flex items-center justify-center gap-1\.5(?: max-\[340px\]:mt-0)?\" data-testid=\"pro-footer-meta\"/.test(pro), '메타 행이 한 덩어리 가운데 정렬(gap-1.5)이 아니다(v23.173 ③)');
+  /* v23.174 ② — 푸터 메타에서 아이폰 힌트·구분 점을 걷고 '패스 복원' 알약 하나만 남겼다. */
+  ok(!/data-testid="pro-iphone-webapp-hint"/.test(pro), '아이폰 힌트가 남아 있다(v23.174 ②)');
+  ok(!/text-\[12px\] leading-4 text-ink-faint/.test(pro) && !/text-ink-faint max-\[380px\]:hidden/.test(pro), '구분 점(text-ink-faint)이 남아 있다(v23.174 ②)');
+  ok(/mt-0\.5 flex items-center justify-center gap-1\.5(?: max-\[340px\]:mt-0)?\" data-testid=\"pro-footer-meta\"/.test(pro), '메타 행이 한 덩어리 가운데 정렬(gap-1.5)이 아니다(v23.174 ③)');
   ok(pro.indexOf('data-testid="pro-cta-note-row"') < at, '고지 상자가 메타 행 위에 있지 않다');
   return 'brand-700 #1655BA · underline · bg #EEF4FF · ring #CFE0FF · font-bold · 32px/after±6 · 메타 행은 복원 알약 하나(힌트·점 0)';
 });
@@ -76,7 +76,7 @@ check('③ 05-guest-save-sheet 첫인상 슬림화 — 헤더 pt-4·pb-1.5 · h2
   ok(/className="mt-1.5 border-t border-\[#EEF1F5\] pt-1.5" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션(구분선)이 아니다');
   ok(/mt-1 flex flex-wrap items-center gap-1 text-\[12px\] font-bold leading-4 text-ink-soft"\s*\n\s*data-testid="guest-sheet-steps"/.test(g), '단계 칩 mt-1 이 아니다');
   ok(!/guest-sheet-next-step/.test(g), '1단계 소제목 줄이 남았다(v23.144)');
-  ok(/mt-1 space-y-0\.5 text-\[12px\] leading-\[18px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로 여백 계약이 바뀌었다(v23.173 ④ mt-1 space-y-0.5)');
+  ok(/mt-1 space-y-0\.5 text-\[12px\] leading-\[18px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로 여백 계약이 바뀌었다(v23.174 ④ mt-1 space-y-0.5)');
   /* 사실 유지 */
   for (const t of ['이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요', '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료', '다운로드 › moaplan-backup-날짜.json', "마이 › '백업 파일에서 복원'", '1 백업 파일 저장', '2 로그인']) {
     ok(g.includes(t), `사실 문구가 빠졌다: ${t}`);
@@ -103,8 +103,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.173$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.173', pkg.version);
+  ok(/^v23\.174$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.174', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23137"/.test(scripts) && /"verify:v23137:unit"/.test(scripts) && /"v23137-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23137-live-shots.mjs'), 'v23137-live-shots 스크립트 파일이 없다');

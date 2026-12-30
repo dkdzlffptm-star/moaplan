@@ -67,7 +67,7 @@ check('③ 03-map 길찾기 도크 — map-directions-dock 안 각주·앱 링�
   ok(/data-testid="map-directions-dock"/.test(rm), 'map-directions-dock 이 없다');
   const extAt = rm.indexOf('data-testid="map-external-directions"');
   const extSlice = rm.slice(extAt - 600, extAt + 2400);
-  ok(extAt > 0 && /bg-brand-600 text-white/.test(extSlice) && /bg-white text-brand-700 ring-1 ring-\[#D6E4FA\]/.test(extSlice), '외부 지도 길찾기가 브랜드 채움 흰 글씨 / 1곳 보조 톤 분기가 아니다(v23.173 ①)');
+  ok(extAt > 0 && /bg-brand-600 text-white/.test(extSlice) && /bg-white text-brand-700 ring-1 ring-\[#D6E4FA\]/.test(extSlice), '외부 지도 길찾기가 브랜드 채움 흰 글씨 / 1곳 보조 톤 분기가 아니다(v23.174 ①)');
   ok(/min-h-\[36px\] shrink-0 items-center gap-0\.5 rounded-full px-2\.5 py-\[4px\] text-\[12px\] font-bold/.test(rm), '외부 지도 길찾기 36px 알약이 아니다');
   ok(/rounded-full bg-white px-2\.5 py-\[2px\] text-\[12px\] font-bold leading-none text-brand-700 ring-1 ring-\[#D6E4FA\]/.test(rm), '앱 링크가 흰 알약이 아니다');
   const dockAt = rm.indexOf('data-testid="map-directions-dock"');
@@ -128,8 +128,8 @@ check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.173$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.173', pkg.version);
+  ok(/^v23\.174$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.174', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23133"/.test(scripts) && /"verify:v23133:unit"/.test(scripts) && /"v23133-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23133-live-shots.mjs'), 'v23133-live-shots 스크립트 파일이 없다');

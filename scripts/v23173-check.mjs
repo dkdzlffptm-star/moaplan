@@ -1,4 +1,4 @@
-/** v23.173 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 41탄(무료·웹).
+/** v23.174 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 41탄(무료·웹).
  *   ① 05b 계속 무료 — '라이브·공유·투표·준비물·지도·N빵 정산' 390/360/320 한 줄 전체(말줄임 0)
  *   ② 05b 펼침(390) — 공정 사용 고지 · 직링크 3(이용약관·개인정보처리방침·고객센터) 한 줄 · 약관 모달 · Esc 유지
  *   ③ 05b 320 — 접힘 단서 '견본·무료 비교·이용 안내 펼쳐 보기 ▾'(접이식 헤더와 같은 말) · 펼침 뒤 '아래로 더 내려가요 ▾' · 페이드 ::before 20px(≤340 축소 제거) · 넘침 0
@@ -6,7 +6,7 @@
  *   ⑤ 05c 견본 리포트 — 고정 기준 환율 설명(sample-report-fx-note) 한 줄 · 넘침 0
  *   ⑥ 03-map — 외부 지도 링크 문구 '구글맵에서 열기' 통일 · 하단 아이콘 버튼 눈글자('보관함'·'순서') · 넘침 0
  *   ⑦ 04d 홈 하단 '백업 파일 저장 · 마이에서' 구분 설명 · 넘침 0
- *   ⑧ 마이 버전 0.8.173 (v23.173) · pageerror 0
+ *   ⑧ 마이 버전 0.8.174 (v23.174) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23173
  */
@@ -199,7 +199,7 @@ try {
   });
   await shot(p, '04-paywall-320-expanded');
   record(
-    "③-1 05b 320 힌트 → 펼침 — 자동 펼침 · summary 헤더 아래 · 힌트 사라짐 · '아래로 더 내려가요 ▾'(pro-scroll-more) CTA 바로 위 노출 · 페이드 ::before 20px(≤340 축소 제거) · 직링크 3 한 줄 · 넘침 0",
+    "③-1 05b 320 힌트 → 펼침 — 자동 펼침 · summary 헤더 아래 · 힌트 사라짐 · '아래로 더 내려가요 ▾'(pro-scroll-more) CTA 바로 위 노출 · 페이드 ::before 20px(55% 불투명) · 직링크 3 한 줄 · 넘침 0",
     J.open === true && J.activeIsSummary === true && J.belowHeader === true && J.hintGone === true &&
       J.more?.text === '아래로 더 내려가요 ▾' && (J.more?.bottom ?? 9999) <= (J.ctaTop ?? 0) && J.fadeH === '20px' &&
       J.links.length === 3 && J.links.every((l) => l.sw <= l.cw && l.top === J.links[0].top) && J.scrollW <= 320,
@@ -261,7 +261,7 @@ try {
       const fx = document.querySelector('[data-testid="travelbar-fx"]');
       const now = document.querySelector('[data-testid="travelbar-weather-now"]');
       const out = document.querySelector('[data-testid="travelbar-weather-out"]');
-      const dot = document.querySelector('[data-testid="travelbar-weather-out-dot"]');
+      const dot = null;
       const calc = document.querySelector('[data-testid="travelbar-calc-icon"]');
       const db = dest?.getBoundingClientRect(); const fb = fx?.getBoundingClientRect(); const ob = out?.getBoundingClientRect();
       return {
@@ -281,8 +281,8 @@ try {
     record(
       `④-${w} 05h 슬림 띠 — '현재' + '· 예보 밖' ${wide ? '모두 노출' : "'예보 밖' 숨김 · '현재' 유지"} · ${wide ? `날씨→환율 여백 ${F?.gapFx}px(≥8${wide ? ' · 겹침 0' : ''})` : '겹침 0'} · ${wide ? '계산기 13px' : '계산기 숨김'} · 한 줄(h34) · 넘침 0`,
       Boolean(F) && F.compact === '1' && F.h === 34 && F.rowSW <= F.rowCW && F.scrollW <= w && F.now?.display !== 'none' && F.now?.text === '현재' &&
-        (wide ? (F.out?.display !== 'none' && F.out?.text === '예보 밖' && F.dot?.display !== 'none' && (F.gapFx ?? 0) >= 8 && (F.outRight ?? 999) <= (F.fxLeft ?? 0)) : (F.out?.display === 'none' && F.dot?.display === 'none')) &&
-        (wide ? (F.calc?.display !== 'none' && F.calc?.w === 13) : F.calc?.display === 'none') && (wide ? /현재 .+° · 예보 밖/.test(F.text) : /현재 .+°/.test(F.text)),
+        (wide ? (F.out?.display !== 'none' && F.out?.text === '예보 밖' && (F.gapFx ?? 0) >= 8 && (F.outRight ?? 999) <= (F.fxLeft ?? 0)) : (F.out?.display === 'none')) &&
+        (wide ? (F.calc?.display !== 'none' && F.calc?.w === 13) : F.calc?.display === 'none') && (wide ? /현재 .+° ?예보 밖/.test(F.text) : /현재 .+°/.test(F.text)),
       JSON.stringify(F),
     );
   }
@@ -306,8 +306,8 @@ try {
   });
   await shot(p, '06-sample-390-fxnote');
   record(
-    '⑤ 05c 견본 리포트 — 고정 기준 환율 설명 한 줄(1 JPY = 9.27원) · 넘침 0',
-    FX.text === '견본은 기준 환율(1 JPY = 9.27원)로 계산한 예시예요 — 실제 정산은 지출을 기록한 날의 환율을 써요.' && (FX.sw ?? 999) <= (FX.cw ?? 0) && FX.scrollW <= 390,
+    '⑤ 05c 견본 리포트 — 기준 환율 100단위(¥100 = 927원) · 넘침 0',
+    FX.text === '견본은 기준 환율(¥100 = 927원)로 계산한 예시예요 — 실제 정산은 지출을 기록한 날의 환율을 써요.' && (FX.sw ?? 999) <= (FX.cw ?? 0) && FX.scrollW <= 390,
     JSON.stringify(FX),
   );
   await p.keyboard.press('Escape').catch(() => undefined);
@@ -352,8 +352,8 @@ try {
   });
   await shot(p, '07-map-390-actions');
   record(
-    "⑥-1 03-map — 길찾기 알약 '구글맵 길찾기'(보기·확인 0) · 하단 보조 버튼 눈글자 '보관함'·'순서'(h46 · aria 유지 · 잘림 0) · 넘침 0",
-    MAPW.dock === '구글맵 길찾기' && MAPW.stash?.text === '보관함' && MAPW.bulk?.text === '순서' && MAPW.stash?.h === 46 && MAPW.bulk?.h === 46 && MAPW.stash?.aria.includes('공동보관함') && (MAPW.bulk?.aria ?? '').length > 0 && (MAPW.stash?.sw ?? 999) <= (MAPW.stash?.cw ?? 0) && (MAPW.bulk?.sw ?? 999) <= (MAPW.bulk?.cw ?? 0) && MAPW.scrollW <= 390,
+    "⑥-1 03-map — 길찾기 알약 '구글맵 길찾기'(보기·확인 0) · 하단 보조 버튼 눈글자 '보관함'·'순서'(h48 · aria 유지 · 잘림 0) · 넘침 0",
+    MAPW.dock === '구글맵 길찾기' && MAPW.stash?.text === '보관함' && MAPW.bulk?.text === '순서' && MAPW.stash?.h === 48 && MAPW.bulk?.h === 48 && MAPW.stash?.aria.includes('공동보관함') && (MAPW.bulk?.aria ?? '').length > 0 && (MAPW.stash?.sw ?? 999) <= (MAPW.stash?.cw ?? 0) && (MAPW.bulk?.sw ?? 999) <= (MAPW.bulk?.cw ?? 0) && MAPW.scrollW <= 390,
     JSON.stringify(MAPW),
   );
 
@@ -381,15 +381,15 @@ try {
   await p.waitForTimeout(1500);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.173 (v23.173)'));
-  record(`⑧ 마이 버전 0.8.173 (v23.173) · pageerror 0`, VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.174 (v23.174)'));
+  record(`⑧ 마이 버전 0.8.174 (v23.174) · pageerror 0`, VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
 
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: LABEL, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.173 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.174 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

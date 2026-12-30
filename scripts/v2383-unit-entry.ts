@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.173', BUILD_TAG);
-  ok(pkg.version === '0.8.173', pkg.version);
+  ok(BUILD_TAG === 'v23.174', BUILD_TAG);
+  ok(pkg.version === '0.8.174', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -58,7 +58,7 @@ check("② TravelBar — 칩 줄이 줄바꿈(flex-wrap) · 가로 스크롤 제
   /* 12px 이상 유지 · 잘림의 원인이던 긴 꼬리 문구는 title 로 이동 */
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(tb), '여행 바에 12px 미만 글자가 남았다');
   /* v23.83 ① 보정 — 범위 밖 안내는 화면에 짧게('· 예보 밖') 남기고 aria-label·title 로 긴 설명을 함께 둔다. */
-  ok(/' · 예보 밖'/.test(tb), "범위 밖 안내('· 예보 밖')가 화면에서 사라졌다");
+  ok(tb.includes('data-testid="travelbar-weather-out"') && tb.includes("{tr('예보 밖', 'Out of forecast')}"), "범위 밖 안내('예보 밖')가 화면에서 사라졌다");
   ok(/aria-label=\{\s*selectedDate && hasForecastRange/.test(tb) && /title=\{\s*selectedDate && hasForecastRange/.test(tb), '범위 밖 긴 설명이 aria-label/title 에 없다');
   ok(!/Day 탭에 날짜별 예보/.test(tb), '되풀이하던 예보 안내 문구가 남았다');
   return 'flex-wrap(가로 스크롤 0) · 환율 칩/참고 배지/설정 버튼 유지 · 긴 꼬리 → title';

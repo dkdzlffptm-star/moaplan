@@ -125,7 +125,7 @@ export function SamplePreviewSheet({
               <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px]">
                 <span className="font-bold text-ink-soft">JPY ¥ · 12{tr('건', ' items')}</span>
                 <span className="tnum text-ink-mute">
-                  ¥98,400 <span className="text-[9px] text-ink-faint">(1 JPY = 9.27원)</span> ≈ <b className="text-ink">₩912,000</b>
+                  ¥98,400 <span className="text-[9px] text-ink-faint">(¥100 = 927원)</span> ≈ <b className="text-ink">₩912,000</b>
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px]">
@@ -180,16 +180,17 @@ export function SamplePreviewSheet({
             {/* v23.158 ⑤ — '≈' 환산의 천 원 반올림 주석(GPT·Haiku·Gemini). ¥98,400 × 9.27 = ₩912,168 → ≈ ₩912,000. */}
             <p className="mt-1 px-1 text-[9.5px] leading-relaxed text-ink-mute" data-testid="sample-report-rounding-note">
               {tr(
-                '≈ 는 천 원 미만을 반올림한 값이에요 — ¥98,400 × 9.27 = ₩912,168.',
-                '≈ rounds to the nearest ₩1,000 — ¥98,400 × 9.27 = ₩912,168.',
+                '≈ 는 천 원 미만을 반올림한 값이에요 — ¥98,400 ÷ 100 × 927 = ₩912,168.',
+                '≈ rounds to the nearest ₩1,000 — ¥98,400 ÷ 100 × 927 = ₩912,168.',
               )}
             </p>
-            {/* v23.173 ④ — 견본의 9.27원이 라이브 환율 칩(예: ¥100 = 818.35원)과 달라 보이던 지적(Gemini)에 대한 설명.
+            {/* v23.174 ④ — 견본의 9.27원이 라이브 환율 칩(예: ¥100 = 818.35원)과 달라 보이던 지적(Gemini)에 대한 설명.
+                v23.174 ③ — 단위 표기를 라이브 환율 칩과 같은 100단위(¥100 = 927원)로 통일(100단위 혼용 해소 · 반올림 주석 산술도 ÷100×927).
                 견본은 고정 기준 환율로 계산한 예시이고, 실제 정산은 지출을 기록한 날의 환율을 쓴다는 사실을 한 줄로 밝힌다. */}
             <p className="mt-0.5 px-1 text-[9.5px] leading-relaxed text-ink-mute" data-testid="sample-report-fx-note">
               {tr(
-                '견본은 기준 환율(1 JPY = 9.27원)로 계산한 예시예요 — 실제 정산은 지출을 기록한 날의 환율을 써요.',
-                'This sample uses a fixed reference rate (1 JPY = 9.27 KRW) — real settlements use the rate on the day each expense was logged.',
+                '견본은 기준 환율(¥100 = 927원)로 계산한 예시예요 — 실제 정산은 지출을 기록한 날의 환율을 써요.',
+                'This sample uses a fixed reference rate (¥100 = 927 KRW) — real settlements use the rate on the day each expense was logged.',
               )}
             </p>
           </div>
@@ -244,6 +245,9 @@ export function SamplePreviewSheet({
             v23.100 ④ — Haiku 5.5 '11px도 작다, 최소 12px' 의견 반영 → 12px ink-soft.
             v23.107 ① — '무료' 반복 정리(Gemini Pro 05c 지적): '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)…'의
             무료 표기를 걷어 내고 페이월 기준 줄('지금은 베타 기간 · 이 기기 1대에서 30일 체험')과 같은 톤으로 맞춘다. */}
+        {/* v23.174 ③ — 390 화면에서 대화상자 아래 끝에 CTA 버튼 윗줄이 반쯤 잘려 보이던 지적(Gemini):
+            안내 줄과 버튼 두 개를 대화상자 바닥에 sticky 로 고정해 스크롤과 무관하게 온전히 보이게 한다. */}
+        <div className="sticky -bottom-5 -mx-5 -mb-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-5 pt-0.5 max-[340px]:pb-4" data-testid="sample-preview-footer-bar">
         <p className="mt-2.5 text-center text-[12px] leading-relaxed text-ink-soft" data-testid="sample-preview-footer">
           {tr(
             '베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.',
@@ -281,6 +285,7 @@ export function SamplePreviewSheet({
               <Sparkles size={14} /> {tr('결제 없이 30일 체험 켜기', 'Start the 30-day trial')}
             </button>
           )}
+        </div>
         </div>
       </div>
     </Modal>

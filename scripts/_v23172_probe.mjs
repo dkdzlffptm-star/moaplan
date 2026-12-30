@@ -1,4 +1,4 @@
-/** v23.173 미리 실측 (로컬 데모) — 05b 계속 무료 폭/줄 · 05h 슬림 띠 폭/여백/아이콘 · 페이월 높이 */
+/** v23.174 미리 실측 (로컬 데모) — 05b 계속 무료 폭/줄 · 05h 슬림 띠 폭/여백/아이콘 · 페이월 높이 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';
