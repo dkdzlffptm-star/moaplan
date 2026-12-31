@@ -260,10 +260,9 @@ export function LeafletMap({
    */
   const POPUP_BASE_OFFSET_X = 0;
   const POPUP_BASE_OFFSET_Y = -4;
-  /* v23.178 ② — 다른 핀 상자를 34px(±17) → 44px(±22)로 넓게 본다: 보이는 원(30px) 끝에 딱 붙어
-     '겹침 0' 이라고 판정되던 자리(라이브 실측: 흐린 3번 핀 아래끝이 말풍선 윗선에 1px 걸침)를
-     핀 여백 6px 까지 떨어뜨려 실제로 가리지 않는 자리로 옮기게 한다. */
-  const POPUP_PIN_HALF = 22;
+  /* v23.178 ② — 핀 상자 ±17px. ±22px 로 넓혀 라이브에서 'below' 자리로 옮겨 봤으나,
+     그 자리는 지도 하단·'N번 장소 카드 보기' 알약과 겹쳐 더 나빠져 되돌렸다(라이브 재캡처 실측). */
+  const POPUP_PIN_HALF = 17;
   const avoidPopupOverlap = (popup: L.Popup) => {
     const map = mapRef.current;
     const el = popup.getElement() as HTMLElement | undefined;
