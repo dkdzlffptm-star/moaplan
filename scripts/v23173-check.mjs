@@ -86,7 +86,7 @@ try {
   await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = 0; });
   await p.waitForTimeout(300);
   const FREE = '계속 무료 라이브·공유·투표·준비물·지도·N빵 정산';
-  for (const [w, h, dlgH] of [[390, 844, 538], [360, 800, 538], [320, 568, 544]]) {
+  for (const [w, h, dlgH] of [[390, 844, 566], [360, 800, 566], [320, 568, 544]]) {
     await p.setViewportSize({ width: w, height: h });
     await p.waitForTimeout(500);
     const G = await p.evaluate(() => {

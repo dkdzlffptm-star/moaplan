@@ -70,7 +70,7 @@ check("② 05-paywall-boundary 상단 요약 다이어트 — 배지 py-0.5 · �
   ok((pro.match(/leading-\[15px\] text-ink-soft/g) ?? []).length >= 1, '예시 본문 행간이 15px 이 아니다');
   ok(/gap-x-2 gap-y-1\.5 text-\[12px\]/.test(pro), '격자 행 간격이 v23.184 gap-y-1.5 가 아니다');
   ok(/<div className="rounded-\[12px\] bg-\[#F4F7FB\] px-2 py-\[3px\]" data-testid="pro-free-note">/.test(pro), 'pro-free-note 상자가 접이식 상세 안 한 줄 상자가 아니다(v23.150)');
-  ok(/<details[\s\S]{0,160}?className="group mt-1 overflow-hidden rounded-\[16px\] border border-\[#E6ECF3\] bg-white px-1\.5 py-0\.5(?: max-\[340px\]:mt-2\.5)?"/.test(pro), '약관 아코디언 여백이 v23.143 구분 카드 상자로 바뀌지 않았다');
+  ok(/<details[\s\S]{0,160}?className="group mt-8 overflow-hidden rounded-\[16px\] border border-\[#E6ECF3\] bg-white px-1\.5 py-0\.5(?: max-\[340px\]:mt-8)?"/.test(pro), '약관 아코디언 여백이 v23.143 구분 카드 상자로 바뀌지 않았다');
   ok(/<div className=\{\`sticky -bottom-5 -mx-5 mt-2\.5 border-t/.test(pro) || /<div className="sticky -bottom-5 -mx-5 mt-2\.5 border-t/.test(pro), 'CTA 띠 위 여백이 mt-2.5 가 아니다');
   /* 문구·testid 계약 불변 */
   for (const id of ['pro-option-team', 'pro-option-price-sub', 'pro-pass-example', 'pro-pass-free-box', 'pro-pass-paid-box', 'pro-compare-glance', 'pro-free-baseline', 'pro-pass-unlocks', 'pro-sample-previews', 'pro-terms-accordion', 'pro-trial-start']) {

@@ -82,7 +82,7 @@ check('③ 05b 320px — 화살표(→)가 pro-status-launch 안 · 행 leading 
   ok(/max-\[340px\]:py-\[3px\]/.test(pm) && /max-\[340px\]:mb-0\.5/.test(pm) && /after:-top-\[7px\] after:bottom-0/.test(pm), '320 힌트 알약 확대(py-[3px] · 히트 after -top-[7px])가 없다');
   ok(/max-\[340px\]:mt-1 max-\[340px\]:px-0/.test(pm), '320 CTA 고지 줄 압축이 없다');
   ok(/max-\[340px\]:mt-0" data-testid="pro-footer-meta"/.test(pm), '320 footerMeta mt-0 이 없다');
-  ok(/max-\[340px\]:mt-2\.5"/.test(pm), '320 약관 접이식 간격이 없다');
+  ok(/max-\[340px\]:mt-8"/.test(pm), '320 약관 접이식 간격이 없다');
   ok((pm.slice(pm.indexOf('data-testid="pro-terms-groups"'), pm.indexOf('</details>')).match(/<li>/g) ?? []).length === 12, '약관 12불릿이 유지되지 않았다');
   ok(pm.includes('카톡 투표·구글 시트 대신') && pm.includes('한도 없이, 정산 파일까지'), '가치 한 줄 문구가 바뀌었다');
   return '화살표=출시 후 문장 안 · 행 h18 ×5 · gap-y-0.5 · footer pt2/pb3 · 페이드 20px 유지 · 힌트 h22(py 3px · 히트 after -top-[7px]) · 12불릿 유지';

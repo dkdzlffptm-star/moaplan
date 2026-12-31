@@ -96,7 +96,7 @@ check('④ 05h 위치 공유 알약 — 켜짐 브랜드 채움(bg-brand-600·�
   const links = code('src/lib/mapLinks.ts');
   ok(/export function directionsUrl/.test(links) && /export function directionUrlForApp/.test(links), '길찾기 딥링크 함수가 사라졌다');
   const pro = code('src/components/ProModal.tsx');
-  ok(/data-testid="pro-terms-accordion"/.test(pro) && /<details[\s\S]{0,160}?className="group mt-1 overflow-hidden rounded-\[16px\]/.test(pro), '아코디언 기본 접힘(details) 구조가 바뀌었다');
+  ok(/data-testid="pro-terms-accordion"/.test(pro) && /<details[\s\S]{0,160}?className="group mt-8 overflow-hidden rounded-\[16px\]/.test(pro), '아코디언 기본 접힘(details) 구조가 바뀌었다');
   return '켜짐 brand-600 흰 글씨 · 꺼짐 흰 알약 · UserCheck 8px · 링크·아코디언 유지';
 });
 

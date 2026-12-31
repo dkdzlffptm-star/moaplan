@@ -569,7 +569,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         ref={accordionRef}
         id="pro-terms-accordion"
         onToggle={onAccordionToggle}
-        className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5 max-[340px]:mt-2.5"
+        className="group mt-8 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5 max-[340px]:mt-8"
         data-testid="pro-terms-accordion"
       >
           <summary className="flex cursor-pointer list-none items-center gap-1 text-[12px] font-bold text-ink-soft">

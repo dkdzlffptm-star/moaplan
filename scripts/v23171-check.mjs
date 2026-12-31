@@ -159,8 +159,8 @@ try {
     await p.waitForTimeout(500);
     const G = await readGlance();
     record(
-      `②-${w} 05b 앞점(●) — 모든 폭 점 1개 표시(초록 rgb(58,123,100) · v23.184 불릿 중복 정리로 금색 점 제거) · 두 문구 한 줄(h18) · 넘침 0 · 대화상자 538 · 접힘`,
-      Boolean(G) && G.dots.length === 1 && G.dots.every((d) => d.display !== 'none' && d.w === 6) && G.dots[0].bg === 'rgb(58, 123, 100)' && G.rowH === 18 && G.rowSW <= G.rowCW && G.nowSW <= G.nowCW && G.launchSW <= G.launchCW && G.dlgH === 538 && G.scrollW <= w &&
+      `②-${w} 05b 앞점(●) — 모든 폭 점 1개 표시(초록 rgb(58,123,100) · v23.184 불릿 중복 정리로 금색 점 제거) · 두 문구 한 줄(h18) · 넘침 0 · 대화상자 566 · 접힘`,
+      Boolean(G) && G.dots.length === 1 && G.dots.every((d) => d.display !== 'none' && d.w === 6) && G.dots[0].bg === 'rgb(58, 123, 100)' && G.rowH === 18 && G.rowSW <= G.rowCW && G.nowSW <= G.nowCW && G.launchSW <= G.launchCW && G.dlgH === 566 && G.scrollW <= w &&
         G.text === '지금 베타 · 이 기기만 → 출시 후 1명 결제 · 최대 10명',
       JSON.stringify(G),
     );
