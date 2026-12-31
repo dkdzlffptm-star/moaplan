@@ -189,7 +189,7 @@ try {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
     await enterGuest(p);
-    /* v23.182 ① — 로그아웃 확인은 '내 일정'이 있을 때만(예시만 있으면 안 띄운다). 데모 게스트는 내 일정이 없어 하나 만든 뒤 확인한다. */
+    /* v23.183 ① — 로그아웃 확인은 '내 일정'이 있을 때만(예시만 있으면 안 띄운다). 데모 게스트는 내 일정이 없어 하나 만든 뒤 확인한다. */
     await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1300);
     {

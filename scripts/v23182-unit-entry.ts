@@ -1,13 +1,13 @@
 /**
- * v23.182 단위 검증 — 디자인·UI 개편 50탄 (무료·웹 범위 · 50번째 회차).
+ * v23.183 단위 검증 — 디자인·UI 개편 50탄 (무료·웹 범위 · 50번째 회차).
  *   ① 구간 강조(highlightLeg) 진입 시 열린 핀 말풍선 닫기 — LeafletMap `map.closePopup()` 이펙트(legKey) ·
  *      GoogleMapView InfoWindow close · RouteMap 은 highlightLeg 를 그대로 넘긴다(선택 상태·카드 보기 알약 유지).
  *   ② 말풍선 그림자 완화(user 답·팁) + 흐린 비선택 핀 정돈(opacity 0.26 · grayscale 0.5 · scale 0.9 · 가벼운 그림자) —
  *      상자 36px·rect 여유(POPUP_PIN_HALF=20 · 5px) 계약은 그대로 · 자리 above 유지.
  *   ③ 05h 슬림 띠 — 밤 아이콘에 '밤' 글자 라벨(남색 알약) · 낮 '흐림' 구름(☁️)·안개(🌫️) 저대비 보강(남색 계열 칩) ·
- *      slimWeatherText 강도 보존('강한 비'→'강한비' · '많은 눈'→'많은눈' · '강한 소나기'→'소나기' · 3자 이하 계약).
+ *      slimWeatherText 강도 보존('강한 비'·'많은 눈' 띄어쓰기 유지(공백 제외 3자 이하) · '강한 소나기'→'소나기' · 3자 이하 계약).
  *   ④ 05b 상태 띠 불릿 중복 정리 — 출시 후 문장 앞 금색 점(●) 제거(앞점은 '지금 베타' 한 곳만).
- *   ⑤ 버전 0.8.182 (v23.182) · SW moaplan-v23.182 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑤ 버전 0.8.183 (v23.183) · SW moaplan-v23.183 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23182:unit
  */
@@ -52,25 +52,25 @@ check('① 구간 강조 진입 시 핀 말풍선 닫기 — LeafletMap legKey �
 });
 
 /* ② */
-check('② 말풍선 그림자 완화 + 흐린 핀 정돈 — wrapper 0 2px 10px 0.12 · tip 0 1px 5px 0.12 · dimmed opacity 0.26 · scale 0.9 · 자리 above·여유 5px 계약 유지', () => {
+check('② 말풍선 그림자 완화 + 흐린 핀 정돈 — wrapper 0 2px 10px 0.12 · tip 0 1px 5px 0.12 · dimmed 회청색 #5b6b80 · opacity 0.92 · scale 0.9 · 자리 above·여유 5px 계약 유지', () => {
   const css = read('src/index.css');
   ok(css.includes('box-shadow: 0 2px 10px rgba(17, 24, 39, 0.12), 0 1px 3px rgba(17, 24, 39, 0.07);'), '팝업 content-wrapper 그림자가 완화되지 않았다');
   ok(!css.includes('box-shadow: 0 6px 20px rgba(17, 24, 39, 0.18);'), '옛 팝업 그림자(0 6px 20px)가 남아 있다');
   ok(/\.mp-leaflet \.leaflet-popup-tip \{[^}]*box-shadow: 0 1px 5px rgba\(17, 24, 39, 0\.12\);/.test(css), '팝업 꼬리 그림자 완화 규칙이 없다');
-  ok(/\.mp-pin--dimmed \{[^}]*opacity: 0\.26;[^}]*filter: grayscale\(0\.5\);[^}]*transform: scale\(0\.9\);[^}]*box-shadow: 0 1px 4px rgba\(17, 24, 39, 0\.14\);/.test(css), '흐린 핀 스타일(opacity/scale/그림자)이 다르다');
+  ok(/\.mp-pin--dimmed \{[^}]*background: #5b6b80;[^}]*opacity: 0\.92;[^}]*transform: scale\(0\.9\);[^}]*box-shadow: 0 1px 4px rgba\(17, 24, 39, 0\.16\);/.test(css), '흐린 핀 스타일(bg/opacity/scale/그림자)이 다르다');
   const lm = code('src/components/map/LeafletMap.tsx');
   ok(lm.includes('const POPUP_PIN_HALF = 20;'), 'POPUP_PIN_HALF(20) 계약이 바뀌었다');
   ok(lm.includes("data-mp-popup-pos") || lm.includes("'above'"), '팝업 자리 규칙이 사라졌다');
   const base = /\.mp-pin \{[\s\S]*?width: 30px;[\s\S]*?height: 30px;/.test(css);
   ok(base, '핀 원 크기(30px)가 바뀌었다');
-  return 'wrapper 0 2px 10px 0.12 + 0 1px 3px 0.07 · tip 0 1px 5px 0.12 · dimmed opacity 0.36→0.26 · scale 0.9(rect 여유 5→약 6.5px) · 상자 36px·자리 above 유지';
+  return 'wrapper 0 2px 10px 0.12 + 0 1px 3px 0.07 · tip 0 1px 5px 0.12 · dimmed 회청색 #5b6b80·opacity 0.92(흰 글자 대비 ≈4.6:1) · scale 0.9 · rect 여유 7px · 상자 36px·자리 above 유지';
 });
 
 /* ③ */
-check("③ 05h 슬림 띠 — '밤' 글자 라벨 · 흐림 구름 저대비 보강 · 강도 보존 축약('강한 비'→'강한비' · '많은 눈'→'많은눈')", () => {
+check("③ 05h 슬림 띠 — '밤' 글자 라벨 · 흐림 구름 저대비 보강 · 강도 보존 축약('강한 비'·'많은 눈' 띄어쓰기 유지(공백 제외 3자 이하))", () => {
   const cases: [string, string][] = [
-    ['강한 비', '강한비'],
-    ['많은 눈', '많은눈'],
+    ['강한 비', '강한 비'],
+    ['많은 눈', '많은 눈'],
     ['강한 소나기', '소나기'],
     ['구름 조금', '구름'],
     ['대체로 맑음', '맑음'],
@@ -96,14 +96,15 @@ check("③ 05h 슬림 띠 — '밤' 글자 라벨 · 흐림 구름 저대비 보
   ok(longLeft.length === 0, `슬림 띠에 4자 이상 문구가 남는다: ${longLeft.join(', ')}`);
   const tb = code('src/components/plan/TravelBar.tsx');
   ok(tb.includes("const weatherCloudChip = Boolean(weather && !weather.night && (weather.emoji === '☁️' || weather.emoji === '🌫️'));"), '흐림 구름 칩 조건이 없다');
-  ok(tb.includes("bg-[#33475E] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.35)]"), '낮 흐림 구름 칩 스타일이 없다');
+  ok(tb.includes("bg-[#64748B] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.35)]"), '낮 흐림 구름 칩 스타일이 없다');
+  ok(tb.includes('max-[380px]:gap-0 max-[380px]:px-[2px]'), '360px 밤 알약 좌우 여백 개선 클래스가 없다');
   ok(tb.includes('data-testid="travelbar-weather-night-label"') && tb.includes("tr('밤', 'Night')"), "슬림 띠 '밤' 글자 라벨이 없다");
   ok(tb.includes('data-testid="travelbar-weather-glyph"'), '이모지 글리프 span 이 없다');
   ok(tb.includes('data-cloud-chip={weatherCloudChip ? \'1\' : \'0\'}'), '흐림 구름 칩 data 속성이 없다');
   /* 03d 비압축 띠는 전체 문구 그대로(축약은 슬림 띠 전용) */
   const nonCompact = tb.slice(tb.indexOf('data-testid="travelbar-row"'), tb.indexOf('data-testid="travelbar-fx"'));
   ok(!/slimWeatherText/.test(nonCompact), '비압축 띠에 slimWeatherText 가 섞였다');
-  return "'강한 비'→'강한비' · '많은 눈'→'많은눈' · '강한 소나기'→'소나기'(title/aria 전체 문구) · 19코드 ≤3자 · 밤 남색 알약 '밤' 라벨 · 낮 흐림/안개 #33475E 칩";
+  return "'강한 비'·'많은 눈' 띄어쓰기 유지(공백 제외 3자 이하) · '강한 소나기'→'소나기'(title/aria 전체 문구) · 19코드 공백 제외 ≤3자 · 밤 남색 알약 '밤' 라벨 · 360 좌우 여백 2px · 낮 흐림/안개 #64748B 칩";
 });
 
 /* ④ */
@@ -121,14 +122,14 @@ check("④ 05b 상태 띠 불릿 중복 정리 — 출시 후 문장의 금색 �
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.182 (v23.182) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.183 (v23.183) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.182' && pkg.version === '0.8.182', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.183' && pkg.version === '0.8.183', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23182:unit'] === 'string', 'verify:v23182:unit 미등록');
   ok(typeof scripts['verify:v23182'] === 'string', 'verify:v23182 미등록');
@@ -139,5 +140,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.182 (v23.182) · 검사 3종 등록 �
 
 console.log('');
 const passed = results.filter((r) => r.ok).length;
-console.log(`==== v23.182 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
+console.log(`==== v23.183 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
 if (passed !== results.length) process.exit(1);

@@ -457,7 +457,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <span className="inline-flex min-w-0 items-center gap-1" data-testid="pro-status-launch-group">
                 <span aria-hidden="true" className="shrink-0 text-[12px] font-bold leading-4 text-ink-faint">→</span>
                 <span className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold leading-4 text-[#8A6A24]" data-testid="pro-status-launch">
-                  {/* v23.182 ② — 상태 띠에 앞점(●)이 둘(초록·금색)이라 불릿 중복으로 읽히던 지적(Gemini 19) → 앞점은 첫 문장에만 둔다. */}
+                  {/* v23.183 ② — 상태 띠에 앞점(●)이 둘(초록·금색)이라 불릿 중복으로 읽히던 지적(Gemini 19) → 앞점은 첫 문장에만 둔다. */}
                   {tr('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10')}
                 </span>
               </span>

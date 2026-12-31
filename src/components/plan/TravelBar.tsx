@@ -83,7 +83,8 @@ export function TravelBar({
   /* v23.99 ② — 무료 날씨 API 실패(failed) 때는 추정값을 실시간처럼 보여 주지 않고 안내 문구로 바꾼다. */
   const weatherFailed = Boolean(forecast?.failed);
   const weather = weatherFailed ? null : forecast?.current ?? null;
-  /* v23.182 ② — 낮 '흐림'구름(☁️)·안개(🌫️)는 옅은 이모지가 흰 카드에 묻혀 보이던 지적(Gemini) → 슬림 띠 이모지 뒤에 남색 계열 칩을 깔아 대비를 올린다. */
+  /* v23.183 ② — 낮 '흐림'구름(☁️)·안개(🌫️)는 옅은 이모지가 흰 카드에 묻혀 보이던 지적(Gemini) → 슬림 띠 이모지 뒤에 칩을 깔아 대비를 올린다.
+     v23.183 ② — 남색(#33475E) 칩이 밤 남색 알약(#26364D)과 비슷해 낮/밤 구분이 약하던 지적 → 중간 톤 회청색(#64748B)으로 분리한다. */
   const weatherCloudChip = Boolean(weather && !weather.night && (weather.emoji === '☁️' || weather.emoji === '🌫️'));
   /* v23.101 ② — 실패해도 마지막 성공 값(갱신 시각 포함)이 있으면 칩을 비우지 않고 그 값을 보여 준다. */
   const stale = weatherFailed ? forecast?.lastGood ?? null : null;
@@ -481,10 +482,10 @@ export function TravelBar({
                     </span>
                   )}
                   {/* v23.175 ① — 밤(현지 is_day=0)이면 달 아이콘 + 옅은 그림자(대비) + title '현지 밤' — 05h·03d 공통.
-                      v23.182 ② — 슬림 띠(05h) 밤 아이콘에 '밤' 글자를 함께 넣어(남색 알약) 모양만으로 구분하던 것을 글자로도 알리고,
+                      v23.183 ② — 슬림 띠(05h) 밤 아이콘에 '밤' 글자를 함께 넣어(남색 알약) 모양만으로 구분하던 것을 글자로도 알리고,
                       낮 '흐림' 구름(☁️)은 남색 계열 칩으로 대비를 보강한다(흰 바탕 저대비 지적). */}
                   <span
-                    className={`shrink-0 text-[12px] leading-none ${weather.night ? 'inline-flex items-center gap-px rounded-full bg-[#26364D] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)] max-[380px]:px-[1px]' : weatherCloudChip ? 'inline-flex items-center rounded-full bg-[#33475E] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.35)] max-[380px]:px-[1px]' : ''}`}
+                    className={`shrink-0 text-[12px] leading-none ${weather.night ? 'inline-flex items-center gap-px rounded-full bg-[#26364D] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)] max-[380px]:gap-0 max-[380px]:px-[2px]' : weatherCloudChip ? 'inline-flex items-center rounded-full bg-[#64748B] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.35)] max-[380px]:px-[2px]' : ''}`}
                     data-testid="travelbar-weather-emoji"
                     data-night={weather.night ? '1' : '0'}
                     data-cloud-chip={weatherCloudChip ? '1' : '0'}
