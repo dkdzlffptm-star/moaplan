@@ -364,7 +364,7 @@ try {
       const cta = rect(q('[data-testid="map-selected-card-cta"]'));
       const gEl = q('[data-testid="map-selected-google"]');
       const google = rect(gEl);
-      const pins2 = [...document.querySelectorAll('.mp-pin')].filter((el) => el.getAttribute('data-pin-state') !== 'selected').map((el) => { const r = el.getBoundingClientRect(); return { state: el.getAttribute('data-pin-state'), l: r.left, r: r.right, t: r.top, b: r.bottom }); };
+      const pins2 = [...document.querySelectorAll('.mp-pin')].filter((el) => el.getAttribute('data-pin-state') !== 'selected').map((el) => { const r = el.getBoundingClientRect(); return { state: el.getAttribute('data-pin-state'), l: r.left, r: r.right, t: r.top, b: r.bottom }; });
       const gaps = wrap ? pins2.map((x) => { const dx = Math.max(x.l - wrap.right, wrap.left - x.r); const dy = Math.max(x.t - wrap.bottom, wrap.top - x.b); return Math.round(Math.max(dx, dy)); }) : [];
       const overlapPins = gaps.filter((g) => g < 0).length;
       const minGap = gaps.length ? Math.min(...gaps) : null;

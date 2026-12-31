@@ -1619,3 +1619,23 @@
 | 배포 | 소스 `c70a984`(+되돌림 `6101808`) → main Vercel `assets/index-CzHnOJBn.js` · gh-pages `assets/index-DIdMTJg3.js` · 둘 다 **0.8.178 (v23.178)** · SW `moaplan-v23.178` |
 | 다음 후보 | v23.179: ① 말풍선 장애물에 CTA 알약·지도 하단 여백 포함 + 위 자리 좌우 nudge 폭 확대 ② OSM 폴백 해외 장소 정보 ③ 게스트→계정 이전 마찰 ④ 실제 경로/교통시간 ⑤ Google Maps 키 활성 환경에서 03c 검사 분기 갱신 |
 | 산출물 | `qa-results/external_ai_evaluation_v23178.md` · `v23178-live-1x/`·`v23178-live-1x-jpg/`(20장) · `v23178-live/raw/` · `.v23178_eval_*.md` · `.v23178_eval_prompt_text.md/.pdf` · `.v23178_review_gemini.md` · `round18b7-c1~c4.json` · `a10-r29b2-c1/c2.json` · `scripts/v23178-*` · `scripts/_v23178_fixtures.mjs` · `scripts/_pick-round18b7-unit.mjs` · `scripts/_pick-round29b2.mjs` · `scripts/_mk-v23178-1x.mjs` · `scripts/_mk-v23178-eval-pdf.mjs` |
+
+## v23.179 (0.8.179) — 2026-12-31 22:55 KST 정기 회차 · **디자인·UI 개편 47탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-31 11:11 UTC(20:11 KST) 정기 회차 `runs/20261231T111127Z` · handoff `🎨-모아플랜-디자인-ui-개편-47탄-v23-179` · 직전 v23.178 공식 가중 **7.48**(8.0 / 7.6 / 7.1) |
+| ① 핀 말풍선 회피 완성 | `LeafletMap.tsx avoidPopupOverlap` — 다른 핀 상자 ±20(원 15+여유 5)·관용 0 · 장애물에 선택 알약 행(`map-selected-actions` +4px)·지도 하단 여백 띠(6px) · 위 자리 내려 앉힘(≤6px) · 위 자리 비킴 확대 `min(120, 폭/2−22)` + 꼬리 `.leaflet-popup-tip-container` left 재앵커 · 지도 크기 변화 때 재배치(rAF 디바운스) → 라이브 390: 흐린 3번 핀 여유 **1→5px** · 교차 0 · 알약 행 교차 0 · 360: 여유 5px · 말풍선 l 21(전 6 = 지도 밖) |
+| ② 12곳 고아 단어 | `RouteMap.tsx map-route-omitted` — `span[data-omitted-line]` 두 줄 + `break-keep`: '좌표 있는 12곳 중 11곳만 구글맵에 연결 —' / '11번 빠짐 · 그 구간은 구간 칩으로' (390·360 각 1줄 · 33px · innerText 이전 그대로) |
+| ③ 검사 환경 정리 | verify:v23138·v23139 initScript `'moaplan.map.choice.v1': 'basic'`(명시적 OSM) + v23138 ④ 문구 현재값 → v23138 10/10 · v23139 8/8 · v23178 6/6 |
+| ④ 체감 UX | OSM 폴백 해외 장소 선택 핀 알약 행에 '구글맵에서 열기' 딥링크(`map-selected-google` · 34px · mapAppUrl google 검색 · aria 평점·리뷰·영업시간 · overseas && activeMap === 'basic') — 390 알약 행 254×34 한 줄 · 지도 안 |
+| ⑤ 05h 밤 달 알약 | `TravelBar.tsx` night `max-[380px]:px-[1px]` — '구름 조금' 날씨 360 상태 문구 말줄임 해소(v23157 12/12) |
+| ⑥ 교차리뷰 | `gemini-ask.mjs` gemini-3.8-flash 93.5s 3,891자 — [중] 3건 중 1건 반영(resize rAF 디바운스) · 1건 기각(꼬리 margin-left −20 실측 cx 122=122) · 1건 현행 유지 |
+| ⑦ 구계약 갱신 | 버전 리터럴 이스케이프형 18파일 · 단위 11종 · v2384/2385 ②-c · v23148 ① 문구 · 신규 스크립트 10종 |
+| 검증 | typecheck · verify:v23179:unit **5/5** · verify:v23179 **7/7** · directions **26/26** · verify:ui **42/0** · verify:qa **49/0** · verify:pages **44/0** · prod v2334 **13/13** · invite **47/47** · directions:live **17/17** · 단위 회귀 **145/145** · 화면 회귀 **138/142**(실패 4 = 05h 여백 계약 · '구름 조금' 데이터 의존) · v23179 라이브 **28/30**(같은 05h 2건) |
+| 분할 누적 | 단위 **18라운드 8차 1,900/1,900**(시드 0x18a8 · 475×4 · 누적 **16,300/22,437**) · A10 **29라운드 3차 180/180**(시드 0x29a3 · 91+89 · 누적 **540/1,004**) |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** — --sweep 로 내 프로브 익명 5개 정리 |
+| 외부 평가 | 전용 Gemini 채팅 2980c711818b722b 에 10장 첨부 후 입력 단계 중단(미전송 · 신규 채팅 0) → **Gemini API 폴백**(3.8-flash 503 → 3.5-flash-lite): **7.7/10.0**(8.2·8.5·8.0·7.5·6.3) · **GPT-6 Luna·Haiku 5.5 미실시 → 공식 가중 미산출** |
+| 배포 | 소스 `73f4112` → main Vercel `assets/index-u8Bq7v6M.js` · gh-pages `assets/index-YKgghLLg.js` · 둘 다 **0.8.179 (v23.179)** · SW `moaplan-v23.179` |
+| 다음 후보 | v23.180: ① 05h 슬림 띠 ≤380 추가 압축(긴 날씨 문구 '구름 조금'·'대체로 맑음'일 때 여백 ≥8px·말줄임 0 — 데이터 의존 4+2건) ② OSM 폴백 해외 장소 정보 보강 계속 ③ GPT-6 Luna·Haiku 3자 평가 재개 ④ 게스트→계정 흐름 마찰 ⑤ 실제 경로·교통시간 |
+| 산출물 | `qa-results/v23179-live-1x-jpg/`(20장 JPEG q82) · `v23179-live/raw/` · `.v23179_eval_prompt_text.md/.pdf` · `.v23179_eval_gemini_api.md` · `.v23179_review_gemini.md` |
