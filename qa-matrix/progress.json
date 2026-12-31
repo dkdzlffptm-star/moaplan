@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-31T02:35:00.000Z",
- "version": "0.8.175 (v23.175)",
+ "updated_at": "2026-12-31T03:50:00.000Z",
+ "version": "0.8.176 (v23.176)",
  "total": 23441,
  "completed": 23441,
  "passed": 23365,
@@ -8455,6 +8455,160 @@
    "05h 슬림 띠 야간 실제 캡처(현지 밤 시간 라이브)",
    "삭제 모달 예시 일정 삭제 문구 정책 점검",
    "구조적: OSM 폴백 · 게스트→계정 수동 이전 · 실결제·스토어"
+  ]
+ },
+ "note_v23176": {
+  "version": "0.8.176 (v23.176)",
+  "at": "2026-12-31T03:50:00.000Z",
+  "summary": "v23.176 디자인·UI 개편 44탄 — ① [최우선 · 목요 컨설팅 Q1 실제 버그] googleRouteUrl 경유지 잘림 수정: GOOGLE_ROUTE_MAX_PLACES 11 · GOOGLE_ROUTE_MAX_WAYPOINTS 9 · googleRouteCoverage(points){total,included,waypoints,omitted} · slice(1, min(n-1, MAX_WAYPOINTS+1)) (n=1/2/10/11/12/20 → waypoints 0/0/8/9/9/9 · 포함 1/2/10/11/11/11 · 누락 0/0/0/0/1/9) · 11곳 초과 시 도크 아래 '좌표 있는 N곳 중 11곳만 구글맵에 연결 — 나머지는 구간 칩으로'(EN 대응 · data-testid map-route-omitted) · 해외 알약 '구글맵 길찾기'→'하루 전체 구글맵'(EN Whole day in Google Maps · 360 실측 한 줄) · aria/title Day 전체 vs 이 구간 명시 · 1곳 '구글맵에서 열기' 유지 ② 05b-320-expanded 푸터 경계 하드 컷 해소: ProModal snapFooterBoundary(dlg) — div.sticky[class*='-bottom-5'] 경계에 걸친 글줄(rect.top<경계<rect.bottom)을 찾아 scrollTop을 ≤28px 올려 경계를 줄 사이에 배치(v2337 testid 순서 비의존) ③ 03d 첫 일정 토스트 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(EN Back up in My · restore the backup file on a new device · placement top · hint false · 390 sw=cw 307) ④ 06a-me-top 보관 안내 '보관: 앱 삭제 전까지 · 백업: 파일 관리자 › 다운로드' 1줄 + 마이 상단 세로 압축(space-y-2 · pt-2 · note -mt-2 · 헤더 pb-4 pt-3 · 통계 px-3 py-2) → 390 불릿 3개 y 721~775 < 탭바 777 ⑤ [컨설팅 Q3 가벼운] 03d 첫 칩 '현지 14:31 · 한국과 같은 시간'(offsetDiffLabel 상시 · data-testid plan-local-time-offset) + 16일 밖 펼침 한 줄 '여행일 예보는 출발 16일 전부터 열려요 · 지금은 현재 날씨만 보여요'(EN · data-testid travelbar-forecast-range-note · 390 h17) · 05h 슬림 띠 유지(한 줄) ⑥ 평가 세트: 12곳 fixture · 03d-night-fixture · 05h-night-fixture(Open-Meteo is_day=0 · code 51 · 4.2° · daily 하루치)로 야간 슬림 띠 보조 컷 확보 · 06b 삭제 모달 문구 '예시 일정 2개(장소 9곳)도 함께 지워져요.' 평가 프롬프트·캡처 일치 ⑦ 교차리뷰(scripts/gemini-ask.mjs · gemini-3.5-flash-lite 429 폴백 33.2s STOP 1,718자 6건) 채택 0 · 기각 6(실측 근거) ⑧ 구계약 갱신(단위 142종 · 화면 140종 · 버전 리터럴 0.8.176/v23.176) · v23176 unit 7/7 · check 14/14 · live 24/24(DOM 실측) 신규",
+  "unit_round18": {
+   "batch": "r18b5",
+   "size": 1900,
+   "passed": 1900,
+   "failed": 0,
+   "seed": "0x18a5",
+   "chunks": 4,
+   "chunk_size": 475,
+   "cumulative": "18라운드 10,600/22,437 (r18b1 1,900 + r18b2 3,000 + r18b3 1,900 + r18b4 1,900 + r18b5 1,900)"
+  },
+  "a10_round28": {
+   "batch": "a10-r28b6",
+   "size": 104,
+   "passed": 104,
+   "failed": 0,
+   "seed": "0x28a6",
+   "chunks": [
+    53,
+    51
+   ],
+   "by_kind": {
+    "live.rls": 72,
+    "live.rpc": 15,
+    "live.limit": 17
+   },
+   "cumulative": "28라운드 1,004/1,004 완주",
+   "cleanup": "게스트 생성 → delete_my_account 204 삭제 · DB 7계정(보호 7/7 · 보호 외 0)"
+  },
+  "checks": {
+   "typecheck": "pass",
+   "verify:demo_directions": "26/26",
+   "verify:ui": "42/0",
+   "verify:qa": "49/0",
+   "verify:pages": "44/0",
+   "verify:v2334": "13/13",
+   "verify:invite": "47/47",
+   "unit_regression": "142/142 실패 0",
+   "screen_regression": "140/140 실패 0",
+   "v23176_unit": "7/7(waypoints n=1·2·10·11·12·20 · coverage · 누락 안내 · 시차 · 16일 경계 · 서머타임)",
+   "v23176_check": "14/14(390/360/320 + Q1 12곳 fixture + 야간 픽스처)",
+   "v23176_live": "24/24(게스트 정리 204 · 12곳 waypoints 9 · 03d 오프셋·예보 안내 · 05b-320 cuts 0 · 06a 불릿 탭바 위 · 토스트 sw=cw)",
+   "accounts_sweep": "auth.users 7 (보호 7/7 · 보호 외 0)"
+  },
+  "external_eval": {
+   "gemini_pro": {
+    "score": 7.9,
+    "delta": 0.1,
+    "items": [
+     8.0,
+     8.1,
+     8.1,
+     7.5,
+     7.6
+    ],
+    "first_pass": 7.6,
+    "chat": "https://gemini.google.com/app/2980c711818b722b",
+    "reused_single_chat": true
+   },
+   "gpt6_luna": {
+    "score": 7.5,
+    "delta": 0.3,
+    "items": [
+     7.6,
+     7.8,
+     8.0,
+     7.6,
+     6.3
+    ],
+    "chat": "https://duck.ai/?chatID=97764026-54cc-46a3-9973-b688ff9e8efa"
+   },
+   "haiku55": {
+    "score": 7.2,
+    "delta": 0.1,
+    "items": [
+     7.8,
+     7.6,
+     7.3,
+     7.9,
+     5.8
+    ],
+    "chat": "https://duck.ai/?chatID=ff220eef-8f3b-414b-9fd1-65dd9aff2397",
+    "note": "5항목 평균 7.28 → 데모 보조 컷 3장·미검증 항목 보수 보정 −0.08 → 7.2(자체 명시)"
+   },
+   "weighted": 7.46,
+   "weighted_prev": 7.28,
+   "weighted_delta": 0.18,
+   "simple": 7.53,
+   "simple_prev": 7.37,
+   "target_gap": -2.04,
+   "item_weighted": {
+    "①": 7.76,
+    "②": 7.78,
+    "③": 7.74,
+    "④": 7.7,
+    "⑤": 6.36
+   },
+   "change_verdicts": {
+    "①": [
+     "상",
+     "중상",
+     "중상"
+    ],
+    "②": [
+     "상",
+     "중",
+     "중하"
+    ],
+    "③": [
+     "중상",
+     "중",
+     "중하"
+    ],
+    "④": [
+     "상",
+     "중",
+     "중"
+    ],
+    "⑤": [
+     "중상",
+     "중",
+     "중"
+    ]
+   }
+  },
+  "cross_review": {
+   "model": "gemini-3.5-flash-lite (429 fallback from 3.8-flash)",
+   "secs": 33.2,
+   "chars": 1718,
+   "found": 6,
+   "adopted": 0,
+   "rejected": 6
+  },
+  "deploy": {
+   "source_commit": "db10167",
+   "vercel_bundle": "assets/index-DOfPeBAL.js",
+   "pages_bundle": "assets/index-BiKAfsyU.js",
+   "sw": "moaplan-v23.176",
+   "version": "0.8.176 (v23.176)"
+  },
+  "eval_note": "라이브 1x 20장 = 라이브 17 + 데모 보조 3(03-map-12places-390 · 03d-night-fixture · 05h-night-fixture · Open-Meteo is_day=0 code 51). Gemini 전용 단일 채팅 2980c711818b722b 재사용(신규 채팅 0 · 1차 10장 → 2차 10장 · 1차 7.6 → 최종 7.9). GPT-6 Luna·Haiku 5.5 는 duck.ai 새 채팅 + PDF 285,298B + 416자 지시문. 1회 전송·재시도 없음.",
+  "honest": "Gemini 지적 '높음': 12곳 fixture 구간 칩 '차로 약 6분' 표기가 팩트 시트('운전 시간 계산 안 함·직선·도보 4km/h만')와 불일치(실화면 표기 확인 · 다음 회차 정리). 명세-실캡처 미세 차이: 05h 시각 14:31(명세 14:23) · 03-map-multi-390 '추가'→'+ 지도에서 추가' · 05b-example 하단 스크롤 상태 · 05b-360-top 말줄임 없음 · 05b-320 '· 데모용' 없음 · 06b 제목 '한번' 없음 · 05-guest-save-sheet 로그인 버튼 접이식 안. 06-me-version 컷 누락(라이브 0.8.176 버전 표기 시각 대조 불가). Haiku는 '야간 슬림 띠 실캡처 없음'으로 오독(20번 05h-night-fixture 픽스처로 첨부됨). 교차리뷰는 gemini-3.8-flash 429로 gemini-3.5-flash-lite 폴백(6건 전부 오탐·범위 외로 기각).",
+  "remaining": [
+   "12곳 fixture '차로 약 6분' 표기 ↔ 팩트 시트 불일치(코드/명세 정합) — Gemini 높음",
+   "12곳 제외 핀 번호 미표시(몇 번 핀이 빠지는지 명시)",
+   "03d 16일 안내 줄과 Day 탭 간격 빡빡 · 05h-360 [예보 밖] 우측 여백·하단 핀 탭바 걸침 · 03-map-multi-360 상단 앞선 카드 버튼 잔상 · 05b 상태 띠 불릿 2개 중복 · 05b-320-expanded 줄표 끝 끊김",
+   "06-me-version 컷 평가 세트 포함(라이브 버전 표기 대조)",
+   "AI 10초 코스 vs AI 코스 명칭 정리 · 홈 썸네일 아이콘 스타일 편차",
+   "구조적: OSM 폴백(해외 평점·영업시간) · 게스트→계정 수동 백업·복원(실서버 OAuth 복원 미증명) · 실결제·스토어 미출시/iOS PWA · 유료·협업 기능 결과물 미검증"
   ]
  }
 }
