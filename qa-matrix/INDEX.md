@@ -1584,3 +1584,20 @@
 | 배포 | 소스 `db10167` → main Vercel `assets/index-DOfPeBAL.js` · gh-pages `assets/index-BiKAfsyU.js` · 둘 다 0.8.176 (v23.176) · SW `moaplan-v23.176` |
 | 다음 후보 | v23.177: ① 12곳 fixture '차로 약 6분' 표기 ↔ 팩트 시트('운전 시간 미계산') 불일치 정리(Gemini 높음) ② 12곳 제외 핀 번호 미표시 ③ 03d 16일 안내 줄과 Day 탭 간격 · 05h-360 [예보 밖] 우측 여백·하단 핀 탭바 걸침 · 03-map-multi-360 상단 앞선 카드 버튼 잔상 · 05b 불릿 2개 중복 · 05b-320-expanded 줄표 끝 끊김 ④ 06-me-version 컷 평가 세트 포함 ⑤ AI 10초 코스 vs AI 코스 명칭 · 홈 썸네일 아이콘 편차 |
 | 산출물 | `qa-results/external_ai_evaluation_v23176.md` · `v23176-live-1x/`(20장) · `v23176-live/raw/` · `v23176-live-1x-jpg/`(20장) · `.v23176_eval_gemini_1cha.md` · `.v23176_eval_gemini.md` · `.v23176_eval_gpt6luna.md` · `.v23176_eval_haiku55.md` · `.v23176_review_out.md` · `.v23176_eval_prompt_text.md/.pdf` · `round18b5-c1~c4.json` · `a10-r28b6-c1/c2.json` · `scripts/v23176-*` · `scripts/_v23176_fixtures.mjs` · `scripts/_pick-round18b5-unit.mjs` · `scripts/_pick-round28b6.mjs` · `scripts/_mk-v23176-1x.mjs` · `scripts/_mk-v23176-eval-pdf.mjs` |
+
+## v23.177 (0.8.177) — 2026-12-31 17:40 KST 정기 회차 · **디자인·UI 개편 45탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-31 06:11 UTC(15:11 KST) 정기 회차 `runs/20261231T061128Z` · handoff `🎨-모아플랜-디자인-ui-개편-45탄-v23-177` · 직전 v23.176 가중 7.46(단순 7.53 · Gemini 7.9/GPT 7.5/Haiku 7.2) |
+| ① 핵심 · Q2 | 지도 핀↔타임라인 카드 양방향 선택 — `mapSelection.ts` · 3어댑터 `onMarkerClick(id)`·선택/강조 props · CTA 'N번 장소 카드 보기'(map-selected-card-cta) → 카드 스크롤(헤더·탭바 보정)+1.5초 강조 링 · 구간 칩 누름 강조 · Leaflet 선택 DOM 갱신으로 말풍선 유지. 라이브: selected 1 · dimmed 2 · CTA '2번 장소 카드 보기' |
+| ② 정직성 Q4 | '차로 약'→'차로 환산 약 N분' · '대중교통 환산 약 N분'(EN straight-line est.) · 한계 title '직선거리 환산 어림값·실제 경로 아님' · 12곳 fixture '차로 환산 약 6분' |
+| ③~⑤ 잔존 지적 | 03d 16일 안내 줄↔Day 탭 21px 여백 · 05h-360 알약 px-1·카드 px-1.5·지도 fit hiddenBottom(핀 694<탭바 733) · 05b-320-expanded 이음표 끝 줄 내림(데모 cuts [] — **라이브 캡처엔 걸침 잔존 → v23.178 최우선**) |
+| ⑥ 평가 세트 | 06-me-version 재포함(0.8.177 (v23.177)) · Q2 라이브 컷 2장(03-map-pin-selected-390·03-map-leg-pressed-390) · 20장(라이브 19+데모 보조 12곳 1) |
+| 검증 | typecheck · verify:v23177:unit **8/8** · verify:v23177 **10/10** · v23177 라이브 **26/26**(게스트 204) · directions **26/26** · verify:ui 통과 · verify:pages **44/0** · prod verify:v2334 **13/13** · verify:invite **47/47** · directions:live **17/17** · 단위 회귀 **142/142** · 화면 회귀 **140/141** · verify:qa 14/15(둘 다 chromium 공유 링크 2번째 컨텍스트 Page crashed — HEAD 재현 환경 현상) |
+| 분할 누적 | 단위 **18라운드 6차 1,900/1,900**(시드 0x18a6 · 475×4 · 누적 **12,500/22,437**) · A10 실서버 **29라운드 1차 180/180**(새 라운드 · 시드 0x29a1 · rls 125·rpc 26·limit 29 · 91+89) → 29r 180/1,004 |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** |
+| 3자 평가 | Gemini Pro **7.9**(0.0 · 전용 채팅 `2980c711818b722b` 재사용 · 1차 7.7→최종 7.9) · GPT-6 Luna **7.6**(+0.1) · Haiku 5.5 **6.6**(−0.6) → **가중 7.26(−0.20) · 단순 7.37(−0.16) · 목표 9.5까지 −2.24** |
+| 배포 | 소스 `8f6a590` → main Vercel `assets/index-DVdtihUk.js` · gh-pages `assets/index-DDrTuxw3.js` · 둘 다 **0.8.177 (v23.177)** · SW `moaplan-v23.177` |
+| 다음 후보 | v23.178: ① 05b-320-expanded 라이브 경계 걸침 실제 수정 ② 핀 선택 말풍선이 dimmed 핀 가림 ③ 구간 칩 토글 검토 ④ 12곳 제외 핀 번호 표시 ⑤ 공유 링크 2번째 컨텍스트 crash 환경 조사 |
+| 산출물 | `qa-results/external_ai_evaluation_v23177.md` · `v23177-live-1x/`·`v23177-live-1x-jpg/`(20장) · `v23177-live/raw/` · `.v23177_eval_*.md` · `.v23177_eval_prompt_text.md/.pdf` |

@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-31T03:50:00.000Z",
- "version": "0.8.176 (v23.176)",
+ "updated_at": "2026-12-31T08:40:00.000Z",
+ "version": "0.8.177 (v23.177)",
  "total": 23441,
  "completed": 23441,
  "passed": 23365,
@@ -8609,6 +8609,77 @@
    "06-me-version 컷 평가 세트 포함(라이브 버전 표기 대조)",
    "AI 10초 코스 vs AI 코스 명칭 정리 · 홈 썸네일 아이콘 스타일 편차",
    "구조적: OSM 폴백(해외 평점·영업시간) · 게스트→계정 수동 백업·복원(실서버 OAuth 복원 미증명) · 실결제·스토어 미출시/iOS PWA · 유료·협업 기능 결과물 미검증"
+  ]
+ },
+ "note_v23177": {
+  "version": "0.8.177 (v23.177)",
+  "at": "2026-12-31T08:40:00.000Z",
+  "summary": "v23.177 디자인·UI 개편 45탄 — ① [컨설팅 Q2·구조·체감] 지도 핀↔타임라인 카드 양방향 선택: mapSelection.ts(pinVisualState/placeCardCtaLabel) · 3어댑터 공통 onMarkerClick(id)·selectedMarkerId·highlightMarkerIds·highlightLeg · CTA 'N번 장소 카드 보기'→TimelineTab showCardOnTimeline(헤더·탭바 보정 스크롤 + 1.5초 강조 링) · 구간 칩 누름 동안 두 핀·구간선 강조 · Leaflet은 선택 시 핀 DOM만 갱신해 말풍선 유지 · 라이브 실측 selected 1/dimmed 2/CTA '2번 장소 카드 보기'. ② [정직성 Q4] geo '차로 환산 약 N분'·'대중교통 환산 약 N분'(EN straight-line est.) · 한계 title '직선거리 환산 어림값·실제 경로 아님' · 12곳 fixture '차로 환산 약 6분'. ③ 03d 16일 안내 줄↔Day 탭 21px 여백(max-h-36·mt-1.5). ④ 05h-360 알약 px-1·카드 px-1.5·지도 자동 맞춤 hiddenBottom(핀 694<탭바 733). ⑤ 05b-320-expanded 이음표 끝 줄 내림(데모 cuts [] · 라이브 캡처엔 잔존 걸침 확인 → v23.178 최우선). ⑥ 평가 세트에 06-me-version 재포함·Q2 라이브 컷 2장 추가.",
+  "unit_round18": {
+   "batch": "r18b6",
+   "size": 1900,
+   "passed": 1900,
+   "failed": 0,
+   "seed": "0x18a6",
+   "chunks": 4,
+   "chunk_size": 475,
+   "cumulative": "18라운드 12,500/22,437 (r18b1 1,900 + r18b2 3,000 + r18b3 1,900 + r18b4 1,900 + r18b5 1,900 + r18b6 1,900)"
+  },
+  "a10_round29": {
+   "batch": "a10-r29b1",
+   "size": 180,
+   "passed": 180,
+   "failed": 0,
+   "seed": "0x29a1",
+   "chunks": [
+    91,
+    89
+   ],
+   "by_kind": {
+    "live.rls": 125,
+    "live.rpc": 26,
+    "live.limit": 29
+   },
+   "cumulative": "29라운드 180/1,004 (새 라운드)",
+   "cleanup": "게스트 생성→delete_my_account 204 + verify:accounts --sweep → auth.users 7(보호 7/7·보호 외 0)"
+  },
+  "checks": {
+   "typecheck": "pass",
+   "verify:v23177:unit": "8/8",
+   "verify:v23177": "10/10",
+   "v23177_live": "26/26 (게스트 정리 204)",
+   "verify:demo_directions": "26/26",
+   "verify:ui": "pass (Maps 데모 키 한도 → OSM 폴백)",
+   "verify:pages": "44/0",
+   "prod_verify:v2334": "13/13",
+   "verify:invite": "47/47",
+   "verify:directions:live": "17/17",
+   "unit_regression": "142/142",
+   "screen_regression": "140/141 (v2337 공유 링크 2번째 컨텍스트 chromium Page crashed — 변경 전 HEAD에서도 재현되는 환경 현상)",
+   "verify:qa": "14/15 (같은 Page crashed 1건 — HEAD 동일 재현)"
+  },
+  "deploy": {
+   "version": "0.8.177 (v23.177)",
+   "source": "8f6a590",
+   "vercel": "assets/index-DVdtihUk.js",
+   "gh_pages": "assets/index-DDrTuxw3.js",
+   "sw": "moaplan-v23.177"
+  },
+  "external_eval": {
+   "gemini": 7.9,
+   "gpt6_luna": 7.6,
+   "haiku55": 6.6,
+   "weighted": 7.26,
+   "simple": 7.37,
+   "to_target": -2.24,
+   "delta_weighted": -0.2,
+   "gemini_chat_reused": "2980c711818b722b",
+   "report": "qa-results/external_ai_evaluation_v23177.md"
+  },
+  "known_issues": [
+   "05b-320-expanded 라이브 캡처(20번) CTA 경계에 '30일이 지나면 무료 플랜으로 돌아가요 —' 줄 반쯤 걸침 — v23.178 최우선",
+   "핀 선택 말풍선이 dimmed 핀 하나를 가림",
+   "구간 칩 누름→해제 즉시 외부 길찾기(토글 제안)"
   ]
  }
 }
