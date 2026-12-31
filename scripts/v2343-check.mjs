@@ -141,9 +141,9 @@ try {
         providerLine: /게스트 \(둘러보기\)/.test(body),
       };
     });
-    /* v23.178 ② — 배너 버튼이 절차를 말한다(데모는 2단계). */
+    /* v23.179 ② — 배너 버튼이 절차를 말한다(데모는 2단계). */
     record('③ 노란 배너가 로그인 전환을 안내한다', Boolean(me.warn) && /1 백업 파일 저장 → 2 (로그인\(Google 유지 · 카카오 새 계정\) → 3 )?복원/.test(me.warn ?? ''), (me.warn ?? '없음').slice(0, 70));
-    record('③ 게스트 표기가 4회 이하(이름·배지·임시 게스트 계정 안내)', me.guestCount <= 4, `${me.guestCount}회 · 제공자 줄 ${me.providerLine}`); /* v23.178 ④ — 배너 본문 첫 문장을 시트와 맞춰 '임시 게스트 계정'이 한 번 더 나온다(설명 문장) */
+    record('③ 게스트 표기가 4회 이하(이름·배지·임시 게스트 계정 안내)', me.guestCount <= 4, `${me.guestCount}회 · 제공자 줄 ${me.providerLine}`); /* v23.179 ④ — 배너 본문 첫 문장을 시트와 맞춰 '임시 게스트 계정'이 한 번 더 나온다(설명 문장) */
     await shot(p, 'c03-mypage');
     /* 버전은 '고급' 안에 있다(v2342 와 같은 경로) */
     const adv = p.getByTestId('me-advanced-toggle');

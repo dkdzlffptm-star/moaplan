@@ -30,22 +30,23 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 03c 핀 팝업 자동 자리 — 위→아래 방향 · ±44px 비킴 · 꼬리 뒤집기(.mp-popup-below) · 자리 기록(data-mp-popup-pos/overlap)', () => {
+check('① 03c 핀 팝업 자동 자리 — 위→아래 방향 · 위 자리 좌우 비킴(±64~120px · 꼬리 재앵커) · 꼬리 뒤집기(.mp-popup-below) · 자리 기록(data-mp-popup-pos/overlap)', () => {
   const lm = code('src/components/map/LeafletMap.tsx');
   ok(/const avoidPopupOverlap = \(popup: L\.Popup\) =>/.test(lm), 'avoidPopupOverlap 이 없다');
   ok(/pos: 'above'/.test(lm) && /pos: 'below'/.test(lm), '위/아래 후보가 없다');
-  ok(/const MAX_NUDGE = 44;/.test(lm), '좌우 비킴 한도(±44px)가 없다');
+  ok(/const MAX_NUDGE = 64;/.test(lm), '위 자리 좌우 비킴 한도(±64px)가 없다');
+  ok(/const MAX_NUDGE_BELOW = 44;/.test(lm), '아래 자리 비킴 한도(±44px)가 없다');
   ok(/'above-left'/.test(lm) && /'above-right'/.test(lm) && /'below-left'/.test(lm) && /'below-right'/.test(lm), '좌우 비킴 후보가 없다');
-  ok(/const overlapCount = \(r: DOMRect\) => boxes\.reduce/.test(lm), '겹침 세기(overlapCount)가 없다');
+  ok(/const overlapCount = \(r: DOMRect\) => obstacles\.reduce/.test(lm), '겹침 세기(overlapCount)가 없다');
   ok(/count === 0\) break;/.test(lm), '겹침 0 자리를 먼저 고르는 규칙이 없다');
   ok(/el\.setAttribute\('data-mp-popup-pos', best\.pos\)/.test(lm) && /el\.setAttribute\('data-mp-popup-overlap', String\(best\.count\)\)/.test(lm), '고른 자리 기록이 없다');
   ok(/el\.classList\.toggle\('mp-popup-below', below\)/.test(lm), '아래 자리 꼬리 뒤집기 클래스가 없다');
-  ok(/map\.on\('popupopen', \(event: L\.PopupEvent\) =>/.test(lm) && /requestAnimationFrame\(\(\) => avoidPopupOverlap\(popup\)\)/.test(lm), 'popupopen 자동 배치 연결이 없다');
+  ok(/map\.on\('popupopen', \(event: L\.PopupEvent\) =>/.test(lm) && /window\.requestAnimationFrame\(\(\) => \{\s*window\.requestAnimationFrame\(\(\) => safeAvoidPopup\(popup\)\);/.test(lm), 'popupopen 자동 배치 연결이 없다');
   ok(/map\.panBy\(\[panX, panY\], \{ animate: false \}\)/.test(lm), '지도 밖 보정 팬이 없다');
   ok(/\.leaflet-control-zoom/.test(lm) && /panX \+= fixX/.test(lm) && (lm.match(/map\.panBy\(/g) ?? []).length === 1, '확대/축소 버튼 겹침 보정이 한 번의 panBy 로 합쳐지지 않았다');
   const css = read('src/index.css');
   ok(/\.mp-leaflet \.leaflet-popup\.mp-popup-below \.leaflet-popup-tip-container \{/.test(css) && /transform: rotate\(180deg\);/.test(css), '꼬리 뒤집기 CSS 가 없다');
-  return 'above → below → ±44px 비킴 · 겹침 0 우선 · data-mp-popup-pos/overlap · .mp-popup-below rotate(180deg) · 최소 팬';
+  return 'above → (내려 앉힘) → below → 좌우 비킴(위 ±64~120 · 아래 ±44) · 꼬리는 핀 x 로 재앵커 · 겹침 0 우선 · data-mp-popup-pos/overlap · .mp-popup-below rotate(180deg) · 최소 팬';
 });
 
 /* ② */
@@ -83,9 +84,9 @@ check("③ 03c 배지 근거 줄바꿈 — '·' 로 이어진 어절을 whitespa
 check('④ 05b 390px 하단 메타 간격 — 구분 점 -mx-1 음수 여백 제거(힌트↔점↔알약 4px씩) · gap-x-1 유지 · 360 점 숨김 유지', () => {
   const pro = code('src/components/ProModal.tsx');
   ok(!/className="-mx-1 text-\[12px\] leading-4 text-ink-faint/.test(pro), '구분 점에 -mx-1 음수 여백이 남아 있다');
-  ok(!/text-\[12px\] leading-4 text-ink-faint/.test(pro) && !/text-ink-faint max-\[380px\]:hidden/.test(pro), 'v23.178 ② — 구분 점(힌트와 함께)이 접힘 화면에서 걷혔다');
-  ok(!/data-testid="pro-iphone-webapp-hint"/.test(pro), 'v23.178 ② — 아이폰 힌트가 접힘 화면에서 걷혔다');
-  ok(/mt-0\.5 flex items-center justify-center gap-1\.5(?: max-\[340px\]:mt-0)?" data-testid="pro-footer-meta"/.test(pro), '메타 행이 한 덩어리 가운데 정렬(gap-1.5)이 아니다(v23.178 ③)');
+  ok(!/text-\[12px\] leading-4 text-ink-faint/.test(pro) && !/text-ink-faint max-\[380px\]:hidden/.test(pro), 'v23.179 ② — 구분 점(힌트와 함께)이 접힘 화면에서 걷혔다');
+  ok(!/data-testid="pro-iphone-webapp-hint"/.test(pro), 'v23.179 ② — 아이폰 힌트가 접힘 화면에서 걷혔다');
+  ok(/mt-0\.5 flex items-center justify-center gap-1\.5(?: max-\[340px\]:mt-0)?" data-testid="pro-footer-meta"/.test(pro), '메타 행이 한 덩어리 가운데 정렬(gap-1.5)이 아니다(v23.179 ③)');
   ok(/min-h-\[32px\][^"]*rounded-full bg-\[#EEF4FF\][^"]*after:-inset-y-1\.5/.test(pro), '복원 알약 32px/44px 누름 띠가 바뀌었다');
   return '점 -mx-1 제거 · gap-x-1(4px) → 힌트↔점↔알약 4px · 32px 알약 · 360 max-[380px]:hidden 유지';
 });
@@ -98,8 +99,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.178$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.178', pkg.version);
+  ok(/^v23\.179$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.179', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23138"/.test(scripts) && /"verify:v23138:unit"/.test(scripts) && /"v23138-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23138-live-shots.mjs'), 'v23138-live-shots 스크립트 파일이 없다');

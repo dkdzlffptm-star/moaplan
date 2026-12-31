@@ -186,8 +186,8 @@ try {
         return el ? { badge: el.getAttribute('data-badge'), text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), est: Boolean(document.querySelector('[data-testid="map-note-estimate"]')) } : null;
       });
       record(
-        `①-${w} '이동시간 · 추정' 배지 근거 — 배지 탭 시 근거 상자 '직선거리로 환산한 어림값이에요' · 그동안 map-note-estimate 는 잠시 숨김(중복 0)`,
-        Boolean(bd) && bd.badge === 'eta' && /직선거리로 환산한 어림값이에요/.test(bd.text) && bd.est === false,
+        `①-${w} '이동시간 · 추정' 배지 근거 — 배지 탭 시 근거 상자 '직선거리와 도보 시속 4km로 어림한 값이에요' · 그동안 map-note-estimate 는 잠시 숨김(중복 0)`,
+        Boolean(bd) && bd.badge === 'eta' && /직선거리와 도보 시속 4km로 어림한 값이에요/.test(bd.text) && bd.est === false,
         bd ? `badge=${bd.badge} · "${bd.text.slice(0, 60)}" · estLine=${bd.est ? '있음' : '없음'}` : '근거 상자 없음',
       );
       /* 닫기 → 접힘 복귀 */

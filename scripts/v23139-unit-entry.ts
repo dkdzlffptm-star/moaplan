@@ -44,7 +44,7 @@ check('① 03c 핀 팝업 하단 inset — 저작권 바(Leaflet | © OpenStreet
   ok(/el\.setAttribute\('data-mp-popup-bottom-inset', String\(bottomInset\)\)/.test(lm), '하단 inset 기록이 없다');
   ok((lm.match(/map\.panBy\(/g) ?? []).length === 1, 'panBy 가 한 번이 아니다');
   ok(/if \(rect\.bottom > mapRect\.bottom - 2\) panY = rect\.bottom - \(mapRect\.bottom - 2\);/.test(lm), '지도 바닥 경계 보정이 없다');
-  ok(/pos: 'below'/.test(lm) && /MAX_NUDGE = 44/.test(lm) && /\.leaflet-control-zoom/.test(lm), 'v23.138 자리 규칙이 사라졌다');
+  ok(/pos: 'below'/.test(lm) && /MAX_NUDGE = 64/.test(lm) && /\.leaflet-control-zoom/.test(lm), 'v23.138 자리 규칙이 사라졌다');
   return 'attrEl(.leaflet-control-attribution) → 가로 겹침 시 bottomLimit = min(map.bottom−2, attr.top−4) → panY → top 클램프 → data-mp-popup-bottom-inset · panBy 1회 유지';
 });
 
@@ -128,8 +128,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.178$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.178', pkg.version);
+  ok(/^v23\.179$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.179', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23139"/.test(scripts) && /"verify:v23139:unit"/.test(scripts) && /"v23139-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23139-check.mjs') && existsSync('scripts/v23139-live-shots.mjs') && existsSync('scripts/v23139-unit-entry.ts'), 'v23139 검사 파일이 없다');

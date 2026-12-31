@@ -1,5 +1,5 @@
 /**
- * v23.178 라이브 1x 보조 컷 — 04d-home-import-restored (데모 빌드 · 실서버 OAuth 아님)
+ * v23.179 라이브 1x 보조 컷 — 04d-home-import-restored (데모 빌드 · 실서버 OAuth 아님)
  * v23169-check ③ 의 04d 실제 복원 흐름(게스트 일정 2개 → 백업 저장 → 계정 전환 → 복원 완료 카드)만 그대로 재현해
  * qa-results/v23174-live/raw/04d-home-import-restored.png (DPR 2 · 390x844) 를 남긴다.
  */

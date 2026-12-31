@@ -13,7 +13,7 @@ import { MAP_TEXT } from '../../lib/mapCopy';
 import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { dayMapOverseas } from '../../lib/mapScope';
 import { spreadOverlapping } from '../../lib/pinSpread';
-import { directionUrlForApp, directionsUrl, googleRouteCoverage, googleRouteUrl, mapAppText, type MapApp } from '../../lib/mapLinks';
+import { directionUrlForApp, directionsUrl, googleRouteCoverage, googleRouteUrl, mapAppText, mapAppUrl, type MapApp } from '../../lib/mapLinks';
 import { timeText } from '../../lib/itemOrder';
 import { LAYOUT } from '../../lib/layout';
 import { placeCardCtaLabel } from '../../lib/mapSelection';
@@ -273,7 +273,7 @@ export function RouteMap({
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
   /* v23.176 ① — 구글맵 링크 한도(최대 11곳 = 출발·도착 + 경유지 9). 넘는 좌표는 조용히 빠지지 않고
      도크 아래 한 줄로 알린다('좌표 있는 N곳 중 11곳만 — 나머지는 구간 칩으로').
-     v23.178 ④ — '나머지'가 몇 번 핀인지 실제로 빠지는 번호(omittedNumbers)로 알린다. 번호는 타임라인·핀 번호와 같다(idx+1). */
+     v23.179 ④ — '나머지'가 몇 번 핀인지 실제로 빠지는 번호(omittedNumbers)로 알린다. 번호는 타임라인·핀 번호와 같다(idx+1). */
   const routeCoverage = useMemo(
     () =>
       googleRouteCoverage(
@@ -471,6 +471,20 @@ export function RouteMap({
   /** v23.177 ① — 선택한 핀(selectedId)의 마커와 'N번 장소 카드 보기' 문구. */
   const selectedMarker = useMemo(() => markers.find((m) => m.id === selectedId) ?? null, [markers, selectedId]);
   const selectedCtaLabel = selectedMarker ? placeCardCtaLabel(selectedMarker, getLang() === 'en' ? 'en' : 'ko') : '';
+  /**
+   * v23.179 ④ — OSM 폴백(기본 지도) 해외 장소는 평점·리뷰·영업시간이 없다(3자 공통 병목).
+   * 핀을 골랐을 때 '카드 보기' 옆에 구글맵 딥링크를 함께 띄워, 그 장소의 평점·영업시간을 한 탭으로 확인하게 한다.
+   */
+  const selectedPlaceItem = selectedMarker ? items.find((it) => it.id === selectedMarker.id) ?? null : null;
+  const selectedGoogleUrl =
+    selectedMarker && overseas && activeMap === 'basic'
+      ? mapAppUrl('google', {
+          title: selectedPlaceItem?.title ?? selectedMarker.title,
+          address: selectedPlaceItem?.address,
+          lat: selectedMarker.lat,
+          lng: selectedMarker.lng,
+        })
+      : null;
 
   // 좌표가 하나도 없으면 목적지 중심(사전·전 세계 검색 도시)으로 지역 지도만 보여 준다.
   const destCenter = useMemo(() => destinationCenter(plan.destination), [plan.destination]);
@@ -879,23 +893,51 @@ export function RouteMap({
           {canSwitchMap && (
             <MapAutoNotice overseas={overseas} provider={activeMap} className="absolute left-2 top-2 z-[500]" />
           )}
-          {/* v23.177 ① — 선택한 핀 하나의 타임라인 카드로 가는 하단 바(3지도 공통). */}
-          {selectedMarker && onShowCard && (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveLeg(null);
-                onShowCard(selectedMarker.id);
-              }}
-              className="absolute bottom-2 left-2 z-[500] inline-flex min-h-[34px] max-w-[calc(100%-16px)] items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold leading-tight text-brand-700 shadow-[0_2px_10px_rgba(17,24,39,0.22)] ring-1 ring-[#D6E4FA] active:bg-brand-50"
-              data-testid="map-selected-card-cta"
-              data-item-id-target={selectedMarker.id}
-              aria-label={trText(`${selectedCtaLabel} — 타임라인 카드로 이동`, `${selectedCtaLabel} — go to the timeline card`)}
+          {/* v23.177 ① — 선택한 핀 하나의 타임라인 카드로 가는 하단 바(3지도 공통).
+              v23.179 ④ — 같은 줄에 '구글맵에서 열기' 딥링크(OSM 폴백 해외 장소)를 나란히 둔다. */}
+          {selectedMarker && (onShowCard || selectedGoogleUrl) && (
+            <div
+              className="absolute bottom-2 left-2 z-[500] flex max-w-[calc(100%-16px)] flex-wrap items-center gap-1.5"
+              data-testid="map-selected-actions"
             >
-              <MapPin size={12} className="shrink-0" aria-hidden="true" />
-              <span className="truncate">{selectedCtaLabel}</span>
-              <ChevronDown size={12} className="shrink-0" aria-hidden="true" />
-            </button>
+              {onShowCard && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveLeg(null);
+                    onShowCard(selectedMarker.id);
+                  }}
+                  className="inline-flex min-h-[34px] min-w-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold leading-tight text-brand-700 shadow-[0_2px_10px_rgba(17,24,39,0.22)] ring-1 ring-[#D6E4FA] active:bg-brand-50"
+                  data-testid="map-selected-card-cta"
+                  data-item-id-target={selectedMarker.id}
+                  aria-label={trText(`${selectedCtaLabel} — 타임라인 카드로 이동`, `${selectedCtaLabel} — go to the timeline card`)}
+                >
+                  <MapPin size={12} className="shrink-0" aria-hidden="true" />
+                  <span className="truncate">{selectedCtaLabel}</span>
+                  <ChevronDown size={12} className="shrink-0" aria-hidden="true" />
+                </button>
+              )}
+              {selectedGoogleUrl && (
+                <a
+                  href={selectedGoogleUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold leading-tight text-ink-soft shadow-[0_2px_10px_rgba(17,24,39,0.22)] ring-1 ring-[#D6E4FA] active:bg-[#F2F4F6]"
+                  data-testid="map-selected-google"
+                  title={trText(
+                    '구글맵에서 이 장소의 평점·리뷰·영업시간 보기 — 무료 · 새 창',
+                    'Open this place in Google Maps for ratings, reviews and hours — free · new tab',
+                  )}
+                  aria-label={trText(
+                    `${selectedMarker.title ?? '장소'} 구글맵에서 열기 — 평점·리뷰·영업시간 · 새 창`,
+                    `Open ${selectedMarker.title ?? 'place'} in Google Maps — ratings, reviews, hours · new tab`,
+                  )}
+                >
+                  <span>{trText('구글맵에서 열기', 'Open in Google Maps')}</span>
+                  <ArrowUpRight size={12} className="shrink-0" aria-hidden="true" />
+                </a>
+              )}
+            </div>
           )}
           </div>
           <MapResizeHandle
@@ -1194,9 +1236,9 @@ export function RouteMap({
               </div>
             {routeCoverage.omitted > 0 && (
               /* v23.176 ① — 구글맵 URL 한도(최대 11곳)를 넘으면 가운데가 조용히 빠지지 않게 한 줄로 알린다.
-                 v23.178 ④ — 실제로 빠지는 핀 번호를 그대로 적는다(예: 12곳이면 11번). */
+                 v23.179 ④ — 실제로 빠지는 핀 번호를 그대로 적는다(예: 12곳이면 11번). */
               <p
-                className="mt-0.5 px-1 text-[12px] leading-snug text-ink-soft"
+                className="mt-0.5 px-1 text-[12px] leading-snug text-ink-soft break-keep"
                 data-testid="map-route-omitted"
                 data-omitted-numbers={routeCoverage.omittedNumbers.join(',')}
               >
@@ -1204,15 +1246,28 @@ export function RouteMap({
                   const nums = routeCoverage.omittedNumbers;
                   const koList = nums.length ? `${nums.join('·')}번` : `${routeCoverage.omitted}곳`;
                   const enList = nums.length ? `${nums.length === 1 ? 'pin' : 'pins'} ${nums.join(', ')}` : `${routeCoverage.omitted} places`;
-                  return overseas
+                  /* v23.179 ② — 어절 줄바꿈(keep-all)만으로는 '칩으로' 한 단어가 둘째 줄에 홀로 남았다(03-map-12places-390).
+                     뜻 단위로 두 줄을 나눠 둔다 — 첫 줄은 이음표(—)까지, 둘째 줄은 'N번 빠짐 · 그 구간은 구간 칩으로'.
+                     두 줄을 빈칸으로 이은 innerText 는 이전 문장과 같다. */
+                  const head = overseas
                     ? trText(
-                        `좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳만 구글맵에 연결 — ${koList} 빠짐 · 그 구간은 구간 칩으로`,
-                        `${routeCoverage.included} of ${routeCoverage.total} places with coordinates linked to Google Maps — ${enList} left out · use the leg chips for ${nums.length === 1 ? 'that leg' : 'those legs'}`,
+                        `좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳만 구글맵에 연결 —`,
+                        `${routeCoverage.included} of ${routeCoverage.total} places with coordinates linked to Google Maps —`,
                       )
                     : trText(
-                        `좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳만 지도 앱에 연결 — ${koList} 빠짐 · 그 구간은 구간 칩으로`,
-                        `${routeCoverage.included} of ${routeCoverage.total} places with coordinates linked to a map app — ${enList} left out · use the leg chips for ${nums.length === 1 ? 'that leg' : 'those legs'}`,
+                        `좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳만 지도 앱에 연결 —`,
+                        `${routeCoverage.included} of ${routeCoverage.total} places with coordinates linked to a map app —`,
                       );
+                  const tail = trText(
+                    `${koList} 빠짐 · 그 구간은 구간 칩으로`,
+                    `${enList} left out · use the leg chips for ${nums.length === 1 ? 'that leg' : 'those legs'}`,
+                  );
+                  return (
+                    <>
+                      <span className="block" data-omitted-line="1">{head}</span>
+                      <span className="block" data-omitted-line="2">{tail}</span>
+                    </>
+                  );
                 })()}
               </p>
             )}
@@ -1284,12 +1339,12 @@ export function RouteMap({
               const gp = shortRouteGapParts(seg.km, seg.fromTitle, seg.toTitle);
               const both = [realCoordsOf(seg.fromItem), realCoordsOf(seg.toItem)];
               const legActive = Boolean(activeLeg && activeLeg.fromId === seg.fromItem.id && activeLeg.toId === seg.toItem.id);
-              /* v23.178 ③ — 구간 칩 UX: v23.177 까지는 '누르는 동안만 강조 → 떼면 바로 외부 길찾기'
+              /* v23.179 ③ — 구간 칩 UX: v23.177 까지는 '누르는 동안만 강조 → 떼면 바로 외부 길찾기'
                  라서 실수로 외부 앱으로 튀기 쉬웠다(3자 평가 제안). 이제 **첫 탭 = 이 구간 강조**(지도에 두 핀·구간선),
                  **같은 칩을 한 번 더 = 외부 길찾기 열기**다. 다른 칩을 누르면 강조가 그 구간으로 옮겨간다.
                  키보드 Enter 도 같은 두 단계를 따른다. */
               const onSegClick = (e: ReactMouseEvent<HTMLAnchorElement>) => {
-                /* v23.178 교차리뷰 반영 — 키보드 Enter(e.detail === 0)도 같은 두 단계(강조 → 한 번 더 길찾기)를
+                /* v23.179 교차리뷰 반영 — 키보드 Enter(e.detail === 0)도 같은 두 단계(강조 → 한 번 더 길찾기)를
                    따르게 한다(키보드 사용자만 강조에 닿지 못하던 비대칭 제거). */
                 if (legActive) return;
                 e.preventDefault();

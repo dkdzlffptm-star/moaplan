@@ -1,6 +1,6 @@
 {
- "version": "0.8.177 (v23.177)",
- "at": "2026-12-31T07:47:20.599Z",
+ "version": "0.8.179 (v23.179)",
+ "at": "2026-12-31T12:55:23.014Z",
  "results": [
   {
    "name": "② 05b 390 — 대화상자 549 · 5째 칸(포토북) col-span-2(1열 폭의 2배) · 5칸 두 줄 h34 · '계속 무료' 말줄임 0 · 넘침 0",
@@ -43,7 +43,7 @@
    "detail": "h2 \"임시 계정 삭제 — 마지막 확인이에요\" · btn={\"disabled\":true,\"bg\":\"rgb(247, 248, 250)\",\"color\":\"rgb(100, 112, 127)\",\"outlineStyle\":\"dashed\",\"outlineColor\":\"rgb(201, 210, 220)\"} hint=\"위에 '삭제'를 입력하면 버튼이 켜져요\" → typed={\"disabled\":false,\"bg\":\"rgb(185, 47, 47)\"}"
   },
   {
-   "name": "⑦ 마이 버전 0.8.177 (v23.177) · pageerror 0",
+   "name": "⑦ 마이 버전 0.8.179 (v23.179) · pageerror 0",
    "ok": true,
    "detail": "version=true · pageerror=0 "
   },

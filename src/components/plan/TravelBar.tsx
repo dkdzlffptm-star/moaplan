@@ -478,7 +478,7 @@ export function TravelBar({
                   )}
                   {/* v23.175 ① — 밤(현지 is_day=0)이면 달 아이콘 + 옅은 그림자(대비) + title '현지 밤' — 05h·03d 공통. */}
                   <span
-                    className={`shrink-0 text-[12px] leading-none ${weather.night ? 'rounded-full bg-[#26364D] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)]' : ''}`}
+                    className={`shrink-0 text-[12px] leading-none ${weather.night ? 'rounded-full bg-[#26364D] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)] max-[380px]:px-[1px]' : ''}`}
                     data-testid="travelbar-weather-emoji"
                     data-night={weather.night ? '1' : '0'}
                     title={weather.night ? tr('현지 밤', 'Night here') : undefined}

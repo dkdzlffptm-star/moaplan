@@ -1,11 +1,11 @@
 /**
- * v23.178 단위 검증 — 디자인·UI 개편 32탄 (무료·웹 범위).
+ * v23.179 단위 검증 — 디자인·UI 개편 32탄 (무료·웹 범위).
  *   ① 05b-320 가치 한 줄 의미 단위 두 줄(≤340 block) · '계속 무료' 문구 압축(라이브·공유·투표·준비물·지도·N빵 정산 · 말줄임 0) · 비교표 5째 칸 col-span-2(≤340 col-span-1) · 약관 12불릿 그대로
  *   ② 단계 표기 전역 정수 통일 — 06a 1→2→3 · 05 저장 시트 3칩(1 백업 파일 저장 → 2 로그인 → 3 복원 · 막대 3칸) · 04b 상태 분수 제거 · 홈/복원/공유/토스트 분수 0
  *   ③ 06 로그아웃 데이터 처리 명확화 — 게스트 '데이터는 남지만 다시 열 수 없어요' · 계정 사용자 안내(me-account-logout-note) · 06b 제목 '임시 계정' · 삭제 전 백업 바로가기
  *   ④ 05h 여행 토글 '여행' 라벨(10px bold · min-w 70 · 상태 색) · 날씨 '현재' 표기 일반 띠에도 · 03-map 구간 칩 짧은 라벨(shortRouteGapLabel)
  *   ⑤ 05c 내보내기 안내 문장 단위 두 줄 · 04b 진행 점 3개 대비 #9AA5B3
- *   ⑥ 버전 0.8.178 (v23.178) · SW moaplan-v23.178 · 검사 3종 등록
+ *   ⑥ 버전 0.8.179 (v23.179) · SW moaplan-v23.179 · 검사 3종 등록
  *
  *   npm run verify:v23164:unit
  */
@@ -106,14 +106,14 @@ check("⑤ 05c 내보내기 안내 두 줄(block) · demo-02 안내 줄 버튼 �
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.178 (v23.178) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.179 (v23.179) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.178' && pkg.version === '0.8.178', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.179' && pkg.version === '0.8.179', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23164:unit'] === 'string', 'verify:v23164:unit 미등록');
   ok(typeof scripts['verify:v23164'] === 'string', 'verify:v23164 미등록');
@@ -124,5 +124,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.178 (v23.178) · 검사 3종 등록 �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.178 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.179 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

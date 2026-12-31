@@ -180,9 +180,11 @@ export function LeafletMap({
     applied: [number, number] | null;
   }
   const pinEntriesRef = useRef<PinEntry[]>([]);
-  /** v23.178 ② — 열린 팝업. 핀 흔들기(spread)가 팝업을 연 뒤에 핀을 옮기면 자리 계산이 낡는다 → 흔들린 뒤 다시 자리를 잡는다. */
+  /** v23.179 ② — 열린 팝업. 핀 흔들기(spread)가 팝업을 연 뒤에 핀을 옮기면 자리 계산이 낡는다 → 흔들린 뒤 다시 자리를 잡는다. */
   const openPopupRef = useRef<L.Popup | null>(null);
   const avoidingRef = useRef(false);
+  /** v23.179 ① — 지도 크기 변화 뒤 말풍선 재배치 rAF. 연속 resize 때 겹쳐 예약되지 않게 하나만 둔다(교차검증 반영). */
+  const resizeAvoidRafRef = useRef<number | null>(null);
 
   useEffect(() => {
     const up = () => setOnline(true);
@@ -238,7 +240,7 @@ export function LeafletMap({
         }),
       );
     });
-    /* v23.178 ② — 팝업이 열린 뒤 선택·확대 변화로 핀이 흔들리면, 그 새 자리 기준으로 팝업 자리를 다시 잡는다.
+    /* v23.179 ② — 팝업이 열린 뒤 선택·확대 변화로 핀이 흔들리면, 그 새 자리 기준으로 팝업 자리를 다시 잡는다.
        (v23.177 라이브 03-map-pin-selected-390: 2번 핀을 고른 뒤 흐린 3번 핀 자리가 바뀌어 말풍선이 3번 핀을 덮었다.) */
     const openPopup = openPopupRef.current;
     if (changed && openPopup && !avoidingRef.current && typeof openPopup.isOpen === 'function' && openPopup.isOpen()) {
@@ -260,9 +262,23 @@ export function LeafletMap({
    */
   const POPUP_BASE_OFFSET_X = 0;
   const POPUP_BASE_OFFSET_Y = -4;
-  /* v23.178 ② — 핀 상자 ±17px. ±22px 로 넓혀 라이브에서 'below' 자리로 옮겨 봤으나,
-     그 자리는 지도 하단·'N번 장소 카드 보기' 알약과 겹쳐 더 나빠져 되돌렸다(라이브 재캡처 실측). */
-  const POPUP_PIN_HALF = 17;
+  /* v23.179 ① — 핀 상자 ±20px = 보이는 핀 원(지름 30px · 반지름 15px) + 최소 여유 5px.
+     v23.179 까지는 ±17px 에 2px 관용을 둬서, 핀 원 아래끝과 말풍선 윗선이 1px 만 떨어진 라이브 화면도
+     '겹침 0' 으로 통과했다(3자 공통 잔여 지적). 이제 여유를 상자에 넣고 관용 0 으로 잰다. */
+  const POPUP_PIN_HALF = 20;
+  /* v23.179 ① — 말풍선이 덮으면 안 되는 다른 자리: 'N번 장소 카드 보기' 알약(map-selected-actions)과
+     지도 하단 여백 띠. v23.179 에서 여유를 ±22px 로 넓혔다가 'below' 자리로 가며 이 둘과 겹쳐 되돌린
+     일이 있어(라이브 실측), 이제 처음부터 장애물로 세고 고른다. */
+  const POPUP_CLEAR = 4;
+  const MAP_BOTTOM_MARGIN = 6;
+  /* 위 자리 좌우 비킴 한도 — v23.179: 44 → 말풍선 폭에 맞춰 넓힌다(최소 64 · 폭 절반−22px · 상한 120).
+     꼬리(40px)는 핀 x 를 향하도록 따로 옮겨 두므로(apply 안) 많이 비켜도 설명이 엉뚞한 곳을 가리키지 않는다.
+     아래 자리 비킴은 꼬리 반전(rotate 180)이라 지금처럼 ±44px 그대로. */
+  const MAX_NUDGE = 64;
+  const MAX_NUDGE_CAP = 120;
+  const MAX_NUDGE_BELOW = 44;
+  /* 위 자리 윗선이 위쪽 핀에 닿을 때 꼬리 여유(4px) 안에서 핀 쪽으로 내려 앉히는 최대 이동. */
+  const MAX_ABOVE_SLIDE = 6;
   const avoidPopupOverlap = (popup: L.Popup) => {
     const map = mapRef.current;
     const el = popup.getElement() as HTMLElement | undefined;
@@ -284,39 +300,76 @@ export function LeafletMap({
         const cy = mapRect.top + p.y + d[1];
         return { l: cx - POPUP_PIN_HALF, r: cx + POPUP_PIN_HALF, t: cy - POPUP_PIN_HALF, b: cy + POPUP_PIN_HALF };
       });
+    /* v23.179 ① — 다른 핀(±20px 상자)에 더해, 지도 안에 떠 있는 선택 알약과 지도 하단 여백 띠도 장애물로 센다. */
+    const pinBoxes = boxes;
+    const obstacles: { l: number; r: number; t: number; b: number }[] = [...pinBoxes];
+    const actionsEl = document.querySelector('[data-testid="map-selected-actions"]') as HTMLElement | null;
+    const actionsRect = actionsEl?.getBoundingClientRect();
+    if (
+      actionsRect &&
+      actionsRect.width > 0 &&
+      actionsRect.height > 0 &&
+      actionsRect.right > mapRect.left &&
+      actionsRect.left < mapRect.right &&
+      actionsRect.bottom > mapRect.top &&
+      actionsRect.top < mapRect.bottom
+    ) {
+      obstacles.push({
+        l: actionsRect.left - POPUP_CLEAR,
+        r: actionsRect.right + POPUP_CLEAR,
+        t: actionsRect.top - POPUP_CLEAR,
+        b: actionsRect.bottom + POPUP_CLEAR,
+      });
+    }
+    obstacles.push({ l: mapRect.left, r: mapRect.right, t: mapRect.bottom - MAP_BOTTOM_MARGIN, b: mapRect.bottom + 1 });
     const hits = (r: DOMRect, b: { l: number; r: number; t: number; b: number }) =>
-      r.right > b.l + 2 && r.left < b.r - 2 && r.bottom > b.t + 2 && r.top < b.b - 2;
-    const overlapCount = (r: DOMRect) => boxes.reduce((n, b) => n + (hits(r, b) ? 1 : 0), 0);
+      r.right > b.l && r.left < b.r && r.bottom > b.t && r.top < b.b;
+    const overlapCount = (r: DOMRect) => obstacles.reduce((n, b) => n + (hits(r, b) ? 1 : 0), 0);
     const apply = (dx: number, dy: number, below: boolean) => {
       el.classList.toggle('mp-popup-below', below);
       popup.options.offset = L.point(POPUP_BASE_OFFSET_X + dx, POPUP_BASE_OFFSET_Y + dy);
       (popup as unknown as { _updatePosition: () => void })._updatePosition();
-      return wrapper.getBoundingClientRect();
+      const applied = wrapper.getBoundingClientRect();
+      /* v23.179 ① — 좌우로 비킨 말풍선도 꼬리는 핀을 향하게: 꼬리 상자 중심을 핀의 화면 x 로 옮긴다.
+         비기지 않았을 때는 꼬리가 이미 말풍선 가운데(= 핀 x)라 그대로다. */
+      const tipEl = el.querySelector('.leaflet-popup-tip-container') as HTMLElement | null;
+      if (tipEl) {
+        const pinX = mapRect.left + srcPoint.x + srcShift[0];
+        const off = Math.max(16, Math.min(applied.width - 16, Math.round(pinX - applied.left)));
+        tipEl.style.left = `${off}px`;
+      }
+      return applied;
     };
-    /* v23.178 ② — 아래에서 panBy 가 부르는 moveend→spread 가 다시 이 함수를 부르지 않게 하는 재진입 가드(safeAvoidPopup). */
+    /* v23.179 ② — 아래에서 panBy 가 부르는 moveend→spread 가 다시 이 함수를 부르지 않게 하는 재진입 가드(safeAvoidPopup). */
     const base = apply(0, 0, false);
-    /* 꼬리(20px 상자) 끝이 핀 상자 아래 4px 에 닿도록: 말풍선 위 끝 = 핀 중심 + 17 + 4 + 20 */
+    /* 꼬리(20px 상자) 끝이 핀 상자 아래 4px 에 닿도록: 말풍선 위 끝 = 핀 중심 + 20 + 4 + 20 */
     const belowDy = Math.round(srcY + POPUP_PIN_HALF + 4 + 20 - base.top);
     const belowBase = { left: base.left, right: base.right, top: base.top + belowDy, bottom: base.bottom + belowDy } as DOMRect;
     type Cand = { pos: string; dx: number; dy: number; below: boolean };
-    const candidates: Cand[] = [
-      { pos: 'above', dx: 0, dy: 0, below: false },
-      { pos: 'below', dx: 0, dy: belowDy, below: true },
-    ];
-    /* 꼬리가 핀 곁을 벗어나지 않는 선(±44px) 안에서만 좌/우로 비켜 본다 — 크게 밀면 설명이 엉뚱한 곳을 가리킨다. */
-    const MAX_NUDGE = 44;
-    boxes.forEach((b) => {
+    const candidates: Cand[] = [{ pos: 'above', dx: 0, dy: 0, below: false }];
+    /* v23.179 ① — 위 자리 윗선이 위쪽 핀 상자에 닿으면, 꼬리 여유 안에서 말풍선을 핀 쪽으로 내려 앉힌 후보.
+       라이브 예시(3핀 세로)에서 흐린 3번 핀 아래끝과 말풍선 윗선 사이를 1px → 5px 로 벌린다. */
+    let slide = 0;
+    for (const b of pinBoxes) {
+      if (hits(base, b)) slide = Math.max(slide, Math.ceil(b.b - base.top));
+    }
+    if (slide > 0 && slide <= MAX_ABOVE_SLIDE) candidates.push({ pos: 'above', dx: 0, dy: slide, below: false });
+    candidates.push({ pos: 'below', dx: 0, dy: belowDy, below: true });
+    /* 꼬리가 핀을 향할 수 있는 선(최소 ±64px · 말풍선 폭 절반−22px · 상한 ±120px) 안에서 좌/우로 비켜 본다.
+       v23.179 ①: 위 자리 비짐을 넓혔다(아래 자리는 ±44px 그대로). */
+    const maxAboveNudge = Math.min(MAX_NUDGE_CAP, Math.max(MAX_NUDGE, Math.round(base.width / 2) - 22));
+    pinBoxes.forEach((b) => {
       if (hits(base, b)) {
-        const left = Math.round(b.l - 4 - base.right);
-        const right = Math.round(b.r + 4 - base.left);
-        if (Math.abs(left) <= MAX_NUDGE) candidates.push({ pos: 'above-left', dx: left, dy: 0, below: false });
-        if (Math.abs(right) <= MAX_NUDGE) candidates.push({ pos: 'above-right', dx: right, dy: 0, below: false });
+        const left = Math.round(b.l - POPUP_CLEAR - base.right);
+        const right = Math.round(b.r + POPUP_CLEAR - base.left);
+        if (Math.abs(left) <= maxAboveNudge) candidates.push({ pos: 'above-left', dx: left, dy: 0, below: false });
+        if (Math.abs(right) <= maxAboveNudge) candidates.push({ pos: 'above-right', dx: right, dy: 0, below: false });
       }
       if (hits(belowBase, b)) {
-        const left = Math.round(b.l - 4 - belowBase.right);
-        const right = Math.round(b.r + 4 - belowBase.left);
-        if (Math.abs(left) <= MAX_NUDGE) candidates.push({ pos: 'below-left', dx: left, dy: belowDy, below: true });
-        if (Math.abs(right) <= MAX_NUDGE) candidates.push({ pos: 'below-right', dx: right, dy: belowDy, below: true });
+        const left = Math.round(b.l - POPUP_CLEAR - belowBase.right);
+        const right = Math.round(b.r + POPUP_CLEAR - belowBase.left);
+        if (Math.abs(left) <= MAX_NUDGE_BELOW) candidates.push({ pos: 'below-left', dx: left, dy: belowDy, below: true });
+        if (Math.abs(right) <= MAX_NUDGE_BELOW) candidates.push({ pos: 'below-right', dx: right, dy: belowDy, below: true });
       }
     });
     let best: (Cand & { count: number }) | null = null;
@@ -516,7 +569,21 @@ export function LeafletMap({
     mapRef.current = map;
     setReady(true);
 
-    const invalidate = () => map.invalidateSize({ animate: false });
+    const invalidate = () => {
+      map.invalidateSize({ animate: false });
+      /* v23.179 ① — 폭이 바뀌면(390↔360) 핀·말풍선이 함께 밀려 말풍선이 지도 밖으로 나갈 수 있다(360 실측 l=6 < 지도 17).
+         열린 말풍선이 있으면 새 지도 크기 기준으로 자리를 다시 잡는다(팝업이 없으면 아무 비용도 없음). */
+      const popup = openPopupRef.current;
+      const size = map.getSize();
+      if (size.x > 0 && size.y > 0 && popup && !avoidingRef.current && typeof popup.isOpen === 'function' && popup.isOpen()) {
+        if (resizeAvoidRafRef.current != null) window.cancelAnimationFrame(resizeAvoidRafRef.current);
+        resizeAvoidRafRef.current = window.requestAnimationFrame(() => {
+          resizeAvoidRafRef.current = null;
+          if (mapRef.current !== map || !map.getContainer()?.isConnected) return;
+          if (!avoidingRef.current && popup.isOpen()) safeAvoidPopup(popup);
+        });
+      }
+    };
     const timer = window.setTimeout(invalidate, 120);
     const observer = new ResizeObserver(invalidate);
     observer.observe(host);

@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.178', BUILD_TAG);
-  ok(pkg.version === '0.8.178', pkg.version);
+  ok(BUILD_TAG === 'v23.179', BUILD_TAG);
+  ok(pkg.version === '0.8.179', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -82,7 +82,7 @@ check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'�
   const slotAt = card.indexOf('{mapMetaHead}', noticeAt);
   ok(noticeAt > 0 && slotAt > noticeAt, '카드 안 순서가 고지 → 메타 헤더(한 줄)가 아니다');
   ok(/mb-2 flex items-center justify-center(?: max-\[380px\]:mb-1)?'\} gap-1 rounded-\[14px\] border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(card), '폴백 카드가 한 줄 flex-wrap 상자가 아니다(v23.126 ② 가운데 한 줄)');
-  /* v23.178 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 fallbackRouteOnly 를 걷고,
+  /* v23.179 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 fallbackRouteOnly 를 걷고,
      동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약(map-external-directions · googleRoute · 36px 브랜드 알약) 하나가 맡는다. */
   ok(!/map-google-route/.test(map) && !/mapGoogleRouteLink/.test(map) && !/fallbackRouteOnly/.test(map), 'v23.151 해외 풀폭 동선 링크가 남았다');
   ok(!/\{mapGoogleRouteLink\}/.test(card), '국내 폴백 상자에 파란 동선 버튼이 남았다');
