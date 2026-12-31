@@ -4,7 +4,7 @@
  *      한 줄 `pro-terms-accordion`('견본 · 무료 비교 · 이용 안내 (가격·결제·환불)')로 합친다.
  *      기본 닫힘 · 펼침 = 견본 버튼 2개 → 기준 문단('위 표') → 효용 예시('마지막 날 정산') → 약관 3묶음(12사실 글자 그대로).
  *   ② 05 페이월 2열 5칸 리듬 — 마지막 홀수 칸(포토북 사진 담기)을 가운데 정렬 한 줄(justify-center · gap-1.5 · h-6)로.
- *   ③ 05 페이월 무료 대안 대비 가치 한 줄(pro-vs-alt) — v23.179 접이식 안(견본 버튼 아래·기준 문단 위)으로 이동.
+ *   ③ 05 페이월 무료 대안 대비 가치 한 줄(pro-vs-alt) — v23.180 접이식 안(견본 버튼 아래·기준 문단 위)으로 이동.
  *      문구 '카톡 투표·구글 시트 대신 — ' + '한도 없이, 정산 파일까지' · 12px 한 줄 그대로.
  *   ④ 05h 지도 카드 컨트롤 줄 — 1회 힌트 '지도 크게 보기'를 두 번째 버튼(칩)에서 ⤢ 버튼의 글자 라벨(span)로 합친다.
  *      (버튼 요소는 map-immersive 하나 · 32×32 유지 · 요약 라벨 '크게'/'원래' 계약 그대로)
@@ -76,7 +76,7 @@ check('① 05 페이월 접이식 위계 단정화 — 한 줄 pro-terms-accordi
 });
 
 /* ② */
-check('② 05 페이월 2열 5칸 리듬(v23.179 두 줄 칸) — 모든 칸 라벨 위·값 아래 · 정산 리포트/오프라인 팩 무료 상태(미리보기 →) · 포토북도 같은 칸 · 문구 유지', () => {
+check('② 05 페이월 2열 5칸 리듬(v23.180 두 줄 칸) — 모든 칸 라벨 위·값 아래 · 정산 리포트/오프라인 팩 무료 상태(미리보기 →) · 포토북도 같은 칸 · 문구 유지', () => {
   const pro = code('src/components/ProModal.tsx');
   const gridAt = pro.indexOf('data-testid="pro-pass-unlocks"');
   const grid = pro.slice(gridAt, pro.indexOf('data-testid="pro-vs-alt"', gridAt));
@@ -89,7 +89,7 @@ check('② 05 페이월 2열 5칸 리듬(v23.179 두 줄 칸) — 모든 칸 라
 });
 
 /* ③ */
-check("③ 05 페이월 가치 한 줄(pro-vs-alt) — v23.179 접이식 안으로 이동(견본 버튼 바로 아래 · 기준 문단 위) · 문구·12px 한 줄·금액 없음 그대로", () => {
+check("③ 05 페이월 가치 한 줄(pro-vs-alt) — v23.180 접이식 안으로 이동(견본 버튼 바로 아래 · 기준 문단 위) · 문구·12px 한 줄·금액 없음 그대로", () => {
   const pro = code('src/components/ProModal.tsx');
   const iUnlocks = pro.indexOf('data-testid="pro-pass-unlocks"');
   const iVs = pro.indexOf('data-testid="pro-vs-alt"');
@@ -97,16 +97,16 @@ check("③ 05 페이월 가치 한 줄(pro-vs-alt) — v23.179 접이식 안으�
   const iTerms = pro.indexOf('data-testid="pro-terms-accordion"');
   const iSamples = pro.indexOf('data-testid="pro-sample-previews"');
   const iNote = pro.indexOf('data-testid="pro-free-note"');
-  /* v23.179 ② 계약 갱신 — 기본 화면 정보 다이어트로 가치 한 줄을 접이식 안(견본 버튼 아래·기준 문단 위)으로 내렸다. */
+  /* v23.180 ② 계약 갱신 — 기본 화면 정보 다이어트로 가치 한 줄을 접이식 안(견본 버튼 아래·기준 문단 위)으로 내렸다. */
   ok(iUnlocks > 0 && iVs > 0 && iFree > 0 && iTerms > 0 && iSamples > 0 && iNote > 0, '페이월 요소가 없다');
-  ok(iVs < iTerms && iUnlocks < iVs && iVs < iFree, 'v23.179 ② — 가치 한 줄이 기본(접힘) 화면 격자 아래 · 계속 무료 위에 없다');
+  ok(iVs < iTerms && iUnlocks < iVs && iVs < iFree, 'v23.180 ② — 가치 한 줄이 기본(접힘) 화면 격자 아래 · 계속 무료 위에 없다');
   ok(iTerms < iSamples && iSamples < iNote, '접이식 안 순서가 견본 버튼 → 기준 문단 이 아니다');
   const block = pro.slice(iVs - 60, iVs + 420);
   ok(/tr\('카톡 투표·구글 시트 대신', 'Instead of Kakao polls · Sheets'\)/.test(block), '앞 문구가 다르다');
   ok(/tr\('한도 없이, 정산 파일까지', 'no limits, settlement files'\)/.test(block), '강조 문구가 다르다');
   ok(/text-\[12px\] leading-4/.test(block), '12px 한 줄이 아니다');
   ok(!/3,900원/.test(block), '가치 줄에 금액이 들어갔다(금액 1곳 계약)');
-  return '가치 한 줄 = v23.179 ② 기본(접힘) 화면 격자 아래·계속 무료 위 복원 · 문구·12px 그대로';
+  return '가치 한 줄 = v23.180 ② 기본(접힘) 화면 격자 아래·계속 무료 위 복원 · 문구·12px 그대로';
 });
 
 /* ④ */
@@ -131,14 +131,14 @@ check("④ 05h 지도 컨트롤 — 1회 힌트 '지도 크게 보기'를 칩 �
 });
 
 /* ⑤ */
-check('⑤ 05h 360px 지도 카드 제목 말줄임 해소(v23.179) — 390·360 모두 수치 머리말(지도에 / 총 ) 노출 · aria-label 온전한 문장 · 360 은 지도에서 추가→추가로 자리 확보', () => {
+check('⑤ 05h 360px 지도 카드 제목 말줄임 해소(v23.180) — 390·360 모두 수치 머리말(지도에 / 총 ) 노출 · aria-label 온전한 문장 · 360 은 지도에서 추가→추가로 자리 확보', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   const iStat = rm.indexOf('data-testid="route-map-stat"');
   ok(iStat > 0, 'route-map-stat 이 없다');
   const stat = rm.slice(iStat - 400, iStat + 1600);
   ok(/data-testid="route-map-stat-prefix">\{trText\('지도에 ', ''\)\}/.test(stat), '지도에 머리말이 없다');
   ok(/data-testid="route-map-stat-prefix">\{trText\('직선 약 ', 'Straight ~'\)\}/.test(stat), '총 머리말이 없다');
-  ok(!/hidden min-\[380px\]:inline/.test(stat), 'v23.179 은 좁은 폭에서도 머리말을 숨기지 않는다');
+  ok(!/hidden min-\[380px\]:inline/.test(stat), 'v23.180 은 좁은 폭에서도 머리말을 숨기지 않는다');
   ok(/max-\[380px\]:hidden">\{trText\('지도에서 추가', 'Add on map'\)\}/.test(rm) && /hidden max-\[380px\]:inline">\{trText\('추가', 'Add'\)\}/.test(rm), '360 좁은 라벨(추가)이 없다');
   ok(/aria-label=\{[\s\S]{0,400}지도에 \$\{located\.length\}곳/.test(stat), 'aria-label 온전한 문장이 없다');
   ok(/before:mr-0\.5 before:text-ink-faint before:content-\['·'\]/.test(stat), '가운뎃점 계약이 바뀌었다');
@@ -155,7 +155,7 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.179' && pkg.version === '0.8.179', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.180' && pkg.version === '0.8.180', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23151:unit'] === 'string', 'verify:v23151:unit 미등록');
   ok(typeof scripts['verify:v23151'] === 'string', 'verify:v23151 미등록');

@@ -122,6 +122,35 @@ export function weatherMeta(code: number): { text: string; emoji: string } {
 }
 
 /**
+ * v23.180 ① — 05h 슬림 띠(한 줄, 360px) 전용 **짧은 상태 문구**.
+ * 슬림 띠에 시각·'현재'·날씨·'예보 밖' 알약·환율(참고·계산기)이 모두 한 줄에 들어가야 해서
+ * 4자 이상 상태 문구('구름 조금'·'대체로 맑음' 등)가 오면 날씨→환율 여백이 8px 아래로 줄고
+ * 360px 에서 상태 문구가 1px 잘렸다(실측: v23179 '구름 조금' 360 여백 4px · '대체로 맑음' 2px + 4px 말줄임).
+ * 슬림 띠에서는 수식어를 덜어 핵심 낱말만 보여 주고('구름 조금'→'구름' · '대체로 맑음'→'맑음'),
+ * 전체 문구는 title·aria-label 에 그대로 남겨 정보는 잃지 않는다. 3자 이하('이슬비'·'맑음'·'흐림')는 그대로 둔다.
+ */
+const SLIM_WEATHER_TEXT: Record<string, string> = {
+  천둥번개: '천둥',
+  'Mostly clear': 'Clear',
+  'Partly cloudy': 'Cloudy',
+  'Mostly cloudy': 'Cloudy',
+  'Heavy rain': 'Rain',
+  'Heavy snow': 'Snow',
+  'Heavy showers': 'Showers',
+};
+
+export function slimWeatherText(text: string): string {
+  const t = (text ?? '').trim();
+  if (!t) return t;
+  if (SLIM_WEATHER_TEXT[t]) return SLIM_WEATHER_TEXT[t];
+  if (/\s/.test(t)) {
+    const short = t.replace(/^(대체로|강한|많은)\s+/, '').replace(/\s*조금$/, '').trim();
+    if (short && short !== t) return short;
+  }
+  return t;
+}
+
+/**
  * v23.172 ② — 지금(현지)이 밤이면 해가 들어간 낮 아이콘(☀️·🌤️·⛅·🌦️)을 밤 아이콘으로 바꾼다(Gemini: 05h 야간 해 아이콘).
  * 00:43 오사카 맑음이 ☀️로 보이던 것을 🌙로 — 비·소나기 아이콘에 남은 해도 비구름(🌧️)으로.
  * 구름·안개·눈·천둥은 원래 해가 없어 그대로 둔다.

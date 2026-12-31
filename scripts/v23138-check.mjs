@@ -6,7 +6,7 @@
  *   ④ 03c 배지 근거 줄바꿈 — '핀·동선을'·'영업시간·평점은' 어절이 한 줄(nowrap span) · innerText 원문 유지
  *   ⑤ 버전 0.8.143 (v23.143) · pageerror 0
  *
- *   v23.179 ③ — 이 검사는 Leaflet(기본 지도) 계약이라 지도 선택을 'basic' 으로 고정한다(Google Maps 키가 살아 있는 날에도
+ *   v23.180 ③ — 이 검사는 Leaflet(기본 지도) 계약이라 지도 선택을 'basic' 으로 고정한다(Google Maps 키가 살아 있는 날에도
  *   환경에 기대지 않고 통과). ④ 는 사용자가 '기본 지도'를 고른 상태의 근거 문구(BADGE_DETAIL.source)로 계약을 맞췄다.
  *
  *   npm run build:demo && npm run verify:v23138
@@ -57,8 +57,8 @@ const initScript = () => {
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
       'moaplan.toastHint.v1': '2',
-      /* v23.179 ③ — 이 검사는 Leaflet(기본 지도) 핀 팝업 계약이다. Google Maps 데모 키가 살아 있는 날에는
-         기본 선택이 구글맵이라 Leaflet 팝업이 뜨지 않는다(v23.179 은 키 소진 덕에 통과). 환경에 기대지 않도록
+      /* v23.180 ③ — 이 검사는 Leaflet(기본 지도) 핀 팝업 계약이다. Google Maps 데모 키가 살아 있는 날에는
+         기본 선택이 구글맵이라 Leaflet 팝업이 뜨지 않는다(v23.180 은 키 소진 덕에 통과). 환경에 기대지 않도록
          지도 선택을 '기본 지도(OSM)'로 고정해 명시적으로 OSM 환경에서 돈다. */
       'moaplan.map.choice.v1': 'basic',
     })) localStorage.setItem(k, v);

@@ -137,8 +137,8 @@ check('② 상태 글자색 토큰화 — ok.ink #0B6E3B(#E8F7EF 5.74:1) · warn
   const opv = code('src/components/plan/OfflinePackView.tsx');
   ok(/'#175FD6', '#C2410C', '#0B6E3B', '#6D28D9', '#B5480A', '#0E7490'/.test(opv), 'OfflinePackView DAY_COLORS 가 흰 글씨 AA 색이 아니다');
   const gss = code('src/components/GuestSaveSheet.tsx');
-  /* v23.179 ② — 시트 번호 배지는 단계 칩 한 곳만 남기고 경로 줄 배지를 걷었다(경로 두 줄은 Download · FolderOpen 아이콘). */
-  ok(!/before:bg-\[#576372\]/.test(gss) && !/>\s*2\/2\s*<\/span>/.test(gss) && /data-testid="guest-sheet-backup-path"/.test(gss) && /<Download size=\{12\}/.test(gss) && /<FolderOpen size=\{12\}/.test(gss), '게스트 시트 경로 줄이 번호 배지 0 · 아이콘 두 줄로 정리되지 않았다(v23.179 02)');
+  /* v23.180 ② — 시트 번호 배지는 단계 칩 한 곳만 남기고 경로 줄 배지를 걷었다(경로 두 줄은 Download · FolderOpen 아이콘). */
+  ok(!/before:bg-\[#576372\]/.test(gss) && !/>\s*2\/2\s*<\/span>/.test(gss) && /data-testid="guest-sheet-backup-path"/.test(gss) && /<Download size=\{12\}/.test(gss) && /<FolderOpen size=\{12\}/.test(gss), '게스트 시트 경로 줄이 번호 배지 0 · 아이콘 두 줄로 정리되지 않았다(v23.180 02)');
   return `ok.ink #0B6E3B ${contrast('#0B6E3B', '#E8F7EF').toFixed(2)}:1 · warn.ink #7A5200 ${contrast('#7A5200', '#FFF6E5').toFixed(2)}:1 · danger.ink #B92F2F ${contrast('#B92F2F', '#FFECEE').toFixed(2)}:1 · food #B5480A ${contrast('#B5480A', '#FFF1E8').toFixed(2)}:1 · sight #1F63D0 ${contrast('#1F63D0', '#EBF3FF').toFixed(2)}:1 · move #0B6E52 ${contrast('#0B6E52', '#E8F7F2').toFixed(2)}:1 · 옛 hex 0(${allSrc.length}파일) · 오프라인 팩·DAY_COLORS·경로 번호 원 #576372`;
 });
 
@@ -187,7 +187,7 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   ok(/^v23\.179$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.179', pkg.version);
+  ok(pkg.version === '0.8.180', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23143:unit') && scripts.includes('verify:v23143') && scripts.includes('v23143-live-shots'), 'v23143 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23143:unit'].includes('v23143-unit-entry.ts'), 'unit 엔트리가 다르다');

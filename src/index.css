@@ -410,6 +410,29 @@ body.modal-open {
   font-weight: 800;
 }
 
+/* v23.180 ② — 말풍선 제목 줄: 핀과 같은 번호 배지 + 제목. 높이는 제목 줄 안에 맞춘다(16px). */
+.mp-popup-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.mp-popup-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #1b6be8;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
 .mp-popup > span {
   font-size: 10.5px;
   /* v23.142 ① — #8b95a1(흰 바탕 3.04:1) → #576372(6.12:1). */

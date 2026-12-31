@@ -1,4 +1,4 @@
-/** v23.179 화면 검증 (데모, 390×844 · 360×800 · 320×568 · 341×700) — 디자인·UI 개편 35탄(무료·웹).
+/** v23.180 화면 검증 (데모, 390×844 · 360×800 · 320×568 · 341×700) — 디자인·UI 개편 35탄(무료·웹).
  *   ① 05b 390/360 — 5째 칸(포토북) 2열 전폭 가운데 정렬(justify-center gap-1.5 · h23 · >340 머리줄) 유지 · 대화상자 538
  *   ② 05b 320 — 1열 5행 모두 좌우 분할(space-between · 위 4행과 같은 왼/오른쪽 끝) · h18 · 대화상자 544
  *   ③ 05b 341 — 2열 전폭(≥341) 가운데 정렬 유지
@@ -7,7 +7,7 @@
  *   ⑥ 03d 빈 일정 — 'AI 코스' 버튼 무료 한도 배지 '무료 2/2회' · 44px · 넘침 0
  *   ⑦ 05c 견본 리포트 — '(1 JPY = 9.27원)'(띄어쓰기 0) · 390 넘침 0
  *   ⑧ 04d 가져오기 띠(데모 합성 로그인 + 복원 완료) — 3칸 모두 초록 · '1 백업 파일 저장됨 → 2 로그인 완료 → 3 복원 완료' · 복원 완료 칩
- *   ⑨ 마이 버전 0.8.179 (v23.179) · pageerror 0
+ *   ⑨ 마이 버전 0.8.180 (v23.180) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23167
  */
@@ -195,9 +195,9 @@ try {
   });
   await shot(p, '04-me-guest-banner-open-390');
   record(
-    "④ 06a(데모) 펼침 배너(v23.179 ② 계약 갱신) — 배너 주 버튼 중복 0(guest-warn-backup 없음) → 카드 이동 보조 버튼(44px 흰 바탕 · '아래 백업·복원 카드에서 — 1 백업 파일 저장 → 2 복원') → '데모에서는 계정 연결이 꺼져 있어요' · '이어서 해요' 0 · 높이 ≤ 270 · 넘침 0 · 본문 '1 백업 파일 저장 → 2 로그인(Google 유지 · 카카오 새 계정) → 3 복원'",
+    "④ 06a(데모) 펼침 배너(v23.180 ② 계약 갱신) — 배너 주 버튼 중복 0(guest-warn-backup 없음) → 카드 이동 보조 버튼(44px 흰 바탕 · '아래 백업·복원 카드에서 — 1 백업 파일 저장 → 2 복원') → '데모에서는 계정 연결이 꺼져 있어요' · '이어서 해요' 0 · 높이 ≤ 270 · 넘침 0 · 본문 '1 백업 파일 저장 → 2 로그인(Google 유지 · 카카오 새 계정) → 3 복원'",
     BANNER.backup === null && BANNER.next?.text === "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 복원" && BANNER.next?.h === 44 && BANNER.next?.bg === 'rgb(255, 255, 255)' && BANNER.note?.text === '데모에서는 계정 연결이 꺼져 있어요' &&
-      /* v23.179 ② — 데모 본문은 경고 한 문장 + 배너 버튼(2단계) 한 곳에만 절차. */
+      /* v23.180 ② — 데모 본문은 경고 한 문장 + 배너 버튼(2단계) 한 곳에만 절차. */
       BANNER.orphan === false && (BANNER.body.match(/이 휴대폰의 임시 게스트 계정에만 저장돼요/g) ?? []).length === 1 && /1 백업 파일 저장 → 2 복원/.test(BANNER.body) && !/1 백업 파일 저장 → 2 로그인/.test(BANNER.body) && BANNER.h <= 270 && BANNER.scrollW <= 390,
     BANNER ? `h=${BANNER.h} backup=${JSON.stringify(BANNER.backup)} note=${JSON.stringify(BANNER.note)} next=${BANNER.next} orphan=${BANNER.orphan} · body "${BANNER.body.slice(0, 90)}"` : '배너 없음',
   );
@@ -293,13 +293,13 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.179 (v23.179)'));
-  record('⑨ 마이 버전 0.8.179 (v23.179) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.180 (v23.180)'));
+  record('⑨ 마이 버전 0.8.180 (v23.180) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.179 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.180 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

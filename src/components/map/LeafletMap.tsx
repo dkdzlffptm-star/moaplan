@@ -639,8 +639,11 @@ export function LeafletMap({
       if (marker.title || marker.sub) {
         m.bindPopup(
           /* v23.138 ① — 닫기 편의성: 말풍선 오른쪽 위에 28px × 버튼(mp-popup-close)을 직접 그린다
-             (Leaflet 기본 닫기 버튼은 모양·라벨을 통제하기 어려워 쓰지 않는다). */
-          `<div class="mp-popup"><button type="button" class="mp-popup-close" aria-label=""><span aria-hidden="true">×</span></button><strong>${esc(marker.title ?? '')}</strong>${
+             (Leaflet 기본 닫기 버튼은 모양·라벨을 통제하기 어려워 쓰지 않는다).
+             v23.180 ② — 제목 앞에 핀과 같은 번호 배지(mp-popup-num)를 두어, 어느 번호 핀의 말풍선인지 한눈에 잇는다. */
+          `<div class="mp-popup"><button type="button" class="mp-popup-close" aria-label=""><span aria-hidden="true">×</span></button><div class="mp-popup-head">${
+            typeof marker.index === 'number' ? `<span class="mp-popup-num" aria-hidden="true">${marker.index}</span>` : ''
+          }<strong>${esc(marker.title ?? '')}</strong></div>${
             marker.sub ? `<span>${esc(marker.sub)}</span>` : ''
           }</div>`,
           { closeButton: false, offset: [0, -4], autoPan: false },

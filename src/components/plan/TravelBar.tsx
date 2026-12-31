@@ -4,7 +4,7 @@ import { Sheet } from '../ui/Sheet';
 import { QuickFxSheet } from './QuickFxSheet';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
-import { forecastForDate, tempRange, weatherStaleAgo, weatherStaleLabel, type ForecastInfo } from '../../lib/weather';
+import { forecastForDate, slimWeatherText, tempRange, weatherStaleAgo, weatherStaleLabel, type ForecastInfo } from '../../lib/weather';
 import {
   clearManualRate,
   formatRate,
@@ -493,8 +493,15 @@ export function TravelBar({
                     className="min-w-0 truncate text-ink-soft"
                     data-testid="travelbar-weather-text"
                     title={dataText(weather.text)}
+                    aria-label={
+                      slimWeatherText(dataText(weather.text)) !== dataText(weather.text)
+                        ? dataText(weather.text)
+                        : undefined
+                    }
                   >
-                    {dataText(weather.text)}
+                    {/* v23.180 ① — 슬림 띠(05h)는 4자 이상 상태 문구를 짧게('구름 조금'→'구름' · '대체로 맑음'→'맑음') 보여
+                        날씨→환율 여백 ≥8px · 말줄임 0을 지킨다. 전체 문구는 title·aria-label 에 그대로 둔다. */}
+                    {slimWeatherText(dataText(weather.text))}
                   </span>
                   {outOfForecastNote && (
                     /* v23.175 ④ — '4° · 예보 밖'이 기온과 한 덩어리로 붙어 읽히던 지적(Gemini: 03d 와 불일치):

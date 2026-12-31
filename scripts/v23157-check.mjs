@@ -1,5 +1,5 @@
 /**
- * v23.179 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 24탄(무료·웹).
+ * v23.180 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 24탄(무료·웹).
  *   ① 05h 새 오사카 일정(출발 D-20) + 랜드마크 1탭 직후 — 슬림 띠 '현재' 표기(travelbar-weather-now · 11px) · 한 줄 유지(cw=sw) · 지도 좌상단 해외 안내 칩 지구본(lucide-earth · plane 아님)
  *   ② 05 페이월 접힘 — '패스 복원 (정식 결제 후)' 힌트(11px) · 알약 68×32 · 메타 행 32px 유지 · 대화상자 509(390·360) · 가시 글자 < 400
  *   ③ 06a 마이(게스트 · 데모) — 데모 안내 '2 로그인은 데모에서 꺼져 있어요'(중복 숫자 '2단계' 0) · 1→2→3 순서 · 주 위계 data-backup-primary=save · 카드 bottom ≤ 844/800
@@ -126,10 +126,10 @@ try {
       });
       if (w === 390) await shot(p, '01-landmark-followup-390');
       record(
-        `①-${w} 05h 슬림 띠 '현재' + 상태 문구(v23.179 ③ 복원) + 지도 좌상단 칩 지구본 — compact=1 · tbar h ${F.tbarH} ≤ 40 · row '${F.rowText}' h ${F.rowH} ≤ 28 · cw=sw(${F.rowCW}/${F.rowSW}) · '현재' ${F.now?.fs}/${F.now?.color} · dest cw=sw(${F.destCW}/${F.destSW}) · 칩 지구본(lucide-earth · plane 아님) ${F.notice?.w}×${F.notice?.h} · 넘침 0`,
+        `①-${w} 05h 슬림 띠 '현재' + 상태 문구(v23.180 ③ 복원) + 지도 좌상단 칩 지구본 — compact=1 · tbar h ${F.tbarH} ≤ 40 · row '${F.rowText}' h ${F.rowH} ≤ 28 · cw=sw(${F.rowCW}/${F.rowSW}) · '현재' ${F.now?.fs}/${F.now?.color} · dest cw=sw(${F.destCW}/${F.destSW}) · 칩 지구본(lucide-earth · plane 아님) ${F.notice?.w}×${F.notice?.h} · 넘침 0`,
         F.compact === '1' && (F.tbarH ?? 999) <= 40 && (F.rowH ?? 999) <= 28 && F.rowCW === F.rowSW && F.destCW === F.destSW &&
           (F.now?.text === '현재' || F.now?.text === '예보 밖') && F.now?.fs === '12px' && F.now?.color === 'rgb(95, 107, 122)' && /현재|예보 밖/.test(F.rowText) && /°/.test(F.rowText) &&
-          /* v23.179 ③ — 42탄에서 숨겼던 상태 문구('흐림' 등)를 다시 표시한다(말줄임 0 · 전문은 title). */
+          /* v23.180 ③ — 42탄에서 숨겼던 상태 문구('흐림' 등)를 다시 표시한다(말줄임 0 · 전문은 title). */
           F.wtext?.display !== 'none' && Boolean(F.wtext?.text) && (F.wtext?.sw ?? 999) <= (F.wtext?.cw ?? 0) &&
           /lucide-earth/.test(F.notice?.iconClass ?? '') && !/plane/.test(F.notice?.iconClass ?? '') && /해외 일정/.test(F.notice?.text ?? '') && F.scrollW <= w,
         `compact=${F.compact} tbar=${F.tbarH} row="${F.rowText}" rowH=${F.rowH} cw/sw=${F.rowCW}/${F.rowSW} dest="${F.destText}" cw/sw=${F.destCW}/${F.destSW} wtext=${JSON.stringify(F.wtext)} now=${JSON.stringify(F.now)} notice=${F.notice?.iconClass}/${F.notice?.w}×${F.notice?.h} scrollW=${F.scrollW}`,
@@ -258,7 +258,7 @@ try {
     });
     await shot(p, '04-guest-save-sheet-badges-390');
     record(
-      `④-390 05 게스트 저장 시트(백업 확인 · v23.179 02) — 경로 줄 배지 0(아이콘 두 줄) · 버튼 배지 백업 ${S?.backup?.badges}/구글 ${S?.google?.badges ?? 0} = 0 · 단계 칩 토큰만 ${S?.slash}회 · 주 버튼 '${S?.backup?.text}' · 단계 칩 '${S?.steps?.text}' · h ${S?.dlgH} ≤ 743 · 스크롤 0`,
+      `④-390 05 게스트 저장 시트(백업 확인 · v23.180 02) — 경로 줄 배지 0(아이콘 두 줄) · 버튼 배지 백업 ${S?.backup?.badges}/구글 ${S?.google?.badges ?? 0} = 0 · 단계 칩 토큰만 ${S?.slash}회 · 주 버튼 '${S?.backup?.text}' · 단계 칩 '${S?.steps?.text}' · h ${S?.dlgH} ≤ 743 · 스크롤 0`,
       Boolean(S) && S.path?.badges === 0 && /^다운로드 › moaplan-backup-날짜\.json 마이 › '백업 파일에서 복원'$/.test(S.path?.text ?? '') &&
         S.backup?.badges === 0 && (S.google?.badges ?? 0) === 0 && S.slash === 0 && S.backup?.text === '백업 파일 다시 저장' &&
         /1 백업 파일 저장됨/.test(S.steps?.text ?? '') && /2 로그인 → 3단계 3 복원/.test(S.steps?.text ?? '') &&
@@ -346,7 +346,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`⑦ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.179' && PKG_TAG === 'v23.179' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑦ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.180' && PKG_TAG === 'v23.180' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 
@@ -359,5 +359,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.179 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.180 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

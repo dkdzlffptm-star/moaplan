@@ -210,7 +210,7 @@ try {
       record(
         `② ${w}px — 펼친 배지 4개가 한 줄(h=${opened?.h})에 들어가고 문구가 짧아졌다`,
         Boolean(opened) && opened.h <= 24 && opened.oneRow === true && opened.scrollW <= w &&
-          /지도 · (OSM|구글|Google|카카오|Kakao)/.test(opened.text) /* v23.179 계약 갱신 — v23.128 ⑤ 에서 지도 출처 배지를 '구글'·'카카오' 한글로 줄였다(구글 지도가 실제로 뜨면 '지도 · 구글'). */ && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && !/근거 더 보기/.test(opened.text),
+          /지도 · (OSM|구글|Google|카카오|Kakao)/.test(opened.text) /* v23.180 계약 갱신 — v23.128 ⑤ 에서 지도 출처 배지를 '구글'·'카카오' 한글로 줄였다(구글 지도가 실제로 뜨면 '지도 · 구글'). */ && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && !/근거 더 보기/.test(opened.text),
         opened ? `h=${opened.h} 한줄=${opened.oneRow} · "${opened.text}"` : '없음',
       );
     } else {
