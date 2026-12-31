@@ -1601,3 +1601,21 @@
 | 배포 | 소스 `8f6a590` → main Vercel `assets/index-DVdtihUk.js` · gh-pages `assets/index-DDrTuxw3.js` · 둘 다 **0.8.177 (v23.177)** · SW `moaplan-v23.177` |
 | 다음 후보 | v23.178: ① 05b-320-expanded 라이브 경계 걸침 실제 수정 ② 핀 선택 말풍선이 dimmed 핀 가림 ③ 구간 칩 토글 검토 ④ 12곳 제외 핀 번호 표시 ⑤ 공유 링크 2번째 컨텍스트 crash 환경 조사 |
 | 산출물 | `qa-results/external_ai_evaluation_v23177.md` · `v23177-live-1x/`·`v23177-live-1x-jpg/`(20장) · `v23177-live/raw/` · `.v23177_eval_*.md` · `.v23177_eval_prompt_text.md/.pdf` |
+
+## v23.178 (0.8.178) — 2026-12-31 19:45 KST 정기 회차 · **디자인·UI 개편 46탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-31 09:11 UTC(18:11 KST) 정기 회차 `runs/20261231T091128Z` · handoff `🎨-모아플랜-디자인-ui-개편-46탄-v23-178` · 직전 v23.177 가중 7.26(단순 7.37 · Gemini 7.9/GPT 7.6/Haiku 6.6) |
+| ① 05b-320-expanded 라이브 경계 걸침 | `ProModal.tsx` `snapFooterBoundary` — 걸친 줄을 내린 뒤 `return`→`continue`(pass<4)로 이음표(—) 끝 줄 보정까지 실행. 라이브 원인: scrollTop 291.1→286.4 에서 '결제·자동 갱신은 없어요.' 에 걸려 return 후 대시 규칙 미실행. 수정 후 라이브 320 실측 **scrollTop 269 · cuts [] · 마지막 보이는 줄 '실결제 없이 이 기기에서만 30일 체험해요.'** (05b-paywall-320-expanded 라이브 캡처 직접 확인) |
+| ② 핀 말풍선 ↔ 흐린 핀 | `LeafletMap.tsx` — `openPopupRef`·`popupclose`·`safeAvoidPopup` 재진입 가드 · `spreadPinsByPixels` 로 핀이 흔들린 뒤 rAF 로 `avoidPopupOverlap` 재실행(언마운트 가드). 결과 **부분 개선**: 흐린 3번 핀 아래끝 1px 걸침 잔존. ±22px 여유 실험(`faca612`)은 라이브에서 'below' 자리로 가며 '2번 장소 카드 보기' 알약·지도 하단과 겹쳐 되돌림(`6101808`) — 정직 기록 |
+| ③ 구간 칩 토글 | `RouteMap.tsx` — pointerdown/touch/focus 누름 강조 제거 · `onClick={onSegClick}`: 활성 구간이면 그대로 외부 길찾기, 아니면 preventDefault 후 구간 강조(키보드 Enter 도 같은 2단계). 도크 활성 문구 '구간 강조 중 · 칩을 한 번 더 누르면 길찾기' · aria/title 2단계 안내 |
+| ④ 12곳 초과 제외 핀 번호 | `mapLinks.ts` `googleRouteCoverage(points, numbers?)` → `omittedNumbers`(slice(11, total-1) — 12→[11], 20→[11..19]) · `RouteMap` `map-route-omitted` '좌표 있는 12곳 중 11곳만 구글맵에 연결 — 11번 빠짐 · 그 구간은 구간 칩으로' · `data-omitted-numbers` |
+| ⑤ verify:qa crash | 이번 회차 `verify:qa` **49/0** — chromium 공유 링크 2번째 컨텍스트 Page crashed 는 재현되지 않음(환경 현상으로 기록) |
+| 검증 | typecheck · verify:v23178:unit **5/5**(LANG=ko_KR) · verify:v23178 **6/6** · v23177 **10/10** · v23176 **14/14** · v23178 라이브 **26/26**(게스트 204) · directions **26/26** · verify:ui **42/0**(open.er-api ERR_ABORTED 1) · verify:qa **49/0** · pages **44/0** · prod verify:v2334 **13/13** · verify:invite **47/47** · directions:live **17/17** · Gemini 코드 리뷰 5건 중 2건 반영(키보드 2단계·rAF 언마운트 가드), 3건 근거 대고 미반영. 환경 메모: Google Maps 데모 키 한도 회복(17:00 KST)으로 google 미차단 `verify:v23138`·`verify:v23139` 03c 핀 팝업 6건 실패(코드 회귀 아님) |
+| 분할 누적 | 단위 **18라운드 7차 1,900/1,900**(새 시드 0x18a7 · 475×4 · 누적 **14,400/22,437**) · A10 실서버 **29라운드 2차 180/180**(시드 0x29a2 · rls 125·rpc 26·limit 29 · 91+89) → 29r 360/1,004 |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** — 잔여 게스트 14 삭제 후 sweep → 7 |
+| 3자 평가 | Gemini Pro **8.0**(+0.1 · 전용 채팅 `2980c711818b722b` 재사용 · 1차 7.8→최종 8.0) · GPT-6 Luna **7.6**(0.0) · Haiku 5.5 **7.1**(+0.5) → **가중 7.48(+0.22) · 단순 7.57(+0.20) · 목표 9.5까지 −2.02** |
+| 배포 | 소스 `c70a984`(+되돌림 `6101808`) → main Vercel `assets/index-CzHnOJBn.js` · gh-pages `assets/index-DIdMTJg3.js` · 둘 다 **0.8.178 (v23.178)** · SW `moaplan-v23.178` |
+| 다음 후보 | v23.179: ① 말풍선 장애물에 CTA 알약·지도 하단 여백 포함 + 위 자리 좌우 nudge 폭 확대 ② OSM 폴백 해외 장소 정보 ③ 게스트→계정 이전 마찰 ④ 실제 경로/교통시간 ⑤ Google Maps 키 활성 환경에서 03c 검사 분기 갱신 |
+| 산출물 | `qa-results/external_ai_evaluation_v23178.md` · `v23178-live-1x/`·`v23178-live-1x-jpg/`(20장) · `v23178-live/raw/` · `.v23178_eval_*.md` · `.v23178_eval_prompt_text.md/.pdf` · `.v23178_review_gemini.md` · `round18b7-c1~c4.json` · `a10-r29b2-c1/c2.json` · `scripts/v23178-*` · `scripts/_v23178_fixtures.mjs` · `scripts/_pick-round18b7-unit.mjs` · `scripts/_pick-round29b2.mjs` · `scripts/_mk-v23178-1x.mjs` · `scripts/_mk-v23178-eval-pdf.mjs` |

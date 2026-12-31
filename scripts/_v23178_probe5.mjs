@@ -28,15 +28,6 @@ try {
   const tab = p.getByTestId('plan-subtab-map');
   if (await tab.count()) { await tab.click().catch(() => undefined); await p.waitForTimeout(1300); }
   for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('route-map-title').count()) break; await p.waitForTimeout(400); }
-  for (let i = 0; i < 12; i += 1) { if (await p.getByTestId('route-map-title').count()) break; await p.evaluate(() => window.scrollBy(0, 320)); await p.waitForTimeout(300); }
-  for (const [w, h] of [[390, 844], [360, 800]]) {
-    await p.setViewportSize({ width: w, height: h });
-    await p.waitForTimeout(450);
-    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await p.waitForTimeout(700);
-  }
-  await p.setViewportSize({ width: 390, height: 844 });
-  await p.waitForTimeout(400);
   await p.locator('[data-testid="route-map-seg"]').first().scrollIntoViewIfNeeded().catch(() => undefined);
   await p.waitForTimeout(600);
   await p.locator('.mp-pin').nth(1).click({ force: true }).catch(() => undefined);
