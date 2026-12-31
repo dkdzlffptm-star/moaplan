@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.176', BUILD_TAG);
-  ok(pkg.version === '0.8.176', pkg.version);
+  ok(BUILD_TAG === 'v23.177', BUILD_TAG);
+  ok(pkg.version === '0.8.177', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -99,7 +99,7 @@ check("④ 지도 카드 — '대중교통·운전은 미계산' 한 줄 + 폴�
   const at = rm.indexOf('data-testid="map-transit-limit"');
   ok(at > 0, 'map-transit-limit 줄이 없다');
   const block = rm.slice(at - 200, at + 700);
-  ok(/대중교통·운전은 미계산/.test(block), '수단별 시간을 계산하지 않는다는 문구가 없다');
+  ok(/실제 경로 아님/.test(block), '추정이 실제 경로가 아니라는 문구가 없다');
   ok(/구간 탭 시 외부 지도 길찾기/.test(block), '외부 지도 앱 버튼의 역할을 먼저 말하지 않는다');
   ok(!/fetch\(|apiKey|key=/.test(block), '무료 범위를 넘는 외부 호출이 붙었다');
   ok(rm.includes('data-testid="map-meta-head"') && at > rm.indexOf('data-testid="map-meta-head"'), '한계 줄이 메타 토글 아래 늘 보이는 자리에 없다');
@@ -111,7 +111,7 @@ check("④ 지도 카드 — '대중교통·운전은 미계산' 한 줄 + 폴�
   /* v23.75 ② — 폴백 카드를 컴팩트하게: 고지 한 줄(py-1 · 11.5px) + 32px 동선 버튼. */
   ok(/px-2 py-0\.5/.test(notice) && /gap-1\b/.test(notice), '폴백 안내 카드 여백·크기가 컴팩트 계약과 다르다');
   ok(/data-testid="map-route-fallback-why"/.test(notice), '기존 sr-only 이유가 사라졌다');
-  /* v23.176 ① 계약 갱신 — 해외 풀폭 map-google-route 제거, 동선 전체 길찾기는 도크 알약(map-external-directions) 하나. */
+  /* v23.177 ① 계약 갱신 — 해외 풀폭 map-google-route 제거, 동선 전체 길찾기는 도크 알약(map-external-directions) 하나. */
   ok(!/data-testid="map-google-route"/.test(rm) && /data-testid="map-external-directions"/.test(rm), '동선 길찾기 진입(도크 알약)이 사라졌다');
   return '구간→외부 앱 길찾기 · 대중교통·운전 시간 미계산 · 폴백 카드 여백·title';
 });

@@ -1725,10 +1725,10 @@ HANDLERS['geo.gap'] = (c) => {
         const shownKm = km < 1 ? km : Math.round(km * 10) / 10;
         if (km < 0.12) f.add(label.includes(en ? 'a short walk' : '걸어서 바로'), '짧은 도보', label);
         else if (shownKm <= 1.5) f.add(new RegExp(en ? '~\\d+–\\d+ min walk in the city' : '도심 도보 약 \\d+~\\d+분').test(label), '도심 도보 범위', label);
-        else if (km < 8) f.add(new RegExp(en ? '~\\d+ min drive' : '차로 약 \\d+분').test(label), '차로', label);
-        else if (km < 30) f.add(new RegExp(en ? '~\\d+ min transit' : '대중교통 약 \\d+분').test(label), '대중교통', label);
+        else if (km < 8) f.add(new RegExp(en ? '~\\d+ min car' : '차로 환산 약 \\d+분').test(label), '차로', label);
+        else if (km < 30) f.add(new RegExp(en ? '~\\d+ min transit' : '대중교통 환산 약 \\d+분').test(label), '대중교통', label);
         else if (km >= 100) f.add(label.includes(en ? 'long-distance' : '장거리 이동'), '장거리', label);
-        else f.add(new RegExp(en ? '~\\d+ min drive' : '차로 약 \\d+분').test(label), '장거리 차로', label);
+        else f.add(new RegExp(en ? '~\\d+ min car' : '차로 환산 약 \\d+분').test(label), '장거리 차로', label);
       }
     }
   } finally {

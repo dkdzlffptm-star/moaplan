@@ -414,7 +414,7 @@ export function TravelBar({
         {/* v23.176 ② — Q3: 선택한 Day 가 16일 예보 범위 밖이면 왜 '예보 밖'인지·언제부터 열리는지 한 줄로 알린다(03d). */}
         {outOfForecastNote && (
           <p
-            className="mt-1 px-1 text-[12px] leading-snug text-ink-soft"
+            className="mt-1.5 px-1 pb-0.5 text-[12px] leading-snug text-ink-soft"
             data-testid="travelbar-forecast-range-note"
           >
             {tr(
@@ -426,7 +426,8 @@ export function TravelBar({
         </div>
       </div>
       ) : (
-          <div className="mx-4 mb-1 flex items-center overflow-hidden rounded-[14px] border border-[#E9EDF2] bg-white px-2 py-1 shadow-card"
+          /* v23.177 ⑤ — '예보 밖' 알약 좌우 여백을 px-0.5→px-1 로 넓히고, 360 한 줄 여유를 카드 좌우 패딩 px-2→px-1.5 에서 만든다. */
+          <div className="mx-4 mb-1 flex items-center overflow-hidden rounded-[14px] border border-[#E9EDF2] bg-white px-1.5 py-1 shadow-card"
           data-testid="travelbar"
           data-compact="1"
         >
@@ -501,7 +502,7 @@ export function TravelBar({
                        v23.175 ③ — #F2F5F9 바탕이 흰 카드에 묻혀 평문처럼 보이던 지적(Gemini: 대비 옅음) →
                        바탕을 한 단계 진한 푸른 회색(#E1E9F3)으로, 글자를 #334155 로 올리고 옅은 테두리 링을 더한다(대비 8:1 이상). */
                     <span
-                      className="shrink-0 whitespace-nowrap rounded-full bg-[#E1E9F3] px-0.5 py-[1px] text-[12px] font-bold leading-tight text-[#334155] ring-1 ring-inset ring-[#C2D1E3] max-[340px]:hidden"
+                      className="shrink-0 whitespace-nowrap rounded-full bg-[#E1E9F3] px-1 py-[1px] text-[12px] font-bold leading-tight text-[#334155] ring-1 ring-inset ring-[#C2D1E3] max-[340px]:hidden"
                       data-testid="travelbar-weather-out"
                       title={tr('선택한 날짜가 16일 예보 범위 밖이라 지금 이곳 날씨를 보여 줘요', 'That date is beyond the 16-day forecast — showing current weather here')}
                     >

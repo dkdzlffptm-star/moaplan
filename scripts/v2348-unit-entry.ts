@@ -60,7 +60,7 @@ check('① 버전·서비스워커 표기 일치(0.8.48 / v23.48 · 세 곳)', (
 check('② 거리 문구는 v23.30 계약 그대로 — 직선·도심 도보 범위, 공항은 이동 수단', () => {
   ok(distanceLabel(0.453) === '직선 약 450m · 도심 도보 약 7~8분', distanceLabel(0.453));
   ok(distanceLabel(0.08) === '직선 약 80m · 걸어서 바로', distanceLabel(0.08));
-  ok(/직선 약 .* 차로 약 \d+분/.test(distanceLabel(3.2)), distanceLabel(3.2));
+  ok(/직선 약 .* 차로 환산 약 \d+분/.test(distanceLabel(3.2)), distanceLabel(3.2));
   const air = routeGapLabel(34.9, '간사이 국제공항 도착', '난바 호텔 체크인');
   ok(/^직선 약 34\.9km · 공항 ↔ 시내 이동$/.test(air), air);
   ok(/항공편 이동/.test(routeGapLabel(800, '인천공항', '간사이공항')), '공항↔공항 문구');

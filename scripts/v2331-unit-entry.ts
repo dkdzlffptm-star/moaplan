@@ -240,7 +240,7 @@ function main() {
     ok(src.includes('y > 180') && src.includes('y < 120'), '히스테리시스 문턱 없음');
     ok(src.includes('requestAnimationFrame(measure)'), 'rAF 스로틀 없음');
     ok(src.includes('data-testid="plan-travelbar-wrap"') && src.includes('data-compact={compactTop'), '접힘 래퍼 없음');
-    ok(/compactTop \? 'max-h-0 overflow-hidden pt-0 opacity-0' : 'max-h-24 pt-2 opacity-100'/.test(src), '접힘 클래스 없음');
+    ok(/compactTop \? 'max-h-0 overflow-hidden pt-0 opacity-0' : 'max-h-36 pt-2 opacity-100'/.test(src), '접힘 클래스 없음');
     ok(src.includes('const liveOn = membersReady ? showLive : false;'), '배지 상태 고정 없음');
     ok(!src.includes('bg-rose-50 text-rose-600'), '빨간 배지 잔존');
     ok(src.includes("liveOn ? 'border-brand/30 bg-brand-50 text-brand-700'"), '켜짐 색이 브랜드색이 아님');

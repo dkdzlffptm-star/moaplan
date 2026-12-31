@@ -155,7 +155,7 @@ try {
   // ---------- 3. 구간 표기 ----------
   const gaps = await page.getByTestId('route-gap').allInnerTexts().catch(() => []);
   const gapText = gaps.join(' / ');
-  const bogus = /대중교통 약 [0-9]{3,}분/.test(gapText);
+  const bogus = /대중교통 환산 약 [0-9]{3,}분/.test(gapText);
   rec('3a 구간에 비현실적인 시간(대중교통 1000분+) 없음', !bogus, gapText.slice(0, 160));
   const depArrSameFlight = await page.evaluate(() => {
     const gaps = Array.from(document.querySelectorAll('[data-testid="route-gap"]'));

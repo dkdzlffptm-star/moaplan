@@ -164,7 +164,7 @@ function main() {
     ok(distanceLabel(0.453) === '직선 약 450m · 도심 도보 약 7~8분', distanceLabel(0.453));
     ok(/도심 도보 약 \d+~\d+분/.test(distanceLabel(0.453)), '도보 시간이 범위가 아니다');
     ok(distanceLabel(0.005) === '직선 약 5m · 걸어서 바로', distanceLabel(0.005));
-    ok(distanceLabel(2.4) === '직선 약 2.4km · 차로 약 8분', distanceLabel(2.4));
+    ok(distanceLabel(2.4) === '직선 약 2.4km · 차로 환산 약 8분', distanceLabel(2.4));
     ok(distanceLabel(150) === '직선 약 150.0km · 장거리 이동', distanceLabel(150));
     ok(distanceLabel(0) === '바로 인접', distanceLabel(0));
     return `${distanceLabel(0.453)} / ${distanceLabel(2.4)}`;

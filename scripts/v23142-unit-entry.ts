@@ -92,7 +92,7 @@ check("② 구간 칩 가로 스크롤 발견성(RouteMap) — 오른쪽 페이�
   ok(/el\.scrollBy\(\{ left: Math\.round\(el\.clientWidth \* 0\.7\), behavior: 'smooth' \}\)/.test(rm), '힌트를 누르면 70% 넘기는 동작이 없다');
   const wrapAt = rm.indexOf('data-testid="route-map-segments-wrap"');
   ok(wrapAt > 0, 'route-map-segments-wrap 이 없다');
-  const wrap = rm.slice(wrapAt, wrapAt + 4500);
+  const wrap = rm.slice(wrapAt, wrapAt + 6500);
   ok(/ref=\{segsRef\}/.test(wrap) && /data-seg-more=\{segMore \? 'true' : 'false'\}/.test(wrap), '구간 줄 ref/data-seg-more 가 없다');
   ok(/flex snap-x snap-proximity gap-1\.5 overflow-x-auto overscroll-x-contain border-t border-\[#F2F4F6\] px-3 py-2/.test(wrap), '구간 줄 클래스가 바뀌었다(행 45px 계약)');
   ok(/data-testid="route-map-segments-fade"/.test(wrap) && /data-visible=\{segMore \? 'true' : 'false'\}/.test(wrap) && /pointer-events-none absolute inset-y-0 right-0 w-16/.test(wrap) && /bg-gradient-to-l from-white/.test(wrap), '오른쪽 페이드 마스크가 아니다');
@@ -152,8 +152,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.176$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.176', pkg.version);
+  ok(/^v23\.177$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.177', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23142:unit') && scripts.includes('verify:v23142') && scripts.includes('v23142-live-shots'), 'v23142 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23142:unit'].includes('v23142-unit-entry.ts'), 'unit 엔트리가 다르다');

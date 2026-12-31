@@ -465,6 +465,40 @@ body.modal-open {
   font-size: 14px;
 }
 
+/*
+ * v23.177 ① — 지도 핀 ↔ 타임라인 카드 양방향 선택.
+ * 선택한 핀은 굵은 파란 테 반지로 도드라지게, 구간 칩을 누르는 동안에는 그 구간의 두 핀을 강조하고,
+ * 선택된 핀이 있을 때 나머지 핀은 톤을 낮춰 시선을 한 곳으로 모은다.
+ */
+.mp-pin {
+  transition: opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.mp-pin--dimmed {
+  opacity: 0.36;
+  filter: grayscale(0.35);
+}
+.mp-pin--selected {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 5.5px #1d6ae5, 0 5px 14px rgba(17, 24, 39, 0.35);
+}
+.mp-pin--leg {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px rgba(29, 106, 229, 0.75), 0 3px 9px rgba(17, 24, 39, 0.3);
+}
+
+/* v23.177 ① — 핀에서 '카드 보기'를 타고 온 타임라인 카드의 1.5초 하이라이트 링 */
+.card-highlight {
+  animation: card-highlight-in 0.25s ease-out;
+}
+@keyframes card-highlight-in {
+  from {
+    box-shadow: 0 0 0 6px rgba(49, 134, 255, 0.28);
+  }
+  to {
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+  }
+}
+
 /* 지도 높이 조절 핸들 — 손가락 드래그가 페이지 스크롤로 새지 않게 */
 .map-resize-handle {
   touch-action: none;

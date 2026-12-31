@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import { MAP_MAX_ZOOM, TILE_SOURCES } from '../../lib/mapTiles';
 import { spreadScreenOverlaps } from '../../lib/pinSpread';
 import { useTranslate } from '../../lib/i18n';
+import { pinVisualState, type PinVisualState } from '../../lib/mapSelection';
 
 /**
  * 실제 도로·강·지명이 보이는 Leaflet 지도.
@@ -37,7 +38,7 @@ function esc(text: string): string {
   );
 }
 
-function pinHtml(marker: MapMarker): string {
+function pinHtml(marker: MapMarker, state: PinVisualState = 'normal'): string {
   const tone = marker.tone ?? 'brand';
   const inner =
     typeof marker.index === 'number'
@@ -45,7 +46,8 @@ function pinHtml(marker: MapMarker): string {
       : marker.label
         ? esc(marker.label.trim().slice(0, 2))
         : '';
-  return `<div class="mp-pin mp-pin--${tone}"><span>${inner}</span></div>`;
+  /* v23.177 ① — 선택·구간 강조·비선택 톤 낮춤은 세 어댑터가 같은 상태 이름을 쓴다. */
+  return `<div class="mp-pin mp-pin--${tone} mp-pin--${state}" data-pin-state="${state}" data-pin-id="${esc(marker.id)}"><span>${inner}</span></div>`;
 }
 
 export interface MapPlacePick {
@@ -75,8 +77,15 @@ export interface LeafletMapProps {
    * v23.132 ① — 지도 위 번호 핀을 눌렀을 때(팝업이 열리는 순간).
    * 일정 동선 지도(RouteMap)가 이 신호로 펼쳐 둔 '지도 안내'를 자동으로 접는다 —
    * 핀을 누른 사람은 지금 지도를 보고 있으므로 설명 UI가 그 위를 차지하지 않게.
+   * v23.177 ① — 누른 핀의 장소 id 를 넘겨 타임라인 카드 선택으로 이어지게 한다(3어댑터 동일 시그니처).
    */
-  onMarkerClick?: () => void;
+  onMarkerClick?: (id: string) => void;
+  /** v23.177 ① — 선택한 핀 id(강조) — 나머지 핀은 톤을 낮춘다. */
+  selectedMarkerId?: string | null;
+  /** v23.177 ① — 구간 칩을 누르고 있는 동안 강조할 두 핀 id. */
+  highlightMarkerIds?: string[];
+  /** v23.177 ① — 같은 때 강조할 구간선(두 좌표). */
+  highlightLeg?: { from: { lat: number; lng: number }; to: { lat: number; lng: number } } | null;
   interactive?: boolean;
   /** 드래그·핀치 줌 허용 여부. false면 페이지 스크롤이 지도에 갇히지 않는다. */
   draggable?: boolean;
@@ -106,6 +115,9 @@ export function LeafletMap({
   onPick,
   onMove,
   onMarkerClick,
+  selectedMarkerId = null,
+  highlightMarkerIds,
+  highlightLeg = null,
   interactive = true,
   draggable,
   fit = 'markers',
@@ -126,6 +138,9 @@ export function LeafletMap({
   const moveRef = useRef(onMove);
   const markerClickRef = useRef(onMarkerClick);
   markerClickRef.current = onMarkerClick;
+  /** v23.177 ① — 핀 흔들기(spreadPinsByPixels)가 다시 그릴 때도 최신 선택·구간 강조를 적용한다. */
+  const markerStateRef = useRef<{ selected: string | null; highlight: string[] }>({ selected: null, highlight: [] });
+  const legLayerRef = useRef<L.LayerGroup | null>(null);
   /** 지도 생성 effect(1회) 안에서도 최신 언어의 tr 을 쓸 수 있게. */
   const trRef = useRef(tr);
   trRef.current = tr;
@@ -210,7 +225,7 @@ export function LeafletMap({
       entry.marker.setIcon(
         L.divIcon({
           className: 'mp-pin-wrap',
-          html: pinHtml(entry.data),
+          html: pinHtml(entry.data, pinVisualState(entry.data.id, markerStateRef.current.selected, markerStateRef.current.highlight)),
           /* 상자 36px(터치) · 원 30px(보임) — 앵커는 상자 중심(v23.41) */
           iconSize: [36, 36],
           iconAnchor: [18 - dx, 18 - dy],
@@ -417,6 +432,7 @@ export function LeafletMap({
 
     markerLayerRef.current = L.layerGroup().addTo(map);
     routeLayerRef.current = L.layerGroup().addTo(map);
+    legLayerRef.current = L.layerGroup().addTo(map);
 
     map.on('click', (event: L.LeafletMouseEvent) => {
       pickRef.current?.(event.latlng.lat, event.latlng.lng);
@@ -485,16 +501,19 @@ export function LeafletMap({
       mapRef.current = null;
       markerLayerRef.current = null;
       routeLayerRef.current = null;
+      legLayerRef.current = null;
       tileLayerRef.current = null;
     };
     // center/zoom 은 최초 1회만 사용한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 핀·동선 다시 그리기
-  const markerKey = JSON.stringify(
-    markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.sub, m.tone, m.offset]),
-  );
+  // 핀·동선 다시 그리기 — v23.177: 선택·구간 강조는 레이어를 다시 그리지 않고 핀 DOM 만 바꿔
+  // 핀 클릭으로 열린 말풍선(팝업)이 사라지지 않게 한다(markerKey 에 선택 상태를 넣으면 clearLayers 가 팝업을 닫는다).
+  const markerKey = JSON.stringify(markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.sub, m.tone, m.offset]));
+  const highlightKey = (highlightMarkerIds ?? []).join(',');
+  markerStateRef.current = { selected: selectedMarkerId, highlight: highlightMarkerIds ?? [] };
+  const legKey = highlightLeg ? `${highlightLeg.from.lat},${highlightLeg.from.lng}>${highlightLeg.to.lat},${highlightLeg.to.lng}` : '';
   const routeKey = JSON.stringify(route.map((p) => [p.lat, p.lng]));
   const pickedKey = picked ? `${picked.lat.toFixed(5)},${picked.lng.toFixed(5)}` : '';
 
@@ -507,17 +526,18 @@ export function LeafletMap({
     markers.forEach((marker) => {
       // 겹친 핀은 아이콘 앵커를 그만큼 밀어 서로 가리지 않게 한다(v23.23).
       const [dx, dy] = marker.offset ?? [0, 0];
+      const state = pinVisualState(marker.id, markerStateRef.current.selected, markerStateRef.current.highlight);
       const icon = L.divIcon({
         className: 'mp-pin-wrap',
-        html: pinHtml(marker),
+        html: pinHtml(marker, state),
         /* 상자 36px(터치) · 원 30px(보임) — 앵커는 상자 중심(v23.41) */
         iconSize: [36, 36],
         iconAnchor: [18 - dx, 18 - dy],
         popupAnchor: [-dx, -18 - dy],
       });
-      const m = L.marker([marker.lat, marker.lng], { icon, title: marker.title ?? marker.label });
-      /* v23.132 ① — 핀 탭 신호(기본 동작인 팝업 열기는 그대로). */
-      m.on('click', () => markerClickRef.current?.());
+      const m = L.marker([marker.lat, marker.lng], { icon, title: marker.title ?? marker.label, zIndexOffset: state === 'selected' ? 400 : 0 });
+      /* v23.132 ① — 핀 탭 신호(기본 동작인 팝업 열기는 그대로). v23.177 — 장소 id 를 넘긴다. */
+      m.on('click', () => markerClickRef.current?.(marker.id));
       pinEntriesRef.current.push({ marker: m, data: marker, base: marker.offset ?? [0, 0], applied: marker.offset ? [0, 0] : null });
       if (marker.title || marker.sub) {
         m.bindPopup(
@@ -551,6 +571,14 @@ export function LeafletMap({
       applyingRef.current = true;
       if (points.length >= 2) {
         const bounds = L.latLngBounds(points);
+        /* v23.177 ⑤ — 지도가 하단 탭바 뒤로 일부 가려 보일 때(05h 랜드마크 직후 등) 맨 아래 핀이 탭바에 걸렸다.
+           가려진 높이만큼 아래 여백을 더해 핀을 탭바 위로 올린다(지도 전체가 화면 밖이면 적용하지 않는다). */
+        const hiddenBottom = (() => {
+          const r = map.getContainer().getBoundingClientRect();
+          const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
+          const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+          return r.top < navTop && r.bottom > navTop ? Math.min(120, Math.round(r.bottom - navTop)) : 0;
+        })();
         // 픽셀 여백으로 맞춘다 — 비율(0.18)만 주면 지도가 낮을 때(226px) 1번 핀 머리가 위/아래에서 잘렸다(v23.29).
         // 핀은 아래 중심이 기준이라 위로 약 30px 솟는다 → 위 36px, 아래 48px, 좌우 28px.
         map.fitBounds(bounds, {
@@ -559,10 +587,26 @@ export function LeafletMap({
           paddingTopLeft: [28, fitPaddingTop],
           /* v23.46 ③ — 오른쪽 +/− 확대 버튼(폭 44px)이 지도 위에 떠 있어, 핀을 오른쪽 56px 안으로 들인다.
              그러지 않으면 아래쪽 핀(특히 1번)이 확대 버튼 뒤로 들어가 눌리지 않는다(라이브 390×844 실측). */
-          paddingBottomRight: [56, 48],
+          paddingBottomRight: [56, 48 + hiddenBottom],
         });
       } else if (points.length === 1) {
-        map.setView(points[0], 15, { animate: false });
+        /* v23.177 ⑤ — 한 곳만 있을 때도 지도가 탭바 뒤로 가려 있으면 그만큼 위로 치워 핀이 탭바에 걸리지 않게 한다. */
+        const singleHidden = (() => {
+          const r = map.getContainer().getBoundingClientRect();
+          const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
+          const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+          return r.top < navTop && r.bottom > navTop ? Math.min(120, Math.round(r.bottom - navTop)) : 0;
+        })();
+        if (singleHidden > 0) {
+          map.fitBounds(L.latLngBounds([points[0], points[0]]), {
+            maxZoom: 15,
+            animate: false,
+            paddingTopLeft: [28, fitPaddingTop],
+            paddingBottomRight: [56, 48 + singleHidden],
+          });
+        } else {
+          map.setView(points[0], 15, { animate: false });
+        }
       }
       const c = map.getCenter();
       appliedViewRef.current = { lat: c.lat, lng: c.lng, zoom: map.getZoom() };
@@ -574,6 +618,37 @@ export function LeafletMap({
     // 꺼내 쓴 값만 의존성으로 쓴다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [markerKey, pickedKey, fit, resetTick]);
+
+  // v23.177 ① — 선택 핀 강조·비선택 톤 낮춤·구간 두 핀 강조를 기존 핀 DOM 에 바로 반영한다(팝업 유지).
+  useEffect(() => {
+    pinEntriesRef.current.forEach((entry) => {
+      const state = pinVisualState(entry.data.id, selectedMarkerId, highlightMarkerIds);
+      const pinEl = entry.marker.getElement()?.querySelector('.mp-pin') as HTMLElement | null;
+      if (pinEl) {
+        const tone = entry.data.tone ?? 'brand';
+        pinEl.className = `mp-pin mp-pin--${tone} mp-pin--${state}`;
+        pinEl.setAttribute('data-pin-state', state);
+      }
+      entry.marker.setZIndexOffset(state === 'selected' ? 400 : 0);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedMarkerId, highlightKey, markerKey]);
+
+  // v23.177 ① — 구간 칩을 누르고 있는 동안 그 구간선을 굵게 덧그린다(기본 동선은 그대로).
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = legLayerRef.current;
+    if (!map || !layer) return;
+    layer.clearLayers();
+    if (!highlightLeg) return;
+    const latlngs = [
+      [highlightLeg.from.lat, highlightLeg.from.lng] as [number, number],
+      [highlightLeg.to.lat, highlightLeg.to.lng] as [number, number],
+    ];
+    L.polyline(latlngs, { color: '#FFFFFF', weight: 10, opacity: 0.95, lineCap: 'round' }).addTo(layer);
+    L.polyline(latlngs, { color: '#1D6AE5', weight: 5, opacity: 1, lineCap: 'round' }).addTo(layer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [legKey, ready]);
 
   // 확대·이동이 끝나면 핀 간격을 다시 본다(축소하면 새로 겹치고, 확대하면 흔들었던 핀을 되돌린다).
   useEffect(() => {

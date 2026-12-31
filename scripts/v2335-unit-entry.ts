@@ -152,7 +152,7 @@ function main() {
     const far = distanceLabel(820);
     ok(near.includes('직선 약 450m'), `근거리: ${near}`);
     ok(/도심 도보 약 \d+~\d+분/.test(near), `근거리 도보 범위 없음: ${near}`);
-    ok(mid.includes('직선 약') && mid.includes('차로 약'), `중거리: ${mid}`);
+    ok(mid.includes('직선 약') && mid.includes('차로 환산 약'), `중거리: ${mid}`);
     ok(far.includes('장거리 이동'), `장거리: ${far}`);
     setLang('en');
     const nearEn = distanceLabel(0.45);

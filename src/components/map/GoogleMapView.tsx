@@ -5,6 +5,7 @@ import { offsetCoord } from '../../lib/pinSpread';
 import { useTranslate } from '../../lib/i18n';
 import type { LeafletMapProps, MapMarker } from './LeafletMap';
 import { MapOfflineNotice } from './MapOfflineNotice';
+import { pinVisualState } from '../../lib/mapSelection';
 
 /**
  * Google Maps JS API 지도 (VITE_GOOGLE_MAPS_API_KEY 가 설정된 경우에만 쓰인다).
@@ -86,6 +87,10 @@ export function GoogleMapView({
   onPick,
   onPlacePick,
   onMove,
+  onMarkerClick,
+  selectedMarkerId = null,
+  highlightMarkerIds,
+  highlightLeg = null,
   interactive = true,
   draggable,
   fit = 'markers',
@@ -101,6 +106,9 @@ export function GoogleMapView({
   const mapRef = useRef<GoogleMap | null>(null);
   const markerRefs = useRef<any[]>([]);
   const lineRef = useRef<any[]>([]);
+  const legRef = useRef<any[]>([]);
+  const markerClickRef = useRef(onMarkerClick);
+  markerClickRef.current = onMarkerClick;
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   /**
@@ -283,6 +291,8 @@ export function GoogleMapView({
       markerRefs.current = [];
       lineRef.current.forEach((line) => line.setMap?.(null));
       lineRef.current = [];
+      legRef.current.forEach((line) => line.setMap?.(null));
+      legRef.current = [];
       mapRef.current = null;
       window.__moaplanGoogleMap = undefined;
     };
@@ -305,8 +315,13 @@ export function GoogleMapView({
     });
   }, [canDrag, ready]);
 
-  // 핀·동선 다시 그리기
-  const markerKey = JSON.stringify(markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.tone, m.offset]));
+  // 핀·동선 다시 그리기 (v23.177 — 선택·구간 강조 상태가 바뀌면 핀을 다시 그린다)
+  const markerKey = JSON.stringify([
+    markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.tone, m.offset]),
+    selectedMarkerId ?? null,
+    highlightMarkerIds ?? [],
+  ]);
+  const legKey = highlightLeg ? `${highlightLeg.from.lat},${highlightLeg.from.lng}>${highlightLeg.to.lat},${highlightLeg.to.lng}` : '';
   const routeKey = JSON.stringify(route.map((p) => [p.lat, p.lng]));
   const pickedKey = picked ? `${picked.lat.toFixed(5)},${picked.lng.toFixed(5)}` : '';
 
@@ -321,6 +336,7 @@ export function GoogleMapView({
       const [posLat, posLng] = marker.offset
         ? offsetCoord([marker.lat, marker.lng], marker.offset, view.zoom)
         : [marker.lat, marker.lng];
+      const state = pinVisualState(marker.id, selectedMarkerId, highlightMarkerIds);
       const pin = new maps.Marker({
         map,
         position: { lat: posLat, lng: posLng },
@@ -328,22 +344,27 @@ export function GoogleMapView({
         label: text ? { text, color: '#FFFFFF', fontSize: '11px', fontWeight: '700' } : undefined,
         icon: {
           path: maps.SymbolPath.CIRCLE,
-          scale: 12,
+          scale: state === 'selected' ? 16 : state === 'leg' ? 15 : 12,
           fillColor: TONE_COLOR[marker.tone ?? 'brand'] ?? TONE_COLOR.brand,
-          fillOpacity: 1,
-          strokeColor: '#FFFFFF',
-          strokeWeight: 2,
+          fillOpacity: state === 'dimmed' ? 0.35 : 1,
+          strokeColor: state === 'selected' ? '#1D6AE5' : '#FFFFFF',
+          strokeWeight: state === 'selected' ? 3 : 2,
         },
-        zIndex: typeof marker.index === 'number' ? 1000 - marker.index : 900,
+        zIndex: state === 'selected' ? 1500 : typeof marker.index === 'number' ? 1000 - marker.index : 900,
       });
-      if (marker.title || marker.sub) {
-        const info = new maps.InfoWindow({
-          content: `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(
-            marker.title ?? '',
-          )}</strong>${marker.sub ? `<br/><span>${escapeHtml(marker.sub)}</span>` : ''}</div>`,
-        });
-        pin.addListener('click', () => info.open({ map, anchor: pin }));
-      }
+      const info =
+        marker.title || marker.sub
+          ? new maps.InfoWindow({
+              content: `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(
+                marker.title ?? '',
+              )}</strong>${marker.sub ? `<br/><span>${escapeHtml(marker.sub)}</span>` : ''}</div>`,
+            })
+          : null;
+      /* v23.177 ① — 핀 탭이 장소 id 를 올려 RouteMap 의 선택·카드 보기로 이어진다. */
+      pin.addListener('click', () => {
+        markerClickRef.current?.(marker.id);
+        info?.open({ map, anchor: pin });
+      });
       return pin;
     });
     if (picked) {
@@ -374,7 +395,15 @@ export function GoogleMapView({
         const bounds = new maps.LatLngBounds();
         points.forEach((p) => bounds.extend(p));
         // 핀 머리(아래 기준 약 30px 위)가 잘리지 않게 위·아래 여백을 다르게 준다(v23.29).
-        map.fitBounds(bounds, { top: fitPaddingTop, right: 56, bottom: 52, left: 28 });
+        /* v23.177 ⑤ — 지도가 하단 탭바 뒤로 일부 가려 보이면 그만큼 아래 여백을 더해 맨 아래 핀이 탭바에 걸리지 않게. */
+        const hiddenBottom = (() => {
+          const r = hostRef.current?.getBoundingClientRect();
+          if (!r) return 0;
+          const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
+          const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+          return r.top < navTop && r.bottom > navTop ? Math.min(120, Math.round(r.bottom - navTop)) : 0;
+        })();
+        map.fitBounds(bounds, { top: fitPaddingTop, right: 56, bottom: 52 + hiddenBottom, left: 28 });
       } else if (points.length === 1) {
         map.setCenter(points[0]);
         map.setZoom(15);
@@ -387,6 +416,25 @@ export function GoogleMapView({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [markerKey, pickedKey, ready, fit, resetTick, view.zoom]);
+
+  // v23.177 ① — 구간 칩을 누르고 있는 동안 그 구간선을 굵게 덧그린다.
+  useEffect(() => {
+    const maps = window.google?.maps;
+    const map = mapRef.current;
+    if (!maps || !map) return;
+    legRef.current.forEach((line) => line.setMap?.(null));
+    legRef.current = [];
+    if (!highlightLeg) return;
+    const path = [
+      { lat: highlightLeg.from.lat, lng: highlightLeg.from.lng },
+      { lat: highlightLeg.to.lat, lng: highlightLeg.to.lng },
+    ];
+    legRef.current = [
+      new maps.Polyline({ map, path, strokeColor: '#FFFFFF', strokeOpacity: 0.95, strokeWeight: 10 }),
+      new maps.Polyline({ map, path, strokeColor: '#1D6AE5', strokeOpacity: 1, strokeWeight: 5 }),
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [legKey, ready]);
 
   useEffect(() => {
     const maps = window.google?.maps;

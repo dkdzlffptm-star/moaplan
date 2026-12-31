@@ -1,5 +1,5 @@
 /**
- * v23.176 단위 검증 — 디자인·UI 개편 43탄 (무료·웹 범위 · 정기 회차).
+ * v23.177 단위 검증 — 디자인·UI 개편 43탄 (무료·웹 범위 · 정기 회차).
  *   ① 03 지도 360 — 자동 스크롤 상한(고정 헤더 아래로 카드 윗줄을 넘기지 않음 · LAYOUT.mapCardTopGap) ·
  *      ≤380 카드 세로 압축(헤더 py-1 · 컨트롤 pb-1/pt-0.5 · 높이조절 h-4 · 노트 py-0 · 폴백 mb-1 · 구간 py-1.5 · 액션바 pt-0.5) · main pb 64.
  *   ② 05b — 페이드 제거(구분선·흰 바탕) · 320 두 줄째 앞점(●) 숨김(• … → • … 중복 해소).
@@ -7,7 +7,7 @@
  *      03d 노트 알약 대비(#E5EDF6 · #3B4A5A) · 슬림 띠 시각 '현지' 낱말 → 시간만(aria-label 유지).
  *   ④ 03d 첫 일정 토스트 — 상단 알약(placement:'top' · hint:false) · 문구 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(중복 해소).
  *   ⑤ 05c — 견본 리포트 세로 압축(p-2.5 · py-0.5 행 · mt-1.5 · leading-snug) → 390 에서 스크롤 0.
- *   ⑥ 버전 0.8.176 (v23.176) · SW moaplan-v23.176 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑥ 버전 0.8.177 (v23.177) · SW moaplan-v23.177 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23175:unit
  */
@@ -71,7 +71,7 @@ check("③ 05h·03d — 상태 문구 복원 · '예보 밖' 알약 대비 상�
   const tb = code('src/components/plan/TravelBar.tsx');
   ok(!tb.includes("compactWeatherNow ? 'hidden' : ''"), '상태 문구 숨김 조건이 남았다');
   ok(tb.includes('className="min-w-0 truncate text-ink-soft"\n                    data-testid="travelbar-weather-text"'), '상태 문구 span 이 없다');
-  ok(tb.includes('rounded-full bg-[#E1E9F3] px-0.5 py-[1px] text-[12px] font-bold leading-tight text-[#334155] ring-1 ring-inset ring-[#C2D1E3] max-[340px]:hidden'), '05h 예보 밖 알약 대비 클래스가 다르다');
+  ok(tb.includes('rounded-full bg-[#E1E9F3] px-1 py-[1px] text-[12px] font-bold leading-tight text-[#334155] ring-1 ring-inset ring-[#C2D1E3] max-[340px]:hidden'), '05h 예보 밖 알약 대비 클래스가 다르다');
   ok(tb.includes('rounded-full bg-[#E5EDF6] px-2 py-1 text-[12px] font-semibold text-[#3B4A5A] ring-1 ring-inset ring-[#C9D6E6]'), '03d 예보 밖 노트 알약 대비 클래스가 다르다');
   ok(!tb.includes('bg-[#F2F5F9] px-0.5 py-[1px]'), '옛 옅은 예보 밖 알약이 남았다');
   ok(tb.includes('aria-label={`${tr(\'현지\', \'local\')} ${localTimeHHMM(planTz, clock)}`}'), '슬림 시각 aria-label 이 없다');
@@ -105,14 +105,14 @@ check('⑤ 05c 견본 리포트 — 세로 압축(p-2.5 · py-0.5 행 · mt-1.5 
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.176 (v23.176) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.177 (v23.177) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.176' && pkg.version === '0.8.176', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.177' && pkg.version === '0.8.177', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23175:unit'] === 'string', 'verify:v23175:unit 미등록');
   ok(typeof scripts['verify:v23175'] === 'string', 'verify:v23175 미등록');
@@ -122,5 +122,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.176 (v23.176) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.176 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.177 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

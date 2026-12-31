@@ -45,11 +45,11 @@ check("① 03c 지도 안내 닫힘 우선화 — closeGuide(metaOpen·badgeDeta
   ok(/const next = !locked;\s*setLocked\(next\);\s*(\/\*[^]*?\*\/\s*)?if \(!next\) closeGuide\(\);/.test(drag), "지도 조작(잠금 해제)에서 closeGuide 를 부르지 않는다");
   ok(!/setLocked\(\(prev\) => !prev\)/.test(rm), '옛 토글 핸들러가 남았다');
   /* 핀 탭 → MapView onMarkerClick */
-  ok(/onMarkerClick=\{closeGuide\}/.test(rm), 'MapView 에 onMarkerClick={closeGuide} 가 없다');
+  ok(/onMarkerClick=\{handleMarkerClick\}/.test(rm), 'MapView 에 onMarkerClick={handleMarkerClick} 가 없다');
   const lm = code('src/components/map/LeafletMap.tsx');
-  ok(/onMarkerClick\?: \(\) => void;/.test(lm), 'LeafletMapProps 에 onMarkerClick 이 없다');
+  ok(/onMarkerClick\?: \(id: string\) => void;/.test(lm), 'LeafletMapProps 에 onMarkerClick(id) 이 없다');
   ok(/markerClickRef\.current = onMarkerClick/.test(lm), 'onMarkerClick ref 최신화가 없다');
-  ok(/m\.on\('click', \(\) => markerClickRef\.current\?\.\(\)\)/.test(lm), '핀 클릭 핸들러가 없다');
+  ok(/m\.on\('click', \(\) => markerClickRef\.current\?\.\(marker\.id\)\)/.test(lm), '핀 클릭 핸들러가 없다');
   /* 팝업(기본 동작) 유지 — bindPopup 그대로 */
   ok(/m\.bindPopup\(/.test(lm), '핀 팝업(bindPopup)이 사라졌다');
   return '기본 접힘 유지 · closeGuide 3곳(지도 조작 해제 · 크게 보기 · 핀 탭 onMarkerClick) · 배지 근거도 함께 닫힘';
@@ -116,11 +116,11 @@ check('④ v23.132 라이브·1x 등록 — v23132-live 경로 · _mk-v23132-1x 
 check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.176' && BUILD_TAG === 'v23.176', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.177' && BUILD_TAG === 'v23.177', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.176', pkg.version);
+  ok(pkg.version === '0.8.177', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

@@ -53,26 +53,51 @@ const OPTIONS: PlanOption[] = [
 function snapFooterBoundary(dlg: HTMLElement) {
   const foot = dlg.querySelector('div.sticky[class*="-bottom-5"]') as HTMLElement | null;
   if (!foot) return;
-  const footTop = foot.getBoundingClientRect().top;
-  const walker = document.createTreeWalker(dlg, NodeFilter.SHOW_TEXT);
-  let node: Node | null = walker.nextNode();
-  while (node) {
-    const text = node.textContent ?? '';
-    const parent = node.parentElement;
-    if (text.trim() && parent && !foot.contains(parent)) {
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      for (const rect of Array.from(range.getClientRects())) {
-        if (rect.height > 0 && rect.top < footTop - 1 && rect.bottom > footTop + 1) {
-          const shift = footTop - rect.top;
-          if (shift > 0 && shift < 28) dlg.scrollTop = Math.max(0, dlg.scrollTop - shift);
-          range.detach?.();
-          return;
+  /* v23.177 ④ — 경계 줄을 올린 뒤 바로 위 줄이 '—' 같은 이음표로 끝나면 문장이 중간에서 끊겨 보인다
+     (05b-320-expanded '30일이 지나면 무료 플랜으로 돌아가요 —' 지적). 그 줄도 경계 아래로 내려
+     온전한 줄에서 멈추도록 최대 3번 보정한다. */
+  for (let pass = 0; pass < 3; pass += 1) {
+    const footTop = foot.getBoundingClientRect().top;
+    const lines: { top: number; bottom: number; text: string }[] = [];
+    const walker = document.createTreeWalker(dlg, NodeFilter.SHOW_TEXT);
+    let node: Node | null = walker.nextNode();
+    while (node) {
+      const text = node.textContent ?? '';
+      const parent = node.parentElement;
+      if (text.trim() && parent && !foot.contains(parent)) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of Array.from(range.getClientRects())) {
+          if (rect.height > 0 && rect.top < footTop - 1 && rect.bottom > footTop + 1) {
+            const shift = footTop - rect.top;
+            if (shift > 0 && shift < 28) dlg.scrollTop = Math.max(0, dlg.scrollTop - shift);
+            range.detach?.();
+            return;
+          }
         }
+        /* 글자 단위로 줄 조각을 묶어 각 줄의 글자를 얻는다(짧은 문장이라 비용이 작다). */
+        const byLine = new Map<number, { top: number; bottom: number; text: string }>();
+        for (let i = 0; i < text.length; i += 1) {
+          range.setStart(node as Text, i);
+          range.setEnd(node as Text, i + 1);
+          const r = range.getBoundingClientRect();
+          if (!r || r.height <= 0) continue;
+          const key = Math.round(r.top);
+          const line = byLine.get(key) ?? { top: r.top, bottom: r.bottom, text: '' };
+          line.text += text[i];
+          byLine.set(key, line);
+        }
+        range.detach?.();
+        byLine.forEach((line) => lines.push(line));
       }
-      range.detach?.();
+      node = walker.nextNode();
     }
-    node = walker.nextNode();
+    const visible = lines.filter((l) => l.bottom <= footTop + 1 && l.bottom > footTop - 80).sort((a, b) => a.bottom - b.bottom);
+    const last = visible[visible.length - 1];
+    if (!last || !/[—–\-·,]\s*$/.test(last.text.trim())) return;
+    const shift = footTop - last.top;
+    if (shift <= 0 || shift >= 40) return;
+    dlg.scrollTop = Math.max(0, dlg.scrollTop - shift);
   }
 }
 

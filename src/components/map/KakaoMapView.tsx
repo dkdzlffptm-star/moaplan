@@ -7,6 +7,7 @@ import { loadKakaoMaps } from '../../lib/kakaoMaps';
 import { MAP_MAX_ZOOM } from '../../lib/mapTiles';
 import type { LeafletMapProps, MapMarker } from './LeafletMap';
 import { MapOfflineNotice } from './MapOfflineNotice';
+import { pinVisualState } from '../../lib/mapSelection';
 
 /**
  * 카카오맵 JS SDK 지도 (VITE_KAKAO_MAPS_API_KEY 가 설정된 경우에만 쓰인다).
@@ -42,14 +43,23 @@ const TONE_BG: Record<string, string> = {
   memo: '#7C3AED',
 };
 
-function pinHtml(marker: MapMarker): string {
+function pinHtml(marker: MapMarker, state: 'selected' | 'leg' | 'dimmed' | 'normal' = 'normal'): string {
   const text =
     typeof marker.index === 'number' ? String(marker.index) : (marker.label ?? '').trim().slice(0, 2);
   const bg = TONE_BG[marker.tone ?? 'brand'] ?? TONE_BG.brand;
   // 같은 자리에 겹친 핀은 이 오버레이 내용만 픽셀만큼 옮겨 흩뿌린다(v23.23).
   const [dx, dy] = marker.offset ?? [0, 0];
   const shift = dx === 0 && dy === 0 ? '' : `transform:translate(${dx}px,${dy}px);`;
-  return `<div style="${shift}display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:9999px;background:${bg};border:2px solid #fff;color:#fff;font-size:10px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.35)">${text}</div>`;
+  /* v23.177 ① — 선택 핀 강조·구간 강조·비선택 톤 낮춤(Leaflet·Google 과 같은 상태 이름). */
+  const extra =
+    state === 'selected'
+      ? 'width:28px;height:28px;outline:3px solid #1D6AE5;outline-offset:2px;box-shadow:0 0 0 5px rgba(49,134,255,.25),0 2px 6px rgba(0,0,0,.4);font-size:12px;'
+      : state === 'leg'
+        ? 'width:26px;height:26px;outline:2px solid #1D6AE5;outline-offset:2px;font-size:11px;'
+        : state === 'dimmed'
+          ? 'opacity:.38;filter:grayscale(.25);'
+          : '';
+  return `<div data-pin-state="${state}" data-pin-id="${marker.id.replace(/[^a-zA-Z0-9_-]/g, '')}" style="${shift}display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:9999px;background:${bg};border:2px solid #fff;color:#fff;font-size:10px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer;${extra}">${text}</div>`;
 }
 
 export interface KakaoMapViewProps extends LeafletMapProps {
@@ -65,6 +75,10 @@ export function KakaoMapView({
   onPick,
   onPlacePick,
   onMove,
+  onMarkerClick,
+  selectedMarkerId = null,
+  highlightMarkerIds,
+  highlightLeg = null,
   interactive = true,
   draggable,
   fit = 'markers',
@@ -79,6 +93,9 @@ export function KakaoMapView({
   const mapRef = useRef<any>(null);
   const overlayRefs = useRef<any[]>([]);
   const lineRefs = useRef<any[]>([]);
+  const legRefs = useRef<any[]>([]);
+  const markerClickRef = useRef(onMarkerClick);
+  markerClickRef.current = onMarkerClick;
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   /** 지금 카카오 레벨(1~14). 확대·축소 버튼의 비활성 표시에 쓴다. */
@@ -169,6 +186,8 @@ export function KakaoMapView({
       overlayRefs.current = [];
       lineRefs.current.forEach((l) => l.setMap?.(null));
       lineRefs.current = [];
+      legRefs.current.forEach((l) => l.setMap?.(null));
+      legRefs.current = [];
       mapRef.current = null;
       window.__moaplanKakaoMap = undefined;
     };
@@ -176,7 +195,12 @@ export function KakaoMapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const markerKey = JSON.stringify(markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.tone, m.offset]));
+  const markerKey = JSON.stringify([
+    markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.tone, m.offset]),
+    selectedMarkerId ?? null,
+    highlightMarkerIds ?? [],
+  ]);
+  const legKey = highlightLeg ? `${highlightLeg.from.lat},${highlightLeg.from.lng}>${highlightLeg.to.lat},${highlightLeg.to.lng}` : '';
   const routeKey = JSON.stringify(route.map((p) => [p.lat, p.lng]));
   const pickedKey = picked ? `${picked.lat.toFixed(5)},${picked.lng.toFixed(5)}` : '';
 
@@ -190,11 +214,13 @@ export function KakaoMapView({
       const overlay = new kakao.maps.CustomOverlay({
         map,
         position: new kakao.maps.LatLng(marker.lat, marker.lng),
-        content: pinHtml(marker),
+        content: pinHtml(marker, pinVisualState(marker.id, selectedMarkerId, highlightMarkerIds)),
         yAnchor: 0.5,
         xAnchor: 0.5,
-        clickable: false,
+        clickable: true,
       });
+      /* v23.177 ① — 핀 탭이 장소 id 를 올려 RouteMap 의 선택·카드 보기로 이어진다. */
+      kakao.maps.event.addListener(overlay, 'click', () => markerClickRef.current?.(marker.id));
       return overlay;
     });
     if (picked) {
@@ -221,7 +247,15 @@ export function KakaoMapView({
         const bounds = new kakao.maps.LatLngBounds();
         points.forEach((p) => bounds.extend(p));
         // setBounds(bounds, 위, 오른, 아래, 왼) — 핀 머리가 잘리지 않게 위·아래를 넉넉히(v23.29).
-        map.setBounds(bounds, fitPaddingTop, 56, 52, 28);
+        /* v23.177 ⑤ — 지도가 하단 탭바 뒤로 일부 가려 보이면 그만큼 아래 여백을 더해 맨 아래 핀이 탭바에 걸리지 않게. */
+        const hiddenBottom = (() => {
+          const r = hostRef.current?.getBoundingClientRect();
+          if (!r) return 0;
+          const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
+          const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+          return r.top < navTop && r.bottom > navTop ? Math.min(120, Math.round(r.bottom - navTop)) : 0;
+        })();
+        map.setBounds(bounds, fitPaddingTop, 56, 52 + hiddenBottom, 28);
       } else if (points.length === 1) {
         map.setCenter(points[0]);
         map.setLevel(toKakaoLevel(15));
@@ -264,6 +298,25 @@ export function KakaoMapView({
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey, ready]);
+
+  // v23.177 ① — 구간 칩을 누르고 있는 동안 그 구간선을 굵게 덧그린다.
+  useEffect(() => {
+    const kakao = window.kakao;
+    const map = mapRef.current;
+    if (!kakao?.maps || !map) return;
+    legRefs.current.forEach((l) => l.setMap?.(null));
+    legRefs.current = [];
+    if (!highlightLeg) return;
+    const path = [
+      new kakao.maps.LatLng(highlightLeg.from.lat, highlightLeg.from.lng),
+      new kakao.maps.LatLng(highlightLeg.to.lat, highlightLeg.to.lng),
+    ];
+    legRefs.current = [
+      new kakao.maps.Polyline({ map, path, strokeWeight: 10, strokeColor: '#FFFFFF', strokeOpacity: 0.95, strokeStyle: 'solid' }),
+      new kakao.maps.Polyline({ map, path, strokeWeight: 5, strokeColor: '#1D6AE5', strokeOpacity: 1, strokeStyle: 'solid' }),
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [legKey, ready]);
 
   // 외부 중심 변경 — 줌은 prop 이 실제로 바뀔 때만.
   useEffect(() => {

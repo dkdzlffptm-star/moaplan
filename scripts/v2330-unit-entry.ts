@@ -90,9 +90,9 @@ function main() {
     ok(distanceLabel(1.4).includes('도심 도보 약 21~25분'), distanceLabel(1.4));
     // 같은 '1.5km' 가 도보·차로 두 갈래로 갈라지지 않는다(화면에 찍히는 값으로 분기)
     ok(distanceLabel(1.48).includes('도심 도보') && distanceLabel(1.51).includes('도심 도보'), `1.48 ${distanceLabel(1.48)} / 1.51 ${distanceLabel(1.51)}`);
-    ok(distanceLabel(1.56) === '직선 약 1.6km · 차로 약 5분', distanceLabel(1.56));
+    ok(distanceLabel(1.56) === '직선 약 1.6km · 차로 환산 약 5분', distanceLabel(1.56));
     // 1.5km 이상은 그대로(차로·대중교통·장거리)
-    ok(distanceLabel(2.4) === '직선 약 2.4km · 차로 약 8분', distanceLabel(2.4));
+    ok(distanceLabel(2.4) === '직선 약 2.4km · 차로 환산 약 8분', distanceLabel(2.4));
     ok(distanceLabel(150) === '직선 약 150.0km · 장거리 이동', distanceLabel(150));
     ok(distanceLabel(0.005) === '직선 약 5m · 걸어서 바로', distanceLabel(0.005));
     setLang('en');

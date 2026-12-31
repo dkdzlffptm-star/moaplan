@@ -111,11 +111,11 @@ check('④ 지도 위 컨트롤이 1번 핀을 덮지 않는다(국내=지도 �
   ok(/fitPaddingTop\?: number;/.test(leaflet), 'LeafletMap 에 여백 prop 이 없다');
   ok(/paddingTopLeft: \[28, fitPaddingTop\]/.test(leaflet), 'Leaflet 이 위 여백을 쓰지 않는다');
   /* 오른쪽 +/− 확대 버튼(44px) 자리를 비워 둔다 — 비우지 않으면 아래쪽 핀이 버튼 뒤로 들어간다. */
-  ok(/paddingBottomRight: \[56, 48\]/.test(leaflet), 'Leaflet 이 오른쪽 여백을 비우지 않는다');
+  ok(/paddingBottomRight: \[56, 48 \+ hiddenBottom\]/.test(leaflet), 'Leaflet 이 오른쪽 여백을 비우지 않는다');
   const google = code('src/components/map/GoogleMapView.tsx');
   ok(/top: fitPaddingTop/.test(google), '구글맵이 여백을 쓰지 않는다');
   const kakao = code('src/components/map/KakaoMapView.tsx');
-  ok(/map\.setBounds\(bounds, fitPaddingTop, 56, 52, 28\)/.test(kakao), '카카오맵이 오른쪽 여백을 쓰지 않는다');
+  ok(/map\.setBounds\(bounds, fitPaddingTop, 56, 52 \+ hiddenBottom, 28\)/.test(kakao), '카카오맵이 오른쪽 여백을 쓰지 않는다');
   /* 스위처 pill 은 36px(위 8 + 높이 34)이라 74px 면 핀 머리(점 위 30px)까지 비켜 간다 */
   const sw = code('src/components/map/MapProviderSwitch.tsx');
   ok(/min-h-\[32px\]/.test(sw), '스위처 탭 높이가 바뀌었다 — 여백 계산을 다시 하라');
@@ -133,7 +133,7 @@ check('⑤ 마이 › 데모 안내는 한 줄', () => {
   ok(/데모에서는 계정 연결이 꺼져 있어요/.test(me.slice(at, at + 400)), '한 줄 안내 문구가 없다');
   ok(!/ring-1|bg-white/.test(tag), `흰 상자(테두리·배경)가 남아 있다: ${tag.replace(/\s+/g, ' ')}`);
   /* 바로 위 본문이 이미 Google 연결·카카오 새 계정을 말한다 — 되풀이 금지 */
-  /* v23.176 ② — 배너 본문은 경고 한 문장, 1→2→3 흐름은 배너 버튼(guest-warn-next) 한 곳에만. */
+  /* v23.177 ② — 배너 본문은 경고 한 문장, 1→2→3 흐름은 배너 버튼(guest-warn-next) 한 곳에만. */
   ok(me.includes("아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인(Google 유지 · 카카오 새 계정) → 3 복원"), '본문 안내가 사라졌다');
   return '데모 전용 사실 한 줄 · 본문과 중복 제거';
 });

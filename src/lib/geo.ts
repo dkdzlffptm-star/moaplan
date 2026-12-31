@@ -130,12 +130,14 @@ export function distanceLabel(km: number): string {
     const hi = lo + Math.max(1, Math.round(lo * 0.18));
     return en ? `${straight} · ~${lo}–${hi} min walk in the city` : `${straight} · 도심 도보 약 ${lo}~${hi}분`;
   }
-  if (km < 8) return en ? `${straight} · ~${Math.max(5, Math.round(km * 3.5))} min drive` : `${straight} · 차로 약 ${Math.max(5, Math.round(km * 3.5))}분`;
-  // 30km 안쪽은 도시 안 이동 — 대중교통 분으로 어림한다.
-  if (km < 30) return en ? `${straight} · ~${Math.max(10, Math.round(km * 2.5))} min transit` : `${straight} · 대중교통 약 ${Math.max(10, Math.round(km * 2.5))}분`;
+  /* v23.177 ② — '차로·대중교통 시간'은 실제 경로 계산이 아니라 직선거리를 평균 속도로 나눈 환산값이다.
+     화면 문구가 실제 경로·운전 시간으로 읽히지 않도록 '환산'을 붙인다(팩트 시트와 같은 사실). */
+  if (km < 8) return en ? `${straight} · ~${Math.max(5, Math.round(km * 3.5))} min car (straight-line est.)` : `${straight} · 차로 환산 약 ${Math.max(5, Math.round(km * 3.5))}분`;
+  // 30km 안쪽은 도시 안 이동 — 대중교통 분으로 환산한다.
+  if (km < 30) return en ? `${straight} · ~${Math.max(10, Math.round(km * 2.5))} min transit (straight-line est.)` : `${straight} · 대중교통 환산 약 ${Math.max(10, Math.round(km * 2.5))}분`;
   // 100km 넘는 구간에 '대중교통 3,400분' 같은 숫자를 붙이면 앱을 믿지 않게 된다 — 장거리로만 알린다.
   if (km >= 100) return en ? `${straight} · long-distance` : `${straight} · 장거리 이동`;
-  return en ? `${straight} · ~${Math.max(20, Math.round(km * 1.5))} min drive` : `${straight} · 차로 약 ${Math.max(20, Math.round(km * 1.5))}분`;
+  return en ? `${straight} · ~${Math.max(20, Math.round(km * 1.5))} min car (straight-line est.)` : `${straight} · 차로 환산 약 ${Math.max(20, Math.round(km * 1.5))}분`;
 }
 
 /**
@@ -198,10 +200,11 @@ export function shortRouteGapParts(km: number, titleA = '', titleB = ''): { main
     const hi = lo + Math.max(1, Math.round(lo * 0.18));
     return { main, sub: en ? `~${lo}–${hi} min walk` : `도보 약 ${lo}~${hi}분` };
   }
-  if (km < 8) return { main, sub: en ? `~${Math.max(5, Math.round(km * 3.5))} min drive` : `차로 약 ${Math.max(5, Math.round(km * 3.5))}분` };
-  if (km < 30) return { main, sub: en ? `~${Math.max(10, Math.round(km * 2.5))} min transit` : `대중교통 약 ${Math.max(10, Math.round(km * 2.5))}분` };
+  /* v23.177 ② — 구간 칩 둘째 줄도 직선거리 환산임을 문구에 담는다('차로 환산 약 6분' · '대중교통 환산 약 15분'). */
+  if (km < 8) return { main, sub: en ? `~${Math.max(5, Math.round(km * 3.5))} min car (est.)` : `차로 환산 약 ${Math.max(5, Math.round(km * 3.5))}분` };
+  if (km < 30) return { main, sub: en ? `~${Math.max(10, Math.round(km * 2.5))} min transit (est.)` : `대중교통 환산 약 ${Math.max(10, Math.round(km * 2.5))}분` };
   if (km >= 100) return { main, sub: en ? 'long-distance' : '장거리' };
-  return { main, sub: en ? `~${Math.max(20, Math.round(km * 1.5))} min drive` : `차로 약 ${Math.max(20, Math.round(km * 1.5))}분` };
+  return { main, sub: en ? `~${Math.max(20, Math.round(km * 1.5))} min car (est.)` : `차로 환산 약 ${Math.max(20, Math.round(km * 1.5))}분` };
 }
 
 export function shortRouteGapLabel(km: number, titleA = '', titleB = ''): string {

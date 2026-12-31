@@ -42,6 +42,10 @@ export const LAYOUT = {
   navTopGap: 10,
   /** v23.175 ① — 지도 자동 스크롤이 고정 헤더 아래로 지도 카드 윗줄을 넘기지 않게 남기는 여유(px) */
   mapCardTopGap: 6,
+  /** v23.177 ① — 지도 핀에서 '카드 보기'로 이동할 때 고정 헤더·하단 탭바와 카드 사이에 남기는 여유(px) */
+  cardRevealGap: 8,
+  /** v23.177 ① — 핀 선택으로 카드에 주는 하이라이트 링 유지 시간(ms) */
+  cardHighlightMs: 1500,
   /** 펼침 직후 자동 스크롤 보정을 재는 지연(ms) */
   scrollCorrectionDelay: 60,
 } as const;
@@ -68,4 +72,34 @@ export function toastLiftAboveActionBar(
  */
 export function toastStripGapOk(toastBottom: number, stripTop: number, minGap: number = LAYOUT.toastStripGap): boolean {
   return Number.isFinite(toastBottom) && Number.isFinite(stripTop) && stripTop - toastBottom >= minGap;
+}
+
+/**
+ * v23.177 ① — 지도 핀을 눌러 '카드 보기'를 탔을 때, 타임라인 카드가 고정 헤더 아래·하단 탭바 위에
+ * 온전히 보이도록 스크롤할 양(px)을 계산한다. 양수 = 아래로, 음수 = 위로.
+ * 카드가 화면보다 크면 윗줄이 헤더 아래에 오는 것을 우선한다(그 이상 내려가면 first line 이 가려진다).
+ */
+export function scrollDeltaToRevealCard({
+  top,
+  bottom,
+  headerBottom,
+  navTop,
+  gap = LAYOUT.cardRevealGap,
+}: {
+  top: number;
+  bottom: number;
+  headerBottom: number;
+  navTop: number;
+  gap?: number;
+}): number {
+  if (![top, bottom, headerBottom, navTop].every((v) => Number.isFinite(v))) return 0;
+  const minTop = headerBottom + gap;
+  const maxBottom = navTop - gap;
+  if (top < minTop) return Math.round(top - minTop);
+  if (bottom > maxBottom) {
+    const down = Math.round(bottom - maxBottom);
+    const headroom = Math.max(0, Math.round(top - minTop));
+    return Math.min(down, headroom);
+  }
+  return 0;
 }

@@ -58,8 +58,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.176', BUILD_TAG);
-  ok(pkg.version === '0.8.176', pkg.version);
+  ok(BUILD_TAG === 'v23.177', BUILD_TAG);
+  ok(pkg.version === '0.8.177', pkg.version);
   for (const name of ['verify:v23101:unit', 'verify:v23101', 'v23101-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -189,7 +189,7 @@ check("⑤ 이동 추정치 의미 강화 — '4km/h 추정' 12px 배지 · 제�
   /* v23.148 ① — 지도 카드 구간 칩의 점선 '4km/h 추정' 배지는 접이식 '지도 안내'(map-note-estimate)로 통합. title 추정 근거는 유지. */
   ok(/data-testid="map-note-estimate"/.test(rm) && /실제 이동시간 아님/.test(rm) && /도보 시속 4km 기준/.test(rm), 'RouteMap 추정 근거·제목이 바뀌지 않았다(v23.148 ① 통합)');
   ok(distanceLabel(0.453) === '직선 약 450m · 도심 도보 약 7~8분', distanceLabel(0.453));
-  ok(distanceLabel(2.4) === '직선 약 2.4km · 차로 약 8분', distanceLabel(2.4));
+  ok(distanceLabel(2.4) === '직선 약 2.4km · 차로 환산 약 8분', distanceLabel(2.4));
   const chk = read('scripts/v23101-check.mjs');
   ok(/route-gap-estimate/.test(chk) && /4km\/h 추정/.test(chk), '화면 검사가 구간 배지를 확인하지 않는다');
   return "구간 배지 '4km/h 추정'(12px) + title '실제 이동시간 아님' · RouteMap 구간 배지 동일 · distanceLabel 계약 유지";

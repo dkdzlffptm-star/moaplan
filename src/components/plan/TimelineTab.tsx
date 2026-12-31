@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DndContext,
   KeyboardSensor,
@@ -60,6 +60,7 @@ import { useLocalClock } from '../../hooks/useLocalClock';
 import { planTimezone, planTodayDayIndex, zonedMinutes } from '../../lib/timezone';
 import { timelineNowStates, type ItemNowState } from '../../lib/nowState';
 import { RouteMap } from './RouteMap';
+import { LAYOUT, scrollDeltaToRevealCard } from '../../lib/layout';
 import { FlightCards, PinnedInfoCard } from './FlightCards';
 import { PollCards } from './PollCard';
 import { LiveBar } from './LiveBar';
@@ -139,6 +140,7 @@ function SortableItem({
   sortable = true,
   commentCount = 0,
   totalDays = 1,
+  highlighted = false,
   nowState,
   editing = false,
 }: {
@@ -154,6 +156,8 @@ function SortableItem({
   /** 이 항목의 한 줄 코멘트 수 (💬 뱃지) */
   commentCount?: number;
   totalDays?: number;
+  /** v23.177 ① — 지도 핀에서 '카드 보기'로 왔을 때 1.5초 강조 링 */
+  highlighted?: boolean;
   /** 현지 오늘일 때만 넘어온다 — 지남·지금·다음 */
   nowState?: ItemNowState;
   /** 편집 모드 — 이때만 순서 핸들과 삭제(휴지통)가 나온다. 기본 보기는 오삭제 위험을 줄인다(v23.25). */
@@ -194,6 +198,7 @@ function SortableItem({
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`relative flex items-stretch ${isDragging ? 'z-20 opacity-90' : ''}`}
       data-item-id={item.id}
+      data-card-highlight={highlighted ? 'true' : undefined}
     >
       <div className="w-[40px] shrink-0 pr-1.5 pt-3.5 text-right">
         {timed ? (
@@ -242,8 +247,9 @@ function SortableItem({
           simpleMemo
             ? 'border-[#F0E6D2] border-l-[3px] border-l-[#D9B979] bg-[#FFFDF6]'
             : 'bg-white'
-        } ${nowState === 'now' ? 'ring-2 ring-brand/60 shadow-md' : nowState === 'past' ? 'opacity-55' : ''} ${isDragging ? 'ring-2 ring-brand/40 shadow-lg' : ''}`}
+        } ${nowState === 'now' ? 'ring-2 ring-brand/60 shadow-md' : nowState === 'past' ? 'opacity-55' : ''} ${isDragging ? 'ring-2 ring-brand/40 shadow-lg' : ''} ${highlighted ? 'ring-[3px] ring-brand/80 shadow-md card-highlight' : ''}`}
         data-memo={simpleMemo ? 'true' : undefined}
+        data-card-highlight-ring={highlighted ? 'true' : undefined}
         data-now-state={nowState}
         data-testid={nowState === 'now' ? 'item-now' : nowState === 'past' ? 'item-past' : undefined}
       >
@@ -638,6 +644,31 @@ export function TimelineTab({
   useLang();
   const [local, setLocal] = useState<PlanItem[]>(items);
   const [tbdOnly, setTbdOnly] = useState(false);
+  /* v23.177 ① — 지도 핀 ↔ 타임라인 카드: 핀에서 '카드 보기'를 탔을 때 그 카드로 스크롤하고
+     1.5초(LAYOUT.cardHighlightMs) 동안 하이라이트 링을 둘러 준다. */
+  const [highlightCardId, setHighlightCardId] = useState<string | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+  const showCardOnTimeline = useCallback((itemId: string) => {
+    /* 장소 id 는 영숫자·밑줄·하이픈뿐이라 따옴표만 막으면 선택자로 안전하다(CSS.escape 미지원 환경 포함). */
+    const safeId = itemId.replace(/["\\]/g, '');
+    const el = document.querySelector(`[data-item-id="${safeId}"]`);
+    if (!el) return;
+    const header = document.querySelector('header[data-testid="plan-header"]') ?? document.querySelector('header.sticky');
+    const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
+    const rect = el.getBoundingClientRect();
+    const delta = scrollDeltaToRevealCard({
+      top: rect.top,
+      bottom: rect.bottom,
+      headerBottom: header ? header.getBoundingClientRect().bottom : 0,
+      navTop: nav ? nav.getBoundingClientRect().top : window.innerHeight,
+    });
+    if (delta) window.scrollBy(0, delta);
+    setHighlightCardId(itemId);
+    if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = window.setTimeout(() => setHighlightCardId(null), LAYOUT.cardHighlightMs);
+  }, []);
+  useEffect(() => () => { if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current); }, []);
+
   /**
    * v23.44 ③ — 예산 상세는 **접이식 1줄**.
    * 타임라인 위 요약 상자가 두 줄(장소 줄 32px + 예산 줄 32px)이라 첫 항목이 84px 아래에서 시작했고,
@@ -1283,6 +1314,7 @@ export function TimelineTab({
                   sortable={false}
                   commentCount={commentCounts[item.id] ?? 0}
                   totalDays={days ?? 1}
+                  highlighted={highlightCardId === item.id}
                   nowState={nowStates[item.id]}
                   editing={editing}
                 />
@@ -1307,6 +1339,7 @@ export function TimelineTab({
                         actions={actions}
                         commentCount={commentCounts[item.id] ?? 0}
                         totalDays={days ?? 1}
+                        highlighted={highlightCardId === item.id}
                         nowState={nowStates[item.id]}
                         editing={editing}
                       />
@@ -1351,8 +1384,8 @@ export function TimelineTab({
                             const gapApp = abroadLeg ? tr('구글맵', 'Google Maps') : tr('카카오맵', 'Kakao Map');
                             const gapTitle = km !== null
                               ? tr(
-                                  `실제 이동시간 아님 · 직선거리로 계산한 추정값이에요(도보 시속 4km 기준) · 실제와 다를 수 있어요 — 눌러서 실제 길찾기 열기 (${gapApp})`,
-                                  `Not a real travel time · Estimated from straight-line distance at 4 km/h walking · may differ from the real route — tap to open real directions (${gapApp})`,
+                                  `실제 이동시간 아님 · 직선거리로 계산한 추정값이에요(도보 시속 4km 기준) · 차로·대중교통은 평균 속도 환산 · 실제와 다를 수 있어요 — 눌러서 실제 길찾기 열기 (${gapApp})`,
+                                  `Not a real travel time · Estimated from straight-line distance at 4 km/h walking · car and transit convert average speeds · may differ from the real route — tap to open real directions (${gapApp})`,
                                 )
                               : abroadLeg
                                 ? tr('구글맵으로 열려요', 'Opens in Google Maps')
@@ -1419,6 +1452,7 @@ export function TimelineTab({
           show={showMap}
           onToggle={actions.onToggleMap}
           onAddPlace={actions.onOpenMapPicker}
+          onShowCard={showCardOnTimeline}
         />
       )}
 

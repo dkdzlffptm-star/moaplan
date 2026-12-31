@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, MapPin, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel, shortRouteGapParts, straightDistanceText } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
@@ -16,6 +16,8 @@ import { spreadOverlapping } from '../../lib/pinSpread';
 import { directionUrlForApp, directionsUrl, googleRouteCoverage, googleRouteUrl, mapAppText, type MapApp } from '../../lib/mapLinks';
 import { timeText } from '../../lib/itemOrder';
 import { LAYOUT } from '../../lib/layout';
+import { placeCardCtaLabel } from '../../lib/mapSelection';
+import { getLang } from '../../lib/i18n';
 
 /**
  * 배지별 '근거' 문구 — 화면에 그대로 보이는 말이라 title 과 같은 내용을 담는다.
@@ -33,7 +35,8 @@ const BADGE_DETAIL: Record<BadgeKey, { ko: string; en: string }> = {
     en: 'OpenStreetMap · pins and routes are drawn on this map. Hours and ratings are not included.',
   },
   eta: {
-    /* v23.120 ⑥ — 추정 정보는 상태(어림값)에서 끝내지 않고 다음 행동(지도 앱 길찾기로 실제 경로·시간 확인)을 바로 이어 말한다(GPT 제안). */
+    /* v23.120 ⑥ — 추정 정보는 상태(어림값)에서 끝내지 않고 다음 행동(지도 앱 길찾기로 실제 경로·시간 확인)을 바로 이어 말한다(GPT 제안).
+       v23.177 ② — 차로·대중교통 시간도 실제 경로 계산이 아니라 직선거리를 평균 속도로 나눈 환산값임을 밝힌다. */
     ko: '직선거리와 도보 시속 4km로 어림한 값이에요 — 실제 경로와 다를 수 있어요. 실제 경로·시간은 지도 앱 길찾기로 확인해요.',
     en: 'Straight-line distance at 4 km/h walking — real routes may differ. Check the real route and time in a map app.',
   },
@@ -93,6 +96,7 @@ export function RouteMap({
   show,
   onToggle,
   onAddPlace,
+  onShowCard,
 }: {
   plan: Plan;
   items: PlanItem[];
@@ -100,6 +104,8 @@ export function RouteMap({
   show: boolean;
   onToggle: () => void;
   onAddPlace?: () => void;
+  /** v23.177 ① — 선택한 핀의 타임라인 카드로 스크롤·하이라이트를 맡기는 콜백. */
+  onShowCard?: (itemId: string) => void;
 }) {
   useLang();
   const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
@@ -301,6 +307,19 @@ export function RouteMap({
     }));
   }, [overseas, located, googleRoute, totalKm]);
   const [locked, setLocked] = useState(true);
+  /* v23.177 ① — 지도 핀 ↔ 타임라인 카드 양방향 선택: 방금 누른 핀(selectedId)과
+     구간 칩을 누르고 있는 동안의 두 핀·구간선(activeLeg). Day 를 옮기면 둘 다 거둔다. */
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [activeLeg, setActiveLeg] = useState<{
+    fromId: string;
+    toId: string;
+    from: { lat: number; lng: number };
+    to: { lat: number; lng: number };
+  } | null>(null);
+  useEffect(() => {
+    setSelectedId(null);
+    setActiveLeg(null);
+  }, [day, plan.id]);
   /** 손가락·마우스로 조절한 지도 높이 — 기기에 저장돼 다음에도 그대로다. */
   /**
    * v23.61 ⑤ — 기본 높이 226→248. 일정 화면에서 상단 메타·일정 카드 아래에 끼어 지도가
@@ -343,6 +362,18 @@ export function RouteMap({
     }
   };
   const mapBoxRef = useRef<HTMLDivElement>(null);
+  /** v23.177 ① — 핀을 누르면 지도 안내를 접고 그 핀을 선택한다(장소 id 전달). */
+  const handleMarkerClick = useCallback((id: string) => {
+    closeGuide();
+    setActiveLeg(null);
+    setSelectedId(id);
+  }, [closeGuide]);
+  const selectLegOf = (fromItem: PlanItem, toItem: PlanItem, a: [number, number], b: [number, number]) => ({
+    fromId: fromItem.id,
+    toId: toItem.id,
+    from: { lat: a[0], lng: a[1] },
+    to: { lat: b[0], lng: b[1] },
+  });
   const viewportH = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 844;
   /** 화면의 약 62%(최대 560px) — 상단 메타·하단 탭에 가리지 않는 높이. */
   const immersiveHeight = Math.max(360, Math.min(560, Math.round(viewportH * 0.62)));
@@ -435,6 +466,9 @@ export function RouteMap({
     };
     /* v23.65 ③ — 팝업 문장이 '지금 그려진 지도'에 따라 달라진다(폴백이면 순서·카테고리·직선거리). */
   }, [located, activeMap]);
+  /** v23.177 ① — 선택한 핀(selectedId)의 마커와 'N번 장소 카드 보기' 문구. */
+  const selectedMarker = useMemo(() => markers.find((m) => m.id === selectedId) ?? null, [markers, selectedId]);
+  const selectedCtaLabel = selectedMarker ? placeCardCtaLabel(selectedMarker, getLang() === 'en' ? 'en' : 'ko') : '';
 
   // 좌표가 하나도 없으면 목적지 중심(사전·전 세계 검색 도시)으로 지역 지도만 보여 준다.
   const destCenter = useMemo(() => destinationCenter(plan.destination), [plan.destination]);
@@ -621,7 +655,7 @@ export function RouteMap({
     </div>
   );
   return (
-    <div ref={rootRef} className="card overflow-hidden">
+    <div ref={rootRef} className="card overflow-hidden" data-testid="route-map-card" data-selected-place={selectedId ?? undefined} data-active-leg={activeLeg ? `${activeLeg.fromId}>${activeLeg.toId}` : undefined}>
       <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F7] px-3 py-2 max-[380px]:py-1">
         <div className="flex min-w-0 items-center gap-1">
           <MapIcon size={15} className="shrink-0 text-brand" />
@@ -832,14 +866,34 @@ export function RouteMap({
             fitPaddingTop={fitTopPadding}
             viewResetKey={`day-${day}`}
             draggable={!locked}
-            onMarkerClick={closeGuide}
+            onMarkerClick={handleMarkerClick}
+            selectedMarkerId={selectedId}
+            highlightMarkerIds={activeLeg ? [activeLeg.fromId, activeLeg.toId] : []}
+            highlightLeg={activeLeg ? { from: activeLeg.from, to: activeLeg.to } : null}
             className="rounded-none"
             overseas={overseas}
             onProvider={setActiveMap}
           />
-
           {canSwitchMap && (
             <MapAutoNotice overseas={overseas} provider={activeMap} className="absolute left-2 top-2 z-[500]" />
+          )}
+          {/* v23.177 ① — 선택한 핀 하나의 타임라인 카드로 가는 하단 바(3지도 공통). */}
+          {selectedMarker && onShowCard && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveLeg(null);
+                onShowCard(selectedMarker.id);
+              }}
+              className="absolute bottom-2 left-2 z-[500] inline-flex min-h-[34px] max-w-[calc(100%-16px)] items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold leading-tight text-brand-700 shadow-[0_2px_10px_rgba(17,24,39,0.22)] ring-1 ring-[#D6E4FA] active:bg-brand-50"
+              data-testid="map-selected-card-cta"
+              data-item-id-target={selectedMarker.id}
+              aria-label={trText(`${selectedCtaLabel} — 타임라인 카드로 이동`, `${selectedCtaLabel} — go to the timeline card`)}
+            >
+              <MapPin size={12} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">{selectedCtaLabel}</span>
+              <ChevronDown size={12} className="shrink-0" aria-hidden="true" />
+            </button>
           )}
           </div>
           <MapResizeHandle
@@ -1048,8 +1102,8 @@ export function RouteMap({
                     <p id="map-note-detail" className="mt-0 text-balance text-[12px] leading-snug text-ink-soft" data-testid="map-note-detail" role="note">
                       <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={
                         singlePlace
-                          ? trText('장소 1곳 · 구간 길찾기는 2곳부터 · 대중교통·운전은 미계산', '1 place · leg directions from 2 places · transit and driving not estimated')
-                          : trText('구간 탭 시 외부 지도 길찾기 · 직선거리·도보 4km/h 어림값 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · straight-line estimate at 4 km/h walking · transit and driving not estimated')
+                          ? trText('장소 1곳 · 구간 길찾기는 2곳부터 · 이동시간은 직선거리 환산 어림값', '1 place · leg directions from 2 places · times are straight-line conversions')
+                          : trText('구간 탭 시 외부 지도 길찾기 · 직선거리 환산 어림값(도보 4km/h · 차로·대중교통은 평균 속도) · 실제 경로 아님', 'Tap a leg for map-app directions · converted from straight-line distance (4 km/h walking; average speeds for car and transit) · not a real route')
                       }>
                         {singlePlace ? trText('구간 길찾기는 2곳부터', 'Leg directions from 2 places') : trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
                       </span>
@@ -1219,6 +1273,14 @@ export function RouteMap({
               /* v23.165 ③ — 구간 칩을 두 줄로: 윗줄 '1→2 직선 약 450m'(한정어 '직선' 복원) · 아랫줄 '도보 약 7~8분'.
                  폭이 157px→약 128px 로 줄어 360px 한 줄에 두 구간이 들어가고 페이드·힌트가 둘째 칩을 가리지 않는다. */
               const gp = shortRouteGapParts(seg.km, seg.fromTitle, seg.toTitle);
+              const both = [realCoordsOf(seg.fromItem), realCoordsOf(seg.toItem)];
+              const legActive = Boolean(activeLeg && activeLeg.fromId === seg.fromItem.id && activeLeg.toId === seg.toItem.id);
+              const pressLeg = () => {
+                if (both[0] && both[1]) {
+                  setActiveLeg(selectLegOf(seg.fromItem, seg.toItem, both[0], both[1]));
+                }
+              };
+              const releaseLeg = () => setActiveLeg((prev) => (prev && prev.fromId === seg.fromItem.id && prev.toId === seg.toItem.id ? null : prev));
               return (
             <a
               key={`${seg.from}-${seg.to}`}
@@ -1229,14 +1291,25 @@ export function RouteMap({
               )}
               target="_blank"
               rel="noreferrer"
-              className="relative inline-flex min-h-[32px] shrink-0 snap-start items-center gap-1 whitespace-nowrap rounded-full bg-brand-50/70 px-2 py-1 text-[12px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+              /* v23.177 ① — 누르기 시작하면 그 구간의 두 핀·구간선을 지도에 강조한다(탭하면 지금처럼 길찾기 열기). */
+              onPointerDown={pressLeg}
+              onPointerUp={releaseLeg}
+              onPointerLeave={releaseLeg}
+              onPointerCancel={releaseLeg}
+              onTouchStart={pressLeg}
+              onTouchEnd={releaseLeg}
+              onTouchCancel={releaseLeg}
+              onFocus={pressLeg}
+              onBlur={releaseLeg}
+              className={`relative inline-flex min-h-[32px] shrink-0 snap-start items-center gap-1 whitespace-nowrap rounded-full bg-brand-50/70 px-2 py-1 text-[12px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] ${legActive ? 'ring-2 ring-brand/60' : ''}`}
               data-testid="route-map-seg"
+              data-leg-active={legActive ? 'true' : undefined}
               data-gap-main={gp.main}
               aria-label={trText(
                 `${seg.fromTitle}에서 ${seg.toTitle}까지 이 구간 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 이 구간 실제 길찾기 열기`,
                 `This leg: estimated ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} from ${seg.fromTitle} to ${seg.toTitle} · open real directions for this leg`,
               )}
-              title={trText('이 구간 · 실제 이동시간 아님 · 직선거리 추정(도보 시속 4km 기준) · 실제와 다를 수 있음 · 눌러서 이 구간 실제 길찾기 열기', 'This leg · Not a real travel time · Straight-line estimate at 4 km/h walking · may differ from the real route · tap to open real directions for this leg')}
+              title={trText('이 구간 · 실제 이동시간 아님 · 직선거리 추정(도보 시속 4km 기준) · 차로·대중교통은 평균 속도 환산 · 실제와 다를 수 있음 · 눌러서 이 구간 실제 길찾기 열기', 'This leg · Not a real travel time · Straight-line estimate at 4 km/h walking · car and transit convert average speeds · may differ from the real route · tap to open real directions for this leg')}
             >
               <span className="flex flex-col items-start leading-[15px]">
                 {/* v23.164 ⑤ — 360px 에서도 구간 거리가 힌트 버튼·페이드에 가리지 않게 짧은 라벨을 쓴다. 전체 문구는 aria·title. */}

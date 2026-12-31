@@ -1,5 +1,5 @@
 /**
- * v23.176 데모 보조 컷 (데모 빌드 · 외부 호출 0)
+ * v23.177 데모 보조 컷 (데모 빌드 · 외부 호출 0)
  *   ① 03d-night-fixture — Open-Meteo 목(is_day=0 · code 51 · 4.2°, 오늘 하루치=예보 밖) 03d 야간 알약·'밤'
  *   ② 05h-night-fixture — 같은 응답에서 랜드마크 1탭 직후 슬림 띠(05h) 야간
  *   ③ 03-map-12places-390 — Q1: 좌표 12곳 fixture(데모 state 에 plan_twelve 주입) → 지도 탭

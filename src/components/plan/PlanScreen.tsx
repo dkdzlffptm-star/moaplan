@@ -2600,7 +2600,9 @@ export function PlanScreen({
               ? 'max-h-0 overflow-hidden pt-0 opacity-0'
               : landmarkFollowUp && dayItems.length > 0
                 ? 'max-h-24 pt-1 opacity-100' // v23.150 ② — 슬림 띠(05h)와 함께 위 여백 8→4px
-                : 'max-h-24 pt-2 opacity-100'
+                /* v23.177 ③ — 03d 에서 16일 예보 안내 줄이 붙으면서 카드 높이가 109px(390) · 130px(360, 두 줄)이 되었는데
+                   max-h-24(96px)에 잘려 안내 줄 아랫부분이 Day 탭과 맞닿았다(Gemini 지적). 여유 높이를 max-h-36(144px)로 늘린다. */
+                : 'max-h-36 pt-2 opacity-100'
           }`}
           data-testid="plan-travelbar-wrap"
           data-compact={compactTop ? '1' : '0'}
