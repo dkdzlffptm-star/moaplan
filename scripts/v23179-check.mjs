@@ -1,5 +1,5 @@
 /**
- * v23.181 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 47탄(무료·웹).
+ * v23.182 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 47탄(무료·웹).
  *   ① 핀 말풍선 자동 자리 완성 — 라이브 예시와 같은 3곳(구로몬 → 난바 호텔 → 도톤보리) fixture:
  *      핀 2 선택 → 말풍선 자리 above · 다른 핀 교차 0 · 3번 핀 여유 ≥4px · 선택 알약 행 교차 0 · 지도 안 ·
  *      구간 칩 첫 탭(강조) 상태에서도 같음 · 390/360 캡처
@@ -7,7 +7,7 @@
  *      한 줄 · 지도 안 · 넘침 0 · 390/360
  *   ③ 12곳 fixture(390/360) — 빠짐 안내가 뜻 단위 두 줄: '좌표 있는 12곳 중 11곳만 구글맵에 연결 —' /
  *      '11번 빠짐 · 그 구간은 구간 칩으로' · 각 한 줄 · 고아 단어 0 · innerText(정규화) 동일 · 캡처
- *   ④ 마이 버전 0.8.181 (v23.181) · pageerror 0
+ *   ④ 마이 버전 0.8.182 (v23.182) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23179
  */
@@ -152,8 +152,8 @@ try {
     const GLEG = await geo(p);
     await shot(p, '01-map-leg-390');
     record(
-      `①-390b 구간 강조 상태 — 말풍선 유지 · 자리 '${GLEG.pos}' · 다른 핀 교차 ${GLEG.overlapPins} · 3번 핀 여유 ${GLEG.minGap}px(≥4) · 선택 알약 행 교차 ${GLEG.hitAct} · attribution 교차 ${GLEG.hitAttr} · 지도 안`,
-      Boolean(GLEG.wrap) && GLEG.overlapPins === 0 && (GLEG.minGap ?? 0) >= 4 && GLEG.hitAct === false && GLEG.hitAttr === false && GLEG.inside === true,
+      `①-390b 구간 강조 상태 — 말풍선 닫힘(${GLEG.wrap === null}) · 알약 행 지도 밖(${GLEG.actions?.t} ≥ ${GLEG.map?.b}) · 선택 알약 행 교차 ${GLEG.hitAct} · attribution 교차 ${GLEG.hitAttr} · 넘침 ${GLEG.scrollW}`,
+      GLEG.wrap === null && GLEG.pos === null && GLEG.hitAttr === false && (GLEG.actions?.t ?? 0) >= (GLEG.map?.b ?? 0) && GLEG.scrollW <= 390,
       JSON.stringify(GLEG),
     );
     /* 360 — 폭이 줄면 지도가 잘리며 말풍선이 밖으로 나가던 것 → 재배치로 지도 안·여유 유지 */
@@ -162,8 +162,8 @@ try {
     const G360 = await geo(p);
     await shot(p, '01-map-leg-360');
     record(
-      `①-360 구간 강조 — 자리 '${G360.pos}' · 다른 핀 교차 ${G360.overlapPins} · 3번 핀 여유 ${G360.minGap}px(≥4) · 선택 알약 행 교차 ${G360.hitAct} · 알약 행 지도 밖(${G360.actions?.t} ≥ ${G360.map?.b}) · attribution 교차 ${G360.hitAttr} · 지도 안(왼쪽 ${G360.wrap?.l} ≥ 지도 ${G360.map?.l}) · 알약 행 한 줄(h ${G360.actions?.h} · r ${G360.actions?.r} ≤ 지도 ${G360.map?.r}) · 넘침 0`,
-      Boolean(G360.wrap) && G360.overlapPins === 0 && (G360.minGap ?? 0) >= 4 && G360.hitAct === false && G360.hitAttr === false && (G360.actions?.t ?? 0) >= (G360.map?.b ?? 0) && G360.inside === true && G360.actions?.h === 42 && (G360.actions?.r ?? 9999) <= (G360.map?.r ?? 0) && G360.scrollW <= 360,
+      `①-360 구간 강조 — 말풍선 닫힘(${G360.wrap === null}) · 알약 행 지도 밖(${G360.actions?.t} ≥ ${G360.map?.b}) · attribution 교차 ${G360.hitAttr} · 알약 행 한 줄(h ${G360.actions?.h} · r ${G360.actions?.r} ≤ 지도 ${G360.map?.r}) · 넘침 0`,
+      G360.wrap === null && G360.pos === null && G360.hitAttr === false && (G360.actions?.t ?? 0) >= (G360.map?.b ?? 0) && G360.actions?.h === 42 && (G360.actions?.r ?? 9999) <= (G360.map?.r ?? 0) && G360.scrollW <= 360,
       JSON.stringify(G360),
     );
     await ctx.close();
@@ -241,7 +241,7 @@ try {
   }
 
   const pass = results.filter((r) => r.ok).length;
-  console.log(`\n==== v23.181 화면 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+  console.log(`\n==== v23.182 화면 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
   process.exitCode = results.length === pass ? 0 : 1;
 } finally {
   await browser.close();

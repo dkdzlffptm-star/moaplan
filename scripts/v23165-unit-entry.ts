@@ -1,5 +1,5 @@
 /**
- * v23.181 단위 검증 — 디자인·UI 개편 33탄 (무료·웹 범위 · 새벽 집중 회차).
+ * v23.182 단위 검증 — 디자인·UI 개편 33탄 (무료·웹 범위 · 새벽 집중 회차).
  *   ① 교차리뷰 반영 — home-guest-import-bar 2단계 색(항상 완료 초록 · restoreComplete 시 3칸 모두 초록 · 문구도 importBackupDone)
  *      · GuestRestorePrompt data-step="3" · GuestSaveSheet 3째 칸 중복 삼항 제거
  *   ② 04b 홈 카드·백업 띠 & 05 저장 시트 — 히어로 지역명 줄바꿈('· 일본 오…' 잘림 해소 · home-hero-sub/destination)
@@ -7,7 +7,7 @@
  *      · 05 저장 시트 3칸 막대: 1칸 완료 #2E9E6B · 지금 단계 brand · 남은 단계 #D5DBE3 + data-state
  *   ③ 03-map 구간 칩 — '직선 약 450m' / '도보 약 7~8분' 두 줄(shortRouteGapParts) · 폭 157→약 128px · aria 는 routeGapLabel 유지
  *   ④ 06b 백업 버튼 44px · 05c 두 문장 마침표 통일 · 05b 5째 칸 전폭 좌우 분할/머리줄 · 보조문 '—' 시작 정리
- *   ⑤ 버전 0.8.181 (v23.181) · SW moaplan-v23.181 · 검사 3종 등록
+ *   ⑤ 버전 0.8.182 (v23.182) · SW moaplan-v23.182 · 검사 3종 등록
  *
  *   npm run verify:v23165:unit
  */
@@ -110,7 +110,7 @@ check("④ 자투리 — 06b 백업 버튼 44px · 05c 두 문장 마침표 통�
   ok(sp.includes("tr('PDF·인쇄로 저장하면 A4 한 장에 이렇게 담겨요.', 'Save as PDF or print and this lands on one A4 page.')"), '첫 문장 마침표가 없다');
   ok(sp.includes("tr('CSV는 같은 숫자를 엑셀 표로 내보내요.', 'CSV exports the same numbers as a spreadsheet.')"), '둘째 문장이 바뀌었다');
   const pm = code('src/components/ProModal.tsx');
-  ok(/className="col-span-2 flex items-baseline justify-center gap-1\.5 px-1 max-\[340px\]:col-span-1 max-\[340px\]:justify-between max-\[340px\]:gap-1 min-\[341px\]:border-t min-\[341px\]:border-\[#EEF1F5\] min-\[341px\]:pt-1\.5"/.test(pm), '5째 칸이 ≥341 가운데 정렬 + 머리줄 · ≤340 좌우 분할(v23.181 ①)이 아니다');
+  ok(/className="col-span-2 flex items-baseline justify-center gap-1\.5 px-1 max-\[340px\]:col-span-1 max-\[340px\]:justify-between max-\[340px\]:gap-1 min-\[341px\]:border-t min-\[341px\]:border-\[#EEF1F5\] min-\[341px\]:pt-1\.5"/.test(pm), '5째 칸이 ≥341 가운데 정렬 + 머리줄 · ≤340 좌우 분할(v23.182 ①)이 아니다');
   ok(!/col-span-2 px-1 max-\[340px\]:col-span-1 max-\[340px\]:flex/.test(pm), '옛 5째 칸 클래스가 남았다');
   ok(/<span className="max-\[340px\]:block">\{tr\('카톡 투표·구글 시트 대신', 'Instead of Kakao polls · Sheets'\)\}<\/span>/.test(pm), '보조문 첫 조각이 바뀌었다');
   ok(/<span aria-hidden="true" className="max-\[340px\]:hidden">\{' — '\}<\/span>/.test(pm), "'—' 구분 기호가 >340 전용으로 분리되지 않았다");
@@ -119,14 +119,14 @@ check("④ 자투리 — 06b 백업 버튼 44px · 05c 두 문장 마침표 통�
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.181 (v23.181) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.182 (v23.182) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.181' && pkg.version === '0.8.181', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.182' && pkg.version === '0.8.182', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23165:unit'] === 'string', 'verify:v23165:unit 미등록');
   ok(typeof scripts['verify:v23165'] === 'string', 'verify:v23165 미등록');
@@ -137,5 +137,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.181 (v23.181) · 검사 3종 등록 �
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.181 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.182 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

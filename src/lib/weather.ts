@@ -131,6 +131,11 @@ export function weatherMeta(code: number): { text: string; emoji: string } {
  */
 const SLIM_WEATHER_TEXT: Record<string, string> = {
   천둥번개: '천둥',
+  /* v23.182 ② — 강도 정보가 사라지던 지적(Haiku: '강한 비'→'비'): 띄어쓰기만 덜어 3자로 강도를 남긴다('강한비'·'많은눈' — 3자 이하 계약 유지).
+     '강한 소나기'(5자)는 슬림 띠 폭을 넘어 기존처럼 '소나기'로 두고 전체 문구를 title·aria-label 에 남긴다. */
+  '강한 비': '강한비',
+  '많은 눈': '많은눈',
+  '강한 소나기': '소나기',
   'Mostly clear': 'Clear',
   'Partly cloudy': 'Cloudy',
   'Mostly cloudy': 'Cloudy',

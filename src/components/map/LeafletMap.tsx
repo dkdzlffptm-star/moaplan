@@ -735,6 +735,15 @@ export function LeafletMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [legKey, ready]);
 
+  // v23.182 ① — 구간 칩으로 구간 강조에 들어가면 열려 있던 핀 말풍선을 닫는다.
+  // 강조 중에는 두 핀과 파란 구간선에만 시선이 모이도록(선택 상태·카드 보기 알약은 그대로).
+  useEffect(() => {
+    if (!legKey) return;
+    const map = mapRef.current;
+    if (!map) return;
+    map.closePopup();
+  }, [legKey]);
+
   // 확대·이동이 끝나면 핀 간격을 다시 본다(축소하면 새로 겹치고, 확대하면 흔들었던 핀을 되돌린다).
   useEffect(() => {
     if (!ready) return;

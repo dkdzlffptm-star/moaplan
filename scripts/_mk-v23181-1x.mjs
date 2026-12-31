@@ -3,12 +3,12 @@ import { mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-/* v23.181 — RAW 입력: v23181-live/raw(라이브 18) + 데모 보조 2(05h '구름 조금' 390·360 · 12곳 두 줄 390 → 합 20장). 대표 1x 20장. */
+/* v23.182 — RAW 입력: v23181-live/raw(라이브 18) + 데모 보조 2(05h '구름 조금' 390·360 · 12곳 두 줄 390 → 합 20장). 대표 1x 20장. */
 const RAW = path.join(ROOT, 'qa-results/v23181-live/raw');
 const ONE = path.join(ROOT, 'qa-results/v23181-live-1x');
 const JPG = path.join(ROOT, 'qa-results/v23181-live-1x-jpg');
 mkdirSync(ONE, { recursive: true }); mkdirSync(JPG, { recursive: true });
-/* 평가 세트 20장 — 라이브 18장(0.8.181) + 데모 보조 2장(05h '구름 조금' 야간 390/360 · 03-map-12places-390). */
+/* 평가 세트 20장 — 라이브 18장(0.8.182) + 데모 보조 2장(05h '구름 조금' 야간 390/360 · 03-map-12places-390). */
 const S390 = [
   '00-home', '03d-multi-title-390', '05h-landmark-followup', '03-map-multi-390',
   '03-map-12places-390', '03-map-pin-selected-390', '03-map-leg-selected-390', '05b-paywall-example',

@@ -161,7 +161,7 @@ try {
   record(
     "①-1 390px — 마이 배너 슬림화 — 본문 3줄(≤66px) · '1 백업 파일 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 접힘 ≤ 80px · 넘침 0",
     Boolean(meBanner) && meBanner.bodyLines >= 2 && meBanner.bodyLines <= 3 && meBanner.bodyH <= 66 &&
-      /* v23.181 ② — 본문은 경고 한 문장만(1→2→3·카카오는 배너 버튼·카드 구분선). */
+      /* v23.182 ② — 본문은 경고 한 문장만(1→2→3·카카오는 배너 버튼·카드 구분선). */
       (meBanner.body.match(/이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요\./g) ?? []).length === 1 && /1 백업 파일 저장 → 2 복원/.test(meBanner.body) && !/1 백업 파일 저장 → 2 로그인/.test(meBanner.body) &&
       !/게스트 일정이 사라질/.test(meBanner.body) && !/불러오면 이어져요/.test(meBanner.body) && meBanner.bannerH <= 285 && /* v23.98 ① 펼친 본문 '1 백업 파일 저장' 버튼 행(+44px) 반영 */
       Boolean(collapsed) && collapsed.collapsed === 'true' && (collapsed.h ?? 999) <= 80 &&
