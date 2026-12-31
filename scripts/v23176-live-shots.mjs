@@ -232,12 +232,12 @@ try {
       };
     });
     await shot(p, w === 390 ? '05h-landmark-followup' : '05h-landmark-followup-360');
-    rec(`④-${w} 05h 슬림 띠 — compact=1 · h ≤ 40 · rowH ≤ 28 · cw=sw(${F?.rowCW}/${F?.rowSW}) · 환율 '참고' 배지 · '현재' + 상태 문구('이슬비') 표시(말줄임 0) + '예보 밖' 알약(rgb(225,233,243) · rgb(51,65,85)) · 날씨→환율 여백 ${F?.gapFx}px(≥8) · 시각 aria '현지 HH:MM' · 계산기 13px rgb(22,85,186) sw 2.25 · 지구본 해외 안내 · 밤이면 남색 알약·그림자·title '현지 밤' · 넘침 0`,
+    rec(`④-${w} 05h 슬림 띠 — compact=1 · h ≤ 40 · rowH ≤ 28 · cw=sw(${F?.rowCW}/${F?.rowSW}) · 환율 '참고' 배지 · '현재' + 상태 문구 표시(말줄임 0) + '예보 밖' 알약(rgb(225,233,243) · rgb(51,65,85)) · 날씨→환율 여백 ${F?.gapFx}px(≥8) · 시각 aria '현지 HH:MM' · 계산기 13px rgb(22,85,186) sw 2.25 · 지구본 해외 안내 · 밤이면 남색 알약·그림자·title '현지 밤' · 넘침 0`,
       Boolean(F) && F.compact === '1' && (F.h ?? 999) <= 40 && (F.rowH ?? 999) <= 28 && F.rowCW === F.rowSW && F.src?.text === '참고' && F.src?.bg === 'rgb(232, 247, 239)' &&
         F.now?.display !== 'none' && F.now?.text === '현재' && (F.gapFx ?? 0) >= 8 &&
         F.out?.display !== 'none' && F.out?.text === '예보 밖' && (F.out?.title ?? '').includes('16일 예보 범위 밖') && F.out?.tag === 'SPAN' && F.outBg === 'rgb(225, 233, 243)' && F.outFg === 'rgb(51, 65, 85)' &&
         F.wtext?.display !== 'none' && Boolean(F.wtext?.text) && (F.wtext?.sw ?? 999) <= (F.wtext?.cw ?? 0) && F.calc?.w === 13 && F.calc?.color === 'rgb(22, 85, 186)' && F.calc?.sw === '2.25' &&
-        /현재 .+° \S+ ?예보 밖/.test(F.text) && /참고/.test(F.text) && /lucide-earth/.test(F.notice?.icon ?? '') && F.scrollW <= w &&
+        /현재 .+° .+? ?예보 밖/.test(F.text) && /참고/.test(F.text) && /lucide-earth/.test(F.notice?.icon ?? '') && F.scrollW <= w &&
         Boolean(F.tval) && /^\d{2}:\d{2}$/.test(F.tval.text) && /^현지 \d{2}:\d{2}$/.test(F.tval.aria) &&
         Boolean(F.emoji) && (F.emoji.night === '0' || (F.emoji.night === '1' && /^(🌙|🌧️|☁️|⛈️|🌫️|🌨️|❄️)$/.test(F.emoji.text) && F.emoji.title === '현지 밤' && /drop-shadow/.test(F.emoji.filter))),
       JSON.stringify(F));

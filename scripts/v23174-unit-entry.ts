@@ -92,7 +92,7 @@ check("⑤ 첫 일정 토스트 문구 정리(v23.176 ④ 상단 알약 · 중�
   ok(!np.includes('이 기기에만 저장돼요 · 백업 파일 저장은 마이에서'), '옛 중복 토스트 문구가 남았다');
   ok(np.includes("'Back up in My · on a new device, restore from the backup file'"), '영문 토스트 문구가 없다');
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(ss.includes('pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-3'), '마이 하단 여백이 104px 가 아니다');
+  ok(ss.includes('pb-[calc(env(safe-area-inset-bottom,0px)+104px)]') && ss.includes('space-y-2 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2'), '마이 하단 여백이 104px 가 아니다');
   return '토스트 2곳 새 문구 · 마이 pb 104px';
 });
 

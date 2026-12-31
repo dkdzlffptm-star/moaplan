@@ -579,7 +579,7 @@ export function SettingsScreen({
         <h1 className="text-[16px] font-extrabold text-ink">{t('me.title')}</h1>
       </header>
 
-      <main className="flex-1 space-y-3 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-3">
+      <main className="flex-1 space-y-2 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2">
         {/*
          * v23.69 ② — 백업 복원 완료 안내. 복원 성공 → 자동 새로 고침 뒤에도 이 배너가 이어져
          * "3번 복원까지 마쳤는지"를 화면에서 확인해 준다. 확인을 누르면 지운다(자동 이관 아님).
@@ -757,7 +757,7 @@ export function SettingsScreen({
             한 줄(390)은 최소 문구 폭이 495px > 가용 358px 라 불가하고 h30~40 계약(v23115/v23116)도 깨진다.
             대신 두 줄을 의미 단위로 나눈다 — 1줄: 보관 기간 + 백업 경로 · 2줄: 지우기 경로(둘 다 360 가용 328 안). */}
         {user.is_guest && (
-          <p className="-mt-1 px-1 text-[13px] leading-snug text-ink" data-testid="me-storage-note">
+          <p className="-mt-2 px-1 text-[13px] leading-snug text-ink" data-testid="me-storage-note">
             <span className="block">
               {tr(
                 '보관: 앱 삭제 전까지 · 백업: 파일 관리자 › 다운로드',
@@ -773,7 +773,7 @@ export function SettingsScreen({
         <section className="card overflow-hidden" data-testid="me-profile-card">
           {/* v23.143 ① — 그라데이션 위 흰 글씨 AA: 시작·중간 끝색을 흰 글씨 5.7:1 이상으로 내린다(#2F82FF 3.65:1 → #175FD6 5.76:1 · #4C7BFF · #6D5BFF → #2B57DE · #5B46D6 5.96~6.38:1).
               그라데이션 컨테이너에 고체 배경(#175FD6)을 깔아 자동 대비 감사가 기준색을 읽을 수 있게 한다. */}
-          <div className="flex items-center gap-3 bg-[#175FD6] bg-gradient-to-br from-[#175FD6] via-[#2B57DE] to-[#5B46D6] px-4 pb-5 pt-4">
+          <div className="flex items-center gap-3 bg-[#175FD6] bg-gradient-to-br from-[#175FD6] via-[#2B57DE] to-[#5B46D6] px-4 pb-4 pt-3">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/20 text-[22px] font-extrabold text-white ring-2 ring-white/40">
               {user.name.slice(0, 1) || '나'}
             </div>
@@ -806,7 +806,7 @@ export function SettingsScreen({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 bg-white p-3">
+          <div className="grid grid-cols-2 gap-2 bg-white px-3 py-2">
             <div className="rounded-[16px] bg-[#F4F7FB] px-3 py-2.5">
               <p className="text-[12px] font-semibold text-ink-mute">{t('me.myPlans')}</p>
               {/* v23.159 ① — 내 일정만 센다(예시 일정 제외 · 아래 note 줄에 예시 수 별도 표기). */}
