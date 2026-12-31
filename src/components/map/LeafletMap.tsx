@@ -180,6 +180,9 @@ export function LeafletMap({
     applied: [number, number] | null;
   }
   const pinEntriesRef = useRef<PinEntry[]>([]);
+  /** v23.178 ② — 열린 팝업. 핀 흔들기(spread)가 팝업을 연 뒤에 핀을 옮기면 자리 계산이 낡는다 → 흔들린 뒤 다시 자리를 잡는다. */
+  const openPopupRef = useRef<L.Popup | null>(null);
+  const avoidingRef = useRef(false);
 
   useEffect(() => {
     const up = () => setOnline(true);
@@ -217,10 +220,12 @@ export function LeafletMap({
     });
     /* 12m 규칙으로 잡히지 않는 화면 픽셀 겹침은 `lib/pinSpread` 가 계산한다(단위 검사와 같은 함수). */
     const shifts = spreadScreenOverlaps(base.map((p) => ({ x: p.x, y: p.y })), SPREAD_MIN_GAP_PX);
+    let changed = false;
     entries.forEach((entry, idx) => {
       const dx = entry.base[0] + shifts[idx][0];
       const dy = entry.base[1] + shifts[idx][1];
       if (entry.applied && entry.applied[0] === dx && entry.applied[1] === dy) return;
+      changed = true;
       entry.applied = [dx, dy];
       entry.marker.setIcon(
         L.divIcon({
@@ -233,6 +238,16 @@ export function LeafletMap({
         }),
       );
     });
+    /* v23.178 ② — 팝업이 열린 뒤 선택·확대 변화로 핀이 흔들리면, 그 새 자리 기준으로 팝업 자리를 다시 잡는다.
+       (v23.177 라이브 03-map-pin-selected-390: 2번 핀을 고른 뒤 흐린 3번 핀 자리가 바뀌어 말풍선이 3번 핀을 덮었다.) */
+    const openPopup = openPopupRef.current;
+    if (changed && openPopup && !avoidingRef.current && typeof openPopup.isOpen === 'function' && openPopup.isOpen()) {
+      window.requestAnimationFrame(() => {
+        /* 교차리뷰 반영 — 그 사이 지도가 사라졌거나(언마운트) 팝업이 닫혔으면 건드리지 않는다. */
+        if (mapRef.current !== map || !map.getContainer()?.isConnected) return;
+        if (!avoidingRef.current && openPopup.isOpen()) safeAvoidPopup(openPopup);
+      });
+    }
   };
   const canDrag = draggable ?? interactive;
 
@@ -276,7 +291,7 @@ export function LeafletMap({
       (popup as unknown as { _updatePosition: () => void })._updatePosition();
       return wrapper.getBoundingClientRect();
     };
-
+    /* v23.178 ② — 아래에서 panBy 가 부르는 moveend→spread 가 다시 이 함수를 부르지 않게 하는 재진입 가드(safeAvoidPopup). */
     const base = apply(0, 0, false);
     /* 꼬리(20px 상자) 끝이 핀 상자 아래 4px 에 닿도록: 말풍선 위 끝 = 핀 중심 + 17 + 4 + 20 */
     const belowDy = Math.round(srcY + POPUP_PIN_HALF + 4 + 20 - base.top);
@@ -356,6 +371,15 @@ export function LeafletMap({
     el.setAttribute('data-mp-popup-bottom-inset', String(bottomInset));
     /* 양수 panX·panY 는 지도 내용을 왼쪽·위로 민다(Leaflet panBy 규약) — 핀·팝업이 함께 움직여 겹침 결과는 그대로다. */
     if (panX || panY) map.panBy([panX, panY], { animate: false });
+  };
+  const safeAvoidPopup = (popup: L.Popup) => {
+    if (avoidingRef.current) return;
+    avoidingRef.current = true;
+    try {
+      avoidPopupOverlap(popup);
+    } finally {
+      avoidingRef.current = false;
+    }
   };
 
   // 지도 생성 (한 번만)
@@ -460,6 +484,7 @@ export function LeafletMap({
     /* v23.138 ① — 팝업이 열리면 다른 핀을 가리지 않는 자리로 자동 배치하고, 닫기 버튼 라벨을 언어에 맞춘다. */
     map.on('popupopen', (event: L.PopupEvent) => {
       const popup = event.popup;
+      openPopupRef.current = popup;
       const closeBtn = popup.getElement()?.querySelector('.mp-popup-close') as HTMLElement | null;
       if (closeBtn) {
         const label = trRef.current('장소 정보 닫기', 'Close place info');
@@ -476,8 +501,11 @@ export function LeafletMap({
         }
       }
       window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => avoidPopupOverlap(popup));
+        window.requestAnimationFrame(() => safeAvoidPopup(popup));
       });
+    });
+    map.on('popupclose', (event: L.PopupEvent) => {
+      if (openPopupRef.current === event.popup) openPopupRef.current = null;
     });
 
     appliedViewRef.current = { lat: center.lat, lng: center.lng, zoom };

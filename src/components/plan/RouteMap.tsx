@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, MapPin, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel, shortRouteGapParts, straightDistanceText } from '../../lib/geo';
@@ -272,11 +272,13 @@ export function RouteMap({
   );
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
   /* v23.176 ① — 구글맵 링크 한도(최대 11곳 = 출발·도착 + 경유지 9). 넘는 좌표는 조용히 빠지지 않고
-     도크 아래 한 줄로 알린다('좌표 있는 N곳 중 11곳만 — 나머지는 구간 칩으로'). */
+     도크 아래 한 줄로 알린다('좌표 있는 N곳 중 11곳만 — 나머지는 구간 칩으로').
+     v23.178 ④ — '나머지'가 몇 번 핀인지 실제로 빠지는 번호(omittedNumbers)로 알린다. 번호는 타임라인·핀 번호와 같다(idx+1). */
   const routeCoverage = useMemo(
     () =>
       googleRouteCoverage(
         located.map((row) => ({ title: row.item.title, address: row.item.address, lat: row.coord[0], lng: row.coord[1] })),
+        located.map((row) => row.idx + 1),
       ),
     [located],
   );
@@ -1105,7 +1107,7 @@ export function RouteMap({
                           ? trText('장소 1곳 · 구간 길찾기는 2곳부터 · 이동시간은 직선거리 환산 어림값', '1 place · leg directions from 2 places · times are straight-line conversions')
                           : trText('구간 탭 시 외부 지도 길찾기 · 직선거리 환산 어림값(도보 4km/h · 차로·대중교통은 평균 속도) · 실제 경로 아님', 'Tap a leg for map-app directions · converted from straight-line distance (4 km/h walking; average speeds for car and transit) · not a real route')
                       }>
-                        {singlePlace ? trText('구간 길찾기는 2곳부터', 'Leg directions from 2 places') : trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
+                        {singlePlace ? trText('구간 길찾기는 2곳부터', 'Leg directions from 2 places') : activeLeg ? trText('구간 강조 중 · 칩을 한 번 더 누르면 길찾기', 'Leg highlighted · tap the chip again for directions') : trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
                       </span>
                     </p>
                   </div>
@@ -1191,20 +1193,27 @@ export function RouteMap({
             </div>
               </div>
             {routeCoverage.omitted > 0 && (
-              /* v23.176 ① — 구글맵 URL 한도(최대 11곳)를 넘으면 가운데가 조용히 빠지지 않게 한 줄로 알린다. */
+              /* v23.176 ① — 구글맵 URL 한도(최대 11곳)를 넘으면 가운데가 조용히 빠지지 않게 한 줄로 알린다.
+                 v23.178 ④ — 실제로 빠지는 핀 번호를 그대로 적는다(예: 12곳이면 11번). */
               <p
                 className="mt-0.5 px-1 text-[12px] leading-snug text-ink-soft"
                 data-testid="map-route-omitted"
+                data-omitted-numbers={routeCoverage.omittedNumbers.join(',')}
               >
-                {overseas
-                  ? trText(
-                      `좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳만 구글맵에 연결 — 나머지는 구간 칩으로`,
-                      `${routeCoverage.included} of ${routeCoverage.total} places with coordinates linked to Google Maps — use the leg chips for the rest`,
-                    )
-                  : trText(
-                      `좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳만 지도 앱에 연결 — 나머지는 구간 칩으로`,
-                      `${routeCoverage.included} of ${routeCoverage.total} places with coordinates linked to a map app — use the leg chips for the rest`,
-                    )}
+                {(() => {
+                  const nums = routeCoverage.omittedNumbers;
+                  const koList = nums.length ? `${nums.join('·')}번` : `${routeCoverage.omitted}곳`;
+                  const enList = nums.length ? `${nums.length === 1 ? 'pin' : 'pins'} ${nums.join(', ')}` : `${routeCoverage.omitted} places`;
+                  return overseas
+                    ? trText(
+                        `좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳만 구글맵에 연결 — ${koList} 빠짐 · 그 구간은 구간 칩으로`,
+                        `${routeCoverage.included} of ${routeCoverage.total} places with coordinates linked to Google Maps — ${enList} left out · use the leg chips for ${nums.length === 1 ? 'that leg' : 'those legs'}`,
+                      )
+                    : trText(
+                        `좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳만 지도 앱에 연결 — ${koList} 빠짐 · 그 구간은 구간 칩으로`,
+                        `${routeCoverage.included} of ${routeCoverage.total} places with coordinates linked to a map app — ${enList} left out · use the leg chips for ${nums.length === 1 ? 'that leg' : 'those legs'}`,
+                      );
+                })()}
               </p>
             )}
             {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
@@ -1275,12 +1284,19 @@ export function RouteMap({
               const gp = shortRouteGapParts(seg.km, seg.fromTitle, seg.toTitle);
               const both = [realCoordsOf(seg.fromItem), realCoordsOf(seg.toItem)];
               const legActive = Boolean(activeLeg && activeLeg.fromId === seg.fromItem.id && activeLeg.toId === seg.toItem.id);
-              const pressLeg = () => {
+              /* v23.178 ③ — 구간 칩 UX: v23.177 까지는 '누르는 동안만 강조 → 떼면 바로 외부 길찾기'
+                 라서 실수로 외부 앱으로 튀기 쉬웠다(3자 평가 제안). 이제 **첫 탭 = 이 구간 강조**(지도에 두 핀·구간선),
+                 **같은 칩을 한 번 더 = 외부 길찾기 열기**다. 다른 칩을 누르면 강조가 그 구간으로 옮겨간다.
+                 키보드 Enter 도 같은 두 단계를 따른다. */
+              const onSegClick = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+                /* v23.178 교차리뷰 반영 — 키보드 Enter(e.detail === 0)도 같은 두 단계(강조 → 한 번 더 길찾기)를
+                   따르게 한다(키보드 사용자만 강조에 닿지 못하던 비대칭 제거). */
+                if (legActive) return;
+                e.preventDefault();
                 if (both[0] && both[1]) {
                   setActiveLeg(selectLegOf(seg.fromItem, seg.toItem, both[0], both[1]));
                 }
               };
-              const releaseLeg = () => setActiveLeg((prev) => (prev && prev.fromId === seg.fromItem.id && prev.toId === seg.toItem.id ? null : prev));
               return (
             <a
               key={`${seg.from}-${seg.to}`}
@@ -1291,25 +1307,27 @@ export function RouteMap({
               )}
               target="_blank"
               rel="noreferrer"
-              /* v23.177 ① — 누르기 시작하면 그 구간의 두 핀·구간선을 지도에 강조한다(탭하면 지금처럼 길찾기 열기). */
-              onPointerDown={pressLeg}
-              onPointerUp={releaseLeg}
-              onPointerLeave={releaseLeg}
-              onPointerCancel={releaseLeg}
-              onTouchStart={pressLeg}
-              onTouchEnd={releaseLeg}
-              onTouchCancel={releaseLeg}
-              onFocus={pressLeg}
-              onBlur={releaseLeg}
+              onClick={onSegClick}
               className={`relative inline-flex min-h-[32px] shrink-0 snap-start items-center gap-1 whitespace-nowrap rounded-full bg-brand-50/70 px-2 py-1 text-[12px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] ${legActive ? 'ring-2 ring-brand/60' : ''}`}
               data-testid="route-map-seg"
               data-leg-active={legActive ? 'true' : undefined}
               data-gap-main={gp.main}
-              aria-label={trText(
-                `${seg.fromTitle}에서 ${seg.toTitle}까지 이 구간 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 이 구간 실제 길찾기 열기`,
-                `This leg: estimated ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} from ${seg.fromTitle} to ${seg.toTitle} · open real directions for this leg`,
-              )}
-              title={trText('이 구간 · 실제 이동시간 아님 · 직선거리 추정(도보 시속 4km 기준) · 차로·대중교통은 평균 속도 환산 · 실제와 다를 수 있음 · 눌러서 이 구간 실제 길찾기 열기', 'This leg · Not a real travel time · Straight-line estimate at 4 km/h walking · car and transit convert average speeds · may differ from the real route · tap to open real directions for this leg')}
+              aria-label={
+                legActive
+                  ? trText(
+                      `${seg.fromTitle}에서 ${seg.toTitle}까지 이 구간 강조 중 · 다시 누르면 이 구간 실제 길찾기 열기`,
+                      `Highlighted leg ${seg.fromTitle} to ${seg.toTitle} · press again to open real directions for this leg`,
+                    )
+                  : trText(
+                      `${seg.fromTitle}에서 ${seg.toTitle}까지 이 구간 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 누르면 지도에 이 구간 강조(한 번 더 누르면 길찾기 열기)`,
+                      `This leg: estimated ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} from ${seg.fromTitle} to ${seg.toTitle} · tap to highlight this leg on the map (tap again to open directions)`,
+                    )
+              }
+              title={
+                legActive
+                  ? trText('이 구간 강조 중 · 한 번 더 누르면 이 구간 실제 길찾기 열기 · 실제 이동시간 아님(직선거리 환산)', 'This leg is highlighted · press again to open real directions for this leg · not a real travel time (straight-line estimate)')
+                  : trText('이 구간 · 실제 이동시간 아님 · 직선거리 추정(도보 시속 4km 기준) · 차로·대중교통은 평균 속도 환산 · 실제와 다를 수 있음 · 한 번 누르면 지도에 이 구간 강조 · 한 번 더 누르면 이 구간 실제 길찾기 열기', 'This leg · Not a real travel time · Straight-line estimate at 4 km/h walking · car and transit convert average speeds · may differ from the real route · tap once to highlight this leg, tap again to open real directions for this leg')
+              }
             >
               <span className="flex flex-col items-start leading-[15px]">
                 {/* v23.164 ⑤ — 360px 에서도 구간 거리가 힌트 버튼·페이드에 가리지 않게 짧은 라벨을 쓴다. 전체 문구는 aria·title. */}

@@ -1,5 +1,5 @@
 /**
- * v23.177 단위 검증 — 디자인·UI 개편 45탄 (무료·웹 범위 · 정기 회차).
+ * v23.178 단위 검증 — 디자인·UI 개편 45탄 (무료·웹 범위 · 정기 회차).
  *   ① Q2 지도 핀 ↔ 타임라인 카드 양방향 선택 — pinVisualState(selected·leg·dimmed·normal) · placeCardCtaLabel('N번 장소 카드 보기'·EN·메모) ·
  *      선 Overscroll/카드 스크롤 순수 규칙 scrollDeltaToRevealCard(아래·위·보임·헤드룸 상한) ·
  *      RouteMap CTA(map-selected-card-cta · onShowCard) · TimelineTab 카드 스크롤·1.5초 하이라이트 링(LAYOUT.cardHighlightMs) ·
@@ -9,7 +9,7 @@
  *   ③ 03d 16일 안내 줄 ↔ Day 탭 간격 — PlanScreen plan-travelbar-wrap max-h-32 · TravelBar note mt-1.5 · pb-0.5.
  *   ④ 05b-320-expanded 줄표 끝 끊김 — snapFooterBoundary 가 경계 위 마지막 줄이 [—–·,] 로 끝나면 그 줄도 경계 아래로 내림.
  *   ⑤ 05h-360 — [예보 밖] 알약 px-1(카드 px-1.5) · 지도가 탭바 뒤로 가려 보일 때 fit 아래 여백 + hiddenBottom(Leaflet·Google·Kakao).
- *   ⑥ 버전 0.8.177 (v23.177) · SW moaplan-v23.177 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑥ 버전 0.8.178 (v23.178) · SW moaplan-v23.178 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23177:unit
  */
@@ -79,7 +79,9 @@ check('①-c Q2 — RouteMap CTA(map-selected-card-cta · onShowCard) · Timelin
   ok(rm.includes('placeCardCtaLabel(selectedMarker') && rm.includes('data-item-id-target={selectedMarker.id}'), 'CTA 라벨/대상 없음');
   ok(rm.includes('onMarkerClick={handleMarkerClick}') && rm.includes('selectedMarkerId={selectedId}') && rm.includes('highlightMarkerIds={activeLeg ? [activeLeg.fromId, activeLeg.toId] : []}') && rm.includes('highlightLeg={activeLeg ? { from: activeLeg.from, to: activeLeg.to } : null}'), 'MapView 강조 props 없음');
   ok(rm.includes('setSelectedId(id)') && rm.includes('setActiveLeg(selectLegOf('), '선택/구간 상태 없음');
-  ok(/onPointerDown=\{pressLeg\}[\s\S]{0,400}onTouchStart=\{pressLeg\}/.test(rm), '구간 칩 누름 강조 핸들러 없음');
+  ok(rm.includes('onClick={onSegClick}') && rm.includes('if (legActive) return;') && rm.includes('e.preventDefault();'), '구간 칩 첫 탭 강조 핸들러 없음');
+  ok(!rm.includes('onPointerDown={pressLeg}'), '누르는 동안만 강조하던 옛 핸들러가 남아 있다');
+  ok(rm.includes('구간 강조 중 · 칩을 한 번 더 누르면 길찾기'), '강조 중 안내 문구 없음');
   ok(rm.includes('data-leg-active={legActive ? \'true\' : undefined}') && rm.includes('data-selected-place={selectedId ?? undefined}'), 'data 속성 없음');
   ok(rm.includes('<a') && rm.includes('href={directionsUrl(') && rm.includes('target="_blank"'), '구간 칩 외부 길찾기 유지 안 됨');
   ok(rm.includes('data-testid="route-map-card"'), 'route-map-card testid 없음');
@@ -105,7 +107,7 @@ check('①-c Q2 — RouteMap CTA(map-selected-card-cta · onShowCard) · Timelin
 
 /* ② */
 check('② 정직성 — 직선거리 환산 표기: 차로·대중교통 환산 약 N분 · EN (straight-line est.) · RouteMap/TimelineTab 근거 문구', () => {
-  /* v23.177 ② 전→후: '차로 약' → '차로 환산 약' · '대중교통 약' → '대중교통 환산 약' (실제 코드가 환산임을 화면에 밝힘) */
+  /* v23.178 ② 전→후: '차로 약' → '차로 환산 약' · '대중교통 약' → '대중교통 환산 약' (실제 코드가 환산임을 화면에 밝힘) */
   ok(distanceLabel(2.4) === '직선 약 2.4km · 차로 환산 약 8분', distanceLabel(2.4));
   ok(distanceLabel(0.453) === '직선 약 450m · 도심 도보 약 7~8분', distanceLabel(0.453));
   ok(distanceLabel(12) === '직선 약 12.0km · 대중교통 환산 약 30분', distanceLabel(12));
@@ -139,7 +141,8 @@ check('③ 03d 간격 — plan-travelbar-wrap max-h-36(잘림 0 · 360 두 줄 �
 /* ④ */
 check('④ 05b-320-expanded — snapFooterBoundary 가 이음표(—)로 끝나는 경계 윗줄도 내려 문장 중간 끊김 제거', () => {
   const pm = code('src/components/ProModal.tsx');
-  ok(pm.includes('for (let pass = 0; pass < 3; pass += 1)'), '반복 보정 루프 없음');
+  ok(pm.includes('for (let pass = 0; pass < 4; pass += 1)'), '반복 보정 루프 없음');
+  ok(/if \(crossed\) \{[\s\S]{0,200}continue;\n    \}/.test(pm), '걸친 줄을 내린 뒤 이음표 보정으로 이어지지 않는다');
   ok(pm.includes('/[—–\\-·,]\\s*$/.test(last.text.trim())'), '이음표 끝 판정 없음');
   ok(pm.includes('dlg.scrollTop = Math.max(0, dlg.scrollTop - shift)'), '스크롤 보정 유지 안 됨');
   return '경계 걸침 줄 → 이음표 끝 줄까지 최대 3회 보정';
@@ -161,14 +164,14 @@ check('⑤ 05h-360 — [예보 밖] 알약 px-1 · 카드 px-1.5 · 탭바에 �
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.177 (v23.177) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.178 (v23.178) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.177' && pkg.version === '0.8.177', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.178' && pkg.version === '0.8.178', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23177:unit'] === 'string', 'verify:v23177:unit 미등록');
   ok(typeof scripts['verify:v23177'] === 'string', 'verify:v23177 미등록');
@@ -178,5 +181,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.177 (v23.177) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.177 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.178 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

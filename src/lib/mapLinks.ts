@@ -215,17 +215,29 @@ export const GOOGLE_ROUTE_MAX_WAYPOINTS = GOOGLE_ROUTE_MAX_PLACES - 2;
 /**
  * v23.176 ① — `googleRouteUrl()` 이 실제로 몇 곳을 담고 몇 곳을 건너뛰는지.
  * `waypoints` 는 출발·도착을 뺀 경유지 개수다(n=1·2 → 0, n=11 → 9, n=12 → 9 · 누락 1).
+ * v23.178 ④ — 구글맵 링크에서 **실제로 빠지는 핀 번호**(omittedNumbers)를 같이 돌려준다.
+ * 출발(첫 곳)·도착(마지막 곳)은 늘 들어가고, 가운데 경유지 자리가 모자랄 때 12번째 이후 좌표
+ * (인덱스 9..n-2 → 경유지 10번째 자리부터)가 빠진다. 예: 12곳이면 11번, 20곳이면 11~19번.
+ * numbers 를 주면 그 번호(핀 번호)로, 안 주면 좌표 있는 순서(1..n)로 매긴다.
  */
-export function googleRouteCoverage(points: MapTarget[]): {
+export function googleRouteCoverage(points: MapTarget[], numbers?: number[]): {
   total: number;
   included: number;
   waypoints: number;
   omitted: number;
+  omittedNumbers: number[];
 } {
-  const total = points.filter(hasCoords).length;
+  const locatedIdx = points.map((p, i) => (hasCoords(p) ? i : -1)).filter((i) => i >= 0);
+  const total = locatedIdx.length;
   const included = Math.min(total, GOOGLE_ROUTE_MAX_PLACES);
   const waypoints = total <= 2 ? 0 : Math.max(0, Math.min(total - 2, GOOGLE_ROUTE_MAX_WAYPOINTS));
-  return { total, included, waypoints, omitted: Math.max(0, total - GOOGLE_ROUTE_MAX_PLACES) };
+  const useNumbers = Boolean(numbers && numbers.length === points.length);
+  const pinNo = (locatedPos: number) => (useNumbers ? numbers![locatedIdx[locatedPos]] : locatedPos + 1);
+  const omittedNumbers =
+    total > GOOGLE_ROUTE_MAX_PLACES
+      ? locatedIdx.slice(GOOGLE_ROUTE_MAX_WAYPOINTS + 1, total - 1).map((_, k) => pinNo(GOOGLE_ROUTE_MAX_WAYPOINTS + 1 + k))
+      : [];
+  return { total, included, waypoints, omitted: Math.max(0, total - GOOGLE_ROUTE_MAX_PLACES), omittedNumbers };
 }
 
 /**

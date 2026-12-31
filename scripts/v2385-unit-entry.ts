@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.177', BUILD_TAG);
-  ok(pkg.version === '0.8.177', pkg.version);
+  ok(BUILD_TAG === 'v23.178', BUILD_TAG);
+  ok(pkg.version === '0.8.178', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -52,7 +52,7 @@ check('② 지도 안내 펼침 높이 압축 — map-note py-1.5 · badges mb-1
   const rm = code('src/components/plan/RouteMap.tsx');
   const noteAt = rm.indexOf('data-testid="map-note"');
   ok(noteAt > 0, 'map-note 가 없다');
-  ok(/border-t border-\[#F2F4F6\] px-3 py-0\.5(?: max-\[380px\]:py-0)?" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 py-0.5(≤380 py-0) 가 아니다(v23.143 ② · v23.177 ①)');
+  ok(/border-t border-\[#F2F4F6\] px-3 py-0\.5(?: max-\[380px\]:py-0)?" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 py-0.5(≤380 py-0) 가 아니다(v23.143 ② · v23.178 ①)');
   ok(/id="map-meta-body" className="mt-0"/.test(rm), '메타 본문 위 간격이 0(mt-0) 이 아니다(v23.126 ③ 여백 −4px)');
   ok(/mb-0\.5 -mx-2 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0" data-testid="map-badges"/.test(rm), '배지 줄 아래 간격이 4px(mb-1) 이 아니다');
   ok(/className="mt-0\.5 rounded-lg bg-\[#F7F8FA\] px-2\.5 py-0\.5 text-\[12px\] leading-\[17px\] text-ink-soft"\s*\n?\s*data-testid="map-badge-detail"/.test(rm), '배지 근거 상자 여백이 v23.143 ② 규칙(mt-0.5 py-0.5 leading-17px)과 다르다');
@@ -103,7 +103,7 @@ check("④ 페이월 상태 띠(v23.126 ② 한 줄) — '지금 베타 · 이 �
   ok(/h-1\.5 w-1\.5 shrink-0 rounded-full bg-\[#B08A3E\]/.test(base.slice(launchAt)), "'출시 후' 상태 색 점이 없다");
   ok(!/tr\('지금', 'Now'\)|tr\('출시 후', 'After launch'\)/.test(base), '상태 문구와 겹치는 알약 라벨이 남았다');
   const nowStart = base.lastIndexOf('<p', nowAt);
-  /* v23.177 ② — 화살표와 '출시 후' 문장을 한 묶음(span)으로 묶어 320 줄바꿈 꼬리를 없앴다. */
+  /* v23.178 ② — 화살표와 '출시 후' 문장을 한 묶음(span)으로 묶어 320 줄바꿈 꼬리를 없앴다. */
   const launchStart = base.lastIndexOf('<span className="flex min-w-0 items-center gap-1 whitespace-nowrap', launchAt);
   ok(nowStart >= 0 && launchStart > nowStart && /flex items-center justify-center gap-1/.test(base.slice(Math.max(0, nowStart - 200), nowStart)) && /whitespace-nowrap/.test(base.slice(nowStart, launchAt)), 'v23.126 한 줄 상태 띠(flex 한 줄 · nowrap)가 아니다');
   ok(!/pro-status-launch-row/.test(pro), '옛 두 띠(launch-row) 분리가 남았다');

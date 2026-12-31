@@ -1,14 +1,14 @@
 /**
- * v23.177 화면 검증 (데모, 390×844 · 360×800 · 320×568 + Q1 12곳 fixture · 야간 픽스처) — 디자인·UI 개편 44탄(무료·웹).
+ * v23.178 화면 검증 (데모, 390×844 · 360×800 · 320×568 + Q1 12곳 fixture · 야간 픽스처) — 디자인·UI 개편 44탄(무료·웹).
  *   ① 03d(390/360) — 첫 줄 시차 상시 노출('현지 HH:MM · 한국과 같은 시간') · 예보 범위 안내 한 줄(‘여행일 예보는 출발 16일 전부터 열려요 · 지금은 현재 날씨만 보여요’) · 넘침 0
  *   ② 03d 첫 일정 토스트 — '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(상단 알약 · 보조 칩 안 가림)
  *   ③ 05h 슬림 띠(390/360/320) — 시차 없음 · 한 줄(h34) · '현재 … 이슬비 [예보 밖]' · 시각 aria '현지 HH:MM'
  *   ④ 05b 320 펼침 — 고정 CTA 경계에 글줄 걸침 0(하드 컷 해소) · summary 헤더 아래 · '아래로 더 내려가요 ▾'
  *   ⑤ 06a-me-top 390 — 보관 안내 두 줄(각 1줄) · 백업 불릿 3개 모두 탭바 위 온전
  *   ⑥ 03-map 다구간(390/360) — 해외 알약 '하루 전체 구글맵' · aria/title Day 전체 · 구간 칩 '이 구간' · 누락 안내 없음(6곳) · 알약 넘침 0
- *   ⑦ Q1 12곳 fixture — '좌표 있는 12곳 중 11곳만 구글맵에 연결 — 나머지는 구간 칩으로' · 구간 칩 11 · waypoints 9 · 포함 11곳
+ *   ⑦ Q1 12곳 fixture — '좌표 있는 12곳 중 11곳만 구글맵에 연결 — 11번 빠짐 · 그 구간은 구간 칩으로' · 구간 칩 11 · waypoints 9 · 포함 11곳
  *   ⑧ 야간 픽스처(is_day=0) — 03d 밤 알약·'밤'·시차 · 05h 밤 알약·한 줄
- *   ⑨ 마이 버전 0.8.177 (v23.177) · pageerror 0
+ *   ⑨ 마이 버전 0.8.178 (v23.178) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23176
  */
@@ -378,6 +378,7 @@ try {
       return {
         seeded: Boolean(document.querySelector('[data-testid="route-map-title"]')),
         omitted: omitted ? (omitted.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
+        omittedNums: omitted?.getAttribute('data-omitted-numbers') ?? '',
         extText: ext ? (ext.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
         extAria: ext?.getAttribute('aria-label') ?? '',
         waypoints: wp ? wp.split('|').length : 0, origin: u?.searchParams.get('origin') ?? '', dest: u?.searchParams.get('destination') ?? '',
@@ -387,8 +388,8 @@ try {
     });
     await shot(p2, '05-q1-12places-390');
     record(
-      "⑦ Q1 12곳 fixture — '좌표 있는 12곳 중 11곳만 구글맵에 연결 — 나머지는 구간 칩으로' · 알약 '하루 전체 구글맵' · 구간 칩 11 · waypoints 9 · 도착=쓰텐카쿠 · 넘침 0",
-      Boolean(seeded) && Q1.seeded && Q1.omitted === '좌표 있는 12곳 중 11곳만 구글맵에 연결 — 나머지는 구간 칩으로' && Q1.extText === '하루 전체 구글맵' && /12곳 중 11곳/.test(Q1.extAria) &&
+      "⑦ Q1 12곳 fixture — '좌표 있는 12곳 중 11곳만 구글맵에 연결 — 11번 빠짐 · 그 구간은 구간 칩으로' · 알약 '하루 전체 구글맵' · 구간 칩 11 · waypoints 9 · 도착=쓰텐카쿠 · 넘침 0",
+      Boolean(seeded) && Q1.seeded && Q1.omitted === '좌표 있는 12곳 중 11곳만 구글맵에 연결 — 11번 빠짐 · 그 구간은 구간 칩으로' && Q1.omittedNums === '11' && Q1.extText === '하루 전체 구글맵' && /12곳 중 11곳/.test(Q1.extAria) &&
         Q1.segs === 11 && Q1.waypoints === 9 && Q1.origin === '간사이공항 일본 오사카' && Q1.dest === '쓰텐카쿠 일본 오사카' && (Q1.ext?.r ?? 9999) <= (Q1.dock?.r ?? 0) && Q1.scrollW <= 390,
       JSON.stringify(Q1),
     );
@@ -450,5 +451,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.177 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.178 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

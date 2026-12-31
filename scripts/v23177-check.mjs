@@ -1,5 +1,5 @@
 /**
- * v23.177 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 45탄(무료·웹).
+ * v23.178 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 45탄(무료·웹).
  *   ① 03d(390/360) — 16일 예보 안내 줄이 잘리지 않고(wrapSH == wrapH) Day 탭 사이 여백 ≥ 12px · 넘침 0 · 문구 유지
  *   ② Q2 — 지도 핀 클릭 → 선택 핀 강조(나머지 dimmed) + 'N번 장소 카드 보기' CTA(지도 안) → CTA 탭 → 해당 카드가
  *      고정 헤더 아래·탭바 위로 스크롤 + 1.5초 하이라이트 링(1.7초 뒤 해제) · 390 캡처(핀 선택/카드 강조)
@@ -7,7 +7,7 @@
  *   ④ Q1 12곳 fixture — 구간 칩 거리 표기 '차로 환산 약 N분'(구 '차로 약' 없음) · 390 캡처
  *   ⑤ 05h-360 — 슬림 띠 한 줄 · [예보 밖] 알약 좌우 4px · 지도 핀 bottom < 탭바 top · 넘침 0 · 캡처
  *   ⑥ 05b 320 펼침 — 고정 CTA 경계 걸침 글줄 0 · 경계 위 마지막 줄이 '—' 이음표로 끝나지 않음 · 캡처
- *   ⑦ 마이 버전 0.8.177 (v23.177) · pageerror 0
+ *   ⑦ 마이 버전 0.8.178 (v23.178) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23177
  */
@@ -244,31 +244,33 @@ try {
     const cleared = await p2.evaluate(() => ({ hl: document.querySelectorAll('[data-card-highlight="true"]').length, ring: document.querySelectorAll('[data-card-highlight-ring="true"]').length }));
     record('②-c Q2 하이라이트 해제 — 1.7초 뒤 링 0', cleared.hl === 0 && cleared.ring === 0, JSON.stringify(cleared));
 
-    /* ③ 구간 칩 누름 강조 */
+    /* ③ 구간 칩 — 첫 탭=이 구간 강조 · 같은 칩 한 번 더=외부 길찾기 (v23.178 ③) */
     await p2.locator('[data-testid="route-map-seg"]').first().scrollIntoViewIfNeeded().catch(() => undefined);
     await p2.waitForTimeout(400);
     const pathsBefore = await p2.evaluate(() => document.querySelectorAll('.leaflet-overlay-pane path').length);
-    const box = await p2.locator('[data-testid="route-map-seg"]').first().boundingBox();
-    let pressed = null;
-    if (box) {
-      await p2.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await p2.mouse.down();
-      await p2.waitForTimeout(350);
-      pressed = await p2.evaluate(() => {
-        const root = document.querySelector('[data-active-leg]');
-        const chip = document.querySelector('[data-testid="route-map-seg"]');
-        const pins = [...document.querySelectorAll('.mp-pin')].map((el) => el.getAttribute('data-pin-state'));
-        return { activeLeg: root?.getAttribute('data-active-leg') ?? null, chipActive: chip?.getAttribute('data-leg-active') ?? null, legPins: pins.filter((s) => s === 'leg').length, paths: document.querySelectorAll('.leaflet-overlay-pane path').length };
-      });
-      await shot(p2, '04-q2-leg-pressed-390');
-      await p2.mouse.up();
-      await p2.waitForTimeout(250);
-    }
-    const released = await p2.evaluate(() => ({ activeLeg: document.querySelector('[data-active-leg]')?.getAttribute('data-active-leg') ?? null, paths: document.querySelectorAll('.leaflet-overlay-pane path').length }));
+    let popups = 0;
+    const onPage = (pg) => { popups += 1; try { pg.close().catch(() => undefined); } catch { /* ignore */ } };
+    p2.context().on('page', onPage);
+    await p2.locator('[data-testid="route-map-seg"]').first().click();
+    await p2.waitForTimeout(400);
+    const firstTap = await p2.evaluate(() => {
+      const root = document.querySelector('[data-active-leg]');
+      const chip = document.querySelector('[data-testid="route-map-seg"]');
+      const pins = [...document.querySelectorAll('.mp-pin')].map((el) => el.getAttribute('data-pin-state'));
+      const limit = document.querySelector('[data-testid="map-transit-limit"]');
+      return { activeLeg: root?.getAttribute('data-active-leg') ?? null, chipActive: chip?.getAttribute('data-leg-active') ?? null, chipAria: chip?.getAttribute('aria-label') ?? '', limit: (limit?.innerText ?? '').trim(), legPins: pins.filter((s) => s === 'leg').length, paths: document.querySelectorAll('.leaflet-overlay-pane path').length };
+    });
+    await shot(p2, '04-q2-leg-selected-390');
+    const popupsAfterFirst = popups;
+    await p2.locator('[data-testid="route-map-seg"]').first().click();
+    await p2.waitForTimeout(600);
+    const secondTap = { popups, activeAfter: await p2.evaluate(() => document.querySelector('[data-active-leg]')?.getAttribute('data-active-leg') ?? null) };
+    p2.context().off('page', onPage);
     record(
-      '③ Q2 구간 칩 누름 — 두 핀 leg 강조 · 구간선 path +2 · 칩 ring · 놓으면 해제',
-      Boolean(pressed) && Boolean(pressed.activeLeg) && pressed.chipActive === 'true' && pressed.legPins >= 1 && pressed.paths >= pathsBefore + 2 && released.activeLeg === null && released.paths === pathsBefore,
-      JSON.stringify({ pathsBefore, pressed, released }),
+      "③ Q2 구간 칩 — 첫 탭: 두 핀 leg 강조 · 구간선 path +2 · 칩 ring · 도크 '구간 강조 중 · 칩을 한 번 더 누르면 길찾기' · 외부 창 0 → 같은 칩 한 번 더: 외부 길찾기 새 창 1",
+      Boolean(firstTap.activeLeg) && firstTap.chipActive === 'true' && /강조 중 · 다시 누르면 이 구간 실제 길찾기 열기/.test(firstTap.chipAria) && firstTap.limit === '구간 강조 중 · 칩을 한 번 더 누르면 길찾기' &&
+        firstTap.legPins >= 1 && firstTap.paths >= pathsBefore + 2 && popupsAfterFirst === 0 && secondTap.popups === 1 && Boolean(secondTap.activeAfter),
+      JSON.stringify({ pathsBefore, firstTap, popupsAfterFirst, secondTap }),
     );
     await ctx2.close();
   }
@@ -375,7 +377,7 @@ try {
   }
 
   const pass = results.filter((r) => r.ok).length;
-  console.log(`\n==== v23.177 화면 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+  console.log(`\n==== v23.178 화면 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
   process.exitCode = results.length === pass ? 0 : 1;
 } finally {
   await browser.close();

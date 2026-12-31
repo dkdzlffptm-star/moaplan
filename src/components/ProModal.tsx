@@ -48,17 +48,20 @@ const OPTIONS: PlanOption[] = [
 
 /**
  * v23.176 ① — 스크롤 경계(고정 CTA 띠 윗선)에 걸친 글줄을 찾아, 그 줄 윗선이 경계에 오도록 조금 올린다.
- * 경계에 있는 줄이 통째로 띄 뒤로 사라지고 바로 윗줄은 온전히 끝나 '반 잘린 글자'(하드 컷)가 사라진다.
+ * 경계에 있는 줄이 통째로 띄 뒤로 사라지고 바로 위줄은 온전히 끝나 '반 잘린 글자'(하드 컷)가 사라진다.
+ *
+ * v23.178 ① — 라이브 320 실측 재현: 첫 패스에서 경계에 걸친 줄('결제·자동 갱신은 없어요.' 윗줄)을 내리고
+ * **return** 해 버려서, 다음 패스의 이음표('—') 보정이 한 번도 실행되지 않았다
+ * (scrollTop 291.1 → 286.4 에서 멈춤 · 마지막 가시 줄이 '30일이 지나면 무료 플랜으로 돌아가요 —' 로 남아
+ * 세 평가자 모두 '경계에 반쯤 걸쳤다'고 지적). 이제 걸친 줄을 내린 뒤에도 이어서 확인한다(최대 4패스).
  */
 function snapFooterBoundary(dlg: HTMLElement) {
   const foot = dlg.querySelector('div.sticky[class*="-bottom-5"]') as HTMLElement | null;
   if (!foot) return;
-  /* v23.177 ④ — 경계 줄을 올린 뒤 바로 위 줄이 '—' 같은 이음표로 끝나면 문장이 중간에서 끊겨 보인다
-     (05b-320-expanded '30일이 지나면 무료 플랜으로 돌아가요 —' 지적). 그 줄도 경계 아래로 내려
-     온전한 줄에서 멈추도록 최대 3번 보정한다. */
-  for (let pass = 0; pass < 3; pass += 1) {
+  for (let pass = 0; pass < 4; pass += 1) {
     const footTop = foot.getBoundingClientRect().top;
     const lines: { top: number; bottom: number; text: string }[] = [];
+    let crossed: { top: number } | null = null;
     const walker = document.createTreeWalker(dlg, NodeFilter.SHOW_TEXT);
     let node: Node | null = walker.nextNode();
     while (node) {
@@ -69,29 +72,38 @@ function snapFooterBoundary(dlg: HTMLElement) {
         range.selectNodeContents(node);
         for (const rect of Array.from(range.getClientRects())) {
           if (rect.height > 0 && rect.top < footTop - 1 && rect.bottom > footTop + 1) {
-            const shift = footTop - rect.top;
-            if (shift > 0 && shift < 28) dlg.scrollTop = Math.max(0, dlg.scrollTop - shift);
-            range.detach?.();
-            return;
+            crossed = { top: rect.top };
+            break;
           }
         }
-        /* 글자 단위로 줄 조각을 묶어 각 줄의 글자를 얻는다(짧은 문장이라 비용이 작다). */
-        const byLine = new Map<number, { top: number; bottom: number; text: string }>();
-        for (let i = 0; i < text.length; i += 1) {
-          range.setStart(node as Text, i);
-          range.setEnd(node as Text, i + 1);
-          const r = range.getBoundingClientRect();
-          if (!r || r.height <= 0) continue;
-          const key = Math.round(r.top);
-          const line = byLine.get(key) ?? { top: r.top, bottom: r.bottom, text: '' };
-          line.text += text[i];
-          byLine.set(key, line);
+        if (!crossed) {
+          /* 글자 단위로 줄 조각을 묶어 각 줄의 글자를 얻는다(짧은 문장이라 비용이 작다). */
+          const byLine = new Map<number, { top: number; bottom: number; text: string }>();
+          for (let i = 0; i < text.length; i += 1) {
+            range.setStart(node as Text, i);
+            range.setEnd(node as Text, i + 1);
+            const r = range.getBoundingClientRect();
+            if (!r || r.height <= 0) continue;
+            const key = Math.round(r.top);
+            const line = byLine.get(key) ?? { top: r.top, bottom: r.bottom, text: '' };
+            line.text += text[i];
+            byLine.set(key, line);
+          }
+          byLine.forEach((line) => lines.push(line));
         }
         range.detach?.();
-        byLine.forEach((line) => lines.push(line));
+        if (crossed) break;
       }
       node = walker.nextNode();
     }
+    if (crossed) {
+      const shift = footTop - crossed.top;
+      if (shift <= 0 || shift >= 28) return;
+      dlg.scrollTop = Math.max(0, dlg.scrollTop - shift);
+      continue;
+    }
+    /* v23.177 ④ — 경계 위 마지막 줄이 '—' 같은 이음표로 끝나면 문장이 중간에서 끊겨 보인다
+       ('30일이 지나면 무료 플랜으로 돌아가요 —' 지적). 그 줄도 경계 아래로 내려 온전한 줄에서 멈춘다. */
     const visible = lines.filter((l) => l.bottom <= footTop + 1 && l.bottom > footTop - 80).sort((a, b) => a.bottom - b.bottom);
     const last = visible[visible.length - 1];
     if (!last || !/[—–\-·,]\s*$/.test(last.text.trim())) return;
