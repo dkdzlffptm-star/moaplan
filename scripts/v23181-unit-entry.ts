@@ -3,7 +3,7 @@
  *   ① [최우선·신규 회귀] 선택 핀 알약 행(map-selected-actions)을 지도 밖(안내문 맨 위 = 길찾기 도크 상단)으로 이동 —
  *      지도 위 absolute(bottom-2/bottom-7) 아님 · data-placement="dock-top" · map-note 뒤에 렌더 · LeafletMap 장애물 코드 유지.
  *   ② 체감 UX — 도크 2탭 토글 문구 정합('구간 칩 두 번 탭 시 길찾기' / '강조 중 · 한 번 더 누르면 길찾기') ·
- *      'N번 장소 카드 보기' 화살표 ArrowDown(↓) · 05h 슬림 띠 '현재' 오른쪽 여백 mr-0.5.
+ *      'N번 장소 카드 보기' 화살표 ArrowUp(↑ · 타임라인 카드는 지도 위) · 05h 슬림 띠 '현재' 오른쪽 여백 mr-0.5.
  *   ③ 명칭 정합 — 빈 일정 'AI 코스'(보이는 라벨 · v2379 계약 유지)에 title·aria-label 'AI 10초 코스로 빈 날 채우기' ·
  *      홈 i18n 'AI 10초 코스' 유지.
  *   ④ 버전 0.8.181 (v23.181) · SW moaplan-v23.181 · 검사 3종 등록 · 직전 회차 스크립트 유지.
@@ -53,19 +53,19 @@ check('① 선택 핀 알약 행 지도 밖(도크 상단) 이동 — absolute �
 });
 
 /* ② */
-check("② 도크 2탭 문구·CTA 화살표·'현재' 여백 — '구간 칩 두 번 탭 시 길찾기' / '강조 중 · 한 번 더 누르면 길찾기' · ArrowDown · mr-0.5", () => {
+check("② 도크 2탭 문구·CTA 화살표·'현재' 여백 — '구간 칩 두 번 탭 시 길찾기' / '강조 중 · 한 번 더 누르면 길찾기' · ArrowUp · mr-0.5", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(rm.includes("import { ArrowDown, ArrowUpRight, ChevronDown"), 'ArrowDown 가져오기가 없다');
+  ok(rm.includes("import { ArrowUp, ArrowUpRight, ChevronDown"), 'ArrowUp 가져오기가 없다');
   ok(/trText\('구간 칩 두 번 탭 시 길찾기', 'tap a leg chip twice for directions'\)/.test(rm), '도크 기본 문구가 2탭 안내가 아니다');
   ok(/trText\('강조 중 · 한 번 더 누르면 길찾기', 'Highlighted · tap again for directions'\)/.test(rm), '도크 강조 문구가 짧은 형태가 아니다');
   ok(rm.includes('구간 칩을 한 번 누르면 지도에 강조 · 한 번 더 누르면 외부 지도 길찾기'), '도크 title 이 2탭 안내가 아니다');
   ok(!rm.includes("trText('구간 탭 시 길찾기'"), '옛 한 번 탭 문구가 남아 있다');
   const ctaBlock = rm.slice(rm.indexOf('data-testid="map-selected-card-cta"'), rm.indexOf('data-testid="map-selected-card-cta"') + 900);
-  ok(ctaBlock.includes('<ArrowDown size={12}') && !ctaBlock.includes('<ChevronDown'), '카드 보기 CTA 화살표가 ArrowDown 이 아니다');
+  ok(ctaBlock.includes('<ArrowUp size={12}') && !ctaBlock.includes('<ChevronDown') && !ctaBlock.includes('<ArrowDown'), '카드 보기 CTA 화살표가 ArrowUp 이 아니다');
   const tb = code('src/components/plan/TravelBar.tsx');
   ok(tb.includes('className="mr-0.5 shrink-0 whitespace-nowrap text-[12px] font-bold leading-4 text-ink-faint"'), "'현재' span 오른쪽 여백 mr-0.5 가 없다");
   ok(/gap-x-0\.5[\s\S]{0,400}max-\[380px\]:gap-x-px/.test(tb), '슬림 띠 간격 규칙이 바뀌었다');
-  return "'구간 칩 두 번 탭 시 길찾기' · '강조 중 · 한 번 더 누르면 길찾기'(360 한 줄) · CTA ArrowDown(↓) · '현재' 오른쪽 2px 여백";
+  return "'구간 칩 두 번 탭 시 길찾기' · '강조 중 · 한 번 더 누르면 길찾기'(360 한 줄) · CTA ArrowUp(↑ · 카드는 지도 위) · '현재' 오른쪽 2px 여백";
 });
 
 /* ③ */

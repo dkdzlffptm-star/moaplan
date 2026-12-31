@@ -350,6 +350,9 @@ try {
     const before = await p.evaluate(() => ({ states: [...document.querySelectorAll('.mp-pin')].map((el) => el.getAttribute('data-pin-state')), cta: Boolean(document.querySelector('[data-testid="map-selected-card-cta"]')) }));
     if (pinCount >= 2) await pins.nth(1).click({ force: true }).catch(() => undefined);
     await p.waitForTimeout(500);
+    /* v23.181 — 선택 알약 줄(42px)이 나타나며 아래 내용이 내려가므로, 맨 아래까지 스크롤해 하단 액션 바가 탭바 위에 온전히 보이는 자리에서 잰다. */
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForTimeout(350);
     const sel = await p.evaluate(() => {
       const states = [...document.querySelectorAll('.mp-pin')].map((el) => ({ id: el.getAttribute('data-pin-id'), state: el.getAttribute('data-pin-state') }));
       const cta = document.querySelector('[data-testid="map-selected-card-cta"]');
@@ -379,7 +382,7 @@ try {
       const gapActionsTopAttrBottom = actions && attr ? actions.t - attr.b : null;
       const actRowOneLine = Boolean(actions && cta && actions.h <= 42 && cta.h === 34 && (!gEl || google.h === 34) && actions.w < (map?.width ?? 999));
       const dockEl = q('[data-testid="map-transit-limit"]');
-      return { pos: pop?.getAttribute('data-mp-popup-pos') ?? null, overlapAttr: pop?.getAttribute('data-mp-popup-overlap') ?? null, wrap: rect(pop?.querySelector('.leaflet-popup-content-wrapper')), map: rect(q('.leaflet-container')), actions, attr, cta, google, actRowOneLine, hitAttr, actionsAboveMap, gapActionsTopAttrBottom, placement: q('[data-testid="map-selected-actions"]')?.getAttribute('data-placement') ?? null, dockText: (dockEl?.innerText ?? '').trim(), arrowDown: ctaSvgs.some((c) => /lucide-arrow-down/.test(c)), chevronDown: ctaSvgs.some((c) => /lucide-chevron-down/.test(c)),
+      return { pos: pop?.getAttribute('data-mp-popup-pos') ?? null, overlapAttr: pop?.getAttribute('data-mp-popup-overlap') ?? null, wrap: rect(pop?.querySelector('.leaflet-popup-content-wrapper')), map: rect(q('.leaflet-container')), actions, attr, cta, google, actRowOneLine, hitAttr, actionsAboveMap, gapActionsTopAttrBottom, placement: q('[data-testid="map-selected-actions"]')?.getAttribute('data-placement') ?? null, dockText: (dockEl?.innerText ?? '').trim(), arrowUp: ctaSvgs.some((c) => /lucide-arrow-up/.test(c)), chevronDown: ctaSvgs.some((c) => /lucide-chevron-down/.test(c)),
         googleText: gEl ? (gEl.innerText ?? '').replace(/\s+/g, ' ').trim() : null, googleHref: gEl?.getAttribute('href') ?? null, googleAria: gEl?.getAttribute('aria-label') ?? '', googleTitle: gEl?.getAttribute('title') ?? '', googleTarget: gEl?.getAttribute('target') ?? '',
         overlapPins, minGap, hitAct, inside, pinsN: pins2.length, scrollW: document.documentElement.scrollWidth };
     });
@@ -394,14 +397,16 @@ try {
     rec(`⑤-d v23.181 ④ '구글맵에서 보기' 딥링크(OSM 폴백 해외) — '${G390.googleText}' · href google maps search query · aria 평점·리뷰·영업시간 · 새 창 · 34px · 알약 행 한 줄(컨테이너 h ${G390.actions?.h} · CTA ${G390.cta?.h} · google ${G390.google?.h}) · 지도 밖 · attribution 교차 ${G390.hitAttr} · 넘침 0`,
       G390.googleText === '구글맵에서 열기' && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=.+/.test(G390.googleHref ?? '') && /평점·리뷰·영업시간/.test(G390.googleAria) && G390.googleTarget === '_blank' && G390.google?.h === 34 && G390.cta?.h === 34 && G390.actRowOneLine === true && G390.actionsAboveMap === true && G390.hitAttr === false && G390.scrollW <= 390,
       JSON.stringify({ googleText: G390.googleText, href: G390.googleHref, aria: G390.googleAria, actions: G390.actions, attr: G390.attr, google: G390.google, cta: G390.cta, hitAttr: G390.hitAttr }));
-    rec(`⑤-d2 v23.181 ② 도크 기본 문구·CTA 화살표 — '${G390.dockText}' · CTA 화살표 arrow-down ${G390.arrowDown} · chevron-down ${G390.chevronDown} · 알약 행 지도 밖 ${G390.actionsAboveMap} · attribution 교차 ${G390.hitAttr}`,
-      G390.dockText === '구간 칩 두 번 탭 시 길찾기' && G390.arrowDown === true && G390.chevronDown === false && G390.actionsAboveMap === true && G390.hitAttr === false, JSON.stringify({ dockText: G390.dockText, arrowDown: G390.arrowDown, chevronDown: G390.chevronDown, placement: G390.placement }));
+    rec(`⑤-d2 v23.181 ② 도크 기본 문구·CTA 화살표 — '${G390.dockText}' · CTA 화살표 arrow-up ${G390.arrowUp} · chevron-down ${G390.chevronDown} · 알약 행 지도 밖 ${G390.actionsAboveMap} · attribution 교차 ${G390.hitAttr}`,
+      G390.dockText === '구간 칩 두 번 탭 시 길찾기' && G390.arrowUp === true && G390.chevronDown === false && G390.actionsAboveMap === true && G390.hitAttr === false, JSON.stringify({ dockText: G390.dockText, arrowUp: G390.arrowUp, chevronDown: G390.chevronDown, placement: G390.placement }));
     /* v23.181 ③ — 구간 칩: 첫 탭=이 구간 강조(스티키) · 같은 칩 한 번 더=외부 길찾기 */
     let popups = 0;
     const onPage = (pg) => { popups += 1; try { pg.close().catch(() => undefined); } catch { /* ignore */ } };
     p.context().on('page', onPage);
     await p.locator('[data-testid="route-map-seg"]').first().click();
     await p.waitForTimeout(450);
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForTimeout(250);
     const tapped = await p.evaluate(() => {
       const chip = document.querySelector('[data-testid="route-map-seg"]');
       const limit = document.querySelector('[data-testid="map-transit-limit"]');
@@ -414,6 +419,8 @@ try {
     /* 360 — 같은 상태에서 폭이 줄어도 말풍선이 지도 안에 있고 여유 ≥4 (v23.181 ① resize 재배치) */
     await p.setViewportSize({ width: 360, height: 800 });
     await p.waitForTimeout(650);
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForTimeout(250);
     const G360 = await geo();
     await shot(p, '03-map-leg-selected-360');
     rec(`⑤-c2 v23.181 ① 구간 강조 360 — 자리 '${G360.pos}' · 다른 핀 교차 ${G360.overlapPins} · 핀 여유 최소 ${G360.minGap}px(≥4) · 말풍선∩알약 ${G360.hitAct} · 알약 행 지도 밖(${G360.actions?.t} ≥ ${G360.map?.b}) · attribution ${G360.attr?.w}×${G360.attr?.h} @${G360.attr?.l},${G360.attr?.t}~${G360.attr?.r},${G360.attr?.b} · 교차 ${G360.hitAttr} · 위 여백 ${G360.gapActionsTopAttrBottom}px · 지도 안 · 알약 행 한 줄(h ${G360.actions?.h} · CTA ${G360.cta?.h}) · 도크 '${G360.dockText}' · 넘침 0`,

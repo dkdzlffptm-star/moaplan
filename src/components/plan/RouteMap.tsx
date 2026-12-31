@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
-import { ArrowDown, ArrowUpRight, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, MapPin, Maximize2, Minimize2, Plus } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, MapPin, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel, shortRouteGapParts, straightDistanceText } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
@@ -934,8 +934,9 @@ export function RouteMap({
                   >
                     <MapPin size={12} className="shrink-0" aria-hidden="true" />
                     <span className="truncate">{selectedCtaLabel}</span>
-                    {/* v23.181 ② — 화살표를 아래 목록으로 내려가는 뜻이 분명한 ArrowDown(↓)으로 바꾼다(ChevronDown 은 접기·펼침으로 읽혔다 · Gemini 지적). */}
-                    <ArrowDown size={12} className="shrink-0" aria-hidden="true" />
+                    {/* v23.181 ② — 화살표를 직관적인 ArrowUp(↑)으로 바꾼다. 타임라인 장소 카드는 지도 카드보다 위에 있고
+                        (RouteMap 은 TimelineTab 목록 뒤에 렌더) 이 버튼은 그 카드로 위로 스크롤한다 — v23.180 Gemini 지적 · v23.181 1차 교차 확인. */}
+                    <ArrowUp size={12} className="shrink-0" aria-hidden="true" />
                   </button>
                 )}
                 {selectedGoogleUrl && (

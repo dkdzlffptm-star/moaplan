@@ -5,7 +5,7 @@
  *      말풍선 자리 above · 다른 핀(흐린 3번 핀 포함) 교차 0 · 흐린 3번 핀 여유 실측 ≥4px · 말풍선 지도 안 · 넘침 0
  *      (390/360 · 선택/구간 강조 두 상태 · 캡처 4장)
  *   ② 체감 UX — 도크 문구 2탭 정합('구간 칩 두 번 탭 시 길찾기' → '강조 중 · 한 번 더 누르면 길찾기') 각 한 줄 ·
- *      CTA 화살표 lucide-arrow-down(↓ · chevron-down 0) · 05h 슬림 띠 '현재'↔밤 달 간격 ≥3px(390 4 · 360 3) ·
+ *      CTA 화살표 lucide-arrow-up(↑ · 타임라인 카드는 지도 위 · chevron-down 0) · 05h 슬림 띠 '현재'↔밤 달 간격 ≥3px(390 4 · 360 3) ·
  *      날씨→환율 여백 ≥8px(390 27 · 360 23) · 말줄임 0 · '구름 조금' title · 한 줄(h 34) · 넘침 0 (390/360/320)
  *   ③ 명칭 정합 — 홈 카드 'AI 10초 코스' · 빈 일정 버튼 보이는 라벨 'AI 코스' + title/aria 'AI 10초 코스로 빈 날 채우기'
  *   ④ 마이 버전 0.8.181 (v23.181) · pageerror 0
@@ -110,6 +110,9 @@ try {
     const pinCount = await p.locator('.mp-pin').count();
     if (pinCount >= 2) await p.locator('.mp-pin').nth(1).click({ force: true }).catch(() => undefined);
     await p.waitForTimeout(700);
+    /* v23.181 — 선택 알약 줄(42px)이 나타나며 아래 내용이 내려가므로 맨 아래까지 스크롤해 캡처한다(하단 액션 바가 탭바 위 온전히). */
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForTimeout(300);
     const read = () => p.evaluate(() => {
       const q = (s) => document.querySelector(s);
       const rect = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
@@ -138,7 +141,7 @@ try {
         hitAttr: hit(actions, attr), gapActionsTopAttrBottom: actions && attr ? actions.t - attr.b : null, actionsAboveMap: Boolean(actions && map && actions.t >= map.b),
         pop: { pos: pop?.getAttribute('data-mp-popup-pos') ?? null, overlapAttr: pop?.getAttribute('data-mp-popup-overlap') ?? null, wrap, overlapPins: pins2.filter((x) => (x.gap ?? 0) < 0).length, minGap: pins2.length ? Math.min(...pins2.map((x) => x.gap ?? 0)) : null, fadedGap: faded?.gap ?? null, fadedCy: faded ? Math.round(faded.cy) : null, hitAct: hit(wrap, actions), inside: Boolean(wrap && map && wrap.l >= map.l && wrap.r <= map.r && wrap.t >= map.t && wrap.b <= map.b), pinsN: pins2.length },
         dock: { text: (detail?.innerText ?? '').trim(), lines: detail ? range.getClientRects().length : null, h: detail ? Math.round(detail.getBoundingClientRect().height) : null, r: detail ? Math.round(detail.getBoundingClientRect().right) : null, btnL: dirBtn ? Math.round(dirBtn.getBoundingClientRect().left) : null, title: detail?.getAttribute('title') ?? '' },
-        ctaText: cta ? (cta.innerText ?? '').replace(/\s+/g, ' ').trim() : null, ctaAria: cta?.getAttribute('aria-label') ?? '', arrowDown: ctaSvgs.some((c) => /lucide-arrow-down/.test(c)), chevronDown: ctaSvgs.some((c) => /lucide-chevron-down/.test(c)),
+        ctaText: cta ? (cta.innerText ?? '').replace(/\s+/g, ' ').trim() : null, ctaAria: cta?.getAttribute('aria-label') ?? '', arrowUp: ctaSvgs.some((c) => /lucide-arrow-up/.test(c)), chevronDown: ctaSvgs.some((c) => /lucide-chevron-down/.test(c)),
         googleText: gEl ? (gEl.innerText ?? '').replace(/\s+/g, ' ').trim() : null, googleHref: gEl?.getAttribute('href') ?? null, googleAria: gEl?.getAttribute('aria-label') ?? '', googleTarget: gEl?.getAttribute('target') ?? '',
         legPins: [...document.querySelectorAll('.mp-pin')].filter((el) => el.getAttribute('data-pin-state') === 'leg').length, scrollW: document.documentElement.scrollWidth,
       };
@@ -152,13 +155,15 @@ try {
       JSON.stringify(G),
     );
     record(
-      `②-390a 도크 기본 문구·CTA 화살표 — '${G.dock.text}'(한 줄 ${G.dock.lines} · r ${G.dock.r} < 버튼 ${G.dock.btnL}) · title 2탭 안내 포함 ${/한 번 누르면 지도에 강조 · 한 번 더 누르면 외부 지도 길찾기/.test(G.dock.title)} · CTA '${G.ctaText}' · arrow-down ${G.arrowDown} · chevron-down ${G.chevronDown} · aria '${G.ctaAria}' · 딥링크 '${G.googleText}' 34px · ${/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=.+/.test(G.googleHref ?? '')}`,
-      G.dock.text === '구간 칩 두 번 탭 시 길찾기' && G.dock.lines === 1 && G.dock.h === 14 && G.dock.r < G.dock.btnL && /한 번 누르면 지도에 강조 · 한 번 더 누르면 외부 지도 길찾기/.test(G.dock.title) && G.ctaText === '2번 장소 카드 보기' && G.arrowDown === true && G.chevronDown === false && /타임라인 카드로 이동/.test(G.ctaAria) && G.googleText === '구글맵에서 열기' && G.google?.h === 34 && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=.+/.test(G.googleHref ?? ''),
-      JSON.stringify({ dock: G.dock, ctaText: G.ctaText, ctaAria: G.ctaAria, arrowDown: G.arrowDown, google: G.google }),
+      `②-390a 도크 기본 문구·CTA 화살표 — '${G.dock.text}'(한 줄 ${G.dock.lines} · r ${G.dock.r} < 버튼 ${G.dock.btnL}) · title 2탭 안내 포함 ${/한 번 누르면 지도에 강조 · 한 번 더 누르면 외부 지도 길찾기/.test(G.dock.title)} · CTA '${G.ctaText}' · arrow-up ${G.arrowUp} · chevron-down ${G.chevronDown} · aria '${G.ctaAria}' · 딥링크 '${G.googleText}' 34px · ${/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=.+/.test(G.googleHref ?? '')}`,
+      G.dock.text === '구간 칩 두 번 탭 시 길찾기' && G.dock.lines === 1 && G.dock.h === 14 && G.dock.r < G.dock.btnL && /한 번 누르면 지도에 강조 · 한 번 더 누르면 외부 지도 길찾기/.test(G.dock.title) && G.ctaText === '2번 장소 카드 보기' && G.arrowUp === true && G.chevronDown === false && /타임라인 카드로 이동/.test(G.ctaAria) && G.googleText === '구글맵에서 열기' && G.google?.h === 34 && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=.+/.test(G.googleHref ?? ''),
+      JSON.stringify({ dock: G.dock, ctaText: G.ctaText, ctaAria: G.ctaAria, arrowUp: G.arrowUp, google: G.google }),
     );
     /* 390 — 구간 칩 첫 탭(강조) */
     await p.locator('[data-testid="route-map-seg"]').first().click().catch(() => undefined);
     await p.waitForTimeout(550);
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForTimeout(200);
     G = await read();
     await shot(p, '01-map-active-390');
     record(
@@ -169,12 +174,16 @@ try {
     /* 360 — 같은 상태에서 폭이 줄어도: 알약 행 한 줄 · attribution 교차 0 · 말풍선 지도 안·여유 ≥4 */
     await p.setViewportSize({ width: 360, height: 800 });
     await p.waitForTimeout(650);
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForTimeout(250);
     G = await read();
     if (!G.pop.wrap && (await p.locator('.mp-pin').count()) >= 2) {
       await p.locator('.mp-pin').nth(1).click({ force: true }).catch(() => undefined);
       await p.waitForTimeout(650);
       await p.locator('[data-testid="route-map-seg"]').first().click().catch(() => undefined);
       await p.waitForTimeout(500);
+      await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await p.waitForTimeout(200);
       G = await read();
     }
     await shot(p, '01-map-active-360');
