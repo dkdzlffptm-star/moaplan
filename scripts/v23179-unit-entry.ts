@@ -1,5 +1,5 @@
 /**
- * v23.183 단위 검증 — 디자인·UI 개편 47탄 (무료·웹 범위 · 정기 회차).
+ * v23.184 단위 검증 — 디자인·UI 개편 47탄 (무료·웹 범위 · 정기 회차).
  *   ① 핀 말풍선 자동 자리 완성 — 다른 핀 상자 ±20px(보이는 원 15 + 여유 5) · 관용 0 · 장애물에
  *      'N번 장소 카드 보기' 알약 행(map-selected-actions)과 지도 하단 여백 띠 · 위 자리 내려 앉힘(≤6px) ·
  *      위 자리 좌우 비킴 확대(폭 절반−22 · 상한 120) + 꼬리 x 재앵커(tipEl.style.left) · 지도 크기 변화 재배치.
@@ -9,7 +9,7 @@
  *      'basic' 으로 고정(명시적 OSM 환경) · v23138 ④ 문구 계약을 현재 문구로.
  *   ④ OSM 폴백 해외 장소 '구글맵에서 보기' 딥링크 — 선택 핀 알약 행(map-selected-actions)에 map-selected-google ·
  *      overseas && activeMap === 'basic' 일 때만 · google 검색 URL · aria '평점·리뷰·영업시간'.
- *   ⑤ 버전 0.8.183 (v23.183) · SW moaplan-v23.183 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑤ 버전 0.8.184 (v23.184) · SW moaplan-v23.184 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23179:unit
  */
@@ -45,7 +45,7 @@ check('① 핀 말풍선 자동 자리 완성 — 핀 상자 ±20(여유 5) · �
   ok(/const MAP_BOTTOM_MARGIN = 6;/.test(lm), '지도 하단 여백 띠 상수(6)가 없다');
   ok(/const MAX_ABOVE_SLIDE = 6;/.test(lm), '위 자리 내려 앉힘 상한(6)이 없다');
   ok(/const MAX_NUDGE = 64;/.test(lm) && /const MAX_NUDGE_CAP = 120;/.test(lm) && /const MAX_NUDGE_BELOW = 44;/.test(lm), '비킴 한도 상수(64·120·44)가 없다');
-  ok(!lm.includes('map-selected-actions'), '지도 밖으로 옮긴 알약 행을 LeafletMap 이 아직 장애물로 찾는다(v23.183 ①)');
+  ok(!lm.includes('map-selected-actions'), '지도 밖으로 옮긴 알약 행을 LeafletMap 이 아직 장애물로 찾는다(v23.184 ①)');
   ok(/obstacles\.push\(\{ l: mapRect\.left, r: mapRect\.right, t: mapRect\.bottom - MAP_BOTTOM_MARGIN, b: mapRect\.bottom \+ 1 \}\)/.test(lm), '지도 하단 여백 띠 장애물이 없다');
   ok(/r\.right > b\.l && r\.left < b\.r && r\.bottom > b\.t && r\.top < b\.b;/.test(lm), '관용 0 겹침 판정이 아니다');
   ok(/const overlapCount = \(r: DOMRect\) => obstacles\.reduce/.test(lm), 'obstacles 로 겹침을 세지 않는다');
@@ -100,14 +100,14 @@ check("④ OSM 폴백 해외 장소 '구글맵에서 보기' 딥링크 — overs
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.183 (v23.183) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.184 (v23.184) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.183' && pkg.version === '0.8.183', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.184' && pkg.version === '0.8.184', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23179:unit'] === 'string', 'verify:v23179:unit 미등록');
   ok(typeof scripts['verify:v23179'] === 'string', 'verify:v23179 미등록');
@@ -118,5 +118,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.183 (v23.183) · 검사 3종 등록 �
 
 console.log('');
 const passed = results.filter((r) => r.ok).length;
-console.log(`==== v23.183 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
+console.log(`==== v23.184 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
 if (passed !== results.length) process.exit(1);

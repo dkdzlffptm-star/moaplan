@@ -399,7 +399,7 @@ function SortableItem({
          * v23.145 ④ — 'OSM' 글자 자체가 원본 지도 링크. v23.146 ① — 해외 카드에만 남기고 방어 문구를 걷는다.
          */}
         {!simpleMemo && cardCoords && abroadTarget && (
-          <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-soft" data-testid="item-data-source" title={tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 열기 · 직선거리 추정', 'Place data · from OSM · no ratings · open Google Maps · straight-line estimate')}>
+          <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-soft" data-testid="item-data-source" title={tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 평점·영업시간 보기 · 직선거리 추정', 'Place data · from OSM · no ratings · open Google Maps for ratings and hours · straight-line estimate')}>
             {tr('', 'from ')}
             <a
               href={osmSourceUrl(cardCoords[0], cardCoords[1])}
@@ -418,9 +418,11 @@ function SortableItem({
               rel="noreferrer"
               className="font-bold text-brand underline decoration-brand/40 underline-offset-2"
               data-testid="item-data-source-google"
-              aria-label={tr(`${item.title} 구글맵에서 열기`, `Open ${item.title} in Google Maps`)}
+              aria-label={tr(`${item.title} 구글맵에서 평점·리뷰·영업시간 보기`, `Open ${item.title} in Google Maps for ratings, reviews and hours`)}
             >
-              {tr('구글맵에서 열기', 'open Google Maps')}
+              {/* v23.184 ④ — OSM 폴백 해외 카드: '구글맵에서 열기'만으로는 왜 눌러야 하는지 모호했다(평점·영업시간 병목).
+                  링크 문구가 확인할 것을 직접 말한다 — 줄 길이·링크 두 개 구조·12px truncate 계약은 그대로. */}
+              {tr('구글맵 평점·영업시간 보기', 'Google Maps ratings & hours')}
             </a>
           </p>
         )}
@@ -1512,6 +1514,11 @@ export function TimelineTab({
         </button>
       </div>
       )}
+      {/* v23.184 ② — 지도 카드가 타임라인 맨 끝일 때, 화면 맨 아래까지 내려도 바로 위 마지막 장소 카드의
+          [지도]·[길찾기] 버튼 줄이 고정 헤더 아래에 반쯤 걸려 '잔상'처럼 보이던 문제(Gemini 6·17) →
+          맨 끝에 여유(h-7 · 부모 space-y 12px 포함 40px)를 두어 고정 헤더(101px) 아래로 지도 카드 윗줄이 올라오게 해 버튼 줄은 헤더 뒤로 완전히 숨긴다.
+          지도 카드 제목·하단 액션 바는 그대로 보인다(390 카드 top 116 · 360 top 102 · 제목 131/114 실측). */}
+      {local.length > 0 && <div aria-hidden="true" className="timeline-tail-gap h-7" data-testid="timeline-tail-gap" />}
     </div>
   );
 }

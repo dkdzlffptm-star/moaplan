@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.183', BUILD_TAG);
-  ok(pkg.version === '0.8.183', pkg.version);
+  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
+  ok(pkg.version === '0.8.184', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -77,31 +77,25 @@ check("② 페이월 '자세한 이용 안내' — 불릿 7줄 → 가격·자�
 });
 
 /* ③ */
-check('③ 게스트 시트 첫 화면 단일 액션 — 백업 파일 저장 확인 전 로그인 접기(login-fold) · 백업 상태 표시 · 확인 후 Google 주 버튼', () => {
+check('③ 게스트 시트 첫 화면 액션 — 백업 저장(1단계 · primary) 아래 로그인 그룹 항상 표시(백업 전 44px 흰 테두리 보조) · 확인 후 Google 48px primary', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
   /* v23.91 ② — 버튼 아래 '백업 상태' 줄은 걷어내고 다음 단계 띠(next-step)가 role=status 로 상태를 맡는다. */
   ok(!/guest-sheet-backup-status/.test(g), '버튼 아래 백업 상태 줄이 남았다');
   ok(/data-testid="guest-sheet-steps"[\s\S]{0,220}?role="status"/.test(g), '단계 칩 줄이 role=status 가 아니다');
   ok(!/guest-sheet-next-step/.test(g), '지금 할 일 줄이 남았다(v23.144)');
-  ok(/data-testid="guest-sheet-login-fold"/.test(g) && /<details\s+className="group !mt-2"/.test(g), '로그인 접기(details)가 없다');
-  const foldAt = g.indexOf('data-testid="guest-sheet-login-fold"');
-  const foldBlock = g.slice(foldAt, foldAt + 3000);
-  ok(/data-testid="guest-sheet-login-fold-summary"/.test(foldBlock), '접기 요약 줄이 없다');
-  ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /로그인 — 위에서 '저장했어요'를 누르면 넘어가요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
-  ok(!/truncate/.test(foldBlock.split('<span className="min-w-0 break-keep leading-snug">')[0]?.slice(-200) ?? '') && /break-keep leading-snug/.test(foldBlock), '접기 요약이 truncate 로 잘릴 수 있다(교차검증 [하])');
-  ok((g.match(/role="status"/g) ?? []).length >= 1, '다음 단계 띠에 role=status 가 없다(교차검증 제안)');
-  ok(/data-testid="guest-sheet-login-note"/.test(foldBlock) && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(foldBlock), '로그인 고지가 접기 안에 없다');
-  ok(/data-testid="guest-sheet-link-google"/.test(foldBlock) && /data-emphasis="outline"/.test(foldBlock), '접힌 상태의 Google 버튼이 보조(outline)가 아니다');
-  ok(/data-testid="guest-sheet-login-group" data-state="open"/.test(g), '확인 뒤 열린 로그인 영역이 없다');
+  /* v23.184 ① — 접힌 로그인 아코디언(fold)을 걷고 로그인 그룹을 항상 보인다. */
+  ok(!/guest-sheet-login-fold/.test(g), '접힌 로그인 아코디언(fold)이 남았다(v23.184 ①)');
+  ok((g.match(/data-testid="guest-sheet-login-group"/g) ?? []).length === 1 && /data-testid="guest-sheet-login-group"\s*data-state="open"/.test(g), '항상 열린 로그인 그룹이 하나가 아니다');
   const openAt = g.indexOf('data-testid="guest-sheet-login-group"');
-  const openBlock = g.slice(openAt, openAt + 1800);
-  ok(/data-testid="guest-sheet-link-google"/.test(openBlock) && /data-emphasis="primary"/.test(openBlock) && /ring-brand-200/.test(openBlock) && !/className="btn-primary/.test(openBlock), '확인 뒤 Google 버튼이 주 버튼(흰 바탕+브랜드 테두리)이 아니다');
-  ok(/\{backupConfirmed \? \(/.test(g.slice(openAt - 400, openAt)), '확인 뒤에만 로그인 영역을 여는 조건이 아니다');
+  const openBlock = g.slice(openAt, openAt + 2200);
+  ok(/data-testid="guest-sheet-login-note"/.test(openBlock) && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(openBlock), '로그인 고지가 로그인 그룹에 없다');
+  ok(/data-testid="guest-sheet-link-google"/.test(openBlock) && /min-h-\[48px\][^']*ring-brand-200/.test(openBlock) && /min-h-\[44px\][^']*ring-1 ring-\[#E5E8EB\]/.test(openBlock) && /data-emphasis=\{backupConfirmed \? 'primary' : 'secondary'\}/.test(openBlock) && !/className="btn-primary/.test(openBlock), '로그인 Google 버튼이 확인 전 44px 보조 / 확인 뒤 48px primary 로 갈리지 않는다');
+  ok((g.match(/role="status"/g) ?? []).length >= 1, '다음 단계 띠에 role=status 가 없다(교차검증 제안)');
   /* 첫 화면 주 버튼 하나 — 백업 버튼은 확인 전 btn-primary, 확인 뒤 secondary */
   ok(/data-testid="guest-sheet-backup"/.test(g) && /data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(g), '백업 버튼 강조 전환이 없다');
   /* 카카오·자동 이관 약속 없음 */
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다');
-  return '백업 파일 저장 확인 전: 백업 버튼 1개(primary) + 로그인 접기(outline) · 상태 표시 none→done · 확인 후 Google primary';
+  return '백업 저장(primary) 아래 로그인 그룹 항상 표시(전 44px 보조 → 확인 뒤 48px primary) · fold 0 · 자동 이관 0';
 });
 
 /* ④ */

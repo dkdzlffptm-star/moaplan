@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.183', BUILD_TAG);
-  ok(pkg.version === '0.8.183', pkg.version);
+  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
+  ok(pkg.version === '0.8.184', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -204,7 +204,7 @@ check('⑥ 팀 패스 가치 명분·베타 신뢰 — 정산 탭 3,900원(1인�
   ok(/총무 정산을 파일로 남겨요/.test(pro), '페이월 예시 칸의 가치 명분이 없다');
   ok(/팀 패스는 한도 없이/.test(pro), '페이월 소개 문단의 가치 명분(한도 없이)이 바뀌었다');
   ok(/결제 없이 30일 체험 켜기/.test(pro), '무료 체험 CTA 가 사라졌다');
-  /* v23.183 ③ — 정식 출시 후 결제 경로 안내(웹 결제 · web checkout) 문장이 새로 들어왔다. 실제 결제 흐름이 아님을 확인한다. */
+  /* v23.184 ③ — 정식 출시 후 결제 경로 안내(웹 결제 · web checkout) 문장이 새로 들어왔다. 실제 결제 흐름이 아님을 확인한다. */
   const all = `${sp}\n${pro}`.replace('웹은 웹 결제로 결제하고 환불은 고객센터로 요청해요.', '').replace('On the web you pay by web checkout and request refunds through the help center.', '');
   ok(!/결제하기|카드 등록|purchase\(|checkout/i.test(all), '결제·카드 등록 흐름이 생겼다(무료 베타 원칙 위반)');
   ok(!/service_role|VITE_GOOGLE_MAPS_API_KEY/.test(all), '비밀키·유료 지도 키가 들어갔다');

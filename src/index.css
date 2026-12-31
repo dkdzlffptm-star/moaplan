@@ -343,12 +343,12 @@ body.modal-open {
 
 .mp-leaflet .leaflet-popup-content-wrapper {
   border-radius: 12px;
-  /* v23.183 ① — 말풍선 그림자가 흐린 이웃 핀 테두리와 맞닿아 빡빡해 보이던 지적(Gemini): 확산·농도를 낮춰 가볍게 띄운다. */
+  /* v23.184 ① — 말풍선 그림자가 흐린 이웃 핀 테두리와 맞닿아 빡빡해 보이던 지적(Gemini): 확산·농도를 낮춰 가볍게 띄운다. */
   box-shadow: 0 2px 10px rgba(17, 24, 39, 0.12), 0 1px 3px rgba(17, 24, 39, 0.07);
 }
 
 .mp-leaflet .leaflet-popup-tip {
-  /* v23.183 ① — Leaflet 기본 꼬리 그림자(0 3px 14px rgba(0,0,0,.4))가 무거워 말풍선 아래 핀과 맞닿아 보였다 → 같은 톤으로 완화. */
+  /* v23.184 ① — Leaflet 기본 꼬리 그림자(0 3px 14px rgba(0,0,0,.4))가 무거워 말풍선 아래 핀과 맞닿아 보였다 → 같은 톤으로 완화. */
   box-shadow: 0 1px 5px rgba(17, 24, 39, 0.12);
 }
 
@@ -503,7 +503,7 @@ body.modal-open {
   transition: opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 .mp-pin--dimmed {
-  /* v23.183 ① — v23.183 opacity 0.26 이 흐린 핀 숫자를 거의 안 보이게 했다(특히 360px).
+  /* v23.184 ① — v23.184 opacity 0.26 이 흐린 핀 숫자를 거의 안 보이게 했다(특히 360px).
      전체 투명도를 낮추는 대신 중간 톤 회청색 바탕(#5b6b80 · 흰 글자 대비 약 4.6:1)으로 톤을 낮춰
      숫자 가독성을 되살리고, 보이는 원은 scale(0.9) 로 한 단계 작게 둔다. 상자(36px)·rect 여유 계약은 그대로다. */
   background: #5b6b80;
@@ -785,4 +785,11 @@ html.dark .text-brand {
 }
 html.dark .text-tab-idle {
   color: #9aa4b0;
+}
+
+/* v23.184 ② — 지도 핀을 고른 상태(지도 카드에 data-selected-place)에는 카드가 선택 액션 줄만큼 길어지므로,
+   타임라인 끝 여유(.timeline-tail-gap)를 접는다. 맨 아래에서도 지도 카드 제목과 하단 액션이
+   고정 헤더/탭바 사이에 온전히 남는다(핀을 고르지 않았을 때는 여유를 살려 이전 카드 버튼 잔상을 헤더 뒤로 숨긴다). */
+[data-tour='timeline']:has(> [data-testid='route-map-card'][data-selected-place]) > .timeline-tail-gap {
+  display: none;
 }

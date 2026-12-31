@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.183', BUILD_TAG);
-  ok(pkg.version === '0.8.183', pkg.version);
+  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
+  ok(pkg.version === '0.8.184', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -112,11 +112,10 @@ check('④ 게스트 시트 백업 버튼 — 그 자리에서 exportBackupFile(
     ok(/backupConfirmed \? tr\('백업 파일 다시 저장', 'Save the backup again'\)/.test(g), '완료 후 다시 저장 문구가 없다');
   /* 완료 뒤 2단계(Google) 강조 · 자동 이관 약속 없음 — v23.80 ② 계약 갱신: Google 은 브랜드 채움(btn-primary) 주 버튼, 백업은 흰 테두리 보조로 물러난다 */
   const openGroupAt = g.indexOf('data-testid="guest-sheet-login-group"');
-  const openGroup = g.slice(openGroupAt, openGroupAt + 1500);
-  const foldAt2 = g.indexOf('data-testid="guest-sheet-login-fold"');
-  const foldBlock = g.slice(foldAt2, foldAt2 + 2600);
-  ok(openGroupAt > 0 && /className="flex min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-box bg-white px-2 py-2\.5 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(openGroup) && !/className="btn-primary disabled:opacity-60"/.test(openGroup) && /data-testid="guest-sheet-link-google"/.test(openGroup) && /data-emphasis="primary"/.test(openGroup), '백업 완료 뒤 Google 버튼(2단계)이 흰 바탕 주 버튼(ring-brand-200 · data-emphasis=primary)이 아니다(v23.183 ①)');
-  ok(/data-emphasis="outline"/.test(foldBlock) && !/btn-primary/.test(foldBlock.split('guest-sheet-link-google')[1]?.split("</button>")[0] ?? ''), '접힌 상태의 Google 버튼이 보조(outline)가 아니다(v23.88 ②)');
+  const openGroup = g.slice(openGroupAt, openGroupAt + 2000);
+  /* v23.184 ① — 로그인 그룹은 항상 열려 있고, 백업 확인 전에는 44px 흰 테두리 보조(ring-[#E5E8EB]), 확인 뒤에는 48px primary(ring-brand-200)로 올라선다. */
+  ok(openGroupAt > 0 && /min-h-\[48px\][^']*ring-1 ring-brand-200/.test(openGroup) && /min-h-\[44px\][^']*ring-1 ring-\[#E5E8EB\]/.test(openGroup) && !/className="btn-primary disabled:opacity-60"/.test(openGroup) && /data-testid="guest-sheet-link-google"/.test(openGroup) && /data-emphasis=\{backupConfirmed \? 'primary' : 'secondary'\}/.test(openGroup), '백업 완료 뒤 Google 버튼(2단계)이 48px primary(ring-brand-200) / 전 44px 보조로 갈리지 않는다(v23.184 ①)');
+  ok(!/guest-sheet-login-fold/.test(g) && !/btn-primary/.test(g.split('guest-sheet-link-google')[1]?.split("</button>")[0] ?? ''), '접힌 로그인 아코디언이 남았거나 Google 버튼이 btn-primary 다(v23.184 ①)');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(g), '백업 버튼 data-emphasis 전환이 없다');
   ok(/const nextStep = backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 바뀌었다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');

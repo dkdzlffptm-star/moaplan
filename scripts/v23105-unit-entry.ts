@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.183', BUILD_TAG);
-  ok(pkg.version === '0.8.183', pkg.version);
+  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
+  ok(pkg.version === '0.8.184', pkg.version);
   for (const name of ['verify:v23105:unit', 'verify:v23105', 'v23105-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -54,7 +54,7 @@ check('② 360px 하단 여백 — 00-home 리스트 하단 pb 150px(v23.132 ①
   ok(/<main className="flex-1 px-4 pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+150px\)\]">/.test(hs), '홈 리스트 하단 padding-bottom 이 150px 가 아니다');
   ok(!/pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+190px\)\]/.test(hs), '옛 190px 여백이 남았다(v23.132 ① 에서 150 으로 회귀)');
   const pm = code('src/components/ProModal.tsx');
-  ok(/<div className="sticky -bottom-5 -mx-5 mt-2\.5 border-t border-\[#EEF1F5\] bg-white px-5 pb-4 pt-2\.5 max-\[340px\]:pb-3 max-\[340px\]:pt-2"/.test(pm) && !pm.includes('linear-gradient(to_top,#fff_0%,#fff_55%,rgba(255,255,255,0)_100%)'), '고정 CTA 띠 패딩(mt-2.5 · pt-2.5 · pb-4) · 페이드 0(v23.183 ④)이 다르다');
+  ok(/<div className="sticky -bottom-5 -mx-5 mt-2\.5 border-t border-\[#EEF1F5\] bg-white px-5 pb-4 pt-2\.5 max-\[340px\]:pb-3 max-\[340px\]:pt-2"/.test(pm) && !pm.includes('linear-gradient(to_top,#fff_0%,#fff_55%,rgba(255,255,255,0)_100%)'), '고정 CTA 띠 패딩(mt-2.5 · pt-2.5 · pb-4) · 페이드 0(v23.184 ④)이 다르다');
   ok(!/pb-6 pt-3/.test(pm), '예전 CTA 패딩(pb-6 pt-3)이 남았다');
   ok(/data-testid="pro-terms-accordion"/.test(pm), '자세한 이용 안내 아코디언이 없다');
   const chk = read('scripts/v23105-check.mjs');
@@ -87,12 +87,12 @@ check("④ 타임라인 출처 줄 — v23.146 ①: 해외 카드 'OSM · 구글
   ok(/data-testid="item-data-source"/.test(tl), 'item-data-source 가 없다');
   const tlAt = tl.indexOf('data-testid="item-data-source"');
   const tlBlock = tl.slice(tlAt - 900, tlAt + 1400);
-  ok(tlBlock.includes('data-testid="item-data-source-osm"') && /tr\(' · ', ' · '\)/.test(tlBlock) && /구글맵에서 열기/.test(tlBlock), '해외 링크 문구가 다르다');
+  ok(tlBlock.includes('data-testid="item-data-source-osm"') && /tr\(' · ', ' · '\)/.test(tlBlock) && /구글맵 평점·영업시간 보기/.test(tlBlock), '해외 링크 문구가 다르다');
   ok(!tl.includes("tr(' · 평점 없음 · ', ' · no ratings · ')") && !tl.includes("tr('이름·좌표만 저장"), '카드 방어 문구가 남았다');
   ok(tl.includes('data-testid="timeline-data-note"') && tl.includes('평점·영업시간 없음 · 거리는 직선거리 추정'), '맨 위 1회 한계 안내가 없다');
   ok(!/장소 정보 · OpenStreetMap 기반/.test(tl), '긴 출처 문구가 남았다');
   ok(/className="mt-0\.5 truncate text-\[12px\] leading-snug text-ink-soft" data-testid="item-data-source"/.test(tl), 'item-data-source 가 12px 한 줄(truncate) 클래스가 아니다');
-  ok(/title=\{tr\('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 열기 · 직선거리 추정'/.test(tlBlock), '한 줄로 잘릴 때 전체 문구 title 이 없다');
+  ok(/title=\{tr\('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 평점·영업시간 보기 · 직선거리 추정'/.test(tlBlock), '한 줄로 잘릴 때 전체 문구 title 이 없다');
   const pl = code('src/components/plan/PlaceSheet.tsx');
   ok(/data-testid="place-data-source"/.test(pl), 'place-data-source 가 없다');
   const plAt = pl.indexOf('data-testid="place-data-source"');
@@ -111,10 +111,10 @@ check("⑤ 게스트 이관 안내 로그인 직전 1회 — guest-sheet-login-n
   const g = code('src/components/GuestSaveSheet.tsx');
   const phrase = '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요';
   const occ = g.split(phrase).length - 1;
-  ok(occ === 2, `게스트 시트 로그인 고지 문장이 2곳이 아니다: ${occ}`);
-  ok((g.match(/data-testid="guest-sheet-login-note"/g) ?? []).length === 2, 'guest-sheet-login-note 가 2곳이 아니다');
+  ok(occ === 1, `게스트 시트 로그인 고지 문장이 1곳이 아니다(v23.184 ①): ${occ}`);
+  ok((g.match(/data-testid="guest-sheet-login-note"/g) ?? []).length === 1, 'guest-sheet-login-note 가 1곳이 아니다(v23.184 ①)');
   const noteSegs = g.split('data-testid="guest-sheet-login-note"').slice(1);
-  ok(noteSegs.length === 2 && noteSegs.every((seg) => { const at = seg.indexOf('data-testid="guest-sheet-link-google"'); return at > 0 && at < 900; }), '로그인 고지가 Google 로그인 버튼 위에 있지 않다');
+  ok(noteSegs.length === 1 && noteSegs.every((seg) => { const at = seg.indexOf('data-testid="guest-sheet-link-google"'); return at > 0 && at < 1800; }), '로그인 고지가 Google 로그인 버튼 위에 있지 않다');
   ok(!/기존 일정은 백업 파일로 옮길 수 있어요 — 로그인해도/.test(g), '예전 어순 문장이 남았다');
   const chk = read('scripts/v23105-live-shots.mjs');
   ok(/guest-sheet-login-note/.test(chk), '라이브 검사가 로그인 직전 안내를 확인하지 않는다');

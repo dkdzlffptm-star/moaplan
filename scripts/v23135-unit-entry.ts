@@ -65,7 +65,7 @@ check('② 05 하단 요약 상자 — 옅은 회색 카드(#F6F8FB·ring #E4EAF
   const pro = code('src/components/ProModal.tsx');
   ok(/className="mt-1\.5 px-2 text-center(?: max-\[340px\]:mt-1 max-\[340px\]:px-0)?"\s*\n?\s*data-testid="pro-cta-note-row"/.test(pro) && !/bg-\[#F6F8FB\]/.test(pro), 'v23.144 하단 요약이 평평한 두 줄(상자 없음)이 아니다');
   ok(!/bg-\[#FFF9EC\] px-2 py-1 ring-1 ring-\[#FBE7B5\]/.test(pro), '옛 노란 상자가 남았다');
-  ok(pro.includes("'실결제·자동 전환 없음'") && pro.includes("'누르면 바로 켜져요'") && !pro.includes("'30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '요약 상자 문구가 바뀌었다(v23.183 ② — 30일 줄은 약관 불릿으로)')
+  ok(pro.includes("'실결제·자동 전환 없음'") && pro.includes("'누르면 바로 켜져요'") && !pro.includes("'30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '요약 상자 문구가 바뀌었다(v23.184 ② — 30일 줄은 약관 불릿으로)')
   ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'"), '약관 30일 뒤 무료 복귀 불릿이 없다');
   return 'pro-cta-note-row #F6F8FB ring #E4EAF2 · 실결제 없음 · 누르면 바로 켜져요 · 30일 뒤 무료 복귀';
 });
@@ -77,7 +77,7 @@ check('③ 03 지도 상단 툴바 다이어트 — 제목 13px · 거리/곳 �
   ok(/className="shrink-0 whitespace-nowrap text-\[12px\] font-bold text-ink-soft before:mr-0\.5 before:text-ink-faint before:content-\['·'\]"/.test(rm), '거리/곳 수가 가운뎃점 작은 글씨가 아니다');
   ok(!/rounded-full bg-brand-50 px-2 py-0\.5 text-\[12px\] font-bold text-brand/.test(rm), '옛 거리 배지 박스가 남았다');
   ok(/rounded-full bg-brand-50 px-2 text-\[12px\] font-bold leading-none text-brand-700 ring-1 ring-\[#CFE0FF\] active:bg-brand-100/.test(rm), "'지도에서 추가'가 브랜드 틴트 알약이 아니다");
-  ok(/border-t border-\[#F2F4F6\] px-2\.5 pb-1\.5 pt-1(?: max-\[380px\]:pb-1 max-\[380px\]:pt-0\.5)?"/.test(rm), '지도 controls bar 여백이 다르다(v23.183 ① ≤380 압축 허용)');
+  ok(/border-t border-\[#F2F4F6\] px-2\.5 pb-1\.5 pt-1(?: max-\[380px\]:pb-1 max-\[380px\]:pt-0\.5)?"/.test(rm), '지도 controls bar 여백이 다르다(v23.184 ① ≤380 압축 허용)');
   const sw = code('src/components/map/MapProviderSwitch.tsx');
   ok(/rounded-full bg-\[#EEF2F7\] ring-1 ring-\[#E1E7EF\]/.test(sw), '제공자 탭 컨테이너 톤이 바뀌지 않았다');
   return 'title 13px · km 가운뎃점 글씨 · add 브랜드 틴트 알약 · bar pt-1 · switch 톤';
@@ -108,8 +108,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.183$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.183', pkg.version);
+  ok(/^v23\.184$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.184', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23135"/.test(scripts) && /"verify:v23135:unit"/.test(scripts) && /"v23135-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23135-live-shots.mjs'), 'v23135-live-shots 스크립트 파일이 없다');

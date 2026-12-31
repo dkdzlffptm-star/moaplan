@@ -457,7 +457,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <span className="inline-flex min-w-0 items-center gap-1" data-testid="pro-status-launch-group">
                 <span aria-hidden="true" className="shrink-0 text-[12px] font-bold leading-4 text-ink-faint">→</span>
                 <span className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold leading-4 text-[#8A6A24]" data-testid="pro-status-launch">
-                  {/* v23.183 ② — 상태 띠에 앞점(●)이 둘(초록·금색)이라 불릿 중복으로 읽히던 지적(Gemini 19) → 앞점은 첫 문장에만 둔다. */}
+                  {/* v23.184 ② — 상태 띠에 앞점(●)이 둘(초록·금색)이라 불릿 중복으로 읽히던 지적(Gemini 19) → 앞점은 첫 문장에만 둔다. */}
                   {tr('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10')}
                 </span>
               </span>
@@ -621,11 +621,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               </p>
               {/* v23.172 ③ — 3,900원 1회 · 최대 10명에 AI·영수증·포토북 '무제한'을 붙임한 데 대한 공정 사용 기준 고지(Gemini). */}
               {/* 공정 사용 고지는 문단(<p>)이 아니라 div — pro-free-note 의 '문단 1개' 계약(v2346)을 지키면서 문구는 그대로 보인다. */}
+              {/* v23.184 ② — 320px 에서 '제한될 / 수 있어요'로 어미가 갈라지던 지적(Gemini: 공정 사용 어미)
+                  → '자동화·대량 사용은' · '제한될 수 있어요'를 낱말 묶음으로 두어 줄바꿈을 뜻 단위로 만든다(문구·문단 계약 그대로). */}
               <div className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft" data-testid="pro-fair-use">
-                {tr(
-                  "'무제한'은 한 사람이 직접 쓰는 공정 사용 기준 안에서 제공돼요 · 자동화·대량 사용은 제한될 수 있어요",
-                  "'Unlimited' is subject to fair use for one person · automation or bulk use may be limited",
-                )}
+                {tr("'무제한'은 한 사람이 직접 쓰는 공정 사용 기준 안에서 제공돼요 · ", "'Unlimited' is subject to fair use for one person · ")}
+                <span className="whitespace-nowrap">{tr('자동화·대량 사용은', 'automation or bulk use')}</span>{' '}
+                <span className="whitespace-nowrap">{tr('제한될 수 있어요', 'may be limited')}</span>
               </div>
             </div>
             {/* v23.172 ③ — 05b 안에서 고객센터·이용약관·개인정보처리방침으로 바로 가는 직링크(Gemini: 05b 내부 직링크 부재).

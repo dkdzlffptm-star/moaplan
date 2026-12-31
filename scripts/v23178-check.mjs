@@ -1,10 +1,10 @@
 /**
- * v23.183 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 46탄(무료·웹).
+ * v23.184 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 46탄(무료·웹).
  *   ① Q2 핀 선택 말풍선 — 흐린(dimmed) 핀을 가리지 않는다(data-mp-popup-overlap 0 · 핀 상자 교차 0 · 지도 안) · 390 캡처
  *   ② 구간 칩 토글 — 첫 탭=이 구간 강조(스티키) · 다른 칩=강조 이동 · 같은 칩 한 번 더=외부 길찾기 새 창 1 · 도크 문구
  *   ③ 12곳 fixture(390/360) — 빠지는 핀 번호 '11번 빠짐 · 그 구간은 구간 칩으로' · data-omitted-numbers=11 · 넘침 0 · 캡처
  *   ④ 05b 320 펼침 — 고정 CTA 경계 걸침 0 · 마지막 보이는 줄 '실결제 없이 이 기기에서만 30일 체험해요.'(이음표 끝 아님) · 캡처
- *   ⑤ 마이 버전 0.8.183 (v23.183) · pageerror 0
+ *   ⑤ 마이 버전 0.8.184 (v23.184) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23178
  */
@@ -207,7 +207,7 @@ try {
     await p.waitForTimeout(1200);
     await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = 0; });
     await p.waitForTimeout(300);
-    /* v23.183 라이브처럼 390 에서 접이식을 한 번 펼쳤다 닫은 뒤 320 으로 온다(스크롤 시작점·접힘 상태 동일) */
+    /* v23.184 라이브처럼 390 에서 접이식을 한 번 펼쳤다 닫은 뒤 320 으로 온다(스크롤 시작점·접힘 상태 동일) */
     await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForTimeout(500);
     await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && !d.open) d.querySelector('summary')?.click(); });
@@ -274,7 +274,7 @@ try {
   }
 
   const pass = results.filter((r) => r.ok).length;
-  console.log(`\n==== v23.183 화면 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+  console.log(`\n==== v23.184 화면 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
   process.exitCode = results.length === pass ? 0 : 1;
 } finally {
   await browser.close();

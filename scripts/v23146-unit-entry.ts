@@ -42,7 +42,7 @@ check('① 타임라인 카드 반복 방어 문구 축소 — 국내 카드 출
   ok(block.includes('data-testid="item-data-source-osm"') && block.includes('data-testid="item-data-source-google"'), '해외 링크 두 개가 없다');
   ok(block.includes("tr(' · ', ' · ')") && !block.includes("tr(' · 평점 없음 · ', ' · no ratings · ')") && !block.includes("tr(' · 직선거리 추정'"), '해외 카드에 방어 문구가 남았다');
   ok(!tl.includes("tr('이름·좌표만 저장"), '국내 카드 방어 문구 분기가 남았다');
-  ok(tl.includes("tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 열기 · 직선거리 추정'"), 'title 전체 문구가 사라졌다');
+  ok(tl.includes("tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 평점·영업시간 보기 · 직선거리 추정'"), 'title 전체 문구가 사라졌다');
   ok(/className="mt-0\.5 truncate text-\[12px\] leading-snug text-ink-soft" data-testid="item-data-source"/.test(tl), 'item-data-source 12px 한 줄 클래스가 아니다');
   return '국내 카드 줄 0 · 해외 카드 = OSM 링크 + " · " + 구글맵 링크 · 12px truncate · title 전문 유지';
 });
@@ -128,8 +128,8 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.148 (v23.148) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.183', BUILD_TAG);
-  ok(pkg.version === '0.8.183', pkg.version);
+  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
+  ok(pkg.version === '0.8.184', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23146:unit') && scripts.includes('verify:v23146') && scripts.includes('v23146-live-shots'), 'v23146 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23146:unit'].includes('v23146-unit-entry.ts'), 'unit 엔트리가 다르다');

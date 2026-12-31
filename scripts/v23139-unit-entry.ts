@@ -61,11 +61,11 @@ check('② 05-guest-save-sheet 인지 부하 다이어트 — 헤더 워시·회
   ok(/className="mt-1.5 border-t border-\[#EEF1F5\] pt-1.5" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션(구분선)이 아니다');
   ok(!/rounded-\[22px\] bg-\[#F3F8FF\]/.test(g), '안전 카드 배경 박스가 남았다');
   ok(/group mt-1\.5 border-t border-\[#F0F2F5\] pt-0\.5" data-testid="guest-sheet-more"/.test(g), '자세히 보기 평평한 줄이 아니다');
-  ok(/group !mt-2"\s*data-testid="guest-sheet-login-fold"/.test(g), '로그인 접기 평평한 줄이 아니다(윗선 없음 — 자세히 보기 구분선과 중복 방지)');
+  ok(!/guest-sheet-login-fold/.test(g), '접힌 로그인 아코디언이 남았다(v23.184 ①)');
   /* 자세히 보기는 주 버튼·로그인 접기 뒤(맨 아래) */
   const moreAt = g.indexOf('data-testid="guest-sheet-more"');
   const backupAt = g.indexOf('data-testid="guest-sheet-backup"');
-  const foldAt = g.indexOf('data-testid="guest-sheet-login-fold"');
+  const foldAt = g.indexOf('data-testid="guest-sheet-login-group"');
   ok(moreAt > backupAt && moreAt > foldAt, '자세히 보기가 맨 아래가 아니다');
   /* 사실·경로·testid 유지 */
   for (const t of [
@@ -80,7 +80,7 @@ check('② 05-guest-save-sheet 인지 부하 다이어트 — 헤더 워시·회
     '지금 해 두면 안전해요',
     "게스트로 둘러보는 중",
   ]) ok(g.includes(t), `사실 문구가 빠졌다: ${t}`);
-  for (const id of ['guest-save-summary', 'guest-sheet-safe-card', 'guest-sheet-steps', 'guest-sheet-steps-note', 'guest-sheet-backup-path', 'guest-sheet-backup', 'guest-sheet-more', 'guest-sheet-login-fold', 'guest-save-where', 'guest-save-risk', 'guest-save-keep']) {
+  for (const id of ['guest-save-summary', 'guest-sheet-safe-card', 'guest-sheet-steps', 'guest-sheet-steps-note', 'guest-sheet-backup-path', 'guest-sheet-backup', 'guest-sheet-more', 'guest-sheet-login-group', 'guest-save-where', 'guest-save-risk', 'guest-save-keep']) {
     ok(g.includes(`data-testid="${id}"`), `testid 가 빠졌다: ${id}`);
   }
   return '워시·회색 알약·3박스(요약/안전/자세히)+로그인 접기 박스 → 평문 헤더 + 평평한 줄·구분선 섹션 · CTA 1박스 · 자세히 맨 아래 · 사실·경로·testid 13종 유지';
@@ -128,8 +128,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.183$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.183', pkg.version);
+  ok(/^v23\.184$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.184', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23139"/.test(scripts) && /"verify:v23139:unit"/.test(scripts) && /"v23139-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23139-check.mjs') && existsSync('scripts/v23139-live-shots.mjs') && existsSync('scripts/v23139-unit-entry.ts'), 'v23139 검사 파일이 없다');

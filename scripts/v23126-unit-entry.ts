@@ -49,7 +49,7 @@ check('① 게스트 저장 시트 문장 경량화 — 완료 조건을 복원 
   ok(keepAt > 0 && g.indexOf('받은 파일은 폰 다운로드 폴더에 남고', keepAt) > keepAt, '도움 문구가 자세히 보기(안전 조치) 밖에 있다');
   ok(/text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g), '복원 안내 13px 계약이 아니다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하는 문구가 생겼다');
-  ok(!g.includes('guest-sheet-progress') && !g.includes('guest-sheet-next-step') && g.includes('data-testid="guest-sheet-steps"') && g.includes('data-testid="guest-sheet-backup"') && g.includes('data-testid="guest-sheet-login-fold"'), '단계·경로·버튼 계약이 사라졌다(v23.144 단계 칩 한 줄)');
+  ok(!g.includes('guest-sheet-progress') && !g.includes('guest-sheet-next-step') && g.includes('data-testid="guest-sheet-steps"') && g.includes('data-testid="guest-sheet-backup"') && g.includes('data-testid="guest-sheet-login-group"'), '단계·경로·버튼 계약이 사라졌다(v23.144 단계 칩 한 줄)');
   return `완료 조건 합침(13px 1문장) · finish 0 · path-help 0(자세히 보기 안) · 첫 화면 문장 ${(NOTE_KO.match(/\./g) ?? []).length + 1}문장`;
 });
 
@@ -136,11 +136,11 @@ check('⑤ v23.126 라이브·1x 등록 — v23126-live 경로 · _mk-v23126-1x 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.183' && BUILD_TAG === 'v23.183', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.184' && BUILD_TAG === 'v23.184', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.183', pkg.version);
+  ok(pkg.version === '0.8.184', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

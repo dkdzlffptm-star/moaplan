@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.183', BUILD_TAG);
-  ok(pkg.version === '0.8.183', pkg.version);
+  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
+  ok(pkg.version === '0.8.184', pkg.version);
   for (const name of ['verify:v23104:unit', 'verify:v23104', 'v23104-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -144,7 +144,7 @@ check('⑥ 장소 카드·상세 데이터 출처 — v23.146 ①: 국내 카드
   const tlAt = tl.indexOf('data-testid="item-data-source"');
   const tlBlock = tl.slice(tlAt - 600, tlAt + 1400);
   ok(/!simpleMemo && cardCoords && abroadTarget &&/.test(tlBlock), '해외 좌표 카드에만 붙이는 조건이 다르다');
-  ok(tlBlock.includes('data-testid="item-data-source-osm"') && /tr\(' · ', ' · '\)/.test(tlBlock) && /구글맵에서 열기/.test(tlBlock), '해외 링크 두 개가 없다');
+  ok(tlBlock.includes('data-testid="item-data-source-osm"') && /tr\(' · ', ' · '\)/.test(tlBlock) && /구글맵 평점·영업시간 보기/.test(tlBlock), '해외 링크 두 개가 없다');
   ok(!tlBlock.includes("tr(' · 평점 없음 · ', ' · no ratings · ')") && !tlBlock.includes("tr(' · 직선거리 추정'"), '해외 카드에 방어 문구가 남았다');
   ok(!tl.includes("tr('이름·좌표만 저장"), '국내 카드 방어 문구 분기가 남았다');
   ok(tl.includes('data-testid="timeline-data-note"') && /coordKinds\.total > 0/.test(tl) && /coordKinds\.abroad > 0/.test(tl) && /coordKinds\.domestic > 0/.test(tl), '맨 위 1회 장소 정보 안내(timeline-data-note)가 없다');

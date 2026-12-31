@@ -1,12 +1,12 @@
 /**
- * v23.183 단위 검증 — 디자인·UI 개편 27탄 (무료·웹 범위).
+ * v23.184 단위 검증 — 디자인·UI 개편 27탄 (무료·웹 범위).
  *   ① 통계 잔여 혼선 완전 해소 — 홈 필터 탭 숫자=내 일정만 · 예시는 아래 줄 '예시 N개' · 06a 내 일정/모은 장소 own 만 + note 줄 · 로그아웃 가드 ownPlans
  *   ② 05-guest-save-sheet 번호 배지 정리 — Google '2' 배지 제거(카카오와 대칭) · 경로 줄 1/2·2/2 배지 제거 → Download·FolderOpen 아이콘 · 번호는 단계 칩 한 줄만
  *   ③ 04b 홈 백업 띠 (1/2) 상태 구분 — '백업 파일 저장 전 · 0/2' · '백업 파일 저장 확인 전 · 0/2' · '백업 완료 · 1/2'
  *   ④ 05h 지구본 토글 분리 — 위치 공유와 세로 구분선(h-4 w-px) · 여행 토글 rounded-[11px] · gap-1 · pl-1 pr-0.5
  *   ⑤ 05b 페이월 — 2열 격자 gap-x-2 · 범례 두 칩(무료/팀 패스) · 펼침 스크롤 힌트(pro-scroll-hint)
  *   ⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노출 0(복사 줄 '탭해서 복사' · 푸터 '문의: 고객센터' · 연락 창구 유지)
- *   ⑦ 버전·서비스 워커 0.8.183 / v23.183 / moaplan-v23.183 · 검사 3종 등록 · 이전 회차 스크립트 유지
+ *   ⑦ 버전·서비스 워커 0.8.184 / v23.184 / moaplan-v23.184 · 검사 3종 등록 · 이전 회차 스크립트 유지
  *
  *   npm run verify:v23159:unit
  */
@@ -48,14 +48,14 @@ check('① 통계 잔여 혼선 완전 해소 — 홈 필터 탭 숫자=내 일�
   ok(/data-testid="me-stat-plans" data-own=\{stats\.ownPlans\} data-sample=\{stats\.samplePlans\}/.test(ss), 'me-stat-plans data 속성이 없다');
   ok(/data-testid="me-stats-note"/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)는 빼고 셌어요/.test(ss), "06a note 줄('예시 …는 빼고 셌어요')이 없다");
   ok(/user\.is_guest && stats\.ownPlans > 0 && !readLastBackupAt\(\)/.test(ss), '로그아웃 가드가 ownPlans 를 쓰지 않는다');
-  ok(/stats\.ownPlans > 0 && \(/.test(ss) && /내 일정 \$\{stats\.ownPlans\}개/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)도 함께 지워져요\./.test(ss), '탈퇴 안내는 내 일정(own)만 세고 예시는 별도 줄로 분리한다(v23.183)');
+  ok(/stats\.ownPlans > 0 && \(/.test(ss) && /내 일정 \$\{stats\.ownPlans\}개/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)도 함께 지워져요\./.test(ss), '탈퇴 안내는 내 일정(own)만 세고 예시는 별도 줄로 분리한다(v23.184)');
   return '탭 own/예시 분리 · 06a ownPlans/ownItems + note 줄 · 로그아웃 가드 ownPlans · 탈퇴 안내는 전체 유지';
 });
 
 /* ② */
 check("② 05-guest-save-sheet 번호 배지 정리 — Google '2' 배지 제거(카카오와 대칭) · 경로 줄 1/2·2/2 배지 → Download·FolderOpen 아이콘 · 번호는 단계 칩 한 줄만", () => {
   const gs = code('src/components/GuestSaveSheet.tsx');
-  ok(/import \{ AlertTriangle, CheckCircle2, ChevronDown, CloudDownload, Download, FolderOpen, Info, LogIn, X \} from 'lucide-react';/.test(gs), 'Download·FolderOpen import 가 없다');
+  ok(/import \{ AlertTriangle, CheckCircle2, ChevronDown, CloudDownload, Download, FolderOpen, Info, X \} from 'lucide-react';/.test(gs), 'Download·FolderOpen import 가 없다');
   ok(!/aria-hidden="true"\s*>\s*\n\s*2\s*\n\s*<\/span>/.test(gs), "Google 버튼 '2' 배지가 남았다");
   ok(!/>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/.test(gs), '경로 줄 1/2·2/2 번호 배지가 남았다');
   const pathAt = gs.indexOf('data-testid="guest-sheet-backup-path"');
@@ -69,7 +69,7 @@ check("② 05-guest-save-sheet 번호 배지 정리 — Google '2' 배지 제거
   ok((gs.match(/[12]\/2/g) ?? []).length === 0 && (gs.match(/tr\('[123] (백업 파일 저장|로그인|복원)/g) ?? []).length >= 5, `1/2·2/2 토큰이 남았다: ${(gs.match(/[12]\/2/g) ?? []).length}`);
   /* 버튼 두 곳(열림·접힘) 모두 아이콘+문구만 — Google G 15 · ring-brand-200 · 흰 바탕 유지 */
   ok(/<GoogleGIcon size=\{15\} \/> \{linking \? tr\('연결 중…', 'Linking…'\) : tr\('Google로 로그인', 'Sign in with Google'\)\}/.test(gs), 'Google 버튼 아이콘+문구 구조가 바뀌었다');
-  ok((gs.match(/<KakaoBubbleIcon size=\{15\} \/> \{tr\('카카오로 로그인', 'Sign in with Kakao'\)\}/g) ?? []).length === 2, '카카오 버튼 라벨 대칭이 아니다');
+  ok((gs.match(/<KakaoBubbleIcon size=\{15\} \/> \{tr\('카카오로 로그인', 'Sign in with Kakao'\)\}/g) ?? []).length === 1, '카카오 버튼 라벨 대칭이 아니다');
   return 'Google 2 배지 0 · 경로 배지 0 + Download/FolderOpen 12px · 단계 칩 1/2 → 2/2 만 · 토큰 8곳(ko·en) · Google·카카오 대칭';
 });
 
@@ -119,7 +119,7 @@ check('⑤ 05b 페이월 — 2열 격자 gap-x-2 gap-y-[2px] · 범례 두 칩(�
   ok(/dlg\.addEventListener\('scroll', update, \{ passive: true \}\)/.test(pm) && /new ResizeObserver\(update\)/.test(pm), '스크롤·크기 변화 감지가 없다');
   ok(/ref=\{accordionRef\}/.test(pm) && /useRef<HTMLDetailsElement \| null>\(null\)/.test(pm), '약관 아코디언 ref 가 없다');
   ok(/data-testid="pro-scroll-hint"/.test(pm) && /tr\('견본·무료 비교·이용 안내 펼쳐 보기', 'Open samples, free compare & details'\)/.test(pm), '스크롤 힌트 알약이 없다');
-  /* v23.183 ⑤ — 스크롤 힌트는 장식이 아니라 진짜 버튼(aria-label · aria-controls)으로 바뀌었다 — 접이식(환불 안내)으로 초점 이동. */
+  /* v23.184 ⑤ — 스크롤 힌트는 장식이 아니라 진짜 버튼(aria-label · aria-controls)으로 바뀌었다 — 접이식(환불 안내)으로 초점 이동. */
   ok(/<button[\s\S]{0,900}data-testid="pro-scroll-hint"/.test(pm) && /aria-controls="pro-terms-accordion"/.test(pm) && !/aria-hidden="true">\s*<span[\s\S]{0,260}data-testid="pro-scroll-hint"/.test(pm), '스크롤 힌트가 버튼(aria-label)으로 바뀌지 않았다');
   const stickyAt = pm.indexOf('sticky -bottom-5 -mx-5 mt-2.5');
   const hintAt = pm.indexOf('pro-scroll-hint');
@@ -142,14 +142,14 @@ check("⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노�
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치 · 0.8.183 (v23.183) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑦ 버전·서비스 워커 표기 일치 · 0.8.184 (v23.184) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.183' && pkg.version === '0.8.183', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.184' && pkg.version === '0.8.184', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23159:unit'] === 'string', 'verify:v23159:unit 미등록');
   ok(typeof scripts['verify:v23159'] === 'string', 'verify:v23159 미등록');
@@ -160,5 +160,5 @@ check('⑦ 버전·서비스 워커 표기 일치 · 0.8.183 (v23.183) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.183 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.184 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

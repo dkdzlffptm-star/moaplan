@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.183', BUILD_TAG);
-  ok(pkg.version === '0.8.183', pkg.version);
+  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
+  ok(pkg.version === '0.8.184', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -64,8 +64,9 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   ok(/const nextStep = backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 다르다');
   /* 버튼 순서: 1 백업(브랜드) → 로그인 안내 → 2 Google(흰 테두리) → 카카오 */
   const backupAt = g.indexOf('data-testid="guest-sheet-backup"');
-  const foldStart = g.indexOf('data-testid="guest-sheet-login-fold"');
-  ok(foldStart > backupAt, "로그인 접기(fold)가 백업 버튼 뒤에 없다(v23.88 ②)");
+  /* v23.184 ① — 접힌 로그인 아코디언(fold)을 걷고 항상 보이는 로그인 그룹(guest-sheet-login-group)으로 바꿨다. */
+  const foldStart = g.indexOf('data-testid="guest-sheet-login-group"');
+  ok(foldStart > backupAt, "로그인 그룹이 백업 버튼 뒤에 없다(v23.88 ② → v23.184 ①)");
   const noteAt = g.indexOf('data-testid="guest-sheet-login-note"', foldStart);
   const googleAt = g.indexOf('data-testid="guest-sheet-link-google"', foldStart);
   ok(backupAt > 0 && noteAt > backupAt && googleAt > noteAt && googleAt - noteAt < 1400, '버튼 순서가 1 백업 → 2 로그인이 아니다');

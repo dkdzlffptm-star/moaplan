@@ -1,12 +1,12 @@
 /**
- * v23.183 단위 검증 — 디자인·UI 개편 41탄 (무료·웹 범위 · 새벽 집중 회차).
+ * v23.184 단위 검증 — 디자인·UI 개편 41탄 (무료·웹 범위 · 새벽 집중 회차).
  *   ① 05h·03d 밤 아이콘 — is_day=0 이면 구름 조금(2)도 🌙(달) · WeatherInfo.night · 그림자 대비 · title '현지 밤'.
  *   ② 05b — '개인정보처리방침' 표기 전역 통일 · 펼침 단서 라벨을 접이식 헤더와 같은 말('견본·무료 비교·이용 안내 펼쳐 보기')로 ·
  *      320(≤340) 페이드 20px 유지(반잘림 완화).
  *   ③ 03 — 외부 지도 링크 문구 통일('구글맵에서 열기' 하나로) · 하단 아이콘 전용 버튼에 눈글자('보관함'·'순서').
  *   04 05c — 견본 고정 기준 환율 설명(sample-report-fx-note).
  *   05 04d — 홈 하단 '백업 파일 저장 · 마이에서' 구분 설명(home-store-footer-hint).
- *   ⑥ 버전 0.8.183 (v23.183) · SW moaplan-v23.183 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑥ 버전 0.8.184 (v23.184) · SW moaplan-v23.184 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23173:unit
  */
@@ -56,7 +56,7 @@ check("① 05h·03d 밤 아이콘 — is_day=0 구름 조금도 🌙 · WeatherI
 });
 
 /* ② */
-check("② 05b — '개인정보처리방침' 통일 · 단서 라벨=접이식 헤더 · 페이드 0(구분선·흰 바탕 · v23.183 ④)", () => {
+check("② 05b — '개인정보처리방침' 통일 · 단서 라벨=접이식 헤더 · 페이드 0(구분선·흰 바탕 · v23.184 ④)", () => {
   const pm = code('src/components/ProModal.tsx');
   ok(pm.includes("tr('개인정보처리방침', 'Privacy')") && pm.includes("tr('개인정보처리방침 열기', 'Open the privacy policy')"), '05b 직링크가 개인정보처리방침으로 통일되지 않았다');
   ok(!read('src/components/ProModal.tsx').includes('개인정보 처리방침'), '05b 에 띄어 쓴 개인정보 처리방침이 남았다');
@@ -65,18 +65,18 @@ check("② 05b — '개인정보처리방침' 통일 · 단서 라벨=접이식 
   ok(pm.includes("tr('견본 · 무료 비교 · 이용 안내 (가격·결제·환불)'") || pm.includes('견본 · 무료 비교 · 이용 안내 (가격·결제·환불)'), '접이식 헤더 라벨이 없다');
   ok(!pm.includes('견본·환불 안내 펼쳐 보기'), '옛 단서 라벨이 남았다');
   ok(!pm.includes('max-[340px]:before:-top-2') && !pm.includes('max-[340px]:before:h-2'), '≤340 페이드 축소(8px)가 남았다');
-  ok(!pm.includes('linear-gradient(to_top,#fff_0%,#fff_55%,rgba(255,255,255,0)_100%)'), 'v23.183 ④ 에서 페이드를 걷었다(구분선·흰 바탕)');
+  ok(!pm.includes('linear-gradient(to_top,#fff_0%,#fff_55%,rgba(255,255,255,0)_100%)'), 'v23.184 ④ 에서 페이드를 걷었다(구분선·흰 바탕)');
   ok(pm.includes('className="sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5 max-[340px]:pb-3 max-[340px]:pt-2"'), '고정 CTA 띠가 구분선·흰 바탕이 아니다');
   const i18n = read('src/lib/i18n.ts');
   ok(!i18n.includes('개인정보 처리방침'), 'i18n 에 띄어 쓴 표기가 남았다');
-  return '개인정보처리방침 · 단서=견본·무료 비교·이용 안내 펼쳐 보기 · 페이드 0(구분선·흰 바탕 · v23.183 ④)';
+  return '개인정보처리방침 · 단서=견본·무료 비교·이용 안내 펼쳐 보기 · 페이드 0(구분선·흰 바탕 · v23.184 ④)';
 });
 
 /* ③ */
 check("③ 03 지도 링크 문구 통일('구글맵에서 열기') · 하단 아이콘 버튼 눈글자('보관함'·'순서')", () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(tl.includes("tr('구글맵에서 열기', 'open Google Maps')"), '카드 출처 링크가 구글맵에서 열기로 바뀌지 않았다');
+  ok(tl.includes("tr('구글맵 평점·영업시간 보기', 'Google Maps ratings & hours')"), '카드 출처 링크가 구글맵에서 열기로 바뀌지 않았다');
   ok(!read('src/components/plan/TimelineTab.tsx').includes('구글맵에서 확인'), '구글맵에서 확인이 남았다');
   ok(rm.includes("trText('구글맵에서 열기', 'Open in Google Maps')"), '1곳 알약이 구글맵에서 열기로 바뀌지 않았다');
   ok(!read('src/components/plan/RouteMap.tsx').includes('구글맵에서 보기'), '구글맵에서 보기가 남았다');
@@ -107,14 +107,14 @@ check("⑤ 04d — 홈 하단 '백업 파일 저장 · 마이에서' 구분 설�
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.183 (v23.183) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.184 (v23.184) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.183' && pkg.version === '0.8.183', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.184' && pkg.version === '0.8.184', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23173:unit'] === 'string', 'verify:v23173:unit 미등록');
   ok(typeof scripts['verify:v23173'] === 'string', 'verify:v23173 미등록');
@@ -124,5 +124,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.183 (v23.183) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.183 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.184 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

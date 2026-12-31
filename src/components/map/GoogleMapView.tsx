@@ -107,7 +107,7 @@ export function GoogleMapView({
   const markerRefs = useRef<any[]>([]);
   const lineRef = useRef<any[]>([]);
   const legRef = useRef<any[]>([]);
-  /* v23.183 ① — 구간 강조에 들어가면 열린 핀 정보창(InfoWindow)을 닫기 위한 참조. */
+  /* v23.184 ① — 구간 강조에 들어가면 열린 핀 정보창(InfoWindow)을 닫기 위한 참조. */
   const infoRef = useRef<{ close?: () => void } | null>(null);
   const markerClickRef = useRef(onMarkerClick);
   markerClickRef.current = onMarkerClick;
@@ -439,7 +439,7 @@ export function GoogleMapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [legKey, ready]);
 
-  // v23.183 ① — 구간 강조에 들어가면 열린 핀 정보창을 닫는다(Leaflet 과 같은 규칙).
+  // v23.184 ① — 구간 강조에 들어가면 열린 핀 정보창을 닫는다(Leaflet 과 같은 규칙).
   useEffect(() => {
     if (!legKey) return;
     infoRef.current?.close?.();

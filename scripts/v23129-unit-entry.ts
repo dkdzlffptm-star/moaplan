@@ -51,7 +51,7 @@ check("② 해외 장소 출처 줄 — text-ink-soft(#4E5968) + '구글맵에�
   ok(/className="mt-0\.5 truncate text-\[12px\] leading-snug text-ink-soft" data-testid="item-data-source"/.test(tl), 'item-data-source 클래스(ink-soft)가 다르다');
   ok(!/text-ink-mute" data-testid="item-data-source"/.test(tl), '옛 ink-mute 가 남았다');
   /* v23.146 ① — 카드 해외 줄은 링크 두 개만('OSM · 구글맵에서 열기'). 한계 문구는 맨 위 timeline-data-note 1곳. */
-  ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("tr(' · ', ' · ')") && tl.includes("'구글맵에서 열기'") && !tl.includes("tr(' · 평점 없음 · ', ' · no ratings · ')"), '해외 문구 조각이 다르다');
+  ok(tl.includes('data-testid="item-data-source-osm"') && tl.includes("tr(' · ', ' · ')") && tl.includes("'구글맵 평점·영업시간 보기'") && !tl.includes("tr(' · 평점 없음 · ', ' · no ratings · ')"), '해외 문구 조각이 다르다');
   ok(tl.includes('data-testid="timeline-data-note"') && tl.includes('평점·영업시간 없음 · 거리는 직선거리 추정'), '맨 위 1회 한계 안내가 없다');
   ok(tl.includes("data-testid=\"item-data-source-google\"") && /href=\{mapAppUrl\('google', \{ title: item\.title, address: item\.address, lat: cardCoords\[0\], lng: cardCoords\[1\] \}\)\}/.test(tl), '카드 구글맵 딥링크가 다르다');
   ok(/target="_blank"/.test(tl) && /rel="noreferrer"/.test(tl), '새 탭·noreferrer 가 없다');
@@ -158,11 +158,11 @@ check('⑥ v23.132 라이브·1x 등록 — v23129-live 경로 · _mk-v23129-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.183' && BUILD_TAG === 'v23.183', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.184' && BUILD_TAG === 'v23.184', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.183', pkg.version);
+  ok(pkg.version === '0.8.184', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

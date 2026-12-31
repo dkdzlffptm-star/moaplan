@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronDown, CloudDownload, Download, FolderOpen, Info, LogIn, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, CloudDownload, Download, FolderOpen, Info, X } from 'lucide-react';
 import { GoogleGIcon } from './ui/GoogleGIcon';
 import { KakaoBubbleIcon } from './ui/KakaoBubbleIcon';
 import { Modal } from './ui/Modal';
@@ -491,110 +491,59 @@ export function GuestSaveSheet({
                * 브랜드 채움으로 보이고, 로그인은 '② 로그인 — 백업 저장 후에' 한 줄로 낮춰 시선을 모은다.
                * 백업이 확인되면 접기가 사라지고 기존 로그인 영역이 열리며 Google 버튼이 주 버튼이 된다.
                */}
-              {backupConfirmed ? (
-                <div className="!mt-2 space-y-1.5 border-t border-[#EEF1F5] pt-2" data-testid="guest-sheet-login-group" data-state="open">
-                  {/*
-                   * v23.103 ④ — 로그인 버튼 바로 위에서 '옮기지 못한다'만 말하던 것을 '어떻게 옮기는지'까지
-                   * 상시 한 줄로 잡아 준다(Haiku 5.5: "로그인 버튼 근처에 '기존 일정은 백업 파일로 옮길 수 있어요' 상시 안내").
-                   * 긍정 경로가 앞, 주의(자동 이관 아님·카카오 새 계정)가 뒤. 이관 약속은 아니다.
-                   */}
-                  <p
-                    className="px-1 text-[13px] font-semibold leading-snug text-ink-soft"
-                    data-testid="guest-sheet-login-note"
-                  >
-                    {tr(
-                      '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요',
-                      'Signing in does not move this plan — a backup file does; Kakao starts a new account',
-                    )}
-                  </p>
+              {/*
+               * v23.184 ① — 접힌 로그인 아코디언(fold)을 걷고 로그인(2단계)을 **항상 보이는 보조 묶음**으로 둔다.
+               * 3자 평가가 여러 회차 연속 "05-guest-save-sheet 내 접힌 로그인 아코디언"을 마찰로 지적했고
+               * 게스트→계정 전환 병목(2번)도 그대로였다. 이제 첫 화면에서 1단계(백업 저장 · 브랜드 채움) 아래에
+               * 2단계 로그인(Google·카카오)이 흰 테두리 버튼으로 함께 보인다 — 한눈에 순서를 읽고 바로 누른다.
+               * 백업을 확인하면(backupConfirmed) Google 버튼이 48px primary(ring-brand-200)로 올라선다.
+               * 두 상태 모두 같은 testid(guest-sheet-login-group · guest-sheet-login-note · guest-sheet-link-google)를 쓴다.
+               */}
+              <div
+                className="!mt-2 space-y-1.5 border-t border-[#EEF1F5] pt-2"
+                data-testid="guest-sheet-login-group"
+                data-state="open"
+                data-emphasis={backupConfirmed ? 'primary' : 'secondary'}
+              >
+                {/* v23.103 ④ — 로그인 버튼 바로 위에서 '옮기지 못한다'만 말하던 것을 '어떻게 옮기는지'까지
+                    상시 한 줄로 잡아 준다(Haiku 5.5). 긍정 경로가 앞, 주의(자동 이관 아님·카카오 새 계정)가 뒤. */}
+                <p
+                  className="px-1 text-[13px] font-semibold leading-snug text-ink-soft"
+                  data-testid="guest-sheet-login-note"
+                >
+                  {tr(
+                    '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요',
+                    'Signing in does not move this plan — a backup file does; Kakao starts a new account',
+                  )}
+                </p>
+                {/* v23.158 ⑤ — 06a 마이 카드와 같은 G 15px·ring-brand-200·text-ink 로 맞췄다.
+                    v23.184 ① — 백업 전에는 44px 보조(흰 바탕·회색 테두리), 백업 확인 뒤에는 48px primary. */}
+                <button
+                  type="button"
+                  disabled={linking}
+                  onClick={() => void linkGoogle()}
+                  className={
+                    backupConfirmed
+                      ? 'flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-box bg-white px-2 py-2.5 text-[13px] font-bold text-ink ring-1 ring-brand-200 active:bg-[#F7F8FA] disabled:opacity-60'
+                      : 'flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-box bg-white px-2 py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60'
+                  }
+                  data-testid="guest-sheet-link-google"
+                  data-emphasis={backupConfirmed ? 'primary' : 'secondary'}
+                >
+                  <GoogleGIcon size={15} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                </button>
+                {kakaoLoginAvailable && (
                   <button
                     type="button"
                     disabled={linking}
-                    onClick={() => void linkGoogle()}
-                    className="flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-box bg-white px-2 py-2.5 text-[13px] font-bold text-ink ring-1 ring-brand-200 active:bg-[#F7F8FA] disabled:opacity-60"
-                    data-testid="guest-sheet-link-google"
-                    data-emphasis="primary"
+                    onClick={signInKakao}
+                    className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-box bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
+                    data-testid="guest-sheet-signin-kakao"
                   >
-                    {/* v23.158 ⑤ — 06a 마이 카드와 같은 '2' 번호 배지·G 15px·ring-brand-200·text-ink 로 맞췄다.
-                        v23.159 ② — '2' 배지는 Google 에만 붙어 옆의 카카오 버튼과 비대칭이었다(디자인·UI 개편 27탄 · 3자 지적).
-                        시트의 단계 번호는 위 단계 칩(1/2 → 2/2) 한 곳만 쓰므로 버튼 배지를 걷어 Google·카카오를 같은 무게로 맞춘다
-                        (G 15px · ring-brand-200 · text-ink · 흰 바탕 · 48px primary 계약은 그대로). */}
-                    <GoogleGIcon size={15} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                    <KakaoBubbleIcon size={15} /> {tr('카카오로 로그인', 'Sign in with Kakao')}
                   </button>
-                  {kakaoLoginAvailable && (
-                    <button
-                      type="button"
-                      disabled={linking}
-                      onClick={signInKakao}
-                      className="flex w-full items-center justify-center gap-1.5 rounded-box bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
-                      data-testid="guest-sheet-signin-kakao"
-                    >
-                      <KakaoBubbleIcon size={15} /> {tr('카카오로 로그인', 'Sign in with Kakao')}
-                    </button>
-                  )}
-                </div>
-              ) : (
-                /* 교차검증 [하] — 바로 아래 '자세히 보기'의 상단 구분선과 이중으로 겹치지 않게 로그인 접기에는
-                   윗선을 두지 않는다(주 버튼이 이미 구분). */
-                <details
-                  className="group !mt-2"
-                  data-testid="guest-sheet-login-fold"
-                >
-                  <summary
-                    className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-1 text-[12px] font-bold text-ink-soft"
-                    data-testid="guest-sheet-login-fold-summary"
-                    data-state={lastBackupAt ? 'unconfirmed' : 'none'}
-                  >
-                    <span className="inline-flex min-w-0 items-center gap-1.5">
-                      <span
-                        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#E9EDF2] text-ink-mute"
-                        aria-hidden="true"
-                      >
-                        <LogIn size={10} />
-                      </span>
-                      <span className="min-w-0 break-keep leading-snug">
-                        {lastBackupAt
-                          ? tr("로그인 — 위에서 '저장했어요'를 누르면 넘어가요", "Sign in — tap 'I saved it' above to unlock")
-                          : tr('로그인 — 백업 파일을 저장한 뒤에 눌러요', 'Sign in — after saving a backup file')}
-                      </span>
-                    </span>
-                    <ChevronDown size={12} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
-                  </summary>
-                  <div className="space-y-1.5 pb-2" data-testid="guest-sheet-login-fold-body">
-                    {/* v23.103 ④ — 접힌 로그인 안내를 펼쳤을 때도 같은 긍정 경로 문장을 유지한다(상시). */}
-                    <p
-                      className="px-1 text-[13px] font-semibold leading-snug text-ink-soft"
-                      data-testid="guest-sheet-login-note"
-                    >
-                      {tr(
-                        '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요',
-                        'Signing in does not move this plan — a backup file does; Kakao starts a new account',
-                      )}
-                    </p>
-                    <button
-                      type="button"
-                      disabled={linking}
-                      onClick={() => void linkGoogle()}
-                      className="flex w-full items-center justify-center gap-1.5 rounded-box bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60"
-                      data-testid="guest-sheet-link-google"
-                      data-emphasis="outline"
-                    >
-                      <GoogleGIcon size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
-                    </button>
-                    {kakaoLoginAvailable && (
-                      <button
-                        type="button"
-                        disabled={linking}
-                        onClick={signInKakao}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-box bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
-                        data-testid="guest-sheet-signin-kakao"
-                      >
-                        <KakaoBubbleIcon size={15} /> {tr('카카오로 로그인', 'Sign in with Kakao')}
-                      </button>
-                    )}
-                  </div>
-                </details>
-              )}
+                )}
+              </div>
             </>
           ) : (
             <>
