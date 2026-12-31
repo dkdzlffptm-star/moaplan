@@ -4,7 +4,7 @@
  *      googleRouteCoverage · RouteMap 누락 안내(map-route-omitted) · 해외 알약 '하루 전체 구글맵' · aria/title Day 전체 ·
  *      1곳 '구글맵에서 열기' 유지 · 구간 칩 aria/title '이 구간'.
  *   ② 05b — 고정 CTA 경계 하드 컷: snapFooterBoundary(경계에 걸친 글줄을 줄 윗선에 맞춤) · onAccordionToggle 호출.
- *   ③ 03d 토스트 — '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요'(EN 포함 · 2곳).
+ *   ③ 03d 토스트 — '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(EN 포함 · 2곳).
  *   ④ 06a-me-top — 보관 안내 1줄(390) 문구 · 백업 불릿 3개 유지.
  *   ⑤ Q3(TravelBar·timezone·weather) — 03d 시차 상시 노출(plan-local-time-offset) · 16일 예보 안내 한 줄 ·
  *      offsetDiffLabel 서머타임 도시(뉴욕 1월 −14h / 7월 −13h · 파리 1월 −8h / 7월 −7h) · 16일 경계(오늘+15 있음 / +16 없음).
@@ -121,10 +121,10 @@ check('② 05b — 고정 CTA 경계 하드 컷: snapFooterBoundary(경계에 �
 });
 
 /* ③ */
-check("③ 03d 토스트 — '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요'(EN 포함 · 2곳)", () => {
+check("③ 03d 토스트 — '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(EN 포함 · 2곳)", () => {
   const np = code('src/components/NewPlanSheet.tsx');
-  ok((np.match(/백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요/g) ?? []).length === 2, '새 토스트 문구가 두 경로에 없다');
-  ok((np.match(/'Back up in My · on a new device, restore from the backup file'/g) ?? []).length === 2, '영문 토스트 문구가 두 경로에 없다');
+  ok((np.match(/백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원/g) ?? []).length === 2, '새 토스트 문구가 두 경로에 없다');
+  ok((np.match(/'Back up in My · restore the backup file on a new device'/g) ?? []).length === 2, '영문 토스트 문구가 두 경로에 없다');
   ok(!np.includes('다른 기기에서도 이어져요'), '옛 자동 동기화 오해 문구가 남았다');
   ok((np.match(/placement: 'top', hint: false/g) ?? []).length >= 4, '상단 알약 옵션이 두 경로에 없다');
   return '토스트 2곳 · 수동 복원 절차 명시';

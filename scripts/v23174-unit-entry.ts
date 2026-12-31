@@ -88,9 +88,9 @@ check("④ 05h·03d — 밤 아이콘 짙은 남색 알약 · 03d '밤' 눈표�
 /* ⑤ */
 check("⑤ 첫 일정 토스트 문구 정리(v23.176 ④ 상단 알약 · 중복 해소) · 마이 하단 여백 104px", () => {
   const np = read('src/components/NewPlanSheet.tsx');
-  ok((np.match(/백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요/g) ?? []).length === 2, '새 토스트 문구가 두 경로에 없다(v23.176 ④)');
+  ok((np.match(/백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원/g) ?? []).length === 2, '새 토스트 문구가 두 경로에 없다(v23.176 ④)');
   ok(!np.includes('이 기기에만 저장돼요 · 백업 파일 저장은 마이에서'), '옛 중복 토스트 문구가 남았다');
-  ok(np.includes("'Back up in My · on a new device, restore from the backup file'"), '영문 토스트 문구가 없다');
+  ok(np.includes("'Back up in My · restore the backup file on a new device'"), '영문 토스트 문구가 없다');
   const ss = code('src/components/SettingsScreen.tsx');
   ok(ss.includes('pb-[calc(env(safe-area-inset-bottom,0px)+104px)]') && ss.includes('space-y-2 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2'), '마이 하단 여백이 104px 가 아니다');
   return '토스트 2곳 새 문구 · 마이 pb 104px';

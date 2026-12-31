@@ -12,7 +12,7 @@
  *   ⑤ 외부 API(날씨) 실패 상태 UI — Open-Meteo 429 → checklist-weather-fallback + checklist-weather-retry(≥32px) → 다시 시도 회복
  *   ⑥ 05c 견본 리포트 하단 안내 — 12px ink-soft(rgb(78,89,104)) · 문구 유지 · 390/360
  *   ⑦ 08 복원 미리보기 — 복원될 일정 목록 한 줄 하나씩(li 수 = 최대 3 · 각 li top 이 다름 · '·' 나열 0 · '+ N건') · 390/360
- *   ⑩ v23.101 ① 첫 일정 저장 순간 백업 안내 토스트 '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요'(상단 알약)(브라우저당 1회)
+ *   ⑩ v23.101 ① 첫 일정 저장 순간 백업 안내 토스트 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(상단 알약)(브라우저당 1회)
  *   ⑪ v23.101 ② 날씨 폴백 연속성 — 2시간 전 성공 캐시 → '2시간 전 기준 · 맑음 18°'(ChecklistTab·TravelBar) + 재시도 실패/성공 피드백
  *   ⑫ v23.101 ③ 05-guest-save-sheet 정보 층위 단순화 — 13px 한 문장 요약 · '자세히 보기' · 다음 할 일이 녹색 카드 안 · 390/360
  *   ⑬ v23.101 ④ 이동 추정치 의미 — 구간 배지 '4km/h 추정'(12px) · title '실제 이동시간 아님' · RouteMap 구간 배지 · 390/360
@@ -545,8 +545,8 @@ try {
       return { text: (el?.innerText ?? '').replace(/\s+/g, ' ').trim(), key: localStorage.getItem('moaplan.firstPlanNudge.v1'), hash: location.hash };
     });
     record(
-      "⑩-1 390px — 게스트 첫 일정 저장 순간: 토스트 '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요'(상단 알약) · 브라우저당 1회 키 기록 · 일정 화면 이동 · 넘침 0",
-      beforeKey === null && /백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요/.test(nudge.text) && nudge.key === 'done' && /#\/plan\//.test(nudge.hash) && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 390,
+      "⑩-1 390px — 게스트 첫 일정 저장 순간: 토스트 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(상단 알약) · 브라우저당 1회 키 기록 · 일정 화면 이동 · 넘침 0",
+      beforeKey === null && /백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원/.test(nudge.text) && nudge.key === 'done' && /#\/plan\//.test(nudge.hash) && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 390,
       `before=${beforeKey} toast="${nudge.text.slice(0, 70)}" key=${nudge.key} hash=${nudge.hash}`,
     );
     await shot(p, '11-first-plan-nudge-390');

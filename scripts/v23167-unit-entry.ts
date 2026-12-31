@@ -89,7 +89,7 @@ check("② 백업 용어 전역 통일 — 행동 '백업 파일 저장' · 완�
 
   /* 복원 안내·토스트·로그인·마이·일정 */
   ok(gp.includes("{tr('1 백업 파일 저장됨', '1 Backup file saved')}"), '복원 안내 칩이 바뀌었다');
-  ok(np.includes("tr('백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요', 'Back up in My · on a new device, restore from the backup file')"), '첫 일정 토스트가 바뀌었다(v23.176 ④)');
+  ok(np.includes("tr('백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원', 'Back up in My · restore the backup file on a new device')"), '첫 일정 토스트가 바뀌었다(v23.176 ④)');
   ok(np.includes("tr('일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원', 'Plans are piling up — save a backup file → sign in → restore')"), '둘째 일정 토스트가 바뀌었다');
   ok(ls.includes("'게스트 일정은 계정으로 안 넘어가요 — 백업 파일 저장 → 로그인 → 마이에서 복원'"), '로그인 화면 안내가 바뀌었다');
   ok(ss.includes("tr('게스트 일정은 아래 순서대로 옮겨요', 'Guest plans — follow the numbered steps below')"), '마이 게스트 줄(v23.176 아래 순서대로)이 바뀌었다');

@@ -139,7 +139,7 @@ try {
       const t = document.querySelector('[data-testid="toast"]');
       if (!t) return null;
       const b = t.getBoundingClientRect();
-      return { placement: t.getAttribute('data-placement'), text: (t.innerText ?? '').replace(/\s+/g, ' ').trim(), t: Math.round(b.top), b: Math.round(b.bottom), h: Math.round(b.height), topAttr: document.documentElement.getAttribute('data-top-toast') };
+      return { placement: t.getAttribute('data-placement'), text: (t.innerText ?? '').replace(/\s+/g, ' ').trim(), t: Math.round(b.top), b: Math.round(b.bottom), h: Math.round(b.height), sw: t.scrollWidth, cw: t.clientWidth, topAttr: document.documentElement.getAttribute('data-top-toast') };
     });
     await p.waitForTimeout(1200);
     for (const label of ['건너뛰기', '나중에', '닫기']) {
@@ -165,8 +165,8 @@ try {
   const lmOk = d03.lm.length > 0 && d03.lm.every((c) => c.bg === 'rgb(255, 255, 255)' && c.border === 'rgb(185, 214, 255)' && c.color === 'rgb(22, 85, 186)');
   rec('③ 03d 빈 일정 하단 유틸리티 위계 — 도구 3종 흰 바탕·회색 #8A95A3 테두리 알약(32px) · 랜드마크 칩 흰 바탕+브랜드 테두리 · 협업 칩 브랜드 틴트 · 5칩 한 줄 · 넘침 0',
     toolsOk && rowOk && inv?.bg === 'rgb(238, 245, 255)' && lmOk && d03.scrollW <= 390, JSON.stringify(d03).slice(0, 700));
-  rec("③-t 03d 첫 일정 토스트 — 상단 알약(data-placement=top · data-top-toast=1) · 문구 '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요' · 보조 칩 5개(아래)를 가리지 않음",
-    Boolean(TOAST) && TOAST.placement === 'top' && TOAST.topAttr === '1' && TOAST.text === '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요' && TOAST.b <= (d03.chips?.[0]?.t ?? 0) - 100, JSON.stringify(TOAST));
+  rec("③-t 03d 첫 일정 토스트 — 상단 알약(data-placement=top · data-top-toast=1) · 문구 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(말줄임 0) · 보조 칩 5개(아래)를 가리지 않음",
+    Boolean(TOAST) && TOAST.placement === 'top' && TOAST.topAttr === '1' && TOAST.text === '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원' && TOAST.sw <= TOAST.cw + 1 && TOAST.b <= (d03.chips?.[0]?.t ?? 0) - 100, JSON.stringify(TOAST));
 
   /* ③-o 03d 시차 상시 노출 · 16일 예보 안내(Q3 · v23.176) */
   const TB3 = await p.evaluate(() => {

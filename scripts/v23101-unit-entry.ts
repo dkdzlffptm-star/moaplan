@@ -1,7 +1,7 @@
 /**
  * v23.101 단위 검증 — v23.100 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.101 / v23.101) · 검사 3종 등록
- *   ② 첫 일정 저장 순간 백업 안내 — 게스트 첫 일정 생성 시 상단 토스트 '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요'
+ *   ② 첫 일정 저장 순간 백업 안내 — 게스트 첫 일정 생성 시 상단 토스트 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'
  *      (브라우저당 1회 · NewPlanSheet 두 생성 경로 · App 이 isGuest 전달 · 기존 배너/모달과 겹치지 않음)
  *   ③ 날씨 폴백 연속성 — 마지막 성공 값·갱신 시각('N시간 전 기준 · 맑음 18°') + 재시도 결과 피드백
  *      (readLastGood · weatherStaleAgo/Label · ChecklistTab · TravelBar · PlanScreen 토스트/상태)
@@ -67,7 +67,7 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
 });
 
 /* ② */
-check("② 첫 일정 저장 순간 백업 안내 — 게스트 첫 일정 생성 토스트 '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요'(상단 알약) · 브라우저당 1회", () => {
+check("② 첫 일정 저장 순간 백업 안내 — 게스트 첫 일정 생성 토스트 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(상단 알약) · 브라우저당 1회", () => {
   store.clear();
   ok(takeFirstPlanNudge(false) === false, '계정 사용자에게 첫 일정 안내가 떠요');
   ok(store.has(FIRST_PLAN_NUDGE_KEY) === false, '계정 사용자인데 저장 키가 남았다');
@@ -81,9 +81,9 @@ check("② 첫 일정 저장 순간 백업 안내 — 게스트 첫 일정 생�
   ok(/import \{ takeFirstPlanNudge \} from '\.\.\/lib\/guestNudge';/.test(np), 'NewPlanSheet 가 takeFirstPlanNudge 를 쓰지 않는다');
   ok(/isGuest\?: boolean;/.test(np), 'isGuest prop 이 없다');
   ok((np.match(/takeFirstPlanNudge\(isGuest\)/g) ?? []).length === 2, '일반 생성·빠른 시작 두 경로에 첫 일정 안내가 없다');
-  ok((np.match(/백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요/g) ?? []).length === 2, "문구 '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요' 가 두 경로에 없다");
+  ok((np.match(/백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원/g) ?? []).length === 2, "문구 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원' 가 두 경로에 없다");
   ok((np.match(/placement: 'top', hint: false/g) ?? []).length === 4, '첫 일정·둘째 일정 토스트가 모두 상단 알약이 아니다');
-  ok(/Back up in My · on a new device, restore from the backup file/.test(np), '영문 문구가 없다');
+  ok(/Back up in My · restore the backup file on a new device/.test(np), '영문 문구가 없다');
   ok(/duration: 4200/.test(np), '토스트 표시 시간(4200ms)이 없다');
   const app = code('src/App.tsx');
   ok(/isGuest=\{Boolean\(user\?\.is_guest\)\}/.test(app), 'App 이 NewPlanSheet 에 게스트 여부를 넘기지 않는다');

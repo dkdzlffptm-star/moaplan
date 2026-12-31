@@ -5,7 +5,7 @@
  *   ② 05b — 페이드 제거(구분선·흰 바탕) · 320 두 줄째 앞점(●) 숨김(• … → • … 중복 해소).
  *   ③ 05h·03d — 상태 문구('이슬비') 복원(숨김 조건 제거) · '예보 밖' 알약 대비(bg #E1E9F3 · #334155 · ring) ·
  *      03d 노트 알약 대비(#E5EDF6 · #3B4A5A) · 슬림 띠 시각 '현지' 낱말 → 시간만(aria-label 유지).
- *   ④ 03d 첫 일정 토스트 — 상단 알약(placement:'top' · hint:false) · 문구 '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요'(중복 해소).
+ *   ④ 03d 첫 일정 토스트 — 상단 알약(placement:'top' · hint:false) · 문구 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(중복 해소).
  *   ⑤ 05c — 견본 리포트 세로 압축(p-2.5 · py-0.5 행 · mt-1.5 · leading-snug) → 390 에서 스크롤 0.
  *   ⑥ 버전 0.8.176 (v23.176) · SW moaplan-v23.176 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
@@ -81,12 +81,12 @@ check("③ 05h·03d — 상태 문구 복원 · '예보 밖' 알약 대비 상�
 });
 
 /* ④ */
-check("④ 03d 첫 일정 토스트 — 상단 알약 · 문구 '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요'", () => {
+check("④ 03d 첫 일정 토스트 — 상단 알약 · 문구 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'", () => {
   const np = code('src/components/NewPlanSheet.tsx');
-  ok((np.match(/백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요/g) ?? []).length === 2, '새 토스트 문구가 두 경로에 없다');
+  ok((np.match(/백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원/g) ?? []).length === 2, '새 토스트 문구가 두 경로에 없다');
   ok((np.match(/placement: 'top', hint: false/g) ?? []).length >= 4, '상단 알약 옵션이 두 경로에 없다');
   ok(!np.includes('이 기기에만 저장돼요 · 백업 파일 저장은 마이에서'), '옛 중복 토스트 문구가 남았다');
-  ok(np.includes("'Back up in My · on a new device, restore from the backup file'"), '영문 토스트 문구가 없다');
+  ok(np.includes("'Back up in My · restore the backup file on a new device'"), '영문 토스트 문구가 없다');
   return '토스트 2곳 상단 알약 · 새 문구';
 });
 
