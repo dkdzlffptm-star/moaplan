@@ -1,7 +1,7 @@
 /**
  * v23.94 단위 검증 — 외부 평가 v23.93 의 무료 범위 후보 6건을 실제 코드로 확인한다.
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.94 / v23.94)
- *   ② 지도 하단 안내 1줄 통합 — map-note-detail 한 줄('도보 4km/h 추정' + '구간 탭 시 외부 지도 길찾기') ·
+ *   ② 지도 하단 안내 1줄 통합 — map-note-detail 한 줄('도보 4km/h 추정' + '한 번 더 누르면 외부 지도 길찾기') ·
  *      map-transit-limit 은 그 안의 조각 · 옛 13px 별도 <p> 한계 줄 0 · '대중교통·운전은 미계산' 은 title 로 보존
  *   ③ 페이월 — 옵션 카드 '베타 무료' + 바로 아래 보조 줄 '출시 후 3,900원'(pro-option-price-sub) ·
  *      기준 줄 둘째 줄 '출시 후 1명 결제 · 최대 10명' · 금액 3,900원 화면 1곳(약관 밖)
@@ -43,13 +43,13 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.180', BUILD_TAG);
-  ok(pkg.version === '0.8.180', pkg.version);
+  ok(BUILD_TAG === 'v23.181', BUILD_TAG);
+  ok(pkg.version === '0.8.181', pkg.version);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check("② 지도 하단 안내 1줄 통합 — '도보 4km/h 추정' + '구간 탭 시 외부 지도 길찾기' · 한계 줄은 title 로 보존", () => {
+check("② 지도 하단 안내 1줄 통합 — '도보 4km/h 추정' + '한 번 더 누르면 외부 지도 길찾기' · 한계 줄은 title 로 보존", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/data-testid="map-note-footnotes"/.test(rm), 'map-note-footnotes 묶음이 없다');
   const detailAt = rm.indexOf('data-testid="map-note-detail"');
@@ -57,9 +57,9 @@ check("② 지도 하단 안내 1줄 통합 — '도보 4km/h 추정' + '구간 
   ok(/className="mt-0 text-balance text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), 'map-note-detail 이 12px ink-soft 각주가 아니다');
   const detailBlock = rm.slice(detailAt, rm.indexOf('</p>', detailAt));
   ok(/data-testid="map-note-estimate"/.test(rm) && /시속 4km 기준 어림값/.test(rm), "4km/h 추정 안내가 지도 안내(map-note-estimate · v23.148 ①)로 통합되지 않았다");
-  ok(/<span className="text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit" title=\{/.test(detailBlock) && /trText\('구간 탭 시 외부 지도 길찾기 · [^']*직선거리 환산 어림값[^']*'/.test(detailBlock), "구간 탭 안내·미계산 title 이 한 줄 안에 없다");
-  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : activeLeg \? trText\('구간 강조 중 · 칩을 한 번 더 누르면 길찾기'/.test(detailBlock), '1곳 분기 문구(구간 강조 분기 포함)가 없다');
-  ok(/trText\('구간 탭 시 길찾기'/.test(detailBlock), "보이는 '구간 탭 시 길찾기' 문구가 없다(360px 한 줄)");
+  ok(/<span className="text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit" title=\{/.test(detailBlock) && /trText\('구간 칩을 한 번 누르면 지도에 강조 · 한 번 더 누르면 외부 지도 길찾기 · [^']*직선거리 환산 어림값[^']*'/.test(detailBlock), "구간 탭 안내·미계산 title 이 한 줄 안에 없다");
+  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : activeLeg \? trText\('강조 중 · 한 번 더 누르면 길찾기'/.test(detailBlock), '1곳 분기 문구(구간 강조 분기 포함)가 없다');
+  ok(/trText\('구간 칩 두 번 탭 시 길찾기'/.test(detailBlock), "보이는 '구간 칩 두 번 탭 시 길찾기' 문구가 없다(360px 한 줄)");
   ok(!/도보 4km\/h 직선거리 어림값/.test(rm), '옛 4km/h 각주 문구가 남았다');
   ok(!/구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(rm), '옛 한계 줄 문구가 남았다');
   ok(!/<p className="mt-0\.5 text-\[13px\] leading-snug text-ink-soft" data-testid="map-transit-limit">/.test(rm), '옛 13px 한계 줄 문단이 남았다');

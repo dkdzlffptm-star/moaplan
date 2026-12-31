@@ -1,11 +1,11 @@
 /**
- * v23.180 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
+ * v23.181 단위 검증 — 디자인·UI 개편 29탄 (무료·웹 범위).
  *   ① 06-me 게스트 용어 — '회원 탈퇴' → '게스트 데이터·임시 계정 삭제' · 모달·동의·확인 단어 · 계정은 '회원 탈퇴' 유지
  *   ② 06 고급 — '데이터 저장 방식'·'앱 버전' 행 꺾쇠 0(trailing="none")
  *   ③ 04b 홈 통계 중복 정리 — 다가오는 수 = 전체 수면 '다가오는 일정 N개' 한 번만(data-dedup) · 다를 때만 둘 다
  *   ④ 05b 페이월 — 펼침 자동 스크롤(onToggle) · 320px 비교표 1열(grid-cols-1) + 상태 줄 wrap · 약관 '해지' 제거 · 아이폰 불릿 '지금 (베타)'로 이동(5/5/2=12)
  *   ⑤ 영문 로케일 게스트 이름 비교 ['게스트', 'Guest']
- *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.180 / v23.180 / moaplan-v23.180
+ *   ⑥ (이전 누적) 통계·저장 시트·백업 띠·05h 토글·페이월 격자·정리·버전 0.8.181 / v23.181 / moaplan-v23.181
  *
  *   npm run verify:v23161:unit
  */
@@ -47,7 +47,7 @@ check('① 통계 잔여 혼선 완전 해소 — 홈 필터 탭 숫자=내 일�
   ok(/data-testid="me-stat-plans" data-own=\{stats\.ownPlans\} data-sample=\{stats\.samplePlans\}/.test(ss), 'me-stat-plans data 속성이 없다');
   ok(/data-testid="me-stats-note"/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)는 빼고 셌어요/.test(ss), "06a note 줄('예시 …는 빼고 셌어요')이 없다");
   ok(/user\.is_guest && stats\.ownPlans > 0 && !readLastBackupAt\(\)/.test(ss), '로그아웃 가드가 ownPlans 를 쓰지 않는다');
-  ok(/stats\.ownPlans > 0 && \(/.test(ss) && /내 일정 \$\{stats\.ownPlans\}개/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)도 함께 지워져요\./.test(ss), '탈퇴 안내는 내 일정(own)만 세고 예시는 별도 줄로 분리한다(v23.180)');
+  ok(/stats\.ownPlans > 0 && \(/.test(ss) && /내 일정 \$\{stats\.ownPlans\}개/.test(ss) && /예시 일정 \$\{stats\.samplePlans\}개\(장소 \$\{stats\.sampleItems\}곳\)도 함께 지워져요\./.test(ss), '탈퇴 안내는 내 일정(own)만 세고 예시는 별도 줄로 분리한다(v23.181)');
   return '탭 own/예시 분리 · 06a ownPlans/ownItems + note 줄 · 로그아웃 가드 ownPlans · 탈퇴 안내는 전체 유지';
 });
 
@@ -118,7 +118,7 @@ check('⑤ 05b 페이월 — 2열 격자 gap-x-2 gap-y-[2px] · 범례 두 칩(�
   ok(/dlg\.addEventListener\('scroll', update, \{ passive: true \}\)/.test(pm) && /new ResizeObserver\(update\)/.test(pm), '스크롤·크기 변화 감지가 없다');
   ok(/ref=\{accordionRef\}/.test(pm) && /useRef<HTMLDetailsElement \| null>\(null\)/.test(pm), '약관 아코디언 ref 가 없다');
   ok(/data-testid="pro-scroll-hint"/.test(pm) && /tr\('견본·무료 비교·이용 안내 펼쳐 보기', 'Open samples, free compare & details'\)/.test(pm), '스크롤 힌트 알약이 없다');
-  /* v23.180 ⑤ — 스크롤 힌트는 장식이 아니라 진짜 버튼(aria-label · aria-controls)으로 바뀌었다 — 접이식(환불 안내)으로 초점 이동. */
+  /* v23.181 ⑤ — 스크롤 힌트는 장식이 아니라 진짜 버튼(aria-label · aria-controls)으로 바뀌었다 — 접이식(환불 안내)으로 초점 이동. */
   ok(/<button[\s\S]{0,900}data-testid="pro-scroll-hint"/.test(pm) && /aria-controls="pro-terms-accordion"/.test(pm) && !/aria-hidden="true">\s*<span[\s\S]{0,260}data-testid="pro-scroll-hint"/.test(pm), '스크롤 힌트가 버튼(aria-label)으로 바뀌지 않았다');
   const stickyAt = pm.indexOf('sticky -bottom-5 -mx-5 mt-2.5');
   const hintAt = pm.indexOf('pro-scroll-hint');
@@ -141,14 +141,14 @@ check("⑥ 정리 — 미사용 i18n 키 2개 삭제 · 개인 Gmail 화면 노�
 });
 
 /* ⑦ */
-check('⑧ 버전·서비스 워커 표기 일치 · 0.8.180 (v23.180) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑧ 버전·서비스 워커 표기 일치 · 0.8.181 (v23.181) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.180' && pkg.version === '0.8.180', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.181' && pkg.version === '0.8.181', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23162:unit'] === 'string', 'verify:v23162:unit 미등록');
   ok(typeof scripts['verify:v23162'] === 'string', 'verify:v23162 미등록');
@@ -158,7 +158,7 @@ check('⑧ 버전·서비스 워커 표기 일치 · 0.8.180 (v23.180) · 검사
 });
 
 
-/* ── v23.180 신규 ── */
+/* ── v23.181 신규 ── */
 check('① 06-me 게스트 용어 해소 — 게스트는 \'게스트 데이터·임시 계정 삭제\' · 모달 \'게스트 데이터 삭제\' · 동의 문구 · 확인 단어 \'삭제\' · 계정 사용자는 \'회원 탈퇴\' 유지', () => {
   const i18n = read('src/lib/i18n.ts');
   ok(i18n.includes("'me.deleteGuestAccount': { ko: '게스트 데이터·임시 계정 삭제', en: 'Delete guest data & temp account' }"), '게스트 삭제 라벨 i18n 키가 없다');
@@ -225,7 +225,7 @@ check("⑤ 영문 로케일 게스트 이름 비교 — ['게스트', 'Guest'] �
   return "['게스트', 'Guest'] 포함 시 칩 숨김";
 });
 
-/* ── v23.180 신규 (디자인·UI 개편 30탄) ── */
+/* ── v23.181 신규 (디자인·UI 개편 30탄) ── */
 check("① 고객센터 행 — '환불·구독 정책' → '결제·환불 정책' (단건 30일 상품과 정합)", () => {
   const i18n = read('src/lib/i18n.ts');
   ok(i18n.includes("'me.refund': { ko: '결제·환불 정책', en: 'Payment and refund policy' }"), 'me.refund 키가 결제·환불 정책이 아니다');
@@ -278,7 +278,7 @@ check('⑦ 06a↔게스트 저장 시트 문구 일치 — 첫 문장 글자 그
   ok(i18n.includes('ko: "' + sent + '."'), '06a 배너 본문이 시트의 경고 문장과 다르다');
   ok(gs.includes(sent), '저장 시트 요약 문장이 바뀌었다');
   ok(!i18n.includes('브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요'), '옛 배너 첫 문장이 남았다');
-  /* v23.180 ② — 1→2→3·카카오 안내는 배너 버튼(guest-warn-next)과 카드 구분선으로 옮겼다. */
+  /* v23.181 ② — 1→2→3·카카오 안내는 배너 버튼(guest-warn-next)과 카드 구분선으로 옮겼다. */
   const ss62 = read('src/components/SettingsScreen.tsx');
   ok(ss62.includes("1 백업 파일 저장 → 2 로그인(Google 유지 · 카카오 새 계정) → 3 복원") && ss62.includes('카카오는 새 계정이에요'), '흐름·카카오 한 줄이 사라졌다');
   return '06a 본문 첫 문장 = 시트 요약 문장(글자 그대로) · 1/2→2/2 흐름 유지';
@@ -286,5 +286,5 @@ check('⑦ 06a↔게스트 저장 시트 문구 일치 — 첫 문장 글자 그
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.180 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.181 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

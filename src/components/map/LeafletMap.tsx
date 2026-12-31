@@ -300,27 +300,11 @@ export function LeafletMap({
         const cy = mapRect.top + p.y + d[1];
         return { l: cx - POPUP_PIN_HALF, r: cx + POPUP_PIN_HALF, t: cy - POPUP_PIN_HALF, b: cy + POPUP_PIN_HALF };
       });
-    /* v23.179 ① — 다른 핀(±20px 상자)에 더해, 지도 안에 떠 있는 선택 알약과 지도 하단 여백 띠도 장애물로 센다. */
+    /* v23.179 ① — 다른 핀(±20px 상자)에 더해 지도 하단 여백 띠도 장애물로 센다.
+       v23.181 ① — 선택 알약 행(map-selected-actions)은 지도 밖(안내문 맨 위 = 길찾기 도크 상단)으로 옮겼으므로
+       여기서 장애물로 찾지 않는다(교차 리뷰 [낮음] — 죽은 코드 제거). 지도 위에서는 핀·하단 여백만 피하면 된다. */
     const pinBoxes = boxes;
     const obstacles: { l: number; r: number; t: number; b: number }[] = [...pinBoxes];
-    const actionsEl = document.querySelector('[data-testid="map-selected-actions"]') as HTMLElement | null;
-    const actionsRect = actionsEl?.getBoundingClientRect();
-    if (
-      actionsRect &&
-      actionsRect.width > 0 &&
-      actionsRect.height > 0 &&
-      actionsRect.right > mapRect.left &&
-      actionsRect.left < mapRect.right &&
-      actionsRect.bottom > mapRect.top &&
-      actionsRect.top < mapRect.bottom
-    ) {
-      obstacles.push({
-        l: actionsRect.left - POPUP_CLEAR,
-        r: actionsRect.right + POPUP_CLEAR,
-        t: actionsRect.top - POPUP_CLEAR,
-        b: actionsRect.bottom + POPUP_CLEAR,
-      });
-    }
     obstacles.push({ l: mapRect.left, r: mapRect.right, t: mapRect.bottom - MAP_BOTTOM_MARGIN, b: mapRect.bottom + 1 });
     const hits = (r: DOMRect, b: { l: number; r: number; t: number; b: number }) =>
       r.right > b.l && r.left < b.r && r.bottom > b.t && r.top < b.b;

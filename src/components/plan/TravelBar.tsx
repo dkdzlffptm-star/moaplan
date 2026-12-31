@@ -469,7 +469,9 @@ export function TravelBar({
                       이제 범위 밖에서도 '현재'(지금 날씨)를 함께 보여 주고 '· 예보 밖'(그날 예보가 아니라 범위 밖)은 그대로 둔다. */}
                   {compactWeatherNow && (
                     <span
-                      className="shrink-0 whitespace-nowrap text-[12px] font-bold leading-4 text-ink-faint"
+                      /* v23.181 ② — 360px 슬림 띠에서 '현재' 글자와 밤 달 알약이 1px 로 밀착했다(Gemini 지적) → 오른쪽 여백 2px(mr-0.5).
+                         부모 gap(390 2px · ≤380 1px)에 더해져 390 4px · 360 3px 이 된다. */
+                      className="mr-0.5 shrink-0 whitespace-nowrap text-[12px] font-bold leading-4 text-ink-faint"
                       data-testid="travelbar-weather-now"
                       title={tr('예보가 아니라 지금 이곳 날씨예요', 'Current weather here — not a forecast for that day')}
                     >

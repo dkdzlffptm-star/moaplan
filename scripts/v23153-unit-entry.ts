@@ -1,5 +1,5 @@
 /**
- * v23.180 단위 검증 — 디자인·UI 개편 21탄 (무료·웹 범위).
+ * v23.181 단위 검증 — 디자인·UI 개편 21탄 (무료·웹 범위).
  *   ① 05h 지도 1곳(구간 0개) 상태 분기 — 도크 문구 '구간 길찾기는 2곳부터' · 알약은 보조 톤(흰 바탕·브랜드 글자)
  *      '구글맵에서 열기'(data-single=true · 36px) · 2곳 이상일 때만 '구간 탭 시 길찾기' + 브랜드 채움 알약.
  *      해외 알약 단서 — 구간 있음(해외)은 '구글맵 길찾기', 국내는 '외부 지도 길찾기' 그대로 · aria/title 도 분기.
@@ -8,7 +8,7 @@
  *      접힘 화면에서 걷고, 두 사실은 약관 12사실(글자 그대로)에만 남긴다. 용어 '오프라인 팩' 통일(접힘 격자).
  *   ③ 06a 마이 백업·복원 카드 위계 — 게스트인 동안은 백업 파일 저장 전·후 모두 '백업 파일 저장'이 주 버튼(1단계),
  *      로그인 계정(게스트 이전 포함)에서만 '백업 파일에서 복원'이 주 버튼(3단계) — data-backup-primary=save|restore.
- *   ④ 버전·서비스 워커 표기 일치(0.8.180 / v23.180) · 검사 3종 등록(verify:v23153:unit · verify:v23153 · v23153-live-shots)
+ *   ④ 버전·서비스 워커 표기 일치(0.8.181 / v23.181) · 검사 3종 등록(verify:v23153:unit · verify:v23153 · v23153-live-shots)
  *
  *   npm run verify:v23153:unit
  */
@@ -37,7 +37,7 @@ const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').repla
 check("① 05h 지도 1곳(구간 0개) 상태 분기 — 도크 '구간 길찾기는 2곳부터' · 알약 보조 톤 '구글맵에서 열기'(data-single) · 2곳 이상만 '구간 탭 시 길찾기' + 브랜드 알약 · 해외 '구글맵 길찾기' 단서", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/const singlePlace = segments\.length === 0;/.test(rm), 'singlePlace(구간 0개) 판정이 없다');
-  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : activeLeg \? trText\('구간 강조 중 · 칩을 한 번 더 누르면 길찾기'[\s\S]{0,140}?: trText\('구간 탭 시 길찾기', 'tap a leg for map directions'\)/.test(rm), '도크 문구가 1곳/2곳 이상으로 분기하지 않는다(구간 강조 분기 포함)');
+  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : activeLeg \? trText\('강조 중 · 한 번 더 누르면 길찾기'[\s\S]{0,140}?: trText\('구간 칩 두 번 탭 시 길찾기', 'tap a leg chip twice for directions'\)/.test(rm), '도크 문구가 1곳/2곳 이상으로 분기하지 않는다(구간 강조 분기 포함)');
   ok(/singlePlace\s*\?\s*trText\('구글맵에서 이 장소 열기 — 무료 · 새 창'/.test(rm), '1곳 알약 aria 가 장소 열기로 바뀌지 않았다');
   ok(/overseas\s*\?\s*trText\(\s*`Day 전체\(첫 장소 → 마지막, 경유지 포함\) 구글맵 길찾기 열기/.test(rm), '해외 구간 있음 알약 aria 에 구글맵 단서가 없다');
   ok(/trText\(\s*`Day 전체\(첫 장소 → 마지막, 경유지 포함\) 외부 지도 앱 길찾기 열기 — 무료 · 새 창/.test(rm) && /Open the whole day \(first → last, with stops\) in a map app — free · new tab/.test(rm), '국내 알약 aria 가 바뀌었다');
@@ -115,14 +115,14 @@ check("③ 06a 마이 백업·복원 카드 위계 — backupSavePrimary = user.
 });
 
 /* ④ */
-check('④ 버전·서비스 워커 표기 일치 · 0.8.180 (v23.180) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('④ 버전·서비스 워커 표기 일치 · 0.8.181 (v23.181) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.180' && pkg.version === '0.8.180', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.181' && pkg.version === '0.8.181', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23153:unit'] === 'string', 'verify:v23153:unit 미등록');
   ok(typeof scripts['verify:v23153'] === 'string', 'verify:v23153 미등록');
@@ -133,5 +133,5 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.180 (v23.180) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.180 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.181 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

@@ -1123,6 +1123,10 @@ export function TimelineTab({
                 onClick={onFillAi}
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl border border-brand/35 bg-white px-3 py-2.5 text-[12.5px] font-bold text-brand active:bg-brand-50"
                 data-testid="empty-ai-fill"
+                /* v23.181 ③ — 빈 일정 버튼의 보이는 라벨은 360px 한 줄 계약(v2379)대로 'AI 코스'로 두고,
+                   보조 이름(title·aria-label)에 제품 명칭 'AI 10초 코스'를 담아 홈·모달과 같은 기능임을 잇는다. */
+                title={tr('AI 10초 코스로 빈 날 채우기', 'Fill this day with a 10-sec AI course')}
+                aria-label={tr('AI 10초 코스로 빈 날 채우기', 'Fill this day with a 10-sec AI course')}
               >
                 ✨ {tr('AI 코스', 'AI course')}
                 {aiFreeBadge && (

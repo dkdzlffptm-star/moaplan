@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
-import { ArrowUpRight, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, MapPin, Maximize2, Minimize2, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, MapPin, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel, shortRouteGapParts, straightDistanceText } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
@@ -893,52 +893,6 @@ export function RouteMap({
           {canSwitchMap && (
             <MapAutoNotice overseas={overseas} provider={activeMap} className="absolute left-2 top-2 z-[500]" />
           )}
-          {/* v23.177 ① — 선택한 핀 하나의 타임라인 카드로 가는 하단 바(3지도 공통).
-              v23.179 ④ — 같은 줄에 '구글맵에서 열기' 딥링크(OSM 폴백 해외 장소)를 나란히 둔다. */}
-          {selectedMarker && (onShowCard || selectedGoogleUrl) && (
-            <div
-              className="absolute bottom-2 left-2 z-[500] flex max-w-[calc(100%-16px)] flex-wrap items-center gap-1.5"
-              data-testid="map-selected-actions"
-            >
-              {onShowCard && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveLeg(null);
-                    onShowCard(selectedMarker.id);
-                  }}
-                  className="inline-flex min-h-[34px] min-w-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold leading-tight text-brand-700 shadow-[0_2px_10px_rgba(17,24,39,0.22)] ring-1 ring-[#D6E4FA] active:bg-brand-50"
-                  data-testid="map-selected-card-cta"
-                  data-item-id-target={selectedMarker.id}
-                  aria-label={trText(`${selectedCtaLabel} — 타임라인 카드로 이동`, `${selectedCtaLabel} — go to the timeline card`)}
-                >
-                  <MapPin size={12} className="shrink-0" aria-hidden="true" />
-                  <span className="truncate">{selectedCtaLabel}</span>
-                  <ChevronDown size={12} className="shrink-0" aria-hidden="true" />
-                </button>
-              )}
-              {selectedGoogleUrl && (
-                <a
-                  href={selectedGoogleUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold leading-tight text-ink-soft shadow-[0_2px_10px_rgba(17,24,39,0.22)] ring-1 ring-[#D6E4FA] active:bg-[#F2F4F6]"
-                  data-testid="map-selected-google"
-                  title={trText(
-                    '구글맵에서 이 장소의 평점·리뷰·영업시간 보기 — 무료 · 새 창',
-                    'Open this place in Google Maps for ratings, reviews and hours — free · new tab',
-                  )}
-                  aria-label={trText(
-                    `${selectedMarker.title ?? '장소'} 구글맵에서 열기 — 평점·리뷰·영업시간 · 새 창`,
-                    `Open ${selectedMarker.title ?? 'place'} in Google Maps — ratings, reviews, hours · new tab`,
-                  )}
-                >
-                  <span>{trText('구글맵에서 열기', 'Open in Google Maps')}</span>
-                  <ArrowUpRight size={12} className="shrink-0" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          )}
           </div>
           <MapResizeHandle
             height={mapHeight}
@@ -954,6 +908,58 @@ export function RouteMap({
               배지 줄↔근거 상자 간격 4→2px, 도크 위아래 여백 2→0px, 앱 링크 줄 위 여백 2→0px.
               문구·testid·배지 4개·근거·도크·구간 칩 계약은 그대로다. */}
           <div className="border-t border-[#F2F4F6] px-3 py-0.5 max-[380px]:py-0" data-testid="map-note">
+            {/* v23.177 ① — 선택한 핀 하나의 타임라인 카드로 가는 바(3지도 공통).
+                v23.179 ④ — 같은 줄에 '구글맵에서 열기' 딥링크(OSM 폴백 해외 장소)를 나란히 둔다.
+                v23.181 ① — 지도 위(absolute bottom-2)에 얹었더니 우하단 `Leaflet | © OpenStreetMap contributors`
+                출처 표기와 핀을 가렸다(Gemini 높음 지적 · v23.180 라이브 03-map-pin-selected-390).
+                지도 밖 — 안내문 맨 위(길찾기 도크 상단) — 로 옮겨 출처 표기·핀·말풍선 어느 것과도 겹치지 않게 한다.
+                알약 높이 34px·문구·testid·한 줄 배치는 그대로다. */}
+            {selectedMarker && (onShowCard || selectedGoogleUrl) && (
+              <div
+                className="flex flex-wrap items-center gap-1.5 pb-1 pt-1"
+                data-testid="map-selected-actions"
+                data-placement="dock-top"
+              >
+                {onShowCard && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveLeg(null);
+                      onShowCard(selectedMarker.id);
+                    }}
+                    className="inline-flex min-h-[34px] min-w-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold leading-tight text-brand-700 shadow-[0_1px_3px_rgba(17,24,39,0.10)] ring-1 ring-[#D6E4FA] active:bg-brand-50"
+                    data-testid="map-selected-card-cta"
+                    data-item-id-target={selectedMarker.id}
+                    aria-label={trText(`${selectedCtaLabel} — 타임라인 카드로 이동`, `${selectedCtaLabel} — go to the timeline card`)}
+                  >
+                    <MapPin size={12} className="shrink-0" aria-hidden="true" />
+                    <span className="truncate">{selectedCtaLabel}</span>
+                    {/* v23.181 ② — 화살표를 아래 목록으로 내려가는 뜻이 분명한 ArrowDown(↓)으로 바꾼다(ChevronDown 은 접기·펼침으로 읽혔다 · Gemini 지적). */}
+                    <ArrowDown size={12} className="shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+                {selectedGoogleUrl && (
+                  <a
+                    href={selectedGoogleUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold leading-tight text-ink-soft shadow-[0_1px_3px_rgba(17,24,39,0.10)] ring-1 ring-[#D6E4FA] active:bg-[#F2F4F6]"
+                    data-testid="map-selected-google"
+                    title={trText(
+                      '구글맵에서 이 장소의 평점·리뷰·영업시간 보기 — 무료 · 새 창',
+                      'Open this place in Google Maps for ratings, reviews and hours — free · new tab',
+                    )}
+                    aria-label={trText(
+                      `${selectedMarker.title ?? '장소'} 구글맵에서 열기 — 평점·리뷰·영업시간 · 새 창`,
+                      `Open ${selectedMarker.title ?? 'place'} in Google Maps — ratings, reviews, hours · new tab`,
+                    )}
+                  >
+                    <span>{trText('구글맵에서 열기', 'Open in Google Maps')}</span>
+                    <ArrowUpRight size={12} className="shrink-0" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            )}
             {/*
              * v23.66 ① — 폴백 고지를 지도 위(absolute)에서 **안내문 첫 줄(흐름)** 로 옮겼다.
              * 배경은 실제로 생성되는 `bg-white/95` — v23.65 까지 쓰던 `bg-white/97` 은 Tailwind 3.4 가
@@ -1147,9 +1153,12 @@ export function RouteMap({
                       <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={
                         singlePlace
                           ? trText('장소 1곳 · 구간 길찾기는 2곳부터 · 이동시간은 직선거리 환산 어림값', '1 place · leg directions from 2 places · times are straight-line conversions')
-                          : trText('구간 탭 시 외부 지도 길찾기 · 직선거리 환산 어림값(도보 4km/h · 차로·대중교통은 평균 속도) · 실제 경로 아님', 'Tap a leg for map-app directions · converted from straight-line distance (4 km/h walking; average speeds for car and transit) · not a real route')
+                          : trText('구간 칩을 한 번 누르면 지도에 강조 · 한 번 더 누르면 외부 지도 길찾기 · 직선거리 환산 어림값(도보 4km/h · 차로·대중교통은 평균 속도) · 실제 경로 아님', 'Tap a leg chip once to highlight it on the map, again for map-app directions · converted from straight-line distance (4 km/h walking; average speeds for car and transit) · not a real route')
                       }>
-                        {singlePlace ? trText('구간 길찾기는 2곳부터', 'Leg directions from 2 places') : activeLeg ? trText('구간 강조 중 · 칩을 한 번 더 누르면 길찾기', 'Leg highlighted · tap the chip again for directions') : trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
+                        {/* v23.181 ② — v23.179 2탭 토글(첫 탭=지도 강조 · 같은 칩 한 번 더=외부 길찾기)과 문구를 맞춘다.
+                            '구간 탭 시 길찾기'는 한 번 탭에 바로 길찾기가 열리는 것으로 읽혔다(Gemini 중간 지적).
+                            강조 중 문구도 360px 한 줄에 들어가도록 '강조 중 · 한 번 더 누르면 길찾기'로 줄인다. */}
+                        {singlePlace ? trText('구간 길찾기는 2곳부터', 'Leg directions from 2 places') : activeLeg ? trText('강조 중 · 한 번 더 누르면 길찾기', 'Highlighted · tap again for directions') : trText('구간 칩 두 번 탭 시 길찾기', 'tap a leg chip twice for directions')}
                       </span>
                     </p>
                   </div>

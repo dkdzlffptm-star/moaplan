@@ -58,7 +58,7 @@ check("② 05h '위치 공유 / 상태만' — 사람 체크 아이콘 10→8px(
   const anchor = ps.indexOf('data-testid="plan-top-controls"');
   ok(anchor > 0, 'plan-top-controls 가 없다');
   const block = ps.slice(Math.max(0, anchor - 1200), anchor + 4200);
-  ok(/flex shrink-0 items-center gap-1 rounded-full py-\[1px\] pl-0 pr-0/.test(block) && /data-testid="plan-controls-divider"/.test(block), '컨테이너가 gap-1 · 세로 구분선 구조가 아니다(v23.180 04)');
+  ok(/flex shrink-0 items-center gap-1 rounded-full py-\[1px\] pl-0 pr-0/.test(block) && /data-testid="plan-controls-divider"/.test(block), '컨테이너가 gap-1 · 세로 구분선 구조가 아니다(v23.181 04)');
   ok((block.match(/ring-1/g) ?? []).length >= 2, '두 컨트롤이 각자 ring-1 테두리를 가지지 않았다');
   ok(/bg-brand-600 text-white ring-brand-600/.test(block) && /bg-white text-ink-soft ring-\[#E5E8EB\]/.test(block), '위치 공유 알약의 켜짐/꺼짐 ring 색이 없다');
   ok(/<UserCheck\s+size=\{8\}\s+strokeWidth=\{2\.25\}/.test(block), 'UserCheck 가 8px · stroke 2.25 가 아니다');
@@ -68,8 +68,8 @@ check("② 05h '위치 공유 / 상태만' — 사람 체크 아이콘 10→8px(
   ok(/text-\[12px\] font-bold leading-\[13px\]/.test(block) && /data-testid="plan-live-toggle-label"/.test(block), '위치 공유 12px bold 규격이 바뀌었다');
   ok(/<span className="flex items-center gap-\[3px\] leading-\[13px\]">/.test(block), '상태만 줄이 아이콘과 한 줄(gap-[3px])이 아니다');
   ok(!/gap-0\.5 leading-\[13px\]/.test(block), '옛 gap-0.5(2px) 상태 줄이 남았다');
-  /* v23.180 ② 계약 갱신 — 상태 틴트(bg-brand-50 ring-brand-200) / 꺼짐(bg-white ring-[#E5E8EB]) 조건부 ring-1 */
-  ok(/data-testid="plan-travel-toggle"/.test(block) && /rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\] font-semibold text-ink-soft ring-1 \$\{/.test(block) && block.includes("plan.travel_mode ? 'bg-brand-50 ring-brand-200' : 'bg-white ring-[#E5E8EB]'"), '여행 모드 토글의 ring 테두리·둥근 사각 모서리가 없다(v23.180 04)');
+  /* v23.181 ② 계약 갱신 — 상태 틴트(bg-brand-50 ring-brand-200) / 꺼짐(bg-white ring-[#E5E8EB]) 조건부 ring-1 */
+  ok(/data-testid="plan-travel-toggle"/.test(block) && /rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\] font-semibold text-ink-soft ring-1 \$\{/.test(block) && block.includes("plan.travel_mode ? 'bg-brand-50 ring-brand-200' : 'bg-white ring-[#E5E8EB]'"), '여행 모드 토글의 ring 테두리·둥근 사각 모서리가 없다(v23.181 04)');
   ok(/<span aria-hidden data-testid="plan-travel-icon"/.test(block), '여행 모드 비행기 아이콘 계약이 바뀌었다');
   ok(/aria-label=\{`\$\{tr\('위치 공유', 'Share location'\)\} \(\$\{t\('plan\.livePromise'\)\}\)`\}/.test(block), '위치 공유 읽기 이름이 바뀌었다');
   /* 줄 폭 30+3+8=41 ≤ 컨텐츠 43(55-12) → 토글 55px 불변 · 목적지 ≥ 240 유지 근거 */
@@ -156,11 +156,11 @@ check('⑤ v23.132 라이브·1x 등록 — v23131-live 경로 · _mk-v23131-1x 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.180' && BUILD_TAG === 'v23.180', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.181' && BUILD_TAG === 'v23.181', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.180', pkg.version);
+  ok(pkg.version === '0.8.181', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.180', BUILD_TAG);
-  ok(pkg.version === '0.8.180', pkg.version);
+  ok(BUILD_TAG === 'v23.181', BUILD_TAG);
+  ok(pkg.version === '0.8.181', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -84,9 +84,9 @@ check('③ 지도 안내 — 출처 배지 상시(map-source-badge) · 4km/h 각
   const beforeFoot = rm.slice(rm.indexOf('id="map-meta-body"'), footAt);
   ok(/\)\}\s*<div className="mt-0">\s*<div className="[^"]*" data-testid="map-directions-dock">\s*<div className="space-y-0 text-\[12px\] leading-snug text-ink-soft"$/.test(beforeFoot.trim()), '각주 묶음이 메타 펼침({metaOpen && (...)} ) 밖으로 나오지 않았다');
   const footBlock = rm.slice(footAt - 100, footAt + 2800);
-  ok(/data-testid="map-note-detail" role="note"/.test(footBlock) && /구간 탭 시 길찾기/.test(footBlock), '구간 탭 힌트(map-note-detail)가 묶음 안에 없다');
+  ok(/data-testid="map-note-detail" role="note"/.test(footBlock) && /구간 칩 두 번 탭 시 길찾기/.test(footBlock), '구간 칩 두 번 탭 힌트(map-note-detail)가 묶음 안에 없다');
   ok(/data-testid="map-external-directions"/.test(footBlock) && /href=\{googleRoute\}/.test(footBlock) && /target="_blank"/.test(footBlock), '외부 지도 길찾기 링크가 4km/h 각주 옆에 고정되어 있지 않다');
-  ok(/data-testid="map-transit-limit"/.test(footBlock) && /구간 탭 시 외부 지도 길찾기/.test(footBlock), '대중교통 미계산 한 줄이 묶음 안에 없다');
+  ok(/data-testid="map-transit-limit"/.test(footBlock) && /한 번 더 누르면 외부 지도 길찾기/.test(footBlock), '대중교통 미계산 한 줄이 묶음 안에 없다');
   const detailPos = footBlock.indexOf('data-testid="map-note-detail"');
   const extPos = footBlock.indexOf('data-testid="map-external-directions"');
   const limitPos = footBlock.indexOf('data-testid="map-transit-limit"');
@@ -116,12 +116,12 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
   ok(!/guest-sheet-backup-status/.test(g) && !/guest-sheet-next-step/.test(g), '상태 줄·다음 단계 띠가 남았다(v23.144: 단계 칩이 맡는다)');
   ok(/다운로드 › moaplan-backup-날짜\.json/.test(g) && /마이 › '백업 파일에서 복원'/.test(g), '경로 줄이 1/2 → 2/2 가 아니다');
   /* Gemini Pro 교차검증 [하] — 단계 배지 1/2·2/2 를 aria-hidden 으로 숨기면 스크린리더가 단계 숫자를 못 읽는다. */
-  /* v23.180 ② — 시트 번호는 단계 칩 한 곳만. 경로 두 줄은 번호 배지 대신 아이콘(Download · FolderOpen)으로 구분한다. */
-  ok(!/>\s*\n?\s*(1\/2|2\/2)\s*\n?\s*<\/span>/.test(g), '경로 줄에 1/2·2/2 번호 배지가 남았다(v23.180 02)');
+  /* v23.181 ② — 시트 번호는 단계 칩 한 곳만. 경로 두 줄은 번호 배지 대신 아이콘(Download · FolderOpen)으로 구분한다. */
+  ok(!/>\s*\n?\s*(1\/2|2\/2)\s*\n?\s*<\/span>/.test(g), '경로 줄에 1/2·2/2 번호 배지가 남았다(v23.181 02)');
   const pathAt = g.indexOf('data-testid="guest-sheet-backup-path"');
   const pathEnd = g.indexOf('</p>', pathAt);
   const pathBlock = g.slice(pathAt, pathEnd);
-  ok(pathAt > 0 && /<Download size=\{12\}/.test(pathBlock) && /<FolderOpen size=\{12\}/.test(pathBlock) && !/1\/2|2\/2/.test(pathBlock), '경로 줄이 아이콘 두 줄 · 번호 0 으로 정리되지 않았다(v23.180 02)');
+  ok(pathAt > 0 && /<Download size=\{12\}/.test(pathBlock) && /<FolderOpen size=\{12\}/.test(pathBlock) && !/1\/2|2\/2/.test(pathBlock), '경로 줄이 아이콘 두 줄 · 번호 0 으로 정리되지 않았다(v23.181 02)');
 
   const rp = code('src/components/GuestRestorePrompt.tsx');
   ok(/1 백업 파일 저장됨/.test(rp) && /2 로그인 완료/.test(rp) && /3 복원 남음/.test(rp), '복원 안내 시트가 1 → 2 → 3 이 아니다');
