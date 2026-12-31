@@ -42,7 +42,7 @@ export function SamplePreviewSheet({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-[17px] font-extrabold tracking-tight text-ink">{tr('샘플 미리보기', 'Sample preview')}</h2>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-ink-mute">
+            <p className="mt-0.5 text-[11px] leading-snug text-ink-mute">
               {tr(
                 '예시 데이터로 만든 견본이에요 · 내 일정의 이름·금액·예약번호는 담기지 않아요.',
                 'A sample built from example data — none of your plan names, amounts or booking codes are used.',
@@ -60,7 +60,7 @@ export function SamplePreviewSheet({
           </button>
         </div>
 
-        <div className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-xl bg-[#F2F4F6] p-1" role="tablist">
+        <div className="mt-2 grid grid-cols-2 gap-1.5 rounded-xl bg-[#F2F4F6] p-1" role="tablist">
           <button
             type="button"
             role="tab"
@@ -89,7 +89,7 @@ export function SamplePreviewSheet({
 
         {tab === 'report' ? (
           <div
-            className="mt-2.5 rounded-2xl border border-[#DDE3EA] bg-white p-3 shadow-sm"
+            className="mt-2 rounded-2xl border border-[#DDE3EA] bg-white p-2.5 shadow-sm"
             data-testid="sample-report-page"
           >
             <div className="flex items-center justify-between gap-2">
@@ -109,49 +109,49 @@ export function SamplePreviewSheet({
             <p className="mt-0.5 text-[10px] text-ink-mute">
               {tr('2026. 3. 14 – 3. 16 · 오사카 · 참여자 4명 (민지 · 도윤 · 서연 · 나)', '14–16 Mar 2026 · Osaka · 4 people (Minji, Doyun, Seoyeon, Me)')}
             </p>
-            <div className="mt-2 grid grid-cols-3 gap-1.5">
+            <div className="mt-1.5 grid grid-cols-3 gap-1.5">
               {[
                 { label: tr('총 지출', 'Total'), value: '₩1,284,500' },
                 { label: tr('1인당 평균', 'Per person'), value: '₩321,125' },
                 { label: tr('통화', 'Currencies'), value: tr('2종', '2') },
               ].map((cell) => (
-                <div key={cell.label} className="rounded-lg bg-[#F7F8FA] px-2 py-1.5">
+                <div key={cell.label} className="rounded-lg bg-[#F7F8FA] px-2 py-1">
                   <p className="text-[9px] font-bold text-ink-faint">{cell.label}</p>
                   <p className="tnum text-[11.5px] font-extrabold text-ink">{cell.value}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-2 space-y-1">
-              <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px]">
+            <div className="mt-1.5 space-y-1">
+              <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-0.5 text-[10px]">
                 <span className="font-bold text-ink-soft">JPY ¥ · 12{tr('건', ' items')}</span>
                 <span className="tnum text-ink-mute">
                   ¥98,400 <span className="text-[9px] text-ink-faint">(¥100 = 927원)</span> ≈ <b className="text-ink">₩912,000</b>
                 </span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px]">
+              <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-0.5 text-[10px]">
                 <span className="font-bold text-ink-soft">KRW ₩ · 5{tr('건', ' items')}</span>
                 <span className="tnum text-ink-mute">₩372,500</span>
               </div>
             </div>
-            <div className="mt-2 rounded-xl border border-[#EEF1F5] p-2" data-testid="sample-report-transfers">
+            <div className="mt-1.5 rounded-xl border border-[#EEF1F5] p-1.5" data-testid="sample-report-transfers">
               <p className="text-[10.5px] font-extrabold text-ink">{tr('최소 이체로 정산 (3건)', 'Settle with fewest transfers (3)')}</p>
               {[
                 { from: tr('도윤', 'Doyun'), amount: '₩201,125' },
                 { from: tr('서연', 'Seoyeon'), amount: '₩191,125' },
                 { from: tr('나', 'Me'), amount: '₩186,625' },
               ].map((row) => (
-                <div key={row.from} className="mt-1 flex items-center justify-between text-[10.5px]">
+                <div key={row.from} className="mt-0.5 flex items-center justify-between text-[10.5px]">
                   <span className="font-semibold text-ink">
                     {row.from} <span className="text-ink-faint">→</span> {tr('민지', 'Minji')}
                   </span>
                   <span className="tnum font-extrabold text-brand">{row.amount}</span>
                 </div>
               ))}
-              <p className="mt-1 text-[9.5px] text-ink-faint">{tr('받을 계좌 · 예시 000-0000-0000', 'Account · sample 000-0000-0000')}</p>
+              <p className="mt-0.5 text-[9.5px] text-ink-faint">{tr('받을 계좌 · 예시 000-0000-0000', 'Account · sample 000-0000-0000')}</p>
             </div>
-            <div className="mt-2 overflow-hidden rounded-xl border border-[#EEF1F5]" data-testid="sample-report-members">
+            <div className="mt-1.5 overflow-hidden rounded-xl border border-[#EEF1F5]" data-testid="sample-report-members">
               {/* v23.163 ④ — 정산 표 헤더에 원화 단위(₩)를 명시한다(숫자만 있어 통화 단위가 모호하던 지적). */}
-              <div className="grid grid-cols-[1fr_62px_62px_62px] bg-[#F7F8FA] px-2 py-1 text-[9px] font-bold text-ink-mute" data-testid="sample-report-members-head">
+              <div className="grid grid-cols-[1fr_62px_62px_62px] bg-[#F7F8FA] px-2 py-0.5 text-[9px] font-bold text-ink-mute" data-testid="sample-report-members-head">
                 <span>{tr('이름', 'Name')}</span>
                 <span className="text-right">{tr('지출(₩)', 'Paid (₩)')}</span>
                 <span className="text-right">{tr('부담(₩)', 'Share (₩)')}</span>
@@ -163,7 +163,7 @@ export function SamplePreviewSheet({
                 { name: tr('서연', 'Seoyeon'), paid: '130,000', balance: '-191,125' },
                 { name: tr('나', 'Me'), paid: '134,500', balance: '-186,625' },
               ].map((m) => (
-                <div key={m.name} className="grid grid-cols-[1fr_62px_62px_62px] items-center border-t border-[#F2F4F6] px-2 py-1 text-[10px]">
+                <div key={m.name} className="grid grid-cols-[1fr_62px_62px_62px] items-center border-t border-[#F2F4F6] px-2 py-0.5 text-[10px]">
                   <span className="truncate font-semibold text-ink">{m.name}</span>
                   <span className="tnum text-right text-ink-soft">{m.paid}</span>
                   <span className="tnum text-right text-ink-soft">321,125</span>
@@ -172,22 +172,22 @@ export function SamplePreviewSheet({
               ))}
             </div>
             {/* v23.164 ⑥ — '엑셀 / 표로 내보내요.' 어색한 줄바꿈을 문장 단위 두 줄로 정리한다(가운뎃점 제거 · 사실 그대로). */}
-            <p className="mt-2 rounded-lg bg-[#F7F8FA] px-2 py-1.5 text-[9.5px] leading-relaxed text-ink-mute" data-testid="sample-report-export-note">
+            <p className="mt-1.5 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[9.5px] leading-snug text-ink-mute" data-testid="sample-report-export-note">
               {/* v23.165 ④ — 두 문장 마침표 통일(Gemini: 첫 줄만 마침표가 없었다). */}
               <span className="block">{tr('PDF·인쇄로 저장하면 A4 한 장에 이렇게 담겨요.', 'Save as PDF or print and this lands on one A4 page.')}</span>
               <span className="block">{tr('CSV는 같은 숫자를 엑셀 표로 내보내요.', 'CSV exports the same numbers as a spreadsheet.')}</span>
             </p>
             {/* v23.158 ⑤ — '≈' 환산의 천 원 반올림 주석(GPT·Haiku·Gemini). ¥98,400 × 9.27 = ₩912,168 → ≈ ₩912,000. */}
-            <p className="mt-1 px-1 text-[9.5px] leading-relaxed text-ink-mute" data-testid="sample-report-rounding-note">
+            <p className="mt-1 px-1 text-[9.5px] leading-snug text-ink-mute" data-testid="sample-report-rounding-note">
               {tr(
                 '≈ 는 천 원 미만을 반올림한 값이에요 — ¥98,400 ÷ 100 × 927 = ₩912,168.',
                 '≈ rounds to the nearest ₩1,000 — ¥98,400 ÷ 100 × 927 = ₩912,168.',
               )}
             </p>
-            {/* v23.174 ④ — 견본의 9.27원이 라이브 환율 칩(예: ¥100 = 818.35원)과 달라 보이던 지적(Gemini)에 대한 설명.
-                v23.174 ③ — 단위 표기를 라이브 환율 칩과 같은 100단위(¥100 = 927원)로 통일(100단위 혼용 해소 · 반올림 주석 산술도 ÷100×927).
+            {/* v23.175 ④ — 견본의 9.27원이 라이브 환율 칩(예: ¥100 = 818.35원)과 달라 보이던 지적(Gemini)에 대한 설명.
+                v23.175 ③ — 단위 표기를 라이브 환율 칩과 같은 100단위(¥100 = 927원)로 통일(100단위 혼용 해소 · 반올림 주석 산술도 ÷100×927).
                 견본은 고정 기준 환율로 계산한 예시이고, 실제 정산은 지출을 기록한 날의 환율을 쓴다는 사실을 한 줄로 밝힌다. */}
-            <p className="mt-0.5 px-1 text-[9.5px] leading-relaxed text-ink-mute" data-testid="sample-report-fx-note">
+            <p className="mt-0.5 px-1 text-[9.5px] leading-snug text-ink-mute" data-testid="sample-report-fx-note">
               {tr(
                 '견본은 기준 환율(¥100 = 927원)로 계산한 예시예요 — 실제 정산은 지출을 기록한 날의 환율을 써요.',
                 'This sample uses a fixed reference rate (¥100 = 927 KRW) — real settlements use the rate on the day each expense was logged.',
@@ -245,7 +245,7 @@ export function SamplePreviewSheet({
             v23.100 ④ — Haiku 5.5 '11px도 작다, 최소 12px' 의견 반영 → 12px ink-soft.
             v23.107 ① — '무료' 반복 정리(Gemini Pro 05c 지적): '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)…'의
             무료 표기를 걷어 내고 페이월 기준 줄('지금은 베타 기간 · 이 기기 1대에서 30일 체험')과 같은 톤으로 맞춘다. */}
-        {/* v23.174 ③ — 390 화면에서 대화상자 아래 끝에 CTA 버튼 윗줄이 반쯤 잘려 보이던 지적(Gemini):
+        {/* v23.175 ③ — 390 화면에서 대화상자 아래 끝에 CTA 버튼 윗줄이 반쯤 잘려 보이던 지적(Gemini):
             안내 줄과 버튼 두 개를 대화상자 바닥에 sticky 로 고정해 스크롤과 무관하게 온전히 보이게 한다. */}
         <div className="sticky -bottom-5 -mx-5 -mb-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-5 pt-0.5 max-[340px]:pb-4" data-testid="sample-preview-footer-bar">
         <p className="mt-2.5 text-center text-[12px] leading-relaxed text-ink-soft" data-testid="sample-preview-footer">

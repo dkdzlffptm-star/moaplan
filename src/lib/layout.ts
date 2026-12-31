@@ -40,6 +40,8 @@ export const LAYOUT = {
   bottomNavClearance: 92,
   /** 지도 구간 칩 목록이 하단 탭바에 닿기 전에 남기는 여유(px) */
   navTopGap: 10,
+  /** v23.175 ① — 지도 자동 스크롤이 고정 헤더 아래로 지도 카드 윗줄을 넘기지 않게 남기는 여유(px) */
+  mapCardTopGap: 6,
   /** 펼침 직후 자동 스크롤 보정을 재는 지연(ms) */
   scrollCorrectionDelay: 60,
 } as const;

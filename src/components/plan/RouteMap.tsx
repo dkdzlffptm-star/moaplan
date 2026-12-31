@@ -171,7 +171,20 @@ export function RouteMap({
     const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
     /* v23.103 ⑤ — 탭바 위 여유(10px)·보정 지연(60ms)은 layout.ts 공통 상수. */
     const overlapPx = bottom - (navTop - LAYOUT.navTopGap);
-    if (overlapPx > 0) window.scrollBy(0, Math.ceil(overlapPx));
+    if (overlapPx > 0) {
+      /* v23.175 ① — 360×800 에서 자동 스크롤이 끝까지 내려가면 지도 카드 윗줄('Day 1 동선 지도 · 직선 약 750m')과
+         '+ 추가' 버튼이 고정 헤더 뒤로 69px 들어가 절반 가렸다(Gemini '높음'). 목표(액션 바를 탭바 위로)는 그대로 두되
+         **고정 헤더 아래로 카드 윗줄을 넘기지 않는 선**을 상한으로 쓴다 — 카드 윗줄과 하단 액션 바가 함께 들어오면 둘 다 온전하다. */
+      const header = document.querySelector('header[data-testid="plan-header"]') ?? document.querySelector('header.sticky');
+      const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+      const card = rootRef.current;
+      const ceiling = headerBottom + LAYOUT.mapCardTopGap;
+      const cardTop = card ? card.getBoundingClientRect().top : 0;
+      /* 카드 윗줄이 아직 헤더 아래(또는 같은 선)에 있을 때만 상한을 건다 — 이미 카드 중간을 보고 있어
+         headroom 이 0 이 되면 액션 바를 올리는 원래 보정까지 막히기 때문이다(교차리뷰 [중] 반영). */
+      const headroom = cardTop >= ceiling ? Math.floor(cardTop - ceiling) : Math.ceil(overlapPx);
+      window.scrollBy(0, Math.min(Math.ceil(overlapPx), Math.max(0, headroom)));
+    }
   };
   useEffect(() => {
     const rising = metaOpen && !metaWasOpen.current;
@@ -180,7 +193,7 @@ export function RouteMap({
     const timer = window.setTimeout(scrollSegmentsAboveNav, LAYOUT.scrollCorrectionDelay);
     return () => window.clearTimeout(timer);
   }, [metaOpen, show]);
-  /* v23.174 ① — 지도를 '크게 보기'로 펼치는 순간에도 카드가 300px 가까이 길어져
+  /* v23.175 ① — 지도를 '크게 보기'로 펼치는 순간에도 카드가 300px 가까이 길어져
      맨 아래 하단 액션 바('보관함'·'순서')가 탭바 뒤에 걸렸다(Gemini 2차 지적).
      펼침(show)이 닫힘→열림으로 바뀌는 순간에만 한 번, 액션 바까지 탭바 위로 올린다(처음 열림은 그대로). */
   const showWas = useRef(show);
@@ -600,7 +613,7 @@ export function RouteMap({
   );
   return (
     <div ref={rootRef} className="card overflow-hidden">
-      <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F7] px-3 py-2">
+      <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F7] px-3 py-2 max-[380px]:py-1">
         <div className="flex min-w-0 items-center gap-1">
           <MapIcon size={15} className="shrink-0 text-brand" />
           {/* v23.39: 390px 에서 `Day 1 이동 동…` 으로 단어 중간이 잘렸다 — 보이는 제목을 `Day 1 동선 지도`로 줄이고
@@ -712,7 +725,7 @@ export function RouteMap({
            * 지도 상자(mapBoxRef)는 이 바의 바로 다음 형제다(테스트가 nextElementSibling 으로 지도 top 을 읽는다).
            */}
           <div
-            className="flex items-center justify-between gap-2 border-t border-[#F2F4F6] px-2.5 pb-1.5 pt-1"
+            className="flex items-center justify-between gap-2 border-t border-[#F2F4F6] px-2.5 pb-1.5 pt-1 max-[380px]:pb-1 max-[380px]:pt-0.5"
             data-testid="map-controls-bar"
           >
             {canSwitchMap && !overseas ? (
@@ -833,7 +846,7 @@ export function RouteMap({
           {/* v23.136 ② — 디자인·UI 개편 4탄(03c 수직 밀도 추가 다이어트): map-note 세로 여백 4→2px,
               배지 줄↔근거 상자 간격 4→2px, 도크 위아래 여백 2→0px, 앱 링크 줄 위 여백 2→0px.
               문구·testid·배지 4개·근거·도크·구간 칩 계약은 그대로다. */}
-          <div className="border-t border-[#F2F4F6] px-3 py-0.5" data-testid="map-note">
+          <div className="border-t border-[#F2F4F6] px-3 py-0.5 max-[380px]:py-0" data-testid="map-note">
             {/*
              * v23.66 ① — 폴백 고지를 지도 위(absolute)에서 **안내문 첫 줄(흐름)** 로 옮겼다.
              * 배경은 실제로 생성되는 `bg-white/95` — v23.65 까지 쓰던 `bg-white/97` 은 Tailwind 3.4 가
@@ -861,7 +874,7 @@ export function RouteMap({
                  자리에는 '지도 안내 ▾' 토글과 '지도 · OSM' 출처 배지만 가운데 한 줄로 남긴다.
                  스크린리더용 폴백 고지는 sr-only 로 유지한다. */
               <div
-                className={`${metaOpen ? 'mb-1 flex items-center justify-between' : 'mb-2 flex items-center justify-center'} gap-1 rounded-[14px] border border-[#DCE9FF] bg-[#F7FAFF] px-2 py-0.5`}
+                className={`${metaOpen ? 'mb-1 flex items-center justify-between' : 'mb-2 flex items-center justify-center max-[380px]:mb-1'} gap-1 rounded-[14px] border border-[#DCE9FF] bg-[#F7FAFF] px-2 py-0.5`}
                 data-testid="map-fallback-block"
               >
                 {/* v23.111 교차검증 반영 — 상단 힌트(role=status)가 상태를 알리므로 sr-only 고지의 role=status 는 걷어 이중 낭독을 막는다. */}
@@ -1159,7 +1172,7 @@ export function RouteMap({
         <div className="relative" data-testid="route-map-segments-wrap">
           <div
             ref={segsRef}
-            className="flex snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain border-t border-[#F2F4F6] px-3 py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain border-t border-[#F2F4F6] px-3 py-2 max-[380px]:py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             data-testid="route-map-segments"
             data-seg-more={segMore ? 'true' : 'false'}
             aria-label={trText('구간별 거리와 길찾기 — 옆으로 넘겨 보기', 'Leg distances and directions — swipe sideways')}

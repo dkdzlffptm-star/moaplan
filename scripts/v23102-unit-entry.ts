@@ -57,8 +57,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.174', BUILD_TAG);
-  ok(pkg.version === '0.8.174', pkg.version);
+  ok(BUILD_TAG === 'v23.175', BUILD_TAG);
+  ok(pkg.version === '0.8.175', pkg.version);
   for (const name of ['verify:v23102:unit', 'verify:v23102', 'v23102-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -95,7 +95,7 @@ check('③ 03c 지도 메타 펼침 자동 스크롤 — 구간 칩 목록이 �
   ok(/const rising = metaOpen && !metaWasOpen\.current;/.test(eff) && /if \(!rising \|\| !show\) return;/.test(eff), '펼침 상승 에지·지도 표시 조건이 없다');
   ok(/rootRef\.current\?\.querySelector\('\[data-testid="route-map-segments"\]'\)/.test(eff) && /const rootRef = useRef<HTMLDivElement \| null>\(null\);/.test(rm) && /<div ref=\{rootRef\} className="card overflow-hidden">/.test(rm), '구간 칩 목록을 카드 루트 안에서 찾지 않는다');
   ok(/nav\.fixed\.inset-x-0\.bottom-0/.test(eff), '하단 탭바를 찾지 않는다');
-  ok(/overlapPx > 0\) window\.scrollBy\(0, Math\.ceil\(overlapPx\)\)/.test(eff), '넘친 만큼 스크롤하지 않는다');
+  ok(/overlapPx > 0\) \{[\s\S]{0,1200}window\.scrollBy\(0, Math\.min\(Math\.ceil\(overlapPx\), Math\.max\(0, headroom\)\)\)/.test(eff), '넘친 만큼(고정 헤더 상한 안에서) 스크롤하지 않는다');
   ok(/\}, \[metaOpen, show\]\);/.test(eff) && !/\[metaOpen, show, day, plan\.id\]/.test(eff), '펼침이 닫힘→열림으로 바뀔 때만 돈다(day·plan 변경에 반응하지 않게)');
   ok(/if \(!metaOpen \|\| !badgeDetail\) return;/.test(eff) && /\}, \[badgeDetail, metaOpen\]\);/.test(eff), '배지 근거 상자를 열 때의 보정이 없다');
   ok(/data-testid="route-map-segments"/.test(rm), '구간 목록 testid 유지');
@@ -155,7 +155,7 @@ check("⑥ 페이월 무료 vs 팀 패스 비교 명확화 — 범례(pro-unlock
   const legAt = pm.indexOf('data-testid="pro-unlock-legend"');
   const leg = pm.slice(legAt - 100, legAt + 700);
   ok(/tr\('무료', 'Free'\)/.test(leg) && /tr\('팀 패스', 'Team Pass'\)/.test(leg), '범례가 무료 → 팀 패스가 아니다');
-  /* v23.174 ⑤ — 범례를 값 색과 같은 두 칩(회색 무료 / 브랜드 팀 패스)으로 나눠 가독성을 올렸다. */
+  /* v23.175 ⑤ — 범례를 값 색과 같은 두 칩(회색 무료 / 브랜드 팀 패스)으로 나눠 가독성을 올렸다. */
   ok(/aria-hidden="true"[^>]*>→<\/span>/.test(leg), '범례 화살표가 없다');
   ok(/bg-\[#F2F4F6\][^"]*text-ink-soft/.test(leg) && /bg-brand-50[^"]*text-brand-700[^"]*ring-1 ring-brand-200/.test(leg), '범례가 무료(회색 칩)/팀 패스(브랜드 칩)로 나뉘지 않았다');
   ok(/\{tr\('2회 →', '2 →'\)\}<\/span>\{' '\}\s*<span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(pm), 'AI 코스 한도가 무료(회색)/패스(파랑)로 나뉘지 않았다');

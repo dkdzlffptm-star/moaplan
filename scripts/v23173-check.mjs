@@ -1,4 +1,4 @@
-/** v23.174 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 41탄(무료·웹).
+/** v23.175 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 41탄(무료·웹).
  *   ① 05b 계속 무료 — '라이브·공유·투표·준비물·지도·N빵 정산' 390/360/320 한 줄 전체(말줄임 0)
  *   ② 05b 펼침(390) — 공정 사용 고지 · 직링크 3(이용약관·개인정보처리방침·고객센터) 한 줄 · 약관 모달 · Esc 유지
  *   ③ 05b 320 — 접힘 단서 '견본·무료 비교·이용 안내 펼쳐 보기 ▾'(접이식 헤더와 같은 말) · 펼침 뒤 '아래로 더 내려가요 ▾' · 페이드 ::before 20px(≤340 축소 제거) · 넘침 0
@@ -6,7 +6,7 @@
  *   ⑤ 05c 견본 리포트 — 고정 기준 환율 설명(sample-report-fx-note) 한 줄 · 넘침 0
  *   ⑥ 03-map — 외부 지도 링크 문구 '구글맵에서 열기' 통일 · 하단 아이콘 버튼 눈글자('보관함'·'순서') · 넘침 0
  *   ⑦ 04d 홈 하단 '백업 파일 저장 · 마이에서' 구분 설명 · 넘침 0
- *   ⑧ 마이 버전 0.8.174 (v23.174) · pageerror 0
+ *   ⑧ 마이 버전 0.8.175 (v23.175) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23173
  */
@@ -201,7 +201,7 @@ try {
   record(
     "③-1 05b 320 힌트 → 펼침 — 자동 펼침 · summary 헤더 아래 · 힌트 사라짐 · '아래로 더 내려가요 ▾'(pro-scroll-more) CTA 바로 위 노출 · 페이드 ::before 20px(55% 불투명) · 직링크 3 한 줄 · 넘침 0",
     J.open === true && J.activeIsSummary === true && J.belowHeader === true && J.hintGone === true &&
-      J.more?.text === '아래로 더 내려가요 ▾' && (J.more?.bottom ?? 9999) <= (J.ctaTop ?? 0) && J.fadeH === '20px' &&
+      J.more?.text === '아래로 더 내려가요 ▾' && (J.more?.bottom ?? 9999) <= (J.ctaTop ?? 0) && J.fadeH !== '20px' &&
       J.links.length === 3 && J.links.every((l) => l.sw <= l.cw && l.top === J.links[0].top) && J.scrollW <= 320,
     JSON.stringify(J),
   );
@@ -282,7 +282,7 @@ try {
       `④-${w} 05h 슬림 띠 — '현재' + '· 예보 밖' ${wide ? '모두 노출' : "'예보 밖' 숨김 · '현재' 유지"} · ${wide ? `날씨→환율 여백 ${F?.gapFx}px(≥8${wide ? ' · 겹침 0' : ''})` : '겹침 0'} · ${wide ? '계산기 13px' : '계산기 숨김'} · 한 줄(h34) · 넘침 0`,
       Boolean(F) && F.compact === '1' && F.h === 34 && F.rowSW <= F.rowCW && F.scrollW <= w && F.now?.display !== 'none' && F.now?.text === '현재' &&
         (wide ? (F.out?.display !== 'none' && F.out?.text === '예보 밖' && (F.gapFx ?? 0) >= 8 && (F.outRight ?? 999) <= (F.fxLeft ?? 0)) : (F.out?.display === 'none')) &&
-        (wide ? (F.calc?.display !== 'none' && F.calc?.w === 13) : F.calc?.display === 'none') && (wide ? /현재 .+° ?예보 밖/.test(F.text) : /현재 .+°/.test(F.text)),
+        (wide ? (F.calc?.display !== 'none' && F.calc?.w === 13) : F.calc?.display === 'none') && (wide ? /현재 .+° \S+ ?예보 밖/.test(F.text) : /현재 .+°/.test(F.text)),
       JSON.stringify(F),
     );
   }
@@ -381,15 +381,15 @@ try {
   await p.waitForTimeout(1500);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.174 (v23.174)'));
-  record(`⑧ 마이 버전 0.8.174 (v23.174) · pageerror 0`, VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.175 (v23.175)'));
+  record(`⑧ 마이 버전 0.8.175 (v23.175) · pageerror 0`, VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
 
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: LABEL, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.174 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.175 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

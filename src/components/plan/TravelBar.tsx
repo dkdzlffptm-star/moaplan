@@ -260,8 +260,8 @@ export function TravelBar({
                     {tr('현재', 'Now')}
                   </span>
                 )}
-                {/* v23.174 ① — 밤(현지 is_day=0)이면 달 아이콘에 옅은 그림자를 더해 흰 배경 대비를 올리고 '현지 밤'을 title 로 알린다. */}
-                {/* v23.174 ④ — 밤(현지 is_day=0) 이슬비 아이콘(🌧️)이 흰 배경에 묻히던 지적(Gemini·Haiku):
+                {/* v23.175 ① — 밤(현지 is_day=0)이면 달 아이콘에 옅은 그림자를 더해 흰 배경 대비를 올리고 '현지 밤'을 title 로 알린다. */}
+                {/* v23.175 ④ — 밤(현지 is_day=0) 이슬비 아이콘(🌧️)이 흰 배경에 묻히던 지적(Gemini·Haiku):
                     밤 아이콘을 짙은 남색 알약 위에 올려 또렷하게 하고, 터치 화면에서도 보이도록 '밤' 눈표기를 붙인다. */}
                 <span
                   className={`shrink-0 text-[15px] ${weather.night ? 'rounded-full bg-[#26364D] px-[5px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)]' : ''}`}
@@ -387,7 +387,7 @@ export function TravelBar({
             </span>
           ) : weather ? (
             <span
-              className="shrink-0 whitespace-nowrap rounded-full bg-[#F7F8FA] px-2 py-1 text-[12px] font-semibold text-ink-faint"
+              className="shrink-0 whitespace-nowrap rounded-full bg-[#E5EDF6] px-2 py-1 text-[12px] font-semibold text-[#3B4A5A] ring-1 ring-inset ring-[#C9D6E6]"
               data-testid="travelbar-weather-note"
               /* v23.83 ① 보정 — 범위 밖 안내는 title 만 두면 모바일에서 볼 수 없다(교차검증 [상]).
                  화면에는 짧게 '· 예보 밖' 만 남기고, 긴 설명은 aria-label·title 로 함께 둔다. */
@@ -424,8 +424,14 @@ export function TravelBar({
                 title={`${planTz} · ${cityLabel} · ${offsetDiffLabel(planTz, getLang(), clock)}`}
               >
                 <Clock size={11} className="shrink-0 text-brand max-[380px]:hidden" />
-                <span className="whitespace-nowrap font-extrabold text-ink" data-testid="plan-local-time-value">
-                  {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
+                <span
+                  className="whitespace-nowrap font-extrabold text-ink"
+                  data-testid="plan-local-time-value"
+                  aria-label={`${tr('현지', 'local')} ${localTimeHHMM(planTz, clock)}`}
+                >
+                  {/* v23.175 ③ — 슬림 띠 한 줄에 날씨 상태 문구('이슬비')를 되살리기 위해 '현지' 낱말을 덜어 낸다.
+                      현지 시각이라는 뜻은 title(시간대·도시)과 aria-label 이 그대로 맡는다. */}
+                  {localTimeHHMM(planTz, clock)}
                 </span>
               </span>
             )}
@@ -435,7 +441,7 @@ export function TravelBar({
               disabled={!onPickDestination}
               aria-label={tr('목적지 선택·변경', 'Choose or change destination')}
               data-testid="travelbar-destination"
-              className="flex min-w-0 shrink items-center gap-x-0.5 overflow-hidden text-[12px] text-left disabled:cursor-default"
+              className="flex min-w-0 shrink items-center gap-x-0.5 overflow-hidden text-[12px] text-left disabled:cursor-default max-[380px]:gap-x-px"
             >
               {weather ? (
                 <>
@@ -453,7 +459,7 @@ export function TravelBar({
                       {tr('현재', 'Now')}
                     </span>
                   )}
-                  {/* v23.174 ① — 밤(현지 is_day=0)이면 달 아이콘 + 옅은 그림자(대비) + title '현지 밤' — 05h·03d 공통. */}
+                  {/* v23.175 ① — 밤(현지 is_day=0)이면 달 아이콘 + 옅은 그림자(대비) + title '현지 밤' — 05h·03d 공통. */}
                   <span
                     className={`shrink-0 text-[12px] leading-none ${weather.night ? 'rounded-full bg-[#26364D] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)]' : ''}`}
                     data-testid="travelbar-weather-emoji"
@@ -463,21 +469,23 @@ export function TravelBar({
                     {weather.emoji}
                   </span>
                   <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
-                  {/* v23.157 ② — 360px 슬림 띠에서 '현재' 표기가 더해지면 날씨 상태 문구가 '대체로 …'로 잘렸다
-                      (디자인·UI 개편 25탄 · Gemini Pro 2차 360 컷). '현재' 표기가 붙는 예보 범위 밖 일정에서는
-                      상태 문구를 숨긴다. v23.170 ④ — '예보 밖'·'참고'가 들어오며 390 에서도 설명을 접는다(전문은 title). */}
+                  {/* v23.175 ③ — 42탄에서 '현재'가 붙는 예보 범위 밖 일정의 상태 문구('이슬비')를 숨겼더니
+                      05h 만 '현재 4° 예보 밖'으로 03d 와 달라졌다(Gemini: 상태 문구 상실 · '중간').
+                      문구를 되살리고, 슬림 띠 시각의 '현지' 낱말을 덜어 한 줄에 넣는다(↳ 위 plan-local-time-value). */}
                   <span
-                    className={`truncate text-ink-soft ${compactWeatherNow ? 'hidden' : ''}`}
+                    className="min-w-0 truncate text-ink-soft"
                     data-testid="travelbar-weather-text"
                     title={dataText(weather.text)}
                   >
                     {dataText(weather.text)}
                   </span>
                   {outOfForecastNote && (
-                    /* v23.174 ④ — '4° · 예보 밖'이 기온과 한 덩어리로 붙어 읽히던 지적(Gemini: 03d 와 불일치):
-                       03d 의 '예보 밖' 알약과 같은 모양의 작은 칩으로 갈라 붙인다(≤340 은 함께 숨김). */
+                    /* v23.175 ④ — '4° · 예보 밖'이 기온과 한 덩어리로 붙어 읽히던 지적(Gemini: 03d 와 불일치):
+                       03d 의 '예보 밖' 알약과 같은 모양의 작은 칩으로 갈라 붙인다(≤340 은 함께 숨김).
+                       v23.175 ③ — #F2F5F9 바탕이 흰 카드에 묻혀 평문처럼 보이던 지적(Gemini: 대비 옅음) →
+                       바탕을 한 단계 진한 푸른 회색(#E1E9F3)으로, 글자를 #334155 로 올리고 옅은 테두리 링을 더한다(대비 8:1 이상). */
                     <span
-                      className="shrink-0 whitespace-nowrap rounded-full bg-[#F2F5F9] px-0.5 py-[1px] text-[12px] font-bold leading-tight text-ink-mute max-[340px]:hidden"
+                      className="shrink-0 whitespace-nowrap rounded-full bg-[#E1E9F3] px-0.5 py-[1px] text-[12px] font-bold leading-tight text-[#334155] ring-1 ring-inset ring-[#C2D1E3] max-[340px]:hidden"
                       data-testid="travelbar-weather-out"
                       title={tr('선택한 날짜가 16일 예보 범위 밖이라 지금 이곳 날씨를 보여 줘요', 'That date is beyond the 16-day forecast — showing current weather here')}
                     >
@@ -508,7 +516,7 @@ export function TravelBar({
               <button
                 type="button"
                 onClick={() => (plan.currency === 'KRW' ? setOpen(true) : setFxOpen(true))}
-                className="flex min-h-[24px] items-center gap-x-0.5 whitespace-nowrap text-[12px] font-semibold text-ink-soft active:opacity-70"
+                className="flex min-h-[24px] items-center gap-x-0.5 whitespace-nowrap text-[12px] font-semibold text-ink-soft active:opacity-70 max-[380px]:gap-x-px"
                 data-testid="travelbar-rate"
                 aria-label={
                   plan.currency === 'KRW'
@@ -520,7 +528,7 @@ export function TravelBar({
                 {rateLabel}
                 {rateBadge && (
                   <span
-                    className={`rounded-full px-1 py-[1px] text-[12px] font-extrabold ${
+                    className={`rounded-full px-1 py-[1px] text-[12px] font-extrabold max-[380px]:px-0.5 ${
                       fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF4E5] text-[#9C5F00]'
                     }`}
                     data-testid="travelbar-rate-source"

@@ -128,7 +128,7 @@ export function MapResizeHandle({
       tabIndex={0}
       data-testid={testId}
       data-map-height={height}
-      className={`map-resize-handle group relative z-[600] flex h-6 w-full touch-none select-none items-center justify-center ${
+      className={`map-resize-handle group relative z-[600] flex h-6 w-full touch-none select-none items-center justify-center max-[380px]:h-4 max-[380px]:before:absolute max-[380px]:before:inset-x-0 max-[380px]:before:-bottom-1 max-[380px]:before:-top-1 max-[380px]:before:content-[''] ${
         active ? 'cursor-ns-resize bg-brand-50/70' : 'cursor-ns-resize bg-transparent'
       }`}
       onPointerDown={begin}

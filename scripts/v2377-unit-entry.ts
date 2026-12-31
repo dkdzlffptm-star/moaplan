@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.174', BUILD_TAG);
-  ok(pkg.version === '0.8.174', pkg.version);
+  ok(BUILD_TAG === 'v23.175', BUILD_TAG);
+  ok(pkg.version === '0.8.175', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -57,7 +57,7 @@ check('② 지도 상단 바 한 줄 통합 — 제공자 탭 + 조작 버튼 �
   const switchAt = bar.indexOf('data-testid="map-switch-row"');
   ok(switchAt > 0 && switchAt < bar.indexOf('data-testid="map-immersive"'), '제공자 탭(map-switch-row)이 상단 바 안 왼쪽에 없다');
   ok(!/pb-1 pt-1\.5/.test(rm), '옛 제공자 전용 줄(pb-1 pt-1.5)이 남았다');
-  ok(/justify-between gap-2 border-t border-\[#F2F4F6\] px-2\.5 pb-1\.5 pt-1"/.test(rm), '상단 바 세로 여백(px-2.5 pt-1 pb-1.5 · v23.143)이 아니다');
+  ok(/justify-between gap-2 border-t border-\[#F2F4F6\] px-2\.5 pb-1\.5 pt-1(?: max-\[380px\]:pb-1 max-\[380px\]:pt-0\.5)?"/.test(rm), '상단 바 세로 여백(px-2.5 pt-1 pb-1.5 · v23.143 · ≤380 pb-1/pt-0.5)이 아니다');
   ok((rm.match(/border-t border-\[#F2F4F6\] px-2/g) ?? []).length === 1, '지도 위에 border-t 줄이 두 겹이다');
   /* 순서: 탭 → (힌트/라벨) → 크게 → 잠금 · 힌트/라벨 either-or(탭 있는 줄에서는 힌트 칩 억제) */
   const hintAt = bar.indexOf('data-testid="map-immersive-hint"');
@@ -115,7 +115,7 @@ check('④ 게스트 시트 백업 버튼 — 그 자리에서 exportBackupFile(
   const openGroup = g.slice(openGroupAt, openGroupAt + 1500);
   const foldAt2 = g.indexOf('data-testid="guest-sheet-login-fold"');
   const foldBlock = g.slice(foldAt2, foldAt2 + 2600);
-  ok(openGroupAt > 0 && /className="flex min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-box bg-white px-2 py-2\.5 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(openGroup) && !/className="btn-primary disabled:opacity-60"/.test(openGroup) && /data-testid="guest-sheet-link-google"/.test(openGroup) && /data-emphasis="primary"/.test(openGroup), '백업 완료 뒤 Google 버튼(2단계)이 흰 바탕 주 버튼(ring-brand-200 · data-emphasis=primary)이 아니다(v23.174 ①)');
+  ok(openGroupAt > 0 && /className="flex min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-box bg-white px-2 py-2\.5 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(openGroup) && !/className="btn-primary disabled:opacity-60"/.test(openGroup) && /data-testid="guest-sheet-link-google"/.test(openGroup) && /data-emphasis="primary"/.test(openGroup), '백업 완료 뒤 Google 버튼(2단계)이 흰 바탕 주 버튼(ring-brand-200 · data-emphasis=primary)이 아니다(v23.175 ①)');
   ok(/data-emphasis="outline"/.test(foldBlock) && !/btn-primary/.test(foldBlock.split('guest-sheet-link-google')[1]?.split("</button>")[0] ?? ''), '접힌 상태의 Google 버튼이 보조(outline)가 아니다(v23.88 ②)');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(g), '백업 버튼 data-emphasis 전환이 없다');
   ok(/const nextStep = backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 바뀌었다');

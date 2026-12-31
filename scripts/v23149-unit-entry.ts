@@ -83,7 +83,7 @@ check("② 05b 페이월 텍스트 과밀 다이어트 — pro-terms-chips 0 · 
   ok(liAll.length === 12, `불릿 12개가 아니다(${liAll.length})`);
   ok((block.match(/rounded-\[12px\] bg-\[#F4F7FB\] px-2 py-\[3px\]/g) ?? []).length === 3, '구분 카드 3장 스타일이 아니다');
   ok((block.match(/h-3 w-\[3px\] shrink-0 rounded-full bg-brand/g) ?? []).length === 3, '묶음 제목 브랜드 막대 3개가 아니다');
-  /* v23.174 ④ 계약 갱신 — 4번 불릿의 플랫폼 3개만 굵은 strong, 나머지 불릿은 글자 그대로 */
+  /* v23.175 ④ 계약 갱신 — 4번 불릿의 플랫폼 3개만 굵은 strong, 나머지 불릿은 글자 그대로 */
   ok((block.match(/<strong className="font-bold text-ink">/g) ?? []).length === 3, '플랫폼 강조 strong 이 3개가 아니다');
   for (const fact of [
     '실결제 없이 이 기기에서만 30일 체험해요',
@@ -141,8 +141,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.151 (v23.151) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.174', BUILD_TAG);
-  ok(pkg.version === '0.8.174', pkg.version);
+  ok(BUILD_TAG === 'v23.175', BUILD_TAG);
+  ok(pkg.version === '0.8.175', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23149:unit') && scripts.includes('verify:v23149') && scripts.includes('v23149-live-shots'), 'v23149 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23149:unit'].includes('v23149-unit-entry.ts'), 'unit 엔트리가 다르다');

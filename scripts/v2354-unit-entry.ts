@@ -50,7 +50,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   /* v23.58 · v23.59 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.174$/.test(BUILD_TAG), BUILD_TAG);
+  ok(/^v23\.175$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -165,12 +165,12 @@ check("⑦ PlanScreen — 상단 밀도 3차('도착' 축약·간격 축소) + v
   ok(/<span className="sr-only">\{t\('plan\.travelMode'\)\}<\/span>/.test(p), '읽기 도구용 라벨이 없다');
   ok(/<span aria-hidden data-testid="plan-travel-icon"/.test(p), '여행 모드 아이콘이 없다');
   /* v23.126 ① 계약 갱신 — 비행기↔스위치 4px(gap-1) · 좌우 4px(pl-1 pr-1) */
-  ok(/flex min-h-\[32px\] shrink-0 min-w-\[70px\] justify-center items-center gap-0\.5 whitespace-nowrap rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\]/.test(p), '여행 모드 라벨 간격·모서리가 바뀌었다(v23.174 04)');
+  ok(/flex min-h-\[32px\] shrink-0 min-w-\[70px\] justify-center items-center gap-0\.5 whitespace-nowrap rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\]/.test(p), '여행 모드 라벨 간격·모서리가 바뀌었다(v23.175 04)');
   const anchor = p.indexOf('data-testid="plan-top-controls"');
   const block = p.slice(Math.max(0, anchor - 300), anchor + 3600);
   /* v23.132 ② 계약 갱신 — 두 컨트롤을 각자 ring 테두리 알약으로 분리(구분선 대신 gap-1.5) */
   ok((block.match(/ring-1/g) ?? []).length >= 2, '두 컨트롤이 각자 ring 테두리를 가지지 않았다(v23.132 ②)');
-  ok(/gap-1 rounded-full py-\[1px\] pl-0 pr-0/.test(block) && /data-testid="plan-controls-divider"/.test(block), '컨트롤 간격(gap-1)·구분선이 없다(v23.174 04)');
+  ok(/gap-1 rounded-full py-\[1px\] pl-0 pr-0/.test(block) && /data-testid="plan-controls-divider"/.test(block), '컨트롤 간격(gap-1)·구분선이 없다(v23.175 04)');
   ok(/flex min-w-0 flex-1 items-center gap-1/.test(p), '목적지 버튼이 남는 폭을 쓰지 않는다');
   return "'도착' 2자 · gap-0.5/px-1 · 여행 모드 라벨 gap-0 · live/switch 계약 유지";
 });

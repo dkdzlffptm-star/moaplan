@@ -1424,7 +1424,7 @@ export function TimelineTab({
 
       {/* 장소가 없는 날은 빈 상태 카드에 같은 액션이 있으므로 하단 고정 바를 숨긴다. */}
       {local.length > 0 && (
-      <div className="timeline-action-bar flex items-stretch gap-1.5 pt-1" data-testid="timeline-action-bar">
+      <div className="timeline-action-bar flex items-stretch gap-1.5 pt-1 max-[380px]:pt-0.5" data-testid="timeline-action-bar">
         {/* 주 액션 — 장소 추가(지도 검색·자유 핀 포함) */}
         <button
           type="button"
@@ -1455,8 +1455,8 @@ export function TimelineTab({
           aria-label={tr('공동보관함에서 장소 담기', 'Pick places from the shared stash')}
           title={tr('공동보관함에서 장소 담기', 'Pick places from the shared stash')}
         >
-          {/* v23.174 ③ — 아이콘만 있던 하단 보조 버튼에 짧은 눈글자('보관함')를 더해 무라벨 아이콘을 없앤다(이름은 aria-label 유지).
-              v23.174 ① — 9px 눈글자가 잘려 보이던 지적: 버튼 높이 46→48 · 글자 10px · 간격 2px 로 또렷하게. */}
+          {/* v23.175 ③ — 아이콘만 있던 하단 보조 버튼에 짧은 눈글자('보관함')를 더해 무라벨 아이콘을 없앤다(이름은 aria-label 유지).
+              v23.175 ① — 9px 눈글자가 잘려 보이던 지적: 버튼 높이 46→48 · 글자 10px · 간격 2px 로 또렷하게. */}
           <BookmarkPlus size={16} strokeWidth={2} aria-hidden="true" />
           <span className="text-[10px] font-bold leading-none" aria-hidden="true">{tr('보관함', 'Stash')}</span>
         </button>
