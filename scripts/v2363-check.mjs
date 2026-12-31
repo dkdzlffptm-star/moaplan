@@ -247,7 +247,7 @@ try {
     };
   });
   record(
-    "③ 확인 뒤 다시 저장 입구 하나(v23.175 ④ 계약 갱신) — '파일이 없으면 다시 저장' 링크 0 · '백업 파일 저장됨' 유지 · 주 버튼 '백업 파일 다시 저장' ≥44px · 넘침 0",
+    "③ 확인 뒤 다시 저장 입구 하나(v23.176 ④ 계약 갱신) — '파일이 없으면 다시 저장' 링크 0 · '백업 파일 저장됨' 유지 · 주 버튼 '백업 파일 다시 저장' ≥44px · 넘침 0",
     Boolean(again.confirmed) && /백업 파일 저장됨/.test(again.confirmed ?? '') && again.again === false && /백업 파일 다시 저장/.test(again.btn ?? '') && (again.btnH ?? 0) >= 44 && again.scrollW <= 390,
     `confirmed "${again.confirmed}" · again=${again.again} · btn "${again.btn}" ${again.btnH}px · scrollW=${again.scrollW}`,
   );
@@ -266,7 +266,7 @@ try {
   });
   record(
     '⑦ 마이 — 임시 저장 안내에 보관 기간과 삭제 경로가 있다(v23.126 ① 13px · 2줄 h ≤ 40)',
-    Boolean(storageNote) && /보관 기간/.test(storageNote?.text ?? '') && /지우기|삭제/.test(storageNote?.text ?? '') && (storageNote?.h ?? 99) <= 40 && (storageNote?.scrollW ?? 999) <= 390,
+    Boolean(storageNote) && /보관: 앱 삭제 전까지/.test(storageNote?.text ?? '') && /지우기|삭제/.test(storageNote?.text ?? '') && (storageNote?.h ?? 99) <= 40 && (storageNote?.scrollW ?? 999) <= 390,
     storageNote ? `"${storageNote.text.slice(0, 90)}" · h=${storageNote.h}` : '없음',
   );
   await shot(p, '05-me-storage-note');
@@ -333,7 +333,7 @@ try {
   await enterGuest(pFb);
   await openMapOnPlan(pFb, /오사카/);
   await pFb.waitForTimeout(900);
-  /* v23.175 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
+  /* v23.176 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 단일 구글 '지도 앱으로' 줄을 걷고,
      동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약(map-external-directions · googleRoute · 경유지 포함) 하나가 맡는다. */
   const fb = await pFb.evaluate(() => {
     const a = document.querySelector('[data-testid="map-external-directions"]');
@@ -365,7 +365,7 @@ try {
   } catch { hrefOk = false; }
   record(
     '⑤ 해외 OSM 폴백 — 동선 전체 길찾기 진입은 도크 알약 하나(map-external-directions) · 풀폭 구글맵 동선 버튼 0 · 지도 앱으로 줄 0 · 중복 0',
-    Boolean(fb.exists) && fb.active === 'basic' && fb.google === 0 && fb.apps === 0 && fb.ext === 1 && fb.text === '구글맵 길찾기' && (fb.h ?? 0) >= 34 && Boolean(fb.belowMap) && (fb.scrollW ?? 999) <= 390,
+    Boolean(fb.exists) && fb.active === 'basic' && fb.google === 0 && fb.apps === 0 && fb.ext === 1 && fb.text === '하루 전체 구글맵' && (fb.h ?? 0) >= 34 && Boolean(fb.belowMap) && (fb.scrollW ?? 999) <= 390,
     fb.exists ? `"${fb.text}" · h=${fb.h} · active=${fb.active} · google=${fb.google} · apps=${fb.apps} · ext=${fb.ext}` : `알약 없음(active=${fb.active} · google=${fb.google})`,
   );
   record(

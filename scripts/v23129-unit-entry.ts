@@ -132,7 +132,7 @@ check("⑤ 지도 저작권 표기 대비 상향 — 배경 rgba(255,255,255,0.9
   /* 기각(기록) — 06a-me-top 보관 기간 한 줄 압축은 360 폭에서 2줄로 넘어가고 v23115/v23116 계약(h 30~40)을 깨서 생략 */
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/text-\[13px\] leading-snug text-ink" data-testid="me-storage-note"/.test(ss), '보관 기간 노트 13px 계약이 바뀌었다');
-  ok(/보관 기간: 앱을 지우기 전까지/.test(ss) && /지우기: 브라우저 설정/.test(ss), '보관 기간 문구가 바뀌었다');
+  ok(/보관: 앱 삭제 전까지/.test(ss) && /지우기: 브라우저 설정/.test(ss), '보관 기간 문구가 바뀌었다');
   return 'attribution bg 0.94 · #2f3947 · link 600 · 9/12px · bar 24px(v23.132 ① 18→24) / 보관 기간 노트는 계약 유지(기각 근거 notes)';
 });
 
@@ -158,11 +158,11 @@ check('⑥ v23.132 라이브·1x 등록 — v23129-live 경로 · _mk-v23129-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.175' && BUILD_TAG === 'v23.175', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.176' && BUILD_TAG === 'v23.176', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.175', pkg.version);
+  ok(pkg.version === '0.8.176', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

@@ -164,9 +164,9 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), color: cs.color, fs: parseFloat(cs.fontSize), ratio, h: Math.round(r.height), right: Math.round(r.right), lines, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `③-${w} 06a-me-top 보관 기간 노트 의미 단위 두 줄(v23.132 ③) — 1줄 '보관 기간: 앱을 지우기 전까지 · 백업: 파일 관리자 › 다운로드' / 2줄 '지우기: 브라우저 설정 › 사이트 데이터 삭제' · 각 1줄 · 전체 h 30~40 · 13px text-ink · 대비 ≥ 12:1 · 넘침 0`,
+        `③-${w} 06a-me-top 보관 기간 노트 의미 단위 두 줄(v23.132 ③) — 1줄 '보관: 앱 삭제 전까지 · 백업: 파일 관리자 › 다운로드' / 2줄 '지우기: 브라우저 설정 › 사이트 데이터 삭제' · 각 1줄 · 전체 h 30~40 · 13px text-ink · 대비 ≥ 12:1 · 넘침 0`,
         Boolean(N) && N.fs === 13 && N.color === 'rgb(25, 31, 40)' && (N.ratio ?? 0) >= 12 && (N.h ?? 0) >= 30 && (N.h ?? 99) <= 40 &&
-          N.lines.length === 2 && N.lines[0]?.text === '보관 기간: 앱을 지우기 전까지 · 백업: 파일 관리자 › 다운로드' && N.lines[1]?.text === '지우기: 브라우저 설정 › 사이트 데이터 삭제' &&
+          N.lines.length === 2 && N.lines[0]?.text === '보관: 앱 삭제 전까지 · 백업: 파일 관리자 › 다운로드' && N.lines[1]?.text === '지우기: 브라우저 설정 › 사이트 데이터 삭제' &&
           N.lines.every((l) => l.h >= 15 && l.h <= 20 && l.sw <= l.cw + 1 && l.w <= (w === 390 ? 358 : 328)) &&
           (N.right ?? 9999) <= w && (N.scrollW ?? 999) <= w,
         N ? `h=${N.h} fs=${N.fs} color=${N.color} 대비=${N.ratio}:1 lines=${N.lines.map((l) => `h${l.h}/w${l.w}/${l.sw}≤${l.cw}`).join(' · ')} scrollW=${N.scrollW}` : '보관 기간 노트 없음',

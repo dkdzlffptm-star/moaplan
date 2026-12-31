@@ -13,7 +13,7 @@ import { MAP_TEXT } from '../../lib/mapCopy';
 import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { dayMapOverseas } from '../../lib/mapScope';
 import { spreadOverlapping } from '../../lib/pinSpread';
-import { directionUrlForApp, directionsUrl, googleRouteUrl, mapAppText, type MapApp } from '../../lib/mapLinks';
+import { directionUrlForApp, directionsUrl, googleRouteCoverage, googleRouteUrl, mapAppText, type MapApp } from '../../lib/mapLinks';
 import { timeText } from '../../lib/itemOrder';
 import { LAYOUT } from '../../lib/layout';
 
@@ -265,6 +265,15 @@ export function RouteMap({
     [located],
   );
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
+  /* v23.176 ① — 구글맵 링크 한도(최대 11곳 = 출발·도착 + 경유지 9). 넘는 좌표는 조용히 빠지지 않고
+     도크 아래 한 줄로 알린다('좌표 있는 N곳 중 11곳만 — 나머지는 구간 칩으로'). */
+  const routeCoverage = useMemo(
+    () =>
+      googleRouteCoverage(
+        located.map((row) => ({ title: row.item.title, address: row.item.address, lat: row.coord[0], lng: row.coord[1] })),
+      ),
+    [located],
+  );
   /**
    * v23.116 ③ — 국내 일정: Day 동선의 첫 장소 → 마지막 장소를 네이버·카카오·구글 지도 앱에서 바로 열 수 있게
    * 무료 URL 딥링크 3종을 만든다(유료 API 없음). 구글은 경유지까지 넘기는 googleRoute 를 그대로 쓰고,
@@ -1062,15 +1071,27 @@ export function RouteMap({
                         singlePlace
                           ? trText('구글맵에서 이 장소 열기 — 무료 · 새 창', 'Open this place in Google Maps — free · new tab')
                           : overseas
-                            ? trText('구글맵에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in Google Maps — free · new tab')
-                            : trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')
+                            ? trText(
+                                `Day 전체(첫 장소 → 마지막, 경유지 포함) 구글맵 길찾기 열기 — 무료 · 새 창${routeCoverage.omitted ? ` · 좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳` : ''}`,
+                                `Open the whole day (first → last, with stops) in Google Maps — free · new tab${routeCoverage.omitted ? ` · ${routeCoverage.included} of ${routeCoverage.total} places with coordinates` : ''}`,
+                              )
+                            : trText(
+                                `Day 전체(첫 장소 → 마지막, 경유지 포함) 외부 지도 앱 길찾기 열기 — 무료 · 새 창${routeCoverage.omitted ? ` · 좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳` : ''}`,
+                                `Open the whole day (first → last, with stops) in a map app — free · new tab${routeCoverage.omitted ? ` · ${routeCoverage.included} of ${routeCoverage.total} places with coordinates` : ''}`,
+                              )
                       }
                       title={
                         singlePlace
                           ? trText('무료 · 새 창에서 구글맵으로 이 장소를 열어요', 'Free · opens this place in Google Maps in a new tab')
                           : overseas
-                            ? trText('무료 · 새 창에서 구글맵으로 이 동선 길찾기를 열어요', 'Free · opens this route in Google Maps in a new tab')
-                            : trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')
+                            ? trText(
+                                `무료 · 새 창에서 구글맵으로 이 Day 전체(첫 장소 → 마지막) 길찾기를 열어요${routeCoverage.omitted ? ` · 좌표 있는 ${routeCoverage.total}곳 중 앞 ${routeCoverage.included}곳만 연결` : ''}`,
+                                `Free · opens directions for this whole day (first → last) in Google Maps in a new tab${routeCoverage.omitted ? ` · links the first ${routeCoverage.included} of ${routeCoverage.total} places with coordinates` : ''}`,
+                              )
+                            : trText(
+                                `무료 · 새 창에서 지도 앱으로 이 Day 전체(첫 장소 → 마지막) 길찾기를 열어요${routeCoverage.omitted ? ` · 좌표 있는 ${routeCoverage.total}곳 중 앞 ${routeCoverage.included}곳만 연결` : ''}`,
+                                `Free · opens directions for this whole day (first → last) in a map app in a new tab${routeCoverage.omitted ? ` · links the first ${routeCoverage.included} of ${routeCoverage.total} places with coordinates` : ''}`,
+                              )
                       }
                       /* v23.90 ④ — 보이는 높이 30px → 36px(외부 평가 Gemini Pro: 알약이 얇다) + after ±4px = 누름 44px 유지. */
                       className={`relative inline-flex min-h-[36px] shrink-0 items-center gap-0.5 rounded-full px-2.5 py-[4px] text-[12px] font-bold after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] ${
@@ -1079,7 +1100,7 @@ export function RouteMap({
                           : 'bg-brand-600 text-white shadow-[0_4px_10px_rgba(27,107,232,0.25)] active:bg-brand-700'
                       }`}
                     >
-                      {singlePlace ? trText('구글맵에서 열기', 'Open in Google Maps') : overseas ? trText('구글맵 길찾기', 'Google Maps directions') : trText('외부 지도 길찾기', 'Map app directions')}
+                      {singlePlace ? trText('구글맵에서 열기', 'Open in Google Maps') : overseas ? trText('하루 전체 구글맵', 'Whole day in Google Maps') : trText('외부 지도 길찾기', 'Map app directions')}
                       {/* v23.154 ② — 알약 아이콘은 외부 열기(↗) 의미에 맞는 ArrowUpRight 로(구간 칩의 길찾기 ↱ 와 구분). */}
                       <ArrowUpRight size={10} className="shrink-0" aria-hidden="true" />
                     </a>
@@ -1115,6 +1136,23 @@ export function RouteMap({
               </div>
             </div>
               </div>
+            {routeCoverage.omitted > 0 && (
+              /* v23.176 ① — 구글맵 URL 한도(최대 11곳)를 넘으면 가운데가 조용히 빠지지 않게 한 줄로 알린다. */
+              <p
+                className="mt-0.5 px-1 text-[12px] leading-snug text-ink-soft"
+                data-testid="map-route-omitted"
+              >
+                {overseas
+                  ? trText(
+                      `좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳만 구글맵에 연결 — 나머지는 구간 칩으로`,
+                      `${routeCoverage.included} of ${routeCoverage.total} places with coordinates linked to Google Maps — use the leg chips for the rest`,
+                    )
+                  : trText(
+                      `좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳만 지도 앱에 연결 — 나머지는 구간 칩으로`,
+                      `${routeCoverage.included} of ${routeCoverage.total} places with coordinates linked to a map app — use the leg chips for the rest`,
+                    )}
+              </p>
+            )}
             {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
               <div className="mb-1.5 mt-1.5 flex flex-wrap items-center gap-1">
                 {overlapped > 0 && (
@@ -1195,10 +1233,10 @@ export function RouteMap({
               data-testid="route-map-seg"
               data-gap-main={gp.main}
               aria-label={trText(
-                `${seg.fromTitle}에서 ${seg.toTitle}까지 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 실제 길찾기 열기`,
-                `Estimated ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} from ${seg.fromTitle} to ${seg.toTitle} · open real directions`,
+                `${seg.fromTitle}에서 ${seg.toTitle}까지 이 구간 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 이 구간 실제 길찾기 열기`,
+                `This leg: estimated ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} from ${seg.fromTitle} to ${seg.toTitle} · open real directions for this leg`,
               )}
-              title={trText('실제 이동시간 아님 · 직선거리 추정(도보 시속 4km 기준) · 실제와 다를 수 있음 · 눌러서 실제 길찾기 열기', 'Not a real travel time · Straight-line estimate at 4 km/h walking · may differ from the real route · tap to open real directions')}
+              title={trText('이 구간 · 실제 이동시간 아님 · 직선거리 추정(도보 시속 4km 기준) · 실제와 다를 수 있음 · 눌러서 이 구간 실제 길찾기 열기', 'This leg · Not a real travel time · Straight-line estimate at 4 km/h walking · may differ from the real route · tap to open real directions for this leg')}
             >
               <span className="flex flex-col items-start leading-[15px]">
                 {/* v23.164 ⑤ — 360px 에서도 구간 거리가 힌트 버튼·페이드에 가리지 않게 짧은 라벨을 쓴다. 전체 문구는 aria·title. */}

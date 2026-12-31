@@ -123,7 +123,7 @@ try {
       });
       record(
         `①-${w} 06a-me-top 보관 기간 노트 13px(v23.126 ①) — text-ink(rgb 25,31,40) · 대비 ≥ 12:1 · 2줄 h≤40 · 문구 유지 · 넘침 0`,
-        Boolean(N) && N.color === 'rgb(25, 31, 40)' && N.fs === 13 && (N.ratio ?? 0) >= 12 && N.h >= 30 && N.h <= 40 && /보관 기간: 앱을 지우기 전까지/.test(N.text ?? '') && /지우기: 브라우저 설정/.test(N.text ?? '') && (N.right ?? 9999) <= w && (N.scrollW ?? 999) <= w,
+        Boolean(N) && N.color === 'rgb(25, 31, 40)' && N.fs === 13 && (N.ratio ?? 0) >= 12 && N.h >= 30 && N.h <= 40 && /보관: 앱 삭제 전까지/.test(N.text ?? '') && /지우기: 브라우저 설정/.test(N.text ?? '') && (N.right ?? 9999) <= w && (N.scrollW ?? 999) <= w,
         N ? `"${N.text.slice(0, 40)}…" fs=${N.fs} lh=${N.lh} color=${N.color} 대비=${N.ratio}:1 h=${N.h} right=${N.right} scrollW=${N.scrollW}` : '보관 기간 노트 없음',
       );
       if (w === 390) await shot(p, '01-me-storage-note-13px-390');
@@ -223,10 +223,10 @@ try {
     await openPlanMap(p, /오사카/);
     const ov = await p.evaluate(() => {
       const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), right: Math.round(r.right), href: el.getAttribute('href') ?? '' }; };
-      /* v23.175 ① 계약 갱신 — 해외는 도크의 '외부 지도 길찾기' 알약(googleRoute) 하나가 동선 전체 길찾기를 맡아, 같은 주소를 보여 주던 '지도 앱으로 구글' 줄과 풀폭 버튼을 걷었다. */
+      /* v23.176 ① 계약 갱신 — 해외는 도크의 '외부 지도 길찾기' 알약(googleRoute) 하나가 동선 전체 길찾기를 맡아, 같은 주소를 보여 주던 '지도 앱으로 구글' 줄과 풀폭 버튼을 걷었다. */
       return { row: document.querySelectorAll('[data-testid="map-directions-apps"]').length, rowText: document.querySelector('[data-testid="map-directions-apps"]')?.innerText?.replace(/\s+/g, ' ').trim() ?? '', naver: box('map-directions-app-naver'), google: box('map-directions-app-google'), ext: box('map-external-directions'), googleFull: document.querySelectorAll('[data-testid="map-google-route"]').length, scope: document.querySelector('[data-map-scope]')?.getAttribute('data-map-scope') ?? null, scrollW: document.documentElement.scrollWidth };
     });
-    record('③-d 해외 일정(오사카) v23.175 — 도크 알약 하나(외부 지도 길찾기 · 36px · googleRoute) · 지도 앱으로 줄 0 · 풀폭 구글맵 동선 버튼 0 · 공개 URL', ov.row === 0 && ov.naver === null && ov.google === null && ov.googleFull === 0 && Boolean(ov.ext) && ov.ext?.h === 36 && ov.ext?.text === '구글맵 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(ov.ext?.href ?? '') && ov.scope === 'overseas' && (ov.scrollW ?? 999) <= 390, `scope=${ov.scope} · row=${ov.row} · ext h=${ov.ext?.h} ${String(ov.ext?.href).slice(0, 46)} · googleFull=${ov.googleFull} · scrollW=${ov.scrollW}`);
+    record('③-d 해외 일정(오사카) v23.176 — 도크 알약 하나(외부 지도 길찾기 · 36px · googleRoute) · 지도 앱으로 줄 0 · 풀폭 구글맵 동선 버튼 0 · 공개 URL', ov.row === 0 && ov.naver === null && ov.google === null && ov.googleFull === 0 && Boolean(ov.ext) && ov.ext?.h === 36 && ov.ext?.text === '하루 전체 구글맵' && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(ov.ext?.href ?? '') && ov.scope === 'overseas' && (ov.scrollW ?? 999) <= 390, `scope=${ov.scope} · row=${ov.row} · ext h=${ov.ext?.h} ${String(ov.ext?.href).slice(0, 46)} · googleFull=${ov.googleFull} · scrollW=${ov.scrollW}`);
     await ctx.close();
   }
 

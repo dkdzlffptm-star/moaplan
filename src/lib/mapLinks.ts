@@ -194,10 +194,38 @@ export function googleRouteUrl(points: MapTarget[]): string | null {
     const first = located[0];
     params.set('origin', placeText(first) || at(first));
   }
-  const waypoints = located.slice(1, Math.min(located.length - 1, 9));
+  /* v23.176 ① — 구글맵 길찾기 URL 한도는 출발·도착 + 경유지 9개 = 최대 11곳이다.
+     v23.175 까지 slice(1, min(n-1, 9)) 이라 경유지가 8개(최대 10곳)까지만 실려
+     좌표 11곳부터는 가운데 한 곳이 조용히 빠졌다 — 경유지 9개(최대 11곳)로 바로잡는다.
+     slice 의 끝 인덱스는 제외이므로 9개를 담으려면 `1 + GOOGLE_ROUTE_MAX_WAYPOINTS`(=10)다. */
+  const waypoints = located.slice(1, Math.min(located.length - 1, GOOGLE_ROUTE_MAX_WAYPOINTS + 1));
   if (waypoints.length) params.set('waypoints', waypoints.map(at).join('|'));
   params.set('travelmode', 'transit');
   return `https://www.google.com/maps/dir/?${params.toString()}`;
+}
+
+/**
+ * v23.176 ① — 구글맵 길찾기 URL 한도: 출발 1 + 경유지 9 + 도착 1 = 11곳.
+ * 좌표가 있는 장소가 이보다 많으면 구글맵 링크에는 앞 11곳만 연결된다(나머지는 구간 칩으로).
+ */
+export const GOOGLE_ROUTE_MAX_PLACES = 11;
+/** 구글맵이 받는 경유지(waypoints) 최대 개수 — 출발·도착을 뺀 가운데 장소. */
+export const GOOGLE_ROUTE_MAX_WAYPOINTS = GOOGLE_ROUTE_MAX_PLACES - 2;
+
+/**
+ * v23.176 ① — `googleRouteUrl()` 이 실제로 몇 곳을 담고 몇 곳을 건너뛰는지.
+ * `waypoints` 는 출발·도착을 뺀 경유지 개수다(n=1·2 → 0, n=11 → 9, n=12 → 9 · 누락 1).
+ */
+export function googleRouteCoverage(points: MapTarget[]): {
+  total: number;
+  included: number;
+  waypoints: number;
+  omitted: number;
+} {
+  const total = points.filter(hasCoords).length;
+  const included = Math.min(total, GOOGLE_ROUTE_MAX_PLACES);
+  const waypoints = total <= 2 ? 0 : Math.max(0, Math.min(total - 2, GOOGLE_ROUTE_MAX_WAYPOINTS));
+  return { total, included, waypoints, omitted: Math.max(0, total - GOOGLE_ROUTE_MAX_PLACES) };
 }
 
 /**

@@ -41,7 +41,7 @@ check("① 06a-me-top '보관 기간' 노트 12px → 13px — text-ink(#191F28 
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/text-\[13px\] leading-snug text-ink" data-testid="me-storage-note"/.test(ss), '보관 기간 노트가 13px ink 가 아니다');
   ok(!/text-\[12px\] leading-snug text-ink" data-testid="me-storage-note"/.test(ss), '옛 12px 노트가 남았다');
-  ok(/보관 기간: 앱을 지우기 전까지/.test(ss) && /지우기: 브라우저 설정/.test(ss), '보관 기간 문구가 바뀌었다');
+  ok(/보관: 앱 삭제 전까지/.test(ss) && /지우기: 브라우저 설정/.test(ss), '보관 기간 문구가 바뀌었다');
   return 'me-storage-note 13px · text-ink(#191F28) · 문구 유지';
 });
 
@@ -66,7 +66,7 @@ check('② PlaceFullMap 폴백 힌트 — title 툴팁 대신 화면 13px 한 �
 /* ③ */
 check("③ 지도 앱 무료 딥링크 — '지도 앱으로' 줄(국내 네이버·카카오·구글 · 해외 구글만) · 공개 URL 만", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/import \{ directionUrlForApp, directionsUrl, googleRouteUrl, mapAppText, type MapApp \}/.test(rm), 'mapLinks 공개 URL 도우미를 쓰지 않는다');
+  ok(/import \{ directionUrlForApp, directionsUrl, googleRouteCoverage, googleRouteUrl, mapAppText, type MapApp \}/.test(rm), 'mapLinks 공개 URL 도우미를 쓰지 않는다');
   ok(/if \(located\.length < 2\) return \[\];/.test(rm), '2곳 이상 조건이 없다(v23.126 ① 해외도 같은 줄)');
   ok(/const apps: MapApp\[\] = overseas \? \['google'\] : \['naver', 'kakao', 'google'\];/.test(rm), '해외는 구글 하나만 두는 조건이 없다');
   ok(/kakao: overseas \? null : directionUrlForApp\('kakao', toT, \{ from: fromT, km: totalKm \}\)/.test(rm), '카카오 길찾기 주소가 없다');
@@ -139,11 +139,11 @@ check('⑥ 무료 한도 도달 다음 행동 — ReceiptScanSheet receipt-limit
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.175' && BUILD_TAG === 'v23.175', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.176' && BUILD_TAG === 'v23.176', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.175', pkg.version);
+  ok(pkg.version === '0.8.176', pkg.version);
   for (const name of ['verify:v23116:unit', 'verify:v23116', 'v23116-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

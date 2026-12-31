@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.175', BUILD_TAG);
-  ok(pkg.version === '0.8.175', pkg.version);
+  ok(BUILD_TAG === 'v23.176', BUILD_TAG);
+  ok(pkg.version === '0.8.176', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -59,15 +59,15 @@ check('② 지도 폴백 카드 한 줄 스트립 — 고지 왼쪽 + 구글맵 
   ok(/data-testid="map-route-fallback-why"/.test(block), 'sr-only 이유가 없다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(block), '이유 title 툴팁이 없다');
   ok(/data-testid="map-switch-fallback-hint"[\s\S]{0,160}role="status"/.test(rm), 'role=status 가 없다(v23.126 — 힌트가 맡는다)');
-  /* v23.175 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)는 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나가 맡는다. */
+  /* v23.176 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)는 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나가 맡는다. */
   ok(!/data-testid="map-google-route"/.test(rm) && !/fallbackRouteOnly/.test(rm) && !/mapGoogleRouteLink/.test(rm), 'v23.151 해외 풀폭 동선 버튼이 남았다');
   const linkAt = rm.indexOf('data-testid="map-external-directions"');
   ok(linkAt > 0, '외부 지도 길찾기 알약이 없다');
-  const link = rm.slice(linkAt - 800, linkAt + 2400);
+  const link = rm.slice(linkAt - 800, linkAt + 5600);
   ok(/href={googleRoute}/.test(link) && /min-h-\[36px\]/.test(link), '알약이 googleRoute · 36px 가 아니다');
   ok(/bg-brand-600/.test(link) && /text-white/.test(link), '알약이 브랜드 채움·흰 글자가 아니다');
   ok(/trText\('외부 지도 길찾기', 'Map app directions'\)/.test(link), "알약 라벨이 '외부 지도 길찾기'가 아니다");
-  ok(/trText\('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창'/.test(link), 'aria 에 무료·새 창 안내가 없다');
+  ok(/trText\(\s*`Day 전체\(첫 장소 → 마지막, 경유지 포함\) 외부 지도 앱 길찾기 열기 — 무료 · 새 창/.test(link), 'aria 에 무료·새 창 안내가 없다');
   ok(!/data-testid="map-route-fallback-notice"[\s\S]{0,80}absolute/.test(rm), '폴백 고지가 지도 위 absolute 로 돌아갔다');
   return '한 줄 상자(고지+지도 안내 토글·출처 배지) · 동선 길찾기 알약 하나(map-external-directions · googleRoute) · 풀폭 0';
 });
@@ -102,7 +102,7 @@ check('④ AI 코스·보조 진입점 텍스트 미니멀화 — 빈 일정 AI 
   const aiAt = hs.indexOf('data-testid="home-quick-ai"');
   const aiCard = hs.slice(aiAt, aiAt + 1500);
   ok(!/home\.aiDesc/.test(aiCard), '홈 AI 보조 줄에 설명 문단이 남았다');
-  ok(/tr\('백업 파일 저장', 'Save backup file'\)/.test(hs), "홈 하단 버튼 라벨이 '백업 파일 저장'(v23.175 ④ 용어 통일)이 아니다");
+  ok(/tr\('백업 파일 저장', 'Save backup file'\)/.test(hs), "홈 하단 버튼 라벨이 '백업 파일 저장'(v23.176 ④ 용어 통일)이 아니다");
   /* 핵심 행동(첫 장소 추가 48px)과 공개 코스·협업 칩은 그대로. */
   ok(/min-h-\[48px\] w-full items-center justify-center gap-1\.5 rounded-xl bg-brand px-3 py-3 text-\[14\.5px\] font-extrabold text-white/.test(tl), '첫 장소 추가 48px 버튼이 바뀌었다');
   ok(/data-testid="empty-course-fill"/.test(tl) && /data-testid="empty-invite-chip"/.test(tl) && /data-testid="empty-poll-chip"/.test(tl), '보조·협업 칩이 사라졌다');

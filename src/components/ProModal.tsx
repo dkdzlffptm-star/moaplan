@@ -46,6 +46,36 @@ const OPTIONS: PlanOption[] = [
   },
 ];
 
+/**
+ * v23.176 ① — 스크롤 경계(고정 CTA 띠 윗선)에 걸친 글줄을 찾아, 그 줄 윗선이 경계에 오도록 조금 올린다.
+ * 경계에 있는 줄이 통째로 띄 뒤로 사라지고 바로 윗줄은 온전히 끝나 '반 잘린 글자'(하드 컷)가 사라진다.
+ */
+function snapFooterBoundary(dlg: HTMLElement) {
+  const foot = dlg.querySelector('div.sticky[class*="-bottom-5"]') as HTMLElement | null;
+  if (!foot) return;
+  const footTop = foot.getBoundingClientRect().top;
+  const walker = document.createTreeWalker(dlg, NodeFilter.SHOW_TEXT);
+  let node: Node | null = walker.nextNode();
+  while (node) {
+    const text = node.textContent ?? '';
+    const parent = node.parentElement;
+    if (text.trim() && parent && !foot.contains(parent)) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of Array.from(range.getClientRects())) {
+        if (rect.height > 0 && rect.top < footTop - 1 && rect.bottom > footTop + 1) {
+          const shift = footTop - rect.top;
+          if (shift > 0 && shift < 28) dlg.scrollTop = Math.max(0, dlg.scrollTop - shift);
+          range.detach?.();
+          return;
+        }
+      }
+      range.detach?.();
+    }
+    node = walker.nextNode();
+  }
+}
+
 export function ProModal({ open, onClose, headline }: { open: boolean; onClose: () => void; headline?: string }) {
   const [selected, setSelected] = useState('team');
   /* v23.71 ① — 무료 사용자가 팀 패스 결과물(정산 PDF·오프라인 팩) 모양을 먼저 볼 수 있게 샘플 미리보기 모달 */
@@ -166,7 +196,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       /* 360px 처럼 펼친 내용이 조금만 더 길어 남은 거리가 한두 줄(≤80px)이면 끝까지 내려 마지막 줄이 페이드에 걸리지 않게 한다. */
       if (max - next > 0 && max - next <= 80) next = max;
       dlg.scrollTop = next;
-      if (fromHint) hintJumpTargetRef.current = dlg.scrollTop;
+      /* v23.176 ① — 고정 CTA 띠 경계 위에서 글줄이 가로로 반 잘리던 하드 컷(05b-320-expanded · Gemini '중간')을
+         없앤다: 경계에 걸친 글줄(rect.top < 경계 < rect.bottom)을 찾아 그 줄 윗선이 경계에 오도록 조금 올린다.
+         그러면 경계는 줄과 줄 사이 여백에 놓여 잘린 글자가 없다. */
+      if (fromHint) {
+        snapFooterBoundary(dlg);
+        hintJumpTargetRef.current = dlg.scrollTop;
+      }
     });
   };
 

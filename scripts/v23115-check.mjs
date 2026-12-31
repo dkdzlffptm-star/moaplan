@@ -210,7 +210,7 @@ try {
     });
     record(
       '③-390 06a-me-top 보관 기간 노트 — 13px(v23.126 ①) · text-ink(rgb 25,31,40) · 페이지 배경 대비 ≥ 12:1(종전 ink-soft 6.57:1) · 문구 유지 · 넘침 0',
-      Boolean(N) && N.color === 'rgb(25, 31, 40)' && N.fs === 13 && (N.ratio ?? 0) >= 12 && /보관 기간: 앱을 지우기 전까지/.test(N.text ?? '') && /지우기: 브라우저 설정/.test(N.text ?? '') && (N.scrollW ?? 999) <= 390,
+      Boolean(N) && N.color === 'rgb(25, 31, 40)' && N.fs === 13 && (N.ratio ?? 0) >= 12 && /보관: 앱 삭제 전까지/.test(N.text ?? '') && /지우기: 브라우저 설정/.test(N.text ?? '') && (N.scrollW ?? 999) <= 390,
       N ? `"${N.text.slice(0, 46)}…" fs=${N.fs} color=${N.color} 대비=${N.ratio}:1 h=${N.h} scrollW=${N.scrollW}` : '보관 기간 노트 없음',
     );
     await shot(p, '03-me-storage-note-contrast-390');

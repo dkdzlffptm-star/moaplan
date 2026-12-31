@@ -129,7 +129,7 @@ try {
     await shot(p, `01-second-plan-nudge-${w}`);
     record(
       `①-${w} 07-second-plan-nudge 토스트가 상단 컴팩트 알약 1줄로(v23.132 ① · placement top) — '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원'(4600ms · secondPlanNudge=done) · data-placement=top · top 104~112 · 헤더 자리 확보(spacer ≥ 38) · AI 코스 버튼·추천 랜드마크·하단 칩 모두 겹침 0 · 1줄(h ≤ 40 · 말줄임 0) · 넘침 0`,
-      /백업 파일 저장은 마이에서 · 다른 기기에서도 이어져요/.test(first.text) && first.second === null &&
+      /백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요/.test(first.text) && first.second === null &&
         second.text === '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원' && second.second === 'done' && Boolean(second.toast) && Boolean(second.quick) && Boolean(second.ai) &&
         second.placement === 'top' && second.topAttr === '1' && (second.toast?.top ?? 0) >= 104 && (second.toast?.top ?? 0) <= 112 && (second.toast?.bottom ?? 999) <= (second.headerB ?? 0) && (second.spacerH ?? 0) >= 38 && (second.trunc ?? true) === false &&
         second.overlapQuick === false && second.overlapAi === false && second.overlapLm === false && (second.toast?.h ?? 99) <= 40 &&

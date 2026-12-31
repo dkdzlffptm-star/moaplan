@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.175', BUILD_TAG);
-  ok(pkg.version === '0.8.175', pkg.version);
+  ok(BUILD_TAG === 'v23.176', BUILD_TAG);
+  ok(pkg.version === '0.8.176', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -58,13 +58,13 @@ check("② 지도 하단 안내 1줄 통합 — '도보 4km/h 추정' + '구간 
   const detailBlock = rm.slice(detailAt, rm.indexOf('</p>', detailAt));
   ok(/data-testid="map-note-estimate"/.test(rm) && /시속 4km 기준 어림값/.test(rm), "4km/h 추정 안내가 지도 안내(map-note-estimate · v23.148 ①)로 통합되지 않았다");
   ok(/<span className="text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit" title=\{/.test(detailBlock) && /trText\('구간 탭 시 외부 지도 길찾기 · [^']*대중교통·운전은 미계산'/.test(detailBlock), "구간 탭 안내·미계산 title 이 한 줄 안에 없다");
-  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : trText\('구간 탭 시 길찾기'/.test(detailBlock), '1곳 분기 문구(v23.175 ①)가 없다');
+  ok(/singlePlace \? trText\('구간 길찾기는 2곳부터', 'Leg directions from 2 places'\) : trText\('구간 탭 시 길찾기'/.test(detailBlock), '1곳 분기 문구(v23.176 ①)가 없다');
   ok(/trText\('구간 탭 시 길찾기'/.test(detailBlock), "보이는 '구간 탭 시 길찾기' 문구가 없다(360px 한 줄)");
   ok(!/도보 4km\/h 직선거리 어림값/.test(rm), '옛 4km/h 각주 문구가 남았다');
   ok(!/구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(rm), '옛 한계 줄 문구가 남았다');
   ok(!/<p className="mt-0\.5 text-\[13px\] leading-snug text-ink-soft" data-testid="map-transit-limit">/.test(rm), '옛 13px 한계 줄 문단이 남았다');
   const extAt = rm.indexOf('data-testid="map-external-directions"');
-  ok(extAt > detailAt && /min-h-\[36px\]/.test(rm.slice(extAt - 200, extAt + 1500)), '외부 지도 길찾기 36px 알약이 한 줄 옆에 남아 있지 않다');
+  ok(extAt > detailAt && /min-h-\[36px\]/.test(rm.slice(extAt - 200, extAt + 3200)), '외부 지도 길찾기 36px 알약이 한 줄 옆에 남아 있지 않다');
   ok(/data-testid="map-meta-toggle"/.test(rm) && /data-testid="map-source-badge"/.test(rm), '지도 안내 토글·출처 배지가 사라졌다');
   return "한 줄 '도보 4km/h 추정 · 구간 탭 시 길찾기' + 외부 길찾기 36px · 미계산은 title·대중교통 배지 근거";
 });

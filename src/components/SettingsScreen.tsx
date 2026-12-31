@@ -760,7 +760,7 @@ export function SettingsScreen({
           <p className="-mt-1 px-1 text-[13px] leading-snug text-ink" data-testid="me-storage-note">
             <span className="block">
               {tr(
-                '보관 기간: 앱을 지우기 전까지 · 백업: 파일 관리자 › 다운로드',
+                '보관: 앱 삭제 전까지 · 백업: 파일 관리자 › 다운로드',
                 'Kept until the app is gone · Backup: Files › Downloads',
               )}
             </span>

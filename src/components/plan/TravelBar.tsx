@@ -235,6 +235,10 @@ export function TravelBar({
               <span className="whitespace-nowrap font-extrabold text-ink" data-testid="plan-local-time-value">
                 {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
               </span>
+              {/* v23.176 ② — Q3: 시차를 title 에만 두지 않고 03d 첫 칩에 상시 보인다(예: '현지 07:22 · 한국보다 1시간 빠름'). */}
+              <span className="whitespace-nowrap font-semibold text-ink-soft" data-testid="plan-local-time-offset">
+                · {offsetDiffLabel(planTz, getLang(), clock)}
+              </span>
               {planToday !== localTodayISO(undefined, clock) && (
                 <span className="tnum shrink-0 text-ink-faint">{formatShort(planToday)}</span>
               )}
@@ -407,6 +411,18 @@ export function TravelBar({
             </span>
           ) : null}
         </div>
+        {/* v23.176 ② — Q3: 선택한 Day 가 16일 예보 범위 밖이면 왜 '예보 밖'인지·언제부터 열리는지 한 줄로 알린다(03d). */}
+        {outOfForecastNote && (
+          <p
+            className="mt-1 px-1 text-[12px] leading-snug text-ink-soft"
+            data-testid="travelbar-forecast-range-note"
+          >
+            {tr(
+              '여행일 예보는 출발 16일 전부터 열려요 · 지금은 현재 날씨만 보여요',
+              'Trip-day forecasts open 16 days before departure — showing current weather for now',
+            )}
+          </p>
+        )}
         </div>
       </div>
       ) : (

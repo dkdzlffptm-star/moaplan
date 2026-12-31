@@ -1,4 +1,4 @@
-/** v23.175 probe — 측정용 임시 스크립트 */
+/** v23.176 probe — 측정용 임시 스크립트 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

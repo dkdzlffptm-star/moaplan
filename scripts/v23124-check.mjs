@@ -434,8 +434,8 @@ try {
     await p.waitForTimeout(4900);
     const third = await makePlan();
     record(
-      "⑩ 390 게스트 둘째 일정 백업 권유(v23.132 ① 1줄 + 상단 알약) — 1번째 '백업 파일 저장은 마이에서 · 다른 기기에서도 이어져요'(firstPlanNudge) → 2번째 '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원'(4600ms · secondPlanNudge=done) → 3번째는 일반 생성 토스트(재노출 0) · 넘침 0",
-      /백업 파일 저장은 마이에서 · 다른 기기에서도 이어져요/.test(first.text) && first.second === null &&
+      "⑩ 390 게스트 둘째 일정 백업 권유(v23.132 ① 1줄 + 상단 알약) — 1번째 '백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요'(firstPlanNudge) → 2번째 '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원'(4600ms · secondPlanNudge=done) → 3번째는 일반 생성 토스트(재노출 0) · 넘침 0",
+      /백업 파일 저장은 마이에서 · 새 기기에서는 백업 파일로 복원해요/.test(first.text) && first.second === null &&
         second.text === '일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원' && second.second === 'done' && /#\/plan\//.test(second.hash) && (second.scrollW ?? 999) <= 390 &&
         !/일정이 쌓였어요/.test(third.text) && third.second === 'done',
       `1st "${first.text.slice(0, 44)}" second=${first.second} · 2nd "${second.text.slice(0, 60)}" second=${second.second} hash=${second.hash} · 3rd "${third.text.slice(0, 40)}"`,
