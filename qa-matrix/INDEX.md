@@ -1639,3 +1639,19 @@
 | 배포 | 소스 `73f4112` → main Vercel `assets/index-u8Bq7v6M.js` · gh-pages `assets/index-YKgghLLg.js` · 둘 다 **0.8.179 (v23.179)** · SW `moaplan-v23.179` |
 | 다음 후보 | v23.180: ① 05h 슬림 띠 ≤380 추가 압축(긴 날씨 문구 '구름 조금'·'대체로 맑음'일 때 여백 ≥8px·말줄임 0 — 데이터 의존 4+2건) ② OSM 폴백 해외 장소 정보 보강 계속 ③ GPT-6 Luna·Haiku 3자 평가 재개 ④ 게스트→계정 흐름 마찰 ⑤ 실제 경로·교통시간 |
 | 산출물 | `qa-results/v23179-live-1x-jpg/`(20장 JPEG q82) · `v23179-live/raw/` · `.v23179_eval_prompt_text.md/.pdf` · `.v23179_eval_gemini_api.md` · `.v23179_review_gemini.md` |
+
+## v23.180 (0.8.180) — 2026-12-31 23:11 KST 정기 회차 · **디자인·UI 개편 48탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-31 14:11 UTC(23:11 KST) 정기 회차 `runs/20261231T141127Z` · handoff `🎨-모아플랜-디자인-ui-개편-48탄-v23-180` · 직전 공식 가중은 v23.178 **7.48**(v23.179 미산출) |
+| ① 05h 슬림 띠 긴 날씨 회귀 복구 | `weather.ts slimWeatherText()` — '구름 조금'→'구름' · '대체로 맑음'→'맑음' · '대체로 흐림'→'흐림' · '강한 비'→'비' · '많은 눈'→'눈' · '천둥번개'→'천둥' · EN 대응 · 3자 이하 유지. `TravelBar.tsx` 슬림 띠만 적용 + `title`·`aria-label` 원문(축약 시). 야간 픽스처 '구름 조금': 390 **5~7→28px** · 360 **2~4→24px** · 320 40px · 말줄임 **1→0px** · '대체로 맑음': 390 2→28 · 360 2→24 · 말줄임 4→0 · 라이브 '이슬비' 390 18 · 360 14 (v23180-check 9/9) |
+| ② 체감 UX — 핀 말풍선 번호 배지 | `LeafletMap.tsx` `.mp-popup-head` + `.mp-popup-num`(16px 원 #1b6be8 흰 10px/800 · 번호 핀만 · 메모 핀 제외) · 높이 50px 유지 · above · 흐린 3번 핀 여유 5px · 겹침 0 (v23179-check 7/7) |
+| ③ 외부 3자 평가 재개 | Gemini Pro **8.0**(0.0 · 전용 채팅 `2980c711818b722b` 재사용 · 신규 0 · 1차 10장 7.7 → 2차 10장 8.0 · 8.0/8.4/8.1/7.7/7.6) · GPT-6 Luna **7.6**(0.0) · Haiku 5.5 **7.1**(0.0) → **공식 가중 7.48(0.00) · 단순 7.57 · 목표 9.5까지 −2.02** · 변경 판정 ① 중상·상·중 ② 중·중·중하 |
+| 검증 | typecheck · verify:v23180:unit **4/4** · verify:v23180 **9/9** · v23179 **7/7** · v23174 **20/20** · 화면 회귀 v23171~174 **65/65**(직전 6건 실패 복구) · 단위 회귀 **145/145** · directions **26/26** · verify:ui **42/0** · verify:qa **49/0** · verify:pages **44/0** · prod v2334 **13/13** · invite **47/47** · directions:live **17/17** · 라이브 **30/30** |
+| 분할 누적 | 단위 **18라운드 9차 1,900/1,900**(시드 0x18a9 · 475×4 · 누적 **18,200/22,437**) · A10 **29라운드 4차 180/180**(시드 0x29a4 · 91+89 · 누적 **720/1,004**) |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** — --sweep 유지 |
+| 배포 | 소스 `d2f4dda` → main Vercel `assets/index-60Q8kv16.js` · gh-pages `assets/index-C17K-pTg.js` · 둘 다 **0.8.180 (v23.180)** · SW `moaplan-v23.180` |
+| 정직 기록 | 라이브 캡처 시각 날씨가 '이슬비'라 05h 긴 날씨 증거는 데모 픽스처 2장 · Gemini 지적: **'구글맵에서 열기 ↗' 알약이 `Leaflet\|© OpenStreetMap contributors` 출처 표기를 가림(신규 회귀)** · 흐린 3번 핀 하단 가림 주장(실측 여유 5px·겹침 0과 불일치) · '강한 비'→'비' 로 강도 정보 띠에서 빠짐(title/aria 에만) |
+| 다음 후보 | v23.181: ① 핀 팝업 알약 행 ↔ OSM attribution 겹침 해소(도크 이동 또는 attribution 위치 조정 · 지도 밖 요약 카드 검토) ② 흐린 핀 여유 재검 · '구름 조금' 03d 원문 컷 ③ 도크 문구·구간 칩 토글 용어 · 360 '밤' 라벨 · 'AI 코스' 명칭 ④ OSM 폴백 해외 장소 정보 ⑤ 게스트→계정 이전 마찰 |
+| 산출물 | `qa-results/external_ai_evaluation_v23180.md` · `v23180-live-1x-jpg/`(20장) · `v23180-live/raw/` · `.v23180_eval_gemini.md` · `.v23180_eval_gpt6luna.md` · `.v23180_eval_haiku55.md` · `.v23180_eval_prompt_text.md/.pdf` · `round18b9-c1~c4.json` · `a10-r29b4-c1/c2.json` · `scripts/v23180-*` · `scripts/_pick-round18b9-unit.mjs` · `scripts/_pick-round29b4.mjs` |
