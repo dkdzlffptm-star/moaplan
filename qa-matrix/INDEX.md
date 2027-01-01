@@ -1821,3 +1821,19 @@
 | 배포 | 소스 `91069c3` + 보정 `c9efb51` → main Vercel `assets/index-B8Pu25ME.js` · gh-pages `assets/index-BxkUV9pF.js` · 둘 다 **0.8.189 (v23.189)** · SW `moaplan-v23.189` |
 | 다음 후보 | v23.190: ① ev6 06a 펼침 배너 알약 구 1트랙 문구 정정 · 05 문장부호/중복 정리 ② 고정 20장 세트에 06b 삭제 모달·05b 접힘 컷 복구 ③ OSM 폴백 해외 정보 공백 안내·구글맵 연결 동선 / 게스트→카카오 수동 이관 안내 단순화 ④ ev3 토스트·하단 바 카드 가림 위치 조정 · 06a 복원 불릿 간격 |
 | 산출물 | `qa-results/external_ai_evaluation_v23188.md` · `external_ai_evaluation_v23189.md` · `v23189-live-1x/`·`v23189-live-1x-jpg/`(20장+ev1~6) · `.v23189_eval_prompt_text.md/.pdf` · `.v23189_phase1.txt` · `.v23189_eval_gemini.md`·`_gpt6luna.md`·`_haiku55.md` · `_v23189_*.log` · `round19b7-c1~4.json` · `a10-r31b1-c1/c2.json` · `scripts/v23189-*` |
+
+
+## v23.190 (0.8.190) — 디자인·UI 개편 57탄 · 06a 배너 2트랙 정정 · 05 문장 정리 · 복원 불릿 소속 · 토스트 상단 · 2027-01-01 20:11
+
+| 항목 | 내용 |
+|---|---|
+| 회차 | 2027-01-01 20:11 KST 정기 회차(디자인·UI 개편 57탄 v23.190 · 무료·웹 · 목표 9.5) |
+| 변경 | ① **06a 펼침 배너 알약 2트랙 정정(Gemini 중간→해소)** — `SettingsScreen.tsx` `아래 '백업·복원'에서 — 카카오는 1→2→3 · Google은 백업 없이 1탭`(EN `In 'Backup & restore' below — Kakao 1→2→3 · Google one tap, no backup` · 데모 `아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원`) · 라이브 배너 184px · 알약 46px · 328/328 2줄 · 옛 1트랙 문구 0. ② **05 게스트 저장 시트 문장 정리** — `GuestSaveSheet.tsx` 'Google은 지금 일정 그대로 이어져요. 카카오는 새 계정이에요.'(마침표 통일 · 모순 '— 백업 파일로 옮겨요' 제거) + 'Google 로그인은 백업 없이 1탭이면 돼요.' · 라이브 시트 500px · 안내 453~488 · Google 44px 517~561. ③ **06a 복원 불릿 3개 카드 소속** — `me-backup-trial-hint` mt-2 · border-t 1px · pt-1.5 · list-disc 유지 · 라이브 ul 706~766 < 탭바 777(3개 온전) · 카드 bottom 781. ④ **일괄 저장 토스트 상단 알약** — `StashAddSheet.tsx` placement top · hint false · 3200ms(목록 2·3번째 카드 가림 해소 · ev1·ev2). ⑤ **고정 20장 세트 개편** — `05b-paywall-collapsed`(7번) · `06b-me-delete-modal`(13번) · `06a-me-banner-open`(17번) 편입(03-map-leg-selected 390/360 2컷 제외). 버전 0.8.190 · SW moaplan-v23.190. |
+| 검증 | typecheck 0 · 단위 회귀 **156/156** · v23190 unit **5/5** · check **7/7** · 화면 회귀(v23171~174·179~190) **16/16** · verify:ui **42/0** · verify:qa **49/0** · verify:pages **44/0** · verify:directions **26/26** · directions:live **17/17**(게스트 204) · verify:invite **47/47** · 라이브 **48/48**(게스트 정리 204) · verify:accounts --sweep **7/7 · 보호 외 0** |
+| 마스터 풀 | 단위 **19라운드 8차 1,900/1,900**(seed 0x19a8 · 1~7차 제외 · 475×4 · 실패 0 → 명목 누적 **15,200/22,437** · 6·7차 273겹침 제외 고유 14,927) · A10 **31라운드 2차 180/180**(seed 0x31a2 · 91+89 · 134s+145s → **360/1,004**) |
+| 3자 평가 | **v23.190 공식 가중 7.08**(Gemini **8.2** 표본차 보합 · GPT-6 Luna **7.4** −0.2 · Claude Haiku 5.5 **6.2** −0.4 · 단순 **7.27** · 목표 9.5까지 −2.42 · v23.189 대비 −0.28). 변경 판정 ①중상/상/중상 ②중/상/중상 ③중하/중상/중 ④보류/중상(보류)/중상(잠정). Gemini 전용 단일 채팅 `2980c711818b722b` 재사용 · 신규 채팅 0 · 20장(10+10) · ev1~ev2 툴팁 오버레이로 미전송. duck.ai 2명 텍스트 PDF만. |
+| 잔존 지적 | (중간) 05 '계정이에요.' 외톨이 줄바꿈·Google→카카오→Google 순서 중복·카카오 백업 사유 약화 · 06a 복원 불릿이 Google [1탭] 아래에 머묾 · 카드 하단 781 vs 탭바 777 4px 밀착 · (낮음) 17번 알약 줄바꿈 · 06a 부제 범위 미표기 · 13번 삭제 영향에 공동보관함 부재 · 18 '위 표' · 16 제목 우측 타이트 |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** — `verify:accounts --sweep` |
+| 배포 | 소스 `10c7b62` → main Vercel `assets/index-D4k-ZL5P.js` · gh-pages `assets/index-DGOHBYvx.js` · 둘 다 **0.8.190 (v23.190)** · SW `moaplan-v23.190` |
+| 다음 후보 | v23.191: ① 05 문구를 버튼 인접으로 분리('Google은 백업 없이 1탭으로 이어져요' / 카카오 버튼 위 '카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요') ② 06a 복원 불릿을 [3 백업 파일에서 복원] 직하로 이동 ③ 17 알약 줄바꿈 '·' 뒤로 ④ 13번 삭제 모달 공동보관함 삭제 범위 명확화 ⑤ 구조 병목(OSM 폴백·OAuth 복원 실증·실결제) |
+| 산출물 | `qa-results/external_ai_evaluation_v23190.md` · `v23190-live-1x/`·`v23190-live-1x-jpg/`(20장+ev1~2) · `.v23190_eval_prompt_text.md/.pdf` · `.v23190_eval_gemini.md`·`_gpt6luna.md`·`_haiku55.md` · `_v23190_*.log` · `round19b8-c1~4.json` · `a10-r31b2-c1/c2.json` · `scripts/v23190-*` |
