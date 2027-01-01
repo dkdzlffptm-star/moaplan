@@ -315,8 +315,8 @@ try {
   const PO = await readPay();
   await shot(p, '05b-paywall-example');
   rec(
-    "④-390 펼침(pro-more-details) — 기준 문단 '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' 12px · 마지막 날 정산 · 견본 버튼 2개 보임 · 약관 닫힘 · 넘침 0",
-    PO.details.find((d) => d.id === 'pro-more-details')?.open === true && PO.details.find((d) => d.id === 'pro-terms-accordion')?.open === false && PO.basis?.text === '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' && /마지막 날 정산/.test(PO.paid?.text ?? '') && /정산 리포트/.test(PO.report?.text ?? '') && /오프라인 팩/.test(PO.offline?.text ?? '') && PO.scrollW <= 390,
+    "④-390 펼침(pro-more-details) — 기준 문단 '무료는 이 기기 기준 · 항목별 한도는 위 표 참고' 12px · 마지막 날 정산 · 견본 버튼 2개 보임 · 약관 닫힘 · 넘침 0",
+    PO.details.find((d) => d.id === 'pro-more-details')?.open === true && PO.details.find((d) => d.id === 'pro-terms-accordion')?.open === false && PO.basis?.text === '무료는 이 기기 기준 · 항목별 한도는 위 표 참고' && /마지막 날 정산/.test(PO.paid?.text ?? '') && /정산 리포트/.test(PO.report?.text ?? '') && /오프라인 팩/.test(PO.offline?.text ?? '') && PO.scrollW <= 390,
     `basis "${(PO.basis?.text ?? '').slice(0, 36)}" · paid "${(PO.paid?.text ?? '').slice(0, 30)}" · report ${PO.report?.w}×${PO.report?.h} · offline ${PO.offline?.w}×${PO.offline?.h}`,
   );
   /* 견본 리포트 */

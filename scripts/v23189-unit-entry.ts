@@ -1,12 +1,12 @@
 /**
- * v23.192 단위 검증 — 모아플랜 디자인·UI 개편 56탄(무료·웹 · 목표 9.5).
+ * v23.193 단위 검증 — 모아플랜 디자인·UI 개편 56탄(무료·웹 · 목표 9.5).
  *   ① 05 게스트 저장 시트 — 'Google 로그인은 백업 없이 1탭이면 돼요.' 줄을 로그인 묶음의
  *      Google 버튼 바로 위로 옮김(단계 칩 → 복원 안내 → 백업 경로 → 백업 버튼 → 로그인 묶음).
  *   ② 06a 마이 백업 카드 — Google [1탭] 버튼을 1→2→3 번호 흐름 밖(복원 버튼 아래 '또는' 칸)으로 분리.
  *   ③ 일괄 담기 대량 처리 — 세션 캐시(resolveBatchPlace) · 예산 34초 · 동시 4 · 못 찾은 줄 문구 분기
  *      (힌트 있으면 '이름·지역만', 없으면 '이름만') · 비활성 버튼 문구 간결화.
  *   ④ 360px 마감 — 밤 알약 여백(기본 3px · ≤380 4px) · 상세 헤더 제목 오른쪽 여백(pr-1.5).
- *   ⑤ 빈 보관함 안내 문구 정리 · 03d 토스트 'Google 로그인이면 그대로' · 버전 0.8.192 (v23.192).
+ *   ⑤ 빈 보관함 안내 문구 정리 · 03d 토스트 'Google 로그인이면 그대로' · 버전 0.8.193 (v23.193).
  *
  *   npm run verify:v23189:unit
  */
@@ -65,7 +65,7 @@ check("② 06a 마이 백업 카드 — Google [1탭]을 1→2→3 흐름 밖으
   const loginTag = card.slice(card.indexOf('<button', card.lastIndexOf('data-testid="me-backup-google-alt"')) >= 0 ? card.lastIndexOf('<button', loginAt) : loginAt, loginAt + 400);
   ok(!/data-step="2"/.test(card.slice(loginAt - 600, loginAt + 600)), 'Google 버튼에 data-step=2 가 남았다');
   ok(loginTag.includes('data-google-1tap="1"') || card.slice(loginAt - 300, loginAt + 300).includes('data-google-1tap="1"'), 'Google 1탭 표시(data-google-1tap)가 없다');
-  ok(card.includes("tr('또는 · Google은 지금 일정 그대로 이어져요', 'or · Google keeps your plans here')"), 'Google 대안 구분선 문구가 없다');
+  ok(card.includes("tr('또는 · Google은 지금 일정 그대로', 'or · Google keeps the plans as they are')"), 'Google 대안 구분선 문구가 없다');
   ok(card.includes("tr('또는 · 카카오는 새 계정이에요', 'or · Kakao starts a new account')"), '카카오 구분선 문구가 없다');
   ok(!/me-backup-login-or[\s\S]{0,600}Google은 지금 일정 그대로/.test(card), '카카오 구분선에 Google 문구가 남았다');
   ok(/me-backup-login[\s\S]{0,900}?me-backup-google-1tap/.test(card), 'Google 1탭 알약이 없다');
@@ -90,27 +90,27 @@ check('③ 일괄 담기 대량 처리 — 세션 캐시 · 예산 34초 · 동�
 /* ④ */
 check('④ 360px 마감 — 밤 알약 여백(기본 3px · ≤380 4px) · 상세 헤더 제목 오른쪽 여백 pr-1.5', () => {
   const tb = code('src/components/plan/TravelBar.tsx');
-  ok(tb.includes("weather.night ? 'inline-flex items-center gap-px rounded-full bg-[#26364D] px-[3px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)] max-[380px]:gap-0 max-[380px]:px-[4px]'"), '밤 알약 여백이 3px/4px 가 아니다');
+  ok(tb.includes("weather.night ? 'inline-flex items-center gap-px rounded-full bg-[#26364D] px-[4px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)] max-[380px]:gap-0 max-[380px]:px-[4px]'"), '밤 알약 여백이 3px/4px 가 아니다');
   const ps = code('src/components/plan/PlanScreen.tsx');
-  ok(ps.includes('<div className="min-w-0 flex-1 pl-0.5 pr-1.5">'), '상세 헤더 제목 오른쪽 여백(pr-1.5)이 없다');
+  ok(ps.includes('<div className="min-w-0 flex-1 pl-0.5 pr-2 max-[380px]:pr-3">'), '상세 헤더 제목 오른쪽 여백(pr-1.5)이 없다');
   return '밤 알약 px 3→4(≤380) · 헤더 제목 pr 2→6px';
 });
 
 /* ⑤ */
-check("⑤ 빈 보관함 안내 정리 · 03d 토스트 'Google 로그인이면 그대로' · 버전 0.8.192", () => {
+check("⑤ 빈 보관함 안내 정리 · 03d 토스트 'Google 로그인이면 그대로' · 버전 0.8.193", () => {
   const ss = code('src/components/stash/StashScreen.tsx');
   ok(ss.includes("tr('목록을 붙여넣어 한 번에 담거나, 친구를 초대해 함께 모아 보세요.', 'Paste a list to add many at once, or invite friends to collect together.')"), '빈 보관함 안내 문구가 없다');
   ok(!ss.includes('위의 ‘장소 담기’에서 이름을 검색하거나'), '헤더 버튼을 되풀이하던 옛 문구가 남았다');
   const nps = code('src/components/NewPlanSheet.tsx');
   ok(nps.includes("tr('Google 로그인이면 그대로 · 백업 파일은 마이'") && !nps.includes('Google 연결이면 그대로'), '03d 토스트 어휘가 통일되지 않았다');
-  ok(APP_VERSION === '0.8.192' && BUILD_TAG === 'v23.192' && APP_VERSION_LABEL === '0.8.192 (v23.192)' && SW_CACHE_VERSION === 'moaplan-v23.192', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+  ok(APP_VERSION === '0.8.193' && BUILD_TAG === 'v23.193' && APP_VERSION_LABEL === '0.8.193 (v23.193)' && SW_CACHE_VERSION === 'moaplan-v23.193', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.192', 'package.json 버전');
+  ok(pkg.version === '0.8.193', 'package.json 버전');
   ok(pkg.scripts['verify:v23189:unit'] && pkg.scripts['verify:v23189'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("moaplan-v23.192"), 'SW 캐시 버전');
-  return '안내 문구 · 토스트 · 0.8.192 (v23.192) · SW moaplan-v23.192 · 스크립트 등록';
+  ok(sw.includes("moaplan-v23.193"), 'SW 캐시 버전');
+  return '안내 문구 · 토스트 · 0.8.193 (v23.193) · SW moaplan-v23.193 · 스크립트 등록';
 });
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.192 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.193 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

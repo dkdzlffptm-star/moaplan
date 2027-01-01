@@ -5,7 +5,7 @@
  *   ② 00-home-360 상단 게스트 안내문 1줄 압축 — '예시 일정 둘러보는 중 · 내 일정 만들면 백업 안내' (whitespace-nowrap) ·
  *      전체 문장은 title·aria-label 에 유지 · light 변형의 다른 계약 그대로
  *   ③ 03-map-basic '구글맵 대체' 탭 비활성 시각 강화 — 대체 탭 text-ink-faint · opacity-80 · 회색 ring · '대체' 회색 알약
- *   ④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약 — '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' ·
+ *   ④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약 — '무료는 이 기기 기준 · 항목별 한도는 위 표 참고' ·
  *      법적·환불 문장 아코디언 그대로 · 3,900원 1곳 그대로
  *   ⑤ 06b-guest-restore-prompt 안내 텍스트 다이어트 — 본문·확인 줄·노트 축약 · '자동으로 넘어오지 않아요'·'백업 파일에서 복원' 유지 ·
  *      마이 me-login-restore-check 도 같은 문장
@@ -107,9 +107,9 @@ check("③ 03-map-basic '구글맵 대체' 탭 비활성 시각 — 대체 탭 #
 });
 
 /* ④ */
-check("④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약 — '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' (≤30자 · 한 줄) · 약관 그대로", () => {
+check("④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약 — '무료는 이 기기 기준 · 항목별 한도는 위 표 참고' (≤30자 · 한 줄) · 약관 그대로", () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/tr\(\s*'무료 한도는 이 기기 기준 · 항목별 한도는 위 표',\s*'Free caps count on this device · per-item limits above\.',?\s*\)/.test(pro), '축약 기준 문단이 없다');
+  ok(/tr\(\s*'무료는 이 기기 기준 · 항목별 한도는 위 표 참고',\s*'Free on this device · per-item limits: see the table above\.',?\s*\)/.test(pro), '축약 기준 문단이 없다');
   ok(!/지금 쓰는 기기에서 세요/.test(pro), '옛 기준 문단이 남았다');
   ok(/<p className="text-\[12px\] leading-snug text-ink-soft" data-testid="pro-free-basis">/.test(pro), 'pro-free-basis 클래스가 바뀌었다');
   const unlocksAt = pro.indexOf('data-testid="pro-pass-unlocks"');
@@ -122,7 +122,7 @@ check("④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약 �
   }
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다`);
-  const s = '무료 한도는 이 기기 기준 · 항목별 한도는 위 표';
+  const s = '무료는 이 기기 기준 · 항목별 한도는 위 표 참고';
   ok(s.length <= 30, `기준 문단이 ${s.length}자로 길다`);
   return `"${s}" (${s.length}자) · pro-free-note 격자 안 · 약관 4문장 유지 · 3,900원 1곳`;
 });
@@ -151,11 +151,11 @@ check("⑤ 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·�
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.192' && BUILD_TAG === 'v23.192', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.193' && BUILD_TAG === 'v23.193', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.192', pkg.version);
+  ok(pkg.version === '0.8.193', pkg.version);
   for (const name of ['verify:v23114:unit', 'verify:v23114', 'v23114-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

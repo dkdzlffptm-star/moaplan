@@ -1,6 +1,6 @@
 /**
  * v23.126 화면 검증 (데모, 390×844 · 360×800) — v23.113 3자 평가 후보 5건(무료·웹 범위)의 실제 화면.
- *   ① 01-plan-empty 하단 링크 5종 시각 위계(v23.126 ① → v23.192 ④) — 보조 3 흰 바탕·회색 테두리 알약 · 구분점(empty-quick-divider) · 협업 2 브랜드 틴트 알약 · 한 줄 · 넘침 0
+ *   ① 01-plan-empty 하단 링크 5종 시각 위계(v23.126 ① → v23.193 ④) — 보조 3 흰 바탕·회색 테두리 알약 · 구분점(empty-quick-divider) · 협업 2 브랜드 틴트 알약 · 한 줄 · 넘침 0
  *   ② 00-home-360 게스트 안내문 1줄 압축(v23.126 ②) — '예시 일정 둘러보는 중 · 내 일정 만들면 백업 안내' · h ≤ 22(한 줄) · title/aria 전체 문장 · 넘침 0
  *   ③ 03-map-basic '구글맵 대체' 탭 비활성 시각(v23.126 ③) — 대체 탭 ink-faint·opacity 0.8·회색 테두리 · '대체' 회색 알약 · 기본 지도 활성
  *   ④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약(v23.126 ④) — 390·360 모두 1줄 · fs 12 · 3,900원 1곳 · 넘침 0
@@ -216,7 +216,7 @@ try {
       });
       record(
         `④-${w} 05-paywall-boundary 기준 설명문 1줄 축약 — "${P.basis?.text}" · lines=${P.basis?.lines} h=${P.basis?.h} fs=${P.basis?.fs} · 격자 안 · 3,900원 1곳 · 넘침 0`,
-        Boolean(P.basis && P.unlocks && P.cta) && P.basis?.text === '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' && P.basis?.lines === 1 && (P.basis?.h ?? 99) <= 18 && P.basis?.fs === 12 && (P.basis?.sw ?? 999) <= (P.basis?.cw ?? 0) + 1 && (P.basis?.right ?? 999) <= w && P.basis?.t >= (P.unlocks?.t ?? 0) && (P.unlocks?.b ?? 0) <= (P.cta?.t ?? 0) && P.money === 1 && (P.scrollW ?? 999) <= w,
+        Boolean(P.basis && P.unlocks && P.cta) && P.basis?.text === '무료는 이 기기 기준 · 항목별 한도는 위 표 참고' && P.basis?.lines === 1 && (P.basis?.h ?? 99) <= 18 && P.basis?.fs === 12 && (P.basis?.sw ?? 999) <= (P.basis?.cw ?? 0) + 1 && (P.basis?.right ?? 999) <= w && P.basis?.t >= (P.unlocks?.t ?? 0) && (P.unlocks?.b ?? 0) <= (P.cta?.t ?? 0) && P.money === 1 && (P.scrollW ?? 999) <= w,
         P.basis ? `"${P.basis.text}" lines=${P.basis.lines} h=${P.basis.h} sw/cw=${P.basis.sw}/${P.basis.cw} right=${P.basis.right} · unlocks ${P.unlocks?.t}~${P.unlocks?.b} ≤ CTA ${P.cta?.t} · money=${P.money} · scrollW=${P.scrollW}` : '기준 설명문 없음',
       );
       if (w === 360) await shot(p, '04-paywall-basis-oneline-360');

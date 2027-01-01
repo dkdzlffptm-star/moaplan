@@ -352,8 +352,8 @@ try {
   const PO = await readPay();
   await shot(p, '05b-paywall-example');
   rec(
-    "④-390 펼침(pro-terms-accordion 한 줄) — 견본 버튼 2개 → 가치 한 줄(pro-vs-alt) → 기준 문단 '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' 12px → 마지막 날 정산 → 약관 12불릿 한 accordion 안 · 넘침 0",
-    PO.details.length === 1 && PO.details[0]?.open === true && PO.vsVisible === true && PO.vs?.text === '카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지' && PO.basis?.text === '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' && /마지막 날 정산/.test(PO.paid?.text ?? '') && /정산 리포트/.test(PO.report?.text ?? '') && /오프라인 팩/.test(PO.offline?.text ?? '') && PO.liCount === 12 && PO.scrollW <= 390,
+    "④-390 펼침(pro-terms-accordion 한 줄) — 견본 버튼 2개 → 가치 한 줄(pro-vs-alt) → 기준 문단 '무료는 이 기기 기준 · 항목별 한도는 위 표 참고' 12px → 마지막 날 정산 → 약관 12불릿 한 accordion 안 · 넘침 0",
+    PO.details.length === 1 && PO.details[0]?.open === true && PO.vsVisible === true && PO.vs?.text === '카톡 투표·구글 시트 대신 — 한도 없이, 정산 파일까지' && PO.basis?.text === '무료는 이 기기 기준 · 항목별 한도는 위 표 참고' && /마지막 날 정산/.test(PO.paid?.text ?? '') && /정산 리포트/.test(PO.report?.text ?? '') && /오프라인 팩/.test(PO.offline?.text ?? '') && PO.liCount === 12 && PO.scrollW <= 390,
     `open=${PO.details[0]?.open} vsVisible=${PO.vsVisible} vs "${(PO.vs?.text ?? '').slice(0, 24)}" basis "${(PO.basis?.text ?? '').slice(0, 36)}" · paid "${(PO.paid?.text ?? '').slice(0, 30)}" · report ${PO.report?.w}×${PO.report?.h} · offline ${PO.offline?.w}×${PO.offline?.h} · li ${PO.liCount}`,
   );
   /* 견본 리포트 */

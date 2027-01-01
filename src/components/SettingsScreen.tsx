@@ -564,13 +564,13 @@ export function SettingsScreen({
   };
 
   /*
-   * v23.192 ② — Gemini 중간 지적: 복원 불릿 3개가 Google [1탭] 아래(카드 바닥)에 있어 '[3 백업 파일에서 복원]'과
+   * v23.193 ② — Gemini 중간 지적: 복원 불릿 3개가 Google [1탭] 아래(카드 바닥)에 있어 '[3 백업 파일에서 복원]'과
    * 의미가 어긋났고, 카드 bottom(781)이 탭바(777)와 4px 밀착했다. 불릿을 [3 백업 파일에서 복원] 버튼 **직하**
    * (Google 트랙 구분선 위)로 옮기고 여백을 압축한다(mt-1.5 · pt-1). 게스트·로그인 계정이 같은 요소를 쓴다.
    */
   const backupTrialHint = (
     <ul
-      className="me-backup-trial-hint mt-1.5 list-disc space-y-0 break-keep border-t border-[#EEF1F5] pt-0.5 pl-4 text-[12px] leading-[16px] text-ink-soft marker:text-ink-faint"
+      className="me-backup-trial-hint mt-1.5 list-disc space-y-0 break-keep border-t border-[#EEF1F5] pt-0.5 pl-4 text-[12px] leading-[16px] text-ink-soft marker:text-ink-faint max-[380px]:pt-0"
       data-testid="me-backup-trial-hint"
     >
       <li>{tr('복원 전에 저장한 파일로 바로 시험해 볼 수 있어요', 'Try restore right away with a file you saved')}</li>
@@ -595,7 +595,7 @@ export function SettingsScreen({
         <h1 className="text-[16px] font-extrabold text-ink">{t('me.title')}</h1>
       </header>
 
-      <main className="flex-1 space-y-2 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2">
+      <main className="flex-1 space-y-2 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2 max-[380px]:space-y-1.5 max-[380px]:pt-1.5">
         {/*
          * v23.69 ② — 백업 복원 완료 안내. 복원 성공 → 자동 새로 고침 뒤에도 이 배너가 이어져
          * "3번 복원까지 마쳤는지"를 화면에서 확인해 준다. 확인을 누르면 지운다(자동 이관 아님).
@@ -676,7 +676,7 @@ export function SettingsScreen({
         )}
         {user.is_guest && (
           <section
-            className="rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] px-3.5 py-3"
+            className="rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] px-3.5 py-3 max-[380px]:py-2.5"
             data-testid="guest-save-warning"
             data-collapsed={guestWarnOpen ? 'false' : 'true'}
           >
@@ -738,7 +738,7 @@ export function SettingsScreen({
               >
                 <ArrowDown size={14} className="shrink-0" aria-hidden="true" />
                 {dataMode === 'supabase'
-                  /* v23.192 ③ — Gemini 낮음: 알약 줄바꿈이 'Google은' / '백업 없이 1탭'으로 끊기던 것을 '·' 뒤 의미 단위로
+                  /* v23.193 ③ — Gemini 낮음: 알약 줄바꿈이 'Google은' / '백업 없이 1탭'으로 끊기던 것을 '·' 뒤 의미 단위로
                      두 줄로 고정한다('아래 '백업·복원'에서 — 카카오는 1→2→3 ·' / 'Google은 백업 없이 1탭'). */
                   ? (
                       <span className="min-w-0 text-center">
@@ -775,15 +775,19 @@ export function SettingsScreen({
         {/* v23.130 ③ — Gemini·Haiku: 두 줄로 내려가며 '사이트 데이터 / 삭제' 가 문장 중간에서 끊기고 의미 단위가 섞였다.
             한 줄(390)은 최소 문구 폭이 495px > 가용 358px 라 불가하고 h30~40 계약(v23115/v23116)도 깨진다.
             대신 두 줄을 의미 단위로 나눈다 — 1줄: 보관 기간 + 백업 경로 · 2줄: 지우기 경로(둘 다 360 가용 328 안). */}
-        {user.is_guest && (
+        {/* v23.193 ① — Gemini: 06a 배너를 펼치면 [3 백업 파일에서 복원] 직하 첫 불릿이 탭바 경계(777)에 반만 걸렸다.
+            펼침 배너 높이(184) + 이 두 줄(36+8) 때문에 복원 블록이 탭바 아래로 밀린 것이다. 펼친 상태에서는
+            배너 본문·'저장·백업 안내 다시 보기'(전체 안내 시트)가 같은 안내를 맡으므로 이 요약 두 줄은 접힌 상태에만 둔다 →
+            불릿 3개가 탭바 위에 온전히 들어오고 경계는 불릿↔'또는 · Google은…' 구분선 사이(815~823) 여백에 떨어진다. */}
+        {user.is_guest && !guestWarnOpen && (
           <p className="-mt-2 px-1 text-[13px] leading-snug text-ink" data-testid="me-storage-note">
-            <span className="block">
+            <span className="block max-[380px]:leading-[1.3]">
               {tr(
                 '보관: 앱 삭제 전까지 · 백업: 파일 관리자 › 다운로드',
                 'Kept until the app is gone · Backup: Files › Downloads',
               )}
             </span>
-            <span className="block">
+            <span className="block max-[380px]:leading-[1.3]">
               {tr('지우기: 브라우저 설정 › 사이트 데이터 삭제', 'Delete: browser settings › site data')}
             </span>
           </p>
@@ -864,7 +868,7 @@ export function SettingsScreen({
          * '백업 파일에서 복원'을 마이 상단 '백업·복원' 카드로 꺼내 노출한다. 게스트 저장 시트·
          * 로그인 직후 1회성 복원 안내가 가리키는 곳도 이 카드다(자동 이관은 계속 보류).
          */}
-        <section id="me-backup-section" className="card p-3.5" data-testid="me-backup-card">
+        <section id="me-backup-section" className="card p-3.5 max-[380px]:p-2.5" data-testid="me-backup-card">
           <div className="flex items-start gap-2.5">
             <span className="mt-0.5 shrink-0 text-brand">
               <Database size={17} />
@@ -874,12 +878,12 @@ export function SettingsScreen({
               {/* v23.125 ① — 카드 첫 줄: 게스트 일정을 옮기는 순서를 백업 기록과 무관하게 늘 같은 말로 보여 준다.
                   v23.169 ② — 1→2→3 문장을 다시 적지 않고(배너 버튼 한 곳에만) 바로 아래 번호 버튼(1·2·3)을 가리킨다. */}
               {backupGuestLine && (
-                <p className="mt-0.5 break-keep text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-backup-guest-line">
-                  {/* v23.192 ③ — Gemini 낮음: 파란 부제가 범용이라 1→2→3 이 누구에게 필요한 순서인지 보이지 않았다. 카카오·새 계정 이동 맥락을 붙인다. */}
+                <p className="mt-0.5 break-keep text-[12px] font-semibold leading-snug text-brand-700 max-[380px]:leading-[15px]" data-testid="me-backup-guest-line">
+                  {/* v23.193 ③ — Gemini 낮음: 파란 부제가 범용이라 1→2→3 이 누구에게 필요한 순서인지 보이지 않았다. 카카오·새 계정 이동 맥락을 붙인다. */}
                   {tr('게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요', 'Guest plans — move to Kakao or a new account in the steps below')}
                 </p>
               )}
-              <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft">
+              <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft max-[380px]:leading-[15px]">
                 {tr(
                   '백업 파일(JSON)은 카카오·새 계정 이동용이에요 — 기기를 바꾸거나 데이터를 지워도 일정을 되살릴 수 있어요.',
                   'A backup file (JSON) is for moving to Kakao or a new account — restore plans after switching devices or clearing data.',
@@ -969,7 +973,7 @@ export function SettingsScreen({
            * 1→2→3 순서가 데모에서도 깨지지 않는다.
            */}
           {user.is_guest ? (
-            <div className="mt-2 space-y-1" data-backup-primary={backupSavePrimary ? 'save' : 'restore'} data-testid="me-backup-flow">
+            <div className="mt-2 space-y-1 max-[380px]:mt-1 max-[380px]:space-y-0.5" data-backup-primary={backupSavePrimary ? 'save' : 'restore'} data-testid="me-backup-flow">
               <button
                 type="button"
                 disabled={backupBusy === 'export'}
@@ -1087,25 +1091,28 @@ export function SettingsScreen({
                 <Upload size={15} aria-hidden="true" />
                 {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
               </button>
-              {/* v23.192 ② — 복원 불릿 3개를 [3 백업 파일에서 복원] 버튼 직하로(Google 트랙 구분선 위). */}
+              {/* v23.193 ② — 복원 불릿 3개를 [3 백업 파일에서 복원] 버튼 직하로(Google 트랙 구분선 위). */}
               {backupTrialHint}
               {dataMode === 'supabase' && (
                 <>
-                  {/* v23.192 ② — Google 은 1→2→3 번호 흐름 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
+                  {/* v23.193 ② — Google 은 1→2→3 번호 흐름 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
                       번호 버튼 [1]→[2]→[3] 사이에 끼어 흐름을 가로지르던 것을 아래 '또는' 칸으로 분리했다(Gemini). */}
-                  {/* v23.192 ② — Gemini 중간: 복원 불릿 3째 줄과 이 '또는 · Google은…' 구분선 사이가 4px 로
+                  {/* v23.193 ② — Gemini 중간: 복원 불릿 3째 줄과 이 '또는 · Google은…' 구분선 사이가 4px 로
                       좁았다. 위 불릿 줄간격(leading-[16px] · 항목 간격 0)·pt-0.5 로 압축해 번 공간으로 이 구분선 위
                       여백을 8px(!mt-2)로 넓힌다 — 카드 bottom 은 탭바(777) 위(772) 유지. */}
+                  {/* v23.193 ① — Gemini(기존): 360px 에서 '또는 · Google은 지금 일정 그대로 이어져요 — 백업 없이 1탭'(279px)이
+                      두 줄로 접혀 카드가 탭바 아래 26px 내려갔다. '지금 일정 그대로 — 백업 없이 1탭'(236px)로 줄이고
+                      ≤380 구분선 꼬리 w-4→w-3 · 간격 6→4px 로 글자 자리(266px)를 넓혀 한 줄로 만든다. */}
                   <p
-                    className="!mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft"
+                    className="!mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:!mt-1.5 max-[380px]:gap-1"
                     data-testid="me-backup-google-alt"
                   >
-                    <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
+                    <span className="h-px w-4 shrink-0 bg-[#D5DBE3] max-[380px]:w-3" aria-hidden="true" />
                     <span className="min-w-0 break-keep text-center">
-                      {tr('또는 · Google은 지금 일정 그대로 이어져요', 'or · Google keeps your plans here')}{' '}
+                      {tr('또는 · Google은 지금 일정 그대로', 'or · Google keeps the plans as they are')}{' '}
                       <span className="whitespace-nowrap">{tr('— 백업 없이 1탭', 'one tap, no backup')}</span>
                     </span>
-                    <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
+                    <span className="h-px w-4 shrink-0 bg-[#D5DBE3] max-[380px]:w-3" aria-hidden="true" />
                   </p>
                   <button
                     type="button"
@@ -1181,7 +1188,7 @@ export function SettingsScreen({
               e.target.value = '';
             }}
           />
-          {/* v23.192 ② — 복원 불릿 3개(me-backup-trial-hint)는 [3 백업 파일에서 복원] 직하로 옮겼다(위 backupTrialHint). */}
+          {/* v23.193 ② — 복원 불릿 3개(me-backup-trial-hint)는 [3 백업 파일에서 복원] 직하로 옮겼다(위 backupTrialHint). */}
         </section>
 
         <button
@@ -1969,7 +1976,7 @@ export function SettingsScreen({
                 </li>
               )}
               <li>· {tr('체크리스트, N빵 정산 내역도 함께 사라져요.', 'Checklists and split-the-bill records go too.')}</li>
-              {/* v23.192 ④ — Gemini 낮음: 삭제 영향에 공동보관함 범위가 빠져 있었다. 실제 스키마(supabase/schema.sql):
+              {/* v23.193 ④ — Gemini 낮음: 삭제 영향에 공동보관함 범위가 빠져 있었다. 실제 스키마(supabase/schema.sql):
                   stash_boards.owner_id → users ON DELETE CASCADE(내가 만든 보드와 stash_items 가 함께 삭제) ·
                   stash_board_members.user_id → users ON DELETE CASCADE(친구가 만든 보드의 내 멤버십만 빠지고 보드는 남는다). */}
               <li>· {tr('내가 만든 공동보관함과 담긴 장소도 함께 삭제돼요(친구가 만든 보관함은 남아요).', 'Shared boards you created and the places in them are deleted too (boards friends created stay).')}</li>

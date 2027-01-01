@@ -740,7 +740,7 @@ try {
   rec(
     "④-390 펼침 — 약관 불릿 12건(5/5/2) 모두 마침표 · '해지' 0 · 12번에 '30일 베타 체험은 이 기기에만 열려 복원 대상이 아니에요.' · 12사실 누락 0 · 3묶음 · 견본 → 기준 문단 → 정산 → 약관 순 · 접이식 1개 열림 · 넘침 0",
     PO.details.length === 1 && PO.details[0]?.open === true && PO.liCount === 12 && JSON.stringify(TGrp.groups) === '[5,5,2]' && !/결제·해지|해지·환불/.test(joined) && PO.lis.every((t) => t.endsWith('.')) && PO.lis[11]?.includes('30일 베타 체험은 이 기기에만 열려 복원 대상이 아니에요.') && PO.lis[11]?.includes('패스 복원') && facts.every((f) => joined.includes(f)) &&
-      PO.vsVisible === true && (PO.vs?.t ?? 0) < (PO.report?.t ?? 0) && PO.basis?.text === '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' && /마지막 날 정산/.test(PO.paid?.text ?? '') && /정산 리포트/.test(PO.report?.text ?? '') && /오프라인 팩/.test(PO.offline?.text ?? '') && PO.arrowUp === 0 && PO.scrollW <= 390,
+      PO.vsVisible === true && (PO.vs?.t ?? 0) < (PO.report?.t ?? 0) && PO.basis?.text === '무료는 이 기기 기준 · 항목별 한도는 위 표 참고' && /마지막 날 정산/.test(PO.paid?.text ?? '') && /정산 리포트/.test(PO.report?.text ?? '') && /오프라인 팩/.test(PO.offline?.text ?? '') && PO.arrowUp === 0 && PO.scrollW <= 390,
     `open=${PO.details[0]?.open} li ${PO.liCount} groups ${JSON.stringify(TGrp.groups)} 해지표현=${(/결제·해지|해지·환불/.test(joined) ? 1 : 0)} 마침표 ${PO.lis.filter((t) => t.endsWith('.')).length}/12 누락 ${facts.filter((f) => !joined.includes(f)).length} li12 "${(PO.lis[11] ?? '').slice(0, 60)}" · vs "${(PO.vs?.text ?? '').slice(0, 20)}" · basis "${(PO.basis?.text ?? '').slice(0, 30)}"`,
   );
   await p.evaluate(() => { try { document.querySelector('[data-testid="pro-sample-report"]')?.scrollIntoView({ block: 'center' }); } catch { /* ignore */ } });

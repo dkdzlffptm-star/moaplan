@@ -1,11 +1,11 @@
 /**
- * v23.192 단위 검증 — 모아플랜 디자인·UI 개편 58탄(무료·웹 · 목표 9.5).
+ * v23.193 단위 검증 — 모아플랜 디자인·UI 개편 58탄(무료·웹 · 목표 9.5).
  *   ① 05 게스트 저장 시트 — 안내를 버튼 인접 2줄로 분리(Google 버튼 바로 위 'Google은 백업 없이 1탭으로 이어져요' ·
  *      카카오 버튼 바로 위 '카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요') · 옛 공통 두 문장 0 · 순서.
  *   ② 06a 복원 불릿 3개 — [3 백업 파일에서 복원] 버튼 직하(flow 안 · Google 트랙 구분선 위) · mt-1.5 · pt-1 · 1개소.
  *   ③ 06a 펼침 배너 알약 — '카카오는 1→2→3' / 'Google은 백업 없이 1탭' 두 줄 block span.
  *   ④ 06a 부제 카카오·새 계정 이동용 범위 · 13 삭제 모달 공동보관함 삭제 범위(코드 사실).
- *   ⑤ 버전 0.8.192 (v23.192) · SW moaplan-v23.192 · 스크립트 등록.
+ *   ⑤ 버전 0.8.193 (v23.193) · SW moaplan-v23.193 · 스크립트 등록.
  *
  *   npm run verify:v23191:unit
  */
@@ -55,7 +55,7 @@ check("① 05 게스트 저장 시트 — 버튼 인접 2줄 분리('Google은 �
 check("② 06a 복원 불릿 3개 — [3 백업 파일에서 복원] 버튼 직하(me-backup-flow 안 · Google 트랙 구분선 위) · mt-1.5 · pt-1 · 1개소", () => {
   const ss = code('src/components/SettingsScreen.tsx');
   ok((ss.match(/data-testid="me-backup-trial-hint"/g) ?? []).length === 1, '불릿 목록이 1개소가 아니다');
-  ok(/className="me-backup-trial-hint mt-1\.5 list-disc space-y-0 break-keep border-t border-\[#EEF1F5\] pt-0\.5 pl-4 text-\[12px\] leading-\[16px\] text-ink-soft marker:text-ink-faint"/.test(ss), '불릿 클래스(leading-[16px] · space-y-0 · pt-0.5)가 다르다');
+  ok(/className="me-backup-trial-hint mt-1\.5 list-disc space-y-0 break-keep border-t border-\[#EEF1F5\] pt-0\.5 pl-4 text-\[12px\] leading-\[16px\] text-ink-soft marker:text-ink-faint max-\[380px\]:pt-0"/.test(ss), '불릿 클래스(leading-[16px] · space-y-0 · pt-0.5)가 다르다');
   const hintDef = ss.slice(ss.indexOf('const backupTrialHint = ('), ss.indexOf('const backupTrialHint = (') + 1100);
   ok((hintDef.match(/<li>/g) ?? []).length === 3, '복원 불릿 3개가 아니다');
   /* 게스트 흐름: 복원 버튼 직후 → 불릿 → Google 트랙 구분선 */
@@ -93,16 +93,16 @@ check('④ 06a 부제 카카오·새 계정 이동용 범위 · 13 삭제 모달
 });
 
 /* ⑤ */
-check('⑤ 버전 0.8.192 (v23.192) · SW moaplan-v23.192 · 스크립트 등록', () => {
-  ok(APP_VERSION === '0.8.192' && BUILD_TAG === 'v23.192' && APP_VERSION_LABEL === '0.8.192 (v23.192)' && SW_CACHE_VERSION === 'moaplan-v23.192', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+check('⑤ 버전 0.8.193 (v23.193) · SW moaplan-v23.193 · 스크립트 등록', () => {
+  ok(APP_VERSION === '0.8.193' && BUILD_TAG === 'v23.193' && APP_VERSION_LABEL === '0.8.193 (v23.193)' && SW_CACHE_VERSION === 'moaplan-v23.193', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.192', 'package.json 버전');
+  ok(pkg.version === '0.8.193', 'package.json 버전');
   ok(pkg.scripts['verify:v23191:unit'] && pkg.scripts['verify:v23191'] && pkg.scripts['v23191-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes('moaplan-v23.192'), 'SW 캐시 버전');
-  return '0.8.192 (v23.192) · SW moaplan-v23.192 · 스크립트 등록';
+  ok(sw.includes('moaplan-v23.193'), 'SW 캐시 버전');
+  return '0.8.193 (v23.193) · SW moaplan-v23.193 · 스크립트 등록';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.192 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.193 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

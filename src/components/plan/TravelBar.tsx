@@ -494,9 +494,10 @@ export function TravelBar({
                       v23.187 ② — 슬림 띠(05h) 밤 아이콘에 '밤' 글자를 함께 넣어(남색 알약) 모양만으로 구분하던 것을 글자로도 알리고,
                       낮 '흐림' 구름(☁️)은 회청색 칩으로 대비를 보강한다.
                       v23.187 ③ — 낮 비·눈은 짙은 파랑 칩(#3D6EA8), 밤 구름·비 그림은 밝기 필터로 남색 알약 위 대비를 올리고
-                      ≤380 밤 알약 안쪽 여백을 2→3px 로 늘린다. v23.192 ④ — 360px '밤' 글자 우측 근접(Gemini) → 기본 3px · ≤380 4px. */}
+                      ≤380 밤 알약 안쪽 여백을 2→3px 로 늘린다. v23.193 ④ — 360px '밤' 글자 우측 근접(Gemini) → 기본 3px · ≤380 4px.
+                      v23.193 ② — 390px(19번 컷)에서도 '밤' 글자가 알약 오른쪽에 붙어 보였다 → 기본도 3→4px(≤380 과 같은 4px). */}
                   <span
-                    className={`shrink-0 text-[12px] leading-none ${weather.night ? 'inline-flex items-center gap-px rounded-full bg-[#26364D] px-[3px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)] max-[380px]:gap-0 max-[380px]:px-[4px]' : weatherDayChip ? (weatherWetChip ? 'inline-flex items-center rounded-full bg-[#3D6EA8] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.35)] max-[380px]:px-[1px]' : 'inline-flex items-center rounded-full bg-[#64748B] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.35)] max-[380px]:px-[2px]') : ''}`}
+                    className={`shrink-0 text-[12px] leading-none ${weather.night ? 'inline-flex items-center gap-px rounded-full bg-[#26364D] px-[4px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)] max-[380px]:gap-0 max-[380px]:px-[4px]' : weatherDayChip ? (weatherWetChip ? 'inline-flex items-center rounded-full bg-[#3D6EA8] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.35)] max-[380px]:px-[1px]' : 'inline-flex items-center rounded-full bg-[#64748B] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.35)] max-[380px]:px-[2px]') : ''}`}
                     data-testid="travelbar-weather-emoji"
                     data-night={weather.night ? '1' : '0'}
                     data-cloud-chip={weatherCloudChip ? '1' : '0'}

@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.192', BUILD_TAG);
-  ok(pkg.version === '0.8.192', pkg.version);
+  ok(BUILD_TAG === 'v23.193', BUILD_TAG);
+  ok(pkg.version === '0.8.193', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -124,7 +124,7 @@ check('⑤ 지도 로딩/폴백 일관성 — 구글맵 로딩 배경 mp-map-fal
   ok(/bg-white\/95/.test(gmBlock) && /bg-white\/95/.test(lfBlock), '로딩 알약 배경이 두 지도에서 다르다');
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/const fallbackNoticeActive = canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic';/.test(rm), '국내 폴백 스트립 조건이 바뀌었다(v23.110 ③)');
-  /* v23.192 ① 계약 갱신 — 해외 풀폭 동선 링크(fallbackRouteOnly·map-google-route) 제거, 동선 길찾기는 도크 알약(map-external-directions) 하나. */
+  /* v23.193 ① 계약 갱신 — 해외 풀폭 동선 링크(fallbackRouteOnly·map-google-route) 제거, 동선 길찾기는 도크 알약(map-external-directions) 하나. */
   ok(!/fallbackRouteOnly/.test(rm) && !/map-google-route/.test(rm), 'v23.151 해외 풀폭 동선 링크가 남았다');
   ok(/MAP_TEXT\.fallbackNotice/.test(rm) && /map-route-fallback-notice/.test(rm) && /data-testid="map-external-directions"/.test(rm), '폴백 스트립·길찾기 알약 구성이 바뀌었다');
   return "구글맵 로딩 mp-map-fallback · 알약 top-[46px] 가운데 role=status(두 지도 동일) · 국내 폴백 한 줄 스트립 · 동선 길찾기 알약 하나";

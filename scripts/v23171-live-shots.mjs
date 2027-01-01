@@ -367,7 +367,7 @@ try {
     return { h: b ? Math.round(b.getBoundingClientRect().height) : null, orText: orEl ? (orEl.innerText ?? '').replace(/\s+/g, ' ').trim() : null, hasOldAccountPhrase: (document.body.innerText ?? '').includes('Google은 기존 계정'), scrollW: document.documentElement.scrollWidth };
   });
   await shot(p, '06a-me-guest-banner-open');
-  rec("⑦-1 06a 게스트 배너 펼침 — 배너 h ≤ 260 · 구분선 문구 '또는 · Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요'(\'기존 계정\' 0) · 넘침 0", (BAN.h ?? 999) <= 260 && BAN.orText === '또는 · Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요' && BAN.hasOldAccountPhrase === false && BAN.scrollW <= 390, JSON.stringify(BAN));
+  rec("⑦-1 06a 게스트 배너 펼침 — 배너 h ≤ 260 · 구분선 문구 '또는 · Google은 지금 일정 그대로 · 카카오는 새 계정이에요'(\'기존 계정\' 0) · 넘침 0", (BAN.h ?? 999) <= 260 && BAN.orText === '또는 · Google은 지금 일정 그대로 · 카카오는 새 계정이에요' && BAN.hasOldAccountPhrase === false && BAN.scrollW <= 390, JSON.stringify(BAN));
   const info = p.getByTestId('me-guest-save-info');
   if (await info.count()) { await info.first().click().catch(() => undefined); await p.waitForTimeout(1000); }
   const S = await p.evaluate(() => {

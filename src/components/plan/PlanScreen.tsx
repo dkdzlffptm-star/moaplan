@@ -2296,8 +2296,9 @@ export function PlanScreen({
           <button type="button" onClick={onBack} className="icon-btn" aria-label={tr('뒤로', 'Back')}>
             <ChevronLeft size={22} />
           </button>
-          <div className="min-w-0 flex-1 pl-0.5 pr-1.5">
-            {/* v23.192 ④ — 360px 제목 우측 여백 밀착(Gemini) → 오른쪽 여백만 2→6px. */}
+          <div className="min-w-0 flex-1 pl-0.5 pr-2 max-[380px]:pr-3">
+            {/* v23.193 ② — Gemini(낮음): 360px(16번 컷) '제목 우측 밀착' — v23.189 6px 로도 좁다는 지적 → 기본 8px · ≤380 12px.
+                (제목 15px 한 줄 폭 149px < 줄어든 자리 182px — 두 줄로 내려가지 않는다.) */}
             {/* 긴 일정 제목은 두 줄까지 보여 준다 — 한 줄 자르면 어떤 여행인지 구분이 안 된다.
                 v23.128 ④ — 360px 대역에서는 15px 로 1px 줄인다('성수동 실내 데이트 5시간' 같은 제목이 360 에서 두 줄로 내려앉지 않게). */}
             <h1 className="line-clamp-2 break-keep text-balance text-[16px] font-extrabold leading-tight tracking-tight text-ink max-[380px]:text-[15px]">

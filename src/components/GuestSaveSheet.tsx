@@ -312,7 +312,7 @@ export function GuestSaveSheet({
                 {tr('3 복원', '3 Restore')}
               </span>
             </p>
-            {/* v23.192 ③ — Gemini 낮음: 상단 1→2→3 칩이 누구에게 필요한 순서인지 드러나지 않았다.
+            {/* v23.193 ③ — Gemini 낮음: 상단 1→2→3 칩이 누구에게 필요한 순서인지 드러나지 않았다.
                 Google 은 1탭(아래), 카카오·새 계정만 이 순서를 밟는다는 점을 칩 바로 아래 한 줄로 짚는다. */}
             <p className="mt-0.5 text-[12px] font-semibold leading-4 text-ink-mute" data-testid="guest-sheet-steps-scope">
               {tr('카카오·새 계정으로 옮길 때의 순서예요', 'The order for moving to Kakao or a new account')}
@@ -333,7 +333,7 @@ export function GuestSaveSheet({
             )}
           </p>
           {/*
-           * v23.192 ① — 'Google 로그인은 이 순서 없이 1탭이면 돼요.' 줄을 칩 바로 아래에서 로그인 묶음의
+           * v23.193 ① — 'Google 로그인은 이 순서 없이 1탭이면 돼요.' 줄을 칩 바로 아래에서 로그인 묶음의
            * Google 버튼 바로 위로 옮겼다(Gemini 25장 중간: Google 1탭 문구 → 백업 경로 줄 → 백업 버튼으로
            * 이어지던 시선 동선이 꺾였다). 이제 칩 아래는 '복원 안내 → 백업 저장 경로 → 백업 버튼' 한 흐름이고,
            * 1탭 안내는 그 버튼이 있는 자리에서 읽힌다. 문구·testid 는 그대로다.
@@ -523,7 +523,7 @@ export function GuestSaveSheet({
                     06a 마이 구분선('Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요')과 같은 사실로 통일한다.
                     (로그아웃 뒤 로그인 화면의 Google 은 signInWithOAuth — 새 계정이라 그 화면 안내는 그대로 둔다.) */}
                 {/*
-                 * v23.192 ① — Gemini 중간 지적 해소: 공통 안내 두 문장('Google은 지금 일정 그대로 이어져요. 카카오는
+                 * v23.193 ① — Gemini 중간 지적 해소: 공통 안내 두 문장('Google은 지금 일정 그대로 이어져요. 카카오는
                  * 새 계정이에요.')이 Google 버튼 위에 뭉쳐 '계정이에요.' 한 단어가 외톨이 줄로 떨어지고
                  * Google→카카오→Google 순서가 겹쳤다. 각 버튼 **바로 위** 자기 1줄로 나눈다 —
                  * Google 은 지금 일정을 그대로 이어 가는 1탭 길(linkIdentity), 카카오는 새 계정이라 위 1→2→3 백업으로
@@ -563,7 +563,7 @@ export function GuestSaveSheet({
                     카카오 노란색은 왼쪽 작은 심볼 칩(20px)에만 남긴다 — 브랜드는 알아보되 시선은 주 버튼에 남는다. */}
                 {kakaoLoginAvailable && (
                   <>
-                  {/* v23.192 ① — 카카오 버튼 바로 위 1줄: 새 계정으로 시작하고, 옮기려면 위 1→2→3 백업을 거친다고 짚는다. */}
+                  {/* v23.193 ① — 카카오 버튼 바로 위 1줄: 새 계정으로 시작하고, 옮기려면 위 1→2→3 백업을 거친다고 짚는다. */}
                   <p className="break-keep px-1 text-[12px] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-kakao-track">
                     {tr('카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요', 'Kakao starts a new account — move plans with the 1→2→3 backup above')}
                   </p>

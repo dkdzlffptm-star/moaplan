@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.192', BUILD_TAG);
-  ok(pkg.version === '0.8.192', pkg.version);
+  ok(BUILD_TAG === 'v23.193', BUILD_TAG);
+  ok(pkg.version === '0.8.193', pkg.version);
   for (const name of ['verify:v23104:unit', 'verify:v23104', 'v23104-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -82,8 +82,8 @@ check("③ 05 페이월 — CTA '결제 없이 30일 체험 켜기' · 무료 �
   ok(optionAt > 0 && noteAt > optionAt, '무료 한도 안내가 아직 옵션 카드 위(상단)에 있다');
   ok(/<div className="rounded-\[12px\] bg-\[#F4F7FB\] px-2 py-\[3px\]" data-testid="pro-free-note">/.test(pm), 'pro-free-note 클래스가 바뀌었다(v23.150 접이식 상세 안)');
   ok(/<p className="text-\[12px\] leading-snug text-ink-soft" data-testid="pro-free-basis">/.test(pm), 'pro-free-basis 가 12px leading-snug 가 아니다');
-  ok(/무료 한도는 이 기기 기준 · 항목별 한도는 위 표/.test(pm), '무료 한도 기준 문단이 바뀌었다');
-  ok(/Free caps count on this device · per-item limits above\./.test(pm), '영문 기준 문단이 없다');
+  ok(/무료는 이 기기 기준 · 항목별 한도는 위 표 참고/.test(pm), '무료 한도 기준 문단이 바뀌었다');
+  ok(/Free on this device · per-item limits: see the table above\./.test(pm), '영문 기준 문단이 없다');
   ok(!/AI 계정당 2회 · 영수증 일정당 3장/.test(pm), '상단 안내에 무료 한도 숫자가 아직 되풀이된다');
   ok(!/포토북은 일정당 30장까지 무료예요/.test(pm), '상단 안내에 포토북 30장 숫자가 아직 있다');
   /* 지금(초록 띠) / 출시 후(호박 띠) 분리 */
@@ -97,7 +97,7 @@ check("③ 05 페이월 — CTA '결제 없이 30일 체험 켜기' · 무료 �
   ok(!/베타/.test(pm.slice(pm.indexOf('data-testid="pro-trial-start"') - 200, pm.indexOf('data-testid="pro-trial-start"') + 1200)), 'CTA·칩·고지에 베타가 들어갔다(기준 줄 한 곳 계약)');
   const chk = read('scripts/v23104-check.mjs');
   ok(/pro-status-now-row/.test(chk) && /pro-status-launch/.test(chk) && /inUnlocks/.test(chk), '화면 검사가 무료 한도 통합·한 줄 상태 띠를 확인하지 않는다');
-  return "CTA '결제 없이 30일 체험 켜기' · pro-free-note 가 pro-pass-unlocks 안 · 기준 문단 '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' · 지금(초록)/출시 후(호박) 띠 분리";
+  return "CTA '결제 없이 30일 체험 켜기' · pro-free-note 가 pro-pass-unlocks 안 · 기준 문단 '무료는 이 기기 기준 · 항목별 한도는 위 표 참고' · 지금(초록)/출시 후(호박) 띠 분리";
 });
 
 /* ④ */

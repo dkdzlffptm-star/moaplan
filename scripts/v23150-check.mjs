@@ -4,7 +4,7 @@
  *      · 기본(접힘): 대화상자 390 h ≤ 560(전 588 → 536) · 360 h ≤ 580 · 가시 글자 ≤ 430자(전 454 → 397) · details 2개 모두 닫힘
  *      · 상태 띠(pro-free-baseline) 연회색 바탕 · 아래 구분선 · h ≤ 24 · 혜택 격자 5칸 h 24 · 계속 무료 한 줄 h ≤ 22
  *      · 가시 '베타' 1곳 · 가시 3,900원 1곳 · 넘침 0
- *      · 펼침(pro-more-details): 기준 문단 '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' 12px · '마지막 날 정산' · 견본 버튼 2개 보임
+ *      · 펼침(pro-more-details): 기준 문단 '무료는 이 기기 기준 · 항목별 한도는 위 표 참고' 12px · '마지막 날 정산' · 견본 버튼 2개 보임
  *      · 견본 버튼 tap → sample-preview-sheet 열림(예시 데이터) → 닫기
  *   ② 05h 해외 상세(오사카 · 랜드마크 1탭 직후) 상단 적재 완화
  *      · travelbar data-compact="1" · h ≤ 40 · 랜드마크 후속 배너 존재 · 첫 장소 카드 top ≤ 290(전 333 → 275) · 지도 카드 top ≤ 560(전 598 → 540)
@@ -126,7 +126,7 @@ try {
       const terms = P.details.find((d) => d.id === 'pro-terms-accordion');
       /* v23.151 ① 계약 갱신 — 접이식 두 줄이 한 줄(pro-terms-accordion · '견본 · 무료 비교 · 이용 안내')로 합쳐졌다. */
       record(
-        `①-${w} 05 페이월 기본(접힘) — 대화상자 h ≤ ${w === 390 ? 560 : 580}(v23.192 두 줄 칸 → ${P.dialog?.h}) · 가시 글자 ≤ 430자(v23.150 397 → ${P.visTextLen}) · 접이식 1개 닫힘 · 상태 띠 연회색·아래 구분선 h ≤ 24 · 격자 5칸 두 줄 h 34 · 계속 무료 한 줄 h ≤ 22 · 가시 베타 1곳 · 3,900원 1곳 · 넘침 0`,
+        `①-${w} 05 페이월 기본(접힘) — 대화상자 h ≤ ${w === 390 ? 560 : 580}(v23.193 두 줄 칸 → ${P.dialog?.h}) · 가시 글자 ≤ 430자(v23.150 397 → ${P.visTextLen}) · 접이식 1개 닫힘 · 상태 띠 연회색·아래 구분선 h ≤ 24 · 격자 5칸 두 줄 h 34 · 계속 무료 한 줄 h ≤ 22 · 가시 베타 1곳 · 3,900원 1곳 · 넘침 0`,
         Boolean(P.dialog) && (P.dialog?.h ?? 999) <= (w === 390 ? 560 : 580) && P.visTextLen <= 430 && P.details.length === 1 && P.details.every((d) => d.open === false) &&
           /견본 · 무료 비교 · 이용 안내/.test(terms?.summary ?? '') && more === undefined &&
           P.baseline?.bg === 'rgb(244, 247, 251)' && P.baseline?.bb === '1px' && P.baseline?.bt === '0px' && (P.baseline?.h ?? 99) <= 24 &&
@@ -143,9 +143,9 @@ try {
     const O = await readPay();
     await shot(p, '02-paywall-more-open-390');
     record(
-      '①-390 펼침(pro-terms-accordion 한 줄) — 견본 버튼 2개(28px) 보임 · 기준 문단 12px \'무료 한도는 이 기기 기준 · 항목별 한도는 위 표\' · 마지막 날 정산 · 약관 12사실 함께 펼침 · 넘침 0',
+      '①-390 펼침(pro-terms-accordion 한 줄) — 견본 버튼 2개(28px) 보임 · 기준 문단 12px \'무료는 이 기기 기준 · 항목별 한도는 위 표 참고\' · 마지막 날 정산 · 약관 12사실 함께 펼침 · 넘침 0',
       O.details.find((d) => d.id === 'pro-terms-accordion')?.open === true &&
-        O.basis?.text === '무료 한도는 이 기기 기준 · 항목별 한도는 위 표' && O.basis?.fs === 12 && /마지막 날 정산/.test(O.paid?.text ?? '') && /총무 정산을 파일로 남겨요/.test(O.paid?.text ?? '') &&
+        O.basis?.text === '무료는 이 기기 기준 · 항목별 한도는 위 표 참고' && O.basis?.fs === 12 && /마지막 날 정산/.test(O.paid?.text ?? '') && /총무 정산을 파일로 남겨요/.test(O.paid?.text ?? '') &&
         /정산 리포트/.test(O.report?.text ?? '') && /오프라인 팩/.test(O.offline?.text ?? '') && (O.report?.h ?? 0) >= 26 && (O.report?.h ?? 0) <= 32 && O.scrollW <= 390,
       `basis "${(O.basis?.text ?? '').slice(0, 40)}" ${O.basis?.fs}px · paid "${(O.paid?.text ?? '').slice(0, 34)}" · report ${O.report?.w}×${O.report?.h} · offline ${O.offline?.w}×${O.offline?.h}`,
     );
@@ -264,7 +264,7 @@ try {
       const adv = p.getByTestId('me-advanced-toggle').first();
       if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
     }
-    record(`④ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.192' && PKG_TAG === 'v23.192' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    record(`④ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, PKG_VERSION === '0.8.193' && PKG_TAG === 'v23.193' && bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
     await ctx.close();
   }
 

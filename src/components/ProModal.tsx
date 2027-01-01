@@ -611,11 +611,14 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             {/* v23.153 ② — 가치 한 줄(pro-vs-alt)은 기본 화면(격자 아래·계속 무료 위)으로 되살렸다.
                 여기(펼침)에는 견본 버튼 → 기준 문단 → 마지막 날 정산 → 약관 3묶음이 순서대로 이어진다. */}
             <div className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]" data-testid="pro-free-note">
+              {/* v23.193 ② — Gemini(낮음): '18 위 표 어미' — 명사로 끝나는 문장을 동사 어미로 정리.
+                  '무료 한도는 이 기기 기준 · 항목별 한도는 위 표'(210px → 실측 210px, 320 210px 자리를 꽉 채움)를
+                  같은 폭의 '무료는 이 기기 기준 · 항목별 한도는 위 표 참고'(28자 · 실측 210px)로 바꿔 320 에서도 한 줄. */}
               <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
                 <span className="break-keep">
                   {tr(
-                    '무료 한도는 이 기기 기준 · 항목별 한도는 위 표',
-                    'Free caps count on this device · per-item limits above.',
+                    '무료는 이 기기 기준 · 항목별 한도는 위 표 참고',
+                    'Free on this device · per-item limits: see the table above.',
                   )}
                 </span>
               </p>
