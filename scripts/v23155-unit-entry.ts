@@ -36,7 +36,7 @@ check('① 06a 마이 백업·복원 카드 1→2→3 동선 — 게스트 세�
   const cardAt = ss.indexOf('data-testid="me-backup-card"');
   ok(cardAt > 0, 'me-backup-card 가 없다');
   const card = ss.slice(cardAt, cardAt + 12500);
-  ok(/\{user\.is_guest \? \(\s*<div className="mt-2\.5 space-y-2" data-backup-primary=\{backupSavePrimary \? 'save' : 'restore'\} data-testid="me-backup-flow">/.test(card), '게스트용 세로 흐름(me-backup-flow · space-y-2 · data-backup-primary)이 없다');
+  ok(/\{user\.is_guest \? \(\s*<div className="mt-2 space-y-1" data-backup-primary=\{backupSavePrimary \? 'save' : 'restore'\} data-testid="me-backup-flow">/.test(card), '게스트용 세로 흐름(me-backup-flow · space-y-2 · data-backup-primary)이 없다');
   const saveAt = card.indexOf('data-testid="me-backup-export"');
   const loginAt = card.indexOf('data-testid="me-backup-login"');
   const kakaoAt = card.indexOf('data-testid="me-backup-login-kakao"');

@@ -949,7 +949,7 @@ export function SettingsScreen({
            * 1→2→3 순서가 데모에서도 깨지지 않는다.
            */}
           {user.is_guest ? (
-            <div className="mt-2.5 space-y-2" data-backup-primary={backupSavePrimary ? 'save' : 'restore'} data-testid="me-backup-flow">
+            <div className="mt-2 space-y-1" data-backup-primary={backupSavePrimary ? 'save' : 'restore'} data-testid="me-backup-flow">
               <button
                 type="button"
                 disabled={backupBusy === 'export'}
@@ -1072,7 +1072,7 @@ export function SettingsScreen({
                   {/* v23.189 ② — Google 은 1→2→3 번호 흐름 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
                       번호 버튼 [1]→[2]→[3] 사이에 끼어 흐름을 가로지르던 것을 아래 '또는' 칸으로 분리했다(Gemini). */}
                   <p
-                    className="flex items-center justify-center gap-1.5 pt-0.5 text-[12px] font-semibold leading-tight text-ink-soft"
+                    className="flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft"
                     data-testid="me-backup-google-alt"
                   >
                     <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
