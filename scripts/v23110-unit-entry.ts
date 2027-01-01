@@ -70,11 +70,11 @@ check("② 05i 로그인 아코디언 문구 압축 — 'Google은 지금 일정
   const g = code('src/components/GuestSaveSheet.tsx');
   const phrase = 'Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요 — 백업 파일로 옮겨요';
   const occ = g.split(phrase).length - 1;
-  ok(occ === 1, `새 로그인 고지가 1곳이 아니다(v23.188 ①): ${occ}`);
+  ok(occ === 1, `새 로그인 고지가 1곳이 아니다(v23.189 ①): ${occ}`);
   ok(!g.includes('로그인해도 이 일정은 계정으로 넘어가지 않아요'), '옛 3줄 로그인 고지가 남았다');
   ok(!g.includes('기존 일정은 백업 파일로 옮길 수 있어요 · 카카오 로그인은 새 계정으로 시작돼요'), '옛 꼬리 문장이 남았다');
   ok(phrase.length <= 52, `로그인 고지가 너무 길다: ${phrase.length}자`);
-  ok((g.match(/data-testid="guest-sheet-login-note"/g) ?? []).length === 1, 'guest-sheet-login-note 가 1곳이 아니다(v23.188 ①)');
+  ok((g.match(/data-testid="guest-sheet-login-note"/g) ?? []).length === 1, 'guest-sheet-login-note 가 1곳이 아니다(v23.189 ①)');
   ok(g.includes("'Google keeps this plan as it is · Kakao starts a new account — a backup file moves it'"), '영문 고지가 바뀌었다');
   const chk = read('scripts/v23110-check.mjs');
   ok(chk.includes('guest-sheet-login-note') && chk.includes('lines'), '화면 검사가 로그인 고지 줄 수를 확인하지 않는다');
@@ -131,8 +131,8 @@ check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.188', BUILD_TAG);
-  ok(pkg.version === '0.8.188', pkg.version);
+  ok(BUILD_TAG === 'v23.189', BUILD_TAG);
+  ok(pkg.version === '0.8.189', pkg.version);
   for (const name of ['verify:v23110:unit', 'verify:v23110', 'v23110-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

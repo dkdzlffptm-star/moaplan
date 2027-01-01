@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.188', BUILD_TAG);
-  ok(pkg.version === '0.8.188', pkg.version);
+  ok(BUILD_TAG === 'v23.189', BUILD_TAG);
+  ok(pkg.version === '0.8.189', pkg.version);
   for (const name of ['verify:v23108:unit', 'verify:v23108', 'v23108-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -79,10 +79,10 @@ check('③ 모달·시트 backdrop 딤·블러 한 단계 더 — Modal /70 + bl
 });
 
 /* ④ */
-check('④ 지도 하단 안내 1줄 압축 — 국내 OSM 폴백: 고지 + 메타 헤더 한 상자 한 줄 · 동선 길찾기는 도크 알약 하나(해외 풀폭 버튼 v23.188 제거)', () => {
+check('④ 지도 하단 안내 1줄 압축 — 국내 OSM 폴백: 고지 + 메타 헤더 한 상자 한 줄 · 동선 길찾기는 도크 알약 하나(해외 풀폭 버튼 v23.189 제거)', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(rm.includes('const fallbackNoticeActive = canSwitchMap && !overseas && activeMap === \'basic\' && storedChoice !== \'basic\';'), 'fallbackNoticeActive 플래그가 없다');
-  /* v23.188 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route) 와 fallbackRouteOnly 를 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나가 맡는다. */
+  /* v23.189 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route) 와 fallbackRouteOnly 를 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나가 맡는다. */
   ok(!/fallbackRouteOnly/.test(rm) && !/mapGoogleRouteLink/.test(rm) && !/map-google-route/.test(rm), 'v23.151 해외 풀폭 동선 버튼(fallbackRouteOnly·mapGoogleRouteLink·map-google-route)이 남았다');
   ok(/const mapMetaHead = \(/.test(rm), '메타 헤더 추출이 없다');
   const blockAt = rm.indexOf('data-testid="map-fallback-block"');

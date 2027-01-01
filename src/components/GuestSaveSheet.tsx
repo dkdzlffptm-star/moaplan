@@ -328,13 +328,11 @@ export function GuestSaveSheet({
             )}
           </p>
           {/*
-           * v23.187 ② — 1→2→3 칩은 '백업 파일로 옮기기' 순서다. Google 은 linkIdentity 로 지금 익명 계정에
-           * Google 신원을 연결하므로 백업(1)·복원(3) 없이 1탭이면 끝난다 — 그 사실을 칩 바로 아래에
-           * 한 줄로 붙여, 칩이 Google 에도 강제 순서처럼 읽히던 모호함을 없앤다.
+           * v23.189 ① — 'Google 로그인은 이 순서 없이 1탭이면 돼요.' 줄을 칩 바로 아래에서 로그인 묶음의
+           * Google 버튼 바로 위로 옮겼다(Gemini 25장 중간: Google 1탭 문구 → 백업 경로 줄 → 백업 버튼으로
+           * 이어지던 시선 동선이 꺾였다). 이제 칩 아래는 '복원 안내 → 백업 저장 경로 → 백업 버튼' 한 흐름이고,
+           * 1탭 안내는 그 버튼이 있는 자리에서 읽힌다. 문구·testid 는 그대로다.
            */}
-          <p className="mt-0.5 text-[12px] font-semibold leading-snug text-ink-faint" data-testid="guest-sheet-google-track">
-            {tr('Google 로그인은 이 순서 없이 1탭이면 돼요.', 'Google sign-in skips this order — one tap.')}
-          </p>
           {/* v23.144 ① — '지금 할 일' 줄(guest-sheet-next-step)을 걷었다. 단계 칩 다음은 곧바로 경로 · 주 버튼이다. */}
           {/*
            * v23.71 ④ — 백업 파일이 **어디에 어떤 이름으로** 저장되고, 로그인 후 **어디서** 불러오는지
@@ -527,6 +525,10 @@ export function GuestSaveSheet({
                     'Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요 — 백업 파일로 옮겨요',
                     'Google keeps this plan as it is · Kakao starts a new account — a backup file moves it',
                   )}
+                </p>
+                {/* v23.189 ① — 1탭 안내를 Google 버튼 바로 위로 옮겼다(위 보조 안내 카드 주석 참고). */}
+                <p className="px-1 text-[12px] font-semibold leading-snug text-ink-faint" data-testid="guest-sheet-google-track">
+                  {tr('Google 로그인은 이 순서 없이 1탭이면 돼요.', 'Google sign-in skips this order — one tap.')}
                 </p>
                 {/* v23.158 ⑤ — 06a 마이 카드와 같은 G 15px·ring-brand-200·text-ink 로 맞췄다.
                     v23.187 ① — 백업 전에는 44px 보조, 백업 확인 뒤에는 48px primary.

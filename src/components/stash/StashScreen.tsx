@@ -33,7 +33,7 @@ const STASH_SOURCE_EN: Record<string, string> = {
 };
 
 /**
- * v23.188 ② — 멤버 목록에서 같은 사람이 두 번 보이던 문제 정리.
+ * v23.189 ② — 멤버 목록에서 같은 사람이 두 번 보이던 문제 정리.
  * 게스트가 보드를 만들면 서버가 [게스트이름, '나'] 로 저장해 '게스트6066, 나' 처럼 보였다.
  * 다른 이름이 이미 있으면 '나'/'Me' 자리표시는 빼고, 중복 이름도 한 번만 남긴다.
  */
@@ -490,7 +490,7 @@ export function StashScreen({
           <button
             type="button"
             onClick={() => { setBatchStart(false); setAddOpen(true); }}
-            /* v23.188 ② — 빈 보관함에서는 아래 빈 카드의 '여러 곳 한 번에 담기'가 주 버튼이라
+            /* v23.189 ② — 빈 보관함에서는 아래 빈 카드의 '여러 곳 한 번에 담기'가 주 버튼이라
                여기는 보조(흰 바탕·브랜드 테두리)로 낮춰 파란 주 버튼 2개가 경합하지 않게 한다. */
             className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11.5px] font-bold ${
               !loading && filtered.length === 0 && region === '전체'
@@ -726,7 +726,7 @@ export function StashScreen({
             </p>
             <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
               {region === '전체'
-                ? tr('위의 ‘장소 담기’에서 이름을 검색하거나 ‘지도에서 담기’로 핀을 찍으면 바로 담겨요.', 'Search a name in “Add place”, or drop a pin with “Add on map”.')
+                ? tr('목록을 붙여넣어 한 번에 담거나, 친구를 초대해 함께 모아 보세요.', 'Paste a list to add many at once, or invite friends to collect together.')
                 : tr('다른 지역을 고르거나 전체 장소를 보세요.', 'Pick another region or view all places.')}
             </p>
             {region !== '전체' && (
@@ -1140,7 +1140,7 @@ function NewBoardSheet({
       const board = await db.createBoard({
         name: name.trim(),
         // 멤버는 초대 링크로 들어온 사람이 수락할 때 채워진다(이름을 직접 입력하면 계정 없는 유령 멤버가 생기던 문제를 덮었다).
-        // v23.188 ② — 서버(createBoard)가 내 이름을 먼저 넣으므로 '나'까지 넘겨 [게스트, 나] 중복이 되지 않게 비운다.
+        // v23.189 ② — 서버(createBoard)가 내 이름을 먼저 넣으므로 '나'까지 넘겨 [게스트, 나] 중복이 되지 않게 비운다.
         members: [],
       });
       onSaved(board);

@@ -1,5 +1,5 @@
 /**
- * 공동보관함 '여러 곳 한 번에 담기' — 이름만 있는 줄의 지역·좌표 자동 보완 (v23.188 ①).
+ * 공동보관함 '여러 곳 한 번에 담기' — 이름만 있는 줄의 지역·좌표 자동 보완 (v23.189 ①).
  *
  * v23.187 라이브 결함: 도톤보리/구로몬 시장/오코노미야키 미즈노 3곳을 붙여넣어 담았더니
  * 안내('지역·카테고리는 자동으로 채워요')와 달리 전부 '기타'·'핀 0개'로 저장됐다.
@@ -240,7 +240,28 @@ function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T
  * 이름 하나를 지역·좌표가 있는 장소로 바꾼다. 못 찾으면 null.
  * 힌트(여행지)가 해외면 해외 검색을 먼저 믿는다(국내 동명 업소를 잘못 고르지 않게).
  */
+/** v23.189 ③ — 같은 이름을 다시 찾을 때(재시도·다른 보드) 무료 검색을 되풀이하지 않는다. 세션 캐시(성공만). */
+const resolveCache = new Map<string, ResolvedBatchPlace>();
+
 export async function resolveBatchPlace(
+  name: string,
+  hint?: { label: string; lat: number; lng: number } | null,
+  opts: { timeoutMs?: number; lang?: 'ko' | 'en' } = {},
+): Promise<ResolvedBatchPlace | null> {
+  const q = (name ?? '').trim();
+  if (q.length < 2) return null;
+  const cacheKey = `${opts.lang ?? 'ko'}|${hint?.label ?? ''}|${q.toLowerCase()}`;
+  const cached = resolveCache.get(cacheKey);
+  if (cached) return cached;
+  const result = await resolveBatchPlaceUncached(name, hint, opts);
+  if (result) {
+    if (resolveCache.size >= 400) resolveCache.clear();
+    resolveCache.set(cacheKey, result);
+  }
+  return result;
+}
+
+async function resolveBatchPlaceUncached(
   name: string,
   hint?: { label: string; lat: number; lng: number } | null,
   opts: { timeoutMs?: number; lang?: 'ko' | 'en' } = {},
@@ -279,7 +300,7 @@ export async function resolveBatchPlace(
       category: 'category' in r ? r.category : undefined,
       source: r.source,
     }));
-  /* v23.188 보정 — 번역(수 초~17초)을 기다리지 않고, 무료 소스의 **중간 결과**(onPartial)만으로
+  /* v23.189 보정 — 번역(수 초~17초)을 기다리지 않고, 무료 소스의 **중간 결과**(onPartial)만으로
      맞는 곳(이름 일치·영문 지명 일치)이 나오면 곧바로 채택한다(라이브 '도톤보리 & 글리코상' 누락 방지). */
   let earlyResolve: ((row: OverseasRow | null) => void) | null = null;
   const earlyPromise = new Promise<OverseasRow | null>((resolve) => {
@@ -302,7 +323,7 @@ export async function resolveBatchPlace(
   })
     .then((rows) => toOverseasRows(rows))
     .catch(() => [] as OverseasRow[]);
-  /* v23.188 보정4 — Photon 이 느리거나 막힌 환경에서도 사전 지명은 Nominatim 으로 바로 찾는다.
+  /* v23.189 보정4 — Photon 이 느리거나 막힌 환경에서도 사전 지명은 Nominatim 으로 바로 찾는다.
      예: '도톤보리 & 글리코상' → 영문 'Dotonbori' → Nominatim '도톤보리'(오사카). 맞는 결과일 때만 이긴다. */
   const latinClean = toLatinQuery(query)
     .split(/\s+/)

@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.188', BUILD_TAG);
-  ok(pkg.version === '0.8.188', pkg.version);
+  ok(BUILD_TAG === 'v23.189', BUILD_TAG);
+  ok(pkg.version === '0.8.189', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -83,11 +83,11 @@ check('③ 게스트 시트 첫 화면 액션 — 백업 저장(1단계 · prima
   ok(!/guest-sheet-backup-status/.test(g), '버튼 아래 백업 상태 줄이 남았다');
   ok(/data-testid="guest-sheet-steps"[\s\S]{0,220}?role="status"/.test(g), '단계 칩 줄이 role=status 가 아니다');
   ok(!/guest-sheet-next-step/.test(g), '지금 할 일 줄이 남았다(v23.144)');
-  /* v23.188 ① — 접힌 로그인 아코디언(fold)을 걷고 로그인 그룹을 항상 보인다. */
-  ok(!/guest-sheet-login-fold/.test(g), '접힌 로그인 아코디언(fold)이 남았다(v23.188 ①)');
+  /* v23.189 ① — 접힌 로그인 아코디언(fold)을 걷고 로그인 그룹을 항상 보인다. */
+  ok(!/guest-sheet-login-fold/.test(g), '접힌 로그인 아코디언(fold)이 남았다(v23.189 ①)');
   ok((g.match(/data-testid="guest-sheet-login-group"/g) ?? []).length === 1 && /data-testid="guest-sheet-login-group"\s*data-state="open"/.test(g), '항상 열린 로그인 그룹이 하나가 아니다');
   const openAt = g.indexOf('data-testid="guest-sheet-login-group"');
-  const openBlock = g.slice(openAt, openAt + 2600);
+  const openBlock = g.slice(openAt, openAt + 3400);
   ok(/data-testid="guest-sheet-login-note"/.test(openBlock) && /Google은 지금 일정 그대로 이어져요/.test(openBlock), '로그인 고지가 로그인 그룹에 없다');
   ok(/data-testid="guest-sheet-link-google"/.test(openBlock) && /min-h-\[48px\][^']*ring-brand-200/.test(openBlock) && /min-h-\[44px\][^']*ring-1 ring-\[#E5E8EB\]/.test(openBlock) && /data-emphasis=\{backupConfirmed \? 'primary' : 'secondary'\}/.test(openBlock) && !/className="btn-primary/.test(openBlock), '로그인 Google 버튼이 확인 전 44px 보조 / 확인 뒤 48px primary 로 갈리지 않는다');
   ok((g.match(/role="status"/g) ?? []).length >= 1, '다음 단계 띠에 role=status 가 없다(교차검증 제안)');

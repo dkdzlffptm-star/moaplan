@@ -34,7 +34,7 @@ function ok(cond: boolean, message: string) {
 const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-/* v23.188 ② — 카드 첫 줄은 1→2→3 문장을 다시 쓰지 않고 아래 번호 버튼을 가리킨다. */
+/* v23.189 ② — 카드 첫 줄은 1→2→3 문장을 다시 쓰지 않고 아래 번호 버튼을 가리킨다. */
 const GUEST_LINE_KO = '게스트 일정은 아래 순서대로 옮겨요';
 const GUEST_LINE_EN = 'Guest plans — follow the numbered steps below';
 
@@ -181,11 +181,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23125-live 경로 · _mk-v23125-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.188' && BUILD_TAG === 'v23.188', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.189' && BUILD_TAG === 'v23.189', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.188', pkg.version);
+  ok(pkg.version === '0.8.189', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

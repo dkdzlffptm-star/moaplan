@@ -1,5 +1,5 @@
 /**
- * v23.188 화면 검증 (데모 빌드 · 390×844) — 모아플랜 디자인·UI 개편 55탄.
+ * v23.189 화면 검증 (데모 빌드 · 390×844) — 모아플랜 디자인·UI 개편 55탄.
  *   ① 공동보관함 자잘한 정리 — 멤버 '게스트6066, 나' 중복 제거('게스트6066' 만) · '{who}님이 담음' 말투 ·
  *      빈 화면 주 버튼 1개(상단 '+' 장소 담기 secondary · 빈 카드 '여러 곳 붙여넣어 담기' primary) ·
  *      검색 placeholder 짧게('장소·주소 검색 (예: 성수 카페)') 잘림 0.
@@ -7,7 +7,7 @@
  *      검색 응답(Photon·Wikidata 목 픽스처)으로 3곳 모두 지역 '오사카' · '지도 위치' 칩 · 지도 카드 '핀 3개'.
  *   ③ 위치를 못 찾은 줄 — 힌트 없는 '내 보관함'에서 담으면 지역 '기타' · 핀 없음 · 푸터 '핀이 없는 장소 1곳' 안내.
  *   ④ 공유 랜딩 Google 버튼 — 'Google로 계속하기' (옛 '베타 테스터 전용' 없음).
- *   ⑤ 마이 버전 0.8.188 (v23.188) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.189 (v23.189) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23188
  */
@@ -269,8 +269,8 @@ try {
     return { name: txt(h), region: txt(c?.querySelector('span.bg-ink')), pin: /지도 위치/.test(txt(c)), map: txt(document.querySelector('[data-testid="stash-map-card"]')) };
   });
   await shot(p, '04b-stash-missed-card');
-  record("③ 위치 못 찾은 줄 — 힌트 없는 보관함 → 지역 '기타' · 핀 없음 · 푸터 '핀이 없는 장소 1곳 — 이름·지역만 담았어요' 안내",
-    /핀이 없는 장소 1곳 — 이름·지역만 담았어요\. 지도에서 추가로 핀을 찍어 보세요/.test(M?.missed ?? '') &&
+  record("③ 위치 못 찾은 줄 — 힌트 없는 보관함 → 지역 '기타' · 핀 없음 · 푸터 '핀이 없는 장소 1곳 — 이름만 담았어요'(힌트 없는 보관함) 안내",
+    /핀이 없는 장소 1곳 — 이름만 담았어요\. 지도에서 추가로 핀을 찍어 보세요/.test(M?.missed ?? '') &&
     M2.name === '세상에없는가게이름' && M2.region === '기타' && M2.pin === false && /핀 0개/.test(M2.map ?? ''),
     JSON.stringify({ M, M2 }).slice(0, 500));
 
@@ -325,5 +325,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.188 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.189 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

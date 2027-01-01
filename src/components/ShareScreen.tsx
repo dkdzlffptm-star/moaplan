@@ -283,7 +283,7 @@ export function ShareScreen({
     }
   };
 
-  /** Google 로그인 — 로그인 후 이 화면으로 돌아온다. (v23.188 ②: '베타 테스터 전용' 옛 문구 정리) */
+  /** Google 로그인 — 로그인 후 이 화면으로 돌아온다. (v23.189 ②: '베타 테스터 전용' 옛 문구 정리) */
   const signInWithGoogle = () => {
     goSignIn();
   };

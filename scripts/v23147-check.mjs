@@ -131,7 +131,7 @@ try {
     const after = await readCard();
     await shot(p, '01c-me-backup-restore-primary-390');
     record(
-      "①-c 저장 뒤(게스트 · v23.188 계약 갱신) — 게스트인 동안은 주 강조가 '백업 파일 저장'(브랜드 채움) 그대로다(1단계 완료 · 다음은 로그인) · 복원은 보조(brand-50) · data-backup-primary=save · 다운로드 moaplan-backup-YYYY-MM-DD.json · 넘침 0",
+      "①-c 저장 뒤(게스트 · v23.189 계약 갱신) — 게스트인 동안은 주 강조가 '백업 파일 저장'(브랜드 채움) 그대로다(1단계 완료 · 다음은 로그인) · 복원은 보조(brand-50) · data-backup-primary=save · 다운로드 moaplan-backup-YYYY-MM-DD.json · 넘침 0",
       Boolean(dl) && /^moaplan-backup-\d{4}-\d{2}-\d{2}\.json$/.test(dl ? dl.suggestedFilename() : '') && after.primary === 'save' && after.exp?.bg === 'rgb(23, 95, 214)' && after.res?.bg === 'rgb(238, 245, 255)' && after.scrollW <= 390,
       `download=${dl ? dl.suggestedFilename() : 'none'} · primary=${after.primary} · 저장 bg=${after.exp?.bg} · 복원 bg=${after.res?.bg} · scrollW=${after.scrollW}`,
     );

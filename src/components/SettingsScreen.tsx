@@ -975,28 +975,7 @@ export function SettingsScreen({
               </button>
               {dataMode === 'supabase' ? (
                 <>
-                  <button
-                    type="button"
-                    disabled={linking}
-                    onClick={() => void linkGoogle()}
-                    className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[13px] font-bold text-ink ring-1 ring-brand-200 active:bg-[#F7F8FA] disabled:cursor-not-allowed disabled:opacity-60"
-                    data-testid="me-backup-login"
-                    data-step="2"
-                    data-google-1tap="1"
-                    aria-label={tr('Google로 로그인 — 백업 없이 1탭, 지금 일정 그대로 이어져요', 'Sign in with Google — one tap, no backup, keeps this plan as it is')}
-                  >
-                    {/* v23.187 ② — Google 은 1→2→3 백업 순서 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
-                        번호 배지 '2' 대신 '1탭' 알약으로 바꿔 카카오(새 계정 · [2])와 흐름을 가른다. */}
-                    <GoogleGIcon size={15} />
-                    {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
-                    <span
-                      className="ml-0.5 flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1.5 text-[11px] font-black leading-none text-brand ring-1 ring-brand-200"
-                      data-testid="me-backup-google-1tap"
-                      aria-hidden="true"
-                    >
-                      {tr('1탭', '1 tap')}
-                    </span>
-                  </button>
+
                   {/*
                    * v23.156 ① — Google·카카오 두 선택지를 대칭으로 정돈(디자인·UI 개편 24탄 · Gemini).
                    * 카카오 버튼의 로그인 화살표(LogIn)를 공식 스타일 말풍선 SVG(KakaoBubbleIcon)로 바꾸고,
@@ -1016,9 +995,7 @@ export function SettingsScreen({
                             줄바꿈은 가운뎃점 뒤에서만 일어나 '또는 · Google은 지금 일정 그대로 이어져요 ·' / '카카오는 새 계정이에요'.
                             화면에 읽히는 문장은 전과 같다(조각 사이 ' · '). */}
                         <span className="min-w-0 break-keep text-center">
-                          {tr('또는 · Google은 지금 일정 그대로 이어져요', 'or · Google keeps your plans here')}{' '}
-                          <span aria-hidden="true" className="text-ink-faint">·</span>{' '}
-                          <span className="whitespace-nowrap">{tr('카카오는 새 계정이에요', 'Kakao starts a new account')}</span>
+                          {tr('또는 · 카카오는 새 계정이에요', 'or · Kakao starts a new account')}
                         </span>
                         <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
                       </p>
@@ -1090,6 +1067,44 @@ export function SettingsScreen({
                 <Upload size={15} aria-hidden="true" />
                 {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
               </button>
+              {dataMode === 'supabase' && (
+                <>
+                  {/* v23.189 ② — Google 은 1→2→3 번호 흐름 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
+                      번호 버튼 [1]→[2]→[3] 사이에 끼어 흐름을 가로지르던 것을 아래 '또는' 칸으로 분리했다(Gemini). */}
+                  <p
+                    className="flex items-center justify-center gap-1.5 pt-0.5 text-[12px] font-semibold leading-tight text-ink-soft"
+                    data-testid="me-backup-google-alt"
+                  >
+                    <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
+                    <span className="min-w-0 break-keep text-center">
+                      {tr('또는 · Google은 지금 일정 그대로 이어져요', 'or · Google keeps your plans here')}{' '}
+                      <span className="whitespace-nowrap">{tr('— 백업 없이 1탭', 'one tap, no backup')}</span>
+                    </span>
+                    <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
+                  </p>
+                  <button
+                    type="button"
+                    disabled={linking}
+                    onClick={() => void linkGoogle()}
+                    className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[13px] font-bold text-ink ring-1 ring-brand-200 active:bg-[#F7F8FA] disabled:cursor-not-allowed disabled:opacity-60"
+                    data-testid="me-backup-login"
+                    data-google-1tap="1"
+                    aria-label={tr('Google로 로그인 — 백업 없이 1탭, 지금 일정 그대로 이어져요', 'Sign in with Google — one tap, no backup, keeps this plan as it is')}
+                  >
+                    {/* v23.187 ② — Google 은 1→2→3 백업 순서 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
+                        번호 배지 '2' 대신 '1탭' 알약으로 바꿔 카카오(새 계정 · [2])와 흐름을 가른다. */}
+                    <GoogleGIcon size={15} />
+                    {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                    <span
+                      className="ml-0.5 flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1.5 text-[11px] font-black leading-none text-brand ring-1 ring-brand-200"
+                      data-testid="me-backup-google-1tap"
+                      aria-hidden="true"
+                    >
+                      {tr('1탭', '1 tap')}
+                    </span>
+                  </button>
+                </>
+              )}
             </div>
           ) : (
             <div className="mt-2.5 grid grid-cols-2 gap-2" data-backup-primary={backupSavePrimary ? 'save' : 'restore'}>
