@@ -1853,3 +1853,19 @@
 | 배포 | 소스 `2a11db3` → main Vercel `assets/index-Chpv2-X6.js` · gh-pages `assets/index-CXlRRYJg.js` · 둘 다 **0.8.191 (v23.191)** · SW `moaplan-v23.191` |
 | 다음 후보 | v23.192: ① ev5 상단 토스트가 [내 일정 장소 가져오기] 버튼 덮는 겹침 해소(top-2 안전 위치·인라인 알림 띠) ② 06a 불릿↔구분선 여백·17 행말 '·' 제거 ③ 배너 펼침 [3] 아래 불릿 탭바 걸침·ev5 2·3번 카드 제목 잘림 확인 ④ 05 마침표 통일·칩 카카오 범위·06a 파란 부제 범위·leg-selected 컷 복귀 ⑤ 구조 병목(OSM 폴백·OAuth 복원 실증·실결제) |
 | 산출물 | `qa-results/external_ai_evaluation_v23191.md` · `v23191-live-1x/`·`v23191-live-1x-jpg/`(20장+ev1~ev5) · `.v23191_eval_prompt_text.md/.pdf` · `.v23191_eval_gemini.md`·`_gpt6luna.md`·`_haiku55.md` · `_v23191_*.log` · `round19b9-c1~4.json` · `a10-r31b3-c1/c2.json` · `scripts/v23191-*` |
+
+
+## v23.192 (0.8.192) — 디자인·UI 개편 59탄 · ev5 토스트 겹침 → 인라인 알림 띠 · 06a 불릿↔구분선 8px · 17 행말 '·' 제거 · 05 마침표·범위 · 2027-01-02 00:11
+
+| 항목 | 내용 |
+|---|---|
+| 회차 | 2027-01-02 00:11 KST 정기 회차(디자인·UI 개편 59탄 v23.192 · 무료·웹 · 목표 9.5) |
+| 변경 | ① **ev5 상단 토스트 겹침 해소(Gemini 높음→해소)** — `StashAddSheet.tsx` 일괄 저장 결과를 `onBatchSaved(text)` 로 넘기고(토스트는 폴백) `StashScreen.tsx` `<main>` 첫 자식에 인라인 알림 띠(`stash-save-notice` · role=status · data-placement=inline · × 닫기 · 3.6초 · 시트 닫을 때 재표시). 라이브 390: 띠 288~330 · [내 일정 장소 가져오기] 105~141 온전 · 지도 카드 top 288→340 · 교차 0 · 떠 있는 토스트 0. ② **06a 복원 불릿↔Google 구분선 여백(중간→해소)** — ul `space-y-0`·`leading-[16px]`·`pt-0.5`, 구분선 `!mt-2`: 불릿 638~689(16px×3) · 구분선 697~709(4→8px) · Google 713~757 · 카드 bottom 772 ≤ 탭바 777. ③ **17 알약 행말 '·' 제거(중간→해소)** — '아래 '백업·복원'에서 — 카카오는 1→2→3' / 'Google은 백업 없이 1탭'(h46). ④ **05 마침표 통일·범위 + 06a 파란 부제(낮음→해소)** — 트랙 두 줄 마침표 제거 · 칩 직하 `guest-sheet-steps-scope` '카카오·새 계정으로 옮길 때의 순서예요'(12px · 시트 h 480→498) · 06a 부제 '게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요'. ⑤ 구계약 갱신(버전 330파일·단위 32종·v23192 스크립트). |
+| 검증 | typecheck 0 · 단위 회귀 **158/158** · v23192 unit **5/5** · check **7/7** · 화면 회귀(v23171~174·179~192) **18/18** · verify:ui **42/0** · verify:qa **49/0** · verify:pages **44/0** · verify:directions **26/26** · directions:live **17/17**(게스트 204) · verify:invite **47/47** · 라이브 **49/49**(게스트 정리 204) · verify:accounts --sweep **7/7 · 보호 외 0**(잔존 게스트 6개 삭제) |
+| 마스터 풀 | 단위 **19라운드 10차 1,900/1,900**(seed 0x19aa · 1~9차 제외 · 475×4 · 실패 0 → 명목 누적 **19,000/22,437** · 고유 18,727) · A10 **31라운드 4차 180/180**(seed 0x31a4 · 91+89 · 158s+144s → **720/1,004**) |
+| 3자 평가 | **공식 가중 미산출(정직)** — 브라우저 `energy_exhausted`(usage credits are used up)로 전용 Gemini 채팅 `2980c711818b722b`·duck.ai 접속 불가 → Gemini Pro·GPT-6 Luna·Haiku 5.5 미실시(직전 유효 공식 가중 v23.191 7.22 유지). 대체 **Gemini API(무료 키 · 24장 JPEG 단일 요청)**: `gemini-3.8-flash` **7.3**(7.5/7.8/7.6/7.4/6.1 · ①상 ②중상 ③중 ④중상) · `gemini-3.5-flash-lite` **7.5**(8.2/8.0/7.8/7.2/6.8 · ①상 ②중상 ③중상 ④중). 메타는 manifest(20/20 · missingReq 0)와 라이브 실측 로그로 자동 대조. 조건 달라 직전 8.3과 직접 비교 안 함. |
+| 잔존 지적 | (중간) 배너 펼침 시 [3] 아래 첫 불릿 탭바 경계 · ev4 2·3번 카드 제목 잘림(추정) · 360px 06a 구분선 2줄 접힘(카드가 탭바 아래 26px · 기존) · (낮음) 16 제목 우측 여백 · 18 '위 표' 어미 · 19 밤 알약 우측 여백 · 03-map-leg-selected 컷 복귀 · 구조 병목(OSM 폴백·실결제·게스트 자동 동기화·실시간 협업 검증) |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** — `verify:accounts --sweep` |
+| 배포 | 소스 `dfc17bf` → main Vercel `assets/index-Cp5TIRMj.js` · gh-pages `assets/index-DIECJ3GU.js` · 둘 다 **0.8.192 (v23.192)** · SW `moaplan-v23.192` |
+| 다음 후보 | v23.193: ① 브라우저 크레딧 회복 시 3자 평가 재개(같은 자산으로 duck.ai·전용 채팅 보완) ② 배너 펼침 불릿 탭바 경계 · 360px 06a 구분선 접힘 ③ 16·18·19 잔여 문구·여백 + 03-map-leg-selected 컷 복귀 ④ 구조 병목(OSM 폴백 해외 정보·실서버 OAuth 복원 실증·실결제) |
+| 산출물 | `qa-results/external_ai_evaluation_v23192.md` · `v23192-live-1x/`·`v23192-live-1x-jpg/`(20장+ev1~ev4) · `.v23192_eval_prompt_text.md/.pdf` · `.v23192_eval_gemini.md`·`_gemini_api.md`·`_gemini_lite.md` · `_v23192_*.log` · `round19b10-c1~4.json` · `a10-r31b4-c1/c2.json` · `scripts/v23192-*` |
