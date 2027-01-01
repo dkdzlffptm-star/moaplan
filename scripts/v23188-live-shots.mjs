@@ -820,15 +820,20 @@ try {
         const L2 = await p2.evaluate(() => {
           const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right) }; };
           const attr = document.querySelector('.leaflet-control-attribution');
+          const gm = document.querySelector('.gm-style');
+          const gattr = gm ? { text: 'Google', bottom: Math.round(gm.getBoundingClientRect().bottom) } : null;
           const bar = document.querySelector('div.fixed.inset-x-0.bottom-0');
           const cta = [...document.querySelectorAll('button')].find((b) => /닉네임으로 바로 참여|로 참여|시작하기/.test(b.innerText ?? ''));
-          return { attr: r(attr), attrText: (attr?.innerText ?? '').replace(/\s+/g, ' ').trim(), bar: r(bar), cta: r(cta), ctaText: (cta?.innerText ?? '').replace(/\s+/g, ' ').trim(), scrollY: Math.round(window.scrollY), docH: document.documentElement.scrollHeight, vh: window.innerHeight, scrollW: document.documentElement.scrollWidth };
+          return { provider: gm ? 'google' : (attr ? 'osm' : 'none'), attr: r(attr), attrText: (attr?.innerText ?? '').replace(/\s+/g, ' ').trim(), gattr, bar: r(bar), cta: r(cta), ctaText: (cta?.innerText ?? '').replace(/\s+/g, ' ').trim(), scrollY: Math.round(window.scrollY), docH: document.documentElement.scrollHeight, vh: window.innerHeight, scrollW: document.documentElement.scrollWidth };
         });
         await p2.screenshot({ path: path.join(SRC, '12b-share-landing-bottom.png') });
         shots.push('12b-share-landing-bottom');
         const gap2 = L2.attr && L2.bar ? L2.bar.top - L2.attr.bottom : null;
-        rec(`⑪-g 공유 랜딩 스크롤 하단 — OSM 출처('${L2.attrText}') bottom ${L2.attr?.bottom} ↔ 고정 CTA 바 top ${L2.bar?.top} → 교차 0 · 여유 ${gap2}px · CTA '${L2.ctaText}' · 넘침 ${L2.scrollW}`,
-          Boolean(L2.attr) && Boolean(L2.bar) && /Leaflet \| © OpenStreetMap/.test(L2.attrText ?? '') && gap2 !== null && gap2 > 0 && L2.attr.right <= 390 && L2.scrollW <= 390, JSON.stringify({ ...L2, gap: gap2 }));
+        const attrOk = L2.provider === 'osm'
+          ? (/Leaflet \| © OpenStreetMap/.test(L2.attrText ?? '') && gap2 !== null && gap2 > 0 && L2.attr.right <= 390)
+          : (L2.provider === 'google' && L2.gattr && L2.bar && L2.gattr.bottom < L2.bar.top);
+        rec(`⑪-g 공유 랜딩 스크롤 하단 — 지도 ${L2.provider === 'osm' ? `OSM 출처('${L2.attrText}') bottom ${L2.attr?.bottom}` : `Google 지도 bottom ${L2.gattr?.bottom}`} ↔ 고정 CTA 바 top ${L2.bar?.top} → 교차 0 · 여유 ${L2.provider === 'osm' ? gap2 : (L2.bar && L2.gattr ? L2.bar.top - L2.gattr.bottom : null)}px · CTA '${L2.ctaText}' · 넘침 ${L2.scrollW}`,
+          attrOk && L2.scrollW <= 390, JSON.stringify({ ...L2, gap: gap2 }));
         rec(`⑩-c 공유 링크 랜딩 순서 — 첫 장소 카드 '${L.first?.text}' top ${L.first?.top} < 지도 top ${L.mapTop} · 첫 화면(vh ${L.vh}) 안 · Day 탭 '${L.dayTab}' · 참여 CTA '${L.accept}' · 넘침 ${L.scrollW}`,
           Boolean(L.dayTab) && L.cardsBefore === true && (L.first?.top ?? 9999) < (L.vh ?? 844) && L.accept === '닉네임으로 바로 참여' && L.scrollW <= 390, JSON.stringify(L));
         rec(`⑪-h 공유 랜딩 Google 버튼 — '${L.google}' · 옛 '베타 테스터' ${L.beta}`,

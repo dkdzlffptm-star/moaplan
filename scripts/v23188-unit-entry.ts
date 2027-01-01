@@ -96,6 +96,7 @@ check('② 지역 이름 — regionForBatchPlace(한글 주소 그대로 · 영�
   ok(regionForBatchPlace('Chūō Ward, Osaka, Osaka Prefecture, Japan', 34.6686, 135.4989, { lang: 'en' }) === 'Osaka', 'EN 지역 표기');
   const byCoords = regionForBatchPlace('Kuromon Market', 34.6653, 135.507);
   ok(byCoords === '오사카', `좌표만으로 지역 ${byCoords}`);
+  ok(regionForBatchPlace('도톤보리, Dotonbori 1, Chūō Ward, 오사카시, 오사카부, 일본', 34.6687, 135.499) === '오사카', `한글 섞인 해외 주소(오사카시) ${regionForBatchPlace('도톤보리, Dotonbori 1, Chūō Ward, 오사카시, 오사카부, 일본', 34.6687, 135.499)}`);
   ok(regionForBatchPlace('', null, null, { hintLabel: '오사카' }) === '오사카', '힌트 폴백');
   ok(regionForBatchPlace('', null, null) === '기타', '아무 정보 없으면 기타');
   const near = nearestDestinationCity(34.6686, 135.4989);

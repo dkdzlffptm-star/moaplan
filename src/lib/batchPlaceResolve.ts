@@ -14,7 +14,7 @@
  */
 import { localizePlace, searchPlaces } from '../data/places';
 import { DESTINATIONS, type TripDestination } from '../data/destinations';
-import { searchKakaoContextual } from './geocode';
+import { searchKakaoContextual, searchOsm } from './geocode';
 import { searchOverseasPlaces } from './overseasSearch';
 import { toLatinQuery } from './photon';
 import { regionFromAddress } from './region';
@@ -160,7 +160,7 @@ export function regionForBatchPlace(
   /* 국내 주소만 기존 규칙(시/도+구) — 'Kuromon Market · 오사카의 시장' 처럼
      설명에 한글이 섞인 해외 주소를 국내로 오인하지 않게 첫 토큰이 행정구역 꼴일 때만. */
   const metroFirst = new Set(['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '제주']);
-  if (first && /[가-힣]/.test(first) && (metroFirst.has(first) || /(특별시|광역시|특별자치시|특별자치도|도|시|구|군|동|읍|면|리|가)$/.test(first))) {
+  if (first && /[가-힣]/.test(first) && (metroFirst.has(first) || /(특별시|광역시|특별자치시|특별자치도|도|시|구|군)$/.test(first))) {
     const dom = regionFromAddress(addr);
     if (dom && dom !== '기타') return dom;
   }
@@ -302,9 +302,28 @@ export async function resolveBatchPlace(
   })
     .then((rows) => toOverseasRows(rows))
     .catch(() => [] as OverseasRow[]);
+  /* v23.188 보정4 — Photon 이 느리거나 막힌 환경에서도 사전 지명은 Nominatim 으로 바로 찾는다.
+     예: '도톤보리 & 글리코상' → 영문 'Dotonbori' → Nominatim '도톤보리'(오사카). 맞는 결과일 때만 이긴다. */
+  const latinClean = toLatinQuery(query)
+    .split(/\s+/)
+    .map((t) => t.replace(/[^A-Za-z0-9]/g, ''))
+    .filter((t) => t.length >= 3 && !GENERIC_LATIN.has(t.toLowerCase()))
+    .join(' ')
+    .trim();
+  const directHitPromise = new Promise<OverseasRow[]>((resolve) => {
+    if (!latinClean || /[가-힣]/.test(latinClean)) return;
+    void searchOsm(latinClean, hintCenter ?? undefined)
+      .then((rows) => {
+        const mapped: OverseasRow[] = rows.map((r) => ({ name: r.name, address: r.address, lat: r.lat, lng: r.lng, source: 'osm' }));
+        const hit = pickBatchMatch(query, mapped, hintCenter) ?? pickBatchLatinMatch(query, mapped, hintCenter);
+        if (hit) resolve([hit]);
+      })
+      .catch(() => undefined);
+  });
   const overseasPromise: Promise<OverseasRow[]> = withTimeout(
     Promise.race([
       earlyPromise.then((row) => (row ? [row] : fullOverseasPromise)),
+      directHitPromise,
       fullOverseasPromise,
     ]).then((rows) => rows ?? []),
     left(),
