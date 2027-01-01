@@ -3445,7 +3445,7 @@ export function PlanScreen({
                   <span className="min-w-0 flex-1">
                     {guestBackupAt
                       ? tr('1 백업 파일 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요', '1 backup file saved · sign in, then restore from My page')
-                      : tr('이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원', 'Saved on this device only · 1 save a backup file → 2 sign in → 3 restore before sharing')}
+                      : tr('이 기기에만 자동 저장돼요 · Google 연결하면 그대로 이어져요', 'Saved on this device only · connect Google to keep it as is')}
                   </span>
                 </p>
                 <button

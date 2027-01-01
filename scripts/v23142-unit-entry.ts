@@ -140,7 +140,7 @@ check('④ 게스트 전환 안내 점검 — 기존 장치(5곳 + 마이·홈·
   const sheet = code('src/components/GuestSaveSheet.tsx');
   ok(/자동으로 옮겨지지 않아요|이 계정으로 자동으로 옮겨지지 않아요|새 계정/.test(sheet), '저장 시트의 자동 이관 아님 안내가 사라졌다');
   const ps = code('src/components/plan/PlanScreen.tsx');
-  ok(/이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원/.test(ps), '일정 화면 게스트 저장 띠가 없다');
+  ok(/이 기기에만 자동 저장돼요 · Google 연결하면 그대로 이어져요/.test(ps), '일정 화면 게스트 저장 띠가 없다');
   return 'home-flow-guide · home-guest-import · login-guest-backup-note · GuestRestorePrompt · 06b(me-guest-restore-hint·me-backup-guest-line·guest-warn-login-note) · guest-logout-guard · GuestSaveSheet · PlanScreen 게스트 띠 — 모든 전환 순간에 이미 1곳씩만 보임 → 보강 없음(기록)';
 });
 
@@ -152,8 +152,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.184$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.184', pkg.version);
+  ok(/^v23\.185$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.185', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23142:unit') && scripts.includes('verify:v23142') && scripts.includes('v23142-live-shots'), 'v23142 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23142:unit'].includes('v23142-unit-entry.ts'), 'unit 엔트리가 다르다');

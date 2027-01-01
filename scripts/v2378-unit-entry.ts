@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
-  ok(pkg.version === '0.8.184', pkg.version);
+  ok(BUILD_TAG === 'v23.185', BUILD_TAG);
+  ok(pkg.version === '0.8.185', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -99,10 +99,10 @@ check('④ 게스트 시트 — 백업 완료 뒤 2단계(Google) 주 버튼(btn
   const googleBtn = g.slice(g.lastIndexOf('<button', googleAt), g.indexOf('</button>', googleAt));
   ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-box bg-white py-2\.5 text-\[13px\] font-bold text-ink-soft ring-1 ring-\[#E5E8EB\][^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn), '백업 버튼이 완료 시 보조(흰 테두리)로 물러나지 않는다');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(backupBtn), '백업 버튼 data-emphasis 가 없다');
-  /* v23.184 ① — 로그인 그룹 항상 표시: 백업 확인 전 44px 흰 테두리 보조 → 확인 뒤 48px primary(ring-brand-200). */
-  ok(/min-h-\[48px\][^']*ring-1 ring-brand-200/.test(googleBtn) && /min-h-\[44px\][^']*ring-1 ring-\[#E5E8EB\]/.test(googleBtn) && !/btn-primary/.test(googleBtn), 'Google 버튼이 완료 시 48px primary(ring-brand-200) · 전 44px 보조로 갈리지 않는다(v23.184 ①)');
+  /* v23.185 ① — 로그인 그룹 항상 표시: 백업 확인 전 44px 흰 테두리 보조 → 확인 뒤 48px primary(ring-brand-200). */
+  ok(/min-h-\[48px\][^']*ring-1 ring-brand-200/.test(googleBtn) && /min-h-\[44px\][^']*ring-1 ring-brand-200/.test(googleBtn) && !/btn-primary/.test(googleBtn), 'Google 버튼이 완료 시 48px primary(ring-brand-200) · 전 44px 보조로 갈리지 않는다(v23.185 ①)');
   ok(/data-emphasis=\{backupConfirmed \? 'primary' : 'secondary'\}/.test(googleBtn), 'Google 버튼 data-emphasis 전환이 없다');
-  ok(!/guest-sheet-login-fold/.test(g), '접힌 로그인 아코디언(fold)이 남았다(v23.184 ①)');
+  ok(!/guest-sheet-login-fold/.test(g), '접힌 로그인 아코디언(fold)이 남았다(v23.185 ①)');
   ok(!/outline outline-2 outline-brand/.test(g), '옛 outline 강조가 남았다');
   ok(/Google로 로그인/.test(g), '2단계 Google 버튼 라벨이 사라졌다');
     ok(/backupConfirmed \? tr\('백업 파일 다시 저장', 'Save the backup again'\)/.test(g), '완료 후 다시 저장 문구가 없다');

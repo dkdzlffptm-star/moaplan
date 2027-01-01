@@ -4,7 +4,7 @@
  *      · 내 일정을 만들면 **내 일정이 최고 히어로**(ex-own-hero · 예시 배지 0 · 성수동 아님)이고
  *      예시(히어로 포함)는 모두 AI 코스 아래 접힘('예시 일정 3개 더 보기' · 예시 카드 0) · 펼치면 3장 복귀
  *   ② 공유 시트 게스트 이전 안내 — 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장
- *      '이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원' · 중복 자동 저장 줄 0
+ *      '이 기기에만 자동 저장돼요 · Google 연결하면 그대로 이어져요' · 중복 자동 저장 줄 0
  *      · '백업·복원 안내'(32px) → GuestSaveSheet · 390/360
  *   ③ 카톡 요약 미리보기 잘림 해소 — summary-preview max-height none · overflow non-scroll · scrollHeight ≤ clientHeight
  *      · paddingBottom ≥ 12px · 복사 버튼이 미리보기 아래 6px 이상 · 390/360
@@ -236,8 +236,8 @@ try {
     });
     const share = await readShare();
     record(
-      "②-1 390px — 공유 시트 게스트 안내 통합: 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장 '이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원' + 32px '백업·복원 안내' · 중복 자동 저장 줄 0",
-      Boolean(share.transfer && share.reopen && share.note) && share.noteInside === true && share.noteCount === 1 && /^이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원$/.test(share.note?.text ?? '') && share.reopen?.text === '백업·복원 안내' && (share.reopen?.h ?? 0) >= 32 && share.oldLine === false && share.note?.fs === 12 && share.note?.color === 'rgb(122, 90, 18)' && share.scrollW <= 390,
+      "②-1 390px — 공유 시트 게스트 안내 통합: 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장 '이 기기에만 자동 저장돼요 · Google 연결하면 그대로 이어져요' + 32px '백업·복원 안내' · 중복 자동 저장 줄 0",
+      Boolean(share.transfer && share.reopen && share.note) && share.noteInside === true && share.noteCount === 1 && /^이 기기에만 자동 저장돼요 · Google 연결하면 그대로 이어져요$/.test(share.note?.text ?? '') && share.reopen?.text === '백업·복원 안내' && (share.reopen?.h ?? 0) >= 32 && share.oldLine === false && share.note?.fs === 12 && share.note?.color === 'rgb(122, 90, 18)' && share.scrollW <= 390,
       share.transfer ? `transfer "${share.transfer.text}" · note "${share.note?.text}" inside=${share.noteInside} count=${share.noteCount} fs=${share.note?.fs} ${share.note?.color} · reopen ${share.reopen?.h}px · oldLine=${share.oldLine} · scrollW=${share.scrollW}` : '공유 게스트 안내 없음',
     );
     await shot(p, '09-share-guest-transfer-390');
@@ -1206,9 +1206,9 @@ try {
         P.note?.text .startsWith('누르면 바로 켜져요') && !/출시 후/.test(P.note?.text ?? '') && (P.note?.h ?? 99) <= 24 && P.note?.fs === 12.5 &&
         P.countLaunchOne === 1 && P.hasDupNote === false &&
         P.chip?.text === '실결제·자동 전환 없음' && (P.chip?.top ?? -1) >= (P.cta?.bottom ?? 9999) - 1 && (P.chip?.top ?? 9999) - (P.cta?.bottom ?? 0) <= 40 && /* v23.126 ② — CTA 바로 아래 '실제 결제 없음 — 30일 뒤 …' 한 줄(+17px)이 칩 위에 들어가 24→40 */
-        P.cells.length === 2 && /* v23.184 ③ 계약 갱신 — 포토북 칸도 다른 칸과 같은 두 줄 칸(라벨 위/값 아래 · 1열과 같은 왼끝·오른끝 · 가운데 정렬 아님). */ P.cells[0].text === '포토북 사진 담기' && P.cells[1].text === '30장 → 무제한' && P.lastBox?.h === 23 && P.lastBox?.radius === 0 && P.lastBox?.bg === 'rgba(0, 0, 0, 0)' && P.lastBox?.w > (P.col[0]?.w ?? 0) &&
+        P.cells.length === 2 && /* v23.185 ③ 계약 갱신 — 포토북 칸도 다른 칸과 같은 두 줄 칸(라벨 위/값 아래 · 1열과 같은 왼끝·오른끝 · 가운데 정렬 아님). */ P.cells[0].text === '포토북 사진 담기' && P.cells[1].text === '30장 → 무제한' && P.lastBox?.h === 23 && P.lastBox?.radius === 0 && P.lastBox?.bg === 'rgba(0, 0, 0, 0)' && P.lastBox?.w > (P.col[0]?.w ?? 0) &&
         P.lastText === '포토북 사진 담기 30장 → 무제한' && P.inner.length === 3 && P.inner[0].t === '포토북 사진 담기' && P.inner[1].t === '30장 →' && P.inner[2].t === '무제한' &&
-        /* v23.184 ② — 5째 칸 가운데 정렬: 라벨·값 묶음이 전폭 행 가운데(좌우 빈 칸 대칭)이고 값 끝이 오른끝에 붙지 않는다. */ (P.inner[1].left ?? 0) > (P.inner[0].right ?? 0) && Math.abs(((P.cells[0]?.left ?? 0) - (P.lastBox?.left ?? 0)) - ((P.lastBox?.right ?? 0) - (P.cells[1]?.right ?? 0))) <= 3 && (P.cells[0]?.left ?? 0) - (P.lastBox?.left ?? 0) >= 20 &&
+        /* v23.185 ② — 5째 칸 가운데 정렬: 라벨·값 묶음이 전폭 행 가운데(좌우 빈 칸 대칭)이고 값 끝이 오른끝에 붙지 않는다. */ (P.inner[1].left ?? 0) > (P.inner[0].right ?? 0) && Math.abs(((P.cells[0]?.left ?? 0) - (P.lastBox?.left ?? 0)) - ((P.lastBox?.right ?? 0) - (P.cells[1]?.right ?? 0))) <= 3 && (P.cells[0]?.left ?? 0) - (P.lastBox?.left ?? 0) >= 20 &&
         (P.scrollW ?? 999) <= w;
       record(
         (w === 390 ? '㉑-1 390px' : '㉑-2 360px') + " — 05b 페이월 중복 고지 축약: 상단 기준 줄(베타 무료 / 출시 후 1명 결제)만 출시 후 조건 · CTA 옆 고지 '누르면 바로 켜져요' 한 줄(중복 0 · 칩 '실결제 없음' 버튼 바로 아래) · 포토북 행 한 칸(24px) 가운데 정렬 한 줄 · 넘침 0",

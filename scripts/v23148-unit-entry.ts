@@ -74,7 +74,7 @@ check('② 상세 화면 상단 여백 다이어트 — 헤더 101px 유지(토�
   const ps = code('src/components/plan/PlanScreen.tsx');
   ok(/<header className="safe-top sticky top-0 z-\[600\] border-b border-\[#EEF1F5\]\/70 bg-surface\/95 px-2 pb-2 backdrop-blur-md\"(?: data-testid=\"plan-header\")?>/.test(ps), '헤더 pb-2(기존 높이)가 아니다 — 상단 토스트 자리 계약');
   ok(/<div className="flex items-center gap-1 px-4 pb-0\.5 pt-1\.5">/.test(ps), 'Day 탭 줄 여백이 다르다');
-  ok(/<main className="flex-1 px-4 pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+64px\)\] pt-1">/.test(ps), '본문 pt-1·pb 64px(v23.184 ①) 이 아니다');
+  ok(/<main className="flex-1 px-4 pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+64px\)\] pt-1">/.test(ps), '본문 pt-1·pb 64px(v23.185 ①) 이 아니다');
   ok(/flex min-h-\[44px\] shrink-0 snap-start flex-col items-center justify-center rounded-box border px-2/.test(ps), 'Day 탭 44px 터치 높이가 바뀌었다');
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/<div className="rounded-box border border-hairline bg-white px-3 py-1\.5" data-testid="timeline-summary">/.test(tl), '요약 카드 py-1.5 가 아니다');
@@ -113,7 +113,7 @@ check("④ 게스트 데이터 경고 일관성 점검 — 홈 칩('이 기기�
   ok(/data-testid="guest-first-save-strip"/.test(ps) && ps.includes("tr('이 기기에만 있어요', 'On this device only')"), '일정 상단 게스트 띠가 없다');
   ok(/data-testid="guest-warn-next"/.test(ss) && ss.includes("1 백업 파일 저장 → 2 로그인(Google 유지 · 카카오 새 계정) → 3 복원"), '마이 게스트 전환 안내(배너 버튼)가 없다');
   ok(ls.includes("'게스트 일정은 계정으로 안 넘어가요 — 백업 파일 저장 → 로그인 → 마이에서 복원'"), '로그인 화면 게스트 안내가 없다');
-  ok(/data-testid="share-guest-transfer"/.test(ps) && ps.includes("'이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원'"), '공유 시트 게스트 안내가 없다');
+  ok(/data-testid="share-guest-transfer"/.test(ps) && ps.includes("'이 기기에만 자동 저장돼요 · Google 연결하면 그대로 이어져요'"), '공유 시트 게스트 안내가 없다');
   return "7곳(홈 칩·홈 백업 띠·일정 띠·마이 경고 카드·로그인 직전 한 줄·로그인 화면·공유 시트) 모두 '이 기기에만' + '백업 파일 저장 → 로그인 → 복원' 순서로 일관 — 누락 0";
 });
 
@@ -125,8 +125,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.148 (v23.148) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
-  ok(pkg.version === '0.8.184', pkg.version);
+  ok(BUILD_TAG === 'v23.185', BUILD_TAG);
+  ok(pkg.version === '0.8.185', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23148:unit') && scripts.includes('verify:v23148') && scripts.includes('v23148-live-shots'), 'v23148 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23148:unit'].includes('v23148-unit-entry.ts'), 'unit 엔트리가 다르다');

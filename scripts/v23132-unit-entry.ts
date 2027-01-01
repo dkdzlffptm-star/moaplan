@@ -89,7 +89,7 @@ check("③ 기각 3건 근거 코드 확인 — '상태만' 첫 탭 토스트(mo
   const gs = code('src/components/GuestSaveSheet.tsx');
   const ls = code('src/components/LoginScreen.tsx');
   ok(hs.includes("tr('이 기기에만 저장', 'This device only')"), '홈 게스트 저장 칩이 없다');
-  ok(gs.includes('guest-sheet-login-note') && gs.includes('로그인해도 이 일정은 계정으로 안 넘어가요'), '게스트 시트 자동 이관 아님 안내가 없다');
+  ok(gs.includes('guest-sheet-login-note') && gs.includes('Google은 지금 일정 그대로 이어져요'), '게스트 시트 자동 이관 아님 안내가 없다');
   ok(ls.includes('login-guest-backup-note'), '로그인 화면 게스트 백업 3단계 안내가 없다');
   return '상태만 첫 토스트(기존) · 예시 2장 펼침+pb 150(v23.131 계약) · 게스트 데이터 안내 3곳(기존) → 중복/충돌로 기각';
 });
@@ -116,11 +116,11 @@ check('④ v23.132 라이브·1x 등록 — v23132-live 경로 · _mk-v23132-1x 
 check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.184' && BUILD_TAG === 'v23.184', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.185' && BUILD_TAG === 'v23.185', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.184', pkg.version);
+  ok(pkg.version === '0.8.185', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

@@ -1,10 +1,10 @@
 /**
- * v23.184 단위 검증 — 디자인·UI 개편 24탄 (무료·웹 범위).
+ * v23.185 단위 검증 — 디자인·UI 개편 24탄 (무료·웹 범위).
  *   ① 06a 카카오 공식 말풍선 SVG(KakaoBubbleIcon) + Google·카카오 선택지 대칭 정리('또는 · Google은 기존 계정, 카카오는 새 계정이에요' 구분선 · 버튼 라벨 통일) + 데모 안내 중복 숫자 정리
  *   ② 05h 슬림 띠 '현재' 표기(travelbar-weather-now · 예보 범위 밖 출발일) + 지도 좌상단 해외 안내 칩 Plane → Globe2(lucide-earth)
  *   ③ 05 접힘 페이월 '↻ 패스 복원' 옆 '(정식 결제 후)' 힌트(pro-restore-hint · 11px)
  *   ④ 05-guest-save-sheet 번호 배지 다이어트 — 버튼 배지 제거·경로 줄 1/2·2/2 두 곳만 · 카카오 말풍선 아이콘 · 라벨 대칭
- *   ⑤ 버전·서비스 워커 0.8.184 / v23.184 / moaplan-v23.184 · 검사 3종 등록 · 이전 회차 스크립트 유지
+ *   ⑤ 버전·서비스 워커 0.8.185 / v23.185 / moaplan-v23.185 · 검사 3종 등록 · 이전 회차 스크립트 유지
  *
  *   npm run verify:v23156:unit
  */
@@ -44,7 +44,7 @@ check('① 06a 카카오 공식 말풍선 SVG + 선택지 대칭 정리(또는 �
   ok(saveAt > 0 && loginAt > saveAt && orAt > loginAt && kakaoAt > orAt && restoreAt > kakaoAt, '순서가 ① 저장 → ② Google → 또는 구분선 → 카카오 → ③ 복원 이 아니다');
   ok(noteAt > saveAt && noteAt < restoreAt, '데모 안내(me-backup-login-demo-note)가 저장과 복원 사이(2단계 자리)가 아니다');
   ok(/import \{ KakaoBubbleIcon \} from '\.\/ui\/KakaoBubbleIcon'/.test(ss), 'KakaoBubbleIcon import 가 없다');
-  ok(/<KakaoBubbleIcon size=\{15\} \/>/.test(card), '카카오 버튼에 KakaoBubbleIcon 이 없다');
+  ok(/<KakaoBubbleIcon size=\{12\} \/>/.test(card), '카카오 버튼에 KakaoBubbleIcon 이 없다');
   ok(!/<LogIn size=\{15\} aria-hidden="true" \/>/.test(card), '카카오 버튼에 로그인 화살표(LogIn 15)가 남았다');
   ok(/aria-label=\{tr\('2단계 — 카카오로 로그인, 새 계정으로 시작'/.test(card), '카카오 aria-label 의 새 계정 안내가 바뀌었다');
   ok(/\{tr\('카카오로 로그인', 'Sign in with Kakao'\)\}/.test(card), "카카오 버튼 라벨이 대칭('카카오로 로그인')이 아니다");
@@ -98,7 +98,7 @@ check("③ 05 접힘 페이월 '패스 복원' 옆 '(정식 결제 후)' 힌트"
 check('④ 05-guest-save-sheet 번호 배지 다이어트 — 버튼 배지 0 · 경로 줄 1/2·2/2 두 곳만 · 카카오 말풍선 · 라벨 대칭', () => {
   const gs = code('src/components/GuestSaveSheet.tsx');
   ok(/import \{ KakaoBubbleIcon \} from '\.\/ui\/KakaoBubbleIcon'/.test(gs), 'GuestSaveSheet 가 KakaoBubbleIcon 을 import 하지 않는다');
-  ok((gs.match(/<KakaoBubbleIcon size=\{15\} \/>/g) ?? []).length === 1, '카카오 말풍선 아이콘이 열림·접힘 두 곳에 없다');
+  ok((gs.match(/<KakaoBubbleIcon size=\{12\} \/>/g) ?? []).length === 1, '카카오 말풍선 아이콘이 열림·접힘 두 곳에 없다');
   ok(!/<LogIn size=\{15\} \/>/.test(gs), '카카오 버튼에 LogIn 15 가 남았다');
   ok(!/카카오로 로그인 \(새 계정으로 시작\)/.test(gs), "저장 시트 카카오 라벨에 '(새 계정으로 시작)' 이 남았다");
   ok((gs.match(/tr\('카카오로 로그인', 'Sign in with Kakao'\)/g) ?? []).length === 1, '저장 시트 카카오 라벨이 대칭이 아니다');
@@ -108,12 +108,12 @@ check('④ 05-guest-save-sheet 번호 배지 다이어트 — 버튼 배지 0 ·
   ok(pathAt > 0 && pathEnd > pathAt, 'guest-sheet-backup-path 블록이 없다');
   const pathBlock = gs.slice(pathAt, pathEnd);
   const outside = gs.slice(0, pathAt) + gs.slice(pathEnd);
-  /* v23.184 02 — 경로 줄 1/2·2/2 배지도 걷는다(번호는 단계 칩 한 줄로 단일화 · 경로는 아이콘 두 줄). */
-  ok(!/>\s*1\/2\s*<\/span>/.test(pathBlock) && !/>\s*2\/2\s*<\/span>/.test(pathBlock), '경로 줄에 1/2·2/2 배지가 남았다(v23.184 02)');
-  ok(/<Download size=\{12\}/.test(pathBlock) && /<FolderOpen size=\{12\}/.test(pathBlock), '경로 줄 아이콘(Download · FolderOpen)이 없다(v23.184 02)');
+  /* v23.185 02 — 경로 줄 1/2·2/2 배지도 걷는다(번호는 단계 칩 한 줄로 단일화 · 경로는 아이콘 두 줄). */
+  ok(!/>\s*1\/2\s*<\/span>/.test(pathBlock) && !/>\s*2\/2\s*<\/span>/.test(pathBlock), '경로 줄에 1/2·2/2 배지가 남았다(v23.185 02)');
+  ok(/<Download size=\{12\}/.test(pathBlock) && /<FolderOpen size=\{12\}/.test(pathBlock), '경로 줄 아이콘(Download · FolderOpen)이 없다(v23.185 02)');
   ok(!/>\s*1\/2\s*<\/span>/.test(outside) && !/>\s*2\/2\s*<\/span>/.test(outside), '경로 줄 밖(버튼 등)에 1/2·2/2 배지가 남았다');
-  /* v23.184 02 — Google 버튼의 '2' 번호 배지도 걷어 카카오 버튼과 대칭으로 맞춘다. */
-  ok(!/aria-hidden="true"\s*>\s*\n\s*2\s*\n\s*<\/span>/.test(gs), "Google 버튼의 '2' 배지가 남았다(v23.184 02)");
+  /* v23.185 02 — Google 버튼의 '2' 번호 배지도 걷어 카카오 버튼과 대칭으로 맞춘다. */
+  ok(!/aria-hidden="true"\s*>\s*\n\s*2\s*\n\s*<\/span>/.test(gs), "Google 버튼의 '2' 배지가 남았다(v23.185 02)");
   ok(/1 백업 파일 저장/.test(gs) && /2 로그인/.test(gs) && /3 복원/.test(gs), '단계 칩 1 → 2 → 3 이 바뀌었다');
   ok(pathBlock.includes("tr('다운로드 › moaplan-backup-날짜.json'") && pathBlock.includes("마이 › '백업 파일에서 복원'"), '경로 문구가 바뀌었다');
   const chk = read('scripts/v23156-check.mjs');
@@ -122,14 +122,14 @@ check('④ 05-guest-save-sheet 번호 배지 다이어트 — 버튼 배지 0 ·
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.184 (v23.184) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.185 (v23.185) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.184' && pkg.version === '0.8.184', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.185' && pkg.version === '0.8.185', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23156:unit'] === 'string', 'verify:v23156:unit 미등록');
   ok(typeof scripts['verify:v23156'] === 'string', 'verify:v23156 미등록');
@@ -140,5 +140,5 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.184 (v23.184) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.184 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.185 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

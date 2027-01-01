@@ -32,7 +32,7 @@ const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').repla
 /* ① */
 check('① 03c 지도 펼침 밀도 다이어트 — map-note py-1 · 펼침 안내 상자 좌측 정렬 · mt-0 흐름 · 도크 px-1 pb-0.5 · 구간 줄 py-1', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/border-t border-\[#F2F4F6\] px-3 py-0\.5 max-\[380px\]:py-0" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 py-0.5(≤380 py-0) 가 아니다(v23.143 ② · v23.184 ①)');
+  ok(/border-t border-\[#F2F4F6\] px-3 py-0\.5 max-\[380px\]:py-0" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 py-0.5(≤380 py-0) 가 아니다(v23.143 ② · v23.185 ①)');
   ok(/\$\{metaOpen \? 'mb-1 flex items-center justify-between' : 'mb-2 flex items-center justify-center(?: max-\[380px\]:mb-1)?'\} gap-1 rounded-\[14px\] border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(rm), '펼침 안내 상자(한 상자)가 좌측 정렬·mb-1 로 바뀌지 않았다');
   /* v23.143 ① — 구간 칩 가로 스크롤 한 줄로 리터럴 갱신 */
   ok(/<div id="map-meta-body" className="mt-0" data-testid="map-meta-body">/.test(rm), 'map-meta-body mt-0 이 아니다');
@@ -70,7 +70,7 @@ check('③ 05-guest-save-sheet 디자인 토큰 통일 — 브랜드 워시 헤�
   ok(/className="mt-1.5 border-t border-\[#EEF1F5\] pt-1.5" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션이 구분선 섹션이 아니다');
   ok(/group mt-1\.5 border-t border-\[#F0F2F5\] pt-0\.5" data-testid="guest-sheet-more"/.test(g), '자세히 보기가 맨 아래 평평한 접기 줄이 아니다');
   ok(!/rounded-2xl/.test(g) && !/rounded-xl/.test(g), '옛 곡률(rounded-2xl/xl)이 남았다');
-  ok(/rounded-box bg-\[#FEE500\]/.test(g) && /rounded-box bg-\[#F4F5F7\]/.test(g), '버튼·데모 고지가 rounded-box 가 아니다');
+  ok(/rounded-box bg-white py-2\.5 text-\[13px\] font-bold text-ink-soft ring-1 ring-\[#E5E8EB\]/.test(g) && /rounded-box bg-\[#F4F5F7\]/.test(g), '버튼·데모 고지가 rounded-box 가 아니다');
   return '평문 헤더 · 평평한 요약 줄 · 구분선 안전 섹션 · 맨 아래 자세히 보기 · rounded-box 버튼';
 });
 
@@ -94,8 +94,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.134 (v23.134) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.184$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.184', pkg.version);
+  ok(/^v23\.185$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.185', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23134"/.test(scripts) && /"verify:v23134:unit"/.test(scripts) && /"v23134-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23134-live-shots.mjs'), 'v23134-live-shots 스크립트 파일이 없다');

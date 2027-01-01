@@ -1018,22 +1018,31 @@ export function SettingsScreen({
                         </span>
                         <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
                       </p>
+                      {/* v23.185 ② — 05 게스트 저장 시트와 같은 위계: 노란 풀와이드 채움(#FEE500)을 빼고 흰 바탕·회색 테두리
+                          보조 버튼으로 낮춰 주 버튼(1 백업 파일 저장 · 파란 채움)과의 시각 경합을 없앤다.
+                          카카오 노란색은 왼쪽 20px 심볼 칩에만 남긴다(Google 버튼의 4색 G 와 같은 자리). */}
                       <button
                         type="button"
                         disabled={linking}
                         onClick={signInKakao}
-                        className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] px-2 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
+                        className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60"
                         data-testid="me-backup-login-kakao"
                         data-step="2"
                         aria-label={tr('2단계 — 카카오로 로그인, 새 계정으로 시작', 'Step 2 — sign in with Kakao, starts a new account')}
                       >
                         <span
-                          className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#191919]/10 px-1 text-[12px] font-black leading-none text-[#191919]"
+                          className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#191919]/10 px-1 text-[12px] font-black leading-none text-ink-soft"
                           aria-hidden="true"
                         >
                           2
                         </span>
-                        <KakaoBubbleIcon size={15} />
+                        <span
+                          className="flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[6px] bg-[#FEE500] text-[#191919]"
+                          data-testid="kakao-symbol-chip-me"
+                          aria-hidden="true"
+                        >
+                          <KakaoBubbleIcon size={12} />
+                        </span>
                         {tr('카카오로 로그인', 'Sign in with Kakao')}
                       </button>
                     </>

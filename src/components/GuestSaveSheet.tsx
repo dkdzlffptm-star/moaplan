@@ -492,7 +492,7 @@ export function GuestSaveSheet({
                * 백업이 확인되면 접기가 사라지고 기존 로그인 영역이 열리며 Google 버튼이 주 버튼이 된다.
                */}
               {/*
-               * v23.184 ① — 접힌 로그인 아코디언(fold)을 걷고 로그인(2단계)을 **항상 보이는 보조 묶음**으로 둔다.
+               * v23.185 ① — 접힌 로그인 아코디언(fold)을 걷고 로그인(2단계)을 **항상 보이는 보조 묶음**으로 둔다.
                * 3자 평가가 여러 회차 연속 "05-guest-save-sheet 내 접힌 로그인 아코디언"을 마찰로 지적했고
                * 게스트→계정 전환 병목(2번)도 그대로였다. 이제 첫 화면에서 1단계(백업 저장 · 브랜드 채움) 아래에
                * 2단계 로그인(Google·카카오)이 흰 테두리 버튼으로 함께 보인다 — 한눈에 순서를 읽고 바로 누른다.
@@ -506,18 +506,24 @@ export function GuestSaveSheet({
                 data-emphasis={backupConfirmed ? 'primary' : 'secondary'}
               >
                 {/* v23.103 ④ — 로그인 버튼 바로 위에서 '옮기지 못한다'만 말하던 것을 '어떻게 옮기는지'까지
-                    상시 한 줄로 잡아 준다(Haiku 5.5). 긍정 경로가 앞, 주의(자동 이관 아님·카카오 새 계정)가 뒤. */}
+                    상시 한 줄로 잡아 준다(Haiku 5.5). 긍정 경로가 앞, 주의(자동 이관 아님·카카오 새 계정)가 뒤.
+                    v23.185 ① — 사실과 다른 문구 정정: 이 시트의 Google 버튼은 db.linkGoogle() → auth.linkIdentity 로
+                    **지금 익명(게스트) 계정에 Google 신원을 연결**(uid 유지 → 지금 일정 그대로 이어짐)한다.
+                    06a 마이 구분선('Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요')과 같은 사실로 통일한다.
+                    (로그아웃 뒤 로그인 화면의 Google 은 signInWithOAuth — 새 계정이라 그 화면 안내는 그대로 둔다.) */}
                 <p
                   className="px-1 text-[13px] font-semibold leading-snug text-ink-soft"
                   data-testid="guest-sheet-login-note"
                 >
                   {tr(
-                    '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요 · 카카오는 새 계정이에요',
-                    'Signing in does not move this plan — a backup file does; Kakao starts a new account',
+                    'Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요 — 백업 파일로 옮겨요',
+                    'Google keeps this plan as it is · Kakao starts a new account — a backup file moves it',
                   )}
                 </p>
                 {/* v23.158 ⑤ — 06a 마이 카드와 같은 G 15px·ring-brand-200·text-ink 로 맞췄다.
-                    v23.184 ① — 백업 전에는 44px 보조(흰 바탕·회색 테두리), 백업 확인 뒤에는 48px primary. */}
+                    v23.185 ① — 백업 전에는 44px 보조, 백업 확인 뒤에는 48px primary.
+                    v23.185 ① — 지금 일정을 그대로 이어 가는 길(linkIdentity)이므로 백업 전에도 브랜드 테두리·진한 글자로
+                    카카오(새 계정)보다 한 단계 위에 둔다. 주 버튼(백업 파일 저장 · 파란 채움)과는 색면이 달라 위계는 그대로다. */}
                 <button
                   type="button"
                   disabled={linking}
@@ -525,22 +531,34 @@ export function GuestSaveSheet({
                   className={
                     backupConfirmed
                       ? 'flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-box bg-white px-2 py-2.5 text-[13px] font-bold text-ink ring-1 ring-brand-200 active:bg-[#F7F8FA] disabled:opacity-60'
-                      : 'flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-box bg-white px-2 py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60'
+                      : 'flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-box bg-white px-2 py-2.5 text-[13px] font-bold text-ink ring-1 ring-brand-200 active:bg-[#F7F8FA] disabled:opacity-60'
                   }
                   data-testid="guest-sheet-link-google"
                   data-emphasis={backupConfirmed ? 'primary' : 'secondary'}
+                  aria-label={tr('Google로 로그인 — 지금 일정 그대로 이어져요', 'Sign in with Google — keeps this plan as it is')}
                 >
                   <GoogleGIcon size={15} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                 </button>
+                {/* v23.185 ② — 노란 카카오 버튼(#FEE500 풀와이드 채움)이 화면에서 가장 강한 색면이라
+                    주 CTA('백업 파일 저장')와 시각 경합을 했다(3자 평가 · 중간). 흰 바탕·회색 테두리 보조 버튼으로 낮추고
+                    카카오 노란색은 왼쪽 작은 심볼 칩(20px)에만 남긴다 — 브랜드는 알아보되 시선은 주 버튼에 남는다. */}
                 {kakaoLoginAvailable && (
                   <button
                     type="button"
                     disabled={linking}
                     onClick={signInKakao}
-                    className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-box bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
+                    className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-box bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60"
                     data-testid="guest-sheet-signin-kakao"
+                    aria-label={tr('카카오로 로그인 — 새 계정으로 시작해요', 'Sign in with Kakao — starts a new account')}
                   >
-                    <KakaoBubbleIcon size={15} /> {tr('카카오로 로그인', 'Sign in with Kakao')}
+                    <span
+                      className="flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[6px] bg-[#FEE500] text-[#191919]"
+                      data-testid="kakao-symbol-chip-05"
+                      aria-hidden="true"
+                    >
+                      <KakaoBubbleIcon size={12} />
+                    </span>{' '}
+                    {tr('카카오로 로그인', 'Sign in with Kakao')}
                   </button>
                 )}
               </div>

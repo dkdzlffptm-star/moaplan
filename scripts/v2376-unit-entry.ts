@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
-  ok(pkg.version === '0.8.184', pkg.version);
+  ok(BUILD_TAG === 'v23.185', BUILD_TAG);
+  ok(pkg.version === '0.8.185', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -64,18 +64,18 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   ok(/const nextStep = backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 다르다');
   /* 버튼 순서: 1 백업(브랜드) → 로그인 안내 → 2 Google(흰 테두리) → 카카오 */
   const backupAt = g.indexOf('data-testid="guest-sheet-backup"');
-  /* v23.184 ① — 접힌 로그인 아코디언(fold)을 걷고 항상 보이는 로그인 그룹(guest-sheet-login-group)으로 바꿨다. */
+  /* v23.185 ① — 접힌 로그인 아코디언(fold)을 걷고 항상 보이는 로그인 그룹(guest-sheet-login-group)으로 바꿨다. */
   const foldStart = g.indexOf('data-testid="guest-sheet-login-group"');
-  ok(foldStart > backupAt, "로그인 그룹이 백업 버튼 뒤에 없다(v23.88 ② → v23.184 ①)");
+  ok(foldStart > backupAt, "로그인 그룹이 백업 버튼 뒤에 없다(v23.88 ② → v23.185 ①)");
   const noteAt = g.indexOf('data-testid="guest-sheet-login-note"', foldStart);
   const googleAt = g.indexOf('data-testid="guest-sheet-link-google"', foldStart);
   ok(backupAt > 0 && noteAt > backupAt && googleAt > noteAt && googleAt - noteAt < 1400, '버튼 순서가 1 백업 → 2 로그인이 아니다');
   const backupBtn = g.slice(g.lastIndexOf('<button', backupAt), g.indexOf('</button>', backupAt));
   ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-box bg-white[^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn) && />\s*<CloudDownload/.test(backupBtn), '백업 버튼이 1단계 브랜드 버튼(완료 시 보조) 이 아니다');
   const googleBtn = g.slice(g.lastIndexOf('<button', googleAt), g.indexOf('</button>', googleAt));
-  ok(/bg-white/.test(googleBtn) && /ring-1 ring-\[#E5E8EB\]/.test(googleBtn) && />\s*<GoogleGIcon/.test(googleBtn), 'Google 버튼이 2단계 보조 버튼이 아니다');
+  ok(/bg-white/.test(googleBtn) && /ring-1 ring-brand-200/.test(googleBtn) && />\s*<GoogleGIcon/.test(googleBtn), 'Google 버튼이 2단계 보조 버튼이 아니다');
   ok(!/guest-sheet-kakao/.test(g), '하단 카카오 상자가 남았다');
-  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g), '자동 이관 아님 안내가 없다');
+  ok(/Google은 지금 일정 그대로 이어져요/.test(g), '자동 이관 아님 안내가 없다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
   ok(/복원하면 계정에 남아요/.test(g) && /moaplan-backup/.test(g), '복원 안내·경로 줄이 사라졌다');
   return '단계 칩(1 노랑/완료 초록 → 2 브랜드) · next-step 한 줄(11.5px) · 버튼 1 백업(btn-primary) → 2 Google(흰 테두리) · 자동 이관 0';

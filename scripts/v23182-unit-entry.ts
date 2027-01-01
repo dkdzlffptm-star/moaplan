@@ -1,5 +1,5 @@
 /**
- * v23.184 단위 검증 — 디자인·UI 개편 50탄 (무료·웹 범위 · 50번째 회차).
+ * v23.185 단위 검증 — 디자인·UI 개편 50탄 (무료·웹 범위 · 50번째 회차).
  *   ① 구간 강조(highlightLeg) 진입 시 열린 핀 말풍선 닫기 — LeafletMap `map.closePopup()` 이펙트(legKey) ·
  *      GoogleMapView InfoWindow close · RouteMap 은 highlightLeg 를 그대로 넘긴다(선택 상태·카드 보기 알약 유지).
  *   ② 말풍선 그림자 완화(user 답·팁) + 흐린 비선택 핀 정돈(opacity 0.26 · grayscale 0.5 · scale 0.9 · 가벼운 그림자) —
@@ -7,7 +7,7 @@
  *   ③ 05h 슬림 띠 — 밤 아이콘에 '밤' 글자 라벨(남색 알약) · 낮 '흐림' 구름(☁️)·안개(🌫️) 저대비 보강(남색 계열 칩) ·
  *      slimWeatherText 강도 보존('강한 비'·'많은 눈' 띄어쓰기 유지(공백 제외 3자 이하) · '강한 소나기'→'소나기' · 3자 이하 계약).
  *   ④ 05b 상태 띠 불릿 중복 정리 — 출시 후 문장 앞 금색 점(●) 제거(앞점은 '지금 베타' 한 곳만).
- *   ⑤ 버전 0.8.184 (v23.184) · SW moaplan-v23.184 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑤ 버전 0.8.185 (v23.185) · SW moaplan-v23.185 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23182:unit
  */
@@ -122,14 +122,14 @@ check("④ 05b 상태 띠 불릿 중복 정리 — 출시 후 문장의 금색 �
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.184 (v23.184) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.185 (v23.185) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.184' && pkg.version === '0.8.184', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.185' && pkg.version === '0.8.185', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23182:unit'] === 'string', 'verify:v23182:unit 미등록');
   ok(typeof scripts['verify:v23182'] === 'string', 'verify:v23182 미등록');
@@ -140,5 +140,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.184 (v23.184) · 검사 3종 등록 �
 
 console.log('');
 const passed = results.filter((r) => r.ok).length;
-console.log(`==== v23.184 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
+console.log(`==== v23.185 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
 if (passed !== results.length) process.exit(1);

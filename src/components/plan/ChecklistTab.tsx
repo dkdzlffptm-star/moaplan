@@ -126,6 +126,7 @@ export function ChecklistTab({
     const groups = recommendPacking(
       weatherDays,
       list.map((item) => item.text),
+      basis,
     );
     const rangeLabel =
       days <= 1

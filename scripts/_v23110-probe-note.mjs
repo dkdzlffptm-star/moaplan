@@ -10,8 +10,8 @@ const ctx = await browser.newContext({ viewport:{width:390,height:844}, deviceSc
 const p = await ctx.newPage();
 await p.goto(`${BASE}/`, { waitUntil:'networkidle' });
 const TEXTS = {
-  old: '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요',
-  new: '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요',
+  old: 'Google은 지금 일정 그대로 이어져요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요',
+  new: 'Google은 지금 일정 그대로 이어져요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요',
 };
 for (const w of [390, 360]) {
   await p.setViewportSize({ width: w, height: 844 });

@@ -1,6 +1,6 @@
 /**
- * v23.184 라이브 검사 (모아플랜 디자인·UI 개편 43탄 — 무료·웹).
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.184 / v23.184 / moaplan-v23.184
+ * v23.185 라이브 검사 (모아플랜 디자인·UI 개편 43탄 — 무료·웹).
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.185 / v23.185 / moaplan-v23.185
  *   ② 00-home — 카드 3장 모두 장소 수 = 파란 MapPin 1개(CalendarPlus 0) · 목적지 글자 핀 없음 · 넘침 0 · 00-home 캡처
  *   ③ 03d 새 오사카 일정 — 하단 유틸리티(메모·지도 선택·공개 코스) 흰 바탕·회색(#8A95A3) 테두리 알약 · 랜드마크 칩 흰 바탕+브랜드 테두리 · 협업 칩 틴트 · 한 줄 · 넘침 0 · 03d-multi-title-390 캡처
  *   ④ 05h 랜드마크 1탭 직후 슬림 띠 — 환율 '참고' 배지 · '예보 밖'(390/360) · 설명 hidden · 한 줄 · 넘침 0 · 390/360 캡처 · 03-map-basic 캡처
@@ -244,7 +244,7 @@ try {
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(300);
   /* ⑤-0 04b 홈(내 일정 생긴 게스트) — 2줄 제목 히어로 · 부제 목적지 핀 0 · 장소 수 파란 핀 1개 */
-  /* v23.184 — 일정 불러오기(비동기)가 끝나기 전에 재면 hero 가 없다(타이밍 플레이크) → hero 나올 때까지 최대 12초 기다린다. */
+  /* v23.185 — 일정 불러오기(비동기)가 끝나기 전에 재면 hero 가 없다(타이밍 플레이크) → hero 나올 때까지 최대 12초 기다린다. */
   for (let i = 0; i < 40; i += 1) { if (await p.getByTestId('home-hero').count()) break; await p.waitForTimeout(300); }
   await p.waitForTimeout(500);
   const H4B = await p.evaluate(() => {
@@ -291,7 +291,7 @@ try {
       const chips = [...document.querySelectorAll('[data-testid="route-map-seg"]')].map((a) => ({ main: (a.querySelector('[data-testid="route-map-seg-main"]')?.innerText ?? '').trim(), sub: (a.querySelector('[data-testid="route-map-seg-sub"]')?.innerText ?? '').trim() }));
       return { title: title ? { text: title.innerText, cw: title.clientWidth, sw: title.scrollWidth } : null, stat: stat ? stat.innerText.trim() : null, segs: chips.length, chips: chips.slice(0, 2), dock: dock ? (dock.innerText ?? '').replace(/\s+/g, ' ').trim() : null, stash: stash ? (stash.innerText ?? '').replace(/\s+/g, ' ').trim() : null, bulk: bulk ? (bulk.innerText ?? '').replace(/\s+/g, ' ').trim() : null, scrollW: document.documentElement.scrollWidth };
     });
-    /* v23.184 ① — 맨 아래까지 스크롤한 상태(하단 액션 바가 탭바 위에 온전히 올라오는 자리)를 캡처한다. */
+    /* v23.185 ① — 맨 아래까지 스크롤한 상태(하단 액션 바가 탭바 위에 온전히 올라오는 자리)를 캡처한다. */
     await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await p.waitForTimeout(600);
     const AB2 = await p.evaluate(() => {
@@ -497,5 +497,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.184 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.185 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

@@ -2181,7 +2181,7 @@ try {
   rec(
     "⑦b 라이브 게스트 시트 첫 화면 — 로그인 접기(닫힘 · summary '로그인 — 백업 파일을 저장한 뒤에 눌러요') · Google·카카오 화면에 안 보임 · 펼치면 13px 고지 2줄(옛 3줄→2줄) + outline Google",
     Boolean(foldFirst) && foldFirst.open === false && /로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldFirst.summaryText ?? '') && (foldFirst.summaryH ?? 99) <= 40 && foldFirst.group === false && foldFirst.googleVisible === false && foldFirst.kakaoVisible === false &&
-      Boolean(foldOpen) && /백업 파일로 옮기고/.test(foldOpen.note ?? '') && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(foldOpen.note ?? '') && /카카오는 새 계정이에요/.test(foldOpen.note ?? '') && foldOpen.noteLines === 2 && (foldOpen.noteH ?? 99) <= 40 && foldOpen.emphasis === 'outline' && foldOpen.googleBg === 'rgb(255, 255, 255)' && /Google로 로그인/.test(foldOpen.text ?? ''),
+      Boolean(foldOpen) && /백업 파일로 옮기고/.test(foldOpen.note ?? '') && /Google은 지금 일정 그대로 이어져요/.test(foldOpen.note ?? '') && /카카오는 새 계정이에요/.test(foldOpen.note ?? '') && foldOpen.noteLines === 2 && (foldOpen.noteH ?? 99) <= 40 && foldOpen.emphasis === 'outline' && foldOpen.googleBg === 'rgb(255, 255, 255)' && /Google로 로그인/.test(foldOpen.text ?? ''),
     foldFirst ? `fold open=${foldFirst.open} summary h=${foldFirst.summaryH} "${foldFirst.summaryText}" · group=${foldFirst.group} · google visible=${foldFirst.googleVisible} kakao visible=${foldFirst.kakaoVisible} · 펼침 Google ${foldOpen?.googleH}px bg=${foldOpen?.googleBg} emphasis=${foldOpen?.emphasis} "${(foldOpen?.note ?? '').slice(0, 30)}…"` : '로그인 접기 없음',
   );
   rec(
@@ -2309,8 +2309,8 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(nr.height), bottom: Math.round(nr.bottom), googleTop: gr ? Math.round(gr.top) : null, fs: parseFloat(getComputedStyle(el).fontSize), scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "⑦-f 라이브 게스트 시트 로그인 버튼 바로 위 이관 안내(1회·새 어순) — '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요'(13px) · Google 버튼 위 · h ≤ 743 · 넘침 0",
-    Boolean(loginNoteLive) && loginNoteLive.text === '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요' && loginNoteLive.fs === 13 && (loginNoteLive.h ?? 99) <= 40 && (loginNoteLive.bottom ?? 9999) <= (loginNoteLive.googleTop ?? 0) && (sheet2.h ?? 9999) <= 743 && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (loginNoteLive.scrollW ?? 999) <= 390,
+    "⑦-f 라이브 게스트 시트 로그인 버튼 바로 위 이관 안내(1회·새 어순) — 'Google은 지금 일정 그대로 이어져요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요'(13px) · Google 버튼 위 · h ≤ 743 · 넘침 0",
+    Boolean(loginNoteLive) && loginNoteLive.text === 'Google은 지금 일정 그대로 이어져요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요' && loginNoteLive.fs === 13 && (loginNoteLive.h ?? 99) <= 40 && (loginNoteLive.bottom ?? 9999) <= (loginNoteLive.googleTop ?? 0) && (sheet2.h ?? 9999) <= 743 && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (loginNoteLive.scrollW ?? 999) <= 390,
     loginNoteLive ? `"${loginNoteLive.text}" fs=${loginNoteLive.fs} h=${loginNoteLive.h} bottom=${loginNoteLive.bottom} ≤ Google top=${loginNoteLive.googleTop} · 시트 h=${sheet2.h} scroll=${sheet2.scrollH}/${sheet2.clientH} · scrollW=${loginNoteLive.scrollW}` : '로그인 고지 없음',
   );
   rec(

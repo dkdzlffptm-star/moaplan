@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
-  ok(pkg.version === '0.8.184', pkg.version);
+  ok(BUILD_TAG === 'v23.185', BUILD_TAG);
+  ok(pkg.version === '0.8.185', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -69,7 +69,7 @@ check('③ 게스트 저장 시트 안내 일원화 — Google 위 한 줄이 �
   ok(noteAt > 0, 'guest-sheet-login-note 가 없다');
   ok(googleAt > noteAt && googleAt - noteAt < 1600, '통합 안내가 Google 로그인 버튼 바로 위가 아니다');
   const note = g.slice(noteAt - 300, noteAt + 900);
-  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(note), '이관되지 않는다는 안내가 없다');
+  ok(/Google은 지금 일정 그대로 이어져요/.test(note), '이관되지 않는다는 안내가 없다');
   ok(/카카오는 새 계정이에요/.test(note), '카카오 새 계정 고지가 없다');
   /* v23.83 ② — 복원 필요 문장은 초록 카드(steps-note) 한 곳이 맡는다. 로그인 고지는 이관 없음만. */
   ok(!/복원해야 이 계정에 남아요/.test(note), '로그인 고지가 복원 문장을 되풀이한다');

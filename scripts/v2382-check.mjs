@@ -346,7 +346,7 @@ try {
       sheet.bodyFs === 12 &&
       !sheet.next && sheet.note?.fs === 13 &&
       (sheet.linkBtn
-        ? sheet.loginNote?.fs === 12 && /Google로 로그인/.test(sheet.linkBtn?.text ?? '') && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(sheet.loginNote?.text ?? '') && !/복원해야 이 계정에 남아요/.test(sheet.loginNote?.text ?? '')
+        ? sheet.loginNote?.fs === 12 && /Google로 로그인/.test(sheet.linkBtn?.text ?? '') && /Google은 지금 일정 그대로 이어져요/.test(sheet.loginNote?.text ?? '') && !/복원해야 이 계정에 남아요/.test(sheet.loginNote?.text ?? '')
         : sheet.demoNote) &&
       (sheet.steps?.h ?? 99) <= (w === 390 ? 26 : 44) &&
       (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 &&

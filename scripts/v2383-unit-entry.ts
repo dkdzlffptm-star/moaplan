@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
-  ok(pkg.version === '0.8.184', pkg.version);
+  ok(BUILD_TAG === 'v23.185', BUILD_TAG);
+  ok(pkg.version === '0.8.185', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -73,7 +73,7 @@ check("③ 게스트 시트 — '③ 복원까지 해야 이 계정에 남아요
   ok(noteAt > 0 && /복원하면 계정에 남아요/.test(g.slice(noteAt - 120, noteAt + 300)), '복원 안내가 초록 카드(2/2 단계 아래)에 없다');
   const loginAt = g.indexOf('data-testid="guest-sheet-login-note"');
   const login = g.slice(loginAt - 200, loginAt + 500);
-  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(login), '로그인 고지에 이관 없음이 없다');
+  ok(/Google은 지금 일정 그대로 이어져요/.test(login), '로그인 고지에 이관 없음이 없다');
   ok(/카카오는 새 계정이에요/.test(login), '카카오 새 계정 고지가 없다');
   ok(!/복원해야 이 계정에 남아요/.test(login), '로그인 고지가 복원 문장을 또 반복한다');
   ok(/다운로드 › moaplan-backup-날짜\.json/.test(g) && /마이 › '백업 파일에서 복원'/.test(g), '경로 상자가 1/2 → 2/2 순서가 아니다');

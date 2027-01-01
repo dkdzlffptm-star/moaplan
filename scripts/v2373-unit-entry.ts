@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.184', BUILD_TAG);
-  ok(pkg.version === '0.8.184', pkg.version);
+  ok(BUILD_TAG === 'v23.185', BUILD_TAG);
+  ok(pkg.version === '0.8.185', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -109,7 +109,7 @@ check('④ 게스트 로그인 버튼 위 한 줄(로그인만으로는 안 넘�
   const googleAt = g.indexOf('data-testid="guest-sheet-link-google"');
   ok(noteAt > 0, 'guest-sheet-login-note 가 없다');
   ok(googleAt > noteAt && googleAt - noteAt < 1600, '로그인 안내가 Google 로그인 버튼 바로 위가 아니다');
-  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g.slice(noteAt - 400, noteAt + 800)), '안내 문구가 없다');
+  ok(/Google은 지금 일정 그대로 이어져요/.test(g.slice(noteAt - 400, noteAt + 800)), '안내 문구가 없다');
   /* v23.83 ② — 복원 필요 문장은 초록 카드(steps-note) 한 곳이 맡는다. */
   ok(/복원하면 계정에 남아요/.test(g), '복원이 필요하다는 사실이 없다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
@@ -139,7 +139,7 @@ check("⑤ 홈 일정 카드 정보 계층 — 히어로 '다가오는 일정 >'
   ok(topRowEnd > 0 && !/plan-example-badge/.test(topRow), '예시 배지가 히어로 상단 배지 줄에 남았다');
   ok(/<DdayBadge plan=\{hero\} \/>/.test(topRow), '히어로 D-day 배지가 사라졌다');
   const bottom = hero.slice(topRowEnd);
-  ok(/data-testid="plan-example-badge"/.test(bottom) && /EXAMPLE_BADGE_CLASS/.test(bottom) && /gap-x-2/.test(bottom), '예시 배지가 아래 메타 줄에 같은 알약으로 붙지 않았다(v23.184 하단 통일 — 장소 수 바로 뒤)');
+  ok(/data-testid="plan-example-badge"/.test(bottom) && /EXAMPLE_BADGE_CLASS/.test(bottom) && /gap-x-2/.test(bottom), '예시 배지가 아래 메타 줄에 같은 알약으로 붙지 않았다(v23.185 하단 통일 — 장소 수 바로 뒤)');
   /* 카드(목록)도 상단 배지 줄은 D-day·종류만, 예시 배지는 아래 메타 줄 끝 */
   const cardAt = hs.indexOf('data-testid={ended ? \'plan-card-ended\' : \'plan-card\'}');
   /* v23.77 ④ — 카드 상단 줄의 0 상태 힌트 블록만큼 길어져 슬라이스를 넓힌다. */

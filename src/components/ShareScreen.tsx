@@ -480,19 +480,11 @@ export function ShareScreen({
           })}
         </div>
 
-        {/* 공유받은 사람도 지도 핀·동선을 볼 수 있게 — 좌표 없는 장소는 지도·거리에서 빠진다. */}
-        {dayItems.length > 0 && (
-          <div className="mt-2" data-testid="share-route-map">
-            <RouteMap
-              plan={plan}
-              items={dayItems}
-              day={day}
-              show={mapOpen}
-              onToggle={() => setMapOpen((prev) => !prev)}
-            />
-          </div>
-        )}
-
+        {/*
+         * v23.185 ③ — 받은 사람 중심 정보 순서: 공유 링크를 연 일행이 "어디를 가는지"를 먼저 보게
+         * 장소 타임라인 카드를 먼저 두고, 지도 핀·동선(share-route-map)은 카드 아래로 내린다.
+         * (종전에는 Day 탭 바로 아래 지도가 먼저 와서, 핀 1개·내부 상태 배지가 첫인상을 차지했다.)
+         */}
         <div className="mt-2 space-y-2">
           {dayItems.length === 0 && (
             <div className="rounded-2xl bg-white/70 px-5 py-10 text-center text-[12.5px] text-ink-mute">{t('share.emptyDay')}</div>
@@ -543,6 +535,19 @@ export function ShareScreen({
             );
           })}
         </div>
+
+        {/* 공유받은 사람도 지도 핀·동선을 볼 수 있게 — 좌표 없는 장소는 지도·거리에서 빠진다. (v23.185 ③ 카드 뒤로 이동) */}
+        {dayItems.length > 0 && (
+          <div className="mt-2" data-testid="share-route-map">
+            <RouteMap
+              plan={plan}
+              items={dayItems}
+              day={day}
+              show={mapOpen}
+              onToggle={() => setMapOpen((prev) => !prev)}
+            />
+          </div>
+        )}
 
         <div className="mt-4 rounded-2xl bg-white p-3.5">
           <h3 className="text-[12.5px] font-bold text-ink">{tr('마음에 드는 장소에 좋아요를 눌러 주세요', 'Like the places you want to go')}</h3>

@@ -707,7 +707,7 @@ try {
   });
   rec(
     "⑦b 라이브 게스트 시트 — Google 버튼 바로 위 통합 안내(이관 없음 + ③ 복원해야 남음 + 카카오 새 계정) · 12px · 하단 kakao 상자 0",
-    Boolean(loginNote) && loginNote.google === true && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(loginNote?.text ?? '') && /카카오 로그인은 새 계정으로 시작돼요/.test(loginNote?.text ?? '') && /③ 마이 › 고급에서 복원해야 이 계정에 남아요/.test(loginNote?.text ?? '') && loginNote.kakaoBox === false && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && (loginNote?.h ?? 99) <= 60,
+    Boolean(loginNote) && loginNote.google === true && /Google은 지금 일정 그대로 이어져요/.test(loginNote?.text ?? '') && /카카오 로그인은 새 계정으로 시작돼요/.test(loginNote?.text ?? '') && /③ 마이 › 고급에서 복원해야 이 계정에 남아요/.test(loginNote?.text ?? '') && loginNote.kakaoBox === false && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && (loginNote?.h ?? 99) <= 60,
     loginNote ? `"${loginNote.text}" h=${loginNote.h}@${loginNote.top}~${loginNote.bottom} ≤ Google ${loginNote.googleTop} · kakaoBox=${loginNote.kakaoBox}` : '없음(로그인 버튼 미노출)',
   );
   rec(

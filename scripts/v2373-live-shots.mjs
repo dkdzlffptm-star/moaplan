@@ -583,8 +583,8 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), googleTop: g ? Math.round(g.top) : null, google: Boolean(google) };
   });
   rec(
-    "⑦b 라이브 게스트 시트 — Google 로그인 버튼 바로 위 '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일 복원 필요' 한 줄",
-    Boolean(loginNote) && loginNote.google === true && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(loginNote?.text ?? '') && /백업 파일 복원 필요/.test(loginNote?.text ?? '') && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && (loginNote?.h ?? 99) <= 34,
+    "⑦b 라이브 게스트 시트 — Google 로그인 버튼 바로 위 'Google은 지금 일정 그대로 이어져요 — 백업 파일 복원 필요' 한 줄",
+    Boolean(loginNote) && loginNote.google === true && /Google은 지금 일정 그대로 이어져요/.test(loginNote?.text ?? '') && /백업 파일 복원 필요/.test(loginNote?.text ?? '') && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && (loginNote?.h ?? 99) <= 34,
     loginNote ? `"${loginNote.text}" h=${loginNote.h}@${loginNote.top}~${loginNote.bottom} ≤ Google ${loginNote.googleTop}` : '없음(로그인 버튼 미노출)',
   );
   rec(

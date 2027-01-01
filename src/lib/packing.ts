@@ -107,8 +107,12 @@ export function hasItemLike(existing: string[], item: PackingItemDef): boolean {
  * - 비/눈: 강수확률 40% 이상이거나 비·눈 코드
  * - 추위: 최저 8°C 이하
  * - 더위: 최고 26°C 이상
+ *
+ * v23.185 ③ — basis 를 'now'(예보 범위 밖 · 현지 현재 날씨 하루)로 넘기면 그 날의 tMin·tMax 가 둘 다
+ *   현재 기온이라 "최저 7°" 로 적으면 사실과 다르다(현재 기온을 일 최저로 오독). 이때는 '현재 7°' 로 적는다.
+ *   기본값은 'forecast' 라 기존 호출·계약은 그대로다.
  */
-export function recommendPacking(days: PackingDay[], existing: string[] = []): PackingGroup[] {
+export function recommendPacking(days: PackingDay[], existing: string[] = [], basis: 'forecast' | 'now' = 'forecast'): PackingGroup[] {
   if (!Array.isArray(days) || days.length === 0) return [];
   const valid = days.filter(
     (day) => Number.isFinite(day.tMin) && Number.isFinite(day.tMax),
@@ -148,10 +152,18 @@ export function recommendPacking(days: PackingDay[], existing: string[] = []): P
     push('rain', reasonKo, reasonEn);
   }
   if (minLow <= 8) {
-    push('cold', `최저 ${Math.round(minLow)}°`, `Low ${Math.round(minLow)}°`);
+    push(
+      'cold',
+      basis === 'now' ? `현재 ${Math.round(minLow)}°` : `최저 ${Math.round(minLow)}°`,
+      basis === 'now' ? `Now ${Math.round(minLow)}°` : `Low ${Math.round(minLow)}°`,
+    );
   }
   if (maxHigh >= 26) {
-    push('hot', `최고 ${Math.round(maxHigh)}°`, `High ${Math.round(maxHigh)}°`);
+    push(
+      'hot',
+      basis === 'now' ? `현재 ${Math.round(maxHigh)}°` : `최고 ${Math.round(maxHigh)}°`,
+      basis === 'now' ? `Now ${Math.round(maxHigh)}°` : `High ${Math.round(maxHigh)}°`,
+    );
   }
 
   // wettest 는 눈·비 판단에 함께 쓰지만 위에서 이미 계산했다 — 참조만 남겨 lint 를 피한다.

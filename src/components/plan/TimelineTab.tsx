@@ -420,7 +420,7 @@ function SortableItem({
               data-testid="item-data-source-google"
               aria-label={tr(`${item.title} 구글맵에서 평점·리뷰·영업시간 보기`, `Open ${item.title} in Google Maps for ratings, reviews and hours`)}
             >
-              {/* v23.184 ④ — OSM 폴백 해외 카드: '구글맵에서 열기'만으로는 왜 눌러야 하는지 모호했다(평점·영업시간 병목).
+              {/* v23.185 ④ — OSM 폴백 해외 카드: '구글맵에서 열기'만으로는 왜 눌러야 하는지 모호했다(평점·영업시간 병목).
                   링크 문구가 확인할 것을 직접 말한다 — 줄 길이·링크 두 개 구조·12px truncate 계약은 그대로. */}
               {tr('구글맵 평점·영업시간 보기', 'Google Maps ratings & hours')}
             </a>
@@ -1514,7 +1514,7 @@ export function TimelineTab({
         </button>
       </div>
       )}
-      {/* v23.184 ② — 지도 카드가 타임라인 맨 끝일 때, 화면 맨 아래까지 내려도 바로 위 마지막 장소 카드의
+      {/* v23.185 ② — 지도 카드가 타임라인 맨 끝일 때, 화면 맨 아래까지 내려도 바로 위 마지막 장소 카드의
           [지도]·[길찾기] 버튼 줄이 고정 헤더 아래에 반쯤 걸려 '잔상'처럼 보이던 문제(Gemini 6·17) →
           맨 끝에 여유(h-7 · 부모 space-y 12px 포함 40px)를 두어 고정 헤더(101px) 아래로 지도 카드 윗줄이 올라오게 해 버튼 줄은 헤더 뒤로 완전히 숨긴다.
           지도 카드 제목·하단 액션 바는 그대로 보인다(390 카드 top 116 · 360 top 102 · 제목 131/114 실측). */}
