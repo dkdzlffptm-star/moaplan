@@ -1,5 +1,5 @@
 /**
- * v23.187 ① — 05b-320-expanded 라이브 경계 걸침 재현 프로브.
+ * v23.188 ① — 05b-320-expanded 라이브 경계 걸침 재현 프로브.
  * 라이브에서 320 페이월 → 힌트 버튼 한 번 누름 → 시간대별 scrollTop·footTop·경계 걸친 줄 기록.
  */
 import { chromium } from 'playwright';

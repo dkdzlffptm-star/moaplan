@@ -1,12 +1,12 @@
 /**
- * v23.187 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 26탄(무료·웹).
+ * v23.188 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 26탄(무료·웹).
  *   ① 00-home(예시만 있는 첫 방문) — 통계 '예시 일정 N개'(data-mode=sample) · 히어로 2줄 균형 제목(text-balance · line-clamp-2) · 하단 링크(데모) 유지 · 넘침 0
  *   ② 00-home(내 일정 + 예시) — 통계 '다가오는 일정 N개 · 전체 M개 · 예시 K개'(data-mode=own · 잘림 0) · 히어로 긴 제목 2줄 말줄임 0(cw=sw · 2줄)
  *   ③ 05 페이월(데모) — 고지 '누르면 바로 켜져요 · 데모용' 한 줄 · 약관 12불릿 4/6/2 · 12불릿 모두 해요체(…요.) · 아이폰이 안드로이드 바로 뒤 · 대화상자 높이 · 가시 글자 < 400
  *   ④ 06a 마이(데모) — 게스트 첫 줄 데모 문구(로그인 제외) · 2단계 '로그인은 데모에서 꺼져 있어요'
  *   ⑤ 05h — 지도 1곳 배너 '…구간 길찾기가 열려요' · '이 기기에만 저장' 미니 칩 Info 아이콘(방패 0)
  *   ⑥ 05c — '≈ 는 천 원 미만을 반올림한 값이에요 — ¥98,400 ÷ 100 × 927 = ₩912,168.' 주석
- *   ⑦ 마이 버전 0.8.187 (v23.187) · pageerror 0
+ *   ⑦ 마이 버전 0.8.188 (v23.188) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23158
  */
@@ -187,10 +187,10 @@ try {
       const line = document.querySelector('[data-testid="me-backup-guest-line"]');
       const demoNote = document.querySelector('[data-testid="me-backup-login-demo-note"]');
       const version = document.body.innerText;
-      return { line: line ? (line.innerText ?? '').replace(/\s+/g, ' ').trim() : null, demoNote: demoNote ? (demoNote.innerText ?? '').replace(/\s+/g, ' ').trim() : null, hasVersion: version.includes('0.8.187 (v23.187)'), scrollW: document.documentElement.scrollWidth };
+      return { line: line ? (line.innerText ?? '').replace(/\s+/g, ' ').trim() : null, demoNote: demoNote ? (demoNote.innerText ?? '').replace(/\s+/g, ' ').trim() : null, hasVersion: version.includes('0.8.188 (v23.188)'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "④ 06a 마이(데모) — 게스트 첫 줄 '게스트 일정: 백업 파일 저장 → 여기서 복원'(v23.187 괄호 중복 제거) · 2단계 '로그인은 데모에서 꺼져 있어요' · 넘침 0",
+      "④ 06a 마이(데모) — 게스트 첫 줄 '게스트 일정: 백업 파일 저장 → 여기서 복원'(v23.188 괄호 중복 제거) · 2단계 '로그인은 데모에서 꺼져 있어요' · 넘침 0",
       M.line === '게스트 일정은 아래 순서대로 옮겨요' && /로그인은 데모에서 꺼져 있어요/.test(M.demoNote ?? '') && M.scrollW <= 390,
       `line "${M.line}" · demoNote "${M.demoNote}" · scrollW=${M.scrollW}`,
     );
@@ -267,7 +267,7 @@ try {
     await p.waitForTimeout(300);
 
     /* ⑦ 버전 · pageerror */
-    record(`⑦ 마이 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, M.hasVersion === true && PKG_VERSION === '0.8.187' && PKG_TAG === 'v23.187', `hasVersion=${M.hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑦ 마이 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, M.hasVersion === true && PKG_VERSION === '0.8.188' && PKG_TAG === 'v23.188', `hasVersion=${M.hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
     record('⑧ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
     await ctx.close();
   }
@@ -279,5 +279,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.187 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.188 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

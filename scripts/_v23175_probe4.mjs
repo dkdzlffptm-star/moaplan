@@ -1,4 +1,4 @@
-/** v23.187 probe 4 — 슬림 띠 폭 분해 */
+/** v23.188 probe 4 — 슬림 띠 폭 분해 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

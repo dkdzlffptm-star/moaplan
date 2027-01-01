@@ -1,11 +1,11 @@
 /**
- * v23.187 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 48탄(무료·웹).
+ * v23.188 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 48탄(무료·웹).
  *   ① 05h 슬림 띠 긴 날씨 — Open-Meteo 현재 날씨 '구름 조금'(code 2) 야간 · '대체로 맑음'(code 1) 야간 fixture:
  *      390/360 날씨→환율 여백 ≥8px · 상태 문구 말줄임 0(sw ≤ cw) · 문구는 짧게('구름'/'맑음') ·
  *      title·aria-label 에 전체 문구('구름 조금'/'대체로 맑음') · 한 줄(h 34) · 넘침 0 · 320 '예보 밖' 숨김 유지
  *   ② 03-map 핀 선택 말풍선 번호 배지 — 3곳 fixture: 선택 핀(2) 말풍선 .mp-popup-num '2' · .mp-popup-head flex ·
  *      말풍선 높이 50px 유지 · 자리 above · 다른 핀 교차 0 · 390/360 캡처
- *   ③ 마이 버전 0.8.187 (v23.187) · pageerror 0
+ *   ③ 마이 버전 0.8.188 (v23.188) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23180
  */
@@ -247,5 +247,5 @@ try {
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.187 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.188 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

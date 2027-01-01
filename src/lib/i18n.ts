@@ -190,7 +190,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
     ko: '카톡에서는 구글 로그인이 막혀 있어요. 닉네임으로 바로 참여하거나, 오른쪽 위 ⋯에서 외부 브라우저로 열어 주세요.',
     en: 'Google sign-in is blocked in KakaoTalk. Join with a nickname, or open in your browser from the ⋯ menu.',
   },
-  'share.googleBeta': { ko: 'Google 계정으로 로그인 (베타 테스터 전용)', en: 'Sign in with Google (beta testers)' },
+  'share.googleBeta': { ko: 'Google로 계속하기', en: 'Continue with Google' },
   'share.waiting': { ko: '초대 대기 중', en: 'Waiting for guests' },
   'plan.livePromise': { ko: '약속 라이브', en: 'Live status' },
   'plan.travelMode': { ko: '여행 모드', en: 'Travel mode' },

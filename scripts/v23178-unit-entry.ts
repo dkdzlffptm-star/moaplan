@@ -1,7 +1,7 @@
 /**
- * v23.187 단위 검증 — 디자인·UI 개편 46탄 (무료·웹 범위 · 정기 회차).
+ * v23.188 단위 검증 — 디자인·UI 개편 46탄 (무료·웹 범위 · 정기 회차).
  *   ① 05b-320-expanded 라이브 경계 걸침 실제 수정 — snapFooterBoundary 가 '걸친 줄 내리기' 뒤에도
- *      이음표(—) 끝 줄 보정까지 이어서 확인(최대 4패스 · continue). v23.187 은 걸친 줄에서 return 해
+ *      이음표(—) 끝 줄 보정까지 이어서 확인(최대 4패스 · continue). v23.188 은 걸친 줄에서 return 해
  *      라이브(291.1→286.4)에서 이음표 보정이 한 번도 실행되지 않았다.
  *   ② 핀 선택 말풍선이 흐린 핀을 가리지 않게 — LeafletMap 이 연린 팝업을 기억(openPopupRef)하고
  *      핀 흔들기(spread)가 핀을 옮긴 뒤 그 새 자리 기준으로 avoidPopupOverlap 을 다시 실행한다(재진입 가드 safeAvoidPopup).
@@ -9,7 +9,7 @@
  *      onPointerDown/onTouchStart 핸들러 제거 · onClick={onSegClick} · 도크 '구간 강조 중 · 칩을 한 번 더 누르면 길찾기'.
  *   ④ 12곳 초과 시 빠지는 핀 번호 — googleRouteCoverage(points, numbers).omittedNumbers(실제 waypoints slice 제외 ·
  *      12곳 → [11] · 20곳 → 11~19) · RouteMap 이 located.map(r => r.idx + 1) 을 넘겨 data-omitted-numbers · 문구에 '11번 빠짐'.
- *   ⑤ 버전 0.8.187 (v23.187) · SW moaplan-v23.187 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑤ 버전 0.8.188 (v23.188) · SW moaplan-v23.188 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23178:unit
  */
@@ -104,14 +104,14 @@ check('④ googleRouteCoverage — 실제로 빠지는 핀 번호(omittedNumbers
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.187 (v23.187) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.188 (v23.188) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.187' && pkg.version === '0.8.187', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.188' && pkg.version === '0.8.188', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23178:unit'] === 'string', 'verify:v23178:unit 미등록');
   ok(typeof scripts['verify:v23178'] === 'string', 'verify:v23178 미등록');
@@ -122,5 +122,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.187 (v23.187) · 검사 3종 등록 �
 
 console.log('');
 const passed = results.filter((r) => r.ok).length;
-console.log(`==== v23.187 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
+console.log(`==== v23.188 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
 if (passed !== results.length) process.exit(1);

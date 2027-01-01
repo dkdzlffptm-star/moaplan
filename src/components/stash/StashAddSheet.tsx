@@ -6,6 +6,7 @@ import { db } from '../../services/db';
 import { localizePlace, searchPlaces } from '../../data/places';
 import { isSamePlace, searchKakaoContextual, type KakaoResult } from '../../lib/geocode';
 import { parseStashBatch } from '../../lib/stashBatch';
+import { resolveBatchPlace, type ResolvedBatchPlace } from '../../lib/batchPlaceResolve';
 import { searchOverseasPlaces, type OverseasHit } from '../../lib/overseasSearch';
 import { guessCategory } from '../../lib/placeCategory';
 import { regionFromAddress } from '../../lib/region';
@@ -83,6 +84,8 @@ export function StashAddSheet({
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchText, setBatchText] = useState('');
   const [batchBusy, setBatchBusy] = useState(false);
+  /** v23.188 ① — 이번에 담은 이름 줄 중 위치를 못 찾아 '기타'·핀 없이 담은 수 (정직한 보조 안내) */
+  const [batchMissed, setBatchMissed] = useState(0);
   const searchRef = useRef<HTMLInputElement | null>(null);
   /** 연타로 같은 장소가 두 번 담기지 않게 — 키별로 요청이 끝날 때까지 잠근다. */
   const savingKeys = useRef(new Set<string>());
@@ -108,6 +111,7 @@ export function StashAddSheet({
     setBatchOpen(Boolean(startBatch));
     setBatchText('');
     setBatchBusy(false);
+    setBatchMissed(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -250,13 +254,45 @@ export function StashAddSheet({
     [batchText, existing],
   );
 
-  /** 붙여넣은 목록을 한 번에 저장한다 — 링크 줄은 기존 parseMapLink 로 읽어 이름·좌표를 채운다. */
+  /**
+   * 붙여넣은 목록을 한 번에 저장한다.
+   *  - 링크 줄: 기존 parseMapLink 로 읽어 이름·좌표를 채운다.
+   *  - 이름 줄(v23.188 ①): resolveBatchPlace 로 지역·좌표를 찾아 채운다(무료 검색 데이터).
+   *    못 찾은 줄은 '기타'·핀 없이 담고, 그 수를 정직하게 알린다(예전에는 전부 '기타'·핀 0개인데
+   *    '자동으로 채워요'라고 안내해 모순이었다).
+   */
   const saveBatch = async () => {
     if (batchBusy || batch.addable === 0) return;
     setBatchBusy(true);
+    setBatchMissed(0);
     try {
       const board = await targetBoard();
+      const nameItems = batch.items.filter((i) => i.state === 'new');
+      /** 이름 줄 자동 보완 — 전체 22초 예산 · 동시 3개(번역·검색이 느린 해외 이름도 기다린다). */
+      const resolved = new Array<ResolvedBatchPlace | null>(nameItems.length).fill(null);
+      if (nameItems.length > 0) {
+        const deadline = Date.now() + 22000;
+        let cursor = 0;
+        const worker = async () => {
+          while (cursor < nameItems.length) {
+            const idx = cursor++;
+            const remain = deadline - Date.now();
+            if (remain < 400) continue;
+            try {
+              resolved[idx] = await resolveBatchPlace(nameItems[idx].name, hint ?? null, {
+                timeoutMs: Math.min(20000, remain),
+                lang: lang === 'en' ? 'en' : 'ko',
+              });
+            } catch {
+              resolved[idx] = null;
+            }
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(3, nameItems.length) }, () => worker()));
+      }
       let saved = 0;
+      let missed = 0;
+      let nameIdx = 0;
       for (const item of batch.items) {
         if (item.state === 'existing') continue;
         try {
@@ -278,17 +314,33 @@ export function StashAddSheet({
             });
             saved += 1;
           } else {
-            await db.addStash({
-              board_id: board,
-              name: item.name,
-              region: hint?.label || '기타',
-              category: guessCategory(item.name) ?? 'food',
-              source: '여러 곳 붙여넣기',
-              memo: '',
-              cost: 0,
-              lat: null,
-              lng: null,
-            });
+            const hit = resolved[nameIdx++] ?? null;
+            if (hit) {
+              await db.addStash({
+                board_id: board,
+                name: item.name,
+                region: hit.region || hint?.label || '기타',
+                category: hit.category ?? guessCategory(item.name) ?? 'food',
+                source: '여러 곳 붙여넣기',
+                memo: '',
+                cost: 0,
+                lat: hit.lat,
+                lng: hit.lng,
+              });
+            } else {
+              missed += 1;
+              await db.addStash({
+                board_id: board,
+                name: item.name,
+                region: hint?.label || '기타',
+                category: guessCategory(item.name) ?? 'food',
+                source: '여러 곳 붙여넣기',
+                memo: '',
+                cost: 0,
+                lat: null,
+                lng: null,
+              });
+            }
             saved += 1;
           }
         } catch {
@@ -298,7 +350,13 @@ export function StashAddSheet({
       if (saved > 0) {
         setAddedCount((prev) => prev + saved);
         setBatchText('');
-        toast.show(tr(`${saved}곳을 보관함에 담았어요.`, `Saved ${saved} places to the stash.`), 'success');
+        setBatchMissed(missed);
+        toast.show(
+          missed > 0
+            ? tr(`${saved}곳을 담았어요 · ${missed}곳은 위치를 찾지 못했어요.`, `Saved ${saved} · couldn't locate ${missed}.`)
+            : tr(`${saved}곳을 보관함에 담았어요.`, `Saved ${saved} places to the stash.`),
+          'success',
+        );
         await onAdded();
       } else {
         toast.show(tr('붙여넣은 줄에서 담을 장소를 찾지 못했어요.', 'No places to save in the pasted text.'), 'error');
@@ -485,11 +543,18 @@ export function StashAddSheet({
       footer={
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1" data-testid="stash-add-count">
-            {addedCount > 0 ? (
+            {batchMissed > 0 ? (
+              <span className="text-[10.5px] font-semibold leading-snug text-[#8A5A12]" data-testid="stash-batch-missed">
+                {tr(
+                  `핀이 없는 장소 ${batchMissed}곳 — 이름·지역만 담았어요. 지도에서 추가로 핀을 찍어 보세요`,
+                  `${batchMissed} saved without a pin — add them on the map to drop a pin`,
+                )}
+              </span>
+            ) : addedCount > 0 ? (
               <span className="text-[12px] font-bold text-brand">{tr(`이번에 ${addedCount}곳 담았어요`, `${addedCount} saved now`)}</span>
             ) : (
               <span className="text-[10.5px] leading-snug text-ink-faint">
-                {tr('지역·카테고리는 자동으로 채워요', 'Area and category fill in automatically')}
+                {tr('지역·좌표는 이름으로 찾아 자동으로 채워요', 'We look up the area and map pin from the name')}
               </span>
             )}
           </div>
@@ -510,7 +575,7 @@ export function StashAddSheet({
           <input
             ref={searchRef}
             className="input pl-10 pr-9"
-            placeholder={tr('장소명·주소 검색 (예: 성수 카페, 오사카 라멘)', 'Search a place (e.g. Seongsu cafe)')}
+            placeholder={tr('장소·주소 검색 (예: 성수 카페)', 'Search a place (e.g. Seongsu cafe)')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"

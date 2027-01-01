@@ -46,8 +46,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.187', BUILD_TAG);
-  ok(pkg.version === '0.8.187', pkg.version);
+  ok(BUILD_TAG === 'v23.188', BUILD_TAG);
+  ok(pkg.version === '0.8.188', pkg.version);
   for (const name of ['verify:v23109:unit', 'verify:v23109', 'v23109-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -71,7 +71,7 @@ check("② 05b 페이월 하단 노란 알약 1줄 — 고지 '누르면 바로 
 check('③ 03c 펼침 OSM 중복 정리 — 펼침에서 헤더 출처 배지 숨김(배지 줄 하나만) · 폴백 근거 상자 경량화(반복 0)', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   const headAt = rm.indexOf('const mapMetaHead = (');
-  /* v23.187 ① 계약 갱신 — mapGoogleRouteLink 제거로 헤더 조각의 끝은 return ( 앞까지. */
+  /* v23.188 ① 계약 갱신 — mapGoogleRouteLink 제거로 헤더 조각의 끝은 return ( 앞까지. */
   const headEnd = rm.indexOf('return (', headAt);
   const head = rm.slice(headAt, headEnd);
   ok(/\{!metaOpen && \(/.test(head), '펼침에서 헤더 출처 배지를 거두는 조건이 없다');

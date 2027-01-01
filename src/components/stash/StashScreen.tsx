@@ -32,6 +32,23 @@ const STASH_SOURCE_EN: Record<string, string> = {
   '일정에서 퍼옴': 'from a plan',
 };
 
+/**
+ * v23.188 ② — 멤버 목록에서 같은 사람이 두 번 보이던 문제 정리.
+ * 게스트가 보드를 만들면 서버가 [게스트이름, '나'] 로 저장해 '게스트6066, 나' 처럼 보였다.
+ * 다른 이름이 이미 있으면 '나'/'Me' 자리표시는 빼고, 중복 이름도 한 번만 남긴다.
+ */
+function cleanMemberNames(members: string[] | null | undefined): string[] {
+  const list = (members ?? []).map((m) => (m ?? '').trim()).filter(Boolean);
+  if (list.length === 0) return [];
+  const selfLabels = new Set(['나', 'Me', 'me', '我']);
+  const out: string[] = [];
+  for (const name of list) {
+    if (list.length > 1 && selfLabels.has(name)) continue;
+    if (!out.includes(name)) out.push(name);
+  }
+  return out.length > 0 ? out : list.slice(0, 1);
+}
+
 function nextSaturday(): string {
   const d = new Date(`${todayISO()}T00:00:00`);
   const day = d.getDay();
@@ -218,7 +235,7 @@ export function StashScreen({
   const ensureBoardId = useCallback(async () => {
     if (activeBoard) return activeBoard.id;
     // 보드 이름·멤버 이름은 사용자에게 보이는 값 — EN 화면에서는 영문으로 만든다(v23.11).
-    const board = await db.createBoard({ name: tr('내 보관함', 'My stash'), members: [tr('나', 'Me')] });
+    const board = await db.createBoard({ name: tr('내 보관함', 'My stash'), members: [] });
     setBoards((prev) => [...prev, board]);
     setBoardId(board.id);
     toast.show(tr("'내 보관함' 보드를 만들고 장소를 저장할게요.", "Created 'My stash' and saving there."), 'success');
@@ -473,8 +490,15 @@ export function StashScreen({
           <button
             type="button"
             onClick={() => { setBatchStart(false); setAddOpen(true); }}
-            className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
+            /* v23.188 ② — 빈 보관함에서는 아래 빈 카드의 '여러 곳 한 번에 담기'가 주 버튼이라
+               여기는 보조(흰 바탕·브랜드 테두리)로 낮춰 파란 주 버튼 2개가 경합하지 않게 한다. */
+            className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11.5px] font-bold ${
+              !loading && filtered.length === 0 && region === '전체'
+                ? 'border border-brand-200 bg-white text-brand'
+                : 'bg-brand text-white'
+            }`}
             data-testid="stash-add-open"
+            data-variant={!loading && filtered.length === 0 && region === '전체' ? 'secondary' : 'primary'}
           >
             <Plus size={12} /> {tr('장소 담기', 'Add place')}
           </button>
@@ -516,7 +540,7 @@ export function StashScreen({
             <span className="min-w-0 truncate text-ink-mute">
               <strong className="text-ink" data-testid="stash-active-board">{activeBoard.name}</strong>
               <span className="mx-1 text-ink-faint">·</span>
-              {tr('멤버', 'Members')}: <strong className="text-ink" data-testid="stash-board-members">{activeBoard.members.join(', ')}</strong>
+              {tr('멤버', 'Members')}: <strong className="text-ink" data-testid="stash-board-members">{cleanMemberNames(activeBoard.members).join(', ')}</strong>
             </span>
             <div className="flex shrink-0 items-center gap-2">
               {dataMode === 'supabase' && activeBoard.owner_id !== user.id && (
@@ -781,7 +805,7 @@ export function StashScreen({
                       </span>
                     )}
                     <span className="truncate text-[9.5px] text-ink-faint">
-                      {tr('{who}님이 던짐', 'added by {who}', { who: s.added_by === '나' ? tr('나', 'me') : s.added_by })} ·{' '}
+                      {tr('{who}님이 담음', 'added by {who}', { who: s.added_by === '나' ? tr('나', 'me') : s.added_by })} ·{' '}
                       {tr(s.source, STASH_SOURCE_EN[s.source] ?? s.source)}
                     </span>
                     <button
@@ -975,7 +999,7 @@ export function StashScreen({
                 <p className="mt-1 text-[11.5px] text-ink-soft">
                   {tr('함께 담은 장소 {n}곳', '{n} places saved', { n: invitePreview.item_count ?? 0 })}
                   <span className="mx-1 text-ink-faint">·</span>
-                  {tr('멤버', 'Members')}: {invitePreview.members.length > 0 ? invitePreview.members.join(', ') : tr('나 혼자', 'just me')}
+                  {tr('멤버', 'Members')}: {invitePreview.members.length > 0 ? cleanMemberNames(invitePreview.members).join(', ') : tr('나 혼자', 'just me')}
                 </p>
               </div>
               <p className="px-1 text-[11px] leading-relaxed text-ink-mute">
@@ -1065,7 +1089,7 @@ function InviteBoardSheet({ board, onClose }: { board: StashBoard | null; onClos
         <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5">
           <p className="text-[13px] font-extrabold text-ink">{board?.name}</p>
           <p className="mt-0.5 text-[11px] text-ink-soft">
-            {tr('멤버', 'Members')}: {board?.members?.length ? board.members.join(', ') : tr('나', 'me')}
+            {tr('멤버', 'Members')}: {board?.members?.length ? cleanMemberNames(board.members).join(', ') : tr('나', 'me')}
           </p>
           <p className="mt-2 break-all rounded-xl bg-white px-2.5 py-2 text-[10.5px] leading-relaxed text-ink-soft" data-testid="stash-invite-link">
             {link}
@@ -1086,7 +1110,6 @@ function InviteBoardSheet({ board, onClose }: { board: StashBoard | null; onClos
 function NewBoardSheet({
   open,
   onClose,
-  myName,
   onSaved,
 }: {
   open: boolean;
@@ -1117,7 +1140,8 @@ function NewBoardSheet({
       const board = await db.createBoard({
         name: name.trim(),
         // 멤버는 초대 링크로 들어온 사람이 수락할 때 채워진다(이름을 직접 입력하면 계정 없는 유령 멤버가 생기던 문제를 덮었다).
-        members: [myName || tr('나', 'Me')],
+        // v23.188 ② — 서버(createBoard)가 내 이름을 먼저 넣으므로 '나'까지 넘겨 [게스트, 나] 중복이 되지 않게 비운다.
+        members: [],
       });
       onSaved(board);
     } catch (error) {

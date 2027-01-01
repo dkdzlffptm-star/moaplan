@@ -1,12 +1,12 @@
 /**
- * v23.187 화면 검증 (데모 빌드 · 390×844) — 모아플랜 디자인·UI 개편 54탄.
+ * v23.188 화면 검증 (데모 빌드 · 390×844) — 모아플랜 디자인·UI 개편 54탄.
  *   ① 공동보관함 콜드스타트 — 빈 화면(보드 0) → 바로 행동 2개(여러 곳 붙여넣어 담기 · 친구와 함께 초대) →
  *      초대: 보드 만들기 → 초대 링크(#/stash?board=) → 보드 있는 빈 화면은 '초대 링크 보내기' →
  *      목록 붙여넣기: 배치 칸 펼침 · 4줄(불릿·번호·링크) 미리보기 4곳 → 저장 → 4곳 담김(링크는 오사카성 이름·좌표).
  *   ② N빵 예시 — '각자 결제' 탭 결과(서준 10,000 · 하늘 13,000 → 지민) · '예시 지우기' → 복구 버튼 → 다시 예시.
  *   ③ 05 시트 — Google 1탭 트랙 새 문구 한 줄 · 3단계 칩 유지(데모: 시트 안 문구).
  *   ④ 공유 랜딩 하단 스크롤 — OSM 출처 표기와 고정 CTA 바 교차 0(실측).
- *   ⑤ 마이 버전 0.8.187 (v23.187) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 0.8.188 (v23.188) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23187
  */
@@ -172,17 +172,22 @@ try {
     JSON.stringify({ B0, B1 }).slice(0, 700));
 
   await p.getByTestId('stash-batch-save').click().catch(() => undefined);
-  await p.waitForTimeout(1800);
-  const B2 = await p.evaluate(() => {
-    const txt = (el) => (el?.innerText ?? '').replace(/\s+/g, ' ').trim();
-    return {
-      count: txt(document.querySelector('[data-testid="stash-add-count"]')),
-      inputVal: document.querySelector('[data-testid="stash-batch-input"]')?.value ?? null,
-      toast: txt(document.querySelector('[data-testid="toast"], [role="status"]')),
-    };
-  });
+  /* v23.188 ① — 이름 줄은 지역·좌표를 찾아 채우므로 저장이 몇 초 걸린다(결과가 뜰 때까지 기다린다). */
+  let B2 = null;
+  for (let i = 0; i < 50; i += 1) {
+    await p.waitForTimeout(500);
+    B2 = await p.evaluate(() => {
+      const txt = (el) => (el?.innerText ?? '').replace(/\s+/g, ' ').trim();
+      return {
+        count: txt(document.querySelector('[data-testid="stash-add-count"]')),
+        inputVal: document.querySelector('[data-testid="stash-batch-input"]')?.value ?? null,
+        toast: txt(document.querySelector('[data-testid="toast"], [role="status"]')),
+      };
+    });
+    if (/이번에 \d+곳 담았어요/.test(B2.count ?? '')) break;
+  }
   await p.getByTestId('stash-add-done').click().catch(() => undefined);
-  await p.waitForTimeout(1300);
+  await p.waitForTimeout(1600);
   const B3 = await p.evaluate(() => {
     const txt = (el) => (el?.innerText ?? '').replace(/\s+/g, ' ').trim();
     const cards = [...document.querySelectorAll('main h3')].map((h) => txt(h));
@@ -333,5 +338,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.187 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.188 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
