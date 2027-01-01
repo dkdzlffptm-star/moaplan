@@ -61,13 +61,14 @@ writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 1)
 console.log(JSON.stringify({ total: manifest.total, phase1, phase2, unique: manifest.unique, live: manifest.live, demo: manifest.demo, missingReq }));
 for (const o of out) console.log(o.n, o.base, o.width + 'x' + o.height, o.src);
 
-/* v23.189 추가 증빙 5장 (라이브 4 + 데모 1) */
+/* v23.189 추가 증빙 6장 (라이브 5 + 데모 1) */
 const EV = [
-  { id: 'ev1-stash-empty-188', src: path.join(RAW, '14-stash-empty-188.png') },
-  { id: 'ev2-stash-batch-188', src: path.join(RAW, '15-stash-batch-188.png') },
-  { id: 'ev3-stash-saved-188', src: path.join(RAW, '16-stash-saved-188.png') },
-  { id: 'ev4-share-landing-google-188', src: path.join(RAW, '12-share-landing-order.png') },
-  { id: 'ev5-stash-batch-missed-188', src: path.join(ROOT, 'qa-results/v23189/04-stash-batch-missed.png') },
+  { id: 'ev1-stash-empty-189', src: path.join(RAW, '14-stash-empty-188.png') },
+  { id: 'ev2-stash-batch-189', src: path.join(RAW, '15-stash-batch-188.png') },
+  { id: 'ev3-stash-saved-189', src: path.join(RAW, '16-stash-saved-188.png') },
+  { id: 'ev4-share-landing-google-189', src: path.join(RAW, '12b-share-landing-bottom.png') },
+  { id: 'ev5-stash-batch-missed-189', src: path.join(ROOT, 'qa-results/v23189/04-stash-batch-missed.png') },
+  { id: 'ev6-me-google-alt-189', src: path.join(RAW, '06a-me-guest-banner-open.png') },
 ];
 for (const e of EV) {
   if (!existsSync(e.src)) throw new Error('MISSING EV ' + e.id + ' ' + e.src);

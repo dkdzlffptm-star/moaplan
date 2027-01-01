@@ -1805,3 +1805,19 @@
 | 배포 | 소스 `428f11a`(보정 포함) → main Vercel `assets/index-BHGC1MCU.js` · gh-pages `assets/index-Bgtdeem-.js` · 둘 다 **0.8.188 (v23.188)** · SW `moaplan-v23.188` |
 | 다음 후보 | v23.189: ① 외부 3자 평가 완료(준비된 20장+ev 세트로 Gemini 전용 채팅·duck.ai GPT-6 Luna/Haiku) ② 일괄 담기 대량(20줄) 지역 일치율·번역 캐시 개선 ③ 공동보관함 빈 화면에서 '지도에서 첫 장소 찍기' 중복 동선 정리 ④ OSM 폴백·직선 환산·수동 이관 등 구조적 병목 |
 | 산출물 | `qa-results/v23188/`(8장) · `v23188-live/raw/`(32장) · `v23188-live-1x/`·`v23188-live-1x-jpg/`(20장+ev1~5) · `.v23188_eval_prompt_text.md/.pdf` · `.v23188_phase1.txt` · `.v23188_check.log` · `.v23188_live.log` · `round19b6-c1~4.json` · `a10-r30b6-c1/c2.json` · `scripts/v23188-unit-entry.ts` · `v23188-check.mjs` · `v23188-live-shots.mjs` |
+
+
+## v23.189 (0.8.189) — 디자인·UI 개편 56탄 · Google 1탭 트랙 분리 · 일괄 담기 대량 보강 · 2027-01-01 18:11
+
+| 항목 | 내용 |
+|---|---|
+| 회차 | 2027-01-01 18:11 KST 정기 회차(디자인·UI 개편 56탄 v23.189 · 무료·웹 · 목표 9.5 · 직전 v23.188 평가 지연분 7.44 완결 포함) |
+| 변경 | ① **05·06a Google 1탭 트랙 분리(Gemini 중간→해소)** — `GuestSaveSheet.tsx` 1탭 안내를 로그인 묶음의 Google 버튼 바로 위로(시트 500px) · `SettingsScreen.tsx` Google [1탭]을 번호 흐름 밖 복원 아래 '또는 · Google은 지금 일정 그대로 이어져요 — 백업 없이 1탭' 칸으로(카카오 구분선 '또는 · 카카오는 새 계정이에요' · 불릿 3개 탭바 위 757<777) · 03d 토스트 'Google 로그인이면 그대로'(9개 스크립트). ② **일괄 담기 대량 보강** — `batchPlaceResolve.ts` 세션 캐시 · 예산 34초 · 동시 4 · 못 찾은 줄 문구 분기('이름·지역만'/'이름만 담았어요') · 비활성 버튼 '붙여넣으면 담을 곳을 찾아요'(`StashAddSheet.tsx`). ③ **빈 보관함 동선** — '목록을 붙여넣어 한 번에 담거나, 친구를 초대해 함께 모아 보세요.'(`StashScreen.tsx`). ④ **360px 마감** — `TravelBar` 밤 알약 3/4px(360 여백 19px) · `PlanScreen` 제목 pr-1.5. 버전 0.8.189 · SW moaplan-v23.189(308+20 파일). |
+| 검증 | typecheck 0 · 단위 회귀 **155/155** · v23189 unit **5/5** · check **8/8** · 화면 회귀(v23171~174·179~189) **15/15** · verify:ui **42/0** · verify:qa **49/0** · verify:pages **44/0** · verify:directions **26/26** · directions:live **17/17** · verify:invite **47/47** · 라이브 **47/47**(게스트 정리 204) · verify:accounts --sweep **7/7 · 보호 외 0** |
+| 마스터 풀 | 단위 **19라운드 7차 1,900/1,900**(seed 0x19a7 · 1~6차 제외 · 475×4 · 실패 0 → 누적 **13,300/22,437**) · A10 **31라운드 1차 180/180**(새 순환 · seed 0x31a1 · 91+89 · 148s+137s → **180/1,004**) |
+| 3자 평가 | **v23.188 지연 완결 7.44**(Gemini 8.4 · Luna 7.7 · Haiku 6.7 · 단순 7.60) · **v23.189 공식 가중 7.36**(Gemini **8.4** 0.0 · GPT-6 Luna **7.6** −0.1 · Claude Haiku 5.5 **6.6** −0.1 · 단순 **7.53** · 목표 9.5까지 −2.14 · v23.188 대비 −0.08). 변경 판정 ①중상/중상/중상 ②중상/중상/중 ③상/중/중하 ④중상/중/중하. Gemini 전용 단일 채팅 `2980c711818b722b` 신규 채팅 0 · 26장(10+10+ev6). |
+| 잔존 지적 | (중간) ev6 06a 펼침 배너 노란 알약 문구가 구 1트랙 표현 그대로 · (낮음) 06a 복원 불릿 3개 이탈 인상 · 05 문장부호 혼용 · ev3 토스트가 2·3번째 카드 가림 · ev5 '+' 아이콘 · 고정 세트 누락(06b·05b 접힘) |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** — `verify:accounts --sweep` |
+| 배포 | 소스 `91069c3` + 보정 `c9efb51` → main Vercel `assets/index-B8Pu25ME.js` · gh-pages `assets/index-BxkUV9pF.js` · 둘 다 **0.8.189 (v23.189)** · SW `moaplan-v23.189` |
+| 다음 후보 | v23.190: ① ev6 06a 펼침 배너 알약 구 1트랙 문구 정정 · 05 문장부호/중복 정리 ② 고정 20장 세트에 06b 삭제 모달·05b 접힘 컷 복구 ③ OSM 폴백 해외 정보 공백 안내·구글맵 연결 동선 / 게스트→카카오 수동 이관 안내 단순화 ④ ev3 토스트·하단 바 카드 가림 위치 조정 · 06a 복원 불릿 간격 |
+| 산출물 | `qa-results/external_ai_evaluation_v23188.md` · `external_ai_evaluation_v23189.md` · `v23189-live-1x/`·`v23189-live-1x-jpg/`(20장+ev1~6) · `.v23189_eval_prompt_text.md/.pdf` · `.v23189_phase1.txt` · `.v23189_eval_gemini.md`·`_gpt6luna.md`·`_haiku55.md` · `_v23189_*.log` · `round19b7-c1~4.json` · `a10-r31b1-c1/c2.json` · `scripts/v23189-*` |
