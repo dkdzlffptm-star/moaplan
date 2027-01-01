@@ -1789,3 +1789,19 @@
 | 배포 | 소스 `cd62020` → main Vercel `assets/index-CvZDDaMe.js` · gh-pages `assets/index-CItn7nHq.js` · 둘 다 **0.8.187 (v23.187)** · SW `moaplan-v23.187` |
 | 다음 후보 | v23.188: ① 일괄 저장·장소 담기 자동 지역/좌표 채우기(핀 0개·'기타' 해소 — 3자 발견 높음) ② 멤버 표기 '게스트ID, 나' 중복 제거 · 공유 랜딩 '베타 테스터 전용' 잔존 문구 정리 ③ ev2 검색 placeholder 잘림 · 주 버튼 2개 경합 정리 ④ 공동 보드 초대 실화면·링크 파싱 저장 증빙 |
 | 산출물 | `qa-results/external_ai_evaluation_v23187.md` · `v23187-live-1x-jpg/`(20장 + ev1~5) · `v23187-live-1x/manifest.json` · `v23187-live/raw/`(14-stash-empty-187 · 15-stash-batch-187 · 16-stash-saved-187 · 13b-split-each-187 · 12b-share-landing-bottom 포함) · `v23187/` · `.v23187_eval_gemini.md` · `.v23187_eval_gpt6luna.md` · `.v23187_eval_haiku55.md` |
+
+
+## v23.188 (0.8.188) — 디자인·UI 개편 55탄 · 일괄 담기 자동 지역·좌표 보완 · 공동보관함 정리 · 2027-01-01 16:11
+
+| 항목 | 내용 |
+|---|---|
+| 회차 | 2027-01-01 16:11 KST 정기 회차(디자인·UI 개편 55탄 v23.188 · 무료·웹 · 목표 9.5) |
+| 변경 | ① **일괄 담기 자동 지역·좌표 보완(Gemini 높음)** — `src/lib/batchPlaceResolve.ts` 신규: 이름 줄 → 내장·카카오·Photon/Nominatim/Wikidata(+기존 번역)로 지역·좌표·카테고리 자동 채움(동시 3 · 28초 예산 · 붙여넣은 이름 유지 · NFKD 정규화 · onPartial 조기 채택 · 사전 지명 Nominatim 즉시 조회) · 못 찾으면 '기타'·핀 없음 + `핀이 없는 장소 N곳 — 이름·지역만 담았어요. 지도에서 추가로 핀을 찍어 보세요` · 옛 '지역·카테고리는 자동으로 채워요' → '지역·좌표는 이름으로 찾아 자동으로 채워요' → **라이브 3줄 모두 지역 '오사카' · '지도 위치' 칩 · 지도 카드 '핀 3개'** ② **공동보관함 정리** — 멤버 '게스트, 나' 중복 제거(members: [] + cleanMemberNames · 라이브 '게스트9151') · '{who}님이 담음' · 빈 화면 파란 주 버튼 1개(상단 '+ 장소 담기' secondary) · placeholder '장소·주소 검색 (예: 성수 카페)'(190≤196px) ③ **공유 랜딩** — 'Google로 계속하기'(옛 '베타 테스터 전용' 제거) |
+| 검증 | typecheck 0 · 단위 회귀 **154/154** · v23188 unit **5/5** · v23188 화면 **8/8** · 화면 회귀(v23171~174·179~188) **14검사 전건 통과** · verify:directions **26/26** · verify:ui **42/0** · verify:qa **49/0** · verify:pages **44/0** · verify:invite **47/47** · directions:live **17/17** · 라이브 **46/46**(게스트 정리 204) · verify:accounts --sweep **7/7 · 보호 외 0**(잔존 게스트 4 삭제) |
+| 마스터 풀 | 단위 **19라운드 6차 1,900/1,900**(seed 0x19a6 · 1~5차 제외 · 475×4 · 실패 0 → 누적 11,400/22,437) · A10 **30라운드 6차 104/104**(seed 0x30a6 · 53+51 → **30라운드 1,004/1,004 100% 완주**) |
+| 3자 평가 | 미실시(점수 미산출) — 제미나이 전용 채팅 `2980c711818b722b`에 1차 10장 JPEG 첨부까지 완료했으나 전송 단계에서 UI 툴팁 간섭으로 중단 · duck.ai 미진행. 평가 자산 준비 완료(`v23188-live-1x-jpg/` 20장+ev1~5 · `.v23188_eval_prompt_text.md/.pdf` · `.v23188_phase1.txt`) |
+| 정직 | Photon 이 헤드리스 브라우저에서 6초 타임아웃(ERR_ABORTED) 반복 → 앱 결함 아닌 환경 이슈로 보고 Nominatim 즉시 조회·NFKD 정규화로 3/3 성공 · 배포 4회(코드 보정 3 + 기록) · 공유 랜딩 지도는 Google 데모 키 복구로 Google 지도 |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** — `verify:accounts --sweep` |
+| 배포 | 소스 `428f11a`(보정 포함) → main Vercel `assets/index-BHGC1MCU.js` · gh-pages `assets/index-Bgtdeem-.js` · 둘 다 **0.8.188 (v23.188)** · SW `moaplan-v23.188` |
+| 다음 후보 | v23.189: ① 외부 3자 평가 완료(준비된 20장+ev 세트로 Gemini 전용 채팅·duck.ai GPT-6 Luna/Haiku) ② 일괄 담기 대량(20줄) 지역 일치율·번역 캐시 개선 ③ 공동보관함 빈 화면에서 '지도에서 첫 장소 찍기' 중복 동선 정리 ④ OSM 폴백·직선 환산·수동 이관 등 구조적 병목 |
+| 산출물 | `qa-results/v23188/`(8장) · `v23188-live/raw/`(32장) · `v23188-live-1x/`·`v23188-live-1x-jpg/`(20장+ev1~5) · `.v23188_eval_prompt_text.md/.pdf` · `.v23188_phase1.txt` · `.v23188_check.log` · `.v23188_live.log` · `round19b6-c1~4.json` · `a10-r30b6-c1/c2.json` · `scripts/v23188-unit-entry.ts` · `v23188-check.mjs` · `v23188-live-shots.mjs` |
