@@ -1,12 +1,12 @@
 /**
- * v23.189 단위 검증 — 모아플랜 디자인·UI 개편 56탄(무료·웹 · 목표 9.5).
- *   ① 05 게스트 저장 시트 — 'Google 로그인은 이 순서 없이 1탭이면 돼요.' 줄을 로그인 묶음의
+ * v23.190 단위 검증 — 모아플랜 디자인·UI 개편 56탄(무료·웹 · 목표 9.5).
+ *   ① 05 게스트 저장 시트 — 'Google 로그인은 백업 없이 1탭이면 돼요.' 줄을 로그인 묶음의
  *      Google 버튼 바로 위로 옮김(단계 칩 → 복원 안내 → 백업 경로 → 백업 버튼 → 로그인 묶음).
  *   ② 06a 마이 백업 카드 — Google [1탭] 버튼을 1→2→3 번호 흐름 밖(복원 버튼 아래 '또는' 칸)으로 분리.
  *   ③ 일괄 담기 대량 처리 — 세션 캐시(resolveBatchPlace) · 예산 34초 · 동시 4 · 못 찾은 줄 문구 분기
  *      (힌트 있으면 '이름·지역만', 없으면 '이름만') · 비활성 버튼 문구 간결화.
  *   ④ 360px 마감 — 밤 알약 여백(기본 3px · ≤380 4px) · 상세 헤더 제목 오른쪽 여백(pr-1.5).
- *   ⑤ 빈 보관함 안내 문구 정리 · 03d 토스트 'Google 로그인이면 그대로' · 버전 0.8.189 (v23.189).
+ *   ⑤ 빈 보관함 안내 문구 정리 · 03d 토스트 'Google 로그인이면 그대로' · 버전 0.8.190 (v23.190).
  *
  *   npm run verify:v23189:unit
  */
@@ -45,7 +45,7 @@ check('① 05 게스트 저장 시트 — 1탭 안내를 Google 버튼 바로 �
   const googleBtn = g.indexOf('data-testid="guest-sheet-link-google"');
   ok(stepsNote > 0 && backupPath > stepsNote && backupBtn > backupPath && loginGroup > backupBtn, '기본 순서(단계 안내 → 경로 → 백업 버튼 → 로그인 묶음)가 아니다');
   ok(track > loginNote && googleBtn > track, "1탭 안내가 로그인 묶음의 Google 버튼 바로 위가 아니다");
-  ok(g.includes("tr('Google 로그인은 이 순서 없이 1탭이면 돼요.', 'Google sign-in skips this order — one tap.')"), '1탭 안내 문구가 바뀌었다');
+  ok(g.includes("tr('Google 로그인은 백업 없이 1탭이면 돼요.', 'Google sign-in is one tap, no backup.')"), '1탭 안내 문구가 바뀌었다');
   ok(track > loginGroup && track < googleBtn, '1탭 안내가 로그인 묶음 밖에 있다');
   return 'steps-note → backup-path → backup → login-group(login-note → google-track → Google 버튼)';
 });
@@ -97,20 +97,20 @@ check('④ 360px 마감 — 밤 알약 여백(기본 3px · ≤380 4px) · 상�
 });
 
 /* ⑤ */
-check("⑤ 빈 보관함 안내 정리 · 03d 토스트 'Google 로그인이면 그대로' · 버전 0.8.189", () => {
+check("⑤ 빈 보관함 안내 정리 · 03d 토스트 'Google 로그인이면 그대로' · 버전 0.8.190", () => {
   const ss = code('src/components/stash/StashScreen.tsx');
   ok(ss.includes("tr('목록을 붙여넣어 한 번에 담거나, 친구를 초대해 함께 모아 보세요.', 'Paste a list to add many at once, or invite friends to collect together.')"), '빈 보관함 안내 문구가 없다');
   ok(!ss.includes('위의 ‘장소 담기’에서 이름을 검색하거나'), '헤더 버튼을 되풀이하던 옛 문구가 남았다');
   const nps = code('src/components/NewPlanSheet.tsx');
   ok(nps.includes("tr('Google 로그인이면 그대로 · 백업 파일은 마이'") && !nps.includes('Google 연결이면 그대로'), '03d 토스트 어휘가 통일되지 않았다');
-  ok(APP_VERSION === '0.8.189' && BUILD_TAG === 'v23.189' && APP_VERSION_LABEL === '0.8.189 (v23.189)' && SW_CACHE_VERSION === 'moaplan-v23.189', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+  ok(APP_VERSION === '0.8.190' && BUILD_TAG === 'v23.190' && APP_VERSION_LABEL === '0.8.190 (v23.190)' && SW_CACHE_VERSION === 'moaplan-v23.190', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.189', 'package.json 버전');
+  ok(pkg.version === '0.8.190', 'package.json 버전');
   ok(pkg.scripts['verify:v23189:unit'] && pkg.scripts['verify:v23189'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("moaplan-v23.189"), 'SW 캐시 버전');
-  return '안내 문구 · 토스트 · 0.8.189 (v23.189) · SW moaplan-v23.189 · 스크립트 등록';
+  ok(sw.includes("moaplan-v23.190"), 'SW 캐시 버전');
+  return '안내 문구 · 토스트 · 0.8.190 (v23.190) · SW moaplan-v23.190 · 스크립트 등록';
 });
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.189 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.190 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

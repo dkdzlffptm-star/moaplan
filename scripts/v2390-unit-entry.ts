@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.189', BUILD_TAG);
-  ok(pkg.version === '0.8.189', pkg.version);
+  ok(BUILD_TAG === 'v23.190', BUILD_TAG);
+  ok(pkg.version === '0.8.190', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -73,18 +73,18 @@ check('② 랜드마크 추가 토스트 — 지도 대신 헤더 아래(104px) 
 check("③ 마이 배너 슬림화 — 128자 → 87자(3줄) · 복원 경로는 시트로 위임 · 카카오 한 줄 유지", () => {
   const i18n = read('src/lib/i18n.ts');
   const at = i18n.indexOf("'me.guestWarnBody'");
-  const body = i18n.slice(at, at + 1000); /* v23.189 ④ — 주석이 길어져 520→1000 */
+  const body = i18n.slice(at, at + 1000); /* v23.190 ④ — 주석이 길어져 520→1000 */
   ok(at > 0, 'me.guestWarnBody 가 없다');
   const ko = (body.match(/ko: "([^"]+)"/) ?? [])[1] ?? '';
   const en = (body.match(/en: "([^"]+)"/) ?? [])[1] ?? '';
   ok(ko.length > 0 && en.length > 0, 'KO/EN 문구가 없다');
-  ok(ko.length <= 110, `KO 배너 본문이 아직 길다: ${ko.length}자`); /* v23.189 ④ — 시트 문장과 맞추며 87→103자(390 3줄 63px 유지) */
-  /* v23.189 ② — 본문은 경고 한 문장만(47자) · 1→2→3 흐름과 카카오 안내는 배너 버튼·카드 구분선으로 옮겼다. */
+  ok(ko.length <= 110, `KO 배너 본문이 아직 길다: ${ko.length}자`); /* v23.190 ④ — 시트 문장과 맞추며 87→103자(390 3줄 63px 유지) */
+  /* v23.190 ② — 본문은 경고 한 문장만(47자) · 1→2→3 흐름과 카카오 안내는 배너 버튼·카드 구분선으로 옮겼다. */
   ok(ko === '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요.', 'KO 배너가 경고 한 문장이 아니다');
   ok(!/게스트 일정이 사라질/.test(ko) && !/불러오면 이어져요/.test(ko) && !/마이 › '백업 파일에서 복원'/.test(ko), 'KO 배너에 시트로 위임한 상세 문장이 남았다');
   ok(/erases it/.test(en) && !/1 Save/.test(en), 'EN 배너가 경고 한 문장이 아니다');
   const me = code('src/components/SettingsScreen.tsx');
-  ok(me.includes("아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인(Google 유지 · 카카오 새 계정) → 3 복원") && me.includes('카카오는 새 계정이에요'), '1→2→3 흐름·카카오 안내가 배너 버튼·카드에 없다');
+  ok(me.includes("아래 '백업·복원'에서 — 카카오는 1→2→3 · Google은 백업 없이 1탭") && me.includes('카카오는 새 계정이에요'), '1→2→3 흐름·카카오 안내가 배너 버튼·카드에 없다');
   ok(/data-testid="me-guest-save-info"/.test(me) && /저장·백업 안내 다시 보기/.test(me), '상세 절차를 여는 "저장·백업 안내 다시 보기" 버튼이 없다');
   ok(/setSaveInfoOpen\(true\)/.test(me), '저장·백업 안내 다시 보기가 시트를 열지 않는다');
   const sheet = code('src/components/GuestSaveSheet.tsx');
@@ -104,7 +104,7 @@ check("④ 랜드마크 후속 안내 중 '이 기기에만 저장' 미니 칩 �
   ok(/setSaveInfoFromStrip\(true\)/.test(block) && /setSaveInfoManual\(true\)/.test(block), '미니 칩이 저장·백업 안내를 열지 않는다');
   ok(/min-h-\[20px\]/.test(block) && /text-\[12px\]/.test(block), '미니 칩이 짧은 한 줄(20px·12px)이 아니다'); /* v23.91 ② 11.5px → v23.95 ③ 12px */
   ok(/after:absolute after:-bottom-\[18px\] after:-top-\[6px\] after:left-0 after:right-0 after:content-\[''\]/.test(block), '미니 칩의 누름 영역(20+6+18=44px)이 없다'); /* v23.91 ② Day 탭과 분리 */
-  /* v23.189 ⑤ — 방패(ShieldCheck) → 안내(Info) 로 통일: 05h 다른 안내 줄과 같은 톤(경고 삼각형과 톤이 달랐던 지적). */
+  /* v23.190 ⑤ — 방패(ShieldCheck) → 안내(Info) 로 통일: 05h 다른 안내 줄과 같은 톤(경고 삼각형과 톤이 달랐던 지적). */
   ok(/이 기기에만 저장/.test(block) && /Info size=\{11\}/.test(block), '미니 칩에 기기 저장 문구·아이콘이 없다');
   ok(/dark:bg-white\/10/.test(block), '미니 칩에 다크 테마 배경 짝이 없다');
   ok(/liveHintOpen && !compactTop && !\(landmarkFollowUp && dayItems\.length > 0\)/.test(ps), '후속 안내 중 위치 공유 말풍선 숨김이 바뀌었다');

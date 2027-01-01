@@ -1,5 +1,5 @@
 /**
- * v23.189 단위 검증 — 디자인·UI 개편 21탄 (무료·웹 범위).
+ * v23.190 단위 검증 — 디자인·UI 개편 21탄 (무료·웹 범위).
  *   ① 05h 지도 1곳(구간 0개) 상태 분기 — 도크 문구 '구간 길찾기는 2곳부터' · 알약은 보조 톤(흰 바탕·브랜드 글자)
  *      '구글맵에서 열기'(data-single=true · 36px) · 2곳 이상일 때만 '구간 탭 시 길찾기' + 브랜드 채움 알약.
  *      해외 알약 단서 — 구간 있음(해외)은 '구글맵 길찾기', 국내는 '외부 지도 길찾기' 그대로 · aria/title 도 분기.
@@ -8,7 +8,7 @@
  *      접힘 화면에서 걷고, 두 사실은 약관 12사실(글자 그대로)에만 남긴다. 용어 '오프라인 팩' 통일(접힘 격자).
  *   ③ 06a 마이 백업·복원 카드 위계 — 게스트인 동안은 백업 파일 저장 전·후 모두 '백업 파일 저장'이 주 버튼(1단계),
  *      로그인 계정(게스트 이전 포함)에서만 '백업 파일에서 복원'이 주 버튼(3단계) — data-backup-primary=save|restore.
- *   ④ 버전·서비스 워커 표기 일치(0.8.189 / v23.189) · 검사 3종 등록(verify:v23153:unit · verify:v23153 · v23153-live-shots)
+ *   ④ 버전·서비스 워커 표기 일치(0.8.190 / v23.190) · 검사 3종 등록(verify:v23153:unit · verify:v23153 · v23153-live-shots)
  *
  *   npm run verify:v23153:unit
  */
@@ -115,14 +115,14 @@ check("③ 06a 마이 백업·복원 카드 위계 — backupSavePrimary = user.
 });
 
 /* ④ */
-check('④ 버전·서비스 워커 표기 일치 · 0.8.189 (v23.189) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('④ 버전·서비스 워커 표기 일치 · 0.8.190 (v23.190) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.189' && pkg.version === '0.8.189', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.190' && pkg.version === '0.8.190', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23153:unit'] === 'string', 'verify:v23153:unit 미등록');
   ok(typeof scripts['verify:v23153'] === 'string', 'verify:v23153 미등록');
@@ -133,5 +133,5 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.189 (v23.189) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.189 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.190 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

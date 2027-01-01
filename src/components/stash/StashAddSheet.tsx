@@ -84,7 +84,7 @@ export function StashAddSheet({
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchText, setBatchText] = useState('');
   const [batchBusy, setBatchBusy] = useState(false);
-  /** v23.189 ① — 이번에 담은 이름 줄 중 위치를 못 찾아 '기타'·핀 없이 담은 수 (정직한 보조 안내) */
+  /** v23.190 ① — 이번에 담은 이름 줄 중 위치를 못 찾아 '기타'·핀 없이 담은 수 (정직한 보조 안내) */
   const [batchMissed, setBatchMissed] = useState(0);
   const searchRef = useRef<HTMLInputElement | null>(null);
   /** 연타로 같은 장소가 두 번 담기지 않게 — 키별로 요청이 끝날 때까지 잠근다. */
@@ -257,7 +257,7 @@ export function StashAddSheet({
   /**
    * 붙여넣은 목록을 한 번에 저장한다.
    *  - 링크 줄: 기존 parseMapLink 로 읽어 이름·좌표를 채운다.
-   *  - 이름 줄(v23.189 ①): resolveBatchPlace 로 지역·좌표를 찾아 채운다(무료 검색 데이터).
+   *  - 이름 줄(v23.190 ①): resolveBatchPlace 로 지역·좌표를 찾아 채운다(무료 검색 데이터).
    *    못 찾은 줄은 '기타'·핀 없이 담고, 그 수를 정직하게 알린다(예전에는 전부 '기타'·핀 0개인데
    *    '자동으로 채워요'라고 안내해 모순이었다).
    */
@@ -268,7 +268,7 @@ export function StashAddSheet({
     try {
       const board = await targetBoard();
       const nameItems = batch.items.filter((i) => i.state === 'new');
-      /** 이름 줄 자동 보완 — 전체 34초 예산 · 동시 4개(v23.189 ③: 20줄 대량·번역 지연 대비 · 같은 이름은 세션 캐시로 즉시). */
+      /** 이름 줄 자동 보완 — 전체 34초 예산 · 동시 4개(v23.190 ③: 20줄 대량·번역 지연 대비 · 같은 이름은 세션 캐시로 즉시). */
       const resolved = new Array<ResolvedBatchPlace | null>(nameItems.length).fill(null);
       if (nameItems.length > 0) {
         const deadline = Date.now() + 34000;
@@ -351,11 +351,13 @@ export function StashAddSheet({
         setAddedCount((prev) => prev + saved);
         setBatchText('');
         setBatchMissed(missed);
+        /* v23.190 ④ — 일괄 저장 직후 토스트가 목록 2·3번째 카드를 가리던 것을 상단 컴팩트 알약으로 올린다(3.2초 자동 숨김 · 조작법 안내 생략). */
         toast.show(
           missed > 0
             ? tr(`${saved}곳을 담았어요 · ${missed}곳은 위치를 찾지 못했어요.`, `Saved ${saved} · couldn't locate ${missed}.`)
             : tr(`${saved}곳을 보관함에 담았어요.`, `Saved ${saved} places to the stash.`),
           'success',
+          { duration: 3200, placement: 'top', hint: false },
         );
         await onAdded();
       } else {

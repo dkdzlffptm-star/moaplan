@@ -1,4 +1,4 @@
-/** v23.189 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 36탄(무료·웹).
+/** v23.190 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 36탄(무료·웹).
  *   ① 04d 가져오기 카드(대기) — 제목 '게스트 때 만든 일정이 있나요?' · 경로 줄 2조각(고아 줄 0) · [게스트 일정 가져오기] 주 + [닫기]
  *   ② 04d 가져오기 카드(복원 완료) — 제목 '게스트 일정 복원을 마쳤어요' · 완료 본문 · [확인] 주 + [다른 파일 복원] 보조 · 경로 줄 0 · 옛 '가져오기' 버튼 0 · 초록 3칸 · 복원 완료 칩 · 높이 ≤ 210
  *   ③ 📅 날짜 타일 — 1.2(토) '새 일정' 카드에 '1월 / 2' 미니 달력(plan-date-tile) · 화면에 📅 0
@@ -7,7 +7,7 @@
  *   ⑥ 06b 2단계 — 입력칸 포커스 단일 테두리(테두리 브랜드 · 전역 outline 투명 · 링 brand/15) · 비활성 [게스트 데이터 영구 삭제] 점선 톤 · '삭제' 입력 후 빨강 활성
  *   ⑦ 06 로그아웃 문구 — '화면 나가기 — 비밀번호 없어 다시 못 열어요' · 두 줄 h 50 · 넘침 0
  *   ⑧ 03-map-multi — 상단 '직선 약 750m' = 구간 칩 합(450m + 300m) · 390·360
- *   ⑨ 마이 버전 0.8.189 (v23.189) · pageerror 0
+ *   ⑨ 마이 버전 0.8.190 (v23.190) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23168
  */
@@ -124,7 +124,7 @@ try {
   await shot(p, '04-me-guest-banner-open-390');
   record(
     "④ 06a(데모) 펼침 배너 — 배너 안 저장 버튼 0(guest-warn-backup 없음) · 보조 버튼 guest-warn-next(44px · 흰 바탕 · 앰버 테두리) '아래 백업·복원 카드에서 — 1 백업 파일 저장 → 2 복원' · 배너+카드 파란 주 버튼 1개(카드 1 백업 파일 저장) · 데모 고지 · h ≤ 280 · 넘침 0",
-    BANNER.bk === false && BANNER.next?.text === "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 복원" && BANNER.next?.h === 44 && BANNER.next?.bg === 'rgb(255, 255, 255)' &&
+    BANNER.bk === false && BANNER.next?.text === "아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원" && BANNER.next?.h === 44 && BANNER.next?.bg === 'rgb(255, 255, 255)' &&
       /rgb\(243, 217, 164\)/.test(BANNER.next?.ring ?? '') && BANNER.note?.text === '데모에서는 계정 연결이 꺼져 있어요' &&
       BANNER.cardBlue === 'rgb(23, 95, 214)' && BANNER.blueBtns.length === 1 && BANNER.blueBtns[0] === '1 백업 파일 저장' && (BANNER.h ?? 999) <= 280 && BANNER.scrollW <= 390,
     `h=${BANNER.h} bk=${BANNER.bk} next=${JSON.stringify(BANNER.next)} note=${JSON.stringify(BANNER.note)} cardBlue=${BANNER.cardBlue} blue=${JSON.stringify(BANNER.blueBtns)} scrollW=${BANNER.scrollW}`,
@@ -405,13 +405,13 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.189 (v23.189)'));
-  record('⑨ 마이 버전 0.8.189 (v23.189) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.190 (v23.190)'));
+  record('⑨ 마이 버전 0.8.190 (v23.190) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.189 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.190 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

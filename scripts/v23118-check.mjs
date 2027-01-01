@@ -1,7 +1,7 @@
 /**
  * v23.126 화면 검증 (데모, 390×844 · 360×800) — v23.117 3자 평가(평균 8.4) 후보 6건의 실제 화면.
  *   ① 09-place-detail 빈 회색 썸네일 해소 — 사진 소스가 막혀도 미니맵/카테고리 아이콘(빈 상자 0) · data-thumb="loading" 0 (v23.126 ①)
- *   ② 03-map 접힘 상태 하단 여백 — scroll-margin-bottom 64px · main pb 64px(v23.189 ①) · 맨 아래 스크롤에서 장소 추가 바 bottom ≤ 탭바 − 8 (여유 ≥ 8)
+ *   ② 03-map 접힘 상태 하단 여백 — scroll-margin-bottom 64px · main pb 64px(v23.190 ①) · 맨 아래 스크롤에서 장소 추가 바 bottom ≤ 탭바 − 8 (여유 ≥ 8)
  *   ③ 05h 핀 1곳 일정 다음 행동 힌트 — '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' 12px · brand-700 · 390/360 한 화면 안 (v23.126 ③)
  *   ④ 05-guest-save-sheet 단계 시각 대비 — 현재 1단계(브랜드 링2·브랜드 글자·막대 첫 칸 브랜드) · 완료(체크 아이콘) · 다음 2단계(옅은 링) (v23.126 ⑤)
  *   ⑤ 약속 라이브 제약 줄 + 위치 공유 안내 문구 — live-status-note 12px · live-hint '일행 상태(출발·도착)가 함께 보여요' (v23.126 ⑥)
@@ -139,7 +139,7 @@ try {
     await ctx.close();
   }
 
-  /* ② 03-map 접힘 상태 하단 여백 — scroll-margin 64px · main pb 64px(v23.189 ①) · 맨 아래에서 액션 바 탭바 위 */
+  /* ② 03-map 접힘 상태 하단 여백 — scroll-margin 64px · main pb 64px(v23.190 ①) · 맨 아래에서 액션 바 탭바 위 */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -169,7 +169,7 @@ try {
       });
       const gap = (G.navTop ?? 0) - (G.action?.b ?? 9999);
       record(
-        `②-${w} 지도 접힘 상태 하단 여백(v23.126 ② · v23.189 ①) — scroll-margin-bottom 64px · main pb 64px · 맨 아래 스크롤에서 '장소 추가' 바 탭바 위(여유 ≥ 8px) · 넘침 0`,
+        `②-${w} 지도 접힘 상태 하단 여백(v23.126 ② · v23.190 ①) — scroll-margin-bottom 64px · main pb 64px · 맨 아래 스크롤에서 '장소 추가' 바 탭바 위(여유 ≥ 8px) · 넘침 0`,
         G.scrollMb === '64px' && G.mainPb === '64px' && Boolean(G.action && G.addBtn) && (G.action?.b ?? 9999) <= (G.navTop ?? 0) - 8 && gap >= 8 && (G.addBtn?.b ?? 9999) <= (G.navTop ?? 0) - 8 && (G.scrollW ?? 999) <= w,
         `scroll-mb=${G.scrollMb} · main pb=${G.mainPb} · action bottom=${G.action?.b} ≤ navTop ${G.navTop}−8=${(G.navTop ?? 0) - 8} (여유 ${gap}px) · addBtn h=${G.addBtn?.h} · segs bottom=${G.segs?.b} · scrollW=${G.scrollW}`,
       );
@@ -219,7 +219,7 @@ try {
       });
       record(
         `③-${w} 05h 핀 1곳 다음 행동 힌트(v23.126 ③) — '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' 12px · brand-700 · role=note · 지도에 1곳 · 넘침 0`,
-        Boolean(H) && H?.text === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && H?.fs === 12 && H?.color === 'rgb(22, 85, 186)' && H?.role === 'note' && /* v23.189 ① 계약 갱신 — 360px 에서도 머리말('지도에 '·'총 ')을 숨기지 않는다(390·360 동일 표기). */ /지도에 1곳/.test(H?.chip ?? '') && (H?.right ?? 9999) <= w && (H?.scrollW ?? 999) <= w,
+        Boolean(H) && H?.text === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && H?.fs === 12 && H?.color === 'rgb(22, 85, 186)' && H?.role === 'note' && /* v23.190 ① 계약 갱신 — 360px 에서도 머리말('지도에 '·'총 ')을 숨기지 않는다(390·360 동일 표기). */ /지도에 1곳/.test(H?.chip ?? '') && (H?.right ?? 9999) <= w && (H?.scrollW ?? 999) <= w,
         H ? `"${H.text}" fs=${H.fs} color=${H.color} role=${H.role} h=${H.h} right=${H.right} · chip "${H.chip}" · scrollW=${H.scrollW}` : '1곳 힌트 없음',
       );
       if (w === 390) await shot(p, '03-single-place-hint-390');

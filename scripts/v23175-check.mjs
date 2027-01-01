@@ -1,5 +1,5 @@
 /**
- * v23.189 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 43탄(무료·웹).
+ * v23.190 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 43탄(무료·웹).
  *   ① 05b — 320 펼침: 20px 페이드 제거(::before none · 구분선·흰 바탕) · 320 상태 줄 두 줄째 앞점(●) 숨김 · 390/360 앞점 2개 유지
  *   ② 05h 슬림 띠(예보 범위 밖) — 상태 문구('이슬비') 복원(표시 · 말줄임 0) · '현재' + '5° 이슬비 예보 밖' ·
  *      '예보 밖' 알약 대비(rgb(225,233,243) · rgb(51,65,85) ≥ 4.5) · 390/360/320 한 줄 · 넘침 0 · 시각 aria-label '현지 HH:MM'
@@ -7,7 +7,7 @@
  *   ④ 03d 첫 일정 토스트 — 상단 알약(placement top · 문구 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원') · 보조 칩 5개 안 가림
  *   ⑤ 05c 견본 리포트 390 — 스크롤 0(내용이 대화상자에 들어옴) · 반올림 주석·환율 주석 모두 고정 하단 바 위에 온전히
  *   ⑥ 03-map 390/360 맨 아래 — 지도 카드 윗줄('Day 1 동선 지도')이 고정 헤더 아래로 안 들어감(제목 top ≥ 헤더 bottom) · 액션 바 탭바 위 ≥8 · '보관함'·'순서' 잘림 0
- *   ⑦ 마이 버전 0.8.189 (v23.189) · pageerror 0
+ *   ⑦ 마이 버전 0.8.190 (v23.190) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23175
  */
@@ -351,8 +351,8 @@ try {
   await p.waitForTimeout(1500);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.189 (v23.189)'));
-  record('⑦ 마이 버전 0.8.189 (v23.189) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.190 (v23.190)'));
+  record('⑦ 마이 버전 0.8.190 (v23.190) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
   await ctx.close();
 
   /* ───────────── Context B: 야간 픽스처(is_day=0 · code 51) ───────────── */
@@ -419,7 +419,7 @@ try {
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: LABEL, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.189 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.190 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

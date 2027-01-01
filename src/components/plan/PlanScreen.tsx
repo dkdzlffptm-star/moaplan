@@ -2297,7 +2297,7 @@ export function PlanScreen({
             <ChevronLeft size={22} />
           </button>
           <div className="min-w-0 flex-1 pl-0.5 pr-1.5">
-            {/* v23.189 ④ — 360px 제목 우측 여백 밀착(Gemini) → 오른쪽 여백만 2→6px. */}
+            {/* v23.190 ④ — 360px 제목 우측 여백 밀착(Gemini) → 오른쪽 여백만 2→6px. */}
             {/* 긴 일정 제목은 두 줄까지 보여 준다 — 한 줄 자르면 어떤 여행인지 구분이 안 된다.
                 v23.128 ④ — 360px 대역에서는 15px 로 1px 줄인다('성수동 실내 데이트 5시간' 같은 제목이 360 에서 두 줄로 내려앉지 않게). */}
             <h1 className="line-clamp-2 break-keep text-balance text-[16px] font-extrabold leading-tight tracking-tight text-ink max-[380px]:text-[15px]">

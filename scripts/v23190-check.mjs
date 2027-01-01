@@ -1,0 +1,152 @@
+/**
+ *  v23.190 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 57탄.
+ *   ① 06a 마이 첫 화면 — 백업 불릿 3개가 카드 안 구분선(border-top 1px) 아래 소속 · 탭바 위 온전 · 넘침 0
+ *   ② 06a 게스트 경고 배너 펼침 — 알약 문구 새 트랙('아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원' · 데모) ·
+ *      옛 1트랙 문구 0 · 44px 이상 · 넘침 0
+ *   ③ 05 게스트 저장 시트(데모) — 3단계 칩 유지 · 시트 열림 · 넘침 0
+ *   ④ 마이 버전 0.8.190 (v23.190) · ⑤ pageerror 0
+ *
+ *   npm run build:demo && npm run verify:v23190
+ */
+import { preview } from 'vite';
+import { chromium } from 'playwright';
+import { mkdirSync, readFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const OUT = path.join(ROOT, 'qa-results', 'v23190');
+mkdirSync(OUT, { recursive: true });
+{
+  const sysroot = '/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu';
+  const deps = ['/workspace/.tools/chromedeps/usr/lib/x86_64-linux-gnu', '/workspace/.tools/chromedeps/lib/x86_64-linux-gnu', '/workspace/.tools/libs/usr/lib/x86_64-linux-gnu', '/workspace/.tools/libs/lib_x86_64-linux-gnu'];
+  const extra = [sysroot, ...deps].filter((d) => existsSync(d));
+  const cur = String(process.env.LD_LIBRARY_PATH ?? '');
+  const add = extra.filter((d) => !cur.includes(d));
+  if (add.length) process.env.LD_LIBRARY_PATH = [...add, cur].filter(Boolean).join(':');
+}
+const PKG_VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const PKG_TAG = (readFileSync(path.join(ROOT, 'src/lib/version.ts'), 'utf8').match(/BUILD_TAG = '([^']+)'/) ?? [])[1];
+const LABEL = `${PKG_VERSION} (${PKG_TAG})`;
+const BASE = 'http://127.0.0.1:4173';
+const inUse = await fetch(BASE).then(() => true).catch(() => false);
+const server = inUse ? null : await preview({ root: ROOT, preview: { host: '127.0.0.1', port: 4173, strictPort: true }, logLevel: 'warn' });
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const results = [];
+const record = (name, ok, detail) => {
+  results.push({ name, ok, detail });
+  console.log(`${ok ? 'PASS' : 'FAIL'} · ${name} — ${detail}`);
+};
+const shot = async (p, name) => {
+  await p.evaluate(() => document.fonts.ready).catch(() => undefined);
+  await p.waitForTimeout(200);
+  await p.screenshot({ path: path.join(OUT, `${name}.png`) });
+};
+const errors = [];
+const initScript = () => {
+  try {
+    for (const [k, v] of Object.entries({
+      'moaplan.profile.skip': '1', 'moaplan.guide.v1': 'done', 'moaplan:tour:optout': '1', 'moaplan.storeNotice.v1': 'done',
+      'moaplan.lang.v1': 'ko', 'moaplan.guestSaveNudge.v1': 'done', 'moaplan.toastHint.v1': '2',
+    })) localStorage.setItem(k, v);
+  } catch { /* ignore */ }
+};
+async function enterGuest(p) {
+  await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await p.waitForTimeout(700);
+  const enter = p.getByRole('button', { name: /둘러보기|게스트로 시작|체험/ }).first();
+  if (await enter.count()) { await enter.click().catch(() => undefined); await p.waitForTimeout(1400); }
+  if (await p.getByTestId('profile-save').count()) { await p.getByTestId('profile-save').click().catch(() => undefined); await p.waitForTimeout(2000); }
+  for (let i = 0; i < 25; i += 1) { if (await p.getByTestId('plan-card').count()) break; await p.waitForTimeout(400); }
+  await p.waitForTimeout(500);
+}
+
+try {
+  for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 800 }]) {
+    const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    await ctx.addInitScript(initScript);
+    await ctx.route('**://maps.googleapis.com/**', (r) => r.abort()).catch(() => undefined);
+    await ctx.route('**://maps.gstatic.com/**', (r) => r.abort()).catch(() => undefined);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
+    await enterGuest(p);
+    await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(1500);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(300);
+    await shot(p, `01-me-top-${vp.width}`);
+    const M = await p.evaluate(() => {
+      const ul = document.querySelector('[data-testid="me-backup-trial-hint"]');
+      const card = ul?.closest('section');
+      const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0') ?? document.querySelector('nav.fixed');
+      const rr = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height) }; };
+      return {
+        ul: rr(ul), card: rr(card), nav: nav ? { t: Math.round(nav.getBoundingClientRect().top) } : null,
+        lis: [...(ul?.querySelectorAll('li') ?? [])].map((li) => Math.round(li.getBoundingClientRect().bottom)),
+        borderTop: ul ? getComputedStyle(ul).borderTopWidth : null, listStyle: ul ? getComputedStyle(ul).listStyleType : null,
+        scrollW: document.documentElement.scrollWidth,
+      };
+    });
+    record(`① 06a 마이 상단 ${vp.width} — 백업 불릿 3개 카드 안(border-top 1px · ul bottom < card bottom · 카드 bottom ≤ 탭바 top) · list-disc · 넘침 0`,
+      Boolean(M.ul && M.card && M.nav) && M.lis.length === 3 && M.borderTop === '1px' && M.listStyle === 'disc' && (M.ul.b ?? 0) < (M.card.b ?? 0) && (M.card.b ?? 9999) <= (M.nav.t ?? 0) && M.scrollW <= vp.width,
+      JSON.stringify(M));
+
+    const warn = p.getByTestId('guest-warning-toggle').first();
+    if (await warn.count()) { await warn.click().catch(() => undefined); await p.waitForTimeout(500); }
+    const B = await p.evaluate(() => {
+      const b = document.querySelector('[data-testid="guest-save-warning"]');
+      const next = document.querySelector('[data-testid="guest-warn-next"]');
+      return {
+        h: b ? Math.round(b.getBoundingClientRect().height) : null,
+        next: next ? (next.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
+        nextH: next ? Math.round(next.getBoundingClientRect().height) : null,
+        old: (document.body.innerText ?? '').includes('1 백업 파일 저장 → 2 로그인(Google 유지'),
+        scrollW: document.documentElement.scrollWidth,
+      };
+    });
+    if (vp.width === 390) await shot(p, '02-me-banner-open');
+    record(`② 06a 게스트 배너 펼침 ${vp.width} — 알약 '아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원'(데모) · 높이 ≥44 · 옛 1트랙 문구 0 · 넘침 0`,
+      B.next === "아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원" && (B.nextH ?? 0) >= 44 && B.old === false && B.scrollW <= vp.width,
+      JSON.stringify(B));
+
+    if (vp.width === 390) {
+      const info = p.getByTestId('me-guest-save-info');
+      if (await info.count()) { await info.first().click().catch(() => undefined); await p.waitForTimeout(1000); }
+      const S = await p.evaluate(() => {
+        const dlg = document.querySelector('[role="dialog"]');
+        const txt = (el) => (el?.innerText ?? '').replace(/\s+/g, ' ').trim();
+        return {
+          open: Boolean(document.querySelector('[data-testid="guest-save-sheet"]')), h: dlg ? Math.round(dlg.getBoundingClientRect().height) : null,
+          steps: txt(document.querySelector('[data-testid="guest-sheet-steps"]')),
+          groups: document.querySelectorAll('[data-testid="guest-sheet-login-group"]').length,
+          track: txt(document.querySelector('[data-testid="guest-sheet-google-track"]')),
+          scrollW: document.documentElement.scrollWidth,
+        };
+      });
+      await shot(p, '03-guest-save-sheet');
+      record("③ 05 게스트 저장 시트(데모) — 열림 · 3단계 칩('1 백업 파일 저장 → 2 로그인 → 3 복원') · 데모는 로그인 묶음 없음 · 넘침 0",
+        S.open && /1 백업 파일 저장.*2 로그인.*3 복원/.test(S.steps ?? '') && S.groups === 0 && S.track === '' && S.scrollW <= 390,
+        JSON.stringify(S));
+      await p.keyboard.press('Escape').catch(() => undefined);
+      await p.waitForTimeout(400);
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).catch(() => undefined);
+      await p.waitForTimeout(400);
+      let bodyText = await p.evaluate(() => document.body.innerText);
+      if (!bodyText.includes(LABEL)) {
+        const adv = p.getByTestId('me-advanced-toggle').first();
+        if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
+      }
+      await shot(p, '04-me-version');
+      record(`④ 마이 버전 — ${LABEL} 노출`, bodyText.includes(LABEL), `has=${bodyText.includes(LABEL)}`);
+    }
+    await ctx.close();
+  }
+  record('⑤ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
+} catch (error) {
+  record('실행 오류', false, error instanceof Error ? error.message : String(error));
+} finally {
+  await browser.close().catch(() => undefined);
+  if (server) await server.close().catch(() => undefined);
+}
+const failed = results.filter((r) => !r.ok);
+console.log(`\n==== v23.190 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+if (failed.length) process.exitCode = 1;

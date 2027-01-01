@@ -722,14 +722,14 @@ export function SettingsScreen({
               >
                 <ArrowDown size={14} className="shrink-0" aria-hidden="true" />
                 {dataMode === 'supabase'
-                  /* v23.172 ① — 펼침 배너 버튼 문구를 아래 구분선과 정합: Google 은 일정을 그대로 이어 가고 카카오는 새 계정이다. */
+                  /* v23.190 ① — 06a 펼침 배너 알약을 새 2트랙 구조에 맞춘다(카카오 1→2→3 · Google 백업 없이 1탭). */
                   ? tr(
-                      "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 로그인(Google 유지 · 카카오 새 계정) → 3 복원",
-                      "In the 'Backup & restore' card below — 1 save a backup file → 2 sign in (Google keeps · Kakao new) → 3 restore",
+                      "아래 '백업·복원'에서 — 카카오는 1→2→3 · Google은 백업 없이 1탭",
+                      "In 'Backup & restore' below — Kakao 1→2→3 · Google one tap, no backup",
                     )
                   : tr(
-                      "아래 '백업·복원' 카드에서 — 1 백업 파일 저장 → 2 복원",
-                      "In the 'Backup & restore' card below — 1 save a backup file → 2 restore",
+                      "아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원",
+                      "In 'Backup & restore' below — 1 save a backup file → 2 restore",
                     )}
               </button>
               {dataMode !== 'supabase' && (
@@ -1069,7 +1069,7 @@ export function SettingsScreen({
               </button>
               {dataMode === 'supabase' && (
                 <>
-                  {/* v23.189 ② — Google 은 1→2→3 번호 흐름 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
+                  {/* v23.190 ② — Google 은 1→2→3 번호 흐름 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
                       번호 버튼 [1]→[2]→[3] 사이에 끼어 흐름을 가로지르던 것을 아래 '또는' 칸으로 분리했다(Gemini). */}
                   <p
                     className="flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft"
@@ -1157,7 +1157,7 @@ export function SettingsScreen({
               저장 버튼으로 받은 파일을 그대로 다시 복원해 볼 수 있고, 복원은 기존 일정을 지우거나 덮어쓰지 않는다. */}
           {/* v23.114 ③ — 06a·06b 백업 카드 하단 3줄 줄글을 짧은 불릿 3개로 나눠 스캔 가능하게 한다(사실 그대로). */}
           <ul
-            className="mt-1.5 list-disc space-y-0.5 break-keep pl-4 text-[12px] leading-snug text-ink-soft marker:text-ink-faint"
+            className="me-backup-trial-hint mt-2 list-disc space-y-0.5 break-keep border-t border-[#EEF1F5] pt-1.5 pl-4 text-[12px] leading-snug text-ink-soft marker:text-ink-faint"
             data-testid="me-backup-trial-hint"
           >
             <li>{tr('복원 전에 저장한 파일로 바로 시험해 볼 수 있어요', 'Try restore right away with a file you saved')}</li>

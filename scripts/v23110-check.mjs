@@ -78,7 +78,7 @@ const enterGuest = async (p) => {
 };
 const CHIP = '실결제·자동 전환 없음';
 const NOTE = '누르면 바로 켜져요 · 데모용';
-const LOGIN_NOTE = 'Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요 — 백업 파일로 옮겨요';
+const LOGIN_NOTE = 'Google은 지금 일정 그대로 이어져요. 카카오는 새 계정이에요.';
 const HINT = '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요';
 
 try {

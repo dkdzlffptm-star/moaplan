@@ -1,5 +1,5 @@
 /**
- * v23.189 데모 보조 컷 (데모 빌드 · 외부 호출 0)
+ * v23.190 데모 보조 컷 (데모 빌드 · 외부 호출 0)
  *   ① 03d-night-fixture — Open-Meteo 목(is_day=0 · code 51 · 4.2°, 오늘 하루치=예보 밖) 03d 야간 알약·'밤'
  *   ② 05h-night-fixture — 같은 응답에서 랜드마크 1탭 직후 슬림 띠(05h) 야간
  *   ③ 03-map-12places-390 — Q1: 좌표 12곳 fixture(데모 state 에 plan_twelve 주입) → 지도 탭
@@ -107,7 +107,7 @@ try {
     console.log('12-place seeded', JSON.stringify(seeded));
     await p.goto(`${BASE}/#/plan/plan_twelve`, { waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1800);
-    /* v23.189 — 지도 카드는 '일정' 탭 안에 있으므로(SUB_TABS 개편) 하단까지 스크롤해 바로 잡는다. */
+    /* v23.190 — 지도 카드는 '일정' 탭 안에 있으므로(SUB_TABS 개편) 하단까지 스크롤해 바로 잡는다. */
     for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('route-map-title').count()) break; await p.waitForTimeout(400); }
     await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await p.waitForTimeout(700);

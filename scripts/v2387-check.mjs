@@ -191,7 +191,7 @@ try {
         const d = document.querySelector('[data-testid="pro-terms-accordion"]');
         const dlg = document.querySelector('[role="dialog"]');
         if (!d) return null;
-        /* v23.189 ③ — 공정 사용 고지·직링크가 접이식 안에 더해져 전체 접이식(견본~약관)은 스크롤 영역보다 길어졌다.
+        /* v23.190 ③ — 공정 사용 고지·직링크가 접이식 안에 더해져 전체 접이식(견본~약관)은 스크롤 영역보다 길어졌다.
            계약의 뜻(3묶음 약관이 고정 CTA 위에 온전히 보인다)을 그대로 재도록 마지막 3묶음(pro-terms-groups)을 잰다. */
         const g = d.querySelector('[data-testid="pro-terms-groups"]');
         const r = (g ?? d).getBoundingClientRect();
