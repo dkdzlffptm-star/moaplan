@@ -16,6 +16,7 @@ import { localizePlace, searchPlaces } from '../data/places';
 import { DESTINATIONS, type TripDestination } from '../data/destinations';
 import { searchKakaoContextual } from './geocode';
 import { searchOverseasPlaces } from './overseasSearch';
+import { toLatinQuery } from './photon';
 import { regionFromAddress } from './region';
 import { guessCategory } from './placeCategory';
 import { isKoreaPoint } from './mapScope';
@@ -173,6 +174,39 @@ export function regionForBatchPlace(
   return fallback || '기타';
 }
 
+
+const GENERIC_LATIN = new Set([
+  'sky', 'tower', 'building', 'market', 'shrine', 'temple', 'castle', 'park', 'beach', 'station',
+  'airport', 'museum', 'observatory', 'hotel', 'resort', 'cafe', 'restaurant', 'ramen', 'food',
+]);
+
+/**
+ * 사전에 있는 한국어 지명은 번역을 기다리지 않고 영문 표기로 바로 맞춘다.
+ * 예: '도톤보리 & 글리코상' → toLatinQuery 'Dotonbori &' → 결과 이름 'Dotonbori' 와 일치.
+ * 번역이 느리거나 실패해도(라이브 14~17초) 이런 이름은 곧바로 좌표를 얻는다.
+ */
+export function pickBatchLatinMatch(
+  query: string,
+  rows: BatchSearchRow[],
+  hint?: { lat: number; lng: number } | null,
+): BatchSearchRow | null {
+  const raw = (query ?? '').trim();
+  const latin = toLatinQuery(raw);
+  if (!latin || latin === raw || /[가-힣]/.test(latin)) return null;
+  const tokens = latin
+    .split(/\s+/)
+    .map((t) => norm(t))
+    .filter((t) => t.length >= 3 && !GENERIC_LATIN.has(t));
+  if (tokens.length === 0) return null;
+  const has = (r: BatchSearchRow) => typeof r.lat === 'number' && Number.isFinite(r.lat) && typeof r.lng === 'number' && Number.isFinite(r.lng);
+  const candidates = rows.filter((r) => has(r) && tokens.some((t) => norm(r.name ?? '').includes(t)));
+  if (candidates.length === 0) return null;
+  if (hint) {
+    return [...candidates].sort((a, b) => haversineKm(hint.lat, hint.lng, (a.lat as number), (a.lng as number)) - haversineKm(hint.lat, hint.lng, (b.lat as number), (b.lng as number)))[0];
+  }
+  return candidates[0];
+}
+
 function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
   return new Promise<T>((resolve) => {
     let settled = false;
@@ -234,19 +268,44 @@ export async function resolveBatchPlace(
         left(),
         [] as BatchSearchRow[],
       );
-  const overseasPromise = withTimeout(
-    searchOverseasPlaces({ query, center: hintCenter ?? undefined, destination: hint?.label ?? '' })
-      .then((rows) =>
-        rows.map((r) => ({
-          name: r.name,
-          address: r.address,
-          lat: r.lat,
-          lng: r.lng,
-          category: 'category' in r ? r.category : undefined,
-          source: r.source,
-        })),
-      )
-      .catch(() => []),
+  type OverseasRow = BatchSearchRow & { source?: string };
+  const toOverseasRows = (rows: Awaited<ReturnType<typeof searchOverseasPlaces>>): OverseasRow[] =>
+    rows.map((r) => ({
+      name: r.name,
+      address: r.address,
+      lat: r.lat,
+      lng: r.lng,
+      category: 'category' in r ? r.category : undefined,
+      source: r.source,
+    }));
+  /* v23.188 보정 — 번역(수 초~17초)을 기다리지 않고, 무료 소스의 **중간 결과**(onPartial)만으로
+     맞는 곳(이름 일치·영문 지명 일치)이 나오면 곧바로 채택한다(라이브 '도톤보리 & 글리코상' 누락 방지). */
+  let earlyResolve: ((row: OverseasRow | null) => void) | null = null;
+  const earlyPromise = new Promise<OverseasRow | null>((resolve) => {
+    earlyResolve = resolve;
+  });
+  const fullOverseasPromise = searchOverseasPlaces({
+    query,
+    center: hintCenter ?? undefined,
+    destination: hint?.label ?? '',
+    onPartial: (partialRows) => {
+      if (!earlyResolve) return;
+      const partial = toOverseasRows(partialRows);
+      const hit = pickBatchMatch(query, partial, hintCenter) ?? pickBatchLatinMatch(query, partial, hintCenter);
+      if (hit) {
+        const done = earlyResolve;
+        earlyResolve = null;
+        done(hit);
+      }
+    },
+  })
+    .then((rows) => toOverseasRows(rows))
+    .catch(() => [] as OverseasRow[]);
+  const overseasPromise: Promise<OverseasRow[]> = withTimeout(
+    Promise.race([
+      earlyPromise.then((row) => (row ? [row] : fullOverseasPromise)),
+      fullOverseasPromise,
+    ]).then((rows) => rows ?? []),
     left(),
     [],
   );

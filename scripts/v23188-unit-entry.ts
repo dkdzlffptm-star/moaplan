@@ -20,6 +20,7 @@ import {
   regionForBatchPlace,
   nearestDestinationCity,
   destinationCityInAddress,
+  pickBatchLatinMatch,
 } from '../src/lib/batchPlaceResolve';
 
 try { (globalThis as any).localStorage = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined }; } catch { /* ignore */ }
@@ -72,7 +73,17 @@ check('① 일괄 저장 이름 매칭 — pickBatchMatch(정확·부분·흔한
   ok(pickBatchMatch('없는곳', rows, null) === null, '안 맞는 이름이 선택됐다');
   const noCoords = pickBatchMatch('도톤보리', [{ name: '도톤보리', address: '서울' }], null);
   ok(noCoords === null, '좌표 없는 행은 고르면 안 된다');
-  return '흔한 낱말 제외(구로몬·성수) · 정확 100점 · 한글↔영문 0점 · 좌표 필수';
+  /* v23.188 보정 — 번역을 기다리지 않는 영문 지명 일치('도톤보리 & 글리코상' → Dotonbori) */
+  const latin = pickBatchLatinMatch('도톤보리 & 글리코상', rows, null);
+  ok(latin?.name === 'Dotonbori', `영문 지명 일치 ${latin?.name}`);
+  ok(pickBatchLatinMatch('오코노미야키 미즈노', rows, null) === null, '사전에 없는 고유음은 영문 일치로 잡으면 안 된다');
+  ok(pickBatchLatinMatch('성수 카페', rows, null) === null, "'성수 카페' 처럼 사전에 없는 조합은 영문 일치 없음");
+  const latin2 = pickBatchLatinMatch('도톤보리 & 글리코상', [
+    { name: 'Dotonbori', address: 'Ichirizuka, Tokyo', lat: 35.7752, lng: 139.6957 },
+    { name: 'Dotonbori', address: 'Chuo, Osaka', lat: 34.6687, lng: 135.499 },
+  ], { lat: 34.69, lng: 135.5 });
+  ok(latin2?.address === 'Chuo, Osaka', `힌트 가까운 영문 일치 ${latin2?.address}`);
+  return '흔한 낱말 제외(구로몬·성수) · 정확 100점 · 한글↔영문 0점 · 좌표 필수 · 영문 지명 일치(Dotonbori)';
 });
 
 /* ② */
