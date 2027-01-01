@@ -1731,3 +1731,23 @@
 | 배포 | 소스 `99c20a6`(본 `d4a5144` + 320 페이월 보정) → main Vercel `assets/index-D-lXiaPt.js` · gh-pages `assets/index-BXBrT5cx.js` · 둘 다 **0.8.184 (v23.184)** · SW `moaplan-v23.184` |
 | 다음 후보 | v23.185: ① 06a 'Google은 지금 일정 그대로 이어져요' 문구 정정(05와 모순 해소 · 3자 1순위) ② 05 카카오 버튼 톤 낮춰 백업 저장 위계 보호 ③ 고정 20장에 06b 삭제 모달·05b 접힘 포함 검토 ④ 2차 이미지도 개별 JPEG 로 전달(PDF 추출 누락 방지) ⑤ 실질 기능 개선 후보(예: 해외 장소 평점 대체 정보·이동 시간 안내 강화) |
 | 산출물 | `qa-results/external_ai_evaluation_v23184.md` · `v23184-live-1x-jpg/`(20장) · `v23184-live-1x/manifest.json` · `v23184-live/raw/`(22 PNG) · `v23184/`(데모 17 PNG + 12곳) · `.v23184_eval_gemini_1/2.md` · `.v23184_eval_gpt6luna.md` · `.v23184_eval_haiku55.md` · `.v23184_eval_prompt_text.md/.pdf` · `round19b2-c1~c4.json` · `a10-r30b2-c1/c2.json` · `scripts/v23184-unit-entry.ts` · `v23184-check.mjs` · `v23184-live-shots.mjs` |
+
+## v23.185 (0.8.185) — 금요 컨설팅 · 협업·공유·N빵 정산·보관함·준비물 · 2027-01-01 10:05
+
+| 항목 | 내용 |
+|---|---|
+| 한 줄 | 금요 컨설팅(협업·공유·N빵·보관함·준비물)에서 채택한 구조 개선 + 직전 1순위 병목 — **공식 가중 7.44 (+0.18)** (Gemini Pro 8.2 · GPT-6 Luna 7.4 · Claude Haiku 5.5 7.1 · 단순 7.57 · 목표 9.5까지 −2.06) |
+| 변경 ① | **05↔06a Google 문구 모순 해소(브리프 필수)** — 실제 코드 대조(`db.linkGoogle()` → `auth.linkIdentity({provider:'google'})` = 익명 계정에 Google 신원 연결·uid 유지 → 지금 일정 그대로 / 카카오 = `signInWithIdToken` 새 계정)대로 `GuestSaveSheet.tsx` 안내를 **'Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요 — 백업 파일로 옮겨요'** 로 통일(06a 구분선과 같은 사실) · aria 'Google로 로그인 — 지금 일정 그대로 이어져요' / '카카오로 로그인 — 새 계정으로 시작해요' |
+| 변경 ② | **05·06a 카카오 버튼 시각 경합 완화(브리프 필수)** — #FEE500 풀와이드 → **흰 바탕 + ring-[#E5E8EB] 44px 보조 + 왼쪽 20×20 노란 심볼 칩**(`kakao-symbol-chip-05` · `kakao-symbol-chip-me`) · 05 Google 은 백업 전에도 ring-brand-200(rgb 185,214,255)·text-ink 44px, 백업 확인 뒤 48px primary · 주 CTA '백업 파일 저장' 위계 보호 (라이브 05 시트 h 477 · chip 20×20 rgb(254,229,0)) |
+| 변경 ③ | **공유 시트 게스트 띠** — '이 기기에만 자동 저장돼요 · 공유 전에 1 백업 파일 저장 → 2 로그인 → 3 복원' → **'이 기기에만 자동 저장돼요 · Google 연결하면 그대로 이어져요'**(백업 저장됨 분기·'백업·복원 안내 ›' 유지) |
+| 변경 ④ | **공유 랜딩 순서 역전(Gemini B3)** — `ShareScreen.tsx` `share-route-map`(RouteMap)을 장소 타임라인 카드 아래로. 라이브 첫 장소 카드 '도톤보리' top 373 < 지도 434 · 첫 화면(844) 안 · Day 탭·'닉네임으로 바로 참여' 유지 |
+| 변경 ⑤ | **준비물 '최저'→'현재' 정정(Gemini B4-lite)** — `recommendPacking(days, existing, basis='forecast'|'now')`: basis 'now'(예보 범위 밖·현재 기온)면 '현재 6°'(EN 'Now 6°') · ChecklistTab 이 basis 전달 · 예보 기준은 '최저 N°' 유지 |
+| 검증 | typecheck 0 · 단위 회귀 **150/150** · v23185 unit **6/6** · v23185 화면 **5/5** · 화면 회귀(v23171~174·179~184) **132/132** · ui **42/0** · qa **49/0** · pages **44/0** · prod v2334 **13/13** · invite **47/47** · directions **26/26** · directions:live **17/17** · 라이브 **36/36**(게스트 정리 204) · accounts sweep 보호 7/7 · 보호 외 0 |
+| 마스터 풀 | 단위 **19라운드 3차 1,900/1,900**(seed 0x19a3 · 1·2차 제외 · 475×4 · 누적 5,700/22,437) · A10 **30라운드 3차 180/180**(seed 0x30a3 · 90+90 · 165s+134s · 누적 540/1,004 · live.rls 126·rpc 26·limit 28) |
+| 구계약 갱신 | 단위 32종(05 안내 문구 일괄 · 공유 띠 10 · Google/Kakao 클래스 · KakaoBubbleIcon size 12 · chip testid) · 화면 0 실패 · 신규 `v23185-unit-entry.ts` · `v23185-check.mjs` · `v23185-live-shots.mjs` · manifest `_mk-v23185-1x.mjs` |
+| 3자 평가 | Gemini Pro **8.2**(+0.1 · 1차 8.1 → 2차 10장 JPEG 8.2 → 증빙 3장 23장 정밀 8.24/표기 8.2) · GPT-6 Luna **7.4**(+0.1) · Claude Haiku 5.5 **7.1**(+0.3) · 공식 가중 **7.44**(단순 7.57) · 직전 7.26 대비 **+0.18** · 목표까지 −2.06 |
+| 남은 병목 | N빵 정산 빈 상태 대청소(3자 공통 1순위) · 공동보관함 콜드스타트 · 05 1트랙 잔여 모호함(3단계 칩·06a Google [2] 배지·03d 토스트) · 05 시트 정보 밀도·공유 시트 4단 적층 · 준비물 '+3 vs 5낱말'·환율 띠 · 공유 랜딩 내부 폴백 칩 · OSM 폴백 · 직선거리 어림값 · OAuth 복원 미증명 · 실결제 |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** — `verify:accounts --sweep` |
+| 배포 | 소스 `a5257bc` → main Vercel `assets/index-yN3bOp6S.js` · gh-pages `assets/index-5KBnp_bR.js` · 둘 다 **0.8.185 (v23.185)** · SW `moaplan-v23.185` |
+| 다음 후보 | v23.186: ① N빵 정산 빈 상태 대청소(0원 카드·홍보·예시 중복 정리 · 첫 지출 CTA 단일화) ② 공동보관함 콜드스타트(목록 붙여넣기 파서 · 보드 초대) ③ 05 1트랙 잔여 모호함 정리 ④ 준비물 '+3' 표기·환율 띠 ⑤ 공유 랜딩 내부 폴백 칩 |
+| 산출물 | `qa-results/external_ai_evaluation_v23185.md` · `consulting_2027-01-01_fri_collab_share.md` · `v23185-live-1x-jpg/`(20장) · `v23185-live-1x/manifest.json` · `v23185-live/raw/` · `v23185/` · `v23185-consult/raw/`(17) · `.v23185_eval_gemini_1/2/3.md` · `.v23185_eval_gpt6luna.md` · `.v23185_eval_haiku55.md` · `.v23185_eval_prompt_text.md/.pdf` |

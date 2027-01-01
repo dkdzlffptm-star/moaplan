@@ -598,10 +598,10 @@ try {
     const b = document.querySelector('[data-testid="me-backup-login-kakao"]');
     if (!b) return null;
     const cs = getComputedStyle(b); const chip = document.querySelector('[data-testid="kakao-symbol-chip-me"]'); const cr = chip?.getBoundingClientRect();
-    return { bg: cs.backgroundColor, ringW: cs.borderTopWidth, ringColor: cs.borderTopColor, h: Math.round(b.getBoundingClientRect().height), text: (b.innerText ?? '').replace(/\s+/g, ' ').trim(), chip: chip ? { w: Math.round(cr.width), h: Math.round(cr.height), bg: getComputedStyle(chip).backgroundColor } : null, aria: b.getAttribute('aria-label') ?? '' };
+    return { bg: cs.backgroundColor, ring: cs.boxShadow, h: Math.round(b.getBoundingClientRect().height), text: (b.innerText ?? '').replace(/\s+/g, ' ').trim(), chip: chip ? { w: Math.round(cr.width), h: Math.round(cr.height), bg: getComputedStyle(chip).backgroundColor } : null, aria: b.getAttribute('aria-label') ?? '' };
   });
   rec("⑦-1b 06a 카카오 버튼 — 흰 바탕 + 회색 테두리 + 20x20 노란(#FEE500) 심볼 칩 · 44px · 풀와이드 노란 채움 0 · aria '새 계정으로 시작'",
-    Boolean(K06) && K06.bg === 'rgb(255, 255, 255)' && K06.ringColor === 'rgb(229, 232, 235)' && K06.ringW === '1px' && K06.h === 44 && K06.chip?.w === 20 && K06.chip?.h === 20 && K06.chip?.bg === 'rgb(254, 229, 0)' && /새 계정으로 시작/.test(K06.aria), JSON.stringify(K06));
+    Boolean(K06) && K06.bg === 'rgb(255, 255, 255)' && /rgb\(229, 232, 235\)/.test(K06.ring ?? '') && /1px/.test(K06.ring ?? '') && K06.h === 44 && K06.chip?.w === 20 && K06.chip?.h === 20 && K06.chip?.bg === 'rgb(254, 229, 0)' && /새 계정으로 시작/.test(K06.aria), JSON.stringify(K06));
   const info = p.getByTestId('me-guest-save-info');
   if (await info.count()) { await info.first().click().catch(() => undefined); await p.waitForTimeout(1000); }
   const S = await p.evaluate(() => {
@@ -618,8 +618,8 @@ try {
       fold: dlg.querySelectorAll('[data-testid="guest-sheet-login-fold"]').length,
       google: gbtn ? { t: Math.round(gbtn.getBoundingClientRect().top), b: Math.round(gbtn.getBoundingClientRect().bottom), h: Math.round(gbtn.getBoundingClientRect().height), emphasis: gbtn.getAttribute('data-emphasis'), text: (gbtn.innerText ?? '').replace(/\s+/g, ' ').trim(), inDialog: gbtn.getBoundingClientRect().top >= dr.top && gbtn.getBoundingClientRect().bottom <= dr.bottom } : null,
       note: note ? { text: (note.innerText ?? '').trim(), t: Math.round(note.getBoundingClientRect().top), b: Math.round(note.getBoundingClientRect().bottom) } : null,
-      googleStyle: gbtn ? (() => { const cs = getComputedStyle(gbtn); return { bg: cs.backgroundColor, ringColor: cs.borderTopColor, color: cs.color, aria: gbtn.getAttribute('aria-label') ?? '' }; })() : null,
-      kakao: (() => { const kb = dlg.querySelector('[data-testid="guest-sheet-signin-kakao"]'); if (!kb) return null; const cs = getComputedStyle(kb); const chip = kb.querySelector('[data-testid="kakao-symbol-chip-05"]'); const cr = chip?.getBoundingClientRect(); return { bg: cs.backgroundColor, ringW: cs.borderTopWidth, ringColor: cs.borderTopColor, h: Math.round(kb.getBoundingClientRect().height), aria: kb.getAttribute('aria-label') ?? '', chip: chip ? { w: Math.round(cr.width), h: Math.round(cr.height), bg: getComputedStyle(chip).backgroundColor } : null }; })() : null,
+      googleStyle: gbtn ? (() => { const cs = getComputedStyle(gbtn); return { bg: cs.backgroundColor, ring: cs.boxShadow, color: cs.color, aria: gbtn.getAttribute('aria-label') ?? '' }; })() : null,
+      kakao: (() => { const kb = dlg.querySelector('[data-testid="guest-sheet-signin-kakao"]'); if (!kb) return null; const cs = getComputedStyle(kb); const chip = kb.querySelector('[data-testid="kakao-symbol-chip-05"]'); const cr = chip?.getBoundingClientRect(); return { bg: cs.backgroundColor, ring: cs.boxShadow, h: Math.round(kb.getBoundingClientRect().height), aria: kb.getAttribute('aria-label') ?? '', chip: chip ? { w: Math.round(cr.width), h: Math.round(cr.height), bg: getComputedStyle(chip).backgroundColor } : null }; })(),
     };
   });
   await shot(p, '05-guest-save-sheet');
@@ -627,7 +627,7 @@ try {
     Boolean(S) && (S.h ?? 999) <= 743 && S.scrollW <= 390 && S.fold === 0 && S.group?.state === 'open' && S.group?.emphasis === 'secondary' &&
       S.google?.h === 44 && S.google?.emphasis === 'secondary' && S.google?.text === 'Google로 로그인' && S.google?.inDialog === true && Boolean(S.note) && S.note.t < S.google.t && /Google은 지금 일정 그대로 이어져요/.test(S.note.text ?? ''), JSON.stringify(S));
   rec("⑦-2b 05 위계 — 안내 'Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요 — 백업 파일로 옮겨요' · Google 44px ring-brand-200(text-ink) · 카카오 흰 바탕+회색 테두리+20x20 노란 칩(44px, 노란 풀와이드 0) · 넘침 0",
-    Boolean(S) && S.note?.text === 'Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요 — 백업 파일로 옮겨요' && S.googleStyle?.ringColor === 'rgb(185, 214, 255)' && S.kakao?.bg === 'rgb(255, 255, 255)' && S.kakao?.ringColor === 'rgb(229, 232, 235)' && S.kakao?.h === 44 && S.kakao?.chip?.w === 20 && S.kakao?.chip?.bg === 'rgb(254, 229, 0)' && /새 계정으로 시작/.test(S.kakao?.aria ?? '') && S.scrollW <= 390, JSON.stringify({ note: S?.note, google: S?.googleStyle, kakao: S?.kakao }));
+    Boolean(S) && S.note?.text === 'Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요 — 백업 파일로 옮겨요' && (S.googleStyle?.ring ?? '').includes('rgb(185, 214, 255)') && S.kakao?.bg === 'rgb(255, 255, 255)' && (S.kakao?.ring ?? '').includes('rgb(229, 232, 235)') && S.kakao?.h === 44 && S.kakao?.chip?.w === 20 && S.kakao?.chip?.bg === 'rgb(254, 229, 0)' && /새 계정으로 시작/.test(S.kakao?.aria ?? '') && S.scrollW <= 390, JSON.stringify({ note: S?.note, google: S?.googleStyle, kakao: S?.kakao }));
   await p.keyboard.press('Escape').catch(() => undefined);
   await p.waitForTimeout(400);
   /* 05c 견본 리포트 — 페이월 → 약관 펼침 → 견본 리포트 */
@@ -680,8 +680,12 @@ try {
     await p.goto(PLAN_URL, { waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1700);
     const ckTab = p.getByTestId('plan-subtab-checklist');
-    if (await ckTab.count()) { await ckTab.click().catch(() => undefined); await p.waitForTimeout(1300); }
-    for (let i = 0; i < 20; i += 1) { if (await p.getByTestId('checklist-weather').count()) break; await p.waitForTimeout(400); }
+    for (let i = 0; i < 25; i += 1) { if (await ckTab.count()) break; await p.waitForTimeout(300); }
+    await ckTab.first().scrollIntoViewIfNeeded().catch(() => undefined);
+    await p.waitForTimeout(200);
+    if (await ckTab.count()) { await ckTab.first().click({ force: true }).catch(() => undefined); await p.waitForTimeout(1400); }
+    if (!(await p.getByTestId('checklist-weather').count()) && (await ckTab.count())) { await ckTab.first().click({ force: true }).catch(() => undefined); await p.waitForTimeout(1400); }
+    for (let i = 0; i < 25; i += 1) { if (await p.getByTestId('checklist-weather').count()) break; await p.waitForTimeout(400); }
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.waitForTimeout(300);
     const CW = await p.evaluate(() => {
