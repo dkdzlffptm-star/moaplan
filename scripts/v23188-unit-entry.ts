@@ -74,6 +74,8 @@ check('① 일괄 저장 이름 매칭 — pickBatchMatch(정확·부분·흔한
   const noCoords = pickBatchMatch('도톤보리', [{ name: '도톤보리', address: '서울' }], null);
   ok(noCoords === null, '좌표 없는 행은 고르면 안 된다');
   /* v23.188 보정 — 번역을 기다리지 않는 영문 지명 일치('도톤보리 & 글리코상' → Dotonbori) */
+  const latinMacron = pickBatchLatinMatch('도톤보리 & 글리코상', [{ name: 'Dōtonbori', address: 'Chuo, Osaka', lat: 34.6686, lng: 135.4989 }], null);
+  ok(latinMacron?.name === 'Dōtonbori', `장음 기호 영문 일치 ${latinMacron?.name}`);
   const latin = pickBatchLatinMatch('도톤보리 & 글리코상', rows, null);
   ok(latin?.name === 'Dotonbori', `영문 지명 일치 ${latin?.name}`);
   ok(pickBatchLatinMatch('오코노미야키 미즈노', rows, null) === null, '사전에 없는 고유음은 영문 일치로 잡으면 안 된다');

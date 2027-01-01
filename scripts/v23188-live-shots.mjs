@@ -812,6 +812,8 @@ try {
         await p2.waitForTimeout(200);
         await p2.screenshot({ path: path.join(SRC, '12-share-landing-order.png') });
         shots.push('12-share-landing-order');
+        /* v23.188 ⑪-g — 지도를 한 번 넘겨 Leaflet 출처 표기가 그려질 때까지 기다린 뒤 실측 */
+        for (let i = 0; i < 20; i += 1) { if (await p2.evaluate(() => Boolean(document.querySelector('.leaflet-control-attribution')))) break; await p2.waitForTimeout(300); }
         /* v23.188 ⑪-g — 스크롤 하단에서 OSM 출처 표기 ↔ 고정 CTA 바 교차 실측 */
         await p2.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await p2.waitForTimeout(600);

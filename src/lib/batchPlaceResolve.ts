@@ -51,7 +51,8 @@ const GENERIC_TOKENS = new Set([
 
 const norm = (value: string) =>
   (value ?? '')
-    .normalize('NFKC')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[\s'’"“”·,.\-()&/]/g, '');
 
