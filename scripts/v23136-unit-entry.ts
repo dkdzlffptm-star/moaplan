@@ -29,14 +29,14 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 05b 페이월 하단 정리 — v23.193 ② 계약 갱신: pro-footer-meta 는 가운데 정렬 패스 복원 하나(32px) · 아이폰 힌트·구분 점 제거(약관 불릿에 사실 유지) · CTA 고지 한 줄 유지', () => {
+check('① 05b 페이월 하단 정리 — v23.194 ② 계약 갱신: pro-footer-meta 는 가운데 정렬 패스 복원 하나(32px) · 아이폰 힌트·구분 점 제거(약관 불릿에 사실 유지) · CTA 고지 한 줄 유지', () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-footer-meta"/.test(pro), 'pro-footer-meta 행이 없다');
   const metaAt = pro.indexOf('data-testid="pro-footer-meta"');
   const meta = pro.slice(metaAt, metaAt + 2600);
-  ok(!/data-testid="pro-iphone-webapp-hint"/.test(meta), '아이폰 힌트가 메타 행에 남아 있다(v23.193 ②)');
+  ok(!/data-testid="pro-iphone-webapp-hint"/.test(meta), '아이폰 힌트가 메타 행에 남아 있다(v23.194 ②)');
   ok(/data-testid="pro-restore"/.test(meta), '패스 복원이 메타 행 안에 없다');
-  ok(!/max-\[380px\]:hidden/.test(meta) && !/text-ink-faint/.test(meta.slice(0, 400)), '구분 점이 남아 있다(v23.193 ②)');
+  ok(!/max-\[380px\]:hidden/.test(meta) && !/text-ink-faint/.test(meta.slice(0, 400)), '구분 점이 남아 있다(v23.194 ②)');
   ok(/min-h-\[32px\][^"]*after:-inset-y-1\.5/.test(meta), '복원 버튼 32px·44px 누름 띠가 아니다');
   ok(!/mt-1\.5 flex items-center justify-center gap-2/.test(pro), '옛 복원 단독 줄이 남아 있다(3층)');
   const noteAt = pro.indexOf('data-testid="pro-cta-note-row"');
@@ -45,7 +45,7 @@ check('① 05b 페이월 하단 정리 — v23.193 ② 계약 갱신: pro-footer
   for (const t of ["'실결제·자동 전환 없음'", "'누르면 바로 켜져요'", "'패스 복원'", "'아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.'", "'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'"]) {
     ok(pro.includes(t), `필수 문구가 빠졌다: ${t}`);
   }
-  ok(!/data-testid="pro-cta-after"/.test(pro), 'pro-cta-after 가 남아 있다(v23.193 ②)');
+  ok(!/data-testid="pro-cta-after"/.test(pro), 'pro-cta-after 가 남아 있다(v23.194 ②)');
   return 'pro-footer-meta = 패스 복원 하나(32px) · 아이폰 힌트·점·30일 줄 제거(약관 불릿에 사실 유지) · CTA 고지 한 줄';
 });
 
@@ -67,7 +67,7 @@ check('② 03c 지도 펼침 수직 밀도 추가 다이어트 — map-note py-0
 check('③ 게스트 로그아웃 확인(행동 시점 백업 연결) — 게스트+일정 있음+백업 파일 저장 전일 때만 guest-logout-guard · 백업/그냥 로그아웃/취소 · 이미 백업·계정은 바로 로그아웃', () => {
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/data-testid="guest-logout-guard"/.test(ss), 'guest-logout-guard 모달이 없다');
-  ok(/user\.is_guest && stats\.ownPlans > 0 && !readLastBackupAt\(\)/.test(ss), '표시 조건(게스트·내 일정 있음·백업 파일 저장 전)이 다르다(v23.193 01: 예시 제외 ownPlans)');
+  ok(/user\.is_guest && stats\.ownPlans > 0 && !readLastBackupAt\(\)/.test(ss), '표시 조건(게스트·내 일정 있음·백업 파일 저장 전)이 다르다(v23.194 01: 예시 제외 ownPlans)');
   ok(/const doLogout = async/.test(ss) && /await doLogout\(\)/.test(ss), '실제 로그아웃 함수 분리가 없다');
   ok(/data-testid="guest-logout-backup"/.test(ss) && /data-testid="guest-logout-anyway"/.test(ss) && /data-testid="guest-logout-cancel"/.test(ss), '모달 버튼 3개(testid)가 없다');
   ok(/'로그아웃하면 이 게스트 계정은 다시 열 수 없어요'/.test(ss), '모달 제목 문구가 없다');
@@ -87,8 +87,8 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.193$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.193', pkg.version);
+  ok(/^v23\.194$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.194', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23136"/.test(scripts) && /"verify:v23136:unit"/.test(scripts) && /"v23136-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23136-live-shots.mjs'), 'v23136-live-shots 스크립트 파일이 없다');

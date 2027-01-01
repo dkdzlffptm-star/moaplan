@@ -595,7 +595,8 @@ export function SettingsScreen({
         <h1 className="text-[16px] font-extrabold text-ink">{t('me.title')}</h1>
       </header>
 
-      <main className="flex-1 space-y-2 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2 max-[380px]:space-y-1.5 max-[380px]:pt-1.5">
+      {/* v23.194 ① — ≤380 배너 펼침 미세 압축: 펼친 상태에서만 카드 사이 간격을 6→4px 로 줄여 셋째 불릿이 탭바(360: 733) 위에 온전히 들어오게 한다(접힘 상태 계약 불변). */}
+      <main className={`flex-1 space-y-2 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2 max-[380px]:pt-1.5 ${guestWarnOpen ? 'max-[380px]:space-y-1' : 'max-[380px]:space-y-1.5'}`}>
         {/*
          * v23.69 ② — 백업 복원 완료 안내. 복원 성공 → 자동 새로 고침 뒤에도 이 배너가 이어져
          * "3번 복원까지 마쳤는지"를 화면에서 확인해 준다. 확인을 누르면 지운다(자동 이관 아님).
@@ -674,9 +675,10 @@ export function SettingsScreen({
             </div>
           </section>
         )}
+        {/* v23.194 ① — 360 펼침: 배너 상하 패딩 10→8px(열림 상태만). 본문 줄높이 19→18px · 안내 링크 mt 6→4px · 알약 줄 mt 8→4px · 알약 줄높이 17.2→16px 로 함께 압축해 총 −22px. */}
         {user.is_guest && (
           <section
-            className="rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] px-3.5 py-3 max-[380px]:py-2.5"
+            className={`rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] px-3.5 py-3 ${guestWarnOpen ? 'max-[380px]:py-2' : 'max-[380px]:py-2.5'}`}
             data-testid="guest-save-warning"
             data-collapsed={guestWarnOpen ? 'false' : 'true'}
           >
@@ -699,7 +701,7 @@ export function SettingsScreen({
             {guestWarnOpen && (
               <div className="mt-1" data-testid="guest-warning-body">
                 {/* v23.167 ③ — 배너 세로 길이 압축: 본문 leading 21→19px(3줄 63→57) · 패딩 py-3 · mt-1/2 — 아래 백업·복원 카드 첫 버튼이 탭바에 가리지 않게. */}
-                <p className="text-[13px] leading-[19px] text-[#7A5A12]/90">{t('me.guestWarnBody')}</p>
+                <p className="text-[13px] leading-[19px] max-[380px]:leading-[18px] text-[#7A5A12]/90">{t('me.guestWarnBody')}</p>
               {/*
                * v23.50 ③ — 자동 1회 안내 시트를 닫은 게스트가 **다시 열 방법**을 마이에도 둔다.
                * 이 배너는 접혀 있으면 제목 한 줄만 보이므로, 펼친 본문 끝에 한 줄 링크로 붙인다
@@ -708,7 +710,7 @@ export function SettingsScreen({
               <button
                 type="button"
                 onClick={() => setSaveInfoOpen(true)}
-                className="mt-1.5 inline-flex min-h-[24px] items-center gap-1 text-[11px] font-bold text-[#7A5A12] underline underline-offset-2"
+                className="mt-1.5 max-[380px]:mt-1 inline-flex min-h-[24px] items-center gap-1 text-[11px] font-bold text-[#7A5A12] underline underline-offset-2"
                 data-testid="me-guest-save-info"
               >
                 {tr('저장·백업 안내 다시 보기', 'See where my plans are saved')}
@@ -720,7 +722,7 @@ export function SettingsScreen({
              * 배너의 버튼은 카드로 내려가 첫 버튼(1 백업 파일 저장)으로 초점을 옮기는 보조 링크 버튼 하나다.
              * 44px 을 유지하면서 파란 주 버튼 중복과 세로 52px 를 덜어 낸다.
              */}
-            <div className="mt-2 space-y-1.5" data-testid="guest-warn-actions">
+            <div className="mt-2 max-[380px]:mt-1 space-y-1.5" data-testid="guest-warn-actions">
               {/* v23.169 ② — 06a 펼침 배너 절차 중복 압축: 본문·로그인 전 안내·카드 첫 줄·버튼이 '1 백업 파일 저장 →
                   2 로그인 → 3 복원'을 4~5번 되풀이했다(Gemini Pro). 배너 아래 이 버튼 한 곳에만 순서를 적고,
                   카드 첫 줄은 순서를 다시 쓰지 않고 아래 번호 버튼(1·2·3)을 가리키기만 한다. */}
@@ -733,7 +735,7 @@ export function SettingsScreen({
                   card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   card?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
                 }}
-                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 break-keep rounded-xl bg-white px-2 py-1.5 text-center text-[12.5px] font-bold leading-snug text-[#7A5A12] ring-1 ring-[#F3D9A4] active:bg-[#FFFDF7]"
+                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 break-keep rounded-xl bg-white px-2 py-1.5 text-center text-[12.5px] font-bold leading-snug max-[380px]:leading-[16px] text-[#7A5A12] ring-1 ring-[#F3D9A4] active:bg-[#FFFDF7]"
                 data-testid="guest-warn-next"
               >
                 <ArrowDown size={14} className="shrink-0" aria-hidden="true" />
@@ -868,7 +870,7 @@ export function SettingsScreen({
          * '백업 파일에서 복원'을 마이 상단 '백업·복원' 카드로 꺼내 노출한다. 게스트 저장 시트·
          * 로그인 직후 1회성 복원 안내가 가리키는 곳도 이 카드다(자동 이관은 계속 보류).
          */}
-        <section id="me-backup-section" className="card p-3.5 max-[380px]:p-2.5" data-testid="me-backup-card">
+        <section id="me-backup-section" className={`card p-3.5 ${guestWarnOpen ? 'max-[380px]:px-2.5 max-[380px]:py-2' : 'max-[380px]:p-2.5'}`} data-testid="me-backup-card">
           <div className="flex items-start gap-2.5">
             <span className="mt-0.5 shrink-0 text-brand">
               <Database size={17} />
@@ -883,10 +885,11 @@ export function SettingsScreen({
                   {tr('게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요', 'Guest plans — move to Kakao or a new account in the steps below')}
                 </p>
               )}
+              {/* v23.194 ② — 파란 부제의 '카카오·새 계정'을 회색 설명이 바로 되풀이하던 것을 자연스러운 한 문장으로 다듬는다(정보 유지: JSON · 이동용 · 기기 변경/데이터 삭제 뒤 복원). */}
               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft max-[380px]:leading-[15px]">
                 {tr(
-                  '백업 파일(JSON)은 카카오·새 계정 이동용이에요 — 기기를 바꾸거나 데이터를 지워도 일정을 되살릴 수 있어요.',
-                  'A backup file (JSON) is for moving to Kakao or a new account — restore plans after switching devices or clearing data.',
+                  '백업 파일(JSON)이 그 이동에 쓰여요 — 기기를 바꾸거나 데이터를 지워도 일정을 되살릴 수 있어요.',
+                  'The backup file (JSON) is used for that move — restore plans after switching devices or clearing data.',
                 )}
               </p>
             </div>
@@ -973,7 +976,7 @@ export function SettingsScreen({
            * 1→2→3 순서가 데모에서도 깨지지 않는다.
            */}
           {user.is_guest ? (
-            <div className="mt-2 space-y-1 max-[380px]:mt-1 max-[380px]:space-y-0.5" data-backup-primary={backupSavePrimary ? 'save' : 'restore'} data-testid="me-backup-flow">
+            <div className={`mt-2 space-y-1 max-[380px]:space-y-0.5 ${guestWarnOpen ? 'max-[380px]:mt-0.5' : 'max-[380px]:mt-1'}`} data-backup-primary={backupSavePrimary ? 'save' : 'restore'} data-testid="me-backup-flow">
               <button
                 type="button"
                 disabled={backupBusy === 'export'}
@@ -1103,8 +1106,10 @@ export function SettingsScreen({
                   {/* v23.193 ① — Gemini(기존): 360px 에서 '또는 · Google은 지금 일정 그대로 이어져요 — 백업 없이 1탭'(279px)이
                       두 줄로 접혀 카드가 탭바 아래 26px 내려갔다. '지금 일정 그대로 — 백업 없이 1탭'(236px)로 줄이고
                       ≤380 구분선 꼬리 w-4→w-3 · 간격 6→4px 로 글자 자리(266px)를 넓혀 한 줄로 만든다. */}
+                  {/* v23.194 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
+                      위 여백을 20px(!mt-5)로 벌려 경계를 불릿 뒤 빈 줄(717~737)로 떨어뜨린다 — 경계에 걸친 글줄 0. */}
                   <p
-                    className="!mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:!mt-1.5 max-[380px]:gap-1"
+                    className={`!mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1 ${guestWarnOpen ? 'max-[380px]:!mt-5' : 'max-[380px]:!mt-1.5'}`}
                     data-testid="me-backup-google-alt"
                   >
                     <span className="h-px w-4 shrink-0 bg-[#D5DBE3] max-[380px]:w-3" aria-hidden="true" />

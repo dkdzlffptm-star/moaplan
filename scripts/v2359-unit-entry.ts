@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.193', BUILD_TAG);
-  ok(pkg.version === '0.8.193', pkg.version);
+  ok(BUILD_TAG === 'v23.194', BUILD_TAG);
+  ok(pkg.version === '0.8.194', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -129,7 +129,7 @@ check("④ 게스트 백업 — 마지막 백업 시각을 남기고(SettingsScr
   const sheet = code('src/components/GuestSaveSheet.tsx');
   ok(/data-testid="guest-sheet-last-backup"/.test(sheet), '저장 시트에 마지막 백업 줄이 없다');
   /* v23.92 ① 계약 갱신 — 백업 파일 저장 전에는 '아직 백업 파일을 받은 적이 없어요'를 띄우지 않는다(1/2 칩·다음 단계 띠와 겹침 제거). */
-  /* v23.193 ④ 계약 갱신 — 확인 상태에서는 같은 날짜를 되풀이하지 않도록 확인 전(!backupConfirmed)에만 보인다. */
+  /* v23.194 ④ 계약 갱신 — 확인 상태에서는 같은 날짜를 되풀이하지 않도록 확인 전(!backupConfirmed)에만 보인다. */
   ok(/typeof lastBackupAt === 'string' && lastBackupAt && !backupConfirmed && \(\s*<p[^>]*data-testid="guest-sheet-last-backup"/.test(sheet), '마지막 백업 줄이 백업 시각이 있고 확인 전일 때만 보이지 않는다');
   /* 자동 이관은 여전히 없다(보류 항목) — 시트는 카카오가 이어받지 않는다고 그대로 말한다. */
   ok(/카카오는 새 계정/.test(sheet), '카카오 미승계 고지가 사라졌다(보류 항목 불변)');

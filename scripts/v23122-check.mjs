@@ -212,7 +212,7 @@ try {
         return { note: one('me-guest-logout-note'), logout: one('me-logout-row'), scrollW: document.documentElement.scrollWidth, vw: window.innerWidth };
       });
       record(
-        `③-${w} 마이 게스트 로그아웃 안내(v23.193 ④) — '로그아웃 · 화면 나가기 — 데이터는 남지만 다시 열 수 없어요 / 삭제 · 일정·장소·임시 계정을 지금 영구 삭제' 12px semibold ink-soft(rgb(78, 89, 104)) · 로그아웃 행 바로 위(bottom ≤ row top · 간격 ≤ 60px) · 좌우 여백 16px · 넘침 0`,
+        `③-${w} 마이 게스트 로그아웃 안내(v23.194 ④) — '로그아웃 · 화면 나가기 — 데이터는 남지만 다시 열 수 없어요 / 삭제 · 일정·장소·임시 계정을 지금 영구 삭제' 12px semibold ink-soft(rgb(78, 89, 104)) · 로그아웃 행 바로 위(bottom ≤ row top · 간격 ≤ 60px) · 좌우 여백 16px · 넘침 0`,
         Boolean(L.note && L.logout) && L.note?.text === '로그아웃 · 화면 나가기 — 비밀번호 없어 다시 못 열어요 삭제 · 일정·장소·임시 계정을 지금 영구 삭제' && L.note?.fs === 12 && L.note?.weight === '600' && L.note?.color === 'rgb(78, 89, 104)' &&
           (L.note?.b ?? 9999) <= (L.logout?.t ?? 0) + 1 && (L.logout?.t ?? 9999) - (L.note?.b ?? 0) <= 60 && (L.note?.h ?? 99) <= 52 &&
           (L.note?.l ?? 0) >= 15 && (L.note?.r ?? 9999) <= w - 15 && (L.scrollW ?? 999) <= w,
