@@ -254,7 +254,8 @@ try {
         /현재 .+° .+? ?예보 밖/.test(F.text) && /참고/.test(F.text) && /lucide-earth/.test(F.notice?.icon ?? '') && F.scrollW <= w &&
         F.cardGoogle?.text === '구글맵 평점·영업시간 보기' && F.cardGoogle?.srcText === 'OSM · 구글맵 평점·영업시간 보기' && (F.cardGoogle?.sw ?? 999) <= (F.cardGoogle?.cw ?? 0) &&
         Boolean(F.tval) && /^\d{2}:\d{2}$/.test(F.tval.text) && /^현지 \d{2}:\d{2}$/.test(F.tval.aria) &&
-        Boolean(F.emoji) && (F.emoji.night === '0' ? ((F.emoji.glyph === '☁️' || F.emoji.glyph === '🌫️') ? (F.emoji.cloudChip === '1' && F.emoji.bg === 'rgb(100, 116, 139)') : (F.emoji.cloudChip === '0' && F.emoji.bg === 'rgba(0, 0, 0, 0)')) && F.emoji.nightLabel === null : (F.emoji.night === '1' && /^(🌙|🌧️|☁️|⛈️|🌫️|🌨️|❄️)$/.test(F.emoji.glyph) && F.emoji.nightLabel === '밤' && F.emoji.title === '현지 밤' && /drop-shadow/.test(F.emoji.filter) && F.emoji.bg === 'rgb(38, 54, 77)')),
+        /* v23.187 ④ — 낮 비·이슬비·눈(🌧️·🌦️·🌨️·❄️)은 짙은 파랑 칩(#3D6EA8 · data-wet-chip=1)이 배경이다(v23.184 wet chip). */
+        Boolean(F.emoji) && (F.emoji.night === '0' ? (['🌧️', '🌦️', '🌨️', '❄️'].includes(F.emoji.glyph) ? (F.emoji.cloudChip === '0' && F.emoji.bg === 'rgb(61, 110, 168)') : (F.emoji.glyph === '☁️' || F.emoji.glyph === '🌫️') ? (F.emoji.cloudChip === '1' && F.emoji.bg === 'rgb(100, 116, 139)') : (F.emoji.cloudChip === '0' && F.emoji.bg === 'rgba(0, 0, 0, 0)')) && F.emoji.nightLabel === null : (F.emoji.night === '1' && /^(🌙|🌧️|☁️|⛈️|🌫️|🌨️|❄️)$/.test(F.emoji.glyph) && F.emoji.nightLabel === '밤' && F.emoji.title === '현지 밤' && /drop-shadow/.test(F.emoji.filter) && F.emoji.bg === 'rgb(38, 54, 77)')),
       JSON.stringify(F));
   }
   await p.setViewportSize({ width: 390, height: 844 });
@@ -866,8 +867,16 @@ try {
     const SB1 = await p.evaluate(() => { const pv = document.querySelector('[data-testid="stash-batch-preview"]'); return { addable: pv?.getAttribute('data-addable'), text: (pv?.innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 120), save: (document.querySelector('[data-testid="stash-batch-save"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(), chips: document.querySelectorAll('[data-testid="stash-batch-chip"]').length }; });
     await shot(p, '15-stash-batch-187');
     await p.getByTestId('stash-batch-save').click().catch(() => undefined);
-    await p.waitForTimeout(2200);
-    const SB2 = await p.evaluate(() => ({ count: (document.querySelector('[data-testid="stash-add-count"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(), toast: (document.querySelector('[role="status"]')?.innerText ?? document.body.innerText).includes('보관함에 담았어요') }));
+    /* Supabase 에 3줄을 차례로 쓰느라 1~4초 걸릴 수 있다 — 시트 하단 '이번에 3곳 담았어요' 가 뜰 때까지 기다린다. */
+    let SB2 = { count: '', toast: false };
+    let seenToast = false;
+    for (let k = 0; k < 30; k += 1) {
+      await p.waitForTimeout(400);
+      SB2 = await p.evaluate(() => ({ count: (document.querySelector('[data-testid="stash-add-count"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(), toast: (document.querySelector('[role="status"]')?.innerText ?? document.body.innerText).includes('담았어요') }));
+      seenToast = seenToast || SB2.toast;
+      if (/이번에 3곳 담았어요/.test(SB2.count)) break;
+    }
+    SB2 = { ...SB2, toast: seenToast };
     await p.getByTestId('stash-add-done').click().catch(() => undefined);
     await p.waitForTimeout(1400);
     const SB3 = await p.evaluate(() => { const cards = [...document.querySelectorAll('main h3')].map((h) => (h.innerText ?? '').trim()); return { cards, n: cards.length, board: (document.querySelector('[data-testid="stash-active-board"]')?.innerText ?? '').trim(), mapCard: Boolean(document.querySelector('[data-testid="stash-map-card"]')), scrollW: document.documentElement.scrollWidth }; });

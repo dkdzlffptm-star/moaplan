@@ -1770,3 +1770,22 @@
 | 배포 | 소스 `5e30633` → main Vercel `assets/index-Bc24pkwm.js` · gh-pages `assets/index-pQTq748A.js` · 둘 다 **0.8.186 (v23.186)** · SW `moaplan-v23.186` |
 | 다음 후보 | v23.187: ① 공동보관함 콜드스타트(목록 붙여넣기 파서 · 보드 초대) ② 05 시트 두 트랙 문구 교차 정리 · '각자 결제' 탭·'예시 지우기' 복구 동선 확인 ③ 03b 일정 수정 화면·공유 랜딩 지도 하단 출처 가림 확인 ④ verify:qa 공유 스냅샷 크래시 원인(브라우저 플래그·대기) |
 | 산출물 | `qa-results/external_ai_evaluation_v23186.md` · `v23186-live-1x-jpg/`(20장 + ev1~3) · `v23186-live-1x/manifest.json` · `v23186-live/raw/`(13-split-empty-186 · 10-checklist-weather-now · 12-share-landing-order 포함) · `.v23186_eval_gemini.md` · `.v23186_eval_gpt6luna.md` · `.v23186_eval_haiku55.md` · `v23186/01~03` |
+
+## v23.187 (0.8.187) — 디자인·UI 개편 54탄 · 공동보관함 콜드스타트 · 2027-01-01 14:11
+
+| 항목 | 내용 |
+|---|---|
+| 한 줄 | 공동보관함 **콜드스타트**(빈 화면 바로 행동 2개 + 목록 붙여넣기 일괄 담기) + 05 Google 1탭 문구 간결화 + N빵 '각자 결제'·'예시 지우기' 복구·공유 하단 출처 실측 + verify:qa `Page crashed` 원인 수정 — **공식 가중 7.54 (+0.12)** (Gemini Pro 8.3 · GPT-6 Luna 7.6 · Claude Haiku 5.5 7.1 · 단순 7.67 · 목표 9.5까지 −1.96) |
+| 변경 ① | **공동보관함 콜드스타트(3자 병목 1순위)** — `src/lib/stashBatch.ts` `parseStashBatch`(줄·불릿·번호·따옴표 정리 · 중복/이미 담김 제외 · https 링크 줄 기존 `db.parseMapLink` 재사용 · 한도 20 overflow) · `StashAddSheet.tsx` '여러 곳 한 번에 담기 — 목록 붙여넣기' 배치(`stash-batch-toggle/panel/input/preview/save` · '담을 곳 N곳' 칩 · '＋ N곳 한 번에 담기' · 보드 없으면 `targetBoard()`가 '내 보관함' 생성 · 토스트) · `StashScreen.tsx` 빈 화면 바로 행동 2개(`stash-empty-batch` '여러 곳 한 번에 붙여넣어 담기' 40px · `stash-empty-invite` '친구와 함께 담기 — 공동 보드 만들기/초대 링크 보내기' 40px → NewBoardSheet→InviteBoardSheet) |
+| 변경 ② | **05 Google 1탭 문구 간결화** — `GuestSaveSheet.tsx` `guest-sheet-google-track` 'Google 로그인은 이 순서 없이 1탭이면 돼요.'(EN 'Google sign-in skips this order — one tap.') · 3단계 칩 '1 백업 파일 저장 → 2 로그인 → 3 복원'·'1탭' 알약·44px 위계 유지 |
+| 검증(③) | N빵 '각자 결제' 탭: 서준 10,000·하늘 13,000 → 지민(한 명이 먼저 결제 22,000×2) · '예시 지우기' → 예시 0 + '예시로 1초 계산해 보기' → 기본 예시 복구 · 공유 랜딩 하단 OSM 출처 bottom 181 vs 고정 CTA top 775 → **교차 0·여유 594px** → 여백 보정 불필요(기각·기록) |
+| 원인 수정(④) | **verify:qa `Page crashed`** — 첫 방문 서비스워커 클레임(`controllerchange`)이 지도 로딩 중 `window.location.reload()`를 걸던 것(637→729ms 크래시) → `pwa.ts` `landingOnShare`(/#/s/·?d=) 첫 클레임은 새로고침 생략(직접 진입 100%→0/6) · 그 밖 첫 클레임·업데이트는 1회 새로고침 유지 → **verify:qa 49/0 · ui 42/0 · pages 44/0 복귀** (헤드리스 크롬이 SW 제어 중 공유/지도 문서에서 간헐 SIGSEGV 하는 잔여 현상은 실험으로 분리·기록) |
+| 검증 | typecheck 0 · 단위 회귀 **150/150** · v23187 unit **6/6** · v23187 화면 **12/12** · 화면 회귀(v23171~174·179~186) **149/149**(12검사) · verify:ui **42/0** · verify:qa **49/0** · verify:pages **44/0** · verify:directions **26/26** · verify:invite **47/47** · 라이브 **45/45**(게스트 정리 204) · verify:accounts --sweep **7/7 · 보호 외 0** |
+| 마스터 풀 | 단위 **19라운드 5차 1,900/1,900**(seed 0x19a5 · 1~4차 제외 · 475×4 · 누적 9,500/22,437) · A10 **30라운드 5차 180/180**(seed 0x30a5 · 91+89 · 168s+142s · 누적 900/1,004) |
+| 구계약 갱신 | 버전 리터럴 306파일(0.8.187 / v23.187 / SW moaplan-v23.187) · 단위 v23186 google-track 문구 · 신규 `v23187-unit-entry.ts`(6) · `v23187-check.mjs`(12) · `v23187-live-shots.mjs`(45) · pick `_pick-round19b5-unit.mjs`(0x19a5) · `_pick-round30b5.mjs`(0x30a5) · `_mk-v23187-1x.mjs` · `_mk-v23187-eval-pdf.mjs` |
+| 3자 평가 | Gemini Pro **8.3**(0.0 · 전용 단일 채팅 2980c711818b722b 재사용 · 신규 채팅 0 · 개별 JPEG 10+10+증빙 5장=25장 · 1차 8.1 → 20장 8.2 → 25장 8.3 · 정밀 8.28) · GPT-6 Luna **7.6**(−0.1 · duck.ai PDF+증빙 텍스트) · Claude Haiku 5.5 **7.1**(+0.4 · duck.ai PDF+증빙 텍스트 · 설명문만이라 보수적) · 변경 ① 중상/상/중상 · ② 중/중/중 · ③ 중상/중상/중상 · ④ 중상/중/중. **Gemini 발견 라이브 결함**: 일괄 저장 시 지도 핀 0개·지역 '기타' · '게스트6066, 나' 멤버 중복 · ev5 'Google 계정으로 로그인 (베타 테스터 전용)' 잔존 문구 · ev2 placeholder 잘림 |
+| 남은 병목 | 일괄 저장 지도 연동(핀 0개·지역 자동) · ev3 멤버 중복 · ev5 베타 테스터 문구 · OSM 폴백(평점·리뷰·영업시간·대중교통) · 직선거리 어림값 · OAuth 복원·다기기 동기화·실결제 미증명 · 수익 모델 검증 · 공동 편집·보드 권한 세분화 |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** — `verify:accounts --sweep` |
+| 배포 | 소스 `cd62020` → main Vercel `assets/index-CvZDDaMe.js` · gh-pages `assets/index-CItn7nHq.js` · 둘 다 **0.8.187 (v23.187)** · SW `moaplan-v23.187` |
+| 다음 후보 | v23.188: ① 일괄 저장·장소 담기 자동 지역/좌표 채우기(핀 0개·'기타' 해소 — 3자 발견 높음) ② 멤버 표기 '게스트ID, 나' 중복 제거 · 공유 랜딩 '베타 테스터 전용' 잔존 문구 정리 ③ ev2 검색 placeholder 잘림 · 주 버튼 2개 경합 정리 ④ 공동 보드 초대 실화면·링크 파싱 저장 증빙 |
+| 산출물 | `qa-results/external_ai_evaluation_v23187.md` · `v23187-live-1x-jpg/`(20장 + ev1~5) · `v23187-live-1x/manifest.json` · `v23187-live/raw/`(14-stash-empty-187 · 15-stash-batch-187 · 16-stash-saved-187 · 13b-split-each-187 · 12b-share-landing-bottom 포함) · `v23187/` · `.v23187_eval_gemini.md` · `.v23187_eval_gpt6luna.md` · `.v23187_eval_haiku55.md` |
