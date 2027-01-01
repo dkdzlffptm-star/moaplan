@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.191', BUILD_TAG);
-  ok(pkg.version === '0.8.191', pkg.version);
+  ok(BUILD_TAG === 'v23.192', BUILD_TAG);
+  ok(pkg.version === '0.8.192', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -52,7 +52,7 @@ check('② 지도 안내 펼침 높이 압축 — map-note py-1.5 · badges mb-1
   const rm = code('src/components/plan/RouteMap.tsx');
   const noteAt = rm.indexOf('data-testid="map-note"');
   ok(noteAt > 0, 'map-note 가 없다');
-  ok(/border-t border-\[#F2F4F6\] px-3 py-0\.5(?: max-\[380px\]:py-0)?" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 py-0.5(≤380 py-0) 가 아니다(v23.143 ② · v23.191 ①)');
+  ok(/border-t border-\[#F2F4F6\] px-3 py-0\.5(?: max-\[380px\]:py-0)?" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 py-0.5(≤380 py-0) 가 아니다(v23.143 ② · v23.192 ①)');
   ok(/id="map-meta-body" className="mt-0"/.test(rm), '메타 본문 위 간격이 0(mt-0) 이 아니다(v23.126 ③ 여백 −4px)');
   ok(/mb-0\.5 -mx-2 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0" data-testid="map-badges"/.test(rm), '배지 줄 아래 간격이 4px(mb-1) 이 아니다');
   ok(/className="mt-0\.5 rounded-lg bg-\[#F7F8FA\] px-2\.5 py-0\.5 text-\[12px\] leading-\[17px\] text-ink-soft"\s*\n?\s*data-testid="map-badge-detail"/.test(rm), '배지 근거 상자 여백이 v23.143 ② 규칙(mt-0.5 py-0.5 leading-17px)과 다르다');
@@ -74,11 +74,11 @@ check("③ 마이 백업·복원 카드 — 복원 시험 한 줄(me-backup-tria
   ok(cardAt > 0, 'me-backup-card 가 없다');
   const advAt = ss.indexOf('data-testid="me-advanced"');
   const card = ss.slice(cardAt, advAt);
-  /* v23.191 ② 계약 갱신 — 불릿은 카드 안 공용 요소(backupTrialHint)로 정의해 [3 복원] 버튼 직하에서 렌더한다. */
+  /* v23.192 ② 계약 갱신 — 불릿은 카드 안 공용 요소(backupTrialHint)로 정의해 [3 복원] 버튼 직하에서 렌더한다. */
   ok(/data-testid="me-backup-trial-hint"/.test(ss), '복원 시험 안내(me-backup-trial-hint)가 없다');
   const hintAt = ss.indexOf('data-testid="me-backup-trial-hint"');
   const hint = ss.slice(hintAt - 220, hintAt + 500);
-  ok(/text-\[12px\] leading-snug text-ink-soft/.test(hint), '시험 안내가 12px ink-soft 가 아니다');
+  ok(/text-\[12px\] leading-\[16px\] text-ink-soft/.test(hint), '시험 안내가 12px ink-soft 가 아니다');
   ok(/복원 전에 저장한 파일로 바로 시험해 볼 수 있어요/.test(ss), "시험 안내 문구('복원 전에 저장한 파일로 바로 시험해 볼 수 있어요')가 없다");
   ok(/복원해도 지금 일정은 그대로 남아요/.test(ss), '기존 일정이 유지된다는 한 줄이 없다');
   ok(card.indexOf('{backupTrialHint}') > card.indexOf('data-testid="me-restore-file"'), '시험 안내가 복원 버튼보다 위가 아니라 아래에 있어야 한다');
@@ -101,11 +101,11 @@ check("④ 페이월 상태 띠(v23.126 ② 한 줄) — '지금 베타 · 이 �
   ok(base.slice(nowAt, base.indexOf('data-testid="pro-status-launch"')).includes('</p>'), '지금 상태 문단이 닫히지 않았다');
   /* v23.85 교차검증 반영 — '지금'·'출시 후' 알약 라벨이 본문 문구와 같은 말을 두 번 말하던 것을 색 점 표시로 바꿨다(중복 0). */
   ok(/h-1\.5 w-1\.5 shrink-0 rounded-full bg-\[#3A7B64\]/.test(base.slice(nowAt, launchAt)), "'지금' 상태 색 점이 없다");
-  /* v23.191 ② — 상태 띠 불릿 중복 정리(출시 후 문장의 금색 점 제거). */
-  ok(!/bg-\[#B08A3E\]/.test(base.slice(launchAt)), "'출시 후' 금색 점이 남아 있다(v23.191 불릿 중복 정리)");
+  /* v23.192 ② — 상태 띠 불릿 중복 정리(출시 후 문장의 금색 점 제거). */
+  ok(!/bg-\[#B08A3E\]/.test(base.slice(launchAt)), "'출시 후' 금색 점이 남아 있다(v23.192 불릿 중복 정리)");
   ok(!/tr\('지금', 'Now'\)|tr\('출시 후', 'After launch'\)/.test(base), '상태 문구와 겹치는 알약 라벨이 남았다');
   const nowStart = base.lastIndexOf('<p', nowAt);
-  /* v23.191 ② — 화살표와 '출시 후' 문장을 한 묶음(span)으로 묶어 320 줄바꿈 꼬리를 없앴다. */
+  /* v23.192 ② — 화살표와 '출시 후' 문장을 한 묶음(span)으로 묶어 320 줄바꿈 꼬리를 없앴다. */
   const launchStart = base.lastIndexOf('<span className="flex min-w-0 items-center gap-1 whitespace-nowrap', launchAt);
   ok(nowStart >= 0 && launchStart > nowStart && /flex items-center justify-center gap-1/.test(base.slice(Math.max(0, nowStart - 200), nowStart)) && /whitespace-nowrap/.test(base.slice(nowStart, launchAt)), 'v23.126 한 줄 상태 띠(flex 한 줄 · nowrap)가 아니다');
   ok(!/pro-status-launch-row/.test(pro), '옛 두 띠(launch-row) 분리가 남았다');

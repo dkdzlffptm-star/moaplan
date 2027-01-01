@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.191', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.191', pkg.version);
+  ok(BUILD_TAG === 'v23.192', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.192', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -50,15 +50,15 @@ check("② 마이↔홈↔시트 문구 일원화 — '1/2 백업 파일 저장 
   const bodyAt = i18n.indexOf("'me.guestWarnBody'");
   const body = i18n.slice(bodyAt, bodyAt + 900);
   /* v23.90 ② — 배너 4줄→3줄 슬림화: 흐름은 '1/2 백업 파일 저장 → 2/2 Google 로그인 → 복원' 으로 유지, 상세 경로는 시트가 맡는다. */
-  /* v23.191 ② — 본문은 경고 한 문장, 1→2→3 순서·카카오 안내는 배너 버튼과 카드 구분선이 맡는다. */
+  /* v23.192 ② — 본문은 경고 한 문장, 1→2→3 순서·카카오 안내는 배너 버튼과 카드 구분선이 맡는다. */
   ok(/이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요\./.test(body), '마이 배너 본문 경고 문장이 바뀌었다');
   const ssB = code('src/components/SettingsScreen.tsx');
-  ok(ssB.includes("아래 '백업·복원'에서 — 카카오는 1→2→3 ·") && ssB.includes("tr('Google은 백업 없이 1탭', 'Google one tap, no backup')"), '마이 배너 버튼이 백업→로그인→복원 흐름과 어긋난다');
+  ok(ssB.includes("아래 '백업·복원'에서 — 카카오는 1→2→3") && ssB.includes("tr('Google은 백업 없이 1탭', 'Google one tap, no backup')"), '마이 배너 버튼이 백업→로그인→복원 흐름과 어긋난다');
   ok(ssB.includes("tr('또는 · Google은 지금 일정 그대로 이어져요', 'or · Google keeps your plans here')") && ssB.includes("{tr('또는 · 카카오는 새 계정이에요', 'or · Kakao starts a new account')}"), '마이 배너의 카카오 새 계정 안내가 없다');
   ok(!/지금 일정 그대로 이어지고/.test(i18n), '자동 이관처럼 읽히는 옛 문구가 남았다');
   /* v23.89 교차검증 반영 — 버튼 라벨도('Google로 연결' → 'Google로 로그인') 시트·본문과 같은 말로. */
   ok(/'me\.guestWarnCta': \{ ko: 'Google로 로그인', en: 'Sign in with Google' \}/.test(i18n), '마이 배너 버튼 라벨이 로그인 흐름과 어긋난다');
-  ok(ssB.includes("In 'Backup & restore' below — Kakao 1→2→3 ·") && ssB.includes("'Google one tap, no backup'"), '영문 배너 버튼이 흐름과 어긋난다');
+  ok(ssB.includes("In 'Backup & restore' below — Kakao 1→2→3") && ssB.includes("'Google one tap, no backup'"), '영문 배너 버튼이 흐름과 어긋난다');
 
   const hs = code('src/components/HomeScreen.tsx');
   ok(/이 브라우저에 저장돼요 · 기기를 바꾸려면 마이에서 백업·로그인/.test(hs), '홈 첫 진입 토스트가 백업·로그인 흐름을 말하지 않는다');
@@ -85,9 +85,9 @@ check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대�
     ok(g.includes(word), `게스트 시트 단계 칩 문구 '${word}' 가 없다`);
   }
   ok(/data-step="1"/.test(g) && /data-step="2"/.test(g) && /data-step="3"/.test(g), '단계 칩 data-step 이 1·2·3 이 아니다');
-  /* v23.191 ② — 버튼·경로의 1/2·2/2 배지를 모두 걷고, 번호는 단계 칩 한 줄에만 남긴다(아이콘 Download · FolderOpen 으로 경로 구분). */
-  ok((g.match(/\n\s*1\/2\s*\n\s*<\/span>/g) ?? []).length === 0, '1/2 배지 span 이 남았다(v23.191 02)');
-  ok((g.match(/\n\s*2\/2\s*\n\s*<\/span>/g) ?? []).length === 0, '2/2 배지 span 이 남았다(v23.191 02)');
+  /* v23.192 ② — 버튼·경로의 1/2·2/2 배지를 모두 걷고, 번호는 단계 칩 한 줄에만 남긴다(아이콘 Download · FolderOpen 으로 경로 구분). */
+  ok((g.match(/\n\s*1\/2\s*\n\s*<\/span>/g) ?? []).length === 0, '1/2 배지 span 이 남았다(v23.192 02)');
+  ok((g.match(/\n\s*2\/2\s*\n\s*<\/span>/g) ?? []).length === 0, '2/2 배지 span 이 남았다(v23.192 02)');
   for (const banned of ['{nextStep}/2', "'1/2 지금 할 일", '1/2 다운로드', '2/2 로그인 → 마이', '"1/2 다운로드', "1/2 Save backup → Downloads", '2/2 Sign in → My', '1/2 백업 파일을 한 번', '2/2 로그인 뒤 마이', '이제 2/2 로그인·복원', "'저장했어요'를 누르면 1/2 완료", "2/2로 넘어가요", '2/2 Sign in — restore']) {
     ok(!g.includes(banned), `게스트 시트에 압축 전 토큰이 남았다: ${banned}`);
   }
@@ -95,8 +95,8 @@ check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대�
   ok(!/guest-sheet-next-step/.test(g) && !/guest-sheet-progress/.test(g), '지금 할 일 줄·진행 알약이 남았다');
   const stepsTag = g.slice(g.indexOf('data-testid="guest-sheet-steps"') - 160, g.indexOf('data-testid="guest-sheet-steps"') + 120);
   ok(/data-step=\{nextStep\}/.test(stepsTag) && /role="status"/.test(stepsTag), '단계 칩 줄이 data-step·role=status 를 싣지 않는다');
-  /* v23.191 ① — 접힌 로그인 아코디언(fold summary)을 걷었다 — 2/2 토큰도 함께 사라졌다. */
-  ok(!/guest-sheet-login-fold/.test(g), '로그인 접기(fold)가 남았다(v23.191 ①)');
+  /* v23.192 ① — 접힌 로그인 아코디언(fold summary)을 걷었다 — 2/2 토큰도 함께 사라졌다. */
+  ok(!/guest-sheet-login-fold/.test(g), '로그인 접기(fold)가 남았다(v23.192 ①)');
   ok(!/<LogIn /.test(g), '접기 요약 아이콘(LogIn)이 남았다');
   /* v23.144 ① — 상태·다음 할 일 줄(1단계/2단계 문구)은 걷히고 단계 칩 한 줄만 남는다. */
   ok(!/guest-sheet-backup-status/.test(g), '버튼 아래 상태 줄이 남았다');
@@ -104,7 +104,7 @@ check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대�
   ok(/백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요\./.test(g), '자세히 보기 안전 조치 문구가 없다');
   /* 1/2·2/2 토큰이 화면에 보이는 곳은 칩 + 버튼 배지뿐 — 남은 1/2·2/2 문자열은 전부 그 둘 안이어야 한다. */
   const tokenHits = (g.match(/[12]\/2/g) ?? []).length;
-  /* v23.191 ② — 1/2·2/2 토큰은 단계 칩 문구 4개(ko·en 8곳)에만 남는다(경로·버튼 배지 0). */
+  /* v23.192 ② — 1/2·2/2 토큰은 단계 칩 문구 4개(ko·en 8곳)에만 남는다(경로·버튼 배지 0). */
   ok(tokenHits === 0, `1/2·2/2 토큰이 남았다: ${tokenHits}`);
   ok(!/aria-hidden="true"\s*>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/.test(g), '버튼 배지(1/2·2/2)를 aria-hidden 으로 숨기면 스크린리더가 숫자를 못 읽는다');
   return '진행 막대·칩 + 백업/로그인 버튼 배지에만 1/2·2/2 · 다음 할 일·경로·상태·접기·자세히 토큰 0';

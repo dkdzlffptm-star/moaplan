@@ -105,7 +105,7 @@ check('④ 팀 패스 가치 설명 점검(ProModal) — 3,900원 · 30일 · �
   ok(pro.includes('출시 후 3,900원'), '3,900원 가격 줄이 없다');
   ok(pro.includes("tr('이 일정 하나, 팀\\u00A0패스 30일'"), '제목 30일이 없다');
   ok(pro.includes("'출시 후 1명 결제 · 최대 10명'"), '최대 10명 기준 줄이 없다');
-  ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'"), '자동 갱신 없음(무료로 복귀) 약관 불릿이 없다(v23.191 ② — 접힘의 30일 줄은 약관으로)');
+  ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'"), '자동 갱신 없음(무료로 복귀) 약관 불릿이 없다(v23.192 ② — 접힘의 30일 줄은 약관으로)');
   /* v23.150 ② — 중복 요약 칩 행이 사라져 '자동 갱신은 없어요' 단독 리터럴은 불릿 문장 안에 있다. */
   ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'") && pro.includes("'일정 1건은 3,900원 · 30일이고, 자동 갱신은 없어요.'"), '약관 아코디언의 4사실 줄이 없다');
   ok(pro.includes("'결제 없이 30일 체험 켜기'") && pro.includes("'실결제·자동 전환 없음'"), 'CTA·실결제 없음 칩이 없다');
@@ -120,8 +120,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.191$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.191', pkg.version);
+  ok(/^v23\.192$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.192', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23141:unit') && scripts.includes('verify:v23141') && scripts.includes('v23141-live-shots'), 'v23141 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23141:unit'].includes('v23141-unit-entry.ts'), 'unit 엔트리가 다르다');

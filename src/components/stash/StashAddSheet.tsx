@@ -44,6 +44,7 @@ export function StashAddSheet({
   ensureBoardId,
   existing,
   onAdded,
+  onBatchSaved,
   hint,
   startBatch = false,
 }: {
@@ -54,6 +55,11 @@ export function StashAddSheet({
   existing: StashItem[];
   /** 저장 직후 목록을 새로 읽는다(시트는 닫지 않는다). */
   onAdded: () => Promise<void> | void;
+  /**
+   * v23.192 ① — 일괄 저장 결과 알림. 부모 화면의 **인라인 알림 띠**로 넘긴다(예전에는 상단 토스트가
+   * 헤더의 [내 일정 장소 가져오기] 버튼을 덮었다). 없으면 기존처럼 토스트로 띄운다.
+   */
+  onBatchSaved?: (text: string) => void;
   /** 이 보드의 여행지 — '오사카 맛집' 보드에서 '이치란 라멘'을 찾으면 창원 지점만 나오던 문제를 막는다. */
   hint?: { label: string; lat: number; lng: number } | null;
   /** v23.187 ① — 빈 보관함의 '여러 곳 한 번에 붙여넣어 담기'로 열면 목록 붙여넣기 칸을 펼친 채로 연다. */
@@ -84,7 +90,7 @@ export function StashAddSheet({
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchText, setBatchText] = useState('');
   const [batchBusy, setBatchBusy] = useState(false);
-  /** v23.191 ① — 이번에 담은 이름 줄 중 위치를 못 찾아 '기타'·핀 없이 담은 수 (정직한 보조 안내) */
+  /** v23.192 ① — 이번에 담은 이름 줄 중 위치를 못 찾아 '기타'·핀 없이 담은 수 (정직한 보조 안내) */
   const [batchMissed, setBatchMissed] = useState(0);
   const searchRef = useRef<HTMLInputElement | null>(null);
   /** 연타로 같은 장소가 두 번 담기지 않게 — 키별로 요청이 끝날 때까지 잠근다. */
@@ -257,7 +263,7 @@ export function StashAddSheet({
   /**
    * 붙여넣은 목록을 한 번에 저장한다.
    *  - 링크 줄: 기존 parseMapLink 로 읽어 이름·좌표를 채운다.
-   *  - 이름 줄(v23.191 ①): resolveBatchPlace 로 지역·좌표를 찾아 채운다(무료 검색 데이터).
+   *  - 이름 줄(v23.192 ①): resolveBatchPlace 로 지역·좌표를 찾아 채운다(무료 검색 데이터).
    *    못 찾은 줄은 '기타'·핀 없이 담고, 그 수를 정직하게 알린다(예전에는 전부 '기타'·핀 0개인데
    *    '자동으로 채워요'라고 안내해 모순이었다).
    */
@@ -268,7 +274,7 @@ export function StashAddSheet({
     try {
       const board = await targetBoard();
       const nameItems = batch.items.filter((i) => i.state === 'new');
-      /** 이름 줄 자동 보완 — 전체 34초 예산 · 동시 4개(v23.191 ③: 20줄 대량·번역 지연 대비 · 같은 이름은 세션 캐시로 즉시). */
+      /** 이름 줄 자동 보완 — 전체 34초 예산 · 동시 4개(v23.192 ③: 20줄 대량·번역 지연 대비 · 같은 이름은 세션 캐시로 즉시). */
       const resolved = new Array<ResolvedBatchPlace | null>(nameItems.length).fill(null);
       if (nameItems.length > 0) {
         const deadline = Date.now() + 34000;
@@ -351,14 +357,14 @@ export function StashAddSheet({
         setAddedCount((prev) => prev + saved);
         setBatchText('');
         setBatchMissed(missed);
-        /* v23.191 ④ — 일괄 저장 직후 토스트가 목록 2·3번째 카드를 가리던 것을 상단 컴팩트 알약으로 올린다(3.2초 자동 숨김 · 조작법 안내 생략). */
-        toast.show(
+        /* v23.192 ① — 상단 토스트는 시트를 닫으면 헤더 [내 일정 장소 가져오기] 버튼을 덮었다(Gemini 높음).
+           부모(StashScreen)가 있으면 결과를 본문 흐름 안 인라인 알림 띠로 보여 준다(겹침 0). */
+        const savedText =
           missed > 0
             ? tr(`${saved}곳을 담았어요 · ${missed}곳은 위치를 찾지 못했어요.`, `Saved ${saved} · couldn't locate ${missed}.`)
-            : tr(`${saved}곳을 보관함에 담았어요.`, `Saved ${saved} places to the stash.`),
-          'success',
-          { duration: 3200, placement: 'top', hint: false },
-        );
+            : tr(`${saved}곳을 보관함에 담았어요.`, `Saved ${saved} places to the stash.`);
+        if (onBatchSaved) onBatchSaved(savedText);
+        else toast.show(savedText, 'success', { duration: 3200, placement: 'top', hint: false });
         await onAdded();
       } else {
         toast.show(tr('붙여넣은 줄에서 담을 장소를 찾지 못했어요.', 'No places to save in the pasted text.'), 'error');

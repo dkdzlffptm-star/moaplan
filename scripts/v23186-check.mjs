@@ -1,11 +1,11 @@
 /**
- * v23.191 화면 검증 (데모 빌드 · 390×844) — 모아플랜 디자인·UI 개편 53탄.
+ * v23.192 화면 검증 (데모 빌드 · 390×844) — 모아플랜 디자인·UI 개편 53탄.
  *   ① N빵 정산 빈 상태 대청소 — '함께 쓴 돈' 카드 하나(0원 · 예산 설정·내 계좌) · '지출 추가'는 하단 고정 바 하나 ·
  *      홍보 3곳 → '정산 리포트 견본 보기' 한 줄 · 예시 하나(3명 66,000원 = 1인당 22,000원 · 송금 2줄 모두 바 위) ·
  *      첫 화면 한 장에 들어옴(스크롤 0) · 넘침 0
  *   ② 준비물 — 여행 띠(환율·현지 시각) 숨김 · '+3개' · 항목 칩 3개 · 날씨 카드·추천 묶음이 첫 화면 안 · 넘침 0
  *   ③ 공유 랜딩(#/s/<slug>) — 지도 내부 상태 배지('해외 일정 · 기본 지도로 보는 중') 0 · 장소 카드가 지도보다 먼저 · 넘침 0
- *   ④ 마이 버전 0.8.191 (v23.191) · pageerror 0
+ *   ④ 마이 버전 0.8.192 (v23.192) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23186
  */
@@ -226,5 +226,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.191 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.192 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, Compass, Copy, DoorOpen, Heart, Link2, Map as MapIcon, MapPin, Plus, Share2, UserPlus, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CheckCircle2, ChevronLeft, Compass, Copy, DoorOpen, Heart, Link2, Map as MapIcon, MapPin, Plus, Share2, UserPlus, X } from 'lucide-react';
 import { db, dataMode } from '../../services/db';
 import { supabase, supabaseEnabled } from '../../services/supabaseClient';
 import { useToast } from '../ui/Toast';
@@ -33,7 +33,7 @@ const STASH_SOURCE_EN: Record<string, string> = {
 };
 
 /**
- * v23.191 ② — 멤버 목록에서 같은 사람이 두 번 보이던 문제 정리.
+ * v23.192 ② — 멤버 목록에서 같은 사람이 두 번 보이던 문제 정리.
  * 게스트가 보드를 만들면 서버가 [게스트이름, '나'] 로 저장해 '게스트6066, 나' 처럼 보였다.
  * 다른 이름이 이미 있으면 '나'/'Me' 자리표시는 빼고, 중복 이름도 한 번만 남긴다.
  */
@@ -101,6 +101,26 @@ export function StashScreen({
   const [importPlans, setImportPlans] = useState<Plan[] | null>(null);
   const [importCounts, setImportCounts] = useState<Record<string, number> | null>(null);
   const [importingPlanId, setImportingPlanId] = useState<string | null>(null);
+  /**
+   * v23.192 ① — Gemini 높음(ev5): 일괄 저장 직후 'top' 토스트(104px)가 헤더 안 [내 일정 장소 가져오기] 버튼
+   * 한가운데를 덮었다. 시트를 닫고 목록으로 돌아온 뒤에도 토스트가 남아 있는 동안 그 버튼이 가려졌다.
+   * 토스트를 띄우는 대신 본문 흐름 맨 위의 **인라인 알림 띠**로 바꾼다 — 흐름 안이라 어떤 버튼·카드와도
+   * 겹치지 않고(교차 0), 아래 지도·카드는 밀려 내려갈 뿐이다. 흰 헤더·버튼은 그대로 보인다.
+   */
+  const [saveNotice, setSaveNotice] = useState<{ id: number; text: string } | null>(null);
+  const saveNoticeTimer = useRef<number | null>(null);
+  const batchNoticeRef = useRef<string | null>(null);
+  const showSaveNotice = useCallback((text: string) => {
+    if (saveNoticeTimer.current) window.clearTimeout(saveNoticeTimer.current);
+    setSaveNotice({ id: Date.now(), text });
+    saveNoticeTimer.current = window.setTimeout(() => setSaveNotice(null), 3600);
+  }, []);
+  useEffect(
+    () => () => {
+      if (saveNoticeTimer.current) window.clearTimeout(saveNoticeTimer.current);
+    },
+    [],
+  );
 
   const load = useCallback(async () => {
     try {
@@ -490,7 +510,7 @@ export function StashScreen({
           <button
             type="button"
             onClick={() => { setBatchStart(false); setAddOpen(true); }}
-            /* v23.191 ② — 빈 보관함에서는 아래 빈 카드의 '여러 곳 한 번에 담기'가 주 버튼이라
+            /* v23.192 ② — 빈 보관함에서는 아래 빈 카드의 '여러 곳 한 번에 담기'가 주 버튼이라
                여기는 보조(흰 바탕·브랜드 테두리)로 낮춰 파란 주 버튼 2개가 경합하지 않게 한다. */
             className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11.5px] font-bold ${
               !loading && filtered.length === 0 && region === '전체'
@@ -586,6 +606,31 @@ export function StashScreen({
       </header>
 
       <main className={`flex-1 space-y-2.5 px-4 pt-3 ${selected.length > 0 ? 'pb-[calc(env(safe-area-inset-bottom,0px)+240px)]' : 'pb-[calc(env(safe-area-inset-bottom,0px)+92px)]'}`}>
+        {/* v23.192 ① — 일괄 저장 결과 인라인 알림 띠(흐름 안 · 헤더 버튼·카드 교차 0). */}
+        {saveNotice && (
+          <div
+            role="status"
+            data-testid="stash-save-notice"
+            data-placement="inline"
+            className="flex items-center gap-2 rounded-2xl border border-[#BFE3D2] bg-[#F2F8F4] px-3.5 py-2 text-[12.5px] font-bold leading-snug text-[#0B6B4F]"
+          >
+            <CheckCircle2 size={15} className="shrink-0 text-[#0F8A65]" aria-hidden="true" />
+            <span className="min-w-0 flex-1 break-keep">{saveNotice.text}</span>
+            <button
+              type="button"
+              onClick={() => {
+                if (saveNoticeTimer.current) window.clearTimeout(saveNoticeTimer.current);
+                setSaveNotice(null);
+              }}
+              aria-label={tr('알림 닫기', 'Dismiss notification')}
+              title={tr('알림 닫기', 'Dismiss notification')}
+              data-testid="stash-save-notice-close"
+              className="-mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#0B6B4F]/80 active:bg-[#DDEBE3]"
+            >
+              <X size={13} strokeWidth={2.6} aria-hidden="true" />
+            </button>
+          </div>
+        )}
         {activeBoard && boardStashes.length > 0 && (
           <section className="card overflow-hidden" data-testid="stash-map-card">
             <div className="flex items-center justify-between gap-2 border-b border-[#F2F4F6] px-3.5 py-2.5">
@@ -914,12 +959,25 @@ export function StashScreen({
 
       <StashAddSheet
         open={addOpen}
-        onClose={() => { setAddOpen(false); setBatchStart(false); }}
+        onClose={() => {
+          setAddOpen(false);
+          setBatchStart(false);
+          /* 시트를 닫는 순간이 인라인 알림을 볼 시점 — 저장 결과가 있으면 그때부터 3.6초 다시 보여 준다. */
+          if (batchNoticeRef.current) {
+            const text = batchNoticeRef.current;
+            batchNoticeRef.current = null;
+            showSaveNotice(text);
+          }
+        }}
         startBatch={batchStart}
         boardId={activeBoard?.id ?? ''}
         ensureBoardId={ensureBoardId}
         existing={boardStashes}
         hint={stashHint}
+        onBatchSaved={(text) => {
+          batchNoticeRef.current = text;
+          showSaveNotice(text);
+        }}
         onAdded={async () => {
           await load();
         }}
@@ -1140,7 +1198,7 @@ function NewBoardSheet({
       const board = await db.createBoard({
         name: name.trim(),
         // 멤버는 초대 링크로 들어온 사람이 수락할 때 채워진다(이름을 직접 입력하면 계정 없는 유령 멤버가 생기던 문제를 덮었다).
-        // v23.191 ② — 서버(createBoard)가 내 이름을 먼저 넣으므로 '나'까지 넘겨 [게스트, 나] 중복이 되지 않게 비운다.
+        // v23.192 ② — 서버(createBoard)가 내 이름을 먼저 넣으므로 '나'까지 넘겨 [게스트, 나] 중복이 되지 않게 비운다.
         members: [],
       });
       onSaved(board);

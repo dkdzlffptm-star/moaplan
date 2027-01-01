@@ -1,11 +1,11 @@
 /**
- * v23.191 단위 검증 — 모아플랜 디자인·UI 개편 58탄(무료·웹 · 목표 9.5).
- *   ① 05 게스트 저장 시트 — 안내를 버튼 인접 2줄로 분리(Google 버튼 바로 위 'Google은 백업 없이 1탭으로 이어져요.' ·
- *      카카오 버튼 바로 위 '카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요.') · 옛 공통 두 문장 0 · 순서.
+ * v23.192 단위 검증 — 모아플랜 디자인·UI 개편 58탄(무료·웹 · 목표 9.5).
+ *   ① 05 게스트 저장 시트 — 안내를 버튼 인접 2줄로 분리(Google 버튼 바로 위 'Google은 백업 없이 1탭으로 이어져요' ·
+ *      카카오 버튼 바로 위 '카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요') · 옛 공통 두 문장 0 · 순서.
  *   ② 06a 복원 불릿 3개 — [3 백업 파일에서 복원] 버튼 직하(flow 안 · Google 트랙 구분선 위) · mt-1.5 · pt-1 · 1개소.
- *   ③ 06a 펼침 배너 알약 — '카카오는 1→2→3 ·' / 'Google은 백업 없이 1탭' 두 줄 block span.
+ *   ③ 06a 펼침 배너 알약 — '카카오는 1→2→3' / 'Google은 백업 없이 1탭' 두 줄 block span.
  *   ④ 06a 부제 카카오·새 계정 이동용 범위 · 13 삭제 모달 공동보관함 삭제 범위(코드 사실).
- *   ⑤ 버전 0.8.191 (v23.191) · SW moaplan-v23.191 · 스크립트 등록.
+ *   ⑤ 버전 0.8.192 (v23.192) · SW moaplan-v23.192 · 스크립트 등록.
  *
  *   npm run verify:v23191:unit
  */
@@ -33,10 +33,10 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check("① 05 게스트 저장 시트 — 버튼 인접 2줄 분리('Google은 백업 없이 1탭으로 이어져요.' / '카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요.') · 옛 문장 0 · 순서", () => {
+check("① 05 게스트 저장 시트 — 버튼 인접 2줄 분리('Google은 백업 없이 1탭으로 이어져요' / '카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요') · 옛 문장 0 · 순서", () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(g.includes("tr('Google은 백업 없이 1탭으로 이어져요.', 'Google carries on in one tap, no backup.')"), 'Google 1탭 줄 새 문구가 없다');
-  ok(g.includes("tr('카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요.', 'Kakao starts a new account — move plans with the 1→2→3 backup above.')"), '카카오 줄 새 문구가 없다');
+  ok(g.includes("tr('Google은 백업 없이 1탭으로 이어져요', 'Google carries on in one tap, no backup')"), 'Google 1탭 줄 새 문구가 없다');
+  ok(g.includes("tr('카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요', 'Kakao starts a new account — move plans with the 1→2→3 backup above')"), '카카오 줄 새 문구가 없다');
   ok(!g.includes('Google은 지금 일정 그대로 이어져요. 카카오는 새 계정이에요.'), '옛 공통 두 문장이 남았다');
   ok(!g.includes('Google 로그인은 백업 없이 1탭이면 돼요.'), '옛 1탭 문구가 남았다');
   ok(!g.includes('guest-sheet-login-note'), '옛 공통 안내 testid 가 남았다');
@@ -55,7 +55,7 @@ check("① 05 게스트 저장 시트 — 버튼 인접 2줄 분리('Google은 �
 check("② 06a 복원 불릿 3개 — [3 백업 파일에서 복원] 버튼 직하(me-backup-flow 안 · Google 트랙 구분선 위) · mt-1.5 · pt-1 · 1개소", () => {
   const ss = code('src/components/SettingsScreen.tsx');
   ok((ss.match(/data-testid="me-backup-trial-hint"/g) ?? []).length === 1, '불릿 목록이 1개소가 아니다');
-  ok(/className="me-backup-trial-hint mt-1\.5 list-disc space-y-0\.5 break-keep border-t border-\[#EEF1F5\] pt-1 pl-4 text-\[12px\] leading-snug text-ink-soft marker:text-ink-faint"/.test(ss), '불릿 클래스(mt-1.5 · pt-1)가 다르다');
+  ok(/className="me-backup-trial-hint mt-1\.5 list-disc space-y-0 break-keep border-t border-\[#EEF1F5\] pt-0\.5 pl-4 text-\[12px\] leading-\[16px\] text-ink-soft marker:text-ink-faint"/.test(ss), '불릿 클래스(leading-[16px] · space-y-0 · pt-0.5)가 다르다');
   const hintDef = ss.slice(ss.indexOf('const backupTrialHint = ('), ss.indexOf('const backupTrialHint = (') + 1100);
   ok((hintDef.match(/<li>/g) ?? []).length === 3, '복원 불릿 3개가 아니다');
   /* 게스트 흐름: 복원 버튼 직후 → 불릿 → Google 트랙 구분선 */
@@ -69,15 +69,15 @@ check("② 06a 복원 불릿 3개 — [3 백업 파일에서 복원] 버튼 직�
 });
 
 /* ③ */
-check("③ 06a 펼침 배너 알약 — 두 줄 block span('아래 '백업·복원'에서 — 카카오는 1→2→3 ·' / 'Google은 백업 없이 1탭')", () => {
+check("③ 06a 펼침 배너 알약 — 두 줄 block span('아래 '백업·복원'에서 — 카카오는 1→2→3' / 'Google은 백업 없이 1탭')", () => {
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(ss.includes("tr(\"아래 '백업·복원'에서 — 카카오는 1→2→3 ·\", \"In 'Backup & restore' below — Kakao 1→2→3 ·\")"), '첫 줄 문구가 없다');
+  ok(ss.includes("tr(\"아래 '백업·복원'에서 — 카카오는 1→2→3\", \"In 'Backup & restore' below — Kakao 1→2→3\")"), '첫 줄 문구가 없다');
   ok(ss.includes("tr('Google은 백업 없이 1탭', 'Google one tap, no backup')"), '둘째 줄 문구가 없다');
-  ok(!ss.includes('카카오는 1→2→3 · Google은 백업 없이 1탭'), '한 줄짜리 옛 문구가 남았다');
-  const at = ss.indexOf("아래 '백업·복원'에서 — 카카오는 1→2→3 ·");
+  ok(!ss.includes('카카오는 1→2→3 Google은 백업 없이 1탭'), '한 줄짜리 옛 문구가 남았다');
+  const at = ss.indexOf("아래 '백업·복원'에서 — 카카오는 1→2→3");
   const block = ss.slice(at - 200, at + 500);
   ok(block.includes('<span className="block">') && block.includes('className="min-w-0 text-center"'), '두 줄 block span 구조가 아니다');
-  return '카카오는 1→2→3 · / Google은 백업 없이 1탭 (block 2줄)';
+  return '카카오는 1→2→3 / Google은 백업 없이 1탭 (block 2줄)';
 });
 
 /* ④ */
@@ -93,16 +93,16 @@ check('④ 06a 부제 카카오·새 계정 이동용 범위 · 13 삭제 모달
 });
 
 /* ⑤ */
-check('⑤ 버전 0.8.191 (v23.191) · SW moaplan-v23.191 · 스크립트 등록', () => {
-  ok(APP_VERSION === '0.8.191' && BUILD_TAG === 'v23.191' && APP_VERSION_LABEL === '0.8.191 (v23.191)' && SW_CACHE_VERSION === 'moaplan-v23.191', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+check('⑤ 버전 0.8.192 (v23.192) · SW moaplan-v23.192 · 스크립트 등록', () => {
+  ok(APP_VERSION === '0.8.192' && BUILD_TAG === 'v23.192' && APP_VERSION_LABEL === '0.8.192 (v23.192)' && SW_CACHE_VERSION === 'moaplan-v23.192', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.191', 'package.json 버전');
+  ok(pkg.version === '0.8.192', 'package.json 버전');
   ok(pkg.scripts['verify:v23191:unit'] && pkg.scripts['verify:v23191'] && pkg.scripts['v23191-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes('moaplan-v23.191'), 'SW 캐시 버전');
-  return '0.8.191 (v23.191) · SW moaplan-v23.191 · 스크립트 등록';
+  ok(sw.includes('moaplan-v23.192'), 'SW 캐시 버전');
+  return '0.8.192 (v23.192) · SW moaplan-v23.192 · 스크립트 등록';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.191 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.192 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

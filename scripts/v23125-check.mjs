@@ -1,6 +1,6 @@
 /**
  * v23.126 화면 검증 (데모, 390×844 · 360×800) — v23.124 3자 평가(평균 8.3) 후보 5건의 실제 화면.
- *   ① 06a 마이 백업·복원 카드 첫 줄 상시 노출 — me-backup-guest-line '게스트 일정은 아래 순서대로 옮겨요' · 12px semibold brand-700 · 제목 아래 · 조건부 두 안내와 배타 (v23.126 ①)
+ *   ① 06a 마이 백업·복원 카드 첫 줄 상시 노출 — me-backup-guest-line '게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요' · 12px semibold brand-700 · 제목 아래 · 조건부 두 안내와 배타 (v23.126 ①)
  *   ② 복원 완료 배너 경량화 — 요약 한 문장 · [홈에서 확인하기]·[확인] 한 줄 · 높이 ≤ 190 · 제목 아래 3단계 첫 줄 동반 (v23.126 ③)
  *   ③ 05 게스트 시트 기준선 유지 — 기존 13px 계약(회귀 보호) · 완료 조건·진행 알약 · h ≤ 743 · 스크롤 0 · 1/2×3
  *   ④ 05 페이월 유료 칸 다이어트 — '총무 정산을 파일로 남겨요' · 예시 카드 h ≤ 52 · 무료/유료 같은 높이 · 경계 카드 ≤ CTA 위 − 20 (v23.126 ⑤)
@@ -105,8 +105,8 @@ try {
         };
       });
       record(
-        `①-${w} 06a 마이 백업·복원 카드 첫 줄(v23.126 ①) — '게스트 일정은 아래 순서대로 옮겨요'(12px semibold brand-700 rgb(22,85,186)) · 카드 안 제목 바로 아래·설명 위 · 조건부 안내 0(배타) · 한 줄 · 넘침 0`,
-        Boolean(L.line) && L.line?.text === '게스트 일정은 아래 순서대로 옮겨요' && L.line?.fs === 12 && L.line?.weight === '600' && /rgb\(22, 85, 186\)/.test(L.line?.color ?? '') &&
+        `①-${w} 06a 마이 백업·복원 카드 첫 줄(v23.126 ①) — '게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요'(12px semibold brand-700 rgb(22,85,186)) · 카드 안 제목 바로 아래·설명 위 · 조건부 안내 0(배타) · 한 줄 · 넘침 0`,
+        Boolean(L.line) && L.line?.text === '게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요' && L.line?.fs === 12 && L.line?.weight === '600' && /rgb\(22, 85, 186\)/.test(L.line?.color ?? '') &&
           L.inCard === true && L.afterH2 === true && L.beforeDesc === true && L.hint === null && L.steps === null && (L.line?.lines ?? 9) <= 2 && (L.line?.right ?? 9999) <= w && (L.scrollW ?? 999) <= w,
         L.line ? `line "${L.line.text}" ${L.line.fs}px w${L.line.weight} ${L.line.color} h=${L.line.h} lines=${L.line.lines} @${L.line.l}~${L.line.right} · card h=${L.card?.h} · hint=${Boolean(L.hint)} steps=${Boolean(L.steps)} inCard=${L.inCard} afterH2=${L.afterH2} beforeDesc=${L.beforeDesc} · scrollW=${L.scrollW}` : 'me-backup-guest-line 없음',
       );
@@ -138,7 +138,7 @@ try {
     await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1500);
     const C = await p.evaluate(() => ({ line: document.querySelector('[data-testid="me-backup-guest-line"]')?.innerText.trim() ?? null, notice: Boolean(document.querySelector('[data-testid="restore-complete-notice"]')) }));
-    record('②-c 복원 완료 배너 + 계정 전환 — 배너·첫 줄 함께 보임(체크리스트·조건부 한 줄은 숨김)', C.notice === true && C.line === '게스트 일정은 아래 순서대로 옮겨요', `notice=${C.notice} line=${C.line}`);
+    record('②-c 복원 완료 배너 + 계정 전환 — 배너·첫 줄 함께 보임(체크리스트·조건부 한 줄은 숨김)', C.notice === true && C.line === '게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요', `notice=${C.notice} line=${C.line}`);
     /* 복원 완료 배너 경량화 실측 (② 화면) */
     for (const [w, h] of [[390, 844], [360, 800]]) {
       await p.setViewportSize({ width: w, height: h });

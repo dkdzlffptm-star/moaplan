@@ -1,6 +1,6 @@
-/** v23.191 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 37탄(무료·웹).
+/** v23.192 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 37탄(무료·웹).
  *   ① 00-home 예시 카드 2장 하단 레이아웃 통일 — 히어로도 목록 카드와 같은 평문 한 줄(12px · 장소 수 바로 뒤 '예시' 배지 · 흰 상자 0) · 두 카드 메타 줄 높이 같음 · 넘침 0
- *   ② 06a 펼침 배너 절차 압축 — 본문 경고 한 문장(1→2→3 0) · guest-warn-login-note 0 · 카드 첫 줄 '게스트 일정은 아래 순서대로 옮겨요' ·
+ *   ② 06a 펼침 배너 절차 압축 — 본문 경고 한 문장(1→2→3 0) · guest-warn-login-note 0 · 카드 첫 줄 '게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요' ·
  *      1→2→3 문장은 guest-warn-next 한 곳뿐 · 배너 h ≤ 200 · 누르면 카드 첫 버튼 초점 + 탭바 위 노출(가림 0) · 고아 줄 0
  *   ③ 04d 실제 복원 흐름(데모) — 게스트로 일정 2개(장소 포함) → 백업 파일 저장 → 계정(Google) 전환 → 가져오기 대기 카드 →
  *      마이에서 그 파일 복원 → 홈 복원 완료 카드 '일정 2개를 이 계정에 불러왔어요' ↔ 필터 '전체 2' 일치 · '공유받음' 0 · 장소 0곳 카드 0 ·
@@ -9,7 +9,7 @@
  *   ⑤ 05b-320 '아래로 더 보기 ▾' — 진짜 버튼(aria-label · aria-controls=pro-terms-accordion · aria-hidden 밖) · 대비 ≥ 4.5 ·
  *      누르면 대화상자가 접이식까지 내려가고 summary 에 초점(activeElement) · Enter 로 펼침 · 환불 문구까지 도달 · 스크롤 끝에서 힌트 사라짐
  *   ⑥ 06 로그아웃 안내 · 06b 1단계 비활성 [계속] 점선 톤(변경 없음 확인)
- *   ⑦ 마이 버전 0.8.191 (v23.191) · pageerror 0
+ *   ⑦ 마이 버전 0.8.192 (v23.192) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23169
  */
@@ -186,9 +186,9 @@ try {
   });
   await shot(p, '02-me-guest-banner-open-390');
   record(
-    "② 06a(데모) 펼침 배너 절차 압축 — 본문 경고 한 문장('이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요.') · guest-warn-login-note 0 · 본문 1→2→3 0 · 카드 첫 줄 '게스트 일정은 아래 순서대로 옮겨요' · 1→2→3 문장은 guest-warn-next 한 곳뿐 · 배너 h ≤ 220 · 고아 줄 0 · 넘침 0",
+    "② 06a(데모) 펼침 배너 절차 압축 — 본문 경고 한 문장('이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요.') · guest-warn-login-note 0 · 본문 1→2→3 0 · 카드 첫 줄 '게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요' · 1→2→3 문장은 guest-warn-next 한 곳뿐 · 배너 h ≤ 220 · 고아 줄 0 · 넘침 0",
     BANNER.bodyText === '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요.' && BANNER.loginNote === false && BANNER.seqInBanner === 0 &&
-      BANNER.guestLine === '게스트 일정은 아래 순서대로 옮겨요' &&
+      BANNER.guestLine === '게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요' &&
       BANNER.next?.tag === 'BUTTON' && BANNER.next?.text === "아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원" && BANNER.next?.h >= 44 && BANNER.next?.lines.length === 1 && BANNER.next?.bg === 'rgb(255, 255, 255)' && (BANNER.h ?? 999) <= 220 &&
       BANNER.seqInBannerAndCard === 1 && BANNER.scrollW <= 390,
     JSON.stringify(BANNER),
@@ -505,7 +505,7 @@ try {
   });
   await shot(p, '06b-paywall-320-jumped');
   record('⑤-2 힌트 버튼 누름 — 대화상자가 접이식까지 내려가 summary 가 고정 띠 위에 완전히 보이고 초점(activeElement=SUMMARY) · 남은 내용이 없어 힌트 사라짐', (AFTERJUMP.top ?? 0) > 0 && AFTERJUMP.activeIsSummary === true && AFTERJUMP.visible === true && AFTERJUMP.hintGone === true, JSON.stringify(AFTERJUMP));
-  /* v23.191 ② — 힌트 한 번 누르면 이미 펼쳐졌다(자동 펼침). 닫혀 있을 때만 Enter 로 펼친다. */
+  /* v23.192 ② — 힌트 한 번 누르면 이미 펼쳐졌다(자동 펼침). 닫혀 있을 때만 Enter 로 펼친다. */
   if (!(await p.evaluate(() => Boolean(document.querySelector('[data-testid="pro-terms-accordion"]')?.open)))) await p.keyboard.press('Enter').catch(() => undefined);
   await p.waitForTimeout(900);
   const EXP320 = await p.evaluate(() => {
@@ -562,13 +562,13 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.191 (v23.191)'));
-  record('⑦ 마이 버전 0.8.191 (v23.191) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.192 (v23.192)'));
+  record('⑦ 마이 버전 0.8.192 (v23.192) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots, made: MADE, restoredFlow: restored }, null, 1));
-  console.log(`\n==== v23.191 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.192 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

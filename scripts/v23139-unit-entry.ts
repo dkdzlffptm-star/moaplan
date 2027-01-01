@@ -61,7 +61,7 @@ check('② 05-guest-save-sheet 인지 부하 다이어트 — 헤더 워시·회
   ok(/className="mt-1.5 border-t border-\[#EEF1F5\] pt-1.5" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션(구분선)이 아니다');
   ok(!/rounded-\[22px\] bg-\[#F3F8FF\]/.test(g), '안전 카드 배경 박스가 남았다');
   ok(/group mt-1\.5 border-t border-\[#F0F2F5\] pt-0\.5" data-testid="guest-sheet-more"/.test(g), '자세히 보기 평평한 줄이 아니다');
-  ok(!/guest-sheet-login-fold/.test(g), '접힌 로그인 아코디언이 남았다(v23.191 ①)');
+  ok(!/guest-sheet-login-fold/.test(g), '접힌 로그인 아코디언이 남았다(v23.192 ①)');
   /* 자세히 보기는 주 버튼·로그인 접기 뒤(맨 아래) */
   const moreAt = g.indexOf('data-testid="guest-sheet-more"');
   const backupAt = g.indexOf('data-testid="guest-sheet-backup"');
@@ -101,7 +101,7 @@ check('③ 첫 사용 흐름 안내 + 게스트 수동 이전 1줄 — 기존 �
   ok(/data-testid="guest-restore-prompt"/.test(prompt) && /data-testid="guest-restore-steps"/.test(prompt) && /3 복원 남음/.test(prompt), '로그인 직후 복원 안내 시트가 바뀌었다');
   const settings = code('src/components/SettingsScreen.tsx');
   ok(/data-testid="me-guest-restore-hint"/.test(settings) && /게스트 때 백업해 두었다면 — 백업 파일 저장 → 로그인 → 여기서 '백업 파일에서 복원'으로 불러와요\./.test(settings), '마이(06b) 게스트 복원 안내가 없다');
-  ok(/data-testid="me-backup-guest-line"/.test(settings) && /게스트 일정은 아래 순서대로 옮겨요/.test(settings), '마이(06b) 게스트 백업 경로 한 줄이 없다');
+  ok(/data-testid="me-backup-guest-line"/.test(settings) && /게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요/.test(settings), '마이(06b) 게스트 백업 경로 한 줄이 없다');
   ok(/data-testid="me-restore-file"/.test(settings), '마이 복원 버튼(me-restore-file)이 없다');
   return 'home-flow-guide(일정 만들기 → 링크 공유 → 일행 참여) · SuperappTour 3단계 · login-guest-backup-note · GuestRestorePrompt · 06b(me-guest-restore-hint·me-backup-guest-line) — 모두 기존 담당 → 중복 기각';
 });
@@ -128,8 +128,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.191$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.191', pkg.version);
+  ok(/^v23\.192$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.192', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23139"/.test(scripts) && /"verify:v23139:unit"/.test(scripts) && /"v23139-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23139-check.mjs') && existsSync('scripts/v23139-live-shots.mjs') && existsSync('scripts/v23139-unit-entry.ts'), 'v23139 검사 파일이 없다');
