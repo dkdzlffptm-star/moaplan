@@ -2309,7 +2309,11 @@ export function PlanScreen({
                 날짜 줄 폭 186px(360: 156px) 대비 본문 150px + 라벨 49px = 199px → 390·360 모두 잘림(sw 199 > cw 186/156).
                 토글 줄은 목적지 241/240(여유 1px), 여행 정보 띠는 336/336·306/306(여유 0)라 닮은 자리가 없다 → 기각.
                 (title·aria-label '여행 모드'·role=switch 는 그대로 유지) */}
-            <p className="tnum truncate text-[11px] text-ink-mute" data-testid="plan-header-date">
+            {/* v23.195 ③ — Gemini 가설(360px 헤더 날짜 줄 '2박 3일' 말줄임) 원본 실측: 360×800 에서
+                '1.23 (토) ~ 1.25 (월) · 2박 3일' = 147px vs 자리 146px → 1px 초과로 끝이 말줄임됐다.
+                v23.193 에서 제목 여백을 위해 넓힌 pr-3(12px)은 그대로 두고, ≤380 에서만 자간을 살짝 좁혀(−0.02em ≈ −5px)
+                360 에서도 날짜 전체가 온전히 들어오게 한다(390 불변). */}
+            <p className="tnum truncate text-[11px] text-ink-mute max-[380px]:tracking-[-0.02em]" data-testid="plan-header-date">
               {planDateLine(plan)}
               {isGroup && (
                 <span className="ml-1 font-bold text-brand" data-testid="plan-group-count">

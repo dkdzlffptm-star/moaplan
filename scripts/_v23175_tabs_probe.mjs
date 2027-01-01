@@ -1,4 +1,4 @@
-/** v23.194 교차리뷰 [상]#1 검증 — 다른 탭(준비물·정산) 맨 아래 콘텐츠가 탭바 위에 있는지 */
+/** v23.195 교차리뷰 [상]#1 검증 — 다른 탭(준비물·정산) 맨 아래 콘텐츠가 탭바 위에 있는지 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

@@ -595,7 +595,7 @@ export function SettingsScreen({
         <h1 className="text-[16px] font-extrabold text-ink">{t('me.title')}</h1>
       </header>
 
-      {/* v23.194 ① — ≤380 배너 펼침 미세 압축: 펼친 상태에서만 카드 사이 간격을 6→4px 로 줄여 셋째 불릿이 탭바(360: 733) 위에 온전히 들어오게 한다(접힘 상태 계약 불변). */}
+      {/* v23.195 ① — ≤380 배너 펼침 미세 압축: 펼친 상태에서만 카드 사이 간격을 6→4px 로 줄여 셋째 불릿이 탭바(360: 733) 위에 온전히 들어오게 한다(접힘 상태 계약 불변). */}
       <main className={`flex-1 space-y-2 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2 max-[380px]:pt-1.5 ${guestWarnOpen ? 'max-[380px]:space-y-1' : 'max-[380px]:space-y-1.5'}`}>
         {/*
          * v23.69 ② — 백업 복원 완료 안내. 복원 성공 → 자동 새로 고침 뒤에도 이 배너가 이어져
@@ -675,7 +675,7 @@ export function SettingsScreen({
             </div>
           </section>
         )}
-        {/* v23.194 ① — 360 펼침: 배너 상하 패딩 10→8px(열림 상태만). 본문 줄높이 19→18px · 안내 링크 mt 6→4px · 알약 줄 mt 8→4px · 알약 줄높이 17.2→16px 로 함께 압축해 총 −22px. */}
+        {/* v23.195 ① — 360 펼침: 배너 상하 패딩 10→8px(열림 상태만). 본문 줄높이 19→18px · 안내 링크 mt 6→4px · 알약 줄 mt 8→4px · 알약 줄높이 17.2→16px 로 함께 압축해 총 −22px. */}
         {user.is_guest && (
           <section
             className={`rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] px-3.5 py-3 ${guestWarnOpen ? 'max-[380px]:py-2' : 'max-[380px]:py-2.5'}`}
@@ -885,11 +885,12 @@ export function SettingsScreen({
                   {tr('게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요', 'Guest plans — move to Kakao or a new account in the steps below')}
                 </p>
               )}
-              {/* v23.194 ② — 파란 부제의 '카카오·새 계정'을 회색 설명이 바로 되풀이하던 것을 자연스러운 한 문장으로 다듬는다(정보 유지: JSON · 이동용 · 기기 변경/데이터 삭제 뒤 복원). */}
+              {/* v23.195 ① — Gemini: '그 이동에 쓰여요'가 번역투 · 인접 안내문과 달리 끝 마침표 혼용 → 자연스러운 한국어 한 문장으로
+                  다듬고 카드 안 한 문장 안내는 끝 마침표를 쓰지 않는 기준으로 맞춘다(정보 유지: JSON · 기기 변경/데이터 삭제 뒤 복원). */}
               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft max-[380px]:leading-[15px]">
                 {tr(
-                  '백업 파일(JSON)이 그 이동에 쓰여요 — 기기를 바꾸거나 데이터를 지워도 일정을 되살릴 수 있어요.',
-                  'The backup file (JSON) is used for that move — restore plans after switching devices or clearing data.',
+                  '백업 파일(JSON)은 이럴 때 필요해요 — 기기를 바꾸거나 데이터를 지워도 일정을 되살릴 수 있어요',
+                  'The backup file (JSON) is for times like this — restore plans after switching devices or clearing data',
                 )}
               </p>
             </div>
@@ -1106,7 +1107,7 @@ export function SettingsScreen({
                   {/* v23.193 ① — Gemini(기존): 360px 에서 '또는 · Google은 지금 일정 그대로 이어져요 — 백업 없이 1탭'(279px)이
                       두 줄로 접혀 카드가 탭바 아래 26px 내려갔다. '지금 일정 그대로 — 백업 없이 1탭'(236px)로 줄이고
                       ≤380 구분선 꼬리 w-4→w-3 · 간격 6→4px 로 글자 자리(266px)를 넓혀 한 줄로 만든다. */}
-                  {/* v23.194 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
+                  {/* v23.195 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
                       위 여백을 20px(!mt-5)로 벌려 경계를 불릿 뒤 빈 줄(717~737)로 떨어뜨린다 — 경계에 걸친 글줄 0. */}
                   <p
                     className={`!mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1 ${guestWarnOpen ? 'max-[380px]:!mt-5' : 'max-[380px]:!mt-1.5'}`}

@@ -4,7 +4,7 @@
  *   ② 05-guest-save-sheet 인지 부하 다이어트 — 대화상자 ≤ 445(390·360) · 시각적 박스 1개(CTA)만 · 요약 줄 평평(그림자·테두리 0) · 안전 섹션 구분선(배경 투명) · '자세히 보기' 맨 아래(주 버튼 뒤) · 단계·경로·사실 유지 · 스크롤 0
  *   ③ 버전 0.8.143 (v23.143) · pageerror 0
  *
- *   v23.194 ③ — 이 검사도 Leaflet(기본 지도) 계약이라 지도 선택을 'basic' 으로 고정한다(Google Maps 키가 살아 있는 날에도
+ *   v23.195 ③ — 이 검사도 Leaflet(기본 지도) 계약이라 지도 선택을 'basic' 으로 고정한다(Google Maps 키가 살아 있는 날에도
  *   환경에 기대지 않고 통과).
  *
  *   npm run build:demo && npm run verify:v23139
@@ -55,8 +55,8 @@ const initScript = () => {
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
       'moaplan.toastHint.v1': '2',
-      /* v23.194 ③ — 이 검사는 Leaflet(기본 지도) 핀 팝업·저작권 바 계약이다. Google Maps 데모 키가 살아 있는 날에는
-         기본 선택이 구글맵이라 Leaflet 팝업이 뜨지 않는다(v23.194 은 키 소진 덕에 통과). 환경에 기대지 않도록
+      /* v23.195 ③ — 이 검사는 Leaflet(기본 지도) 핀 팝업·저작권 바 계약이다. Google Maps 데모 키가 살아 있는 날에는
+         기본 선택이 구글맵이라 Leaflet 팝업이 뜨지 않는다(v23.195 은 키 소진 덕에 통과). 환경에 기대지 않도록
          지도 선택을 '기본 지도(OSM)'로 고정해 명시적으로 OSM 환경에서 돈다. */
       'moaplan.map.choice.v1': 'basic',
     })) localStorage.setItem(k, v);

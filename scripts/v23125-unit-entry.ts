@@ -34,7 +34,7 @@ function ok(cond: boolean, message: string) {
 const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-/* v23.194 ② — 카드 첫 줄은 1→2→3 문장을 다시 쓰지 않고 아래 번호 버튼을 가리킨다. */
+/* v23.195 ② — 카드 첫 줄은 1→2→3 문장을 다시 쓰지 않고 아래 번호 버튼을 가리킨다. */
 const GUEST_LINE_KO = '게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요';
 const GUEST_LINE_EN = 'Guest plans — move to Kakao or a new account in the steps below';
 
@@ -50,7 +50,7 @@ check("① 마이 백업·복원 카드 첫 줄 상시 노출 — me-backup-gues
   ok(/text-\[12px\] font-semibold leading-snug text-brand-700/.test(block), '스타일(12px semibold brand-700)이 다르다');
   const cardAt = me.indexOf('data-testid="me-backup-card"');
   const h2At = me.indexOf("{tr('백업·복원', 'Backup & restore')}", cardAt);
-  const descAt = me.indexOf('백업 파일(JSON)이 그 이동에 쓰여요', cardAt);
+  const descAt = me.indexOf('백업 파일(JSON)은 이럴 때 필요해요', cardAt);
   ok(cardAt > 0 && h2At > 0 && h2At < at && at < descAt, '카드 제목과 설명 사이(첫 줄)에 있지 않다');
   ok(
     /const restoreGuideVisible = !user\.is_guest && !restoreNotice && \(\(loginRestoreHint && !lastBackupAt\) \|\| \(guestTransition && Boolean\(lastBackupAt\)\)\);\s*\n\s*const backupGuestLine = !restoreGuideVisible;/.test(me),
@@ -181,11 +181,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23125-live 경로 · _mk-v23125-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.194' && BUILD_TAG === 'v23.194', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.195' && BUILD_TAG === 'v23.195', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.194', pkg.version);
+  ok(pkg.version === '0.8.195', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

@@ -1,12 +1,12 @@
 /**
- * v23.194 단위 검증 — 모아플랜 디자인·UI 개편 53탄(무료·웹 · 목표 9.5).
+ * v23.195 단위 검증 — 모아플랜 디자인·UI 개편 53탄(무료·웹 · 목표 9.5).
  *   ① N빵 정산 빈 상태 대청소 — 0원 카드 2개 → '함께 쓴 돈' 카드 하나 · '지출 추가' 진입 3곳 → 하단 고정 바 하나
  *      (점선 배너 '첫 지출'·예시 옆 CTA 제거) · 홍보 3곳 → 빈 상태에선 '정산 리포트 견본 보기' 한 줄 ·
  *      예시 45,000원 ↔ 66,000원 혼재 → 체험 박스 하나(3명 66,000원 = 1인당 22,000원 · 빈 화면에서 자동 펼침).
  *   ② 05 3단계 칩·06a Google [2] 배지 · 03d 토스트 — Google 1탭 유지 길을 백업 1→2→3 순서와 분리해 안내.
  *   ③ 준비물 '+3' 표기(→ '+3개' · 항목을 칩 3개로) · 준비물 탭에서 환율 띠(03d) 제거.
  *   ④ 공유 랜딩(#/s/<slug>) 지도에서 내부 상태 배지('해외 일정 · 기본 지도로 보는 중') 비노출.
- *   ⑤ 버전 0.8.194 (v23.194) · SW moaplan-v23.194 · 검사 3종 등록.
+ *   ⑤ 버전 0.8.195 (v23.195) · SW moaplan-v23.195 · 검사 3종 등록.
  *
  *   npm run verify:v23186:unit
  */
@@ -119,14 +119,14 @@ check("④ 공유 랜딩(#/s/<slug>) 내부 상태 배지 숨김 — RouteMap hi
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.194 (v23.194) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.195 (v23.195) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.194' && pkg.version === '0.8.194', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.195' && pkg.version === '0.8.195', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23186:unit'] === 'string', 'verify:v23186:unit 미등록');
   ok(typeof scripts['verify:v23186'] === 'string', 'verify:v23186 미등록');
@@ -137,5 +137,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.194 (v23.194) · 검사 3종 등록 �
 
 console.log('');
 const passed = results.filter((r) => r.ok).length;
-console.log(`==== v23.194 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
+console.log(`==== v23.195 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
 if (passed !== results.length) process.exit(1);

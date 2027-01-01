@@ -1,4 +1,4 @@
-/** v23.194 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 38탄(무료·웹).
+/** v23.195 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 38탄(무료·웹).
  *   ① 00-home 카드 장소 수 아이콘 통일 — 히어로·목록 카드 모두 파란 MapPin(11px · rgb(23,95,214) · aria-hidden) 1개씩 · CalendarPlus 0 ·
  *      히어로 목적지 줄에 핀 0(04b 두 줄 겹침 해소) · 메타 줄 넘침 0
  *   ② 05b 청약철회 불릿 — '청약철회는 결제 후 7일 이내에 요청할 수 있어요. 스토어에서 결제했다면 그 스토어의 환불 정책이 우선해요.' · 12불릿(5/5/2) · 390/360/320 넘침 0
@@ -7,7 +7,7 @@
  *   ④ 05h 슬림 띠 — 환율 '참고' 배지 · '예보 밖'(390/360 노출 · 320 숨김) · 날씨 설명 숨김(전문 title) · 한 줄(h ≤ 40) · 넘침 0
  *   ⑤ 03d 하단 유틸리티 위계 — 메모·지도 선택·공개 코스 = 흰 바탕·회색 테두리 알약 · 추천 랜드마크 칩 = 흰 바탕+브랜드 테두리 ·
  *      협업 칩 = 브랜드 틴트 · 한 줄 유지 · 390/360/320 넘침 0
- *   ⑥ 마이 버전 0.8.194 (v23.194) · pageerror 0
+ *   ⑥ 마이 버전 0.8.195 (v23.195) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23170
  */
@@ -349,13 +349,13 @@ try {
   await p.waitForTimeout(1500);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.194 (v23.194)'));
-  record('⑥ 마이 버전 0.8.194 (v23.194) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.195 (v23.195)'));
+  record('⑥ 마이 버전 0.8.195 (v23.195) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: LABEL, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.194 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.195 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

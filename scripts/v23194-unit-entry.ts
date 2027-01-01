@@ -1,10 +1,10 @@
 /**
- * v23.194 단위 검증 — 모아플랜 디자인·UI 개편 61탄(무료·웹 · 목표 9.5).
+ * v23.195 단위 검증 — 모아플랜 디자인·UI 개편 61탄(무료·웹 · 목표 9.5).
  *   ① 06a 360px 배너 펼침 압축 — 열림 상태(guestWarnOpen)에서만 ≤380 배너 py 10→8px · 본문 줄높이 19→18px · 안내 링크 mt 6→4px ·
  *      알약 줄 mt 8→4px · 알약 줄높이 17.2→16px · 카드 사이 간격 6→4px · 카드 py 10→8px · 흐름 mt 4→2px → 총 −22px,
  *      Google 구분선은 열림 ≤380 에서만 !mt-5(20px)로 내려 탭바 경계를 빈 줄로(경계 걸친 글줄 0).
- *   ② 06a '카카오·새 계정' 연속 중복 정리 — 회색 설명 '백업 파일(JSON)이 그 이동에 쓰여요 — …' (정보 유지 · 코드 안 그 표현 1회).
- *   ③ 버전 0.8.194 (v23.194) · SW moaplan-v23.194 · 스크립트 등록.
+ *   ② 06a '카카오·새 계정' 연속 중복 정리 — 회색 설명 '백업 파일(JSON)은 이럴 때 필요해요 — …' (정보 유지 · 코드 안 그 표현 1회).
+ *   ③ 버전 0.8.195 (v23.195) · SW moaplan-v23.195 · 스크립트 등록.
  *
  *   npm run verify:v23194:unit
  */
@@ -48,10 +48,10 @@ check('① 06a 360 배너 펼침 — 열림(guestWarnOpen) 상태에서만 ≤38
 });
 
 /* ② */
-check("② 06a 문구 중복 정리 — 회색 설명 '백업 파일(JSON)이 그 이동에 쓰여요 — …' (카카오·새 계정 1회 · 옛 문구 0)", () => {
+check("② 06a 문구 중복 정리 — 회색 설명 '백업 파일(JSON)은 이럴 때 필요해요 — …' (카카오·새 계정 1회 · 옛 문구 0)", () => {
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(ss.includes("'백업 파일(JSON)이 그 이동에 쓰여요 — 기기를 바꾸거나 데이터를 지워도 일정을 되살릴 수 있어요.'"), '새 회색 설명이 없다');
-  ok(ss.includes("'The backup file (JSON) is used for that move — restore plans after switching devices or clearing data.'"), '새 영문 설명이 없다');
+  ok(ss.includes("'백업 파일(JSON)은 이럴 때 필요해요 — 기기를 바꾸거나 데이터를 지워도 일정을 되살릴 수 있어요'"), '새 회색 설명이 없다');
+  ok(ss.includes("'The backup file (JSON) is for times like this — restore plans after switching devices or clearing data'"), '새 영문 설명이 없다');
   ok(!ss.includes('카카오·새 계정 이동용이에요'), '옛 회색 설명(카카오·새 계정 이동용이에요)이 남았다');
   ok(ss.includes("'게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요'"), '파란 부제가 바뀌었다');
   ok((ss.match(/카카오·새 계정/g) ?? []).length === 1, `코드 안 '카카오·새 계정' 이 1회가 아니다(${(ss.match(/카카오·새 계정/g) ?? []).length}회)`);
@@ -59,16 +59,16 @@ check("② 06a 문구 중복 정리 — 회색 설명 '백업 파일(JSON)이 �
 });
 
 /* ③ */
-check('③ 버전 0.8.194 (v23.194) · SW moaplan-v23.194 · 스크립트 등록', () => {
-  ok(APP_VERSION === '0.8.194' && BUILD_TAG === 'v23.194' && APP_VERSION_LABEL === '0.8.194 (v23.194)' && SW_CACHE_VERSION === 'moaplan-v23.194', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+check('③ 버전 0.8.195 (v23.195) · SW moaplan-v23.195 · 스크립트 등록', () => {
+  ok(APP_VERSION === '0.8.195' && BUILD_TAG === 'v23.195' && APP_VERSION_LABEL === '0.8.195 (v23.195)' && SW_CACHE_VERSION === 'moaplan-v23.195', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.194', 'package.json 버전');
+  ok(pkg.version === '0.8.195', 'package.json 버전');
   ok(pkg.scripts['verify:v23194:unit'] && pkg.scripts['verify:v23194'] && pkg.scripts['v23194-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("const VERSION = 'moaplan-v23.194'"), 'SW 캐시 버전');
-  return '0.8.194 (v23.194) · SW moaplan-v23.194 · 스크립트 등록';
+  ok(sw.includes("const VERSION = 'moaplan-v23.195'"), 'SW 캐시 버전');
+  return '0.8.195 (v23.195) · SW moaplan-v23.195 · 스크립트 등록';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.194 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.195 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

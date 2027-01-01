@@ -1,9 +1,9 @@
 /**
- * v23.194 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 58탄.
+ * v23.195 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 58탄.
  *   ① 06a 마이 첫 화면 — 백업 불릿 3개가 [3 백업 파일에서 복원] 버튼 직하 · 구분선(border-top 1px) · 탭바 위 온전(카드 bottom ≤ 탭바 top) · 넘침 0
  *   ② 06a 게스트 경고 배너 펼침 — 데모 알약 문구 유지 · 44px 이상 · 넘침 0
  *   ③ 05 게스트 저장 시트(데모) — 3단계 칩 유지 · 시트 열림 · 로그인 묶음 없음 · 넘침 0
- *   ④ 마이 버전 0.8.194 (v23.194) · ⑤ pageerror 0
+ *   ④ 마이 버전 0.8.195 (v23.195) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23191
  */
@@ -83,7 +83,7 @@ try {
         ul: rr(ul), card: rr(card), restore: rr(restore), nav: nav ? { t: Math.round(nav.getBoundingClientRect().top) } : null,
         lis: [...(ul?.querySelectorAll('li') ?? [])].map((li) => Math.round(li.getBoundingClientRect().bottom)),
         borderTop: ul ? getComputedStyle(ul).borderTopWidth : null, listStyle: ul ? getComputedStyle(ul).listStyleType : null,
-        subHasScope: (card?.innerText ?? '').includes('그 이동에 쓰여요'),
+        subHasScope: (card?.innerText ?? '').includes('이럴 때 필요해요'),
         scrollW: document.documentElement.scrollWidth,
       };
     });
@@ -147,5 +147,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.194 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.195 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length > 0) process.exit(1);

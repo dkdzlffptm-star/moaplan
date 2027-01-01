@@ -1,11 +1,11 @@
 /**
- * v23.194 단위 검증 — 모아플랜 디자인·UI 개편 58탄(무료·웹 · 목표 9.5).
+ * v23.195 단위 검증 — 모아플랜 디자인·UI 개편 58탄(무료·웹 · 목표 9.5).
  *   ① 05 게스트 저장 시트 — 안내를 버튼 인접 2줄로 분리(Google 버튼 바로 위 'Google은 백업 없이 1탭으로 이어져요' ·
  *      카카오 버튼 바로 위 '카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요') · 옛 공통 두 문장 0 · 순서.
  *   ② 06a 복원 불릿 3개 — [3 백업 파일에서 복원] 버튼 직하(flow 안 · Google 트랙 구분선 위) · mt-1.5 · pt-1 · 1개소.
  *   ③ 06a 펼침 배너 알약 — '카카오는 1→2→3' / 'Google은 백업 없이 1탭' 두 줄 block span.
  *   ④ 06a 부제 카카오·새 계정 이동용 범위 · 13 삭제 모달 공동보관함 삭제 범위(코드 사실).
- *   ⑤ 버전 0.8.194 (v23.194) · SW moaplan-v23.194 · 스크립트 등록.
+ *   ⑤ 버전 0.8.195 (v23.195) · SW moaplan-v23.195 · 스크립트 등록.
  *
  *   npm run verify:v23191:unit
  */
@@ -83,7 +83,7 @@ check("③ 06a 펼침 배너 알약 — 두 줄 block span('아래 '백업·복�
 /* ④ */
 check('④ 06a 부제 카카오·새 계정 이동용 범위 · 13 삭제 모달 공동보관함 삭제 범위(스키마 cascade 사실)', () => {
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(ss.includes('백업 파일(JSON)이 그 이동에 쓰여요'), '06a 부제 범위 문구가 없다');
+  ok(ss.includes('백업 파일(JSON)은 이럴 때 필요해요'), '06a 부제 범위 문구가 없다');
   ok(!ss.includes('백업 파일(JSON)을 받아 두면 기기를 바꾸거나'), '옛 부제가 남았다');
   ok(ss.includes("tr('내가 만든 공동보관함과 담긴 장소도 함께 삭제돼요(친구가 만든 보관함은 남아요).'"), '삭제 모달 공동보관함 문구가 없다');
   const schema = read('supabase/schema.sql');
@@ -93,16 +93,16 @@ check('④ 06a 부제 카카오·새 계정 이동용 범위 · 13 삭제 모달
 });
 
 /* ⑤ */
-check('⑤ 버전 0.8.194 (v23.194) · SW moaplan-v23.194 · 스크립트 등록', () => {
-  ok(APP_VERSION === '0.8.194' && BUILD_TAG === 'v23.194' && APP_VERSION_LABEL === '0.8.194 (v23.194)' && SW_CACHE_VERSION === 'moaplan-v23.194', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+check('⑤ 버전 0.8.195 (v23.195) · SW moaplan-v23.195 · 스크립트 등록', () => {
+  ok(APP_VERSION === '0.8.195' && BUILD_TAG === 'v23.195' && APP_VERSION_LABEL === '0.8.195 (v23.195)' && SW_CACHE_VERSION === 'moaplan-v23.195', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.194', 'package.json 버전');
+  ok(pkg.version === '0.8.195', 'package.json 버전');
   ok(pkg.scripts['verify:v23191:unit'] && pkg.scripts['verify:v23191'] && pkg.scripts['v23191-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes('moaplan-v23.194'), 'SW 캐시 버전');
-  return '0.8.194 (v23.194) · SW moaplan-v23.194 · 스크립트 등록';
+  ok(sw.includes('moaplan-v23.195'), 'SW 캐시 버전');
+  return '0.8.195 (v23.195) · SW moaplan-v23.195 · 스크립트 등록';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.194 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.195 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);
