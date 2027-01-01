@@ -268,10 +268,10 @@ export function StashAddSheet({
     try {
       const board = await targetBoard();
       const nameItems = batch.items.filter((i) => i.state === 'new');
-      /** 이름 줄 자동 보완 — 전체 22초 예산 · 동시 3개(번역·검색이 느린 해외 이름도 기다린다). */
+      /** 이름 줄 자동 보완 — 전체 28초 예산 · 동시 3개(번역·검색이 느린 해외 이름도 기다린다). */
       const resolved = new Array<ResolvedBatchPlace | null>(nameItems.length).fill(null);
       if (nameItems.length > 0) {
-        const deadline = Date.now() + 22000;
+        const deadline = Date.now() + 28000;
         let cursor = 0;
         const worker = async () => {
           while (cursor < nameItems.length) {
@@ -280,7 +280,7 @@ export function StashAddSheet({
             if (remain < 400) continue;
             try {
               resolved[idx] = await resolveBatchPlace(nameItems[idx].name, hint ?? null, {
-                timeoutMs: Math.min(20000, remain),
+                timeoutMs: Math.min(26000, remain),
                 lang: lang === 'en' ? 'en' : 'ko',
               });
             } catch {

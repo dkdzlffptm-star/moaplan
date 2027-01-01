@@ -99,7 +99,7 @@ check("③ StashAddSheet 저장 경로 — resolveBatchPlace 로 지역·좌표 
   ok(sa.includes("import { resolveBatchPlace, type ResolvedBatchPlace } from '../../lib/batchPlaceResolve';"), 'resolveBatchPlace import 없음');
   ok(/await resolveBatchPlace\(nameItems\[idx\]\.name, hint \?\? null/.test(sa), '이름 줄이 resolveBatchPlace 를 쓰지 않는다');
   ok(sa.includes('const resolved = new Array<ResolvedBatchPlace | null>(nameItems.length).fill(null);'), '이름 줄 자동 보완 배열이 없다');
-  ok(sa.includes('const deadline = Date.now() + 22000;') && sa.includes('Math.min(3, nameItems.length)'), '배치 자동 보완 예산·동시 실행이 없다');
+  ok(sa.includes('const deadline = Date.now() + 28000;') && sa.includes('Math.min(3, nameItems.length)'), '배치 자동 보완 예산·동시 실행이 없다');
   ok(sa.includes('name: item.name,') && sa.includes('region: hit.region || hint?.label || \'기타\','), '히트 저장이 원래 이름·지역을 유지하지 않는다');
   ok(sa.includes('lat: hit.lat,') && sa.includes('lng: hit.lng,'), '히트 좌표 저장 없음');
   ok(sa.includes('missed += 1;') && sa.includes('region: hint?.label || \'기타\',') && sa.includes('lat: null,'), "못 찾은 줄의 '기타'·핀 없음 저장이 없다");
@@ -109,7 +109,7 @@ check("③ StashAddSheet 저장 경로 — resolveBatchPlace 로 지역·좌표 
   ok(sa.includes('지역·좌표는 이름으로 찾아 자동으로 채워요'), '새 안내 문구가 없다');
   ok(sa.includes("tr('장소·주소 검색 (예: 성수 카페)', 'Search a place (e.g. Seongsu cafe)')"), '짧은 placeholder 가 아니다');
   ok(!sa.includes('장소명·주소 검색 (예: 성수 카페, 오사카 라멘)'), '옛 긴 placeholder 가 남았다');
-  return 'resolveBatchPlace · 22초·동시3 · 원래 이름 유지 · 히트 지역·좌표 · 기타+핀없음 정직 안내 · 짧은 placeholder';
+  return 'resolveBatchPlace · 28초·동시3 · 원래 이름 유지 · 히트 지역·좌표 · 기타+핀없음 정직 안내 · 짧은 placeholder';
 });
 
 /* ④ */
