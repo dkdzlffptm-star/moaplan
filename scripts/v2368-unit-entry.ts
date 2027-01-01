@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.190', BUILD_TAG);
-  ok(pkg.version === '0.8.190', pkg.version);
+  ok(BUILD_TAG === 'v23.191', BUILD_TAG);
+  ok(pkg.version === '0.8.191', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -82,7 +82,7 @@ check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'�
   const slotAt = card.indexOf('{mapMetaHead}', noticeAt);
   ok(noticeAt > 0 && slotAt > noticeAt, '카드 안 순서가 고지 → 메타 헤더(한 줄)가 아니다');
   ok(/mb-2 flex items-center justify-center(?: max-\[380px\]:mb-1)?'\} gap-1 rounded-\[14px\] border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(card), '폴백 카드가 한 줄 flex-wrap 상자가 아니다(v23.126 ② 가운데 한 줄)');
-  /* v23.190 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 fallbackRouteOnly 를 걷고,
+  /* v23.191 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)와 fallbackRouteOnly 를 걷고,
      동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약(map-external-directions · googleRoute · 36px 브랜드 알약) 하나가 맡는다. */
   ok(!/map-google-route/.test(map) && !/mapGoogleRouteLink/.test(map) && !/fallbackRouteOnly/.test(map), 'v23.151 해외 풀폭 동선 링크가 남았다');
   ok(!/\{mapGoogleRouteLink\}/.test(card), '국내 폴백 상자에 파란 동선 버튼이 남았다');
@@ -131,8 +131,8 @@ check('⑥ 게스트→계정 이관 안내 — 3단계 아래 "복원까지 해
   const note = g.slice(noteAt - 300, noteAt + 600);
   ok(/복원하면 계정에 남아요/.test(note), '어디까지 해야 계정에 남는지 말하지 않는다');
   /* v23.73 ③ 계약 갱신 — '로그인해도 계정으로 넘어가지 않는다'는 로그인 버튼 바로 위 guest-sheet-login-note 가 맡는다. */
-  const loginAt = g.indexOf('data-testid="guest-sheet-login-note"');
-  ok(loginAt > 0 && /Google은 지금 일정 그대로 이어져요/.test(g.slice(loginAt - 400, loginAt + 500)), '로그인만 한 상태를 말하지 않는다');
+  const loginAt = g.indexOf('data-testid="guest-sheet-google-track"');
+  ok(loginAt > 0 && /Google은 백업 없이 1탭으로 이어져요/.test(g.slice(loginAt - 400, loginAt + 500)), '로그인만 한 상태를 말하지 않는다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
   return '3단계 아래 한 줄 · 자동 이관 0';
 });

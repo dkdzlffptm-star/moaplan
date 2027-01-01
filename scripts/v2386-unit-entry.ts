@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.190', BUILD_TAG);
-  ok(pkg.version === '0.8.190', pkg.version);
+  ok(BUILD_TAG === 'v23.191', BUILD_TAG);
+  ok(pkg.version === '0.8.191', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -83,7 +83,7 @@ check("② 게스트 시트 슬림 — 핵심 경고 한 블록(guest-save-summa
   /* 첫 화면 반복 문장 제거 — 옛 3단 li 카드가 다시 늘어놓지 않는다 */
   ok(!/data-testid="guest-save-where"[^>]*className="flex gap-2\.5 rounded-2xl/.test(g), '옛 3단 카드가 첫 화면에 남았다');
   ok((g.match(/복원하면 계정에 남아요/g) ?? []).length === 1, '복원 문장이 한 곳이 아니다');
-  ok(/Google은 지금 일정 그대로 이어져요/.test(g) && /카카오는 새 계정이에요/.test(g), '로그인 고지가 사라졌다');
+  ok(/Google은 백업 없이 1탭으로 이어져요/.test(g) && /카카오는 새 계정/.test(g), '로그인 고지가 사라졌다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다');
   return "guest-save-summary 13px + details(자세히 보기) · 3단 설명 12px/details · 초록 카드 steps·path·confirm 유지";
 });
@@ -131,9 +131,9 @@ check('⑤ 홈 카드 메타 줄 간격 정돈 — 목록 카드 gap-y-1 · lead
   const metaAt = hs.indexOf('gap-x-2 gap-y-1 pr-[48px] text-[12px] font-medium leading-4 text-ink-mute');
   ok(metaAt > 0, '목록 카드 메타 줄 간격(gap-y-1 · leading-4)이 아니다');
   const meta = hs.slice(metaAt - 100, metaAt + 900);
-  /* v23.190 ③ — 목적지 글자는 핀 없이, 장소 수(파란 핀)만 gap-1 로 아이콘·글자를 붙인다. */
+  /* v23.191 ③ — 목적지 글자는 핀 없이, 장소 수(파란 핀)만 gap-1 로 아이콘·글자를 붙인다. */
   ok(/inline-flex min-w-0 items-center"/.test(meta) && /inline-flex items-center gap-1"/.test(meta), '메타 줄 아이콘·글자 사이 간격(gap-1)이 아니다');
-  /* v23.190 ④ — 히어로 하단도 목록 카드와 같은 평문 메타 줄(leading-4)로 통일. */
+  /* v23.191 ④ — 히어로 하단도 목록 카드와 같은 평문 메타 줄(leading-4)로 통일. */
   const heroAt = hs.indexOf('mt-2.5 mr-[100px] flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium leading-4 text-ink-mute');
   ok(heroAt > 0, '히어로 메타 줄 line-height 가 16px 가 아니다');
   return '목록 카드 gap-y-1 · leading-4 · gap-1 / 히어로 leading-4';

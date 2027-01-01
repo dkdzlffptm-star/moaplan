@@ -328,7 +328,7 @@ export function GuestSaveSheet({
             )}
           </p>
           {/*
-           * v23.190 ① — 'Google 로그인은 이 순서 없이 1탭이면 돼요.' 줄을 칩 바로 아래에서 로그인 묶음의
+           * v23.191 ① — 'Google 로그인은 이 순서 없이 1탭이면 돼요.' 줄을 칩 바로 아래에서 로그인 묶음의
            * Google 버튼 바로 위로 옮겼다(Gemini 25장 중간: Google 1탭 문구 → 백업 경로 줄 → 백업 버튼으로
            * 이어지던 시선 동선이 꺾였다). 이제 칩 아래는 '복원 안내 → 백업 저장 경로 → 백업 버튼' 한 흐름이고,
            * 1탭 안내는 그 버튼이 있는 자리에서 읽힌다. 문구·testid 는 그대로다.
@@ -517,18 +517,15 @@ export function GuestSaveSheet({
                     **지금 익명(게스트) 계정에 Google 신원을 연결**(uid 유지 → 지금 일정 그대로 이어짐)한다.
                     06a 마이 구분선('Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요')과 같은 사실로 통일한다.
                     (로그아웃 뒤 로그인 화면의 Google 은 signInWithOAuth — 새 계정이라 그 화면 안내는 그대로 둔다.) */}
-                <p
-                  className="px-1 text-[13px] font-semibold leading-snug text-ink-soft"
-                  data-testid="guest-sheet-login-note"
-                >
-                  {tr(
-                    'Google은 지금 일정 그대로 이어져요. 카카오는 새 계정이에요.',
-                    'Google keeps this plan as it is. Kakao starts a new account.',
-                  )}
-                </p>
-                {/* v23.190 ① — 1탭 안내를 Google 버튼 바로 위로 옮겼다(위 보조 안내 카드 주석 참고). */}
-                <p className="px-1 text-[12px] font-semibold leading-snug text-ink-faint" data-testid="guest-sheet-google-track">
-                  {tr('Google 로그인은 백업 없이 1탭이면 돼요.', 'Google sign-in is one tap, no backup.')}
+                {/*
+                 * v23.191 ① — Gemini 중간 지적 해소: 공통 안내 두 문장('Google은 지금 일정 그대로 이어져요. 카카오는
+                 * 새 계정이에요.')이 Google 버튼 위에 뭉쳐 '계정이에요.' 한 단어가 외톨이 줄로 떨어지고
+                 * Google→카카오→Google 순서가 겹쳤다. 각 버튼 **바로 위** 자기 1줄로 나눈다 —
+                 * Google 은 지금 일정을 그대로 이어 가는 1탭 길(linkIdentity), 카카오는 새 계정이라 위 1→2→3 백업으로
+                 * 옮긴다는 사실만 짧게 말한다(두 줄 모두 390·360 에서 한 줄 유지).
+                 */}
+                <p className="break-keep px-1 text-[12px] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-google-track">
+                  {tr('Google은 백업 없이 1탭으로 이어져요.', 'Google carries on in one tap, no backup.')}
                 </p>
                 {/* v23.158 ⑤ — 06a 마이 카드와 같은 G 15px·ring-brand-200·text-ink 로 맞췄다.
                     v23.187 ① — 백업 전에는 44px 보조, 백업 확인 뒤에는 48px primary.
@@ -560,6 +557,11 @@ export function GuestSaveSheet({
                     주 CTA('백업 파일 저장')와 시각 경합을 했다(3자 평가 · 중간). 흰 바탕·회색 테두리 보조 버튼으로 낮추고
                     카카오 노란색은 왼쪽 작은 심볼 칩(20px)에만 남긴다 — 브랜드는 알아보되 시선은 주 버튼에 남는다. */}
                 {kakaoLoginAvailable && (
+                  <>
+                  {/* v23.191 ① — 카카오 버튼 바로 위 1줄: 새 계정으로 시작하고, 옮기려면 위 1→2→3 백업을 거친다고 짚는다. */}
+                  <p className="break-keep px-1 text-[12px] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-kakao-track">
+                    {tr('카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요.', 'Kakao starts a new account — move plans with the 1→2→3 backup above.')}
+                  </p>
                   <button
                     type="button"
                     disabled={linking}
@@ -577,6 +579,7 @@ export function GuestSaveSheet({
                     </span>{' '}
                     {tr('카카오로 로그인', 'Sign in with Kakao')}
                   </button>
+                  </>
                 )}
               </div>
             </>

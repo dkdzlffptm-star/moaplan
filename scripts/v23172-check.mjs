@@ -1,9 +1,9 @@
-/** v23.190 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 40탄(무료·웹).
+/** v23.191 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 40탄(무료·웹).
  *   ① 05b 계속 무료 — '라이브·공유·투표·준비물·지도·N빵 정산' 390/360/320 한 줄 전체(말줄임 0) · 대화상자 538/538/544
  *   ② 05b 펼침(390) — 공정 사용 고지(pro-fair-use) · 직링크 3(이용약관·개인정보처리방침·고객센터) 한 줄 · 이용약관 눌러 약관 모달 열림 → Esc 닫으면 05b 유지
  *   ③ 05b 320 힌트 → 펼침 — 자동 펼침 · '아래로 더 내려가요 ▾'(pro-scroll-more) CTA 위 노출 · 직링크 한 줄 · 넘침 0
  *   ④ 05h 슬림 띠 — 범위 밖에서도 '현재' 표기 + '· 예보 밖' · 390/360 여백(예보 밖→¥) ≥ 8px · 320 '예보 밖' 숨김 + '현재' 유지 · 한 줄 · 넘침 0
- *   ⑤ 마이 버전 0.8.190 (v23.190) · pageerror 0
+ *   ⑤ 마이 버전 0.8.191 (v23.191) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23172
  */
@@ -283,13 +283,13 @@ try {
   await p.waitForTimeout(1500);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.190 (v23.190)'));
-  record(`⑤ 마이 버전 0.8.190 (v23.190) · pageerror 0`, VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.191 (v23.191)'));
+  record(`⑤ 마이 버전 0.8.191 (v23.191) · pageerror 0`, VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: LABEL, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.190 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.191 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

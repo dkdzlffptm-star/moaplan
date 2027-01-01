@@ -563,6 +563,22 @@ export function SettingsScreen({
     });
   };
 
+  /*
+   * v23.191 ② — Gemini 중간 지적: 복원 불릿 3개가 Google [1탭] 아래(카드 바닥)에 있어 '[3 백업 파일에서 복원]'과
+   * 의미가 어긋났고, 카드 bottom(781)이 탭바(777)와 4px 밀착했다. 불릿을 [3 백업 파일에서 복원] 버튼 **직하**
+   * (Google 트랙 구분선 위)로 옮기고 여백을 압축한다(mt-1.5 · pt-1). 게스트·로그인 계정이 같은 요소를 쓴다.
+   */
+  const backupTrialHint = (
+    <ul
+      className="me-backup-trial-hint mt-1.5 list-disc space-y-0.5 break-keep border-t border-[#EEF1F5] pt-1 pl-4 text-[12px] leading-snug text-ink-soft marker:text-ink-faint"
+      data-testid="me-backup-trial-hint"
+    >
+      <li>{tr('복원 전에 저장한 파일로 바로 시험해 볼 수 있어요', 'Try restore right away with a file you saved')}</li>
+      <li>{tr('복원해도 지금 일정은 그대로 남아요', 'Your current plans stay as they are')}</li>
+      <li>{tr('파일을 고르면 담긴 일정 수와 저장 날짜를 먼저 보여 줘요', "Pick a file and you'll see its plan count and saved date first")}</li>
+    </ul>
+  );
+
   return (
     <div className="app-shell">
       {/*
@@ -722,10 +738,13 @@ export function SettingsScreen({
               >
                 <ArrowDown size={14} className="shrink-0" aria-hidden="true" />
                 {dataMode === 'supabase'
-                  /* v23.190 ① — 06a 펼침 배너 알약을 새 2트랙 구조에 맞춘다(카카오 1→2→3 · Google 백업 없이 1탭). */
-                  ? tr(
-                      "아래 '백업·복원'에서 — 카카오는 1→2→3 · Google은 백업 없이 1탭",
-                      "In 'Backup & restore' below — Kakao 1→2→3 · Google one tap, no backup",
+                  /* v23.191 ③ — Gemini 낮음: 알약 줄바꿈이 'Google은' / '백업 없이 1탭'으로 끊기던 것을 '·' 뒤 의미 단위로
+                     두 줄로 고정한다('아래 '백업·복원'에서 — 카카오는 1→2→3 ·' / 'Google은 백업 없이 1탭'). */
+                  ? (
+                      <span className="min-w-0 text-center">
+                        <span className="block">{tr("아래 '백업·복원'에서 — 카카오는 1→2→3 ·", "In 'Backup & restore' below — Kakao 1→2→3 ·")}</span>
+                        <span className="block">{tr('Google은 백업 없이 1탭', 'Google one tap, no backup')}</span>
+                      </span>
                     )
                   : tr(
                       "아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원",
@@ -861,8 +880,8 @@ export function SettingsScreen({
               )}
               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft">
                 {tr(
-                  '백업 파일(JSON)을 받아 두면 기기를 바꾸거나 데이터를 지워도 일정을 새 일정으로 다시 불러올 수 있어요.',
-                  'Keep a backup file (JSON) to bring your plans back as new plans on another device or after clearing data.',
+                  '백업 파일(JSON)은 카카오·새 계정 이동용이에요 — 기기를 바꾸거나 데이터를 지워도 일정을 되살릴 수 있어요.',
+                  'A backup file (JSON) is for moving to Kakao or a new account — restore plans after switching devices or clearing data.',
                 )}
               </p>
             </div>
@@ -1067,9 +1086,11 @@ export function SettingsScreen({
                 <Upload size={15} aria-hidden="true" />
                 {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
               </button>
+              {/* v23.191 ② — 복원 불릿 3개를 [3 백업 파일에서 복원] 버튼 직하로(Google 트랙 구분선 위). */}
+              {backupTrialHint}
               {dataMode === 'supabase' && (
                 <>
-                  {/* v23.190 ② — Google 은 1→2→3 번호 흐름 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
+                  {/* v23.191 ② — Google 은 1→2→3 번호 흐름 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
                       번호 버튼 [1]→[2]→[3] 사이에 끼어 흐름을 가로지르던 것을 아래 '또는' 칸으로 분리했다(Gemini). */}
                   <p
                     className="flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft"
@@ -1107,6 +1128,7 @@ export function SettingsScreen({
               )}
             </div>
           ) : (
+            <>
             <div className="mt-2.5 grid grid-cols-2 gap-2" data-backup-primary={backupSavePrimary ? 'save' : 'restore'}>
               <button
                 type="button"
@@ -1141,6 +1163,8 @@ export function SettingsScreen({
                 {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
               </button>
             </div>
+            {backupTrialHint}
+            </>
           )}
           <input
             ref={backupRef}
@@ -1153,17 +1177,7 @@ export function SettingsScreen({
               e.target.value = '';
             }}
           />
-          {/* v23.85 ② — 복원이 처음이라도 부담 없이 시험해 볼 수 있다는 한 줄 안내(GPT 지적).
-              저장 버튼으로 받은 파일을 그대로 다시 복원해 볼 수 있고, 복원은 기존 일정을 지우거나 덮어쓰지 않는다. */}
-          {/* v23.114 ③ — 06a·06b 백업 카드 하단 3줄 줄글을 짧은 불릿 3개로 나눠 스캔 가능하게 한다(사실 그대로). */}
-          <ul
-            className="me-backup-trial-hint mt-2 list-disc space-y-0.5 break-keep border-t border-[#EEF1F5] pt-1.5 pl-4 text-[12px] leading-snug text-ink-soft marker:text-ink-faint"
-            data-testid="me-backup-trial-hint"
-          >
-            <li>{tr('복원 전에 저장한 파일로 바로 시험해 볼 수 있어요', 'Try restore right away with a file you saved')}</li>
-            <li>{tr('복원해도 지금 일정은 그대로 남아요', 'Your current plans stay as they are')}</li>
-            <li>{tr('파일을 고르면 담긴 일정 수와 저장 날짜를 먼저 보여 줘요', "Pick a file and you'll see its plan count and saved date first")}</li>
-          </ul>
+          {/* v23.191 ② — 복원 불릿 3개(me-backup-trial-hint)는 [3 백업 파일에서 복원] 직하로 옮겼다(위 backupTrialHint). */}
         </section>
 
         <button
@@ -1951,6 +1965,10 @@ export function SettingsScreen({
                 </li>
               )}
               <li>· {tr('체크리스트, N빵 정산 내역도 함께 사라져요.', 'Checklists and split-the-bill records go too.')}</li>
+              {/* v23.191 ④ — Gemini 낮음: 삭제 영향에 공동보관함 범위가 빠져 있었다. 실제 스키마(supabase/schema.sql):
+                  stash_boards.owner_id → users ON DELETE CASCADE(내가 만든 보드와 stash_items 가 함께 삭제) ·
+                  stash_board_members.user_id → users ON DELETE CASCADE(친구가 만든 보드의 내 멤버십만 빠지고 보드는 남는다). */}
+              <li>· {tr('내가 만든 공동보관함과 담긴 장소도 함께 삭제돼요(친구가 만든 보관함은 남아요).', 'Shared boards you created and the places in them are deleted too (boards friends created stay).')}</li>
               <li>· {tr('공유 링크가 즉시 만료되어 친구도 볼 수 없어요.', 'Share links expire immediately, so friends lose access.')}</li>
               <li>· {tr('삭제된 데이터는 어떤 방법으로도 복구할 수 없어요.', 'Deleted data cannot be recovered in any way.')}</li>
             </ul>

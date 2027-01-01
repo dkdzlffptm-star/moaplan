@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.190', BUILD_TAG);
-  ok(pkg.version === '0.8.190', pkg.version);
+  ok(BUILD_TAG === 'v23.191', BUILD_TAG);
+  ok(pkg.version === '0.8.191', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -63,14 +63,14 @@ check("② 샘플 견본 모달 CTA — '결제 없이 30일 체험 켜기'(v23.
 /* ③ */
 check('③ 게스트 저장 시트 안내 일원화 — Google 위 한 줄이 카카오 고지까지 겸하고 하단 상자는 제거', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(!/guest-sheet-kakao/.test(g), '하단 카카오 고지 상자(guest-sheet-kakao)가 남았다');
-  const noteAt = g.indexOf('data-testid="guest-sheet-login-note"');
+  ok(!/data-testid="guest-sheet-kakao"/.test(g), '하단 카카오 고지 상자(guest-sheet-kakao)가 남았다');
+  const noteAt = g.indexOf('data-testid="guest-sheet-google-track"');
   const googleAt = g.indexOf('data-testid="guest-sheet-link-google"');
-  ok(noteAt > 0, 'guest-sheet-login-note 가 없다');
+  ok(noteAt > 0, 'guest-sheet-google-track 가 없다');
   ok(googleAt > noteAt && googleAt - noteAt < 1600, '통합 안내가 Google 로그인 버튼 바로 위가 아니다');
-  const note = g.slice(noteAt - 300, noteAt + 900);
-  ok(/Google은 지금 일정 그대로 이어져요/.test(note), '이관되지 않는다는 안내가 없다');
-  ok(/카카오는 새 계정이에요/.test(note), '카카오 새 계정 고지가 없다');
+  const note = g.slice(noteAt - 300, noteAt + 2600);
+  ok(/Google은 백업 없이 1탭으로 이어져요/.test(note), '이관되지 않는다는 안내가 없다');
+  ok(/카카오는 새 계정/.test(note), '카카오 새 계정 고지가 없다');
   /* v23.83 ② — 복원 필요 문장은 초록 카드(steps-note) 한 곳이 맡는다. 로그인 고지는 이관 없음만. */
   ok(!/복원해야 이 계정에 남아요/.test(note), '로그인 고지가 복원 문장을 되풀이한다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');

@@ -1,11 +1,11 @@
 /**
- * v23.190 단위 검증 — 모아플랜 디자인·UI 개편 57탄(무료·웹 · 목표 9.5).
+ * v23.191 단위 검증 — 모아플랜 디자인·UI 개편 57탄(무료·웹 · 목표 9.5).
  *   ① 06a 펼침 배너 알약 — 카카오 1→2→3 · Google 백업 없이 1탭 (새 2트랙 구조) · 옛 1트랙 문구 0.
  *   ② 05 게스트 저장 시트 — 로그인 안내 문장부호 통일('Google은 지금 일정 그대로 이어져요. 카카오는 새 계정이에요.')
  *      · Google 1탭 줄 'Google 로그인은 백업 없이 1탭이면 돼요.' · 옛 중복 문장 0.
  *   ③ 06a 복원 불릿 3개 — 카드 바닥 구분선(border-t) + 여백으로 소속 · list-disc·3항목 유지.
  *   ④ 일괄 저장 토스트 — 상단 컴팩트 알약(placement 'top' · hint false · 3200ms).
- *   ⑤ 버전 0.8.190 (v23.190) · SW moaplan-v23.190 · 스크립트 등록.
+ *   ⑤ 버전 0.8.191 (v23.191) · SW moaplan-v23.191 · 스크립트 등록.
  *
  *   npm run verify:v23190:unit
  */
@@ -35,7 +35,7 @@ const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').repla
 /* ① */
 check("① 06a 펼침 배너 알약 — 새 2트랙 문구('아래 '백업·복원'에서 — 카카오는 1→2→3 · Google은 백업 없이 1탭') · 옛 1트랙 문구 0", () => {
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(ss.includes("tr(\n                      \"아래 '백업·복원'에서 — 카카오는 1→2→3 · Google은 백업 없이 1탭\",\n                      \"In 'Backup & restore' below — Kakao 1→2→3 · Google one tap, no backup\",\n                    )"), '새 2트랙 배너 문구가 없다');
+  ok(ss.includes("tr(\"아래 '백업·복원'에서 — 카카오는 1→2→3 ·\", \"In 'Backup & restore' below — Kakao 1→2→3 ·\")") && ss.includes("tr('Google은 백업 없이 1탭', 'Google one tap, no backup')"), '새 2트랙 배너 문구가 없다');
   ok(ss.includes("\"아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원\""), '데모 배너 문구가 바뀌었다');
   ok(!ss.includes('1 백업 파일 저장 → 2 로그인(Google 유지 · 카카오 새 계정) → 3 복원'), '옛 1트랙 배너 문구가 남았다');
   ok(!ss.includes("카드에서 — 1 백업 파일 저장"), '옛 배너 위치 어구가 남았다');
@@ -45,17 +45,18 @@ check("① 06a 펼침 배너 알약 — 새 2트랙 문구('아래 '백업·복�
 /* ② */
 check("② 05 게스트 저장 시트 — 문장부호 통일 + 중복 정리('Google은 지금 일정 그대로 이어져요. 카카오는 새 계정이에요.' · 'Google 로그인은 백업 없이 1탭이면 돼요.')", () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(g.includes("'Google은 지금 일정 그대로 이어져요. 카카오는 새 계정이에요.'"), '로그인 안내 새 문장이 없다');
-  ok(g.includes("'Google keeps this plan as it is. Kakao starts a new account.'"), '영문 로그인 안내가 다르다');
-  ok(g.includes("tr('Google 로그인은 백업 없이 1탭이면 돼요.', 'Google sign-in is one tap, no backup.')"), 'Google 1탭 줄 새 문구가 없다');
+  /* v23.191 ① 계약 갱신 — 버튼 인접 2줄(Google 위 1탭 · 카카오 위 새 계정 — 위 1→2→3 백업으로 옮겨요). */
+  ok(g.includes("tr('Google은 백업 없이 1탭으로 이어져요.', 'Google carries on in one tap, no backup.')"), 'Google 1탭 줄 새 문구가 없다');
+  ok(g.includes("tr('카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요.', 'Kakao starts a new account — move plans with the 1→2→3 backup above.')"), '카카오 줄 새 문구가 없다');
   ok(!g.includes('카카오는 새 계정이에요 — 백업 파일로 옮겨요'), '옛 혼용 문장부호 문구가 남았다');
   ok(!g.includes('이 순서 없이 1탭이면 돼요'), '옛 1탭 문구가 남았다');
   ok(!g.includes('— 백업 파일로 옮겨요'), 'Google 에도 걸리는 백업 이관 문구가 남았다');
-  const noteAt = g.indexOf('data-testid="guest-sheet-login-note"');
   const trackAt = g.indexOf('data-testid="guest-sheet-google-track"');
   const googleAt = g.indexOf('data-testid="guest-sheet-link-google"');
-  ok(noteAt > 0 && trackAt > noteAt && googleAt > trackAt, '안내 순서(로그인 안내 → 1탭 줄 → Google 버튼)가 아니다');
-  return '두 문장 마침표 통일 · 1탭 줄 백업 없이 1탭 · 중복·모순 문구 0';
+  const kakaoTrackAt = g.indexOf('data-testid="guest-sheet-kakao-track"');
+  const kakaoAt = g.indexOf('data-testid="guest-sheet-signin-kakao"');
+  ok(trackAt > 0 && googleAt > trackAt && kakaoTrackAt > googleAt && kakaoAt > kakaoTrackAt, '안내 순서(Google 줄 → Google 버튼 → 카카오 줄 → 카카오 버튼)가 아니다');
+  return '버튼 인접 2줄 분리 · 옛 공통 두 문장 0 · 중복·모순 문구 0';
 });
 
 /* ③ */
@@ -64,11 +65,12 @@ check('③ 06a 복원 불릿 3개 — 카드 바닥 구분선(border-t) + 위 �
   const at = ss.indexOf('data-testid="me-backup-trial-hint"');
   ok(at > 0, 'me-backup-trial-hint 가 없다');
   const block = ss.slice(at - 400, at + 200);
-  ok(/className="me-backup-trial-hint mt-2 list-disc space-y-0\.5 break-keep border-t border-\[#EEF1F5\] pt-1\.5 pl-4 text-\[12px\] leading-snug text-ink-soft marker:text-ink-faint"/.test(block), '불릿 목록 클래스(구분선·여백)가 다르다');
+  /* v23.191 ② 계약 갱신 — mt-1.5 · pt-1 로 압축하고 [3 복원] 직하로 옮겼다. */
+  ok(/className="me-backup-trial-hint mt-1\.5 list-disc space-y-0\.5 break-keep border-t border-\[#EEF1F5\] pt-1 pl-4 text-\[12px\] leading-snug text-ink-soft marker:text-ink-faint"/.test(block), '불릿 목록 클래스(구분선·여백)가 다르다');
   ok((ss.match(/data-testid="me-backup-trial-hint"/g) ?? []).length === 1, '불릿 목록이 중복됐다');
   const hintBlock = ss.slice(at, at + 900);
   ok((hintBlock.match(/<li>/g) ?? []).length === 3, '복원 불릿 3개가 아니다');
-  return 'mt-2 · border-t 1px · pt-1.5 · list-disc · 3항목';
+  return 'mt-1.5 · border-t 1px · pt-1 · list-disc · 3항목';
 });
 
 /* ④ */
@@ -77,21 +79,21 @@ check("④ 일괄 저장 토스트 — 상단 컴팩트 알약(placement 'top' �
   ok(sa.includes("{ duration: 3200, placement: 'top', hint: false },"), '일괄 저장 토스트 상단 옵션이 없다');
   const i = sa.indexOf('곳을 보관함에 담았어요');
   ok(i > 0 && sa.slice(i, i + 400).includes("placement: 'top'"), '일괄 저장 토스트 호출에 옵션이 붙지 않았다');
-  ok(read('src/components/stash/StashAddSheet.tsx').includes('v23.190 ④'), '수정 사유 주석(v23.190 ④)이 없다');
+  ok(read('src/components/stash/StashAddSheet.tsx').includes('v23.191 ④'), '수정 사유 주석(v23.191 ④)이 없다');
   return "placement 'top' · hint false · 3200ms";
 });
 
 /* ⑤ */
-check('⑤ 버전 0.8.190 (v23.190) · SW moaplan-v23.190 · 스크립트 등록', () => {
-  ok(APP_VERSION === '0.8.190' && BUILD_TAG === 'v23.190' && APP_VERSION_LABEL === '0.8.190 (v23.190)' && SW_CACHE_VERSION === 'moaplan-v23.190', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+check('⑤ 버전 0.8.191 (v23.191) · SW moaplan-v23.191 · 스크립트 등록', () => {
+  ok(APP_VERSION === '0.8.191' && BUILD_TAG === 'v23.191' && APP_VERSION_LABEL === '0.8.191 (v23.191)' && SW_CACHE_VERSION === 'moaplan-v23.191', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.190', 'package.json 버전');
+  ok(pkg.version === '0.8.191', 'package.json 버전');
   ok(pkg.scripts['verify:v23190:unit'] && pkg.scripts['verify:v23190'] && pkg.scripts['v23190-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("moaplan-v23.190"), 'SW 캐시 버전');
-  return '0.8.190 (v23.190) · SW moaplan-v23.190 · 스크립트 등록';
+  ok(sw.includes("moaplan-v23.191"), 'SW 캐시 버전');
+  return '0.8.191 (v23.191) · SW moaplan-v23.191 · 스크립트 등록';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.190 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.191 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

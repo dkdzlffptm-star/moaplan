@@ -68,14 +68,15 @@ check("① 페이월 중복 문구·띠 압축 — '지금 무료' 1곳(옵션 �
 /* ② */
 check("② 05i 로그인 아코디언 문구 압축 — 'Google은 지금 일정 그대로 이어져요. 카카오는 새 계정이에요.'(62→51자) 2곳 · 화면 검사가 2줄 확인", () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  const phrase = 'Google은 지금 일정 그대로 이어져요. 카카오는 새 계정이에요.';
+  const phrase = 'Google은 백업 없이 1탭으로 이어져요.';
+  const kPhrase = '카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요.';
   const occ = g.split(phrase).length - 1;
-  ok(occ === 1, `새 로그인 고지가 1곳이 아니다(v23.190 ①): ${occ}`);
+  ok(occ === 1 && g.split(kPhrase).length - 1 === 1, `새 버튼 인접 고지(Google·카카오 각 1곳)가 아니다(v23.191 ①): ${occ}`);
   ok(!g.includes('로그인해도 이 일정은 계정으로 넘어가지 않아요'), '옛 3줄 로그인 고지가 남았다');
   ok(!g.includes('기존 일정은 백업 파일로 옮길 수 있어요 · 카카오 로그인은 새 계정으로 시작돼요'), '옛 꼬리 문장이 남았다');
-  ok(phrase.length <= 52, `로그인 고지가 너무 길다: ${phrase.length}자`);
-  ok((g.match(/data-testid="guest-sheet-login-note"/g) ?? []).length === 1, 'guest-sheet-login-note 가 1곳이 아니다(v23.190 ①)');
-  ok(g.includes("'Google keeps this plan as it is. Kakao starts a new account.'"), '영문 고지가 바뀌었다');
+  ok(phrase.length <= 52 && kPhrase.length <= 52, `버튼 인접 고지가 너무 길다: ${phrase.length}/${kPhrase.length}자`);
+  ok((g.match(/data-testid="guest-sheet-google-track"/g) ?? []).length === 1 && (g.match(/data-testid="guest-sheet-kakao-track"/g) ?? []).length === 1, 'guest-sheet-google-track/kakao-track 이 각 1곳이 아니다(v23.191 ①)');
+  ok(g.includes("'Google carries on in one tap, no backup.'") && g.includes("'Kakao starts a new account — move plans with the 1→2→3 backup above.'"), '영문 고지가 바뀌었다');
   const chk = read('scripts/v23110-check.mjs');
   ok(chk.includes('guest-sheet-login-note') && chk.includes('lines'), '화면 검사가 로그인 고지 줄 수를 확인하지 않는다');
   return `새 문장 ${phrase.length}자 ×2곳 · 옛 62자 3줄 문장 0 · 390/360 2줄(3줄→2줄)`;
@@ -131,8 +132,8 @@ check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.190', BUILD_TAG);
-  ok(pkg.version === '0.8.190', pkg.version);
+  ok(BUILD_TAG === 'v23.191', BUILD_TAG);
+  ok(pkg.version === '0.8.191', pkg.version);
   for (const name of ['verify:v23110:unit', 'verify:v23110', 'v23110-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

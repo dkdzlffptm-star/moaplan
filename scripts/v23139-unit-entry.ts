@@ -61,7 +61,7 @@ check('② 05-guest-save-sheet 인지 부하 다이어트 — 헤더 워시·회
   ok(/className="mt-1.5 border-t border-\[#EEF1F5\] pt-1.5" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션(구분선)이 아니다');
   ok(!/rounded-\[22px\] bg-\[#F3F8FF\]/.test(g), '안전 카드 배경 박스가 남았다');
   ok(/group mt-1\.5 border-t border-\[#F0F2F5\] pt-0\.5" data-testid="guest-sheet-more"/.test(g), '자세히 보기 평평한 줄이 아니다');
-  ok(!/guest-sheet-login-fold/.test(g), '접힌 로그인 아코디언이 남았다(v23.190 ①)');
+  ok(!/guest-sheet-login-fold/.test(g), '접힌 로그인 아코디언이 남았다(v23.191 ①)');
   /* 자세히 보기는 주 버튼·로그인 접기 뒤(맨 아래) */
   const moreAt = g.indexOf('data-testid="guest-sheet-more"');
   const backupAt = g.indexOf('data-testid="guest-sheet-backup"');
@@ -128,8 +128,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.190$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.190', pkg.version);
+  ok(/^v23\.191$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.191', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23139"/.test(scripts) && /"verify:v23139:unit"/.test(scripts) && /"v23139-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23139-check.mjs') && existsSync('scripts/v23139-live-shots.mjs') && existsSync('scripts/v23139-unit-entry.ts'), 'v23139 검사 파일이 없다');

@@ -1,7 +1,7 @@
 /**
  * v23.126 단위 검증 — v23.117 3자 외부 평가(평균 8.4 · 목표 8.5) 후보를 무료·웹 범위에서 해소.
  *   ① 09-place-detail 빈 회색 썸네일 — 사진 조회 중에도 미니맵/카테고리 아이콘(빈 스켈레톤 제거) · 사진 바탕에 카테고리 아이콘
- *   ② 지도 안내 접힘 상태 하단 여백 — [data-map-scope] scroll-mb-16(64px) · main 하단 여백 100→64px(v23.190 ①)
+ *   ② 지도 안내 접힘 상태 하단 여백 — [data-map-scope] scroll-mb-16(64px) · main 하단 여백 100→64px(v23.191 ①)
  *   ③ 05h 핀 1곳 다음 행동 힌트 — '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' (located.length === 1)
  *   ④ 05i 로그인 버튼 위계 통일 — 카카오 버튼에도 Google 과 같은 모양·자리(맨 앞) 2/2 배지
  *   ⑤ 05-guest-save-sheet 1/2·2/2 단계 시각 대비 — 현재(브랜드 링·글자) · 완료(체크) · 다음(옅은 링) · 진행 막대 첫 칸 브랜드
@@ -55,14 +55,14 @@ check("① 09-place-detail 빈 회색 썸네일 제거 — 사진 조회 중에�
 });
 
 /* ② */
-check('② 지도 안내 접힘 상태 하단 여백 — [data-map-scope] scroll-mb-16(64px) · main 하단 여백 64px(v23.190 ①)', () => {
+check('② 지도 안내 접힘 상태 하단 여백 — [data-map-scope] scroll-mb-16(64px) · main 하단 여백 64px(v23.191 ①)', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/className="relative scroll-mb-16"/.test(rm), '지도 카드 scroll-margin(64px)이 없다');
   ok(/data-map-scope=\{overseas \? 'overseas' : 'domestic'\}/.test(rm), 'data-map-scope 가 바뀌었다');
   const ps = code('src/components/plan/PlanScreen.tsx');
-  ok(/pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+64px\)\]/.test(ps), 'main 하단 여백이 64px 가 아니다(v23.190 ①)');
+  ok(/pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+64px\)\]/.test(ps), 'main 하단 여백이 64px 가 아니다(v23.191 ①)');
   ok(!/\+92px\)\] pt-1\.5/.test(ps), '옛 92px 여백이 남았다');
-  return 'scroll-mb-16 = 64px · main pb 64px (100→64 · v23.190 ①)';
+  return 'scroll-mb-16 = 64px · main pb 64px (100→64 · v23.191 ①)';
 });
 
 /* ③ */
@@ -83,20 +83,20 @@ check("③ 05h 핀 1곳 다음 행동 힌트 — '장소를 1곳 더 추가하�
 check('④ 05i 로그인 버튼 위계 통일 — 카카오 버튼에도 Google 과 같은 자리(맨 앞)의 2/2 배지', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
   const kakaoCount = (g.match(/data-testid="guest-sheet-signin-kakao"/g) ?? []).length;
-  ok(kakaoCount === 1, `카카오 버튼 분기가 1개(항상 보이는 로그인 그룹)가 아니다(v23.190 ①): ${kakaoCount}`);
-  /* v23.190 ④ 계약 갱신 — 배지 다이어트: 버튼 2/2 배지 제거, 카카오 말풍선 아이콘 + 라벨 대칭('카카오로 로그인').
+  ok(kakaoCount === 1, `카카오 버튼 분기가 1개(항상 보이는 로그인 그룹)가 아니다(v23.191 ①): ${kakaoCount}`);
+  /* v23.191 ④ 계약 갱신 — 배지 다이어트: 버튼 2/2 배지 제거, 카카오 말풍선 아이콘 + 라벨 대칭('카카오로 로그인').
      새 계정 안내는 위 login-note('카카오는 새 계정이에요')가 맡는다. */
   const parts = g.split('data-testid="guest-sheet-signin-kakao"');
   for (const p of parts.slice(1)) {
     const after = p.slice(p.indexOf('>'), p.indexOf('</button>'));
-    ok(!after.includes('2/2'), '카카오 버튼에 2/2 배지가 남았다(v23.190 ④ 다이어트)');
+    ok(!after.includes('2/2'), '카카오 버튼에 2/2 배지가 남았다(v23.191 ④ 다이어트)');
     ok(after.includes('<KakaoBubbleIcon'), '카카오 버튼에 말풍선 아이콘(KakaoBubbleIcon)이 없다');
     ok(after.includes("tr('카카오로 로그인', 'Sign in with Kakao')"), '카카오 라벨이 대칭(카카오로 로그인)이 아니다');
   }
-  ok((g.match(/>\s*\n?\s*(1\/2|2\/2)\s*\n?\s*<\/span>/g) ?? []).length === 0, '버튼·경로에 1/2·2/2 배지가 남았다(v23.190 02)');
+  ok((g.match(/>\s*\n?\s*(1\/2|2\/2)\s*\n?\s*<\/span>/g) ?? []).length === 0, '버튼·경로에 1/2·2/2 배지가 남았다(v23.191 02)');
   const gPath = g.slice(g.indexOf('data-testid="guest-sheet-backup-path"'), g.indexOf('</p>', g.indexOf('data-testid="guest-sheet-backup-path"')));
-  ok(/<Download size=\{12\}/.test(gPath) && /<FolderOpen size=\{12\}/.test(gPath), '경로 줄 아이콘(Download · FolderOpen)이 없다(v23.190 02)');
-  ok(/카카오는 새 계정이에요/.test(g), '새 계정 안내(login-note)가 없다');
+  ok(/<Download size=\{12\}/.test(gPath) && /<FolderOpen size=\{12\}/.test(gPath), '경로 줄 아이콘(Download · FolderOpen)이 없다(v23.191 02)');
+  ok(/카카오는 새 계정/.test(g), '새 계정 안내(kakao-track)가 없다');
   return '열림·접힘 두 곳 모두 [KakaoBubbleIcon] 카카오로 로그인 · 버튼 2/2 배지 0 · 경로 줄 1/2·2/2 두 배지만';
 });
 
@@ -133,11 +133,11 @@ check("⑥ 핵심 제약을 기능 옆에 — 약속 라이브 live-status-note 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.190' && BUILD_TAG === 'v23.190', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.191' && BUILD_TAG === 'v23.191', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.190', pkg.version);
+  ok(pkg.version === '0.8.191', pkg.version);
   for (const name of ['verify:v23118:unit', 'verify:v23118', 'v23118-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

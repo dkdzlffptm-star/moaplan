@@ -45,8 +45,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.190', BUILD_TAG);
-  ok(pkg.version === '0.8.190', pkg.version);
+  ok(BUILD_TAG === 'v23.191', BUILD_TAG);
+  ok(pkg.version === '0.8.191', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -54,7 +54,7 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
 });
 
 /* ② */
-check("② 마이 경고 카드 버튼 우선순위(v23.190 ② 계약 갱신) — 배너는 경고·순서 안내와 카드 이동 보조 버튼(guest-warn-next · 44px 흰 버튼)만 · 주 버튼 [1 백업 파일 저장] 은 바로 아래 백업·복원 카드가 전담(중복 0) · demo note 12px", () => {
+check("② 마이 경고 카드 버튼 우선순위(v23.191 ② 계약 갱신) — 배너는 경고·순서 안내와 카드 이동 보조 버튼(guest-warn-next · 44px 흰 버튼)만 · 주 버튼 [1 백업 파일 저장] 은 바로 아래 백업·복원 카드가 전담(중복 0) · demo note 12px", () => {
   const me = code('src/components/SettingsScreen.tsx');
   const actionsAt = me.indexOf('data-testid="guest-warn-actions"');
   ok(actionsAt > 0, 'guest-warn-actions 묶음이 없다');
@@ -64,7 +64,7 @@ check("② 마이 경고 카드 버튼 우선순위(v23.190 ② 계약 갱신) �
   const nextBlock = me.slice(nextAt - 1300, nextAt + 800);
   ok(/<button/.test(nextBlock) && /min-h-\[44px\]/.test(nextBlock) && /bg-white/.test(nextBlock) && /ring-\[#F3D9A4\]/.test(nextBlock), '카드 안내 버튼이 44px 흰 보조 버튼이 아니다');
   ok(/getElementById\('me-backup-section'\)/.test(nextBlock) && /scrollIntoView/.test(nextBlock) && /focus\(\{ preventScroll: true \}\)/.test(nextBlock), '카드 이동·초점 이동이 없다');
-  ok(/카카오는 1→2→3 · Google은 백업 없이 1탭/.test(nextBlock) && /me-backup-section/.test(nextBlock), '2·3단계 안내가 카카오·Google 트랙과 카드 이동을 말하지 않는다');
+  ok(/카카오는 1→2→3 ·/.test(nextBlock) && /Google은 백업 없이 1탭/.test(nextBlock) && /me-backup-section/.test(nextBlock), '2·3단계 안내가 카카오·Google 트랙과 카드 이동을 말하지 않는다');
   ok(!/exportBackup/.test(me.slice(actionsAt, nextAt + 400)), '배너 안에서 직접 백업 저장을 부른다');
   const flowAt = me.indexOf('data-testid="me-backup-flow"');
   const flowBlock = me.slice(flowAt, flowAt + 1600);
@@ -137,7 +137,7 @@ check("⑤ 페이월 '패스에서 열려요' 포토북 행 정렬 통일 — �
   const liAt = pro.indexOf('포토북 사진 담기') >= 0 ? pro.lastIndexOf('<li', pro.indexOf('포토북 사진 담기')) : -1;
   ok(liAt > 0, '포토북 칸 li 가 없다');
   const liBlock = pro.slice(liAt, liAt + 920);
-  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:min-w-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock), '포토북 li 가 v23.190 두 줄 칸(px-1 · 다른 칸과 같은 모양)이 아니다');
+  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:min-w-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock), '포토북 li 가 v23.191 두 줄 칸(px-1 · 다른 칸과 같은 모양)이 아니다');
   ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장 →', '30 →'\)\}<\/span>\{' '\}\s*<span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구가 바뀌었다');
   ok((pro.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length >= 5, '두 줄 칸 값 줄 수가 모자라다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');

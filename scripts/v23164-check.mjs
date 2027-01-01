@@ -1,12 +1,12 @@
 /**
- * v23.190 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 32탄(무료·웹).
+ * v23.191 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 32탄(무료·웹).
  *   ① 05b 320 — 가치 한 줄 의미 단위 두 줄 · '계속 무료' 말줄임 0 · 비교표 5행 h18 전부 노출 · 대화상자 544 · 넘침 0
  *   ② 05b 390/360 — 대화상자 549 · 비교표 5째 칸 col-span-2(1열 폭의 2배) · 넘침 0
  *   ③ 06a 게스트 저장 시트(데모) — 단계 3칩(1 백업 파일 저장 → 2 로그인 → 3 복원) · 막대 3칸 · data-step 1·2·3
  *   ④ 06a 카드(데모) — 1 → (안내 줄, 버튼 모양 아님) → 2 · 배너 배지 1·2
  *   ⑤ 06 로그아웃↔삭제 — 두 줄(데이터는 남지만 다시 열 수 없어요 / 지금 영구 삭제) · h 50 · 넘침 0
  *   ⑥ 06b 게스트 삭제 — 제목 '임시 계정 삭제 전 확인해 주세요' 1줄 · 삭제 전 백업 바로가기 36px · 비활성 회색 → 체크 후 빨강 → 2단계 '임시 계정 삭제 — 마지막 확인이에요' → 입력 후 빨강
- *   ⑦ 마이 버전 0.8.190 (v23.190) · pageerror 0
+ *   ⑦ 마이 버전 0.8.191 (v23.191) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23164
  */
@@ -256,15 +256,15 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.190 (v23.190)'));
-  record('⑦ 마이 버전 0.8.190 (v23.190) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.191 (v23.191)'));
+  record('⑦ 마이 버전 0.8.191 (v23.191) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   record('⑧ pageerror 0 · 콘솔 오류 0', errors.length === 0, `pageerror=${errors.length}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.190 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.191 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

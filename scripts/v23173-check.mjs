@@ -1,4 +1,4 @@
-/** v23.190 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 41탄(무료·웹).
+/** v23.191 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 41탄(무료·웹).
  *   ① 05b 계속 무료 — '라이브·공유·투표·준비물·지도·N빵 정산' 390/360/320 한 줄 전체(말줄임 0)
  *   ② 05b 펼침(390) — 공정 사용 고지 · 직링크 3(이용약관·개인정보처리방침·고객센터) 한 줄 · 약관 모달 · Esc 유지
  *   ③ 05b 320 — 접힘 단서 '견본·무료 비교·이용 안내 펼쳐 보기 ▾'(접이식 헤더와 같은 말) · 펼침 뒤 '아래로 더 내려가요 ▾' · 페이드 ::before 20px(≤340 축소 제거) · 넘침 0
@@ -6,7 +6,7 @@
  *   ⑤ 05c 견본 리포트 — 고정 기준 환율 설명(sample-report-fx-note) 한 줄 · 넘침 0
  *   ⑥ 03-map — 외부 지도 링크 문구 '구글맵에서 열기' 통일 · 하단 아이콘 버튼 눈글자('보관함'·'순서') · 넘침 0
  *   ⑦ 04d 홈 하단 '백업 파일 저장 · 마이에서' 구분 설명 · 넘침 0
- *   ⑧ 마이 버전 0.8.190 (v23.190) · pageerror 0
+ *   ⑧ 마이 버전 0.8.191 (v23.191) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23173
  */
@@ -335,7 +335,7 @@ try {
     google: [...document.querySelectorAll('[data-testid="item-data-source-google"]')].map((e) => (e.innerText ?? '').trim()),
   }));
   record(
-    "⑥-0 03 타임라인 — 해외 카드 구글맵 링크 문구 '구글맵 평점·영업시간 보기'(v23.190 ④ · 옛 '구글맵에서 열기' 0)",
+    "⑥-0 03 타임라인 — 해외 카드 구글맵 링크 문구 '구글맵 평점·영업시간 보기'(v23.191 ④ · 옛 '구글맵에서 열기' 0)",
     ITEMSRC.google.length >= 1 && ITEMSRC.google.every((t) => t === '구글맵 평점·영업시간 보기') && ITEMSRC.src.every((t) => /^OSM · 구글맵 평점·영업시간 보기$/.test(t)),
     JSON.stringify(ITEMSRC),
   );
@@ -381,15 +381,15 @@ try {
   await p.waitForTimeout(1500);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.190 (v23.190)'));
-  record(`⑧ 마이 버전 0.8.190 (v23.190) · pageerror 0`, VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.191 (v23.191)'));
+  record(`⑧ 마이 버전 0.8.191 (v23.191) · pageerror 0`, VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
 
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: LABEL, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.190 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.191 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

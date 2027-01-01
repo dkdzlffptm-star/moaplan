@@ -33,7 +33,7 @@ const STASH_SOURCE_EN: Record<string, string> = {
 };
 
 /**
- * v23.190 ② — 멤버 목록에서 같은 사람이 두 번 보이던 문제 정리.
+ * v23.191 ② — 멤버 목록에서 같은 사람이 두 번 보이던 문제 정리.
  * 게스트가 보드를 만들면 서버가 [게스트이름, '나'] 로 저장해 '게스트6066, 나' 처럼 보였다.
  * 다른 이름이 이미 있으면 '나'/'Me' 자리표시는 빼고, 중복 이름도 한 번만 남긴다.
  */
@@ -490,7 +490,7 @@ export function StashScreen({
           <button
             type="button"
             onClick={() => { setBatchStart(false); setAddOpen(true); }}
-            /* v23.190 ② — 빈 보관함에서는 아래 빈 카드의 '여러 곳 한 번에 담기'가 주 버튼이라
+            /* v23.191 ② — 빈 보관함에서는 아래 빈 카드의 '여러 곳 한 번에 담기'가 주 버튼이라
                여기는 보조(흰 바탕·브랜드 테두리)로 낮춰 파란 주 버튼 2개가 경합하지 않게 한다. */
             className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11.5px] font-bold ${
               !loading && filtered.length === 0 && region === '전체'
@@ -1140,7 +1140,7 @@ function NewBoardSheet({
       const board = await db.createBoard({
         name: name.trim(),
         // 멤버는 초대 링크로 들어온 사람이 수락할 때 채워진다(이름을 직접 입력하면 계정 없는 유령 멤버가 생기던 문제를 덮었다).
-        // v23.190 ② — 서버(createBoard)가 내 이름을 먼저 넣으므로 '나'까지 넘겨 [게스트, 나] 중복이 되지 않게 비운다.
+        // v23.191 ② — 서버(createBoard)가 내 이름을 먼저 넣으므로 '나'까지 넘겨 [게스트, 나] 중복이 되지 않게 비운다.
         members: [],
       });
       onSaved(board);

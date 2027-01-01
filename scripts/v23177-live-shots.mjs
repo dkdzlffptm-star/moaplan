@@ -1,6 +1,6 @@
 /**
- * v23.190 라이브 검사 (모아플랜 디자인·UI 개편 43탄 — 무료·웹).
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.190 / v23.190 / moaplan-v23.190
+ * v23.191 라이브 검사 (모아플랜 디자인·UI 개편 43탄 — 무료·웹).
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.191 / v23.191 / moaplan-v23.191
  *   ② 00-home — 카드 3장 모두 장소 수 = 파란 MapPin 1개(CalendarPlus 0) · 목적지 글자 핀 없음 · 넘침 0 · 00-home 캡처
  *   ③ 03d 새 오사카 일정 — 하단 유틸리티(메모·지도 선택·공개 코스) 흰 바탕·회색(#8A95A3) 테두리 알약 · 랜드마크 칩 흰 바탕+브랜드 테두리 · 협업 칩 틴트 · 한 줄 · 넘침 0 · 03d-multi-title-390 캡처
  *   ④ 05h 랜드마크 1탭 직후 슬림 띠 — 환율 '참고' 배지 · '예보 밖'(390/360) · 설명 hidden · 한 줄 · 넘침 0 · 390/360 캡처 · 03-map-basic 캡처
@@ -168,7 +168,7 @@ try {
   rec("③-t 03d 첫 일정 토스트 — 상단 알약(data-placement=top · data-top-toast=1) · 문구 '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(말줄임 0) · 보조 칩 5개(아래)를 가리지 않음",
     Boolean(TOAST) && TOAST.placement === 'top' && TOAST.topAttr === '1' && TOAST.text === '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원' && TOAST.sw <= TOAST.cw + 1 && TOAST.b <= (d03.chips?.[0]?.t ?? 0) - 100, JSON.stringify(TOAST));
 
-  /* ③-o 03d 시차 상시 노출 · 16일 예보 안내(Q3 · v23.190) */
+  /* ③-o 03d 시차 상시 노출 · 16일 예보 안내(Q3 · v23.191) */
   const TB3 = await p.evaluate(() => {
     const q = (id) => document.querySelector(`[data-testid="${id}"]`);
     const off = q('plan-local-time-offset');
@@ -264,7 +264,7 @@ try {
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(300);
   /* ⑤-0 04b 홈(내 일정 생긴 게스트) — 2줄 제목 히어로 · 부제 목적지 핀 0 · 장소 수 파란 핀 1개 */
-  /* v23.190 — 일정 불러오기(비동기)가 끝나기 전에 재면 hero 가 없다(타이밍 플레이크) → hero 나올 때까지 최대 12초 기다린다. */
+  /* v23.191 — 일정 불러오기(비동기)가 끝나기 전에 재면 hero 가 없다(타이밍 플레이크) → hero 나올 때까지 최대 12초 기다린다. */
   for (let i = 0; i < 40; i += 1) { if (await p.getByTestId('home-hero').count()) break; await p.waitForTimeout(300); }
   await p.waitForTimeout(500);
   const H4B = await p.evaluate(() => {
@@ -311,7 +311,7 @@ try {
       const chips = [...document.querySelectorAll('[data-testid="route-map-seg"]')].map((a) => ({ main: (a.querySelector('[data-testid="route-map-seg-main"]')?.innerText ?? '').trim(), sub: (a.querySelector('[data-testid="route-map-seg-sub"]')?.innerText ?? '').trim() }));
       return { title: title ? { text: title.innerText, cw: title.clientWidth, sw: title.scrollWidth } : null, stat: stat ? stat.innerText.trim() : null, segs: chips.length, chips: chips.slice(0, 2), dock: dock ? (dock.innerText ?? '').replace(/\s+/g, ' ').trim() : null, stash: stash ? (stash.innerText ?? '').replace(/\s+/g, ' ').trim() : null, bulk: bulk ? (bulk.innerText ?? '').replace(/\s+/g, ' ').trim() : null, scrollW: document.documentElement.scrollWidth };
     });
-    /* v23.190 ① — 맨 아래까지 스크롤한 상태(하단 액션 바가 탭바 위에 온전히 올라오는 자리)를 캡처한다. */
+    /* v23.191 ① — 맨 아래까지 스크롤한 상태(하단 액션 바가 탭바 위에 온전히 올라오는 자리)를 캡처한다. */
     await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await p.waitForTimeout(600);
     const AB2 = await p.evaluate(() => {
@@ -336,7 +336,7 @@ try {
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(400);
 
-  /* ⑤-b v23.190 Q2 — 핀 선택(선택 강조·비선택 dimmed·'N번 장소 카드 보기' CTA) · 구간 칩 누름 강조 */
+  /* ⑤-b v23.191 Q2 — 핀 선택(선택 강조·비선택 dimmed·'N번 장소 카드 보기' CTA) · 구간 칩 누름 강조 */
   {
     await p.locator('[data-testid="route-map-seg"]').first().scrollIntoViewIfNeeded().catch(() => undefined);
     await p.waitForTimeout(500);
@@ -354,7 +354,7 @@ try {
     rec(`⑤-b Q2 핀 선택 — 선택 1 · dimmed ${sel.dimmed}(${pinCount - 1}) · CTA '${sel.cta}' · 넘침 0`,
       pinCount >= 2 && sel.selected === 1 && sel.dimmed === pinCount - 1 && /^\d+번 장소 카드 보기$/.test(sel.cta ?? '') && /타임라인 카드로 이동/.test(sel.ctaAria) && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 390,
       JSON.stringify({ before, sel }));
-    /* v23.190 ③ — 구간 칩: 첫 탭=이 구간 강조(스티키) · 같은 칩 한 번 더=외부 길찾기 */
+    /* v23.191 ③ — 구간 칩: 첫 탭=이 구간 강조(스티키) · 같은 칩 한 번 더=외부 길찾기 */
     let popups = 0;
     const onPage = (pg) => { popups += 1; try { pg.close().catch(() => undefined); } catch { /* ignore */ } };
     p.context().on('page', onPage);
@@ -569,5 +569,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.190 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.191 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

@@ -1,4 +1,4 @@
-/** v23.190 문구 폭 실측 — 05b 계속 무료 후보 · 06a 구분선 후보 (앱 폰트 그대로) */
+/** v23.191 문구 폭 실측 — 05b 계속 무료 후보 · 06a 구분선 후보 (앱 폰트 그대로) */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

@@ -1,5 +1,5 @@
 /**
- * v23.190 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 33탄(무료·웹).
+ * v23.191 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 33탄(무료·웹).
  *   ① 05b 390/360 — 대화상자 538 · 5째 칸(포토북) 전폭 좌우 분할(라벨 왼쪽 · 값 오른쪽 · h 23) + >340 위 머리줄 · 보조문 한 줄 '—' 구분 · '계속 무료' 말줄임 0 · 넘침 0
  *   ② 05b 320 — 대화상자 544 · 보조문 두 줄(첫 줄 '카톡 투표·구글 시트 대신' / 둘째 줄 '한도 없이, 정산 파일까지' — '—' 0) · 5행 h18 전부 노출 · 넘침 0
  *   ③ 04b 홈 히어로 부제 — 날짜 옆 목적지 핀·지역명 → 잘림 없음(cw=sw) · 한 줄 high 18(데모 성수동) · 넘침 0
@@ -7,7 +7,7 @@
  *   ⑤ 06b 게스트 삭제 — 삭제 전 백업 바로가기 44px · 2단계 '삭제' 입력 후 빨간 활성 · 데모 자동검증
  *   ⑥ 03-map-multi — 구간 칩 두 줄: '1→2 직선 약 …' / '도보 약 …' · 한정어 '직선' 복원 · aria '추정'+전체 라벨 · 칩 안 잘림 0 · ≤390/360 넘침 0
  *   ⑦ 05c 견본 리포트 내보내기 안내 — 두 문장 각각 마침표로 끝 · 두 줄
- *   ⑧ 마이 버전 0.8.190 (v23.190) · pageerror 0
+ *   ⑧ 마이 버전 0.8.191 (v23.191) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23165
  */
@@ -115,7 +115,7 @@ try {
   });
   await shot(p, '01-home-hero-sub-390');
   record(
-    "③ 04b 히어로 부제 — 날짜 줄은 날짜만('1.2 (토)' · 목적지 없음 · 한 줄 h 18) · 목적지 '성수동' 은 메타 줄 맨 앞('성수동 · 장소 N곳 예시') · 핀 0 · 넘침 0 (v23.190 ①)",
+    "③ 04b 히어로 부제 — 날짜 줄은 날짜만('1.2 (토)' · 목적지 없음 · 한 줄 h 18) · 목적지 '성수동' 은 메타 줄 맨 앞('성수동 · 장소 N곳 예시') · 핀 0 · 넘침 0 (v23.191 ①)",
     Boolean(HERO) && HERO.text === '1.2 (토)' && HERO.destInSub === false && HERO.dest === '성수동' && /^성수동 · 장소 \d+곳 예시$/.test(HERO.metaText) && HERO.h === 18 && HERO.dTrunc === false && HERO.scrollW <= 390,
     HERO ? `text "${HERO.text}" dest "${HERO.dest}" inSub=${HERO.destInSub} meta "${HERO.metaText}" h=${HERO.h} dTrunc=${HERO.dTrunc} scrollW=${HERO.scrollW}` : '히어로 부제 없음',
   );
@@ -154,7 +154,7 @@ try {
     if (w === 390) await shot(p, '02-paywall-390');
     const r5 = P.rows[4];
     record(
-      `① 05b ${w} — 대화상자 538 · 5째 칸 전폭 가운데 정렬(v23.190 ② · 라벨·값 사이 ≤8px · 좌우 대칭 · h 23) · >340 머리줄 1px solid rgb(238,241,245) · 보조문 한 줄('—' 구분) · '계속 무료' 말줄임 0 · 넘침 0`,
+      `① 05b ${w} — 대화상자 538 · 5째 칸 전폭 가운데 정렬(v23.191 ② · 라벨·값 사이 ≤8px · 좌우 대칭 · h 23) · >340 머리줄 1px solid rgb(238,241,245) · 보조문 한 줄('—' 구분) · '계속 무료' 말줄임 0 · 넘침 0`,
       P.dlg?.h === 538 && P.rows.length === 5 && P.rows.slice(0, 4).every((r) => r.h === 34) && r5?.h === 23 && r5?.w === P.rows[0]?.w * 2 + 8 &&
         r5?.borderTop === '1px' && r5?.borderTopColor === 'rgb(238, 241, 245)' && r5?.kids?.length === 2 && r5.kids[0].t === r5.kids[1].t &&
         Math.abs((r5.kids[0].l - r5.l) - (r5.r - r5.kids[1].r)) <= 3 && (r5.kids[1].l - r5.kids[0].r) <= 8 && r5.kids[0].l < r5.kids[1].l &&
@@ -329,13 +329,13 @@ try {
   await p.waitForTimeout(1200);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.190 (v23.190)'));
-  record('⑧ 마이 버전 0.8.190 (v23.190) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.191 (v23.191)'));
+  record('⑧ 마이 버전 0.8.191 (v23.191) · pageerror 0', VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: `${PKG_VERSION} (${PKG_TAG})`, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.190 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.191 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {

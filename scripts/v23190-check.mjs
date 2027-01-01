@@ -1,10 +1,10 @@
 /**
- *  v23.190 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 57탄.
+ *  v23.191 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 57탄.
  *   ① 06a 마이 첫 화면 — 백업 불릿 3개가 카드 안 구분선(border-top 1px) 아래 소속 · 탭바 위 온전 · 넘침 0
  *   ② 06a 게스트 경고 배너 펼침 — 알약 문구 새 트랙('아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원' · 데모) ·
  *      옛 1트랙 문구 0 · 44px 이상 · 넘침 0
  *   ③ 05 게스트 저장 시트(데모) — 3단계 칩 유지 · 시트 열림 · 넘침 0
- *   ④ 마이 버전 0.8.190 (v23.190) · ⑤ pageerror 0
+ *   ④ 마이 버전 0.8.191 (v23.191) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23190
  */
@@ -148,5 +148,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.190 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.191 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
