@@ -1,14 +1,14 @@
 /**
- * v23.185 단위 검증 — 디자인·UI 개편 44탄 (무료·웹 범위 · 정기 회차).
+ * v23.186 단위 검증 — 디자인·UI 개편 44탄 (무료·웹 범위 · 정기 회차).
  *   ① Q1(mapLinks) — googleRouteUrl: n=1·2·10·11·12·20 waypoints 수·포함 좌표 수·누락 조건 · 경유지 9개(최대 11곳) ·
  *      googleRouteCoverage · RouteMap 누락 안내(map-route-omitted) · 해외 알약 '하루 전체 구글맵' · aria/title Day 전체 ·
  *      1곳 '구글맵에서 열기' 유지 · 구간 칩 aria/title '이 구간'.
  *   ② 05b — 고정 CTA 경계 하드 컷: snapFooterBoundary(경계에 걸친 글줄을 줄 윗선에 맞춤) · onAccordionToggle 호출.
- *   ③ 03d 토스트 — '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(EN 포함 · 2곳).
+ *   ③ 03d 토스트 — 'Google 연결이면 그대로 · 백업 파일은 마이'(EN 포함 · 2곳).
  *   ④ 06a-me-top — 보관 안내 1줄(390) 문구 · 백업 불릿 3개 유지.
  *   ⑤ Q3(TravelBar·timezone·weather) — 03d 시차 상시 노출(plan-local-time-offset) · 16일 예보 안내 한 줄 ·
  *      offsetDiffLabel 서머타임 도시(뉴욕 1월 −14h / 7월 −13h · 파리 1월 −8h / 7월 −7h) · 16일 경계(오늘+15 있음 / +16 없음).
- *   ⑥ 버전 0.8.185 (v23.185) · SW moaplan-v23.185 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑥ 버전 0.8.186 (v23.186) · SW moaplan-v23.186 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23176:unit
  */
@@ -61,7 +61,7 @@ check('① Q1 — googleRouteUrl 경유지 9개(최대 11곳) · n=1·2·10·11�
   const r10 = parse(googleRouteUrl(pts(10)));
   ok(r10.wp.length === 8, `n=10 waypoints=${r10.wp.length} (8 기대)`);
   ok(r10.wp[0].split(',').map((v) => Number(v).toFixed(2)).join(',') === '34.61,135.51' && r10.wp[7].split(',').map((v) => Number(v).toFixed(2)).join(',') === '34.68,135.58', `n=10 경유지 좌표 ${r10.wp[0]}..${r10.wp[7]}`);
-  /* n=11: 경유지 9개(전부 포함) — v23.185 까지는 8개만 실려 10번째 장소가 빠졌다 */
+  /* n=11: 경유지 9개(전부 포함) — v23.186 까지는 8개만 실려 10번째 장소가 빠졌다 */
   const r11 = parse(googleRouteUrl(pts(11)));
   ok(r11.wp.length === 9, `n=11 waypoints=${r11.wp.length} (9 기대)`);
   ok(r11.wp[8].split(',').map((v) => Number(v).toFixed(2)).join(',') === '34.69,135.59', `n=11 마지막 경유지 ${r11.wp[8]} (34.69,135.59 기대)`);
@@ -100,7 +100,7 @@ check("①-b RouteMap — 누락 안내(map-route-omitted) · 해외 알약 '하
   ok(rm.includes('data-testid="map-route-omitted"'), '누락 안내 testid 가 없다');
   ok(rm.includes('좌표 있는 ${routeCoverage.total}곳 중 ${routeCoverage.included}곳만 구글맵에 연결 —'), '누락 안내 첫 줄(이음표 끝)이 다르다');
   ok(rm.includes('`${koList} 빠짐 · 그 구간은 구간 칩으로`'), '누락 안내 둘째 줄이 다르다');
-  /* v23.185 ② — 두 줄을 빈칸으로 이은 문장은 이전과 같다(뜻 단위 줄나눔). */
+  /* v23.186 ② — 두 줄을 빈칸으로 이은 문장은 이전과 같다(뜻 단위 줄나눔). */
   ok(rm.includes('places with coordinates linked to Google Maps —') && rm.includes("left out · use the leg chips for ${nums.length === 1 ? 'that leg' : 'those legs'}"), '영문 누락 안내가 없다');
   ok(rm.includes('routeCoverage.omitted > 0'), '누락 안내 조건이 없다');
   ok(rm.includes("overseas ? trText('하루 전체 구글맵', 'Whole day in Google Maps')"), "해외 알약 라벨이 '하루 전체 구글맵' 이 아니다");
@@ -123,10 +123,10 @@ check('② 05b — 고정 CTA 경계 하드 컷: snapFooterBoundary(경계에 �
 });
 
 /* ③ */
-check("③ 03d 토스트 — '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(EN 포함 · 2곳)", () => {
+check("③ 03d 토스트 — 'Google 연결이면 그대로 · 백업 파일은 마이'(EN 포함 · 2곳)", () => {
   const np = code('src/components/NewPlanSheet.tsx');
-  ok((np.match(/백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원/g) ?? []).length === 2, '새 토스트 문구가 두 경로에 없다');
-  ok((np.match(/'Back up in My · restore the backup file on a new device'/g) ?? []).length === 2, '영문 토스트 문구가 두 경로에 없다');
+  ok((np.match(/Google 연결이면 그대로 · 백업 파일은 마이/g) ?? []).length === 2, '새 토스트 문구가 두 경로에 없다');
+  ok((np.match(/'Connect Google to keep it · back up in My'/g) ?? []).length === 2, '영문 토스트 문구가 두 경로에 없다');
   ok(!np.includes('다른 기기에서도 이어져요'), '옛 자동 동기화 오해 문구가 남았다');
   ok((np.match(/placement: 'top', hint: false/g) ?? []).length >= 4, '상단 알약 옵션이 두 경로에 없다');
   return '토스트 2곳 · 수동 복원 절차 명시';
@@ -194,14 +194,14 @@ check('⑤ Q3 — 03d 시차 상시 노출 · 16일 예보 안내 한 줄 · 서
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.185 (v23.185) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.186 (v23.186) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.185' && pkg.version === '0.8.185', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.186' && pkg.version === '0.8.186', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23176:unit'] === 'string', 'verify:v23176:unit 미등록');
   ok(typeof scripts['verify:v23176'] === 'string', 'verify:v23176 미등록');
@@ -211,5 +211,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.185 (v23.185) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.185 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.186 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

@@ -327,6 +327,14 @@ export function GuestSaveSheet({
               'Restoring keeps it in your account — a new plan on Home means you are done',
             )}
           </p>
+          {/*
+           * v23.186 ② — 1→2→3 칩은 '백업 파일로 옮기기' 순서다. Google 은 linkIdentity 로 지금 익명 계정에
+           * Google 신원을 연결하므로 백업(1)·복원(3) 없이 1탭이면 끝난다 — 그 사실을 칩 바로 아래에
+           * 한 줄로 붙여, 칩이 Google 에도 강제 순서처럼 읽히던 모호함을 없앤다.
+           */}
+          <p className="mt-0.5 text-[12px] font-semibold leading-snug text-ink-faint" data-testid="guest-sheet-google-track">
+            {tr('Google만 연결할 때는 이 순서 없이 1탭이면 돼요.', 'With Google alone, skip this order — one tap keeps it.')}
+          </p>
           {/* v23.144 ① — '지금 할 일' 줄(guest-sheet-next-step)을 걷었다. 단계 칩 다음은 곧바로 경로 · 주 버튼이다. */}
           {/*
            * v23.71 ④ — 백업 파일이 **어디에 어떤 이름으로** 저장되고, 로그인 후 **어디서** 불러오는지
@@ -492,7 +500,7 @@ export function GuestSaveSheet({
                * 백업이 확인되면 접기가 사라지고 기존 로그인 영역이 열리며 Google 버튼이 주 버튼이 된다.
                */}
               {/*
-               * v23.185 ① — 접힌 로그인 아코디언(fold)을 걷고 로그인(2단계)을 **항상 보이는 보조 묶음**으로 둔다.
+               * v23.186 ① — 접힌 로그인 아코디언(fold)을 걷고 로그인(2단계)을 **항상 보이는 보조 묶음**으로 둔다.
                * 3자 평가가 여러 회차 연속 "05-guest-save-sheet 내 접힌 로그인 아코디언"을 마찰로 지적했고
                * 게스트→계정 전환 병목(2번)도 그대로였다. 이제 첫 화면에서 1단계(백업 저장 · 브랜드 채움) 아래에
                * 2단계 로그인(Google·카카오)이 흰 테두리 버튼으로 함께 보인다 — 한눈에 순서를 읽고 바로 누른다.
@@ -507,7 +515,7 @@ export function GuestSaveSheet({
               >
                 {/* v23.103 ④ — 로그인 버튼 바로 위에서 '옮기지 못한다'만 말하던 것을 '어떻게 옮기는지'까지
                     상시 한 줄로 잡아 준다(Haiku 5.5). 긍정 경로가 앞, 주의(자동 이관 아님·카카오 새 계정)가 뒤.
-                    v23.185 ① — 사실과 다른 문구 정정: 이 시트의 Google 버튼은 db.linkGoogle() → auth.linkIdentity 로
+                    v23.186 ① — 사실과 다른 문구 정정: 이 시트의 Google 버튼은 db.linkGoogle() → auth.linkIdentity 로
                     **지금 익명(게스트) 계정에 Google 신원을 연결**(uid 유지 → 지금 일정 그대로 이어짐)한다.
                     06a 마이 구분선('Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요')과 같은 사실로 통일한다.
                     (로그아웃 뒤 로그인 화면의 Google 은 signInWithOAuth — 새 계정이라 그 화면 안내는 그대로 둔다.) */}
@@ -521,8 +529,8 @@ export function GuestSaveSheet({
                   )}
                 </p>
                 {/* v23.158 ⑤ — 06a 마이 카드와 같은 G 15px·ring-brand-200·text-ink 로 맞췄다.
-                    v23.185 ① — 백업 전에는 44px 보조, 백업 확인 뒤에는 48px primary.
-                    v23.185 ① — 지금 일정을 그대로 이어 가는 길(linkIdentity)이므로 백업 전에도 브랜드 테두리·진한 글자로
+                    v23.186 ① — 백업 전에는 44px 보조, 백업 확인 뒤에는 48px primary.
+                    v23.186 ① — 지금 일정을 그대로 이어 가는 길(linkIdentity)이므로 백업 전에도 브랜드 테두리·진한 글자로
                     카카오(새 계정)보다 한 단계 위에 둔다. 주 버튼(백업 파일 저장 · 파란 채움)과는 색면이 달라 위계는 그대로다. */}
                 <button
                   type="button"
@@ -535,11 +543,18 @@ export function GuestSaveSheet({
                   }
                   data-testid="guest-sheet-link-google"
                   data-emphasis={backupConfirmed ? 'primary' : 'secondary'}
-                  aria-label={tr('Google로 로그인 — 지금 일정 그대로 이어져요', 'Sign in with Google — keeps this plan as it is')}
+                  aria-label={tr('Google로 로그인 — 백업 없이 1탭, 지금 일정 그대로 이어져요', 'Sign in with Google — one tap, no backup, keeps this plan as it is')}
                 >
                   <GoogleGIcon size={15} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                  <span
+                    className="ml-0.5 shrink-0 rounded-full bg-brand-50 px-1.5 py-[1px] text-[12px] font-extrabold leading-4 text-brand"
+                    data-testid="guest-sheet-google-1tap"
+                    aria-hidden="true"
+                  >
+                    {tr('1탭', '1 tap')}
+                  </span>
                 </button>
-                {/* v23.185 ② — 노란 카카오 버튼(#FEE500 풀와이드 채움)이 화면에서 가장 강한 색면이라
+                {/* v23.186 ② — 노란 카카오 버튼(#FEE500 풀와이드 채움)이 화면에서 가장 강한 색면이라
                     주 CTA('백업 파일 저장')와 시각 경합을 했다(3자 평가 · 중간). 흰 바탕·회색 테두리 보조 버튼으로 낮추고
                     카카오 노란색은 왼쪽 작은 심볼 칩(20px)에만 남긴다 — 브랜드는 알아보되 시선은 주 버튼에 남는다. */}
                 {kakaoLoginAvailable && (

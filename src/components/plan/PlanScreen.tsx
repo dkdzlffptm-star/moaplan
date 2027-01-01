@@ -2592,8 +2592,10 @@ export function PlanScreen({
        * 부가 정보는 한 줄로 모은다(v23.25) — 예전에는 현지 시각 띠 + 날씨/환율 카드 + 예보 줄이
        * 세 줄을 차지해 정작 일정 카드가 화면 아래로 밀렸다. 이제 한 줄 가로 스크롤 칩이다.
        */}
-      {/* N빵 정산 탭에서는 날씨·현지 시각 칩을 감춘다 — 정산에 필요 없고 상단만 차지한다(v23.29). */}
-      {subTab !== 'split' && (plan.travel_mode || isOverseasPlan(plan)) && (
+      {/* N빵 정산·준비물 탭에서는 날씨·현지 시각 칩을 감춘다 — 정산·준비물에 필요 없고 상단만 차지한다(v23.29 · v23.186 ③).
+          v23.186 ③ — 준비물 탭에서도 뺀다: 예보 밖 환율 띠(~110px)가 추천 묶음을 첫 화면 밖으로 밀었다(Gemini).
+          목적지·환율은 일정 탭 띠 한 곳에서 계속 보인다. */}
+      {subTab === 'timeline' && (plan.travel_mode || isOverseasPlan(plan)) && (
         <div
           className={`transition-[max-height,opacity] duration-200 ${
             compactTop

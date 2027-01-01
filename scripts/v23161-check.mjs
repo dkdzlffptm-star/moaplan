@@ -1,12 +1,12 @@
 /**
- * v23.185 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 29탄(무료·웹).
+ * v23.186 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 29탄(무료·웹).
  *   ① 00-home(예시만) — 통계 '예시 일정 N개'(sample) · 히어로 2줄 균형 · 하단 링크 · 넘침 0
  *   ② 00-home(내 일정 + 예시) — 통계 '다가오는 일정 1개 · 예시 3개'(중복 제거 · data-dedup=1 · data-mode=own) · 히어로 2줄 · 넘침 0
  *   ③ 05 페이월(데모) — 접힘 · 320px 비교표 1열(grid-cols-1) 넘침 0 · 상태 줄 wrap · 펼침 자동 스크롤(힌트 0 · 글줄 절단 0) · 맨 위로 올리면 힌트·20px 페이드 · 약관 5/5/2=12사실 · '해지' 0 · 아이폰 '지금 (베타)'
  *   ④ 06a 마이(데모) — 게스트 첫 줄 · 복사 줄 꺾쇠 0 · 고급 '데이터 저장 방식'·'앱 버전' 꺾쇠 0 · 게스트 삭제 라벨 '게스트 데이터·임시 계정 삭제' + 모달 문구 · 영문 로케일 칩 0
  *   ⑤ 05h — 지도 1곳 배너 · 미니 칩 Info · 헤더 구분선·여행 토글
  *   ⑥ 05c — 반올림 주석
- *   ⑦ 마이 버전 0.8.185 (v23.185) · pageerror 0
+ *   ⑦ 마이 버전 0.8.186 (v23.186) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23161
  */
@@ -79,7 +79,7 @@ const readHome = () => ({
   })(),
   heroTop: (() => { const el = document.querySelector('[data-testid="home-hero"]'); return el ? Math.round(el.getBoundingClientRect().top) : null; })(),
   footer: Boolean(document.querySelector('[data-testid="home-store-footer"]')),
-  /* v23.185 ① — 필터 탭: 숫자=내 일정(data-own) · 아래 줄 예시 N개(data-sample). */
+  /* v23.186 ① — 필터 탭: 숫자=내 일정(data-own) · 아래 줄 예시 N개(data-sample). */
   filters: [...document.querySelectorAll('.seg button')].map((b) => ({ text: (b.innerText ?? '').replace(/\s+/g, ' ').trim(), own: b.getAttribute('data-own'), sample: b.getAttribute('data-sample'), cw: b.clientWidth, sw: b.scrollWidth, aria: b.getAttribute('aria-label') ?? '' })),
   scrollW: document.documentElement.scrollWidth,
 });
@@ -180,7 +180,7 @@ try {
       F.hint === '장소를 1곳 더 추가하면 도보 추정과 구간 길찾기가 열려요' && F.chip?.text === '이 기기에만 저장' && /lucide-info/.test(F.chip?.icon ?? '') && !/shield/.test(F.chip?.icon ?? '') && F.scrollW <= 390,
       F.chip ? `hint "${F.hint}" · chip "${F.chip.text}" icon="${F.chip.icon}" · scrollW=${F.scrollW}` : '미니 칩 없음',
     );
-    /* v23.185 ④ — 05h 헤더: 위치 공유 ↔ 여행 토글 사이 세로 구분선 · 여행 토글 둥근 사각 66px */
+    /* v23.186 ④ — 05h 헤더: 위치 공유 ↔ 여행 토글 사이 세로 구분선 · 여행 토글 둥근 사각 66px */
     for (const [w, h] of [[390, 844], [360, 800]]) {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(450);
@@ -226,7 +226,7 @@ try {
       const verRow = document.querySelector('[data-testid="me-version-row"]');
       const delRow = document.querySelector('[data-testid="me-account-actions"] button:last-of-type');
       return {
-        line: line ? (line.innerText ?? '').replace(/\s+/g, ' ').trim() : null, demoNote: demoNote ? (demoNote.innerText ?? '').replace(/\s+/g, ' ').trim() : null, hasVersion: version.includes('0.8.185 (v23.185)'), scrollW: document.documentElement.scrollWidth,
+        line: line ? (line.innerText ?? '').replace(/\s+/g, ' ').trim() : null, demoNote: demoNote ? (demoNote.innerText ?? '').replace(/\s+/g, ' ').trim() : null, hasVersion: version.includes('0.8.186 (v23.186)'), scrollW: document.documentElement.scrollWidth,
         plans: g('me-stat-plans'), places: g('me-stat-places'), note: note ? (note.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
         gmail: version.includes('dkdzlffptm@gmail.com'), copyText: (copyRow?.innerText ?? '').replace(/\s+/g, ' ').trim(), footer: (version.match(/© 2026 MoaPlan[^\n]*/) ?? [''])[0],
         copyChev, headerName, headerChips, headerChipCount: headerChips === null ? null : headerChips,
@@ -234,36 +234,36 @@ try {
       };
     });
     record(
-      "④ 06a 마이(데모) — 게스트 첫 줄 '게스트 일정: 백업 파일 저장 → 여기서 복원'(v23.185 괄호 중복 제거) · 2단계 '로그인은 데모에서 꺼져 있어요' · 넘침 0",
+      "④ 06a 마이(데모) — 게스트 첫 줄 '게스트 일정: 백업 파일 저장 → 여기서 복원'(v23.186 괄호 중복 제거) · 2단계 '로그인은 데모에서 꺼져 있어요' · 넘침 0",
       M.line === '게스트 일정은 아래 순서대로 옮겨요' && /로그인은 데모에서 꺼져 있어요/.test(M.demoNote ?? '') && M.scrollW <= 390,
       `line "${M.line}" · demoNote "${M.demoNote}" · scrollW=${M.scrollW}`,
     );
-    /* v23.185 ② — 고객센터 이메일 복사 줄은 제자리 복사 동작이라 이동용 꺾쇠(>)를 붙이지 않는다. */
+    /* v23.186 ② — 고객센터 이메일 복사 줄은 제자리 복사 동작이라 이동용 꺾쇠(>)를 붙이지 않는다. */
     record(
-      '④-c 06 고객센터 이메일 복사 줄 꺾쇠 0(v23.185 ②) — 줄 안 chevron-right 0개 · 왼쪽 Copy 아이콘 유지 · 값 \'탭해서 복사\' 그대로',
+      '④-c 06 고객센터 이메일 복사 줄 꺾쇠 0(v23.186 ②) — 줄 안 chevron-right 0개 · 왼쪽 Copy 아이콘 유지 · 값 \'탭해서 복사\' 그대로',
       M.copyChev === 0 && /고객센터 이메일 복사/.test(M.copyText ?? '') && /탭해서 복사/.test(M.copyText ?? ''),
       `copyChev=${M.copyChev} copy="${M.copyText}"`,
     );
-    /* v23.185 ④ — demo-02 이름 '게스트' + 칩 '게스트' 중복 제거(이름이 이미 게스트면 칩을 거둔다). */
+    /* v23.186 ④ — demo-02 이름 '게스트' + 칩 '게스트' 중복 제거(이름이 이미 게스트면 칩을 거둔다). */
     record(
-      '④-d 06a 프로필 헤더(v23.185 ④) — 이름 "게스트" 와 같은 말인 칩 "게스트" 를 거둬 중복 0(헤더 안 "게스트" 텍스트 1곳 = 이름뿐)',
+      '④-d 06a 프로필 헤더(v23.186 ④) — 이름 "게스트" 와 같은 말인 칩 "게스트" 를 거둬 중복 0(헤더 안 "게스트" 텍스트 1곳 = 이름뿐)',
       M.headerName === '게스트' && M.headerChips === 0,
       `headerName="${M.headerName}" · 게스트 칩 span ${M.headerChips}개(0 기대)`,
     );
     record(
-      "④-b 06a 통계(데모) — 내 일정만 센다: '내 일정 1개'(data-own=1 · data-sample=3) · '모은 장소 1곳'(data-own=1 · data-sample=29) · note '데모 예시 일정 3개(장소 29곳)는 빼고 셌어요'(v23.185 데모 표기) · 개인 Gmail 화면 노출 0(복사 줄 '탭해서 복사' · 푸터 '문의: 고객센터') · 넘침 0",
+      "④-b 06a 통계(데모) — 내 일정만 센다: '내 일정 1개'(data-own=1 · data-sample=3) · '모은 장소 1곳'(data-own=1 · data-sample=29) · note '데모 예시 일정 3개(장소 29곳)는 빼고 셌어요'(v23.186 데모 표기) · 개인 Gmail 화면 노출 0(복사 줄 '탭해서 복사' · 푸터 '문의: 고객센터') · 넘침 0",
       M.plans?.text === '1개' && M.plans?.own === '1' && M.plans?.sample === '3' && M.places?.text === '1곳' && M.places?.own === '1' && M.places?.sample === '29' && M.note === '데모 예시 일정 3개(장소 29곳)는 빼고 셌어요' &&
         M.gmail === false && /탭해서 복사/.test(M.copyText) && /문의: 고객센터/.test(M.footer) && M.scrollW <= 390,
       `plans "${M.plans?.text}" own=${M.plans?.own} sample=${M.plans?.sample} · places "${M.places?.text}" own=${M.places?.own} sample=${M.places?.sample} · note "${M.note}" · gmail=${M.gmail} copy="${M.copyText}" footer="${M.footer}" · scrollW=${M.scrollW}`,
     );
-    /* v23.185 ①② — 고급 안의 '데이터 저장 방식'·'앱 버전' 행 꺾쇠 0 · 게스트 삭제 라벨이 '회원 탈퇴'가 아니다. */
+    /* v23.186 ①② — 고급 안의 '데이터 저장 방식'·'앱 버전' 행 꺾쇠 0 · 게스트 삭제 라벨이 '회원 탈퇴'가 아니다. */
     record(
-      "④-e 06 고급 행 꺾쇠(v23.185 ①) — '데이터 저장 방식'(토스트 설명)·'앱 버전'(정적 값) 모두 chevron-right 0개 · 게스트 삭제 행 라벨 '게스트 데이터·임시 계정 삭제'(회원 탈퇴 0 · 꺾쇠 1 유지)",
+      "④-e 06 고급 행 꺾쇠(v23.186 ①) — '데이터 저장 방식'(토스트 설명)·'앱 버전'(정적 값) 모두 chevron-right 0개 · 게스트 삭제 행 라벨 '게스트 데이터·임시 계정 삭제'(회원 탈퇴 0 · 꺾쇠 1 유지)",
       M.storageChev === 0 && M.versionChev === 0 && M.deleteText === '게스트 데이터·임시 계정 삭제' && M.deleteChev === 1,
       `storageChev=${M.storageChev} versionChev=${M.versionChev} delete="${M.deleteText}" deleteChev=${M.deleteChev}`,
     );
     await shot(p, '06b-me-advanced-rows-390');
-    /* v23.185 ① — 게스트 삭제 모달: '회원 탈퇴' 대신 '게스트 데이터 삭제' 문구·확인 단어 '삭제' */
+    /* v23.186 ① — 게스트 삭제 모달: '회원 탈퇴' 대신 '게스트 데이터 삭제' 문구·확인 단어 '삭제' */
     {
       const delBtn = p.locator('[data-testid="me-account-actions"] button').last();
       if (await delBtn.count()) { await delBtn.click().catch(() => undefined); await p.waitForTimeout(600); }
@@ -274,7 +274,7 @@ try {
       });
       await shot(p, '06c-me-guest-delete-modal-390');
       record(
-        "④-f 06 게스트 삭제 모달(v23.185 ①) — 제목 '게스트 데이터 삭제' · '임시 계정 삭제 전 확인해 주세요' · 동의 '게스트 데이터와 임시 계정이 영구 삭제' · '회원 탈퇴' 문구 0",
+        "④-f 06 게스트 삭제 모달(v23.186 ①) — 제목 '게스트 데이터 삭제' · '임시 계정 삭제 전 확인해 주세요' · 동의 '게스트 데이터와 임시 계정이 영구 삭제' · '회원 탈퇴' 문구 0",
         DM.dlg && DM.label === '게스트 데이터 삭제' && /임시 계정 삭제 전 확인해 주세요/.test(DM.txt) && /게스트 데이터와 임시 계정이 영구 삭제/.test(DM.txt) && !/회원 탈퇴/.test(DM.txt),
         `dlg=${DM.dlg} label="${DM.label}" txt="${DM.txt.slice(0, 130)}"`,
       );
@@ -325,7 +325,7 @@ try {
         `legend "${P.legend?.text}" chips=${JSON.stringify(P.legend?.chips)} ${P.legend?.cw}/${P.legend?.sw} · cells=${P.cells.map((c) => `${c.text.slice(0, 14)}[${c.cw}/${c.sw}]`).join(' | ')} · hint=${P.hint} · scrollW=${P.scrollW}`,
       );
     }
-    /* v23.185 ④-320 — 320px 초소형 폭 실측: 비교표 1열(max-[340px]:grid-cols-1) · 상태 줄 wrap · 넘침 0 */
+    /* v23.186 ④-320 — 320px 초소형 폭 실측: 비교표 1열(max-[340px]:grid-cols-1) · 상태 줄 wrap · 넘침 0 */
     await p.setViewportSize({ width: 320, height: 568 });
     await p.waitForTimeout(500);
     await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = 0; });
@@ -364,7 +364,7 @@ try {
     await p.waitForTimeout(350);
     await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = 0; });
     await p.waitForTimeout(250);
-    /* v23.185 ③ — 약관 펼치면 자동으로 접이식이 보이게 내려 전체 약관이 고정 띠 위에 들어온다(페이드가 글줄을 가로지르지 않음). */
+    /* v23.186 ③ — 약관 펼치면 자동으로 접이식이 보이게 내려 전체 약관이 고정 띠 위에 들어온다(페이드가 글줄을 가로지르지 않음). */
     await p.evaluate(() => { const d = document.querySelector('[data-testid="pro-terms-accordion"]'); if (d && !d.open) d.querySelector('summary')?.click(); });
     await p.waitForTimeout(750);
     const openAuto = await p.evaluate(() => {
@@ -384,7 +384,7 @@ try {
     });
     await shot(p, '03a-paywall-open-390');
     record(
-      '③-o 05b 펼침 자동 스크롤(v23.185 ③) — 접이식을 누르면 그 자리로 이어서 내려(390) 펼친 약관 12불릿 전체가 고정 CTA 띠 위에 들어옴 · scrollGap 0 · 힌트 0 · 페이드 띠에 걸리는 글줄 0',
+      '③-o 05b 펼침 자동 스크롤(v23.186 ③) — 접이식을 누르면 그 자리로 이어서 내려(390) 펼친 약관 12불릿 전체가 고정 CTA 띠 위에 들어옴 · scrollGap 0 · 힌트 0 · 페이드 띠에 걸리는 글줄 0',
       openAuto.gap === 0 && openAuto.hint === false && openAuto.hits.length === 0,
       `scrollTop=${openAuto.scrollTop} gap=${openAuto.gap} hint=${openAuto.hint} bandHits=${JSON.stringify(openAuto.hits)}`,
     );
@@ -407,9 +407,9 @@ try {
       hintTop.hint === true && hintTop.text === '견본·무료 비교·이용 안내 펼쳐 보기 ▾' && hintTop.inFooter === true && (hintTop.gap ?? 0) > 24 && hintBottom === false,
       `top hint=${hintTop.hint} text="${hintTop.text}" inFooter=${hintTop.inFooter} gap=${hintTop.gap} · bottom hint=${hintBottom}`,
     );
-    /* v23.185 ③ — 수동 스크롤로 스크롤이 남았을 때만 고정 CTA 띠 바로 위 20px 페이드. */
+    /* v23.186 ③ — 수동 스크롤로 스크롤이 남았을 때만 고정 CTA 띠 바로 위 20px 페이드. */
     record(
-      '③-f 05b 펼침 고정 CTA 띠 위 페이드(v23.185 ④ 제거) — 띠 ::before 없음(구분선·흰 바탕) · 맨 아래에서도 hint 없음',
+      '③-f 05b 펼침 고정 CTA 띠 위 페이드(v23.186 ④ 제거) — 띠 ::before 없음(구분선·흰 바탕) · 맨 아래에서도 hint 없음',
       hintTop.fade?.content === 'none' && hintTop.fade?.bg === 'none' && hintBottom === false,
       `fade=${JSON.stringify(hintTop.fade)} · bottomHint=${hintBottom}`,
     );
@@ -422,7 +422,7 @@ try {
       return { lis };
     });
     record(
-      '③-g 05b 비교표 두 줄 칸(v23.185 ③) — 5칸 모두 라벨 위·값 아래(h 34) · 정산 리포트/오프라인 팩에 무료 상태 \'미리보기 →\' · 포토북은 전폭 한 줄 가운데 정렬(v23.185 ② · 라벨·값 같은 높이) · 넘침 0',
+      '③-g 05b 비교표 두 줄 칸(v23.186 ③) — 5칸 모두 라벨 위·값 아래(h 34) · 정산 리포트/오프라인 팩에 무료 상태 \'미리보기 →\' · 포토북은 전폭 한 줄 가운데 정렬(v23.186 ② · 라벨·값 같은 높이) · 넘침 0',
       GF.lis.length === 5 && GF.lis.slice(0, 4).every((c) => c.h === 34 && c.lines === 2 && c.stacked && c.cw === c.sw) && GF.lis[4].h === 23 && GF.lis[4].lines === 2 && GF.lis[4].stacked === false && GF.lis[4].cw === GF.lis[4].sw &&
         GF.lis[2]?.text === '정산 리포트 미리보기 → CSV·PDF' && GF.lis[3]?.text === '오프라인 팩 미리보기 → 저장·열람' && GF.lis[4]?.text === '포토북 사진 담기 30장 → 무제한' &&
         GF.lis[4]?.w === (GF.lis[0]?.w ?? 0) * 2 + 8 && GF.lis[4]?.left > (GF.lis[0]?.left ?? 0) + 20,
@@ -461,7 +461,7 @@ try {
     await p.keyboard.press('Escape').catch(() => undefined);
     await p.waitForTimeout(300);
 
-    /* ① v23.185 — 03-map-multi: 390·360 '총 …' 머리말 통일 · 제목 81/81 · '추가' 좁은 라벨 */
+    /* ① v23.186 — 03-map-multi: 390·360 '총 …' 머리말 통일 · 제목 81/81 · '추가' 좁은 라벨 */
     await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1500);
     {
@@ -497,7 +497,7 @@ try {
     await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForTimeout(300);
     record(
-      "① v23.185 03-map-multi 총 거리 표기 통일 — 390·360 모두 '총 …' 머리말(prefix display inline) · 제목 'Day 1 동선 지도' 81/81 말줄임 0 · 360 '지도에서 추가'→'추가' 로 줄여 자리 확보 · 행 넘침 0",
+      "① v23.186 03-map-multi 총 거리 표기 통일 — 390·360 모두 '총 …' 머리말(prefix display inline) · 제목 'Day 1 동선 지도' 81/81 말줄임 0 · 360 '지도에서 추가'→'추가' 로 줄여 자리 확보 · 행 넘침 0",
       /^직선 약 \d+(\.\d+)?(km|m)$/.test(mapStat[390]?.stat?.text ?? '') && mapStat[360]?.stat?.text === mapStat[390]?.stat?.text &&
         mapStat[390]?.title?.cw === 81 && mapStat[390]?.title?.sw === 81 && mapStat[360]?.title?.cw === 81 && mapStat[360]?.title?.sw === 81 &&
         mapStat[360]?.stat?.prefixDisplay === 'inline' && mapStat[360]?.add === '추가' && mapStat[390]?.add === '지도에서 추가' &&
@@ -506,12 +506,12 @@ try {
     );
 
     /* ⑦ 버전 · pageerror */
-    record(`⑦ 마이 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, M.hasVersion === true && PKG_VERSION === '0.8.185' && PKG_TAG === 'v23.185', `hasVersion=${M.hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
+    record(`⑦ 마이 버전 표기 — ${PKG_VERSION} (${PKG_TAG})`, M.hasVersion === true && PKG_VERSION === '0.8.186' && PKG_TAG === 'v23.186', `hasVersion=${M.hasVersion} · ${PKG_VERSION} (${PKG_TAG})`);
     record('⑧ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
     await ctx.close();
   }
 
-  /* v23.185 ⑤ — 영문 로케일 게스트: 이름이 'Guest'라 같은 말인 칩을 거둔다(['게스트', 'Guest'] 비교) · 영문 삭제 라벨 */
+  /* v23.186 ⑤ — 영문 로케일 게스트: 이름이 'Guest'라 같은 말인 칩을 거둔다(['게스트', 'Guest'] 비교) · 영문 삭제 라벨 */
   {
     const ctxEn = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-US', timezoneId: 'Asia/Seoul' });
     await ctxEn.addInitScript(() => {
@@ -539,7 +539,7 @@ try {
     });
     await shot(pe, '06d-me-en-guest-390');
     record(
-      "⑤-EN 영문 로케일 게스트(v23.185 ④) — 이름 'Guest' 옆 같은 칩 0(['게스트','Guest'] 비교) · 삭제 라벨 'Delete guest data & temp account'(회원 탈퇴 0) · 넘침 0",
+      "⑤-EN 영문 로케일 게스트(v23.186 ④) — 이름 'Guest' 옆 같은 칩 0(['게스트','Guest'] 비교) · 삭제 라벨 'Delete guest data & temp account'(회원 탈퇴 0) · 넘침 0",
       EN.name === 'Guest' && !EN.chips.includes('Guest') && /Delete guest data/.test(EN.deleteText ?? '') && !/Delete account \(permanent\)/.test(EN.deleteText ?? '') && EN.scrollW <= 390,
       `name="${EN.name}" chips=${JSON.stringify(EN.chips)} delete="${EN.deleteText}" scrollW=${EN.scrollW}`,
     );
@@ -553,5 +553,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.185 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.186 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

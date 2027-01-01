@@ -302,7 +302,9 @@ export function ChecklistTab({
             <p className="text-[12.5px] font-extrabold text-ink">
               🌤 {tr('날씨 맞춤 준비물', 'Weather-ready packing')}
               {packing.groups.length > 0 && (
-                <span className="ml-1 text-[10.5px] font-bold text-brand">+{packingCount(packing.groups)}</span>
+                <span className="ml-1 text-[10.5px] font-bold text-brand" data-testid="checklist-weather-count">
+                  {tr(`+${packingCount(packing.groups)}개`, `+${packingCount(packing.groups)}`)}
+                </span>
               )}
             </p>
             <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold text-ink-faint">
@@ -345,12 +347,24 @@ export function ChecklistTab({
                       <span className="block text-[11.5px] font-extrabold leading-tight text-brand">
                         {tr(group.labelKo, group.labelEn)} · {tr(group.reasonKo, group.reasonEn)}
                       </span>
-                      <span className="mt-0.5 block truncate text-[10px] font-semibold text-brand/90">
-                        {group.items.map((item) => tr(item.ko, item.en)).join(' · ')}
+                      {/*
+                       * v23.186 ③ — '+3'인데 아래 품목이 '두꺼운 외투 · 목도리·장갑 · 보습제·립밤'처럼
+                       * 가운뎃점으로 이어져 5개처럼 읽혔다(실제 3항목). 항목을 한 개씩 작은 칩으로
+                       * 나란히 둔어 칩 수 = 추천 개수(+3개)가 눈으로 맞는다.
+                       */}
+                      <span className="mt-1 flex flex-wrap items-center gap-1" data-testid={`checklist-weather-items-${group.id}`}>
+                        {group.items.map((item) => (
+                          <span
+                            key={item.ko}
+                            className="rounded-md bg-white px-1.5 py-[1px] text-[10px] font-semibold text-brand/90 ring-1 ring-[#DCE9FF]"
+                          >
+                            {tr(item.ko, item.en)}
+                          </span>
+                        ))}
                       </span>
                     </span>
                     <span className="shrink-0 text-[10.5px] font-extrabold text-brand">
-                      +{group.items.length}
+                      {tr(`+${group.items.length}개`, `+${group.items.length}`)}
                     </span>
                   </button>
                 ))}

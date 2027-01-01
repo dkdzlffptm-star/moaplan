@@ -83,14 +83,14 @@ export function TravelBar({
   /* v23.99 ② — 무료 날씨 API 실패(failed) 때는 추정값을 실시간처럼 보여 주지 않고 안내 문구로 바꾼다. */
   const weatherFailed = Boolean(forecast?.failed);
   const weather = weatherFailed ? null : forecast?.current ?? null;
-  /* v23.185 ② — 낮 '흐림'구름(☁️)·안개(🌫️)는 옅은 이모지가 흰 카드에 묻혀 보이던 지적(Gemini) → 슬림 띠 이모지 뒤에 칩을 깔아 대비를 올린다.
-     v23.185 ② — 남색(#33475E) 칩이 밤 남색 알약(#26364D)과 비슷해 낮/밤 구분이 약하던 지적 → 중간 톤 회청색(#64748B)으로 분리한다. */
+  /* v23.186 ② — 낮 '흐림'구름(☁️)·안개(🌫️)는 옅은 이모지가 흰 카드에 묻혀 보이던 지적(Gemini) → 슬림 띠 이모지 뒤에 칩을 깔아 대비를 올린다.
+     v23.186 ② — 남색(#33475E) 칩이 밤 남색 알약(#26364D)과 비슷해 낮/밤 구분이 약하던 지적 → 중간 톤 회청색(#64748B)으로 분리한다. */
   const weatherCloudChip = Boolean(weather && !weather.night && (weather.emoji === '☁️' || weather.emoji === '🌫️'));
-  /* v23.185 ③ — 낮 비·이슬비·눈(🌧️·🌦️·🌨️·❄️)도 옅은 하늘색 그림이라 흰 카드에서 묻힌다(낮 '강한 비' 지적).
+  /* v23.186 ③ — 낮 비·이슬비·눈(🌧️·🌦️·🌨️·❄️)도 옅은 하늘색 그림이라 흰 카드에서 묻힌다(낮 '강한 비' 지적).
      흐름·안개의 회청색 칩(#64748B)과 구분되는 짙은 파랑 칩(#3D6EA8)을 깔아 글리프 대비를 올린다. */
   const weatherWetChip = Boolean(weather && !weather.night && (weather.emoji === '🌧️' || weather.emoji === '🌦️' || weather.emoji === '🌨️' || weather.emoji === '❄️'));
   const weatherDayChip = weatherCloudChip || weatherWetChip;
-  /* v23.185 ③ — 밤 남색 알약(#26364D) 위 구름·비 그림(중간 회색)이 어둡게 깔리던 지적(밤 '흐림')
+  /* v23.186 ③ — 밤 남색 알약(#26364D) 위 구름·비 그림(중간 회색)이 어둡게 깔리던 지적(밤 '흐림')
      → 달(🌙)을 제외한 밤 그림에 밝기 필터를 얹어 어두운 남색 위에서도 또렷하게 읽힌다. */
   const weatherNightDimGlyph = Boolean(weather && weather.night && weather.emoji !== '🌙');
   /* v23.101 ② — 실패해도 마지막 성공 값(갱신 시각 포함)이 있으면 칩을 비우지 않고 그 값을 보여 준다. */
@@ -481,8 +481,8 @@ export function TravelBar({
                     <span
                       /* v23.181 ② — 360px 슬림 띠에서 '현재' 글자와 밤 달 알약이 1px 로 밀착했다(Gemini 지적) → 오른쪽 여백 2px(mr-0.5).
                          부모 gap(390 2px · ≤380 1px)에 더해져 390 4px · 360 3px 이 된다.
-                         v23.185 ③ — 360 에서 '현재'↔달이 여전히 좁다는 지적 → ≤380 은 mr-1(4px + gap 1 = 5px).
-                         폭은 카드 좌우 패딩(px-1.5→≤380 px-0.5)과 밤 알약 안쪽 여백으로 마련한다(v23.185 실측: 시각 숫자 폭 변동에도 여백 ≥8 유지). */
+                         v23.186 ③ — 360 에서 '현재'↔달이 여전히 좁다는 지적 → ≤380 은 mr-1(4px + gap 1 = 5px).
+                         폭은 카드 좌우 패딩(px-1.5→≤380 px-0.5)과 밤 알약 안쪽 여백으로 마련한다(v23.186 실측: 시각 숫자 폭 변동에도 여백 ≥8 유지). */
                       className="mr-0.5 shrink-0 whitespace-nowrap text-[12px] font-bold leading-4 text-ink-faint max-[380px]:mr-1"
                       data-testid="travelbar-weather-now"
                       title={tr('예보가 아니라 지금 이곳 날씨예요', 'Current weather here — not a forecast for that day')}
@@ -491,9 +491,9 @@ export function TravelBar({
                     </span>
                   )}
                   {/* v23.175 ① — 밤(현지 is_day=0)이면 달 아이콘 + 옅은 그림자(대비) + title '현지 밤' — 05h·03d 공통.
-                      v23.185 ② — 슬림 띠(05h) 밤 아이콘에 '밤' 글자를 함께 넣어(남색 알약) 모양만으로 구분하던 것을 글자로도 알리고,
+                      v23.186 ② — 슬림 띠(05h) 밤 아이콘에 '밤' 글자를 함께 넣어(남색 알약) 모양만으로 구분하던 것을 글자로도 알리고,
                       낮 '흐림' 구름(☁️)은 회청색 칩으로 대비를 보강한다.
-                      v23.185 ③ — 낮 비·눈은 짙은 파랑 칩(#3D6EA8), 밤 구름·비 그림은 밝기 필터로 남색 알약 위 대비를 올리고
+                      v23.186 ③ — 낮 비·눈은 짙은 파랑 칩(#3D6EA8), 밤 구름·비 그림은 밝기 필터로 남색 알약 위 대비를 올리고
                       ≤380 밤 알약 안쪽 여백을 2→3px 로 늘린다. */}
                   <span
                     className={`shrink-0 text-[12px] leading-none ${weather.night ? 'inline-flex items-center gap-px rounded-full bg-[#26364D] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)] max-[380px]:gap-0 max-[380px]:px-[3px]' : weatherDayChip ? (weatherWetChip ? 'inline-flex items-center rounded-full bg-[#3D6EA8] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.35)] max-[380px]:px-[1px]' : 'inline-flex items-center rounded-full bg-[#64748B] px-[2px] py-[1px] text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.35)] max-[380px]:px-[2px]') : ''}`}

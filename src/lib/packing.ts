@@ -108,7 +108,7 @@ export function hasItemLike(existing: string[], item: PackingItemDef): boolean {
  * - 추위: 최저 8°C 이하
  * - 더위: 최고 26°C 이상
  *
- * v23.185 ③ — basis 를 'now'(예보 범위 밖 · 현지 현재 날씨 하루)로 넘기면 그 날의 tMin·tMax 가 둘 다
+ * v23.186 ③ — basis 를 'now'(예보 범위 밖 · 현지 현재 날씨 하루)로 넘기면 그 날의 tMin·tMax 가 둘 다
  *   현재 기온이라 "최저 7°" 로 적으면 사실과 다르다(현재 기온을 일 최저로 오독). 이때는 '현재 7°' 로 적는다.
  *   기본값은 'forecast' 라 기존 호출·계약은 그대로다.
  */

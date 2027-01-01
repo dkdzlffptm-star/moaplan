@@ -1,5 +1,5 @@
 /**
- * v23.185 단위 검증 — 모아플랜 금요 컨설팅(협업·공유·N빵 정산·보관함·준비물) + 52탄 잔존 1순위 병목.
+ * v23.186 단위 검증 — 모아플랜 금요 컨설팅(협업·공유·N빵 정산·보관함·준비물) + 52탄 잔존 1순위 병목.
  *   ① 05 게스트 저장 시트 ↔ 06a 마이 Google 문구 모순 해소(사실: 두 화면의 Google 버튼은
  *      supabase.auth.linkIdentity = 지금 익명 계정에 Google 신원 연결 → uid 유지 → 지금 일정 그대로 이어짐.
  *      카카오는 signInWithIdToken = 새 계정) — 05 안내 문구를 06a 와 같은 사실로 통일.
@@ -8,7 +8,7 @@
  *   ③ 일정 공유 시트 게스트 노란 띠 문구 정합('이 기기에만 자동 저장돼요 · Google 연결하면 그대로 이어져요').
  *   ④ 공유 링크 랜딩(#/s/<slug>) 받은 사람 중심 순서 — 장소 타임라인 카드가 지도(share-route-map)보다 먼저.
  *   ⑤ 준비물 날씨 추천 정직성 — 예보 범위 밖(현재 날씨 기준)이면 '최저 7°'가 아니라 '현재 7°'.
- *   ⑥ 버전 0.8.185 (v23.185) · SW moaplan-v23.185 · 검사 3종 등록.
+ *   ⑥ 버전 0.8.186 (v23.186) · SW moaplan-v23.186 · 검사 3종 등록.
  *
  *   npm run verify:v23185:unit
  */
@@ -41,7 +41,7 @@ check("① 05 ↔ 06a Google 문구 통일 — 05 안내 'Google은 지금 일�
   const g = read('src/components/GuestSaveSheet.tsx');
   ok(g.includes("'Google은 지금 일정 그대로 이어져요 · 카카오는 새 계정이에요 — 백업 파일로 옮겨요'"), '05 로그인 안내 문구가 다르다');
   ok(g.includes("'Google keeps this plan as it is · Kakao starts a new account — a backup file moves it'"), '05 EN 안내 문구가 다르다');
-  ok(!g.includes('Google은 지금 일정 그대로 이어져요'), '옛 모순 문구가 남아 있다');
+  ok(!code('src/components/GuestSaveSheet.tsx').includes('로그인해도 이 일정은 계정으로 안 넘어가요'), '옛 모순 문구가 남아 있다');
   ok(!g.includes('Signing in does not move this plan'), '옛 EN 모순 문구가 남아 있다');
   ok(g.includes('data-testid="guest-sheet-login-note"'), '로그인 안내 testid 가 없다');
   /* 실제 동작 근거가 코드에 남아 있어야 한다 — linkGoogle → db.linkGoogle → linkIdentity */
@@ -63,7 +63,7 @@ check('② 카카오 버튼 시각 경합 완화 — 05·06a 모두 흰 바탕·
   ok(g.includes("aria-label={tr('카카오로 로그인 — 새 계정으로 시작해요', 'Sign in with Kakao — starts a new account')}"), '05 카카오 aria 가 다르다');
   /* Google: 백업 전에도 브랜드 테두리·진한 글자(일정을 그대로 이어 가는 길) · 44px → 확인 뒤 48px */
   ok(g.includes("'flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-box bg-white px-2 py-2.5 text-[13px] font-bold text-ink ring-1 ring-brand-200 active:bg-[#F7F8FA] disabled:opacity-60'") && g.includes("'flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-box bg-white px-2 py-2.5 text-[13px] font-bold text-ink ring-1 ring-brand-200 active:bg-[#F7F8FA] disabled:opacity-60'"), '05 Google 버튼 클래스(48/44 · ring-brand-200)가 다르다');
-  ok(g.includes("aria-label={tr('Google로 로그인 — 지금 일정 그대로 이어져요', 'Sign in with Google — keeps this plan as it is')}"), '05 Google aria 가 다르다');
+  ok(g.includes("aria-label={tr('Google로 로그인 — 백업 없이 1탭, 지금 일정 그대로 이어져요', 'Sign in with Google — one tap, no backup, keeps this plan as it is')}"), '05 Google aria 가 다르다');
   const st = read('src/components/SettingsScreen.tsx');
   ok(!/rounded-xl bg-\[#FEE500\] px-2 text-\[13px\] font-bold text-\[#191919\] active:scale/.test(st), '06a 카카오 풀와이드 노란 채움이 남아 있다');
   ok(st.includes('className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60"'), '06a 카카오 보조 버튼 클래스가 다르다');
@@ -113,14 +113,14 @@ check("⑤ 준비물 날씨 추천 정직성 — basis 'now'(예보 범위 밖 �
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.185 (v23.185) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.186 (v23.186) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.185' && pkg.version === '0.8.185', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.186' && pkg.version === '0.8.186', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23185:unit'] === 'string', 'verify:v23185:unit 미등록');
   ok(typeof scripts['verify:v23185'] === 'string', 'verify:v23185 미등록');
@@ -131,5 +131,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.185 (v23.185) · 검사 3종 등록 �
 
 console.log('');
 const passed = results.filter((r) => r.ok).length;
-console.log(`==== v23.185 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
+console.log(`==== v23.186 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
 if (passed !== results.length) process.exit(1);

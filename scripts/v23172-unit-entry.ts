@@ -1,5 +1,5 @@
 /**
- * v23.185 단위 검증 — 디자인·UI 개편 40탄 (무료·웹 범위 · 정기 회차).
+ * v23.186 단위 검증 — 디자인·UI 개편 40탄 (무료·웹 범위 · 정기 회차).
  *   ① 06a 구분선 줄바꿈 — '카카오는 새 계정이에요'를 nowrap 한 조각으로(390 어색한 '새 / 계정이에요' 해소 · 읽히는 문장 동일)
  *      + 펼침 배너 버튼 '2 로그인(Google 유지 · 카카오 새 계정)'으로 구분선과 정합.
  *   ② 05h 슬림 띠 — 예보 범위 밖에서도 '현재' 표기(12px · compactWeatherNow) + 밤(현지 is_day=0) 아이콘 전환
@@ -8,7 +8,7 @@
  *      + 공정 사용 고지(pro-fair-use) + 이용약관·개인정보·고객센터 직링크(pro-legal-links · LegalModal)
  *      + 펼친 뒤 '아래로 더 내려가요 ▾'(pro-scroll-more).
  *   ④ 목적지 접두어 정규화 — planDestinationLabel('일본 오사카') → '오사카' (KO) · EN 은 'Osaka, Japan' 그대로.
- *   ⑤ 버전 0.8.185 (v23.185) · SW moaplan-v23.185 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑤ 버전 0.8.186 (v23.186) · SW moaplan-v23.186 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23172:unit
  */
@@ -87,7 +87,7 @@ check("③ 05b — 계속 무료에 투표·준비물 · 공정 사용 고지 ·
   ok(pm.includes("import { LegalModal } from './LegalModal'") && pm.includes('<LegalModal open={legalDoc !== null} docId={legalDoc ?? \'terms\'} onClose={() => setLegalDoc(null)} />'), '05b LegalModal 연결이 없다');
   ok(pm.includes('data-testid="pro-scroll-more"') && pm.includes("tr('아래로 더 내려가요', 'More below')"), "'아래로 더 내려가요' 단서가 없다");
   ok(pm.includes('{hasMoreBelow && hintJumped && ('), 'pro-scroll-more 노출 조건이 다르다');
-  /* v23.185 교차리뷰 반영 — 약관 모달이 위에 있을 때 아래 05b 모달은 Esc·Tab 가둠을 멈춘다(포커스 가둠 충돌 방지). */
+  /* v23.186 교차리뷰 반영 — 약관 모달이 위에 있을 때 아래 05b 모달은 Esc·Tab 가둠을 멈춘다(포커스 가둠 충돌 방지). */
   ok(pm.includes('inactive={legalDoc !== null}') && code('src/components/ui/Modal.tsx').includes('if (!open || inactive) return;'), 'Modal inactive(중첩 모달 키 핸들러 잠금)가 없다');
   ok(pm.includes('data-testid="pro-terms-groups"') && (pm.match(/<li>/g) ?? []).length >= 12, '약관 12불릿이 깨졌다');
   return "무료 목록 6가지(투표·준비물) · 공정 사용 고지 · 직링크 3(약관·개인정보·고객센터) · 아래로 더 내려가요";
@@ -114,14 +114,14 @@ check("④ 목적지 접두어 정규화 — KO '일본 오사카' → '오사�
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.185 (v23.185) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.186 (v23.186) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.185' && pkg.version === '0.8.185', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.186' && pkg.version === '0.8.186', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23172:unit'] === 'string', 'verify:v23172:unit 미등록');
   ok(typeof scripts['verify:v23172'] === 'string', 'verify:v23172 미등록');
@@ -131,5 +131,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.185 (v23.185) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.185 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.186 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

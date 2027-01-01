@@ -53,7 +53,7 @@ check("① 05h 상단 토글 여백 정리 — 회색 점 제거 · 좌우 px-1.
   const lblAt = ps.indexOf('title={tr(\'여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요\'');
   ok(lblAt > 0, '여행 모드 라벨이 없다');
   const lbl = ps.slice(lblAt - 900, lblAt + 1400);
-  ok(/items-center gap-0\.5 whitespace-nowrap rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\]/.test(lbl), '여행 토글 간격·여백(gap-1 · pl-1 pr-1 · rounded-[11px])이 아니다(v23.185 04)');
+  ok(/items-center gap-0\.5 whitespace-nowrap rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\]/.test(lbl), '여행 토글 간격·여백(gap-1 · pl-1 pr-1 · rounded-[11px])이 아니다(v23.186 04)');
   ok(/data-testid="plan-travel-icon"/.test(lbl) && /<Switch checked=\{plan\.travel_mode\}/.test(lbl), '비행기 아이콘·스위치가 없다');
   const destAt = ps.indexOf('data-plan-destination={plan.destination}');
   ok(/justify-between gap-0 px-0"/.test(ps.slice(destAt - 120, destAt + 40)), '목적지 줄 좌우 여백(gap-0.5 px-0.5)이 아니다(v23.126 ⑤)');
@@ -66,7 +66,7 @@ check("② 05-paywall CTA 아래 고지 통합(v23.126 ②) — 녹색 pro-cta-n
   ok(!pro.includes('pro-cta-nopay'), '옛 녹색 줄 pro-cta-nopay 가 남아 있다');
   ok(!pro.includes("'실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '옛 중복 문구가 남아 있다');
   ok(pro.includes('data-testid="pro-cta-note-row"'), 'pro-cta-note-row 가 없다');
-  ok(!pro.includes('data-testid="pro-cta-after"'), 'v23.185 ② — pro-cta-after 는 접힘 화면에서 걷었다(약관 불릿에 같은 사실)');
+  ok(!pro.includes('data-testid="pro-cta-after"'), 'v23.186 ② — pro-cta-after 는 접힘 화면에서 걷었다(약관 불릿에 같은 사실)');
   ok(pro.includes("'30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.'"), '약관의 30일 뒤 무료 복귀 불릿이 없다');
   const ctaAt = pro.indexOf('data-testid="pro-trial-start"');
   const rowAt = pro.indexOf('data-testid="pro-cta-note-row"');
@@ -150,11 +150,11 @@ check('⑥ 회귀 캡처 보강 3컷 등록 — 360 페이월 2열 카드 노출
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.185' && BUILD_TAG === 'v23.185', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.186' && BUILD_TAG === 'v23.186', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.185', pkg.version);
+  ok(pkg.version === '0.8.186', pkg.version);
   for (const name of ['verify:v23121:unit', 'verify:v23121', 'v23121-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

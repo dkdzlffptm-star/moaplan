@@ -982,16 +982,20 @@ export function SettingsScreen({
                     className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-[13px] font-bold text-ink ring-1 ring-brand-200 active:bg-[#F7F8FA] disabled:cursor-not-allowed disabled:opacity-60"
                     data-testid="me-backup-login"
                     data-step="2"
-                    aria-label={tr('2단계 — Google로 로그인해 계정으로 옮겨요', 'Step 2 — sign in with Google to move to an account')}
+                    data-google-1tap="1"
+                    aria-label={tr('Google로 로그인 — 백업 없이 1탭, 지금 일정 그대로 이어져요', 'Sign in with Google — one tap, no backup, keeps this plan as it is')}
                   >
-                    <span
-                      className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
-                      aria-hidden="true"
-                    >
-                      2
-                    </span>
+                    {/* v23.186 ② — Google 은 1→2→3 백업 순서 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
+                        번호 배지 '2' 대신 '1탭' 알약으로 바꿔 카카오(새 계정 · [2])와 흐름을 가른다. */}
                     <GoogleGIcon size={15} />
                     {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                    <span
+                      className="ml-0.5 flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1.5 text-[11px] font-black leading-none text-brand ring-1 ring-brand-200"
+                      data-testid="me-backup-google-1tap"
+                      aria-hidden="true"
+                    >
+                      {tr('1탭', '1 tap')}
+                    </span>
                   </button>
                   {/*
                    * v23.156 ① — Google·카카오 두 선택지를 대칭으로 정돈(디자인·UI 개편 24탄 · Gemini).
@@ -1018,7 +1022,7 @@ export function SettingsScreen({
                         </span>
                         <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
                       </p>
-                      {/* v23.185 ② — 05 게스트 저장 시트와 같은 위계: 노란 풀와이드 채움(#FEE500)을 빼고 흰 바탕·회색 테두리
+                      {/* v23.186 ② — 05 게스트 저장 시트와 같은 위계: 노란 풀와이드 채움(#FEE500)을 빼고 흰 바탕·회색 테두리
                           보조 버튼으로 낮춰 주 버튼(1 백업 파일 저장 · 파란 채움)과의 시각 경합을 없앤다.
                           카카오 노란색은 왼쪽 20px 심볼 칩에만 남긴다(Google 버튼의 4색 G 와 같은 자리). */}
                       <button

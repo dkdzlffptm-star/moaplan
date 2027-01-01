@@ -170,16 +170,19 @@ check('⑨ 무료 한도 숫자 공개 — 홈 AI 배지·영수증 버튼·한�
 });
 
 /* ⑩ */
-check('⑩ 정산 빈 상태에 예시가 있다 — DB 시드 없이 화면 안내만', () => {
+check('⑩ 정산 빈 상태에 예시가 있다 — DB 시드 없이 화면 안내만 (v23.186: 예시 하나 66,000원 · 정적 45,000원 카드·중복 CTA 제거)', () => {
   const st = strip('src/components/plan/SplitTab.tsx');
-  ok(/data-testid="split-empty-example"/.test(st), '빈 상태 예시 카드가 없다');
-  ok(/예시 · 3명이 저녁 45,000원/.test(st), '예시 숫자가 없다');
-  ok(/두 명이 15,000원씩/.test(st), '결과 모양(송금액)이 없다');
-  ok(/data-testid="split-empty-example-cta"/.test(st), '예시 옆 첫 지출 버튼이 없다');
+  ok(/data-testid="split-empty"/.test(st), '빈 상태 상자가 없다');
+  ok(/예시 · 3명이 66,000원/.test(st), '예시 숫자가 없다(v23.186 통일: 66,000원)');
+  ok(/amount: 45000/.test(st) && /amount: 12000/.test(st) && /amount: 9000/.test(st), '예시 3건(45,000 + 12,000 + 9,000 = 66,000) 구성이 아니다');
+  ok(/data-testid="split-demo-transfer"/.test(st) && /settleExpenses\(rows, people\)/.test(st), '예시 결과(송금 줄)·정산 함수가 없다');
+  ok(!/예시 · 3명이 저녁 45,000원/.test(st), '옛 45,000원 정적 예시가 남았다');
+  ok(!/split-empty-example-cta/.test(st) && !/split-empty-banner/.test(st), '첫 지출 CTA 중복(예시 옆 버튼·점선 배너)이 남았다');
+  ok(!/data-testid="split-empty-add"/.test(st), '빈 상태 별도 첫 지출 버튼이 남았다(하단 고정 바 하나로 통일)');
   /* 시드 금지 — 빈 상태에서 지출을 만들어 넣는 코드가 없어야 한다(요청: DB 시드 없이 UI 안내). */
   const around = st.slice(Math.max(0, st.indexOf('split-empty') - 1200), st.indexOf('split-empty') + 2400);
   ok(!/db\.(addExpense|createExpense|seed)/.test(around), '빈 상태에서 지출을 시드하고 있다');
-  return '예시 3명·45,000원 → 15,000원씩 · 시드 없음';
+  return '예시 3명·66,000원 → 1인당 22,000원 · 시드 없음';
 });
 
 /* ⑪ */

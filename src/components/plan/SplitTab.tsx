@@ -108,6 +108,19 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   /* 예시를 켠 자리(버튼)보다 패널이 아래에 생겨 화면 밖으로 나가던 문제 — **처음 켜질 때만** 가운데로 당긴다.
      결제 방식(한 명/각자)을 바꿀 때마다 화면이 튀지 않게 이전 상태를 기억한다. */
   const demoWasOpen = useRef(false);
+  /**
+   * v23.186 ① — 빈 정산 화면에서는 예시 계산을 **처음부터 펼쳐** 둔다(정적 예시 45,000원 카드와
+   * 66,000원 체험 박스가 나란히 있던 이중 예시를 하나로 합친 것). 자동으로 켜질 때는 화면을
+   * 끌어내리지 않고(demoWasOpen=true 를 먼저 세워 스크롤 이펙트를 건너뛴다), '예시 지우기'로 접은
+   * 뒤에는 다시 자동으로 열지 않는다.
+   */
+  const demoAutoRef = useRef(false);
+  useEffect(() => {
+    if (loading || expenses.length > 0 || demoAutoRef.current) return;
+    demoAutoRef.current = true;
+    demoWasOpen.current = true;
+    setDemoMode((m) => (m === 'none' ? 'treasurer' : m));
+  }, [loading, expenses.length]);
   useEffect(() => {
     if (demoMode !== 'none' && !demoWasOpen.current) {
       document.querySelector('[data-testid="split-demo"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -240,6 +253,8 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
     );
   };
   const budget = Number(plan.budget_krw) || 0;
+  /** v23.186 ① — 빈 정산 화면(지출 0건) 분기 — 0원 카드·첫 지출 CTA·홍보·예시를 한 벌로 정리한다. */
+  const isEmpty = !loading && expenses.length === 0;
   const usedPct = budget > 0 ? Math.min(100, Math.round((settlement.total / budget) * 100)) : 0;
   const over = budget > 0 && settlement.total > budget;
   const catTotals = useMemo(() => {
@@ -316,8 +331,71 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
     }
   };
 
+  /**
+   * v23.186 ① — 참여자 칩 줄. 빈 상태에서는 '함께 쓴 돈' 카드 안에, 지출이 있으면 종전처럼
+   * 정산 카드 맨 아래에 같은 모양으로 놓는다(참여자 추가 진입은 빈 상태에서도 한 곳).
+   */
+  const memberRow = (
+    <>
+      {/* 칩 줄 — 4명까지는 `+ 추가` 까지 한 줄에 들어가고, 5명부터는 다음 줄에 칩과 함께 흐른다.
+          (v23.39: 연필 아이콘을 빼 폭을 줄였다. 4명일 때 `추가` 만 홀로 다음 줄로 밀리던 배치) */}
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#F2F4F6] pt-3" data-testid="split-member-row">
+        <Users size={13} className="shrink-0 text-ink-mute" />
+        {(isGroup ? members.slice(0, 6) : members).map((m, idx) => (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => {
+              setMemberEdit(m);
+              setMemberName(m.name);
+              setMemberConfirmRemove(false);
+            }}
+            className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[12px] font-medium text-ink-soft active:bg-[#E9EDF2]"
+            aria-label={tr(`${nm(m)} 참여자 수정`, `Edit ${nm(m)}`)}
+            data-testid="split-member-chip"
+          >
+            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: avatarColor(idx) }} />
+            {nm(m)}
+            {m.is_me && m.name !== '나' && !isAutoGuestName(m.name) && (
+              <span className="text-[12px] font-bold text-brand">{tr('나', 'me')}</span>
+            )}
+          </button>
+        ))}
+        {isGroup && members.length > 6 && (
+          <span className="rounded-full bg-[#F2F4F6] px-2 py-1 text-[12px] font-bold text-ink-soft">
+            {tr('외 {n}명', '+{n}', { n: members.length - 6 })}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => setMemberOpen(true)}
+          className="inline-flex min-h-[32px] shrink-0 items-center gap-0.5 rounded-full border border-dashed border-[#D5DCE4] px-2 py-1 text-[12px] font-semibold text-ink-mute"
+          data-testid="split-member-add"
+        >
+          <UserPlus size={11} /> {tr('추가', 'Add')}
+        </button>
+      </div>
+      {members.some((m) => isAutoGuestName(m.name) && !m.is_me) && (
+        <p className="mt-1.5 text-[12px] leading-relaxed text-ink-faint" data-testid="split-unnamed-hint">
+          {tr(
+            '이름을 정하지 않은 동행은 \'이름 미정\'으로 보여요. 이름을 눌러 바꾸면 정산·지출 기록에 함께 반영돼요.',
+            'People who haven\'t set a name show as “Unnamed” — tap a name to change it everywhere.',
+          )}
+        </p>
+      )}
+    </>
+  );
+
   return (
     <div className="space-y-3 pb-2">
+      {/*
+       * v23.186 ① — N빵 정산 빈 상태 대청소(3자 공통 1순위).
+       *   · 0원 카드 2개(지출 현황 · 함께 쓴 돈) → 빈 상태에서는 '함께 쓴 돈' 카드 하나만('예산 설정'·'내 계좌'는 그 카드 머리로)
+       *   · '지출 추가' 진입 3곳(점선 배너 '첫 지출' · 예시 옆 CTA · 하단 고정 바) → 하단 고정 바 '지출 추가' 하나
+       *   · 홍보·견본 3곳 → 빈 상태에서는 '정산 리포트 견본 보기' 한 줄
+       *   · 예시 45,000원 카드 ↔ 66,000원 체험 박스 혼재 → 66,000원 체험 박스 하나(항상 펼침)
+       */}
+      {!isEmpty && (
       <div className="card p-4">
         <div className="mb-1.5 flex items-center justify-between">
           <span className="text-[12px] font-extrabold text-ink">
@@ -372,61 +450,69 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         )}
         {over && <p className="mt-2 text-[12px] font-semibold text-[#B92F2F]">{tr('예산을 {v} 초과했어요.', 'Over budget by {v}.', { v: won(settlement.total - budget) })}</p>}
       </div>
-
-      {/* 지출 0건: 아래로 한참 내려야 '지출 추가'를 만날 수 있던 문제 — 예산 카드 바로 밑에 첫 지출 버튼을 둔다. */}
-      {!loading && expenses.length === 0 && (
-        <div
-          className="flex items-center gap-2.5 rounded-2xl border border-dashed border-[#DCE9FF] bg-[#F4F9FF] px-3.5 py-3"
-          data-testid="split-empty-banner"
-        >
-          <span className="text-[18px]">🧾</span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[12.5px] font-bold text-ink">{tr('아직 지출이 없어요', 'No expenses yet')}</p>
-            <p className="mt-0.5 text-[12px] leading-snug text-ink-mute">
-              {tr('첫 지출만 넣으면 1인당·송금액을 바로 계산해요.', 'Add one expense and we split it instantly.')}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (members.length === 0) {
-                toast.show(tr('먼저 참여자를 추가해 주세요.', 'Add a member first.'));
-                setMemberOpen(true);
-                return;
-              }
-              setAddOpen(true);
-            }}
-            className="shrink-0 rounded-xl bg-brand px-3 py-2.5 text-[12px] font-bold text-white"
-            data-testid="split-empty-add"
-          >
-            <Plus size={12} className="mr-0.5 inline" /> {tr('첫 지출', 'First one')}
-          </button>
-        </div>
       )}
 
       <div className="card overflow-hidden">
         <div className="p-4">
-          <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-mute">
-            <Wallet size={13} className="text-brand" /> {tr('함께 쓴 돈', 'Spent together')}
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-mute">
+              <Wallet size={13} className="text-brand" /> {tr('함께 쓴 돈', 'Spent together')}
+            </span>
+            {isEmpty && (
+              <span className="flex items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBudgetInput(String(budget || 0));
+                    setBudgetOpen(true);
+                  }}
+                  className="-my-1 inline-flex min-h-[32px] items-center px-1.5 py-1.5 text-[12px] font-bold text-brand"
+                  data-testid="split-budget-edit"
+                >
+                  {budget > 0 ? tr('예산 수정', 'Edit budget') : tr('예산 설정', 'Set budget')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountInput(account);
+                    setAccountOpen(true);
+                  }}
+                  className="-my-1 inline-flex min-h-[32px] items-center gap-0.5 px-1.5 py-1.5 text-[12px] font-semibold text-ink-soft"
+                  data-testid="split-account-edit"
+                >
+                  <CreditCard size={12} aria-hidden="true" /> {account ? tr('계좌 저장됨', 'Account saved') : tr('내 계좌', 'My account')}
+                </button>
+              </span>
+            )}
           </div>
           <p className="tnum mt-0.5 text-t1 text-ink">{won(settlement.total)}</p>
-          <div className="mt-1 flex items-center gap-2 text-[12px] text-ink-mute">
-            <span>{tr('{n}명', '{n} people', { n: members.length })}</span>
-            <span className="h-1 w-1 rounded-full bg-strongline" />
-            <span>{tr('1인당 약 {v}', 'About {v} each', { v: won(settlement.per_person) })}</span>
-            <span className="h-1 w-1 rounded-full bg-strongline" />
-            <span>{tr('지출 {n}건', '{n} expenses', { n: expenses.length })}</span>
-          </div>
-          {settlement.total > 0 && members.length > 1 && (
-            <p className="mt-1.5 text-[12px] leading-snug text-ink-soft" data-testid="split-rounding-note">
-              {tr(
-                '1인당은 원 단위로 반올림한 평균이에요 · 송금액과 1~2원, 차등·외화는 조금 더 다를 수 있어요.',
-                'Per-person is the average rounded to the won — transfers can differ by ₩1–2, a little more with custom shares or foreign currency.',
-              )}
+          {isEmpty ? (
+            <p className="mt-1 text-[12.5px] leading-snug text-ink-soft" data-testid="split-empty-hint">
+              {tr('아직 지출이 없어요 — 첫 지출만 넣으면 1인당·송금액을 바로 계산해요.', 'No expenses yet — add one and we split it instantly.')}
             </p>
+          ) : (
+            <>
+              <div className="mt-1 flex items-center gap-2 text-[12px] text-ink-mute">
+                <span>{tr('{n}명', '{n} people', { n: members.length })}</span>
+                <span className="h-1 w-1 rounded-full bg-strongline" />
+                <span>{tr('1인당 약 {v}', 'About {v} each', { v: won(settlement.per_person) })}</span>
+                <span className="h-1 w-1 rounded-full bg-strongline" />
+                <span>{tr('지출 {n}건', '{n} expenses', { n: expenses.length })}</span>
+              </div>
+              {settlement.total > 0 && members.length > 1 && (
+                <p className="mt-1.5 text-[12px] leading-snug text-ink-soft" data-testid="split-rounding-note">
+                  {tr(
+                    '1인당은 원 단위로 반올림한 평균이에요 · 송금액과 1~2원, 차등·외화는 조금 더 다를 수 있어요.',
+                    'Per-person is the average rounded to the won — transfers can differ by ₩1–2, a little more with custom shares or foreign currency.',
+                  )}
+                </p>
+              )}
+            </>
           )}
+          {isEmpty && memberRow}
         </div>
 
+        {!isEmpty && (
         <div className="p-4">
           {isGroup && (
             <div className="mb-3 rounded-2xl border border-[#E9EDF2] bg-[#FBFCFD] p-3" data-testid="split-group-summary">
@@ -607,55 +693,13 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             </div>
           )}
 
-          {/* 칩 줄 — 4명까지는 `+ 추가` 까지 한 줄에 들어가고, 5명부터는 다음 줄에 칩과 함께 흐른다.
-              (v23.39: 연필 아이콘을 빼 폭을 줄였다. 4명일 때 `추가` 만 홀로 다음 줄로 밀리던 배치) */}
-          <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#F2F4F6] pt-3" data-testid="split-member-row">
-            <Users size={13} className="shrink-0 text-ink-mute" />
-            {(isGroup ? members.slice(0, 6) : members).map((m, idx) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => {
-                  setMemberEdit(m);
-                  setMemberName(m.name);
-                  setMemberConfirmRemove(false);
-                }}
-                className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[12px] font-medium text-ink-soft active:bg-[#E9EDF2]"
-                aria-label={tr(`${nm(m)} 참여자 수정`, `Edit ${nm(m)}`)}
-                data-testid="split-member-chip"
-              >
-                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: avatarColor(idx) }} />
-                {nm(m)}
-                {m.is_me && m.name !== '나' && !isAutoGuestName(m.name) && (
-                  <span className="text-[12px] font-bold text-brand">{tr('나', 'me')}</span>
-                )}
-              </button>
-            ))}
-            {isGroup && members.length > 6 && (
-              <span className="rounded-full bg-[#F2F4F6] px-2 py-1 text-[12px] font-bold text-ink-soft">
-                {tr('외 {n}명', '+{n}', { n: members.length - 6 })}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => setMemberOpen(true)}
-              className="inline-flex min-h-[32px] shrink-0 items-center gap-0.5 rounded-full border border-dashed border-[#D5DCE4] px-2 py-1 text-[12px] font-semibold text-ink-mute"
-              data-testid="split-member-add"
-            >
-              <UserPlus size={11} /> {tr('추가', 'Add')}
-            </button>
-          </div>
-          {members.some((m) => isAutoGuestName(m.name) && !m.is_me) && (
-            <p className="mt-1.5 text-[12px] leading-relaxed text-ink-faint" data-testid="split-unnamed-hint">
-              {tr(
-                '이름을 정하지 않은 동행은 \'이름 미정\'으로 보여요. 이름을 눌러 바꾸면 정산·지출 기록에 함께 반영돼요.',
-                'People who haven\'t set a name show as “Unnamed” — tap a name to change it everywhere.',
-              )}
-            </p>
-          )}
+          {memberRow}
         </div>
+        )}
       </div>
 
+      {!isEmpty && (
+        <>
       {/* 팀 패스 훅 — 총무가 단톡방에 올릴 다통화 정산 리포트(무료는 전체 미리보기) */}
       <button
         type="button"
@@ -745,62 +789,35 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
           </p>
         )}
       </div>
+        </>
+      )}
 
       <div className="space-y-1.5">
         {loading && <div className="h-16 animate-pulse rounded-2xl bg-white" />}
         {!loading && expenses.length === 0 && (
-          <div className="empty-art py-6" data-testid="split-empty">
-            <span className="empty-art-icon">
-              <Receipt size={24} />
-            </span>
-            <p className="text-[13px] font-semibold text-ink-soft">{tr('숙소·식비·티켓을 기록해 보세요', 'Log stays, meals and tickets')}</p>
-            <p className="mt-0.5 text-[12px] text-ink-mute">{tr('참여자별로 나눠서 정확하게 계산해 드려요.', 'We split it per person.')}</p>
+          <div className="card p-3.5" data-testid="split-empty">
             {/*
-             * v23.49 ④ — 비어 있는 정산 탭이 "무엇을 넣으면 무엇이 나오는지"를 보여 주지 않아(Claude·Gemini)
-             * 첫 지출을 넣기 전에 결과 모양을 알 수 없었다. DB 시드 없이 **화면 안 예시**로만 보여 준다.
+             * v23.186 ① — 예시를 하나로: 정적 '3명이 저녁 45,000원'(→ 15,000원씩) 카드와
+             * 66,000원 체험 박스(저녁 45,000 + 택시 12,000 + 카페 9,000 → 1인당 22,000원)가
+             * 나란히 있어 숫자가 어긋났다. 남는 예시는 체험 박스 하나 — 빈 화면에서 처음부터 펼친다.
+             * 로컬 상태 계산만 하고 저장하지 않는다(DB 쓰기 0).
              */}
-            <div
-              className="mt-2.5 w-full rounded-xl border border-dashed border-[#DDE3EA] bg-white/70 px-3 py-2 text-left"
-              data-testid="split-empty-example"
-            >
-              <p className="text-[12px] font-extrabold tracking-wide text-ink-soft">{tr('예시 · 3명이 저녁 45,000원', 'Example · dinner ₩45,000 for 3')}</p>
-              <p className="mt-1 text-[12px] leading-snug text-ink-mute">{tr('총무가 먼저 냈다면 → 두 명이 15,000원씩 보내면 끝', 'Treasurer paid → the other two send ₩15,000 each')}</p>
-              <p className="mt-0.5 text-[12px] leading-snug text-ink-mute">{tr('한 명이 더 냈다면 → 적게 낸 사람 몫만 채워서 계산', 'Someone paid more → only the gap is settled')}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (members.length === 0) {
-                  toast.show(tr('먼저 참여자를 추가해 주세요.', 'Add a member first.'));
-                  setMemberOpen(true);
-                  return;
-                }
-                setAddOpen(true);
-              }}
-              className="btn-ghost mt-2.5 px-4"
-              data-testid="split-empty-example-cta"
-            >
-              <Plus size={13} /> {tr('예시처럼 첫 지출 넣기', 'Add your first expense')}
-            </button>
-            {/* v23.50 ④ — 정적 예시 옆에 **눌러 보는 예시**. 로컬 상태로만 계산하고 저장하지 않는다. */}
             {demoMode === 'none' ? (
               <button
                 type="button"
                 onClick={() => setDemoMode('treasurer')}
-                className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-[12px] font-bold text-brand-700"
+                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-[12.5px] font-bold text-brand-700"
                 data-testid="split-demo-start"
               >
-                <Users size={12} /> {tr('예시로 채워보기', 'Try a sample split')}
+                <Users size={13} /> {tr('예시로 1초 계산해 보기', 'Try a sample split')}
               </button>
             ) : (
               demo && (
-                <div
-                  className="mt-2.5 w-full rounded-xl border border-[#DCE9FF] bg-[#F7FBFF] p-2.5 text-left"
-                  data-testid="split-demo"
-                  data-demo-mode={demoMode}
-                >
+                <div data-testid="split-demo" data-demo-mode={demoMode}>
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[12px] font-extrabold text-brand-700">{tr('예시로 계산해 보기', 'Sample calculation')}</p>
+                    <p className="text-[12px] font-extrabold text-brand-700">
+                      {tr('예시 · 3명이 66,000원', 'Example · ₩66,000 for 3')}
+                    </p>
                     <span
                       className="shrink-0 rounded-full bg-white px-1.5 py-0.5 text-[12px] font-bold text-ink-mute ring-1 ring-[#E5E8EB]"
                       data-testid="split-demo-badge"
@@ -808,7 +825,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                       {tr('저장 안 됨', 'Not saved')}
                     </span>
                   </div>
-                  <div className="mt-1.5 flex gap-0.5 rounded-lg bg-white p-0.5 ring-1 ring-[#E5E8EB]" role="tablist" aria-label={tr('결제 방식', 'Who paid')}>
+                  <div className="mt-1.5 flex gap-0.5 rounded-lg bg-[#F7F8FA] p-0.5 ring-1 ring-[#E5E8EB]" role="tablist" aria-label={tr('결제 방식', 'Who paid')}>
                     <button
                       type="button"
                       role="tab"
@@ -840,7 +857,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-1.5 rounded-lg bg-white px-2 py-1.5" data-testid="split-demo-result">
+                  <div className="mt-1.5 rounded-lg bg-[#F7F8FA] px-2 py-1.5" data-testid="split-demo-result">
                     <p className="text-[12px] font-bold text-ink">
                       {tr('총 {v}', 'Total {v}', { v: won(demo.result.total) })}
                       <span className="mx-1 text-[12px] text-ink-faint">·</span>
@@ -925,6 +942,18 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
           );
         })}
       </div>
+
+      {isEmpty && (
+        <button
+          type="button"
+          onClick={() => setSampleOpen(true)}
+          className="flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl bg-white px-3 py-2 text-[12px] font-bold text-ink-soft ring-1 ring-[#E7EBF0] active:bg-[#F7F8FA]"
+          data-testid="report-sample-preview"
+          data-empty-link="1"
+        >
+          <FileSpreadsheet size={13} className="text-brand" aria-hidden="true" /> {tr('정산 리포트 견본 보기', 'See a sample report')} ›
+        </button>
+      )}
 
       {/* 목록 **뒤**에 둔다. 앞에 두면 sticky 는 자연 위치보다 위로만 붙으므로, 스크롤 끝에서
           버튼이 목록 한가운데로 떠올라 목록을 갈라 놓았다(실측: 스크롤 끝에서 화면 y=264). */}
