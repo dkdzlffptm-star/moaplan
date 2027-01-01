@@ -109,7 +109,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
      결제 방식(한 명/각자)을 바꿀 때마다 화면이 튀지 않게 이전 상태를 기억한다. */
   const demoWasOpen = useRef(false);
   /**
-   * v23.186 ① — 빈 정산 화면에서는 예시 계산을 **처음부터 펼쳐** 둔다(정적 예시 45,000원 카드와
+   * v23.187 ① — 빈 정산 화면에서는 예시 계산을 **처음부터 펼쳐** 둔다(정적 예시 45,000원 카드와
    * 66,000원 체험 박스가 나란히 있던 이중 예시를 하나로 합친 것). 자동으로 켜질 때는 화면을
    * 끌어내리지 않고(demoWasOpen=true 를 먼저 세워 스크롤 이펙트를 건너뛴다), '예시 지우기'로 접은
    * 뒤에는 다시 자동으로 열지 않는다.
@@ -253,7 +253,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
     );
   };
   const budget = Number(plan.budget_krw) || 0;
-  /** v23.186 ① — 빈 정산 화면(지출 0건) 분기 — 0원 카드·첫 지출 CTA·홍보·예시를 한 벌로 정리한다. */
+  /** v23.187 ① — 빈 정산 화면(지출 0건) 분기 — 0원 카드·첫 지출 CTA·홍보·예시를 한 벌로 정리한다. */
   const isEmpty = !loading && expenses.length === 0;
   const usedPct = budget > 0 ? Math.min(100, Math.round((settlement.total / budget) * 100)) : 0;
   const over = budget > 0 && settlement.total > budget;
@@ -332,7 +332,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   };
 
   /**
-   * v23.186 ① — 참여자 칩 줄. 빈 상태에서는 '함께 쓴 돈' 카드 안에, 지출이 있으면 종전처럼
+   * v23.187 ① — 참여자 칩 줄. 빈 상태에서는 '함께 쓴 돈' 카드 안에, 지출이 있으면 종전처럼
    * 정산 카드 맨 아래에 같은 모양으로 놓는다(참여자 추가 진입은 빈 상태에서도 한 곳).
    */
   const memberRow = (
@@ -389,7 +389,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   return (
     <div className="space-y-3 pb-2">
       {/*
-       * v23.186 ① — N빵 정산 빈 상태 대청소(3자 공통 1순위).
+       * v23.187 ① — N빵 정산 빈 상태 대청소(3자 공통 1순위).
        *   · 0원 카드 2개(지출 현황 · 함께 쓴 돈) → 빈 상태에서는 '함께 쓴 돈' 카드 하나만('예산 설정'·'내 계좌'는 그 카드 머리로)
        *   · '지출 추가' 진입 3곳(점선 배너 '첫 지출' · 예시 옆 CTA · 하단 고정 바) → 하단 고정 바 '지출 추가' 하나
        *   · 홍보·견본 3곳 → 빈 상태에서는 '정산 리포트 견본 보기' 한 줄
@@ -797,7 +797,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         {!loading && expenses.length === 0 && (
           <div className="card p-3.5" data-testid="split-empty">
             {/*
-             * v23.186 ① — 예시를 하나로: 정적 '3명이 저녁 45,000원'(→ 15,000원씩) 카드와
+             * v23.187 ① — 예시를 하나로: 정적 '3명이 저녁 45,000원'(→ 15,000원씩) 카드와
              * 66,000원 체험 박스(저녁 45,000 + 택시 12,000 + 카페 9,000 → 1인당 22,000원)가
              * 나란히 있어 숫자가 어긋났다. 남는 예시는 체험 박스 하나 — 빈 화면에서 처음부터 펼친다.
              * 로컬 상태 계산만 하고 저장하지 않는다(DB 쓰기 0).

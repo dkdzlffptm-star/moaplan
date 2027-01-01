@@ -3,7 +3,7 @@ import { mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-/* v23.186 — RAW 입력: v23183-live/raw(라이브) + 데모 보조 4장(밤 '흐림' 390 · 낮 '흐림' 390 · '강한 비' 360 · 12곳 390) → 합 20장 대표 1x. */
+/* v23.187 — RAW 입력: v23183-live/raw(라이브) + 데모 보조 4장(밤 '흐림' 390 · 낮 '흐림' 390 · '강한 비' 360 · 12곳 390) → 합 20장 대표 1x. */
 const RAW = path.join(ROOT, 'qa-results/v23183-live/raw');
 const ONE = path.join(ROOT, 'qa-results/v23183-live-1x');
 const JPG = path.join(ROOT, 'qa-results/v23183-live-1x-jpg');

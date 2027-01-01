@@ -1,5 +1,5 @@
 /**
- * v23.186 작업 확인용 프로브(데모 빌드 · 임시) — 변경 ①~④ 실측 + 캡처.
+ * v23.187 작업 확인용 프로브(데모 빌드 · 임시) — 변경 ①~④ 실측 + 캡처.
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';

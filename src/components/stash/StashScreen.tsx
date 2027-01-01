@@ -63,6 +63,8 @@ export function StashScreen({
   const [region, setRegion] = useState('전체');
   const [selected, setSelected] = useState<string[]>([]);
   const [addOpen, setAddOpen] = useState(false);
+  /** v23.187 ① — 빈 보관함의 '여러 곳 한 번에 붙여넣어 담기'로 열면 StashAddSheet 의 목록 붙여넣기 칸을 펼친 채로 연다. */
+  const [batchStart, setBatchStart] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [showBoardMap, setShowBoardMap] = useState(true);
   const [boardOpen, setBoardOpen] = useState(false);
@@ -470,7 +472,7 @@ export function StashScreen({
           </button>
           <button
             type="button"
-            onClick={() => setAddOpen(true)}
+            onClick={() => { setBatchStart(false); setAddOpen(true); }}
             className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
             data-testid="stash-add-open"
           >
@@ -713,6 +715,36 @@ export function StashScreen({
                 {tr('전체 장소 보기', 'View all places')}
               </button>
             )}
+            {/* v23.187 ① — 공동보관함 콜드스타트: 빈 화면에서 바로 다음 행동 둘(목록 붙여넣어 한 번에 담기 · 친구와 함께 담기 초대). */}
+            {region === '전체' && (
+              <div className="mt-3 flex flex-col gap-1.5" data-testid="stash-empty-actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBatchStart(true);
+                    setAddOpen(true);
+                  }}
+                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[12px] font-bold text-white shadow-[0_2px_8px_rgba(49,134,255,0.20)] active:bg-brand-600"
+                  data-testid="stash-empty-batch"
+                >
+                  <Plus size={12} /> {tr('여러 곳 한 번에 붙여넣어 담기', 'Paste a list — add many at once')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (activeBoard) openInvite(activeBoard);
+                    else setBoardOpen(true);
+                  }}
+                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-white px-3 py-2 text-[12px] font-bold text-brand active:bg-brand-50"
+                  data-testid="stash-empty-invite"
+                >
+                  <UserPlus size={12} />{' '}
+                  {activeBoard
+                    ? tr('친구와 함께 담기 — 초대 링크 보내기', 'Collect together — send an invite link')
+                    : tr('친구와 함께 담기 — 공동 보드 만들기', 'Collect together — create a shared board')}
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -858,7 +890,8 @@ export function StashScreen({
 
       <StashAddSheet
         open={addOpen}
-        onClose={() => setAddOpen(false)}
+        onClose={() => { setAddOpen(false); setBatchStart(false); }}
+        startBatch={batchStart}
         boardId={activeBoard?.id ?? ''}
         ensureBoardId={ensureBoardId}
         existing={boardStashes}

@@ -33,7 +33,7 @@ import { existsSync } from 'node:fs';
 
 const ROOT = process.cwd();
 const PORT = Number(process.env.DIRECTIONS_PORT ?? 4176);
-/* v23.186 — 환경에 따라 외부 지도 사이트(특히 map.naver.com)가 응답하지 않을 때 시간 예산을 줄일 수 있게 열어 둔다(기본 45000 그대로). */
+/* v23.187 — 환경에 따라 외부 지도 사이트(특히 map.naver.com)가 응답하지 않을 때 시간 예산을 줄일 수 있게 열어 둔다(기본 45000 그대로). */
 const EXTERNAL_GOTO_TIMEOUT = Number(process.env.DIRECTIONS_GOTO_TIMEOUT ?? 45000);
 const BASE = `http://127.0.0.1:${PORT}`;
 const OUT = path.join(ROOT, 'qa-results', 'directions');

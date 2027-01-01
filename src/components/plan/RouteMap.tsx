@@ -108,7 +108,7 @@ export function RouteMap({
   /** v23.177 ① — 선택한 핀의 타임라인 카드로 스크롤·하이라이트를 맡기는 콜백. */
   onShowCard?: (itemId: string) => void;
   /**
-   * v23.186 ④ — 공유 링크 랜딩(#/s/<slug>)처럼 **받은 사람**이 보는 지도에서는 내부 상태 배지
+   * v23.187 ④ — 공유 링크 랜딩(#/s/<slug>)처럼 **받은 사람**이 보는 지도에서는 내부 상태 배지
    * ('해외 일정 · 기본 지도로 보는 중' 등)를 띄우지 않는다. 지도 출처(Leaflet·OSM 표기)는 그대로다.
    */
   hideAutoNotice?: boolean;

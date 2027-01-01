@@ -1,11 +1,11 @@
 /**
- * v23.186 단위 검증 — 디자인·UI 개편 26탄 (무료·웹 범위).
+ * v23.187 단위 검증 — 디자인·UI 개편 26탄 (무료·웹 범위).
  *   ① 04b 홈 히어로 2줄 균형 제목(text-balance · line-clamp-2 · break-keep) + 실서버 게스트 하단 '백업 파일 저장' 링크 정리
  *   ② 홈 통계 예시 카운트 분리 — 내 일정만 세고, 예시만 있을 때 '예시 일정 N개' · 섞이면 '· 예시 N개'
  *   ③ 저장 위치 문구 전 화면 통일 — 06 저장소 줄 '이 기기에만 저장' (+ 토스트 사실 문장)
  *   ④ 05d 약관 12불릿 해요체 통일 · 아이폰 불릿 안드로이드 바로 뒤 · demo-01 '데모용'·demo-02 데모 게스트 줄
  *   ⑤ 06a↔시트 Google 버튼 외형 일치(ring-brand-200 · 2 배지 · G 15) · 05h '구간 길찾기'·Info 아이콘 · 05c 천 원 반올림 주석
- *   ⑥ 버전·서비스 워커 0.8.186 / v23.186 / moaplan-v23.186 · 검사 3종 등록 · 이전 회차 스크립트 유지
+ *   ⑥ 버전·서비스 워커 0.8.187 / v23.187 / moaplan-v23.187 · 검사 3종 등록 · 이전 회차 스크립트 유지
  *
  *   npm run verify:v23158:unit
  */
@@ -51,8 +51,8 @@ check("② 홈 통계 예시 카운트 분리 — 내 일정만 세고 예시만
   ok(/tr\('예시 일정 \{n\}개', '\{n\} sample plans', \{ n: samplePlanCount \}\)/.test(hs), "예시만 있을 때 '예시 일정 N개' 문구가 없다");
   ok(/tr\(' · 예시 \{n\}개', ' · \{n\} sample', \{ n: samplePlanCount \}\)/.test(hs), "섞였을 때 '· 예시 N개' 문구가 없다");
   const i18n = read('src/lib/i18n.ts');
-  /* v23.186 ⑥ — 정의만 되고 쓰이지 않던 키 2개를 삭제(교차리뷰 확인 · 동작 영향 0). */
-  ok(!i18n.includes("'home.statsSampleOnly'") && !i18n.includes("'home.statsSampleSuffix'"), '미사용 i18n 키 2개가 남았다(v23.186 06)');
+  /* v23.187 ⑥ — 정의만 되고 쓰이지 않던 키 2개를 삭제(교차리뷰 확인 · 동작 영향 0). */
+  ok(!i18n.includes("'home.statsSampleOnly'") && !i18n.includes("'home.statsSampleSuffix'"), '미사용 i18n 키 2개가 남았다(v23.187 06)');
   return 'statsMode own|sample|empty · own 은 다가오는/전체 내 일정만 · sample 은 예시 일정 N개 · own+samples 는 · 예시 N개';
 });
 
@@ -87,8 +87,8 @@ check("④ 05d 약관 12불릿 해요체 통일 · 아이폰 불릿 안드로이
   ok(!pro.includes("안드로이드: Google Play") && !pro.includes('자동 갱신 없음.'), '옛 명사형 종결 불릿이 남았다');
   ok(pro.includes("tr('데모용', 'demo only')") && /dataMode === 'demo' && \(\s*<span data-testid="pro-beta-note-demo">/.test(pro), "demo-01 데모 고지('데모용')가 없다");
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(ss.includes("tr('게스트 일정은 아래 순서대로 옮겨요', 'Guest plans — follow the numbered steps below')") && !ss.includes('여기서 복원 (로그인은 데모에서 꺼져 있어요)'), 'v23.186 카드 첫 줄(아래 순서대로)이 없다');
-  /* v23.186 ② — 실서버 게스트 줄도 같은 한 문장(아래 순서대로)으로 통일. */
+  ok(ss.includes("tr('게스트 일정은 아래 순서대로 옮겨요', 'Guest plans — follow the numbered steps below')") && !ss.includes('여기서 복원 (로그인은 데모에서 꺼져 있어요)'), 'v23.187 카드 첫 줄(아래 순서대로)이 없다');
+  /* v23.187 ② — 실서버 게스트 줄도 같은 한 문장(아래 순서대로)으로 통일. */
   ok(ss.includes("tr('게스트 일정은 아래 순서대로 옮겨요', 'Guest plans — follow the numbered steps below')"), '게스트 줄이 사라졌다');
   return "해요체 6불릿 통일 · 아이폰 → 안드로이드 바로 뒤 · 데모 페이월 '데모용' · 데모 마이 첫 줄 로그인 제외";
 });
@@ -101,7 +101,7 @@ check('⑤ 06a↔시트 Google 외형 일치(ring-brand-200 · 2 배지 · G 15)
   const openAt = gs.indexOf('data-state="open"');
   const openBlock = gs.slice(openAt, openAt + 4200);
   ok(/<GoogleGIcon size=\{15\} \/>/.test(openBlock), '시트 Google G 아이콘이 15px 가 아니다');
-  /* v23.186 ② — 시트 Google 버튼은 번호 배지 대신 '1탭' 알약(백업 없이 1탭 · 카카오 [2]와 흐름 구분). */
+  /* v23.187 ② — 시트 Google 버튼은 번호 배지 대신 '1탭' 알약(백업 없이 1탭 · 카카오 [2]와 흐름 구분). */
   const badgeAt = openBlock.indexOf('data-testid="guest-sheet-link-google"');
   ok(badgeAt > 0 && /data-testid="guest-sheet-google-1tap"/.test(openBlock.slice(badgeAt, badgeAt + 900)), '시트 Google 버튼에 1탭 알약이 없다');
   const rm = code('src/components/plan/RouteMap.tsx');
@@ -115,14 +115,14 @@ check('⑤ 06a↔시트 Google 외형 일치(ring-brand-200 · 2 배지 · G 15)
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치 · 0.8.186 (v23.186) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑥ 버전·서비스 워커 표기 일치 · 0.8.187 (v23.187) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.186' && pkg.version === '0.8.186', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.187' && pkg.version === '0.8.187', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23158:unit'] === 'string', 'verify:v23158:unit 미등록');
   ok(typeof scripts['verify:v23158'] === 'string', 'verify:v23158 미등록');
@@ -133,5 +133,5 @@ check('⑥ 버전·서비스 워커 표기 일치 · 0.8.186 (v23.186) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.186 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.187 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);

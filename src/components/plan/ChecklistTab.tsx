@@ -348,7 +348,7 @@ export function ChecklistTab({
                         {tr(group.labelKo, group.labelEn)} · {tr(group.reasonKo, group.reasonEn)}
                       </span>
                       {/*
-                       * v23.186 ③ — '+3'인데 아래 품목이 '두꺼운 외투 · 목도리·장갑 · 보습제·립밤'처럼
+                       * v23.187 ③ — '+3'인데 아래 품목이 '두꺼운 외투 · 목도리·장갑 · 보습제·립밤'처럼
                        * 가운뎃점으로 이어져 5개처럼 읽혔다(실제 3항목). 항목을 한 개씩 작은 칩으로
                        * 나란히 둔어 칩 수 = 추천 개수(+3개)가 눈으로 맞는다.
                        */}

@@ -5,6 +5,7 @@ import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { localizePlace, searchPlaces } from '../../data/places';
 import { isSamePlace, searchKakaoContextual, type KakaoResult } from '../../lib/geocode';
+import { parseStashBatch } from '../../lib/stashBatch';
 import { searchOverseasPlaces, type OverseasHit } from '../../lib/overseasSearch';
 import { guessCategory } from '../../lib/placeCategory';
 import { regionFromAddress } from '../../lib/region';
@@ -43,6 +44,7 @@ export function StashAddSheet({
   existing,
   onAdded,
   hint,
+  startBatch = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -53,6 +55,8 @@ export function StashAddSheet({
   onAdded: () => Promise<void> | void;
   /** 이 보드의 여행지 — '오사카 맛집' 보드에서 '이치란 라멘'을 찾으면 창원 지점만 나오던 문제를 막는다. */
   hint?: { label: string; lat: number; lng: number } | null;
+  /** v23.187 ① — 빈 보관함의 '여러 곳 한 번에 붙여넣어 담기'로 열면 목록 붙여넣기 칸을 펼친 채로 연다. */
+  startBatch?: boolean;
 }) {
   const tr = useTranslate();
   const lang = useLang();
@@ -75,6 +79,10 @@ export function StashAddSheet({
   const [linkBusy, setLinkBusy] = useState(false);
   /** 장소명을 눌렀을 때 여는 장소 설명 시트 — 이 시트 안에서 담지는 않는다. */
   const [detailRow, setDetailRow] = useState<QuickRow | null>(null);
+  /** v23.187 ① — 여러 곳 한 번에 붙여넣기(줄 단위 목록·링크) */
+  const [batchOpen, setBatchOpen] = useState(false);
+  const [batchText, setBatchText] = useState('');
+  const [batchBusy, setBatchBusy] = useState(false);
   const searchRef = useRef<HTMLInputElement | null>(null);
   /** 연타로 같은 장소가 두 번 담기지 않게 — 키별로 요청이 끝날 때까지 잠근다. */
   const savingKeys = useRef(new Set<string>());
@@ -97,6 +105,10 @@ export function StashAddSheet({
     setSaving(false);
     setLinkBusy(false);
     setDetailRow(null);
+    setBatchOpen(Boolean(startBatch));
+    setBatchText('');
+    setBatchBusy(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   // 이 보드에 이미 담긴 곳 — 검색 결과에 '담김 ✓'로 보여 준다.
@@ -228,6 +240,75 @@ export function StashAddSheet({
   }, [localRows, remote, query, hint]);
 
   const addedNames = useMemo(() => existing.slice(0, 3).map((item) => item.name), [existing]);
+
+  /**
+   * v23.187 ① — 공동보관함 콜드스타트: 카톡·메모의 장소 목록을 통째로 붙여넣어 한 번에 담는다.
+   * 한 줄에 한 곳(이름 또는 지도 링크) · 이미 담긴 이름은 빼고 센다(parseStashBatch).
+   */
+  const batch = useMemo(
+    () => parseStashBatch(batchText, { existing: existing.map((item) => item.name) }),
+    [batchText, existing],
+  );
+
+  /** 붙여넣은 목록을 한 번에 저장한다 — 링크 줄은 기존 parseMapLink 로 읽어 이름·좌표를 채운다. */
+  const saveBatch = async () => {
+    if (batchBusy || batch.addable === 0) return;
+    setBatchBusy(true);
+    try {
+      const board = await targetBoard();
+      let saved = 0;
+      for (const item of batch.items) {
+        if (item.state === 'existing') continue;
+        try {
+          if (item.state === 'link' && item.url) {
+            const info = await db.parseMapLink(item.url);
+            const name = (info.name || '').trim();
+            const address = (info.address || '').trim();
+            if (!name && !address) continue;
+            await db.addStash({
+              board_id: board,
+              name: name || tr('링크에서 담은 장소', 'Saved from a link'),
+              region: regionFromAddress(address),
+              category: guessCategory(name) ?? 'food',
+              source: '링크 자동추출',
+              memo: '',
+              cost: 0,
+              lat: typeof info.lat === 'number' ? info.lat : null,
+              lng: typeof info.lng === 'number' ? info.lng : null,
+            });
+            saved += 1;
+          } else {
+            await db.addStash({
+              board_id: board,
+              name: item.name,
+              region: hint?.label || '기타',
+              category: guessCategory(item.name) ?? 'food',
+              source: '여러 곳 붙여넣기',
+              memo: '',
+              cost: 0,
+              lat: null,
+              lng: null,
+            });
+            saved += 1;
+          }
+        } catch {
+          /* 한 줄이 실패해도 나머지 줄은 계속 담는다 */
+        }
+      }
+      if (saved > 0) {
+        setAddedCount((prev) => prev + saved);
+        setBatchText('');
+        toast.show(tr(`${saved}곳을 보관함에 담았어요.`, `Saved ${saved} places to the stash.`), 'success');
+        await onAdded();
+      } else {
+        toast.show(tr('붙여넣은 줄에서 담을 장소를 찾지 못했어요.', 'No places to save in the pasted text.'), 'error');
+      }
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('담지 못했어요.', "Couldn't save it."), 'error');
+    } finally {
+      setBatchBusy(false);
+    }
+  };
 
   /** 저장할 보드 — 보드가 하나도 없는 신규 계정이면 그 자리에서 '내 보관함'을 만든다. */
   const targetBoard = async () => {
@@ -455,6 +536,74 @@ export function StashAddSheet({
             <span className="truncate">
               {tr(`📍 ${hint.label} 근처를 먼저 보여 드려요`, `📍 Showing places near ${hint.label} first`)}
             </span>
+          </div>
+        )}
+
+        {/* v23.187 ① — 여러 곳 한 번에 붙여넣기: 검색 한 곳씩 대신 목록을 통째로 담는다 */}
+        <button
+          type="button"
+          onClick={() => setBatchOpen((v) => !v)}
+          aria-expanded={batchOpen}
+          className="flex w-full items-center justify-between rounded-xl bg-[#F7F8FA] px-3 py-2.5 text-[11.5px] font-bold text-ink-soft"
+          data-testid="stash-batch-toggle"
+        >
+          <span className="flex items-center gap-1.5">
+            <Plus size={13} className="text-brand" /> {tr('여러 곳 한 번에 담기 — 목록 붙여넣기', 'Add several at once — paste a list')}
+          </span>
+          {batchOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+        </button>
+        {batchOpen && (
+          <div className="space-y-1.5 rounded-xl border border-[#EEF1F5] p-2.5" data-testid="stash-batch-panel">
+            <textarea
+              className="input min-h-[92px] resize-y text-[12.5px] leading-relaxed"
+              placeholder={tr('장소 이름을 한 줄에 하나씩 붙여넣어요 (지도 링크도 돼요)\n예) 도톤보리\n구로몬 시장\n오코노미야키 미즈노', 'Paste one place per line (map links work too)\ne.g. Dotonbori\nKuromon Market')}
+              value={batchText}
+              onChange={(e) => setBatchText(e.target.value)}
+              aria-label={tr('여러 곳 한 번에 붙여넣기', 'Paste several places')}
+              data-testid="stash-batch-input"
+            />
+            {batchText.trim().length > 0 && (
+              <div className="rounded-lg bg-[#F7F8FA] px-2 py-1.5" data-testid="stash-batch-preview" data-addable={batch.addable}>
+                <p className="text-[11.5px] font-bold text-ink">
+                  {tr(`담을 곳 ${batch.addable}곳`, `${batch.addable} to save`)}
+                  {batch.existing > 0 && (
+                    <span className="ml-1 font-semibold text-ink-faint">{tr(`· 이미 담김 ${batch.existing}`, `· ${batch.existing} already saved`)}</span>
+                  )}
+                  {batch.overflow > 0 && (
+                    <span className="ml-1 font-semibold text-ink-faint">{tr(`· 한도 밖 ${batch.overflow}줄`, `· ${batch.overflow} over the limit`)}</span>
+                  )}
+                </p>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {batch.items.slice(0, 8).map((it, i) => (
+                    <span
+                      key={`${it.name}-${i}`}
+                      className={`max-w-full truncate rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        it.state === 'existing' ? 'bg-[#EBEEF2] text-ink-faint line-through' : 'bg-white text-ink-soft ring-1 ring-[#E5E8EB]'
+                      }`}
+                      data-testid="stash-batch-chip"
+                      data-state={it.state}
+                    >
+                      {it.state === 'link' ? `🔗 ${it.name}` : it.name}
+                    </span>
+                  ))}
+                  {batch.items.length > 8 && <span className="text-[10px] font-semibold text-ink-faint">+{batch.items.length - 8}</span>}
+                </div>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => void saveBatch()}
+              disabled={batchBusy || batch.addable === 0}
+              className="btn-primary flex w-full items-center justify-center gap-1 py-2 text-[12px] disabled:opacity-50"
+              data-testid="stash-batch-save"
+            >
+              {batchBusy ? <Loader2 size={13} className="animate-spin motion-reduce:animate-none" /> : <Plus size={13} />}
+              {batchBusy
+                ? tr('담는 중…', 'Saving…')
+                : batch.addable > 0
+                  ? tr(`${batch.addable}곳 한 번에 담기`, `Save ${batch.addable} at once`)
+                  : tr('장소를 한 줄에 하나씩 붙여넣어 주세요', 'Paste one place per line')}
+            </button>
           </div>
         )}
 

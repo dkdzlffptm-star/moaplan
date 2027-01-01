@@ -53,7 +53,7 @@ check('② 05-guest-save-sheet 진행 박스 숨통 — 칩 mt-1.5 · 안내 mt-
   ok(/mt-1 flex flex-wrap items-center gap-1 text-\[12px\] font-bold leading-4 text-ink-soft"\s*\n\s*data-testid="guest-sheet-steps"/.test(g), '단계 칩 줄 안쪽 위 여백(mt-1)이 아니다(v23.143 슬림화)');
   ok(/mt-1 text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g), '복원 안내 위 여백(mt-1) · 13px 계약이 아니다');
   ok(!/guest-sheet-next-step/.test(g), '1단계 소제목 줄이 남았다(v23.144 단계 칩 한 줄로 압축)');
-  ok(/mt-1 space-y-0\.5 text-\[12px\] leading-\[18px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로 위 여백(mt-1)·행간(leading-[18px])이 아니다(v23.186 ④ space-y-0.5 통일)');
+  ok(/mt-1 space-y-0\.5 text-\[12px\] leading-\[18px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로 위 여백(mt-1)·행간(leading-[18px])이 아니다(v23.187 ④ space-y-0.5 통일)');
   ok(g.includes('복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'), '복원 안내 문구가 바뀌었다');
   ok(!g.includes('data-testid="guest-sheet-finish"') && !g.includes('data-testid="guest-sheet-path-help"'), '제거한 줄이 다시 생겼다');
   return 'steps mt-1.5 · note mt-1 · next mt-2 · path mt-1.5/leading-[18px] · 문구 유지';
@@ -63,7 +63,7 @@ check('② 05-guest-save-sheet 진행 박스 숨통 — 칩 mt-1.5 · 안내 mt-
 check("③ 05h '위치 공유 / 상태만' 토글 여백 — 라벨 gap-1.5·pl-1.5 pr-1 · 목적지 줄 gap-0 px-0 · 토글 px-1.5·두 줄 스택 12px 유지", () => {
   const ps = code('src/components/plan/PlanScreen.tsx');
   /* v23.132 ② 계약 갱신 — 여행 모드 라벨도 자기 ring 알약(rounded-full bg-white ring-1 ring-[#E5E8EB]) */
-  /* v23.186 ② 계약 갱신 — 여행 모드 라벨은 상태 틴트(bg-brand-50 ring-brand-200 / bg-white ring-[#E5E8EB]) 조건부 알약 */
+  /* v23.187 ② 계약 갱신 — 여행 모드 라벨은 상태 틴트(bg-brand-50 ring-brand-200 / bg-white ring-[#E5E8EB]) 조건부 알약 */
   ok(/className={`flex min-h-\[32px\] shrink-0 min-w-\[70px\] justify-center items-center gap-0\.5 whitespace-nowrap rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\] font-semibold text-ink-soft ring-1 \$\{/.test(ps) && ps.includes("plan.travel_mode ? 'bg-brand-50 ring-brand-200' : 'bg-white ring-[#E5E8EB]'"), '여행 모드 라벨 여백(gap-1.5 · pl-1.5 pr-1 · ring 알약)이 아니다');
   const destAt = ps.indexOf('data-plan-destination=');
   ok(destAt > 0 && /className="mt-1 flex items-center justify-between gap-0 px-0"/.test(ps.slice(destAt - 160, destAt + 20)), '목적지 줄 여백 회수(gap-0 px-0)가 없다');
@@ -106,11 +106,11 @@ check('⑤ v23.127 라이브·1x 등록 — v23127-live 경로 · _mk-v23127-1x(
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.127 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.186' && BUILD_TAG === 'v23.186', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.187' && BUILD_TAG === 'v23.187', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.186', pkg.version);
+  ok(pkg.version === '0.8.187', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 
@@ -167,7 +167,7 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 check('⑧ Haiku 제안(로그인 직후 백업 복원 유도 버튼) 미추가 — 기존 단일 복원 버튼(me-restore-file)×1 · 3단계 체크리스트 · 복원 뒤 확인 줄과 중복 회피', () => {
   const st = code('src/components/SettingsScreen.tsx');
   /* v23.145 ② — 버튼에 data-restore-focus 속성이 붙어 testid 줄 다음이 '>' 가 아니다(여전히 버튼 1곳 · 나머지 1곳은 focusRestore querySelector). */
-  ok((st.match(/\n\s*data-testid="me-restore-file"\n/g) ?? []).length === 2 && (st.match(/data-testid="me-restore-file"/g) ?? []).length === 3, '복원 버튼(me-restore-file)이 게스트 흐름·계정 그리드 각 1곳(v23.186 ①)이 아니다');
+  ok((st.match(/\n\s*data-testid="me-restore-file"\n/g) ?? []).length === 2 && (st.match(/data-testid="me-restore-file"/g) ?? []).length === 3, '복원 버튼(me-restore-file)이 게스트 흐름·계정 그리드 각 1곳(v23.187 ①)이 아니다');
   ok(st.includes('data-testid="me-login-restore-steps"') && st.includes('data-testid="me-login-restore-check"'), '로그인 직후 3단계 체크리스트·확인 줄이 사라졌다');
   ok(st.includes('data-testid="me-guest-restore-hint"') && st.includes('data-testid="me-backup-guest-line"'), '게스트 복원 안내 줄이 사라졌다');
   ok(!/data-testid="me-restore-cta"|data-testid="login-restore-cta"/.test(st), '새 중복 복원 CTA 가 생겼다');

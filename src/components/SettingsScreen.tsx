@@ -985,7 +985,7 @@ export function SettingsScreen({
                     data-google-1tap="1"
                     aria-label={tr('Google로 로그인 — 백업 없이 1탭, 지금 일정 그대로 이어져요', 'Sign in with Google — one tap, no backup, keeps this plan as it is')}
                   >
-                    {/* v23.186 ② — Google 은 1→2→3 백업 순서 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
+                    {/* v23.187 ② — Google 은 1→2→3 백업 순서 밖의 1탭 길이다(linkIdentity 로 지금 계정에 연결).
                         번호 배지 '2' 대신 '1탭' 알약으로 바꿔 카카오(새 계정 · [2])와 흐름을 가른다. */}
                     <GoogleGIcon size={15} />
                     {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
@@ -1022,7 +1022,7 @@ export function SettingsScreen({
                         </span>
                         <span className="h-px w-4 shrink-0 bg-[#D5DBE3]" aria-hidden="true" />
                       </p>
-                      {/* v23.186 ② — 05 게스트 저장 시트와 같은 위계: 노란 풀와이드 채움(#FEE500)을 빼고 흰 바탕·회색 테두리
+                      {/* v23.187 ② — 05 게스트 저장 시트와 같은 위계: 노란 풀와이드 채움(#FEE500)을 빼고 흰 바탕·회색 테두리
                           보조 버튼으로 낮춰 주 버튼(1 백업 파일 저장 · 파란 채움)과의 시각 경합을 없앤다.
                           카카오 노란색은 왼쪽 20px 심볼 칩에만 남긴다(Google 버튼의 4색 G 와 같은 자리). */}
                       <button

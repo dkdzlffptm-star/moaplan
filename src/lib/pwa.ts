@@ -38,8 +38,28 @@ export function registerServiceWorker() {
   }
   if (!location.protocol.startsWith('http')) return;
 
-  // 새 워커가 제어권을 넘겨받으면 한 번만 새로고침한다(무한 새로고침 방지).
+  /*
+   * v23.187 ③ — 첫 방문에는 컨트롤러가 없다. 새 워커가 install→activate(clients.claim) 되면서
+   * controllerchange 가 곧바로(첫 화면이 지도를 그리는 도중) 울리고, 예전에는 여기서 즉시
+   * window.location.reload() 를 했다. 그 탓에 **공유 링크(#/s/... · ?d= 스냅샷)로 바로 들어온 첫 방문**에서
+   * 지도 스크립트가 로드되는 중에 새로고침이 겹쳐 탭이 죽었다(verify:qa 'page.goto: Page crashed' 실측:
+   * 637ms controllerchange → 729ms crash · 고치기 전 직접 진입 100% → 고친 뒤 0/6).
+   * 그래서 공유 링크로 바로 들어온 첫 클레임은 새로고침하지 않는다(공유 화면은 이미 그려진 그대로 쓴다).
+   * 그 밖의 첫 클레임과, 이미 컨트롤러가 있던 페이지에서 다른 워커로 교체될 때는 예전처럼 한 번
+   * 새로고침한다(무한 새로고침 방지). — 첫 클레임 새로고침을 전부 없애면, 그 뒤 처음 서비스 워커를 통해
+   * 여는 문서(공유 페이지 등)에서 이 브라우저 빌드가 죽는 경우가 늘었다(실측 0/5 → 3/5).
+   */
+  const landingOnShare = /^#\/s\//.test(location.hash) || /[?&]d=/.test(location.search);
+  let hadController = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) {
+      hadController = true;
+      if (landingOnShare) return;
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
+      return;
+    }
     if (reloading) return;
     reloading = true;
     window.location.reload();
