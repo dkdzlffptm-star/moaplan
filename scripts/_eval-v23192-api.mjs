@@ -8,7 +8,7 @@ const KEY = envText.split('\n').find((l) => l.startsWith('GEMINI_API_KEY='))?.sp
 const MODELS = (process.env.MODEL || 'gemini-3.8-flash,gemini-3.5-flash-lite').split(',').map((m) => m.trim());
 const PROMPT_FILE = process.argv[2];
 const OUT = process.argv[3];
-const DIR = path.join(ROOT, 'qa-results/v23192-live-1x-jpg');
+const DIR = path.join(ROOT, 'qa-results/v23193-live-1x-jpg');
 const files = readdirSync(DIR).filter((f) => f.endsWith('.jpg')).sort();
 const prompt = readFileSync(PROMPT_FILE, 'utf8') + '\n\n[첨부 이미지 순서] ' + files.join(' · ');
 const parts = [{ text: prompt }];

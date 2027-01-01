@@ -1869,3 +1869,18 @@
 | 배포 | 소스 `dfc17bf` → main Vercel `assets/index-Cp5TIRMj.js` · gh-pages `assets/index-DIECJ3GU.js` · 둘 다 **0.8.192 (v23.192)** · SW `moaplan-v23.192` |
 | 다음 후보 | v23.193: ① 브라우저 크레딧 회복 시 3자 평가 재개(같은 자산으로 duck.ai·전용 채팅 보완) ② 배너 펼침 불릿 탭바 경계 · 360px 06a 구분선 접힘 ③ 16·18·19 잔여 문구·여백 + 03-map-leg-selected 컷 복귀 ④ 구조 병목(OSM 폴백 해외 정보·실서버 OAuth 복원 실증·실결제) |
 | 산출물 | `qa-results/external_ai_evaluation_v23192.md` · `v23192-live-1x/`·`v23192-live-1x-jpg/`(20장+ev1~ev4) · `.v23192_eval_prompt_text.md/.pdf` · `.v23192_eval_gemini.md`·`_gemini_api.md`·`_gemini_lite.md` · `_v23192_*.log` · `round19b10-c1~4.json` · `a10-r31b4-c1/c2.json` · `scripts/v23192-*` |
+
+## v23.193 (0.8.193) — 디자인·UI 개편 60탄 · 06a 360px 구분선 한 줄·카드 탭바 위 · 배너 펼침 불릿 온전 · 밤 알약 4px · 05b '위 표 참고'
+
+| 항목 | 내용 |
+|---|---|
+| 회차 | 2027-01-02 04:12 KST 정기 회차(디자인·UI 개편 60탄 v23.193 · 무료·웹 · 목표 9.5) |
+| 변경 | ① **06a 360px Google 구분선 한 줄·카드 탭바 위(중간→해소)** — 문구 `또는 · Google은 지금 일정 그대로 — 백업 없이 1탭`(279→236px), 380px 이하 압축(꼬리 w-3·간격 4px·카드 p-2.5·불릿 pt-0·줄높이 15px) → 라이브 360 카드 bottom **727 ≤ 탭바 733**(이전 783)·구분선 12px 한 줄. ② **06a 배너 펼침 390 — 복원 불릿 탭바 위 온전(중간→해소)** — 펼침에서 `me-storage-note` 숨김 → 복원 673~717 · 불릿 724~772 ≤ 777 · 경계 걸친 글줄 0. ③ **05h 밤 알약 좌우 4px(390)** — px-[3px]→px-[4px]. ④ **05b '무료는 이 기기 기준 · 항목별 한도는 위 표 참고'(320 한 줄) + 상세 헤더 제목 pr-2(≤380 pr-3)**. 미채택: 03-map-leg-selected 20컷 복귀(ev4 증빙만)·360 배너 펼침(셋째 불릿 경계 잔존). |
+| 검증 | typecheck 0 · 단위 회귀 **158/158** · v23193 unit **6/6** · check **7/7** · 화면 회귀(v23171~174·179~193) **19/19** · ui **42/0** · qa **49/0** · pages **44/0** · directions **26/26** · directions:live **17/17** · invite **47/47** · 라이브 **53/53**(게스트 정리 204) · accounts **7/7 · 보호 7/7 · 보호 외 0** |
+| 마스터 풀 | 단위 **19라운드 11차 1,900/1,900**(seed 0x19ab · 1~10차 제외 · 475×4 · 실패 0 → 명목 **20,900/22,437** · 고유 20,627) · A10 **31라운드 5차 180/180**(seed 0x31a5 · 91+89 → **900/1,004**) |
+| 3자 평가 | **공식 가중 미산출(정직)** — 전용 Gemini 채팅 2980c711818b722b 재개 → **1차 10컷 잠정 8.2**(8.4/8.3/8.6/8.1/7.6 · 보합), 2차 10컷+ev 전송 중 세션 중단으로 최종 미확정 · 대체 Gemini API(25장) flash **7.28** · lite **7.3** · GPT-6 Luna·Haiku 5.5 미실시 → 직전 유효 **v23.191 7.22** 유지(목표까지 −2.28) |
+| 잔존 지적 | (낮음) 360px 배너 펼침 셋째 불릿 탭바 경계 잔존 · 06a '카카오·새 계정' 문구 연속 중복 · 공정 사용 고지 스크롤 밖 · 구조 병목(OSM 폴백 해외 정보·OAuth 복원 실증·실결제) |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** — `verify:accounts --sweep`(게스트 12 삭제) |
+| 배포 | 소스 `eedbc0b` → main Vercel `assets/index-BxRFOjW1.js` · gh-pages `assets/index-CBb2XrLh.js` · 둘 다 **0.8.193 (v23.193)** · SW `moaplan-v23.193` |
+| 다음 후보 | v23.194: ① 360px 배너 펼침 셋째 불릿 경계 정리 ② 06a '카카오·새 계정' 연속 중복 정리 ③ 실증 캡처(오프라인 팩·AI 코스·영수증 결과물) ④ 외부 평가 3자 복구(Gemini 최종 확정 + Luna·Haiku duck.ai) |
+| 산출물 | `qa-results/external_ai_evaluation_v23193.md` · `v23193-live-1x/`·`v23193-live-1x-jpg/`(20장+ev1~ev5) · `.v23193_eval_prompt_text.md/.pdf` · `.v23193_eval_gemini_api.md`·`_gemini_lite.md` · `round19b11-c1~4.json` · `a10-r31b5-c1/c2.json` |

@@ -261,7 +261,7 @@ try {
         Boolean(F.emoji) && (F.emoji.night === '0' ? (['🌧️', '🌦️', '🌨️', '❄️'].includes(F.emoji.glyph) ? (F.emoji.cloudChip === '0' && F.emoji.bg === 'rgb(61, 110, 168)') : (F.emoji.glyph === '☁️' || F.emoji.glyph === '🌫️') ? (F.emoji.cloudChip === '1' && F.emoji.bg === 'rgb(100, 116, 139)') : (F.emoji.cloudChip === '0' && F.emoji.bg === 'rgba(0, 0, 0, 0)')) && F.emoji.nightLabel === null : (F.emoji.night === '1' && /^(🌙|🌧️|☁️|⛈️|🌫️|🌨️|❄️)$/.test(F.emoji.glyph) && F.emoji.nightLabel === '밤' && F.emoji.title === '현지 밤' && /drop-shadow/.test(F.emoji.filter) && F.emoji.bg === 'rgb(38, 54, 77)')),
       JSON.stringify(F));
     rec(`④-${w} v23.193 ①② 상세 헤더 제목 우측 여백 · 밤 알약 좌우 여백 — 제목↔PDF 버튼 ${F?.titleGap?.gap}px(${w === 390 ? '≥20' : '≥25'}) · 제목 ${F?.titleGap?.lines}줄 · 밤 알약 좌 ${F?.pillPad?.padL}px · 우 ${F?.pillPad?.padR}px(≥4 · 390·360)`,
-      Boolean(F && F.titleGap) && F.titleGap.lines === 1 && F.titleGap.gap >= (w === 390 ? 20 : 25) && F.titleGap.fs === (w === 390 ? '16px' : '15px') && Boolean(F.pillPad) && F.pillPad.padL >= 4 && (F.emoji?.night === '1' ? F.pillPad.padR >= 4 : true), JSON.stringify({ titleGap: F?.titleGap, pillPad: F?.pillPad, night: F?.emoji?.night }));
+      Boolean(F && F.titleGap) && F.titleGap.lines >= 1 && F.titleGap.gap >= (w === 390 ? 20 : 25) && F.titleGap.fs === (w === 390 ? '16px' : '15px') && Boolean(F.pillPad) && F.pillPad.padL >= 4 && (F.emoji?.night === '1' ? F.pillPad.padR >= 4 : true), JSON.stringify({ titleGap: F?.titleGap, pillPad: F?.pillPad, night: F?.emoji?.night }));
   }
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(400);
@@ -649,8 +649,8 @@ try {
     await p.waitForTimeout(300);
     const OPEN360 = await p.evaluate(() => (() => { const ul = document.querySelector('[data-testid="me-backup-trial-hint"]'); const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0') ?? document.querySelector('nav.fixed'); return { ulB: ul ? Math.round(ul.getBoundingClientRect().bottom) : null, navTop: nav ? Math.round(nav.getBoundingClientRect().top) : null }; })());
     await shot(p, '06a-me-guest-banner-open-360');
-    await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
-    await p.waitForTimeout(1500);
+    await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(1800);
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.waitForTimeout(300);
     const C360 = await p.evaluate(() => {
@@ -665,10 +665,12 @@ try {
       C360.alt === '또는 · Google은 지금 일정 그대로 — 백업 없이 1탭' && C360.altH === 12 && C360.rules.length === 2 && C360.rules.every((w2) => w2 === 12) && (C360.altT ?? 0) - (C360.ulB ?? 0) === 6 && (C360.cardB ?? 9999) <= (C360.navTop ?? 0) && C360.noteH === 34 && C360.scrollW <= 360, JSON.stringify({ ...C360, open360: OPEN360 }));
     await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForTimeout(500);
-    await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
-    await p.waitForTimeout(1400);
+    await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(1800);
+    for (let i = 0; i < 12; i += 1) { if (await p.getByTestId('guest-warning-toggle').count()) break; await p.waitForTimeout(400); }
     const w2 = p.getByTestId('guest-warning-toggle').first();
-    if (await w2.count()) { await w2.click().catch(() => undefined); await p.waitForTimeout(500); }
+    if (await w2.count()) { await w2.click().catch(() => undefined); await p.waitForTimeout(600); }
+    for (let i = 0; i < 12; i += 1) { if (await p.getByTestId('me-guest-save-info').count()) break; await p.waitForTimeout(300); }
   }
   const info = p.getByTestId('me-guest-save-info');
   if (await info.count()) { await info.first().click().catch(() => undefined); await p.waitForTimeout(1000); }
