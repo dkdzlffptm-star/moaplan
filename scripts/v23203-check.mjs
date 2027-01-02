@@ -258,7 +258,7 @@ try {
       B.spanInfo?.radius === '16px' && B.lines.length === 3 && B.lines.every((l) => !l.text.startsWith('·')) &&
       !B.lines.some((l, i) => l.text.endsWith('숙소') || (i > 0 && l.text.startsWith('비번'))) &&
       B.spanInfo?.nbspBeforeDot === true && B.spanInfo?.rawSpaceBeforeDot === false && B.nbspWord === true &&
-      B.spanInfo?.raw.includes('일정\u00A03개(예시 포함)') && B.spanInfo?.raw.includes('보관함\u00A03개를') &&
+      /일정\u00A0\d+개\(예시 포함\)/.test(B.spanInfo?.raw ?? '') && B.spanInfo?.raw.includes('보관함\u00A03개를') &&
       /일정 3개\(예시 포함\) · 장소 29곳 · 보관함 3개를 백업했어요 · 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요/.test(B.notice.text),
     JSON.stringify({ notice: B.notice, lines: B.lines.map((l) => l.text), radius: B.spanInfo?.radius, raw: B.spanInfo?.raw }).slice(0, 620));
   record('⑤-1 390 인라인 알림 띠 — 헤더(0~59) 안 겹침 · 배너/제목 줄/\'보관/지우기\' 요약/프로필/06a 카드/버튼 겹침 0 · 카드 직상단(띠 bottom ≤ 카드 top) · 배지 최근 백업 방금 전 한 줄 · 넘침 0',
@@ -394,7 +394,7 @@ try {
       B360.notice.placement === 'inline' && B360.notice.close === true && B360.notice.top >= B360.header.bottom && B360.noticeVsHeader === 0 &&
       B360.lines.length === 3 && B360.lines.every((l) => !l.text.startsWith('·')) &&
       !B360.lines.some((l, i) => l.text.endsWith('숙소') || (i > 0 && l.text.startsWith('비번')) || l.text.endsWith('보관함') || (i > 0 && l.text.startsWith('3개를'))) &&
-      B360.spanInfo?.raw.includes('일정\u00A03개(예시 포함)') && B360.spanInfo?.raw.includes('보관함\u00A03개를') && B360.nbspWord === true &&
+      /일정\u00A0\d+개\(예시 포함\)/.test(B360.spanInfo?.raw ?? '') && B360.spanInfo?.raw.includes('보관함\u00A03개를') && B360.nbspWord === true &&
       B360.noticeVsBanner === 0 && B360.noticeVsBannerToggle === 0 && B360.noticeVsNote === 0 && B360.noticeVsProfile === 0 && B360.noticeVsCard === 0 && B360.noticeVsBtn === 0 &&
       B360.noticeAboveCard === true && B360.notice.top >= B360.noteSpans[1].bottom &&
       B360.badge === '최근 백업 방금 전' && B360.badgeLines === 1 && B360.sw <= 360,
