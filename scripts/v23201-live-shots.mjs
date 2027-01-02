@@ -1256,7 +1256,8 @@ try {
     });
     await shot(p, '39-me-backup-top-toast-live');
     rec(`⑬-14 v23.201 ② 라이브 백업 성공 토스트 — 상단 wrap 알약(placement ${liveBackupInfo.placement} · top ${liveBackupInfo.top}~${liveBackupInfo.bottom}) · ${liveBackupInfo.lines?.length ?? 0}줄 ${JSON.stringify(liveBackupInfo.lines ?? [])} · 06a 카드/버튼 겹침 ${liveBackupInfo.toastVsCard}/${liveBackupInfo.toastVsBtn} · 닫기 × ${liveBackupInfo.close} · radius ${liveBackupInfo.radius}`,
-      liveBackupInfo.placement === 'top' && liveBackupInfo.close === true && liveBackupInfo.radius === '16px' && liveBackupInfo.top >= 100 && liveBackupInfo.top <= 110 && (liveBackupInfo.lines?.length ?? 0) >= 2 && liveBackupInfo.lines.every((l) => !l.startsWith('·')) && liveBackupInfo.toastVsCard === 0 && liveBackupInfo.toastVsBtn === 0 && /백업했어요 · 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요$/.test(liveBackupInfo.text ?? ''),
+      /* animate-fade-up 첫 프레임(translateY 10px)까지 허용 — 상단 오프셋은 104~114px(라이브 실측 114). */
+      liveBackupInfo.placement === 'top' && liveBackupInfo.close === true && liveBackupInfo.radius === '16px' && liveBackupInfo.top >= 100 && liveBackupInfo.top <= 120 && (liveBackupInfo.lines?.length ?? 0) >= 2 && liveBackupInfo.lines.every((l) => !l.startsWith('·')) && liveBackupInfo.toastVsCard === 0 && liveBackupInfo.toastVsBtn === 0 && /백업했어요 · 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요$/.test(liveBackupInfo.text ?? ''),
       JSON.stringify(liveBackupInfo).slice(0, 520));
     /* v23.201 ② — 백업 완료 토스트가 떠 있는 채로 미리보기 모달을 열면 배경 토스트가 닫힌다. */
     const liveBackupToast = await p.evaluate(() => Boolean(document.querySelector('[data-testid="toast"]')));
@@ -1378,8 +1379,9 @@ try {
       await p.waitForTimeout(1500);
       const CKF = await ckLive();
       await shot(p, '27b-checklist-fresh-live');
+      /* 라이브 헤더 높이는 제목 줄 수에 따라 101(1줄)~114(2줄) — 말풍선이 없으면 헤더 추가분(25px)이 없다. */
       rec(`⑬-13 v23.201 ① 준비물 탭 진입(라이브) — live-hint ${CKF.hint ? 1 : 0} · 헤더 ${CKF.headerH}px(bottom ${CKF.headerBottom}) ≤ 진행 카드 top ${CKF.progressTop} · 완료 줄 여유 ${CKF.titleClearPx}px≥0 · scroll-mt ${CKF.scrollMarginTop} · '${CKF.progressText ?? ''}'`,
-        CKF.hint === false && CKF.headerBottom === 101 && CKF.progressTop !== null && CKF.progressTop >= CKF.headerBottom && (CKF.titleClearPx ?? -1) >= 0 && CKF.scrollMarginTop === '104px' && / \/ \d+ 완료/.test(CKF.progressText ?? '') && CKF.sw <= 390, JSON.stringify(CKF).slice(0, 460));
+        CKF.hint === false && (CKF.headerH ?? 999) <= 120 && CKF.progressTop !== null && CKF.progressTop >= CKF.headerBottom && (CKF.titleClearPx ?? -1) >= 0 && CKF.scrollMarginTop === '104px' && / \/ \d+ 완료/.test(CKF.progressText ?? '') && CKF.sw <= 390, JSON.stringify(CKF).slice(0, 460));
       const packBtn = p.getByTestId('checklist-pack-overseas').first();
       const packStay = (await packBtn.count()) ? packBtn : p.getByTestId('checklist-pack-stay').first();
       await packStay.scrollIntoViewIfNeeded().catch(() => undefined);

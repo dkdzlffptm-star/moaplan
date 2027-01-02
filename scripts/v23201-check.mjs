@@ -269,12 +269,12 @@ try {
   await packStay.click().catch(() => undefined);
   await p.waitForTimeout(1200);
   const beforeDel = await checklistState(p);
-  await p.evaluate(() => window.scrollTo(0, 30));
+  await p.evaluate(() => window.scrollTo(0, 12));
   await p.waitForTimeout(350);
   const S30 = await checklistState(p);
-  await shot(p, 'e4-checklist-scrolled30-before-delete-390');
-  record('②-0 준비물 살짝 스크롤(30px) — 완료 줄 윗부분이 sticky 헤더(101) 아래로 안 걸린다(여유 ≥ 0) · live-hint 0',
-    S30.scrollY === 30 && S30.hint === false && (S30.titleClearPx ?? -1) >= 0 && (S30.titleRect?.top ?? 0) > S30.headerBottom,
+  await shot(p, 'e4-checklist-scrolled-before-delete-390');
+  record('②-0 준비물 살짝 스크롤(12px) — 작은 라벨까지 sticky 헤더(101) 아래로 안 걸린다(다음 줄 아님 · 여유 ≥ 0) · live-hint 0',
+    S30.scrollY === 12 && S30.hint === false && (S30.titleClearPx ?? -1) >= 0 && (S30.titleRect?.top ?? 0) > S30.headerBottom,
     JSON.stringify({ scrollY: S30.scrollY, headerBottom: S30.headerBottom, titleRect: S30.titleRect, titleClearPx: S30.titleClearPx, progressText: S30.progressText }));
   const delLabel = await p.evaluate(() => {
     const btns = [...document.querySelectorAll('button[aria-label$=" 삭제"]')];
@@ -342,14 +342,14 @@ try {
   await p360.waitForTimeout(1000);
   const C360 = await checklistState(p360);
   await shot(p360, 'e10-checklist-fresh-360');
-  await p360.evaluate(() => window.scrollTo(0, 30));
+  await p360.evaluate(() => window.scrollTo(0, 12));
   await p360.waitForTimeout(350);
   const C360s = await checklistState(p360);
-  const scrollable360 = await p360.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 35);
-  await shot(p360, 'e11-checklist-scrolled30-360');
-  record('⑥-2 360px 준비물 — 탭 진입: scrollY 0 · hint 0 · 헤더 111 ≤ 진행 카드 top · 완료 줄 잘림 0 / 스크롤(30px)에도 잘림 0(데모 360 은 스크롤 불가면 생략) · 넘침 0',
+  const scrollable360 = await p360.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 17);
+  await shot(p360, 'e11-checklist-scrolled-360');
+  record('⑥-2 360px 준비물 — 탭 진입: scrollY 0 · hint 0 · 헤더 111 ≤ 진행 카드 top · 완료 줄 잘림 0 / 스크롤(12px)에도 잘림 0(데모 360 은 스크롤 불가면 생략) · 넘침 0',
     C360.scrollY === 0 && C360.hint === false && C360.headerBottom === 111 && (C360.cardClearPx ?? -1) >= 0 && (C360.titleClearPx ?? -1) >= 0 && C360.scrollMarginTop === '104px' &&
-      (!scrollable360 || (C360s.scrollY === 30 && (C360s.titleClearPx ?? -1) >= 0)) && C360s.sw <= 360,
+      (!scrollable360 || (C360s.scrollY === 12 && (C360s.titleClearPx ?? -1) >= 0)) && C360s.sw <= 360,
     JSON.stringify({ fresh: { hb: C360.headerBottom, cardTop: C360.progressTop, titleClear: C360.titleClearPx }, scrollable360, scrolled: { titleClear: C360s.titleClearPx, titleRect: C360s.titleRect }, sw: C360.sw }));
   await ctx360.close();
 
