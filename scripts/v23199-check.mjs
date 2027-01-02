@@ -1,6 +1,6 @@
 /**
- * v23.199 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 66탄(v23.199).
- *   ① 마이 버전 0.8.199 (v23.199)
+ * v23.200 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 66탄(v23.200).
+ *   ① 마이 버전 0.8.200 (v23.200)
  *   ② 백업 성공 토스트 문장부호 — '…백업했어요 · 숙소 비번…'(마침표 제거 · '. ·' 없음) · 캡처
  *   ③ 보관함 화면 — 보드 알약 3개(시드) · 첫 복원 미리보기 [복원하기] · 복원 뒤에도 알약 3개(중복 보드 0) · 장소 수 그대로 · 캡처
  *   ④ 표시 목록 안전 가드 — 같은 이름 보드가 DB(데모 상태)에 중복으로 있어도 알약은 하나 · 두 보드의 장소 모두 표시 · 캡처
@@ -192,7 +192,7 @@ try {
     await p.waitForTimeout(1600);
     const S1 = await stashInfo(p);
     await shot(p, '02-stash-after-restore-390');
-    record('③-2 v23.199 ① 같은 파일 복원 뒤에도 보관함 보드 알약 3개(중복 보드 0) · 장소 수 그대로(같은 이름 장소 건너뜀)',
+    record('③-2 v23.200 ① 같은 파일 복원 뒤에도 보관함 보드 알약 3개(중복 보드 0) · 장소 수 그대로(같은 이름 장소 건너뜀)',
       S1.pillsN === 3 && new Set(S1.pills).size === 3 && S1.cardsN === S0.cardsN,
       `before pills=${S0.pillsN} cards=${S0.cardsN} → after pills=${S1.pillsN}(${S1.pills.join(' / ')}) cards=${S1.cardsN}`);
   } else {
@@ -226,7 +226,7 @@ try {
   await p.waitForTimeout(700);
   const S2 = await stashInfo(p);
   await shot(p, '03-stash-dup-board-guard-390');
-  record('④ v23.199 ② 표시 목록 안전 가드 — 같은 이름 보드 중복이어도 알약은 3개(하나) · 두 보드의 장소 모두 표시(중복 보드 전용 장소 보임)',
+  record('④ v23.200 ② 표시 목록 안전 가드 — 같은 이름 보드 중복이어도 알약은 3개(하나) · 두 보드의 장소 모두 표시(중복 보드 전용 장소 보임)',
     S2.pillsN === 3 && new Set(S2.pills).size === 3 && S2.cards.some((c) => c.name === '중복 보드에만 있던 장소'),
     `pills=${S2.pillsN}(${S2.pills.join(' / ')}) · cards=${S2.cardsN} · dupPlace=${S2.cards.some((c) => c.name === '중복 보드에만 있던 장소')}`);
 
@@ -239,7 +239,7 @@ try {
   await p.waitForTimeout(200);
   await shot(p, '04-stash-undo-toast-balance-390');
   const afterDel = await stashInfo(p);
-  record('⑤-0 v23.199 하단 토스트 문구 — break-keep + text-balance · 줄 균형(외톨이 단어 없음) · 탭바 위 ≥8px · 넘침 0',
+  record('⑤-0 v23.200 하단 토스트 문구 — break-keep + text-balance · 줄 균형(외톨이 단어 없음) · 탭바 위 ≥8px · 넘침 0',
     Boolean(T1) && T1.wordBreak === 'keep-all' && T1.textWrap === 'balance' && T1.lines.length >= 1 && T1.gap !== null && T1.gap >= 8 && T1.sw <= 390 &&
       (T1.lines.length < 2 || Math.min(...T1.lines.map((l) => l.r - l.l)) >= (Math.max(...T1.lines.map((l) => l.r - l.l)) * 0.45)),
     JSON.stringify({ msg: T1?.msg, wordBreak: T1?.wordBreak, textWrap: T1?.textWrap, lines: T1?.lines, gap: T1?.gap }).slice(0, 420));
@@ -283,6 +283,6 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.199 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.200 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), version: LABEL, results }, null, 1));
 if (fail > 0) process.exitCode = 1;

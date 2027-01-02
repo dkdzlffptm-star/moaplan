@@ -107,7 +107,7 @@ try {
       const end = await read();
       const lastBottom = Math.max(end.pwa?.b ?? 0, end.store?.b ?? 0, end.row?.b ?? 0);
       const clearance = end.fab ? end.fab.t - lastBottom : null;
-      /* v23.199 ④ — 히어로 하단 통일로 카드가 18px 짧아져 scroll0 에서 링크 줄 상자가 FAB 띠 안으로 7px 들어온다.
+      /* v23.200 ④ — 히어로 하단 통일로 카드가 18px 짧아져 scroll0 에서 링크 줄 상자가 FAB 띠 안으로 7px 들어온다.
          하지만 FAB 근처에서는 줄이 pr-104px 로 오른쪽을 비워 글자가 FAB 아래로 가지 않는다(내용 상자 기준으로 잰다). */
       const rowContentR = top.row ? top.row.r - (parseFloat(top.pr ?? '0') || 0) : 0;
       const overlap = top.fab && top.row ? Math.max(0, Math.min(top.fab.r, rowContentR) - Math.max(top.fab.l, top.row.l)) * Math.max(0, Math.min(top.fab.b, top.row.b) - Math.max(top.fab.t, top.row.t)) : 0;

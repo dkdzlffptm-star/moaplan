@@ -1,5 +1,5 @@
 /**
- * v23.199 단위 검증 — 디자인·UI 개편 37탄 (무료·웹 범위 · 정기 회차).
+ * v23.200 단위 검증 — 디자인·UI 개편 37탄 (무료·웹 범위 · 정기 회차).
  *   ① 04d 복원 완료 카드가 실제 복원 흐름에서도 도달하도록: 복원 완료 기록(restoreComplete)만 남아 있어도
  *      계정 사용자에게 카드를 보여 주고, [확인] 으로 닫으면 기록까지 지운다(전환 힌트는 복원 성공 때 지워짐).
  *   ② 06a 펼침 배너 절차 1→2→3 중복 압축 — 본문은 경고 한 문장만 · guest-warn-login-note 제거 ·
@@ -8,7 +8,7 @@
  *      FAQ 환불 답변도 같은 경로 · 약관 불릿 수 12(5/5/2) 유지.
  *   ④ 00-home 예시 카드 2장 하단 레이아웃 통일(히어로 평문 한 줄 = 목록 카드와 같은 클래스 · 예시 배지 ml-auto 0) ·
  *      04b 진행 점 aria/title 3상태 일관(모두 '진행 3단계 중 1 …' + '2 로그인 · 3 복원 남음').
- *   ⑤ 버전 0.8.199 (v23.199) · SW moaplan-v23.199 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑤ 버전 0.8.200 (v23.200) · SW moaplan-v23.200 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23169:unit
  */
@@ -114,7 +114,7 @@ check('④ 00-home 예시 카드 2장 하단 통일 · 04b 진행 점 aria/title
   ok(hs.includes('mt-2.5 mr-[100px] flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium leading-4 text-ink-mute max-[380px]:gap-x-1'), '히어로 하단 메타 줄이 목록 카드와 같은 규칙이 아니다');
   ok(hs.includes('mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 pr-[48px] text-[12px] font-medium leading-4 text-ink-mute max-[380px]:gap-x-1'), '목록 카드 메타 줄 규칙이 바뀌었다');
   ok(!/ml-auto \$\{EXAMPLE_BADGE_CLASS\}/.test(hs), "히어로 '예시' 배지가 아직 오른쪽 끝(ml-auto)에 있다");
-  /* v23.199 ③ — 목록 카드도 히어로와 같은 파란 MapPin(11 · aria-hidden)으로 장소 수를 표시한다. */
+  /* v23.200 ③ — 목록 카드도 히어로와 같은 파란 MapPin(11 · aria-hidden)으로 장소 수를 표시한다. */
   ok((hs.match(/<MapPin size=\{11\} className="shrink-0 text-brand" aria-hidden="true" \/>/g) ?? []).length >= 2, '히어로·목록 카드 핀 아이콘 크기(11 · aria-hidden)가 다르다');
   /* 04b 진행 점 — 3상태 모두 남은 단계까지 말한다 */
   const barAt = hs.indexOf('data-testid="home-guest-backup-bar"');
@@ -127,14 +127,14 @@ check('④ 00-home 예시 카드 2장 하단 통일 · 04b 진행 점 aria/title
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.199 (v23.199) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.200 (v23.200) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.199' && pkg.version === '0.8.199', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.200' && pkg.version === '0.8.200', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23169:unit'] === 'string', 'verify:v23169:unit 미등록');
   ok(typeof scripts['verify:v23169'] === 'string', 'verify:v23169 미등록');
@@ -144,5 +144,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.199 (v23.199) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.199 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.200 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

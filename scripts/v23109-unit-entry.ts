@@ -46,8 +46,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.199', BUILD_TAG);
-  ok(pkg.version === '0.8.199', pkg.version);
+  ok(BUILD_TAG === 'v23.200', BUILD_TAG);
+  ok(pkg.version === '0.8.200', pkg.version);
   for (const name of ['verify:v23109:unit', 'verify:v23109', 'v23109-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -71,7 +71,7 @@ check("② 05b 페이월 하단 노란 알약 1줄 — 고지 '누르면 바로 
 check('③ 03c 펼침 OSM 중복 정리 — 펼침에서 헤더 출처 배지 숨김(배지 줄 하나만) · 폴백 근거 상자 경량화(반복 0)', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   const headAt = rm.indexOf('const mapMetaHead = (');
-  /* v23.199 ① 계약 갱신 — mapGoogleRouteLink 제거로 헤더 조각의 끝은 return ( 앞까지. */
+  /* v23.200 ① 계약 갱신 — mapGoogleRouteLink 제거로 헤더 조각의 끝은 return ( 앞까지. */
   const headEnd = rm.indexOf('return (', headAt);
   const head = rm.slice(headAt, headEnd);
   ok(/\{!metaOpen && \(/.test(head), '펼침에서 헤더 출처 배지를 거두는 조건이 없다');
@@ -109,7 +109,8 @@ check("④ 지도 폴백 이유 한 줄 — v23.110 ③ 에서 탭 직하단 map
 check('⑤ 06b 백업 안내 노출 조건 정리 — 전환 사용자·백업 기록 있을 때만 체크리스트(①✓②✓③) · 없으면 한 줄 · 일반 계정 0 · 복원 후 기록 정리', () => {
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/const guestTransition = loginRestoreHint \|\| readRestorePromptSeen\(\);/.test(ss), 'guestTransition 식이 없다');
-  ok(/const lastBackupAt = readLastBackupAt\(\);/.test(ss), 'lastBackupAt 이 없다');
+  /* v23.200 ② — lastBackupAt 이 상태(useState 초기화 readLastBackupAt)로 바뀌었다(백업 직후 배지 갱신). */
+  ok(/const (?:\[lastBackupAt, setLastBackupAt\] = useState<string \| null>\(\(\) => readLastBackupAt\(\)\)|lastBackupAt = readLastBackupAt\(\);)/.test(ss), 'lastBackupAt 이 없다');
   ok(/\{!user\.is_guest && loginRestoreHint && !lastBackupAt && !restoreNotice && \(/.test(ss), '조건부 한 줄(me-guest-restore-hint) 조건이 바뀌지 않았다');
   ok(/\{!user\.is_guest && guestTransition && Boolean\(lastBackupAt\) && !restoreNotice && \(/.test(ss), '체크리스트 조건이 바뀌지 않았다');
   const olAt = ss.indexOf('data-testid="me-login-restore-steps"');

@@ -1,12 +1,12 @@
 /**
- * v23.199 단위 검증 — 디자인·UI 개편 36탄 (무료·웹 범위 · 정기 회차).
+ * v23.200 단위 검증 — 디자인·UI 개편 36탄 (무료·웹 범위 · 정기 회차).
  *   ① 04d 복원 완료 카드 상태 전환(제목 '게스트 일정 복원을 마쳤어요' · 완료 본문 · [확인] + [다른 파일 복원]) ·
  *      경로 줄은 복원 전에만 + 따옴표 조각 whitespace-nowrap(고아 줄 0) · 📅 이모지 → 시작일 '월/일' 미니 달력 타일
  *   ② 06a 펼침 배너 — 파란 주 버튼 [1 백업 파일 저장] 중복 제거(배너는 경고·순서 안내 + 카드로 이동하는 44px 보조 버튼 하나)
  *   ③ 용어·숫자 — '길찾기' 통일 · 홈 '장소 N곳' 통일 · 03-map-multi 합계 10m 단위 반올림(straightDistanceText)
  *   ④ 06b 비활성 [계속]/[영구 삭제] 점선 테두리 톤(#F7F8FA/#64707F) · .input 이중 테두리 해소(전역 focus-visible 에서 .input 제외) ·
  *      06 로그아웃 문구 '비밀번호 없어 다시 못 열어요'
- *   ⑤ 버전 0.8.199 (v23.199) · SW moaplan-v23.199 · 검사 3종 등록 · 직전 회차 스크립트 유지
+ *   ⑤ 버전 0.8.200 (v23.200) · SW moaplan-v23.200 · 검사 3종 등록 · 직전 회차 스크립트 유지
  *
  *   npm run verify:v23168:unit
  */
@@ -81,7 +81,7 @@ check("② 06a 펼침 배너 — 파란 [1 백업 파일 저장] 중복 제거 �
   ok(nBlock.includes("아래 '백업·복원'에서 — 카카오는 1→2→3") && nBlock.includes('Google은 백업 없이 1탭'), 'guest-warn-next 실서버 문구가 없다');
   ok(nBlock.includes("아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원"), 'guest-warn-next 데모 문구가 없다');
   ok(/getElementById\('me-backup-section'\)/.test(nBlock) && /\.scrollIntoView\(\{ behavior: 'smooth', block: 'center' \}\)/.test(nBlock) && /querySelector<HTMLButtonElement>\('button'\)\?\.focus\(\{ preventScroll: true \}\)/.test(nBlock), '카드로 이동하는 동작·초점 이동이 사라졌다');
-  /* v23.199 ② — guest-warn-login-note 는 절차 중복 압축으로 제거(전환 안내는 guest-warn-next 버튼 한 곳). */
+  /* v23.200 ② — guest-warn-login-note 는 절차 중복 압축으로 제거(전환 안내는 guest-warn-next 버튼 한 곳). */
   ok(!ss.includes('data-testid="guest-warn-login-note"'), 'guest-warn-login-note 가 남았다');
   ok(/data-testid="guest-link-demo-note"/.test(ss) && ss.includes("tr('데모에서는 계정 연결이 꺼져 있어요', 'Linking is off in this demo')"), '데모 고지가 없다');
   /* 카드의 1단계 저장 버튼은 유지 */
@@ -143,14 +143,14 @@ check("④ 06b 비활성 점선 톤 ×2 · .input 전역 outline 제외 · 06 �
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.199 (v23.199) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.200 (v23.200) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.199' && pkg.version === '0.8.199', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.200' && pkg.version === '0.8.200', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23168:unit'] === 'string', 'verify:v23168:unit 미등록');
   ok(typeof scripts['verify:v23168'] === 'string', 'verify:v23168 미등록');
@@ -160,5 +160,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.199 (v23.199) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.199 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.200 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

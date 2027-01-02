@@ -179,7 +179,7 @@ export function clearRestoreComplete() {
 }
 
 /*
- * v23.199 ② — 복원한 **백업 파일 지문** 기억(토요 컨설팅 Q5).
+ * v23.200 ② — 복원한 **백업 파일 지문** 기억(토요 컨설팅 Q5).
  * 복원은 '새 일정으로 추가' 정책이라, 같은 파일을 두 번 고르면 일정이 한 벌 더 생긴다.
  * 파일 원문 지문(backup.ts `backupFileFingerprint`)을 기기에 최대 10건까지 남겨,
  * 같은 지문의 파일을 다시 고르면 미리보기에서 "이 파일로 이미 N월 N일에 복원했어요 — 다시 복원하면
@@ -262,3 +262,34 @@ export function formatRestoreDay(at: number): string {
   return `${d.getMonth() + 1}월 ${d.getDate()}일`;
 }
 
+
+/*
+ * v23.200 ② — 백업 성공 사실이 **복원 미리보기 모달이 열려 토스트가 닫힌 뒤에도** 남게 한다
+ * (GPT-6 Luna·Claude Haiku 공통 지적: 백업 직후 파일을 고르면 모달이 배경 토스트를 닫아 성공 여부를 놓친다).
+ * 토스트는 모달과 함께 닫히는 것이 깔끔하므로(유지), 대신 06a 백업·복원 카드 제목 옆에
+ * `readLastBackupAt()`(기기 로컬 `moaplan.backup.lastAt`)을 읽은 작은 배지를 남긴다.
+ *   · 60초 이내 → '최근 백업 방금 전'
+ *   · 같은 날 → '오늘 HH:MM 백업됨'
+ *   · 어제 → '어제 HH:MM 백업됨'
+ *   · 그 이전 → 'M월 D일 HH:MM 백업됨'
+ * 카드 높이는 그대로(제목 줄 안 배지 — 06a 390/360 탭바 경계 0 유지).
+ */
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+export function formatLastBackupBadge(iso: string | null | undefined, now: Date = new Date(), lang: 'ko' | 'en' = 'ko'): string | null {
+  if (!iso) return null;
+  const then = new Date(iso);
+  if (Number.isNaN(then.getTime())) return null;
+  const diffMs = now.getTime() - then.getTime();
+  if (diffMs < 60000) return lang === 'en' ? 'Last backup just now' : '최근 백업 방금 전';
+  const hm = `${pad2(then.getHours())}:${pad2(then.getMinutes())}`;
+  const dayA = new Date(then.getFullYear(), then.getMonth(), then.getDate()).getTime();
+  const dayB = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const days = Math.round((dayB - dayA) / 86400000);
+  if (days <= 0) return lang === 'en' ? `Backed up today ${hm}` : `오늘 ${hm} 백업됨`;
+  if (days === 1) return lang === 'en' ? `Backed up yesterday ${hm}` : `어제 ${hm} 백업됨`;
+  const md = lang === 'en' ? `${then.getMonth() + 1}/${then.getDate()}` : `${then.getMonth() + 1}월 ${then.getDate()}일`;
+  return lang === 'en' ? `Backed up ${md} ${hm}` : `${md} ${hm} 백업됨`;
+}

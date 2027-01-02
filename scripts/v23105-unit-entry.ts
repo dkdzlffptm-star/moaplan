@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.199', BUILD_TAG);
-  ok(pkg.version === '0.8.199', pkg.version);
+  ok(BUILD_TAG === 'v23.200', BUILD_TAG);
+  ok(pkg.version === '0.8.200', pkg.version);
   for (const name of ['verify:v23105:unit', 'verify:v23105', 'v23105-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -54,7 +54,7 @@ check('② 360px 하단 여백 — 00-home 리스트 하단 pb 150px(v23.132 ①
   ok(/<main className="flex-1 px-4 pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+150px\)\]">/.test(hs), '홈 리스트 하단 padding-bottom 이 150px 가 아니다');
   ok(!/pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+190px\)\]/.test(hs), '옛 190px 여백이 남았다(v23.132 ① 에서 150 으로 회귀)');
   const pm = code('src/components/ProModal.tsx');
-  ok(/<div className="sticky -bottom-5 -mx-5 mt-2\.5 border-t border-\[#EEF1F5\] bg-white px-5 pb-4 pt-2\.5 max-\[340px\]:pb-3 max-\[340px\]:pt-2"/.test(pm) && !pm.includes('linear-gradient(to_top,#fff_0%,#fff_55%,rgba(255,255,255,0)_100%)'), '고정 CTA 띠 패딩(mt-2.5 · pt-2.5 · pb-4) · 페이드 0(v23.199 ④)이 다르다');
+  ok(/<div className="sticky -bottom-5 -mx-5 mt-2\.5 border-t border-\[#EEF1F5\] bg-white px-5 pb-4 pt-2\.5 max-\[340px\]:pb-3 max-\[340px\]:pt-2"/.test(pm) && !pm.includes('linear-gradient(to_top,#fff_0%,#fff_55%,rgba(255,255,255,0)_100%)'), '고정 CTA 띠 패딩(mt-2.5 · pt-2.5 · pb-4) · 페이드 0(v23.200 ④)이 다르다');
   ok(!/pb-6 pt-3/.test(pm), '예전 CTA 패딩(pb-6 pt-3)이 남았다');
   ok(/data-testid="pro-terms-accordion"/.test(pm), '자세한 이용 안내 아코디언이 없다');
   const chk = read('scripts/v23105-check.mjs');
@@ -112,8 +112,8 @@ check("⑤ 게스트 이관 안내 로그인 직전 1회 — guest-sheet-login-n
   const phrase = 'Google은 백업 없이 1탭으로 이어져요';
   const kPhrase = '카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요';
   const occ = g.split(phrase).length - 1;
-  ok(occ === 1 && g.split(kPhrase).length - 1 === 1, `게스트 시트 버튼 인접 고지(Google·카카오 각 1곳)가 아니다(v23.199 ①): ${occ}`);
-  ok((g.match(/data-testid="guest-sheet-google-track"/g) ?? []).length === 1 && (g.match(/data-testid="guest-sheet-kakao-track"/g) ?? []).length === 1, 'guest-sheet-google-track/kakao-track 이 각 1곳이 아니다(v23.199 ①)');
+  ok(occ === 1 && g.split(kPhrase).length - 1 === 1, `게스트 시트 버튼 인접 고지(Google·카카오 각 1곳)가 아니다(v23.200 ①): ${occ}`);
+  ok((g.match(/data-testid="guest-sheet-google-track"/g) ?? []).length === 1 && (g.match(/data-testid="guest-sheet-kakao-track"/g) ?? []).length === 1, 'guest-sheet-google-track/kakao-track 이 각 1곳이 아니다(v23.200 ①)');
   const noteSegs = g.split('data-testid="guest-sheet-google-track"').slice(1);
   ok(noteSegs.length === 1 && noteSegs.every((seg) => { const at = seg.indexOf('data-testid="guest-sheet-link-google"'); return at > 0 && at < 1800; }), '로그인 고지가 Google 로그인 버튼 위에 있지 않다');
   ok(!/기존 일정은 백업 파일로 옮길 수 있어요 — 로그인해도/.test(g), '예전 어순 문장이 남았다');

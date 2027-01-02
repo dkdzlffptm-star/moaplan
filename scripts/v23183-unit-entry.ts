@@ -1,10 +1,10 @@
 /**
- * v23.199 단위 검증 — 디자인·UI 개편 51탄 (무료·웹 범위).
+ * v23.200 단위 검증 — 디자인·UI 개편 51탄 (무료·웹 범위).
  *   ① 흐린 비선택 핀 숫자 시인성 복원 — opacity 0.26 → 중간 톤 회청색(#5b6b80) + opacity 0.92 · scale 0.9 유지 ·
  *      흰 글자 대비 ≥4.5:1 · 상자 36px/POPUP_PIN_HALF(20)·rect 여유 계약 유지(말풍선 above).
  *   ② 05h 슬림 띠 — 낮 '흐림' 칩 #33475E(밤 알약 #26364D 와 유사) → 회청색 #64748B 분리 · 360px 밤 알약 좌우 여백 2px(gap 0).
  *   ③ slimWeatherText — '강한 비'·'많은 눈' 띄어쓰기 복원(공백 제외 3자 이하 계약 유지) · '강한 소나기'→'소나기' 유지.
- *   ④ 버전 0.8.199 (v23.199) · SW moaplan-v23.199 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ④ 버전 0.8.200 (v23.200) · SW moaplan-v23.200 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23183:unit
  */
@@ -100,14 +100,14 @@ check("③ slimWeatherText — '강한 비'·'많은 눈' 띄어쓰기 복원(�
 });
 
 /* ④ */
-check('④ 버전·SW 표기 일치 · 0.8.199 (v23.199) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('④ 버전·SW 표기 일치 · 0.8.200 (v23.200) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.199' && pkg.version === '0.8.199', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.200' && pkg.version === '0.8.200', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23183:unit'] === 'string', 'verify:v23183:unit 미등록');
   ok(typeof scripts['verify:v23183'] === 'string', 'verify:v23183 미등록');
@@ -118,5 +118,5 @@ check('④ 버전·SW 표기 일치 · 0.8.199 (v23.199) · 검사 3종 등록 �
 
 console.log('');
 const passed = results.filter((r) => r.ok).length;
-console.log(`==== v23.199 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
+console.log(`==== v23.200 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
 if (passed !== results.length) process.exit(1);

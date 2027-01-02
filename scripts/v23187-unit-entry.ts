@@ -1,5 +1,5 @@
 /**
- * v23.199 단위 검증 — 모아플랜 디자인·UI 개편 54탄(무료·웹 · 목표 9.5).
+ * v23.200 단위 검증 — 모아플랜 디자인·UI 개편 54탄(무료·웹 · 목표 9.5).
  *   ① 공동보관함 콜드스타트 — 빈 화면 바로 행동 둘(목록 붙여넣어 한 번에 담기 · 친구와 함께 초대) +
  *      StashAddSheet '여러 곳 한 번에 담기' 배치 붙여넣기(parseStashBatch: 줄·불릿·중복·이미 담김·링크·한도 20).
  *   ② N빵 정산 예시 — '각자 결제' 탭 결과(서준→지민 10,000 · 하늘→지민 13,000) · '예시 지우기' 후
@@ -8,7 +8,7 @@
  *      (실행 중 워커 교체 때만 1회 새로고침). 서비스워커 VERSION 일치.
  *   ④ 05 게스트 저장 시트 — Google 1탭 트랙 문구 간결화('Google 로그인은 백업 없이 1탭이면 돼요.') · 1→2→3 칩 유지.
  *   ⑤ 공유 랜딩(#/s/<slug>) 하단 여백 계약 — main pb 96px(고정 CTA 바 69px 보다 큼) · hideAutoNotice 유지.
- *   ⑥ 버전 0.8.199 (v23.199) · SW moaplan-v23.199 · 검사 3종 등록.
+ *   ⑥ 버전 0.8.200 (v23.200) · SW moaplan-v23.200 · 검사 3종 등록.
  *
  *   npm run verify:v23187:unit
  */
@@ -112,14 +112,14 @@ check('③ verify:qa 공유 스냅샷 Page crashed 원인 수정 — pwa.ts 첫 
   ok(pwa.includes('const landingOnShare = /^#\\/s\\//.test(location.hash) || /[?&]d=/.test(location.search);'), '공유 링크 첫 진입 판별(landingOnShare)이 없다');
   ok(/if \(!hadController\) \{\s*hadController = true;\s*if \(landingOnShare\) return;/.test(pwa), '공유 링크 첫 클레임에서 새로고침을 건너뛰지 않는다');
   ok(pwa.includes('window.location.reload();') && pwa.includes('if (reloading) return;'), '업데이트 새로고침·중복 방지가 사라졌다');
-  ok(read('src/lib/pwa.ts').includes('v23.187 ③'), '수정 사유 주석(v23.199 ③)이 없다');
+  ok(read('src/lib/pwa.ts').includes('v23.187 ③'), '수정 사유 주석(v23.200 ③)이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("await self.clients.claim();") && sw.includes("const VERSION = 'moaplan-v23.199';"), 'sw.js 버전 또는 클레임이 바뀌었다');
+  ok(sw.includes("await self.clients.claim();") && sw.includes("const VERSION = 'moaplan-v23.200';"), 'sw.js 버전 또는 클레임이 바뀌었다');
   ok(sw.includes("path.includes('/assets/') ||") && sw.includes("path.endsWith('.woff2') ||") && sw.includes("path.endsWith('.css') ||"), 'sw.js 정적 자산 캐시가 바뀌었다');
   for (const f of ['scripts/verify-ui.mjs', 'scripts/verify-pages.mjs', 'scripts/verify-improvements.mjs']) {
     ok(!read(f).includes("serviceWorkers: 'block'"), `${f} 이 SW 를 차단한 채로 돈다`);
   }
-  return '공유 링크 첫 클레임만 reload 생략(landingOnShare) · 그 밖 첫 클레임·업데이트는 1회 reload 유지 · SW moaplan-v23.199';
+  return '공유 링크 첫 클레임만 reload 생략(landingOnShare) · 그 밖 첫 클레임·업데이트는 1회 reload 유지 · SW moaplan-v23.200';
 });
 
 /* ④ */
@@ -145,14 +145,14 @@ check('⑤ 공유 랜딩 하단 여백 계약 — main pb 96px(고정 CTA 바보
 });
 
 /* ⑥ */
-check('⑥ 버전·SW 표기 일치 · 0.8.199 (v23.199) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑥ 버전·SW 표기 일치 · 0.8.200 (v23.200) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.199' && pkg.version === '0.8.199', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.200' && pkg.version === '0.8.200', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23187:unit'] === 'string', 'verify:v23187:unit 미등록');
   ok(typeof scripts['verify:v23187'] === 'string', 'verify:v23187 미등록');
@@ -163,5 +163,5 @@ check('⑥ 버전·SW 표기 일치 · 0.8.199 (v23.199) · 검사 3종 등록 �
 
 console.log('');
 const passed = results.filter((r) => r.ok).length;
-console.log(`==== v23.199 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
+console.log(`==== v23.200 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
 if (passed !== results.length) process.exit(1);
