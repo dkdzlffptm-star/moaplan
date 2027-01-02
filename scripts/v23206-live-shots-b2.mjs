@@ -178,7 +178,7 @@ try {
       const cr = card?.getBoundingClientRect();
       const hr = hdr?.getBoundingClientRect();
       const pr = profile?.getBoundingClientRect();
-      const span = n.querySelector('span');
+      const span = (n.querySelector('span.flex-1') ?? n.querySelector('span'));
       const lineList = [];
       if (span) {
         const walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
@@ -211,6 +211,7 @@ try {
       return {
         placement: n.getAttribute('data-placement'), role: n.getAttribute('role'),
         count: n.getAttribute('data-backup-count'), rebackup: n.getAttribute('data-rebackup'),
+        pill: (() => { const pl = document.querySelector('[data-testid="me-backup-notice-count"]'); if (!pl) return null; const pr = pl.getBoundingClientRect(); return { text: (pl.innerText ?? '').trim(), w: Math.round(pr.width), h: Math.round(pr.height), bg: getComputedStyle(pl).backgroundColor }; })(),
         top: Math.round(nr.top), bottom: Math.round(nr.bottom), h: Math.round(nr.height),
         pad: cs.padding, position: cs.position, radius: cs.borderRadius,
         lines: lineList.map((l) => l.text.replace(/\u00A0/g, ' ').trim()),
@@ -630,7 +631,7 @@ try {
         const profile = document.querySelector('[data-testid="me-profile-card"]');
         if (!n) return { none: true, toast: Boolean(t) };
         const nr = n.getBoundingClientRect();
-        const span = n.querySelector('span');
+        const span = (n.querySelector('span.flex-1') ?? n.querySelector('span'));
         const lineList = [];
         if (span) {
           const walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);

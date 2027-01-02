@@ -937,7 +937,17 @@ try {
   /* ⑪-e v23.206 공동보관함 콜드스타트 + 일괄 담기 자동 지역·좌표(라이브 게스트 · 보드 0 상태) */
   try {
     await p.goto(`${BASE}/#/stash`, { waitUntil: 'networkidle' });
-    await p.waitForTimeout(1500);
+    /* v23.206 — 보관함 화면은 서버 목록을 불러온 뒤에야 빈 상태/보드를 그린다 → 요소가 나타날 때까지 최대 6초 기다린다.
+       해시 이동이 먹히지 않아 계획 화면이 그대로면(실측 1회) 한 번 새로 고쳐 #/stash 로 바로 들어간다. */
+    const stashReadyNow = () => p.evaluate(() => Boolean(document.querySelector('[data-testid="stash-empty"]') || document.querySelector('[data-testid="stash-active-board"]')));
+    let stashReady = false;
+    for (let i = 0; i < 20; i += 1) { stashReady = await stashReadyNow(); if (stashReady) break; await p.waitForTimeout(300); }
+    if (!stashReady) {
+      await p.evaluate(() => { window.location.hash = '#/stash'; }).catch(() => undefined);
+      await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
+      for (let i = 0; i < 30; i += 1) { stashReady = await stashReadyNow(); if (stashReady) break; await p.waitForTimeout(300); }
+    }
+    await p.waitForTimeout(600);
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.waitForTimeout(300);
     const SE = await p.evaluate(() => {
