@@ -1,12 +1,12 @@
 /**
- * v23.204 단위 검증 — 모아플랜 디자인·UI 개편 71탄(v23.204 · 무료·웹 · 목표 9.5).
+ * v23.205 단위 검증 — 모아플랜 디자인·UI 개편 71탄(v23.205 · 무료·웹 · 목표 9.5).
  *   ① 06a 인라인 알림 띠 3줄(72px) → 2줄(≤52px) 압축 — text-[12px] leading-[17px] py-1.5 · 요약/경고 두 block span ·
  *      summary+warn 문구(간결형 '… 보관함 N개 백업됨' + '숙소 비번·예약번호 포함 — 남에게 보내지 마세요') ·
  *      × 닫기(me-backup-notice-close) · 5200ms 자동 숨김 · 새 백업 시 갱신 · role=status · data-placement=inline 유지.
  *   ② glueToastWords — '숙소 비번·예약번호' 복합어를 nbsp + WORD JOINER(U+2060)로 한 덩어리(줄 갈라짐 0).
  *   ③ ChecklistTab 준비물 스크롤 헤더 경계 여유 — 완료 줄 mt-1.5(2→6px) 로 360 scrollY 40 에서 여유 1px→5px(≥4) ·
  *      scroll-mt 104px 유지.
- *   ④ 버전 0.8.204 (v23.204) · SW moaplan-v23.204 · 스크립트 등록 · 단위 20라운드 10차(1,900 · 0x20aa · 1~9차 17,100 제외 → 누적 19,000) /
+ *   ④ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 등록 · 단위 20라운드 10차(1,900 · 0x20aa · 1~9차 17,100 제외 → 누적 19,000) /
  *      A10 33라운드 4차(180 · 0x33a4 · 1~3차 540 제외 → 누적 720).
  *
  *   npm run verify:v23204:unit
@@ -40,7 +40,7 @@ await check('① SettingsScreen — 인라인 알림 띠 2줄 압축(12px/17px �
   ok(ss.includes("glueToastWords(glueToastDots(backupNotice.text)).split('\\n')") && ss.includes('<span key={i} className="block">'), '두 줄 block span 렌더가 아니다');
   ok(ss.includes('data-testid="me-backup-notice-close"') && ss.includes('onClick={dismissBackupNotice}'), '× 닫기 버튼 없음');
   ok(ss.includes('window.setTimeout(() => setBackupNotice(null), 5200)'), '5200ms 자동 숨김 없음');
-  ok(/showBackupNotice[\s\S]{0,500}clearTimeout\(backupNoticeTimer\.current\)[\s\S]{0,500}setBackupNotice\(\{ id: Date\.now\(\), text: glued \}\)/.test(ss), '새 백업 시 갱신(타이머 리셋) 없음');
+  ok(/showBackupNotice[\s\S]{0,500}clearTimeout\(backupNoticeTimer\.current\)[\s\S]{0,500}setBackupNotice\(\{ id: Date\.now\(\), text: glued, count, at \}\)/.test(ss), '새 백업 시 갱신(타이머 리셋) 없음');
   ok(!ss.includes("placement: 'top', wrap: true"), '옛 상단 wrap 토스트가 남아 있다');
   ok(ss.indexOf('data-testid="me-backup-notice"') < ss.indexOf('id="me-backup-section"'), '백업 카드 직상단이 아니다');
   return '2줄 압축 띠(12px/17px · py-1.5 · block 2줄) · inline · × · 5200ms · 갱신';
@@ -78,13 +78,13 @@ await check('④ ChecklistTab — 완료 줄 mt-1.5(헤더 경계 여유 +4px) �
   return '완료 줄 mt-1.5(+4px) · scroll-mt 104 유지';
 });
 
-await check('⑤ 버전 0.8.204 (v23.204) · SW moaplan-v23.204 · 스크립트 등록 · 20r10 1,900(0x20aa · 누적 19,000) / 33r4 180(0x33a4 · 누적 720)', () => {
-  ok(APP_VERSION === '0.8.204' && BUILD_TAG === 'v23.204' && APP_VERSION_LABEL === '0.8.204 (v23.204)' && SW_CACHE_VERSION === 'moaplan-v23.204', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+await check('⑤ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 등록 · 20r10 1,900(0x20aa · 누적 19,000) / 33r4 180(0x33a4 · 누적 720)', () => {
+  ok(APP_VERSION === '0.8.205' && BUILD_TAG === 'v23.205' && APP_VERSION_LABEL === '0.8.205 (v23.205)' && SW_CACHE_VERSION === 'moaplan-v23.205', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.204', 'package.json 버전');
+  ok(pkg.version === '0.8.205', 'package.json 버전');
   ok(pkg.scripts['verify:v23204:unit'] && pkg.scripts['verify:v23204'] && pkg.scripts['v23204-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("const VERSION = 'moaplan-v23.204'"), 'SW 캐시 버전');
+  ok(sw.includes("const VERSION = 'moaplan-v23.205'"), 'SW 캐시 버전');
   const r20 = JSON.parse(read('qa-results/round20b10-ids.json'));
   ok(r20.size === 1900 && r20.round === 20 && r20.batch_no === 10 && r20.seed === 0x20aa && new Set(r20.ids).size === 1900, `round20b10 표본 이상 ${r20.size}/${r20.round}/${r20.seed}`);
   const prev = new Set([
@@ -112,9 +112,9 @@ await check('⑤ 버전 0.8.204 (v23.204) · SW moaplan-v23.204 · 스크립트 
   const all10 = readFileSync('qa-matrix/axes/A10-live-server.jsonl', 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   ok(r33.ids.every((id: string) => all10.some((c: { id: string }) => c.id === id)), 'a10-r33b4 에 풀 밖 id 가 있다');
   ok(r33.halves?.chunk1 === 91 && r33.halves?.chunk2 === 89, '33r4 청크 91+89 아님');
-  return '0.8.204 (v23.204) · round20b10 1,900(0x20aa · 누적 19,000) · a10-r33b4 180(0x33a4 · 91+89 · 누적 720)';
+  return '0.8.205 (v23.205) · round20b10 1,900(0x20aa · 누적 19,000) · a10-r33b4 180(0x33a4 · 91+89 · 누적 720)';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.204 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.205 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

@@ -1,6 +1,6 @@
 /**
- * v23.204 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 64탄(토요 컨설팅 Q5·Q4).
- *   ① 마이 버전 0.8.204 (v23.204)
+ * v23.205 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 64탄(토요 컨설팅 Q5·Q4).
+ *   ① 마이 버전 0.8.205 (v23.205)
  *   ② Q5 다른 계정 백업 → restore-preview 경유(restore-preview-other 노란 줄 · '그래도 복원' · 옛 restore-other-backup 0) · 넘침 0 · 캡처
  *   ③ Q5 같은 파일 2회 → restore-preview-duplicate 노란 줄('이 파일로 이미 N월 N일에 복원했어요 — 다시 복원하면 일정이 한 벌 더 생겨요') · 이력 기록 · 캡처
  *   ④ Q4 보관함 단건 X → '보관함에서 삭제했어요 · {이름}' + [실행 취소] → 복귀(같은 자리) · 캡처
@@ -201,7 +201,7 @@ try {
       await p.waitForTimeout(300);
       const P3 = await previewInfo(p);
       await shot(p, '03-restore-duplicate-preview-390');
-      record('③-3 Q5 같은 파일 재선택 → restore-preview-duplicate 노란 줄(이미 N월 N일에 복원) · [그래도 복원] 통일(v23.204 ①) · 넘침 0',
+      record('③-3 Q5 같은 파일 재선택 → restore-preview-duplicate 노란 줄(이미 N월 N일에 복원) · [그래도 복원] 통일(v23.205 ①) · 넘침 0',
         P3.open && !P3.other && /^이 파일로 이미 \d{1,2}월 \d{1,2}일에 복원했어요 — 다시 복원하면 일정이 한 벌 더 생겨요$/.test(P3.duplicate ?? '') && P3.confirm === '그래도 복원' && P3.sw <= P3.vw,
         JSON.stringify(P3).slice(0, 500));
       await p.getByTestId('restore-preview-cancel').click().catch(() => undefined);
@@ -411,5 +411,5 @@ try {
   if (server) await server.close?.().catch?.().catch(() => undefined);
 }
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.204 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.205 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

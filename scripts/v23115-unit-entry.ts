@@ -83,7 +83,7 @@ check("② 05h-landmark-followup 중복 '지도 보기' 동선 정리 — 상단
 /* ③ */
 check('③ 06a-me-top 보관 기간 노트 대비 상향 — ink-soft(#4E5968 6.6:1) → ink(#191F28 15.9:1) · v23.126 ① 12px→13px 로 상향 유지', () => {
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(/text-\[13px\] leading-snug text-ink" data-testid="me-storage-note"/.test(ss), '보관 기간 노트가 13px ink 가 아니다(v23.126 ① 상향)');
+  ok(/text-\[13px\] leading-\[17px\] text-ink" data-testid="me-storage-note"/.test(ss), '보관 기간 노트가 13px ink 가 아니다(v23.126 ① 상향)');
   ok(!/text-\[12px\] leading-snug text-ink-soft" data-testid="me-storage-note"/.test(ss), '옛 ink-soft 노트가 남았다');
   ok(/보관: 앱 삭제 전까지/.test(ss), '보관 기간 문구가 바뀌었다');
   return 'me-storage-note 13px · text-ink(#191F28) — 6.6:1 → 15.9:1 (v23.126 ① 13px)';
@@ -121,11 +121,11 @@ check("⑤ 결제 CTA 명확화 — '결제 없이 30일 체험 켜기' / 'Start
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.204' && BUILD_TAG === 'v23.204', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.205' && BUILD_TAG === 'v23.205', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.204', pkg.version);
+  ok(pkg.version === '0.8.205', pkg.version);
   for (const name of ['verify:v23115:unit', 'verify:v23115', 'v23115-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

@@ -1,12 +1,12 @@
 /**
- * v23.204 라이브 검사 (모아플랜 디자인·UI 개편 70탄 — 무료·웹 · 목표 9.5).
- *   v23.204 71탄 신규 — ① 06a 인라인 백업 알림 띠 3줄(72px) → 2줄(≤52px) 압축(12px/17px · py-1.5 · 요약/경고 두 줄)
+ * v23.205 라이브 검사 (모아플랜 디자인·UI 개편 70탄 — 무료·웹 · 목표 9.5).
+ *   v23.205 71탄 신규 — ① 06a 인라인 백업 알림 띠 3줄(72px) → 2줄(≤52px) 압축(12px/17px · py-1.5 · 요약/경고 두 줄)
  *      인라인 알림 띠(me-backup-notice · role=status · data-placement=inline · × 닫기 · 5.2초 자동 숨김) —
  *      헤더/경고 배너/제목 줄/'보관/지우기' 요약/프로필/카드/버튼 겹침 0 · 390 [Google로 로그인 1탭] 노출 여유.
  *      ② '숙소 비번·예약번호' 복합어 한 덩어리(nbsp + U+2060) · 수+단위 nbsp · '·' 행두 0.
  *      ③ 360px 라이브 준비물 실제 스크롤(scrollY 40) — 완료 줄 헤더 경계 여유 ≥4px(mt-1.5).
  *   기존 v23.201~v23.200 — 준비물 탭 상단 잘림 해소 · 17 알약 행말 '·' 0 · 360px 06a 접힘/펼침 · 하단 토스트 '·' 행두 0 · 06a 배지 · 구글 구분선 · 구로몬 '명소' · 보관함 보드 알약 1개 · 끝 스크롤 여유 · 복귀 컷.
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.204 / v23.204 / moaplan-v23.204
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.205 / v23.205 / moaplan-v23.205
  *   ②~⑦ · ⑩ · ⑪ · ⑬ 기존 화면 회귀 전부 유지
  *   ⑧ pageerror 0 · ⑨ 게스트 정리 delete_my_account 204
  *
@@ -66,7 +66,7 @@ const readTitle = () => {
   return { text: h1.innerText, cw: h1.clientWidth, sw: h1.scrollWidth, h: Math.round(h1.getBoundingClientRect().height), ws: getComputedStyle(h1).textWrap };
 };
 
-/* v23.204 라이브 2부 — 1부가 저장한 게스트 세션(storageState·token·PLAN_URL)으로 ⑫·⑬ 만 이어 달린다. */
+/* v23.205 라이브 2부 — 1부가 저장한 게스트 세션(storageState·token·PLAN_URL)으로 ⑫·⑬ 만 이어 달린다. */
 const STATE = JSON.parse(readFileSync(path.join(OUT, 'state.json'), 'utf8'));
 const PLAN_URL = STATE.planUrl;
 
@@ -80,7 +80,7 @@ try {
   token = STATE.token;
   await p.goto(`${BASE}/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1800);
-  /* ⑫ v23.204 토요 컨설팅 Q1·Q3·Q2 라이브 검증 (게스트 세션 유지 중) */
+  /* ⑫ v23.205 토요 컨설팅 Q1·Q3·Q2 라이브 검증 (게스트 세션 유지 중) */
   try {
     const toastNow = async (ms = 8000) => {
       const ok = await p.waitForSelector('[data-testid="toast"]', { timeout: ms }).then(() => true).catch(() => false);
@@ -138,7 +138,7 @@ try {
     const exp = p.getByTestId('me-backup-export').first();
     await exp.scrollIntoViewIfNeeded().catch(() => undefined);
     await exp.click().catch(() => undefined);
-    /* v23.204 ① — 백업 성공 알림은 토스트가 아니라 인라인 알림 띠(me-backup-notice)다. */
+    /* v23.205 ① — 백업 성공 알림은 토스트가 아니라 인라인 알림 띠(me-backup-notice)다. */
     await p.waitForSelector('[data-testid="me-backup-notice"]', { timeout: 8000 }).catch(() => undefined);
     await p.waitForTimeout(150);
     const T4 = await p.evaluate(() => {
@@ -148,7 +148,7 @@ try {
     });
     await shot(p, '21-q3-backup-notice-live');
     const U4 = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
-    rec(`⑫-4 Q3 마이 백업 알림 꼬리(라이브 · v23.204 인라인 띠) — '${T4?.text ?? ''}' · placement ${T4?.placement ?? 'none'} · role ${T4?.role ?? '-'} · 토스트 ${T4?.toast ? 1 : 0} · 넘침 ${U4.sw}`,
+    rec(`⑫-4 Q3 마이 백업 알림 꼬리(라이브 · v23.205 인라인 띠) — '${T4?.text ?? ''}' · placement ${T4?.placement ?? 'none'} · role ${T4?.role ?? '-'} · 토스트 ${T4?.toast ? 1 : 0} · 넘침 ${U4.sw}`,
       Boolean(T4) && T4.placement === 'inline' && T4.role === 'status' && T4.toast === false && /일정 \d+개\(예시 포함\) · 장소 \d+곳 · 보관함 \d+개 백업됨 숙소 비번·예약번호 포함 — 남에게 보내지 마세요/.test(T4.text) && !/\.\s*·/.test(T4.text) && T4.text.endsWith(BACKUP_SUFFIX) && U4.sw <= U4.iw,
       JSON.stringify(T4));
 
@@ -212,7 +212,7 @@ try {
       off.n === 1 && off.text === '오프라인 · 저장된 사본만 볼 수 있어요' && Boolean(T5) && T5.text === '인터넷이 연결돼 최신으로 다시 불러왔어요' && T5.bg === TOAST_OK && after === 0,
       JSON.stringify({ off, toast: T5, after }));
   } catch (e) {
-    rec('⑫ v23.204 라이브 검사', false, String(e).slice(0, 200));
+    rec('⑫ v23.205 라이브 검사', false, String(e).slice(0, 200));
   }
 
 
@@ -226,5 +226,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.204 라이브 2부-1(⑫) ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.205 라이브 2부-1(⑫) ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

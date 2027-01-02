@@ -1,4 +1,4 @@
-/* v23.204 06a 부제/설명 문구 후보 폭·줄수 실측 (390·360) — 로컬 preview(4173) */
+/* v23.205 06a 부제/설명 문구 후보 폭·줄수 실측 (390·360) — 로컬 preview(4173) */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

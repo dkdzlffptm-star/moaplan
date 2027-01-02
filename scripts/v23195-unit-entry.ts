@@ -1,9 +1,9 @@
 /**
- * v23.204 단위 검증 — 모아플랜 디자인·UI 개편 62탄(무료·웹 · 목표 9.5).
+ * v23.205 단위 검증 — 모아플랜 디자인·UI 개편 62탄(무료·웹 · 목표 9.5).
  *   ① 06a 회색 설명 — 번역투 '그 이동에 쓰여요'(Gemini) → '백업 파일(JSON)은 이럴 때 필요해요 — …' ·
  *      카드 안 한 문장 안내는 끝 마침표 없이(부제·설명·불릿·Google 구분선 모두 무마침표) · 옛 문구/마침표 0.
  *   ② 360px 상세 헤더 날짜 줄 — Gemini 가설 원본 실측(360: 147px > 146px, 1px 넘침) 해소: ≤380 자간 −0.02em · 390 불변.
- *   ③ 버전 0.8.204 (v23.204) · SW moaplan-v23.204 · 스크립트 등록 · 단위 20라운드 1차(1,900 · 0x20a1) / A10 32라운드 1차(180 · 0x32a1).
+ *   ③ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 등록 · 단위 20라운드 1차(1,900 · 0x20a1) / A10 32라운드 1차(180 · 0x32a1).
  *
  *   npm run verify:v23195:unit
  */
@@ -59,20 +59,20 @@ check('② 360px 상세 헤더 날짜 줄 — ≤380 자간 −0.02em 보정 · 
 });
 
 /* ③ */
-check('③ 버전 0.8.204 (v23.204) · SW moaplan-v23.204 · 스크립트 등록 · 새 라운드 표본', () => {
-  ok(APP_VERSION === '0.8.204' && BUILD_TAG === 'v23.204' && APP_VERSION_LABEL === '0.8.204 (v23.204)' && SW_CACHE_VERSION === 'moaplan-v23.204', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+check('③ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 등록 · 새 라운드 표본', () => {
+  ok(APP_VERSION === '0.8.205' && BUILD_TAG === 'v23.205' && APP_VERSION_LABEL === '0.8.205 (v23.205)' && SW_CACHE_VERSION === 'moaplan-v23.205', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.204', 'package.json 버전');
+  ok(pkg.version === '0.8.205', 'package.json 버전');
   ok(pkg.scripts['verify:v23195:unit'] && pkg.scripts['verify:v23195'] && pkg.scripts['v23195-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("const VERSION = 'moaplan-v23.204'"), 'SW 캐시 버전');
+  ok(sw.includes("const VERSION = 'moaplan-v23.205'"), 'SW 캐시 버전');
   const r20 = JSON.parse(read('qa-results/round20b1-ids.json'));
   ok(r20.size === 1900 && r20.round === 20 && r20.seed === 0x20a1 && new Set(r20.ids).size === 1900, `round20b1 표본 이상 ${r20.size}/${r20.round}/${r20.seed}`);
   const r32 = JSON.parse(read('qa-results/a10-r32b1-ids.json'));
   ok(r32.size === 180 && r32.round === 32 && r32.seed === 0x32a1 && new Set(r32.ids).size === 180, `a10-r32b1 표본 이상 ${r32.size}/${r32.round}/${r32.seed}`);
-  return '0.8.204 (v23.204) · SW moaplan-v23.204 · round20b1 1,900(0x20a1) · a10-r32b1 180(0x32a1)';
+  return '0.8.205 (v23.205) · SW moaplan-v23.205 · round20b1 1,900(0x20a1) · a10-r32b1 180(0x32a1)';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.204 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.205 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

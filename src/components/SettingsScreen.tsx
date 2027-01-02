@@ -122,7 +122,7 @@ export function SettingsScreen({
    * v23.91 ④ — 복원 전 미리보기. 파일을 고르면 바로 덮어쓰지 않고,
    * 그 파일에 든 양(일정 N건 · 장소 N곳 …)과 저장 날짜(exported_at)를 먼저 보여 주고 확인받는다.
    * "복원해도 지금 일정은 그대로 남아요"를 확인 버튼 옆에서 한 번 더 말한다.
-   * v23.204 ② — 다른 계정 파일도 이 미리보기를 거친다(other) · 같은 파일을 다시 고르면
+   * v23.205 ② — 다른 계정 파일도 이 미리보기를 거친다(other) · 같은 파일을 다시 고르면
    * 전에 복원한 날(duplicateAt)을 노란 줄로 알린다(토요 컨설팅 Q5).
    */
   const [restorePreview, setRestorePreview] = useState<{
@@ -175,16 +175,19 @@ export function SettingsScreen({
    * 전환 사실이 없는 일반 계정에는 두 안내 모두 보이지 않는다(전에는 백업만 있으면 '게스트 때…' 줄이 늘 떠 있었다).
    */
   const guestTransition = loginRestoreHint || readRestorePromptSeen();
-  /* v23.204 ② — 마지막 백업 시각을 상태로 들고, 백업 성공 직후 그 자리에서 다시 읽어 카드 제목 옆 배지를 갱신한다
+  /* v23.205 ② — 마지막 백업 시각을 상태로 들고, 백업 성공 직후 그 자리에서 다시 읽어 카드 제목 옆 배지를 갱신한다
      (모달이 배경 토스트를 닫아도 성공 사실이 카드에 남는다 — `me-last-backup`). */
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(() => readLastBackupAt());
   const lastBackupBadge = formatLastBackupBadge(lastBackupAt, new Date(), getLang() === 'en' ? 'en' : 'ko');
   /**
-   * v23.204 ① — 06a 백업 성공 알림을 헤더·경고 배너·'보관/지우기' 요약·카드/버튼을 모두 덮지 않는
+   * v23.205 ① — 06a 백업 성공 알림을 헤더·경고 배너·'보관/지우기' 요약·카드/버튼을 모두 덮지 않는
    * **인라인 알림 띠(me-backup-notice)** 로 보여 준다(백업·복원 카드 직상단 · 흐름 안 · 겹침 0).
    * 보관함의 인라인 저장 알림(stash-save-notice)과 같은 방식 — × 닫기 · 5200ms 자동 숨김 · 새 백업이면 문구 갱신.
    */
-  const [backupNotice, setBackupNotice] = useState<{ id: number; text: string } | null>(null);
+  /* v23.205 ① — 띠에 백업 시각(HH:MM:SS)과 재백업 횟수(count ≥ 2 → '2회' 알약)를 함께 담아
+     정지 캡처에서도 첫 백업(ev3)과 다시 백업(ev4)이 구분되게 한다(2줄 48px 유지). */
+  const [backupNotice, setBackupNotice] = useState<{ id: number; text: string; count: number; at: string } | null>(null);
+  const backupSeqRef = useRef(0);
   const backupNoticeTimer = useRef<number | null>(null);
   const dismissBackupNotice = () => {
     if (backupNoticeTimer.current) window.clearTimeout(backupNoticeTimer.current);
@@ -195,7 +198,9 @@ export function SettingsScreen({
     if (backupNoticeTimer.current) window.clearTimeout(backupNoticeTimer.current);
     /* '일정 3개'·'장소 10곳'·'보관함 1개' 의 수와 단위가 다른 줄로 갈라지지 않게 nbsp 로 묶는다(360 '보관함 / 3개를' 방지). */
     const glued = text.replace(/(일정|장소|보관함) (\d+)/g, '$1\u00A0$2');
-    setBackupNotice({ id: Date.now(), text: glued });
+    const count = (backupSeqRef.current += 1);
+    const at = new Date().toTimeString().slice(0, 8);
+    setBackupNotice({ id: Date.now(), text: glued, count, at });
     backupNoticeTimer.current = window.setTimeout(() => setBackupNotice(null), 5200);
   };
   useEffect(() => () => { if (backupNoticeTimer.current) window.clearTimeout(backupNoticeTimer.current); }, []);
@@ -271,7 +276,7 @@ export function SettingsScreen({
 
   const linkGoogle = async () => {
     setLinking(true);
-    /* v23.204 ① — 로그인해 돌아왔을 때 성공/취소/충돌을 토스트로 알릴 수 있게 60초 표식을 남긴다. */
+    /* v23.205 ① — 로그인해 돌아왔을 때 성공/취소/충돌을 토스트로 알릴 수 있게 60초 표식을 남긴다. */
     markLinkIntent('google');
     try {
       await db.linkGoogle?.();
@@ -394,7 +399,7 @@ export function SettingsScreen({
     try {
       /* v23.77 ③ — 파일을 만드는 일은 lib/backupExport 한 곳이 한다(게스트 저장 시트의 1단계 버튼과 같은 함수). */
       const result = await exportBackupFile(user);
-      /* v23.204 ② — 백업 성공 사실을 카드 배지에 즉시 반영(모달이 토스트를 닫아도 남는다). */
+      /* v23.205 ② — 백업 성공 사실을 카드 배지에 즉시 반영(모달이 토스트를 닫아도 남는다). */
       setLastBackupAt(readLastBackupAt());
       /* v23.64 ⑤ — 세 번째 백업을 받은 게스트에게만 '계정으로 옮겨 두기'를 토스트 한 줄로 권한다. */
       const backupCount = readBackupCount();
@@ -406,11 +411,11 @@ export function SettingsScreen({
             )
           : '';
       /*
-       * v23.204 ① — 상단 토스트(화면 맨 위 5.2초)는 헤더를 덮었고 하단 토스트는 카드·버튼을 덮었다.
+       * v23.205 ① — 상단 토스트(화면 맨 위 5.2초)는 헤더를 덮었고 하단 토스트는 카드·버튼을 덮었다.
        * 백업 완료 알림은 인라인 띠(me-backup-notice · 06a 카드 직상단)로 바꿔 흐름 안에서 보여 준다.
-       * v23.204 ② — 카드 숫자(내 일정만)와 대조되도록 백업에 예시 일정이 들어 있으면 '(예시 포함)'을 붙인다.
+       * v23.205 ② — 카드 숫자(내 일정만)와 대조되도록 백업에 예시 일정이 들어 있으면 '(예시 포함)'을 붙인다.
        */
-      /* v23.204 ① — 3줄(72px) 띠를 2줄(≤52px)로 압축한다. 1줄: 백업 수 요약(간결형) · 2줄: 민감정보 경고.
+      /* v23.205 ① — 3줄(72px) 띠를 2줄(≤52px)로 압축한다. 1줄: 백업 수 요약(간결형) · 2줄: 민감정보 경고.
          '
 ' 로 나눈 두 줄을 각각 block span 으로 그려 390·360 모두 정확히 2줄이 되게 한다. */
       const summaryLine = tr(
@@ -460,7 +465,7 @@ export function SettingsScreen({
             : '',
           summary.places > 0 ? tr(`내 장소 ${summary.places}곳`, `${summary.places} saved places`) : '',
         ].filter(Boolean);
-        /* v23.204 ① — 같은 이름 보관함에 합쳤을 때 이미 있던 장소를 건너뛴 수 있다 — 그 사실도 함께 알린다. */
+        /* v23.205 ① — 같은 이름 보관함에 합쳤을 때 이미 있던 장소를 건너뛴 수 있다 — 그 사실도 함께 알린다. */
         const skippedNote =
           summary.stashesSkipped > 0
             ? tr(
@@ -470,7 +475,7 @@ export function SettingsScreen({
             : '';
         if (parts.length === 0 && summary.failed.length === 0) {
           if (summary.boardsMerged > 0 || summary.stashesSkipped > 0) {
-            /* v23.204 ① — 보관함만 있고 장소가 모두 이미 있던 경우: 새로 만든 것은 없지만 오류가 아니다. */
+            /* v23.205 ① — 보관함만 있고 장소가 모두 이미 있던 경우: 새로 만든 것은 없지만 오류가 아니다. */
             if (fingerprint) markRestoreHistory(fingerprint, 0);
             toast.show(
               tr(
@@ -484,7 +489,7 @@ export function SettingsScreen({
           toast.show(tr('백업에 복원할 일정이 없어요.', 'This backup has nothing to restore.'), 'error');
           return;
         }
-        /* v23.204 ② — 이 파일(지문)로 복원했다는 사실을 기기에 남긴다 — 같은 파일을 다시 고르면 미리보기에서 경고. */
+        /* v23.205 ② — 이 파일(지문)로 복원했다는 사실을 기기에 남긴다 — 같은 파일을 다시 고르면 미리보기에서 경고. */
         if (parts.length > 0) markRestoreHistory(fingerprint, summary.plans);
         if (summary.failed.length > 0) {
           toast.show(
@@ -582,7 +587,7 @@ export function SettingsScreen({
     try {
       const rawText = await file.text();
       const parsed = JSON.parse(rawText) as unknown;
-      /* v23.204 ② — 같은 파일(지문)을 전에 복원했으면 미리보기에서 경고한다. */
+      /* v23.205 ② — 같은 파일(지문)을 전에 복원했으면 미리보기에서 경고한다. */
       fingerprint = await backupFileFingerprint(rawText);
       duplicateAt = findRestoreHistory(fingerprint)?.at ?? null;
       // 일정의 날짜·항목까지 검사한다 — 깨진 파일로 복원하면 화면이 죽을 수 있다(v23.7).
@@ -617,7 +622,7 @@ export function SettingsScreen({
       toast.show(t('me.restoreInvalid'), 'error');
       return;
     }
-    /* v23.204 ② — 토요 컨설팅 Q5: 다른 계정 파일도 같은 미리보기(restore-preview)를 거친다.
+    /* v23.205 ② — 토요 컨설팅 Q5: 다른 계정 파일도 같은 미리보기(restore-preview)를 거친다.
        예전에는 restore-other-backup 단독 모달에서 이름·@핸들만 보여 주고 양·저장 날짜·제목은 건너뛰었다. */
     if (fileUser?.id && fileUser.id !== user.id) {
       other = {
@@ -676,8 +681,9 @@ export function SettingsScreen({
         <h1 className="text-[16px] font-extrabold text-ink">{t('me.title')}</h1>
       </header>
 
-      {/* v23.204 ① — ≤380 배너 펼침 미세 압축: 펼친 상태에서만 카드 사이 간격을 6→4px 로 줄여 셋째 불릿이 탭바(360: 733) 위에 온전히 들어오게 한다(접힘 상태 계약 불변). */}
-      <main className={`flex-1 space-y-2 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2 max-[380px]:pt-1.5 ${guestWarnOpen ? 'max-[380px]:space-y-1' : 'max-[380px]:space-y-1.5'}`}>
+      {/* v23.205 ① — ≤380 배너 펼침 미세 압축: 펼친 상태에서만 카드 사이 간격을 6→4px 로 줄여 셋째 불릿이 탭바(360: 733) 위에 온전히 들어오게 한다(접힘 상태 계약 불변). */}
+      {/* v23.205 ① — 06a 세로 여백 정돈(390 기준 카드 간 8→6px): 인라인 띠 노출 중에도 [Google로 로그인 1탭] 이 탭바 위에 온전히 들어오게 한다. */}
+      <main className={`flex-1 space-y-1.5 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2 max-[380px]:pt-1.5 ${guestWarnOpen ? 'max-[380px]:space-y-1' : 'max-[380px]:space-y-1.5'}`}>
         {/*
          * v23.69 ② — 백업 복원 완료 안내. 복원 성공 → 자동 새로 고침 뒤에도 이 배너가 이어져
          * "3번 복원까지 마쳤는지"를 화면에서 확인해 준다. 확인을 누르면 지운다(자동 이관 아님).
@@ -756,10 +762,10 @@ export function SettingsScreen({
             </div>
           </section>
         )}
-        {/* v23.204 ① — 360 펼침: 배너 상하 패딩 10→8px(열림 상태만). 본문 줄높이 19→18px · 안내 링크 mt 6→4px · 알약 줄 mt 8→4px · 알약 줄높이 17.2→16px 로 함께 압축해 총 −22px. */}
+        {/* v23.205 ① — 360 펼침: 배너 상하 패딩 10→8px(열림 상태만). 본문 줄높이 19→18px · 안내 링크 mt 6→4px · 알약 줄 mt 8→4px · 알약 줄높이 17.2→16px 로 함께 압축해 총 −22px. */}
         {user.is_guest && (
           <section
-            className={`rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] px-3.5 py-3 ${guestWarnOpen ? 'max-[380px]:py-2' : 'max-[380px]:py-2.5'}`}
+            className={`rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] px-3.5 py-2.5 ${guestWarnOpen ? 'max-[380px]:py-2' : 'max-[380px]:py-2.5'}`}
             data-testid="guest-save-warning"
             data-collapsed={guestWarnOpen ? 'false' : 'true'}
           >
@@ -863,7 +869,7 @@ export function SettingsScreen({
             배너 본문·'저장·백업 안내 다시 보기'(전체 안내 시트)가 같은 안내를 맡으므로 이 요약 두 줄은 접힌 상태에만 둔다 →
             불릿 3개가 탭바 위에 온전히 들어오고 경계는 불릿↔'또는 · Google은…' 구분선 사이(815~823) 여백에 떨어진다. */}
         {user.is_guest && !guestWarnOpen && (
-          <p className="-mt-2 px-1 text-[13px] leading-snug text-ink" data-testid="me-storage-note">
+          <p className="-mt-2 px-1 text-[13px] leading-[17px] text-ink" data-testid="me-storage-note">
             <span className="block max-[380px]:leading-[1.3]">
               {tr(
                 '보관: 앱 삭제 전까지 · 백업: 파일 관리자 › 다운로드',
@@ -879,8 +885,8 @@ export function SettingsScreen({
         <section className="card overflow-hidden" data-testid="me-profile-card">
           {/* v23.143 ① — 그라데이션 위 흰 글씨 AA: 시작·중간 끝색을 흰 글씨 5.7:1 이상으로 내린다(#2F82FF 3.65:1 → #175FD6 5.76:1 · #4C7BFF · #6D5BFF → #2B57DE · #5B46D6 5.96~6.38:1).
               그라데이션 컨테이너에 고체 배경(#175FD6)을 깔아 자동 대비 감사가 기준색을 읽을 수 있게 한다. */}
-          <div className="flex items-center gap-3 bg-[#175FD6] bg-gradient-to-br from-[#175FD6] via-[#2B57DE] to-[#5B46D6] px-4 pb-4 pt-3">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/20 text-[22px] font-extrabold text-white ring-2 ring-white/40">
+          <div className="flex items-center gap-3 bg-[#175FD6] bg-gradient-to-br from-[#175FD6] via-[#2B57DE] to-[#5B46D6] px-4 pb-3 pt-2.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 text-[22px] font-extrabold text-white ring-2 ring-white/40">
               {user.name.slice(0, 1) || '나'}
             </div>
             <div className="min-w-0 flex-1">
@@ -912,15 +918,15 @@ export function SettingsScreen({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 bg-white px-3 py-2">
-            <div className="rounded-[16px] bg-[#F4F7FB] px-3 py-2.5">
+          <div className="grid grid-cols-2 gap-1.5 bg-white px-3 py-1.5">
+            <div className="rounded-[16px] bg-[#F4F7FB] px-3 py-2">
               <p className="text-[12px] font-semibold text-ink-mute">{t('me.myPlans')}</p>
               {/* v23.159 ① — 내 일정만 센다(예시 일정 제외 · 아래 note 줄에 예시 수 별도 표기). */}
               <p className="mt-0.5 text-[18px] font-extrabold text-brand" data-testid="me-stat-plans" data-own={stats.ownPlans} data-sample={stats.samplePlans}>
                 {t('me.planCount', { n: stats.ownPlans })}
               </p>
             </div>
-            <div className="rounded-[16px] bg-[#F4F7FB] px-3 py-2.5">
+            <div className="rounded-[16px] bg-[#F4F7FB] px-3 py-2">
               <p className="text-[12px] font-semibold text-ink-mute">{t('me.savedPlaces')}</p>
               <p className="mt-0.5 text-[18px] font-extrabold text-brand" data-testid="me-stat-places" data-own={stats.ownItems} data-sample={stats.sampleItems}>
                 {t('me.placeCount', { n: stats.ownItems })}
@@ -928,7 +934,7 @@ export function SettingsScreen({
             </div>
             {stats.samplePlans > 0 && (
               <p
-                className="col-span-2 px-1 text-[12px] font-semibold leading-snug text-ink-mute"
+                className="col-span-2 px-1 text-[12px] font-semibold leading-[16px] text-ink-mute"
                 data-testid="me-stats-note"
               >
                 {tr(
@@ -951,15 +957,28 @@ export function SettingsScreen({
          * '백업 파일에서 복원'을 마이 상단 '백업·복원' 카드로 꺼내 노출한다. 게스트 저장 시트·
          * 로그인 직후 1회성 복원 안내가 가리키는 곳도 이 카드다(자동 이관은 계속 보류).
          */}
-        {/* v23.204 ① — 06a 백업 성공 인라인 알림 띠(백업 카드 직상단 · 헤더·배너·요약·카드·버튼 겹침 0 · × 닫기 · 5.2초 자동 숨김). */}
+        {/* v23.205 ① — 06a 백업 성공 인라인 알림 띠(백업 카드 직상단 · 헤더·배너·요약·카드·버튼 겹침 0 · × 닫기 · 5.2초 자동 숨김). */}
         {backupNotice && (
           <div
             role="status"
             data-testid="me-backup-notice"
             data-placement="inline"
+            data-backup-count={backupNotice.count}
+            data-rebackup={backupNotice.count >= 2 ? '1' : undefined}
             className="flex items-start gap-1.5 rounded-2xl border border-[#BFE3D2] bg-[#F2F8F4] px-2.5 py-1.5 text-[12px] font-bold leading-[17px] text-[#0B6B4F]"
           >
-            <CheckCircle2 size={14} className="mt-[2px] shrink-0 text-[#0F8A65]" aria-hidden="true" />
+            {backupNotice.count >= 2 ? (
+              /* v23.205 ① — 재백업 표식: 아이콘 자리에 '2회' 알약(25~28px · 아이콘 20px 대비 +8px 이내라 360 두 줄 유지). */
+              <span
+                data-testid="me-backup-notice-count"
+                className="mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-brand px-0 text-[10px] font-extrabold leading-none text-white"
+                title={tr(`재백업 ${backupNotice.count}회`, `Backup #${backupNotice.count}`)}
+              >
+                {tr(`${backupNotice.count}회`, `#${backupNotice.count}`)}
+              </span>
+            ) : (
+              <CheckCircle2 size={14} className="mt-[2px] shrink-0 text-[#0F8A65]" aria-hidden="true" />
+            )}
             <span className="min-w-0 flex-1 break-keep">{glueToastWords(glueToastDots(backupNotice.text)).split('\n').map((line, i) => (
               <span key={i} className="block">
                 {line.split(/(숙소\u00A0비번·예약번호)/g).map((part, j) =>
@@ -968,6 +987,15 @@ export function SettingsScreen({
                   ) : (
                     part
                   ),
+                )}
+                {i === 1 && (
+                  /* v23.205 ① — 백업 시각 HH:MM:SS 표식(390 이상에서만 · 360 은 꼬리 여유가 없어 '2회' 알약만) */
+                  <span
+                    data-testid="me-backup-notice-time"
+                    className="hidden whitespace-nowrap text-[10.5px] font-bold tabular-nums text-[#0B6B4F]/80 min-[390px]:inline"
+                  >
+                    {'\u00A0· '}{backupNotice.at}
+                  </span>
                 )}
               </span>
             ))}</span>
@@ -983,13 +1011,13 @@ export function SettingsScreen({
             </button>
           </div>
         )}
-        <section id="me-backup-section" className={`card p-3.5 ${guestWarnOpen ? 'max-[380px]:px-2.5 max-[380px]:py-2' : 'max-[380px]:p-2.5'}`} data-testid="me-backup-card">
+        <section id="me-backup-section" className={`card p-3 ${guestWarnOpen ? 'max-[380px]:px-2.5 max-[380px]:py-2' : 'max-[380px]:p-2.5'}`} data-testid="me-backup-card">
           <div className="flex items-start gap-2.5">
             <span className="mt-0.5 shrink-0 text-brand">
               <Database size={17} />
             </span>
             <div className="min-w-0 flex-1">
-              {/* v23.204 ② — 제목 줄 안 작은 배지(높이 0 추가) — 백업 성공 뒤에도 '최근 백업 방금 전' / '오늘 HH:MM 백업됨'이 보인다. */}
+              {/* v23.205 ② — 제목 줄 안 작은 배지(높이 0 추가) — 백업 성공 뒤에도 '최근 백업 방금 전' / '오늘 HH:MM 백업됨'이 보인다. */}
               <div className="flex items-center justify-between gap-2">
                 <h2 className="shrink-0 text-[13.5px] font-extrabold text-ink">{tr('백업·복원', 'Backup & restore')}</h2>
                 {lastBackupBadge && (
@@ -1010,7 +1038,7 @@ export function SettingsScreen({
                   {tr('게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요', 'Guest plans — move to Kakao or a new account in the steps below')}
                 </p>
               )}
-              {/* v23.204 ① — Gemini: '그 이동에 쓰여요'가 번역투 · 인접 안내문과 달리 끝 마침표 혼용 → 자연스러운 한국어 한 문장으로
+              {/* v23.205 ① — Gemini: '그 이동에 쓰여요'가 번역투 · 인접 안내문과 달리 끝 마침표 혼용 → 자연스러운 한국어 한 문장으로
                   다듬고 카드 안 한 문장 안내는 끝 마침표를 쓰지 않는 기준으로 맞춘다(정보 유지: JSON · 기기 변경/데이터 삭제 뒤 복원). */}
               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft max-[380px]:leading-[15px]">
                 {tr(
@@ -1102,7 +1130,7 @@ export function SettingsScreen({
            * 1→2→3 순서가 데모에서도 깨지지 않는다.
            */}
           {user.is_guest ? (
-            <div className={`mt-2 space-y-1 max-[380px]:space-y-0.5 ${guestWarnOpen ? 'max-[380px]:mt-0.5' : 'max-[380px]:mt-1'}`} data-backup-primary={backupSavePrimary ? 'save' : 'restore'} data-testid="me-backup-flow">
+            <div className={`mt-1.5 space-y-[3px] max-[380px]:space-y-0.5 ${guestWarnOpen ? 'max-[380px]:mt-0.5' : 'max-[380px]:mt-1'}`} data-backup-primary={backupSavePrimary ? 'save' : 'restore'} data-testid="me-backup-flow">
               <button
                 type="button"
                 disabled={backupBusy === 'export'}
@@ -1232,10 +1260,10 @@ export function SettingsScreen({
                   {/* v23.193 ① — Gemini(기존): 360px 에서 '또는 · Google은 지금 일정 그대로 이어져요 — 백업 없이 1탭'(279px)이
                       두 줄로 접혀 카드가 탭바 아래 26px 내려갔다. '지금 일정 그대로 — 백업 없이 1탭'(236px)로 줄이고
                       ≤380 구분선 꼬리 w-4→w-3 · 간격 6→4px 로 글자 자리(266px)를 넓혀 한 줄로 만든다. */}
-                  {/* v23.204 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
+                  {/* v23.205 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
                       위 여백을 20px(!mt-5)로 벌려 경계를 불릿 뒤 빈 줄(717~737)로 떨어뜨린다 — 경계에 걸친 글줄 0. */}
                   <p
-                    className={`!mt-2.5 flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1 ${guestWarnOpen ? 'max-[380px]:!mt-[22px]' : 'max-[380px]:!mt-2'}`}
+                    className={`${guestWarnOpen ? '!mt-[36px] max-[380px]:!mt-[48px]' : '!mt-2.5 max-[380px]:!mt-2'} flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1`}
                     data-testid="me-backup-google-alt"
                   >
                     <span className="h-px w-4 shrink-0 bg-[#D5DBE3] max-[380px]:w-3" aria-hidden="true" />
@@ -1904,7 +1932,7 @@ export function SettingsScreen({
                 'Restoring adds the items below as new plans. Your current plans stay as they are.',
               )}
             </p>
-            {/* v23.204 ② — 다른 계정이 만든 백업도 같은 미리보기로: 출처 계정을 노란 줄로 알린다. */}
+            {/* v23.205 ② — 다른 계정이 만든 백업도 같은 미리보기로: 출처 계정을 노란 줄로 알린다. */}
             {restorePreview.other && (
               <p
                 className="mt-2 rounded-xl bg-[#FFF9EC] px-2.5 py-2 text-[11.5px] font-semibold leading-relaxed text-[#7A5A12]"
@@ -1917,7 +1945,7 @@ export function SettingsScreen({
                 {restorePreview.other.handle ? ` (@${restorePreview.other.handle})` : ''}
               </p>
             )}
-            {/* v23.204 ② — 같은 파일(지문)을 전에 복원했으면 노란 줄로 경고한다 — 그래도 복원은 가능. */}
+            {/* v23.205 ② — 같은 파일(지문)을 전에 복원했으면 노란 줄로 경고한다 — 그래도 복원은 가능. */}
             {restorePreview.duplicateAt ? (
               <p
                 className="mt-2 rounded-xl bg-[#FFF9EC] px-2.5 py-2 text-[11.5px] font-semibold leading-relaxed text-[#7A5A12]"

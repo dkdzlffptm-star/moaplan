@@ -70,8 +70,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.204', BUILD_TAG);
-  ok(pkg.version === '0.8.204', pkg.version);
+  ok(BUILD_TAG === 'v23.205', BUILD_TAG);
+  ok(pkg.version === '0.8.205', pkg.version);
   for (const name of ['verify:v23103:unit', 'verify:v23103', 'v23103-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -132,11 +132,11 @@ check("④ 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬
   const liAt = pm.indexOf('포토북 사진 담기') >= 0 ? pm.lastIndexOf('<li', pm.indexOf('포토북 사진 담기')) : -1;
   ok(liAt > 0, '포토북 칸 li 가 없다');
   const liBlock = pm.slice(liAt, liAt + 920);
-  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:min-w-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock) && !/ring-\[#EAF0F7\]/.test(pm), '포토북 칸이 v23.204 두 줄 칸(px-1 · 라벨 위/값 아래) 구조가 아니다');
+  ok(/<li className="col-span-2 (?:flex items-baseline justify-(?:between|center) gap-1(?:\.5)? )?px-1(?: max-\[340px\]:[^"]*)?"/.test(liBlock) && /block (?:min-w-0 )?truncate font-semibold leading-4 text-ink-soft(?: max-\[340px\]:leading-\[18px\])?">\{tr\('포토북 사진 담기'/.test(liBlock) && /flex items-baseline gap-1 whitespace-nowrap leading-4/.test(liBlock) && !/ring-\[#EAF0F7\]/.test(pm), '포토북 칸이 v23.205 두 줄 칸(px-1 · 라벨 위/값 아래) 구조가 아니다');
   ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장 →', '30 →'\)\}<\/span>\{' '\}\s*<span className="font-extrabold text-brand-700">\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구·색 구분이 바뀌었다');
   ok((pm.match(/flex items-baseline gap-1 whitespace-nowrap leading-4/g) ?? []).length >= 5, '두 줄 칸 값 줄 수가 모자라다');
   const chk = read('scripts/v23103-check.mjs');
-  /* v23.204 계약 갱신 — v23.151 에서 포토북 홀수 칸이 가운데 정렬(justify-content center)로 바뀌어 화면 검사도 center 를 본다. */
+  /* v23.205 계약 갱신 — v23.151 에서 포토북 홀수 칸이 가운데 정렬(justify-content center)로 바뀌어 화면 검사도 center 를 본다. */
   ok(/hasDupNote/.test(chk) && /countLaunchOne/.test(chk) && /P.lastBox\?\.h === 23/.test(chk), '화면 검사가 중복 고지·포토북 두 줄 칸을 확인하지 않는다');
   return "하단 고지 '누르면 바로 켜져요'(출시 후 조건은 기준 줄 한 곳) · 칩 '실결제·자동 전환 없음' 유지 · 포토북 한 칸(h-6 justify-between) 정렬";
 });
@@ -144,7 +144,7 @@ check("④ 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬
 /* ⑤ */
 check("⑤ 상단 띠 2겹 정리 — 게스트 백업 띠가 뜨면 '위치 공유' 말풍선은 미룬다(닫지 않음 · 띠를 닫으면 복귀)", () => {
   const ps = code('src/components/plan/PlanScreen.tsx');
-  /* v23.204 ① 계약 갱신 — live-hint 는 일정 탭(timeline) 전용 + 타임라인 안에서 게스트 띠 우선순위는 !guestStripShown 으로 그대로. */
+  /* v23.205 ① 계약 갱신 — live-hint 는 일정 탭(timeline) 전용 + 타임라인 안에서 게스트 띠 우선순위는 !guestStripShown 으로 그대로. */
   ok(/\{liveHintOpen && subTab === 'timeline' && !compactTop && !\(landmarkFollowUp && dayItems\.length > 0\) && !guestStripShown && \(/.test(ps), "live-hint 조건이 일정 탭 전용·게스트 띠 우선순위와 다르다");
   ok(/const guestStripShown = guestFirstSaveStrip\(user\.is_guest, items, \{/.test(ps), 'guestStripShown 계산이 바뀌었다');
   ok(/onClick=\{dismissLiveHint\}/.test(ps), '말풍선 닫기(닫힘 기록)가 사라졌다 — 미룸은 상태를 바꾸지 않는다');
@@ -161,12 +161,12 @@ check("⑥ 게스트 로그인 전환 안내 상시화 — 로그인 버튼 위 
   const kPhrase = '카카오는 새 계정 — 위 1→2→3 백업으로 옮겨요';
   const occ = g.split(phrase).length - 1;
   ok(occ === 1 && g.split(kPhrase).length - 1 === 1, `게스트 시트 버튼 인접 고지(Google·카카오 각 1곳)가 아니다: ${occ}`);
-  ok((g.match(/data-testid="guest-sheet-google-track"/g) ?? []).length === 1 && (g.match(/data-testid="guest-sheet-kakao-track"/g) ?? []).length === 1, 'guest-sheet-google-track/kakao-track 이 각 1곳이 아니다(v23.204 ①)');
+  ok((g.match(/data-testid="guest-sheet-google-track"/g) ?? []).length === 1 && (g.match(/data-testid="guest-sheet-kakao-track"/g) ?? []).length === 1, 'guest-sheet-google-track/kakao-track 이 각 1곳이 아니다(v23.205 ①)');
   /* 로그인 버튼(guest-sheet-link-google) 바로 위에 있다 */
   const noteSegs = g.split('data-testid="guest-sheet-google-track"').slice(1);
   ok(noteSegs.length === 1 && noteSegs.every((seg) => { const at = seg.indexOf('data-testid="guest-sheet-link-google"'); return at > 0 && at < 1800; }), '로그인 고지가 Google 로그인 버튼 위에 있지 않다');
   const me = code('src/components/SettingsScreen.tsx');
-  /* v23.204 ② — guest-warn-login-note 제거(절차 중복 압축) · 전환 안내는 guest-warn-next 버튼 한 곳. */
+  /* v23.205 ② — guest-warn-login-note 제거(절차 중복 압축) · 전환 안내는 guest-warn-next 버튼 한 곳. */
   ok(/data-testid="guest-warn-next"/.test(me) && /카카오는 1→2→3/.test(me) && /Google은 백업 없이 1탭/.test(me), '마이 전환 안내(guest-warn-next)가 없다');
   const live = read('scripts/v23103-live-shots.mjs');
   ok(/⑦-f 라이브 게스트 시트 로그인 버튼 바로 위 전환 안내 상시화/.test(live) && /⑧-2d 라이브 마이 경고 카드 로그인 전환 안내/.test(live), '라이브 검사가 전환 안내 상시화를 확인하지 않는다');
@@ -186,7 +186,7 @@ check('⑦ 레이아웃 공통 상수(layout.ts) — 토스트·고정 CTA·탭�
   ok(/const bottom = route\.name === 'home' \? LAYOUT\.toastBottomHome : LAYOUT\.toastBottomDefault;/.test(app), 'App 의 --toast-bottom 이 상수를 쓰지 않는다');
   const toast = code('src/components/ui/Toast.tsx');
   ok(/import \{ LAYOUT \} from '\.\.\/\.\.\/lib\/layout';/.test(toast), 'Toast 가 layout.ts 를 쓰지 않는다');
-  /* v23.204 ① 계약 갱신 — topOffset 옵션이 있으면 그 값(마이 백업 알약 8px), 없으면 LAYOUT.toastTopOffset(104). */
+  /* v23.205 ① 계약 갱신 — topOffset 옵션이 있으면 그 값(마이 백업 알약 8px), 없으면 LAYOUT.toastTopOffset(104). */
   ok(/top: `calc\(env\(safe-area-inset-top, 0px\) \+ \$\{toast\.topOffset \?\? LAYOUT\.toastTopOffset\}px\)`/.test(toast), 'Toast 상단 위치가 상수를 쓰지 않는다');
   ok(/top-\[calc\(env\(safe-area-inset-top,0px\)\+104px\)\]/.test(toast), '상단 토스트 클래스 계약이 바뀌었다');
   ok(/bottom-\[calc\(env\(safe-area-inset-bottom,0px\)\+var\(--toast-bottom,88px\)\)\]/.test(toast), '하단 토스트 클래스 계약이 바뀌었다');

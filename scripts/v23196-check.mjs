@@ -1,5 +1,5 @@
 /**
- * v23.204 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 63탄(토요 컨설팅 Q1·Q3·Q2).
+ * v23.205 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 63탄(토요 컨설팅 Q1·Q3·Q2).
  *   ① Q3 마이 백업 토스트 꼬리 — '· 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요' · 넘침 0 · 캡처
  *   ② Q3 05 자세히 보기 — 접힌 시트 높이 실측 · 펼침에 '이 파일에는 숙소 비밀번호·예약번호도…' 문장 · 넘침 0
  *   ③ Q2 홈 오프라인 띠 — setOffline(true) → home-offline-strip · setOffline(false) → 자동 재로드 토스트 + 띠 사라짐
@@ -8,7 +8,7 @@
  *   ⑥ Q1 실패 — linkIntent + ?error=server_error → 실패 토스트
  *   ⑦ Q1 성공 — linkIntent + provider google 세션 → 'Google 계정과 연결 완료 — …' 토스트 · 표식 소거
  *   ⑧ Q1 표식만 있고 오류 없음(게스트 유지) → 조용히 표식만 지운다(Google 토스트 0)
- *   ⑨ 마이 버전 0.8.204 (v23.204) · ⑩ pageerror 0
+ *   ⑨ 마이 버전 0.8.205 (v23.205) · ⑩ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23196
  */
@@ -114,11 +114,18 @@ try {
       const exp = p.getByTestId('me-backup-export').first();
       await exp.scrollIntoViewIfNeeded().catch(() => undefined);
       await exp.click().catch(() => undefined);
-      const T1 = await readToast(p, 5000);
+      /* v23.205 계약 갱신 — v23.203 인라인 띠 전환 이후 이 화면의 백업 성공 알림은 하단 토스트가 아니라
+         백업·복원 카드 직상단 인라인 띠(me-backup-notice)다. 띠 문구에 '백업됨'과 '숙소 비번·예약번호' 경고가 들어가고 넘침 0. */
+      await p.waitForSelector('[data-testid="me-backup-notice"]', { timeout: 5000 }).catch(() => undefined);
+      await p.waitForTimeout(250);
       await shot(p, '01-me-backup-toast-390');
+      const T1 = await p.evaluate(() => {
+        const n = document.querySelector('[data-testid="me-backup-notice"]');
+        return n ? { text: (n.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(n.getBoundingClientRect().height) } : null;
+      });
       const vw1 = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
-      record('① Q3 마이 백업 토스트 — 본문 + 꼬리(숙소 비번·예약번호) · success · 넘침 0 · 390 캡처',
-        Boolean(T1) && T1.text.includes('보관함') && T1.text.includes('백업했어요 · 숙소') && !/\.\s*·/.test(T1.text) && T1.text.endsWith(BACKUP_SUFFIX) && T1.bg === TOAST_OK_BG && vw1.sw <= vw1.iw,
+      record('① Q3 마이 백업 알림(인라인 띠) — 본문 + 경고(숙소 비번·예약번호) · 2줄 ≤52px · 넘침 0 · 390 캡처',
+        Boolean(T1) && T1.text.includes('보관함') && T1.text.includes('백업됨') && T1.text.includes('숙소 비번·예약번호') && /남에게 보내지 마세요/.test(T1.text) && T1.h <= 52 && vw1.sw <= vw1.iw,
         JSON.stringify(T1));
 
       /* ② Q3 05 자세히 보기 — 접힌 높이 · 펼침 문장 */
@@ -266,5 +273,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.204 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.205 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length > 0) process.exit(1);

@@ -1,5 +1,5 @@
 /**
- * v23.204 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 51탄(무료·웹).
+ * v23.205 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 51탄(무료·웹).
  *   ① 03-map 3곳 fixture — 선택 핀 말풍선 above · 차흰 핀 여유 실측 ≥5px · 말풍선 그림자 완화(0px 2px 10px) ·
  *      차흰 핀 회청색 rgb(91,107,128)·opacity 0.92·scale 0.9 · 숫자 대비 ≥4.5:1 · 그 다음 구간 칩 첫 탭(강조)에서 열린 말풍선이 **닫힌다**(.leaflet-popup 0) ·
  *      두 핀(leg/selected)만 남고 dock '강조 중 · 한 번 더 누르면 길찾기' · 알약 행 지도 밖 · attribution 교차 0 · 넘침 0
@@ -7,7 +7,7 @@
  *   ② 05h 슬림 띠 — 밤 '흐림': 남색 알약 + '밤' 글자 라벨 · '현재'↔아이콘 ≥3px · 날씨→환율 여백 ≥8px · 말줄임 0(390/360/320) ·
  *      낮 '흐림'(☁️): 회청색 구름 칩(#64748B · 밤 알약 #26364D 와 분리) · 360 밤 알약 좌우 여백 ≥2px · 낮 '강한 비': '강한 비' 띄어쓰기 복원 + title · 여백 ≥8px(390/360)
  *   ③ 05b 페이월 상태 띠 — 앞점(●) 1개(초록)만 · 출시 후 문장 금색 점 0 · 한 줄(390/360/320) · 넘침 0
- *   ④ 마이 버전 0.8.204 (v23.204) · pageerror 0
+ *   ④ 마이 버전 0.8.205 (v23.205) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23183
  */
@@ -128,7 +128,7 @@ try {
     const tab = p.getByTestId('plan-subtab-map');
     if (await tab.count()) { await tab.click().catch(() => undefined); await p.waitForTimeout(1200); }
     for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('route-map-title').count()) break; await p.waitForTimeout(400); }
-    /* ② v23.204 — 03-map-multi 맨 아래: 이전 장소 카드 버튼 잔상 제거(타임라인 끝 여유 h-10) */
+    /* ② v23.205 — 03-map-multi 맨 아래: 이전 장소 카드 버튼 잔상 제거(타임라인 끝 여유 h-10) */
     const bottomGeo = () => p.evaluate(() => {
       const rr = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), h: Math.round(b.height) }; };
       const header = document.querySelector('header.sticky');
@@ -391,5 +391,5 @@ try {
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.204 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.205 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

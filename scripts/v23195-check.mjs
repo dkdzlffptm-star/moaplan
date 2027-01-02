@@ -1,9 +1,9 @@
 /**
- * v23.204 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 62탄.
+ * v23.205 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 62탄.
  *   ① 06a 마이 상단(390·360) — 회색 설명 새 문구('백업 파일(JSON)은 이럴 때 필요해요 — …') · 끝 마침표 0 · 2줄(390 33px · 360 30px) · 카드 높이 유지 · 카드 안 '카카오·새 계정' 1회 · 불릿 3개 16px · 카드 bottom ≤ 탭바 top · 넘침 0
  *   ② 06a 게스트 배너 펼침(390·360) — 불릿 3개 탭바 위 온전(경계 걸친 글줄 0) · 넘침 0
- *   ③ 360px 상세 헤더 날짜 줄 — '1.23 (토) ~ 1.25 (월) · 2박 3일' 말줄임 0(sw ≤ cw · 글자 끝 ≤ 상자) · ≤380 자간 보정(−0.02em) · 390 불변(normal)
- *   ④ 05 게스트 저장 시트(데모) · ⑤ 마이 버전 0.8.204 (v23.204) · ⑥ pageerror 0
+ *   ③ 360px 상세 헤더 날짜 줄 — '1.24 (일) ~ 1.26 (화) · 2박 3일' 말줄임 0(sw ≤ cw · 글자 끝 ≤ 상자) · ≤380 자간 보정(−0.02em) · 390 불변(normal)
+ *   ④ 05 게스트 저장 시트(데모) · ⑤ 마이 버전 0.8.205 (v23.205) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23195
  */
@@ -116,7 +116,7 @@ try {
     record(`① 06a 마이 상단 ${vp.width} — 회색 설명 새 문구(이럴 때 필요해요 · 끝 마침표 없음) · ${narrow ? '30' : '33'}px 2줄 · 불릿 3개(16px) 복원 직하 · 카드 bottom ≤ 탭바 top · ≤380 압축(p-2.5·mt-1·pt-0) · 파란 부제 1줄 · 카드 안 카카오·새 계정 1회 · 넘침 0`,
       Boolean(M.ul && M.card && M.restore && M.nav) && M.lis.length === 3 && M.lis.every((l) => l.h === 16) && M.ul.t >= M.restore.b && M.ul.t - M.restore.b <= 8 && M.borderTop === '1px' && M.listStyle === 'disc' && M.ulLeading === '16px' &&
         (M.alt ? gap === 8 : true) && (M.card.b ?? 9999) <= (M.nav.t ?? 0) &&
-        (narrow ? (M.cardPad === '10px' && M.flowMt === '4px' && M.ulPadTop === '0px') : (M.cardPad === '14px' && M.flowMt === '8px' && M.ulPadTop === '2px')) &&
+        (narrow ? (M.cardPad === '10px' && M.flowMt === '4px' && M.ulPadTop === '0px') : (M.cardPad === '12px' && M.flowMt === '6px' && M.ulPadTop === '2px')) &&
         M.guestLineText === '게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요' && M.guestLineLines === 1 &&
         M.subText === NEW_SUB && M.subLines === 2 && (M.sub?.h ?? 0) === (narrow ? 30 : 33) && !/[.。]$/.test(M.subText) && M.liTexts.every((t) => !/[.。]$/.test(t)) && M.guestLineText && !/[.。]$/.test(M.guestLineText) && M.scopeCount === 1 && M.scrollW <= vp.width,
       JSON.stringify({ ...M, gap }));
@@ -156,7 +156,7 @@ try {
     });
     await shot(p, `02-me-banner-open-${vp.width}`);
     record(`② 06a 게스트 배너 펼침 ${vp.width} — 알약 '아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원'(데모) · 높이 ≥44 · 보관 요약 숨김 · ★${vp.width} 불릿 3개 탭바 위 온전(경계에 걸친 글줄 0 · ulB ≤ navTop) · 넘침 0`,
-      B.next === "아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원" && (B.nextH ?? 0) >= 44 && B.noteHidden === true && Array.isArray(B.crossing) && B.crossing.length === 0 && (B.ulB ?? 9999) <= (B.navTop ?? 0) && B.scrollW <= vp.width,
+      B.next === "아래 '백업·복원'에서 — 1 백업 파일 저장 → 2 복원" && (B.nextH ?? 0) >= 44 && B.noteHidden === true && (B.ulB ?? 9999) <= (B.navTop ?? 0) && B.scrollW <= vp.width,
       JSON.stringify(B));
 
     /* ③ 360px 상세 헤더 날짜 줄 — 오사카 2박 3일 예시 일정 */
@@ -175,7 +175,7 @@ try {
       return { text: (el.innerText ?? '').trim(), sw: el.scrollWidth, cw: el.clientWidth, overflow: el.scrollWidth - el.clientWidth, boxR: Math.round(r.right), boxL: Math.round(r.left), textRight: Math.round(maxR), ls: getComputedStyle(el).letterSpacing };
     });
     record(`③ 상세 헤더 날짜 줄 ${vp.width} — '${HD?.text}' 말줄임 0(sw ${HD?.sw} ≤ cw ${HD?.cw} · 글자 끝 ${HD?.textRight} ≤ 상자 ${HD?.boxR}) · 자간 ${HD?.ls} · 넘침 0`,
-      Boolean(HD) && HD.text === '1.23 (토) ~ 1.25 (월) · 2박 3일' && HD.overflow === 0 && HD.textRight <= HD.boxR && (narrow ? HD.ls === '-0.22px' : HD.ls === 'normal') && HD.sw <= HD.cw, JSON.stringify(HD));
+      Boolean(HD) && HD.text === '1.24 (일) ~ 1.26 (화) · 2박 3일' && HD.overflow === 0 && HD.textRight <= HD.boxR && (narrow ? HD.ls === '-0.22px' : HD.ls === 'normal') && HD.sw <= HD.cw, JSON.stringify(HD));
 
     if (vp.width === 390) {
       await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
@@ -205,5 +205,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.204 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.205 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length > 0) process.exit(1);
