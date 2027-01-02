@@ -1,11 +1,11 @@
 /**
- * v23.200 단위 검증 — 모아플랜 디자인·UI 개편 59탄(무료·웹 · 목표 9.5).
+ * v23.201 단위 검증 — 모아플랜 디자인·UI 개편 59탄(무료·웹 · 목표 9.5).
  *   ① ev5 상단 토스트 겹침 해소 — 일괄 저장 결과를 StashScreen 본문 흐름 안 인라인 알림 띠(stash-save-notice · data-placement="inline")로.
  *      · StashAddSheet 는 placement:'top' 토스트 대신 onBatchSaved 콜백 · StashScreen 은 main 첫 자식으로 띠 렌더(닫기 × · 3.6초) · 시트 닫을 때 재표시.
  *   ② 06a 복원 불릿 ↔ '또는 · Google은…' 구분선 여백 — 불릿 leading-[16px] · space-y-0 · pt-0.5 · 구분선 !mt-2(8px).
  *   ③ 17 알약 첫 줄 행말 '·' 제거 — "아래 '백업·복원'에서 — 카카오는 1→2→3" / 'Google은 백업 없이 1탭'(두 줄 block span 유지).
  *   ④ 05 마침표 통일(Google·카카오 트랙 줄 마침표 제거) · 1→2→3 칩 아래 범위 한 줄(guest-sheet-steps-scope) · 06a 파란 부제 카카오·새 계정 범위.
- *   ⑤ 버전 0.8.200 (v23.200) · SW moaplan-v23.200 · 스크립트 등록.
+ *   ⑤ 버전 0.8.201 (v23.201) · SW moaplan-v23.201 · 스크립트 등록.
  *
  *   npm run verify:v23192:unit
  */
@@ -63,7 +63,7 @@ check("① ev5 상단 토스트 겹침 해소 — 일괄 저장 결과를 StashS
 check("② 06a 복원 불릿 ↔ Google 구분선 여백 — 불릿 leading-[16px] · space-y-0 · pt-0.5 · 구분선 !mt-2.5(10px)", () => {
   const ss = code('src/components/SettingsScreen.tsx');
   ok(ss.includes('className="me-backup-trial-hint mt-1.5 list-disc space-y-0 break-keep border-t border-[#EEF1F5] pt-0.5 pl-4 text-[12px] leading-[16px] text-ink-soft marker:text-ink-faint max-[380px]:pt-0"'), '복원 불릿 클래스(leading-[16px] · space-y-0 · pt-0.5)가 다르다');
-  /* v23.200 ③ — 구분선 간격 +2px: 접힘 390 !mt-2.5(10px) · 360 max-[380px]:!mt-2(8px) · 360 펼침 max-[380px]:!mt-[22px](22px) */
+  /* v23.201 ③ — 구분선 간격 +2px: 접힘 390 !mt-2.5(10px) · 360 max-[380px]:!mt-2(8px) · 360 펼침 max-[380px]:!mt-[22px](22px) */
   ok(ss.includes('className={`!mt-2.5 flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1 ${guestWarnOpen ? \'max-[380px]:!mt-[22px]\' : \'max-[380px]:!mt-2\'}`}'), "'또는 · Google은…' 구분선 위 여백(!mt-2.5 · ≤380 조건부)이 없다");
   ok((ss.match(/data-testid="me-backup-trial-hint"/g) ?? []).length === 1, '불릿 목록이 1개소가 아니다');
   const hintDef = ss.slice(ss.indexOf('const backupTrialHint = ('), ss.indexOf('const backupTrialHint = (') + 1100);
@@ -104,16 +104,16 @@ check('④ 05 마침표 통일 · 1→2→3 칩 범위 한 줄 · 06a 파란 부
 });
 
 /* ⑤ */
-check('⑤ 버전 0.8.200 (v23.200) · SW moaplan-v23.200 · 스크립트 등록', () => {
-  ok(APP_VERSION === '0.8.200' && BUILD_TAG === 'v23.200' && APP_VERSION_LABEL === '0.8.200 (v23.200)' && SW_CACHE_VERSION === 'moaplan-v23.200', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+check('⑤ 버전 0.8.201 (v23.201) · SW moaplan-v23.201 · 스크립트 등록', () => {
+  ok(APP_VERSION === '0.8.201' && BUILD_TAG === 'v23.201' && APP_VERSION_LABEL === '0.8.201 (v23.201)' && SW_CACHE_VERSION === 'moaplan-v23.201', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.200', 'package.json 버전');
+  ok(pkg.version === '0.8.201', 'package.json 버전');
   ok(pkg.scripts['verify:v23192:unit'] && pkg.scripts['verify:v23192'] && pkg.scripts['v23192-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes('moaplan-v23.200'), 'SW 캐시 버전');
-  return '0.8.200 (v23.200) · SW moaplan-v23.200 · 스크립트 등록';
+  ok(sw.includes('moaplan-v23.201'), 'SW 캐시 버전');
+  return '0.8.201 (v23.201) · SW moaplan-v23.201 · 스크립트 등록';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.200 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.201 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

@@ -1,11 +1,11 @@
 /**
- * v23.200 단위 검증 — 디자인·UI 개편 35탄 (무료·웹 범위 · 정기 회차).
+ * v23.201 단위 검증 — 디자인·UI 개편 35탄 (무료·웹 범위 · 정기 회차).
  *   ① 05b 5째 칸(포토북) — ≥341 가운데 정렬 유지 · ≤340(1열) 좌우 분할(justify-between gap-1)로 위 4행과 정렬 통일
  *   ② 백업 용어 전역 통일 — 행동 이름 '백업 파일 저장' · 완료 상태 '백업 파일 저장됨' · 확인 전 '백업 파일 저장 확인 전' · 전 '백업 파일 저장 전'
  *      (옛 '백업 저장' / '1 백업 저장 완료' / '백업 확인됨' / '파일 저장 확인됨' 잔존 0)
  *   ③ 06a 펼침 배너 — guest-warn-next 고아 줄('이어서 해요') 제거 한 줄 · 로그인 전 안내 한 줄로 압축(세로 길이 절감)
  *   ④ 03d — 빈 일정 'AI 코스' 버튼에 무료 한도 배지(홈 '무료 N/2회'와 같은 숫자 · 팀 패스 '무제한') · 05c '(1 JPY = 9.27원)' 띄어쓰기
- *   ⑤ 버전 0.8.200 (v23.200) · SW moaplan-v23.200 · 검사 3종 등록 · 직전 회차 스크립트 유지
+ *   ⑤ 버전 0.8.201 (v23.201) · SW moaplan-v23.201 · 검사 3종 등록 · 직전 회차 스크립트 유지
  *
  *   npm run verify:v23167:unit
  */
@@ -39,7 +39,7 @@ check('① 05b 5째 칸 — ≥341 justify-center gap-1.5 유지 · ≤340 col-s
   const pm = code('src/components/ProModal.tsx');
   ok(
     pm.includes('className="col-span-2 flex items-baseline justify-center gap-1.5 px-1 max-[340px]:col-span-1 max-[340px]:justify-between max-[340px]:gap-1 min-[341px]:border-t min-[341px]:border-[#EEF1F5] min-[341px]:pt-1.5"'),
-    '5째 칸 클래스가 ≥341 가운데 · ≤340 좌우 분할(v23.200 ①)이 아니다',
+    '5째 칸 클래스가 ≥341 가운데 · ≤340 좌우 분할(v23.201 ①)이 아니다',
   );
   const liAt = pm.indexOf('col-span-2 flex items-baseline');
   const block = pm.slice(liAt - 400, liAt + 1100);
@@ -89,10 +89,10 @@ check("② 백업 용어 전역 통일 — 행동 '백업 파일 저장' · 완�
 
   /* 복원 안내·토스트·로그인·마이·일정 */
   ok(gp.includes("{tr('1 백업 파일 저장됨', '1 Backup file saved')}"), '복원 안내 칩이 바뀌었다');
-  ok(np.includes("tr('Google 로그인이면 그대로 · 백업 파일은 마이', 'Connect Google to keep it · back up in My')"), '첫 일정 토스트가 바뀌었다(v23.200 ④)');
+  ok(np.includes("tr('Google 로그인이면 그대로 · 백업 파일은 마이', 'Connect Google to keep it · back up in My')"), '첫 일정 토스트가 바뀌었다(v23.201 ④)');
   ok(np.includes("tr('일정이 쌓였어요 — 백업 파일 저장 → 로그인 → 복원', 'Plans are piling up — save a backup file → sign in → restore')"), '둘째 일정 토스트가 바뀌었다');
   ok(ls.includes("'게스트 일정은 계정으로 안 넘어가요 — 백업 파일 저장 → 로그인 → 마이에서 복원'"), '로그인 화면 안내가 바뀌었다');
-  ok(ss.includes("tr('게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요', 'Guest plans — move to Kakao or a new account in the steps below')"), '마이 게스트 줄(v23.200 아래 순서대로)이 바뀌었다');
+  ok(ss.includes("tr('게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요', 'Guest plans — move to Kakao or a new account in the steps below')"), '마이 게스트 줄(v23.201 아래 순서대로)이 바뀌었다');
   ok(ss.includes("\"게스트 때 백업해 두었다면 — 백업 파일 저장 → 로그인 → 여기서 '백업 파일에서 복원'으로 불러와요.\""), '마이 복원 힌트가 바뀌었다');
   ok(ps.includes("tr('1 백업 파일 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요'") && ps.includes("tr('이 기기에만 자동 저장돼요 · Google 연결하면 그대로 이어져요'"), '일정 화면 공유 안내가 바뀌었다');
   return '04b·05 시트·복원 안내·토스트·로그인·마이·일정 모두 백업 파일 저장 / 백업 파일 저장됨 / 백업 파일 저장 확인 전 · 옛 표기 0';
@@ -108,11 +108,11 @@ check("③ 06a 펼침 배너 — guest-warn-next 고아 줄 제거 한 줄(\"…
   ok(nBlock.includes("아래 '백업·복원'에서 — 카카오는 1→2→3") && nBlock.includes('Google은 백업 없이 1탭'), 'guest-warn-next 카드 안내 문구가 없다');
   ok(!ss.includes('이어서 해요'), "고아 줄 '이어서 해요' 가 남았다");
   ok(/getElementById\('me-backup-section'\)/.test(nBlock) && /\.scrollIntoView\(\{ behavior: 'smooth', block: 'center' \}\)/.test(nBlock) && /querySelector<HTMLButtonElement>\('button'\)\?\.focus\(\{ preventScroll: true \}\)/.test(nBlock), '카드로 이동하는 동작·초점 이동이 사라졌다');
-  /* v23.200 ② — 본문·로그인 전 안내의 절차 반복을 걷어 내고 1→2→3 은 guest-warn-next 한 곳에만 남긴다. */
+  /* v23.201 ② — 본문·로그인 전 안내의 절차 반복을 걷어 내고 1→2→3 은 guest-warn-next 한 곳에만 남긴다. */
   ok(!ss.includes('data-testid="guest-warn-login-note"') && !ss.includes('1 백업 파일 저장 먼저'), '로그인 전 안내(중복)가 남았다');
   ok(i18n.includes('ko: "이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요."'), '06a 본문이 경고 한 문장이 아니다');
   ok(!i18n.includes('1 백업 파일 저장 → 2 로그인'), '06a 본문에 1→2→3 절차가 남았다');
-  ok(ss.includes("tr('백업 파일 저장', 'Save backup file')") && !ss.includes('data-testid="guest-warn-backup"'), '배너 저장 버튼 중복 제거(v23.200 ②)가 안 됐다');
+  ok(ss.includes("tr('백업 파일 저장', 'Save backup file')") && !ss.includes('data-testid="guest-warn-backup"'), '배너 저장 버튼 중복 제거(v23.201 ②)가 안 됐다');
   return "guest-warn-next '…카드에서' 한 줄 · '이어서 해요' 0 · 로그인 전 안내 한 줄 · scrollIntoView + focus 유지";
 });
 
@@ -132,14 +132,14 @@ check("④ 03d — 빈 일정 AI 코스 버튼에 무료 한도 배지(무료 N/
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.200 (v23.200) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.201 (v23.201) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.200' && pkg.version === '0.8.200', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.201' && pkg.version === '0.8.201', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23167:unit'] === 'string', 'verify:v23167:unit 미등록');
   ok(typeof scripts['verify:v23167'] === 'string', 'verify:v23167 미등록');
@@ -149,5 +149,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.200 (v23.200) · 검사 3종 등록 �
 });
 
 const pass = results.filter((r) => r.ok).length;
-console.log(`\n==== v23.200 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+console.log(`\n==== v23.201 단위 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
 process.exitCode = results.length === pass ? 0 : 1;

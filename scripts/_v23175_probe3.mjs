@@ -1,4 +1,4 @@
-/** v23.200 probe 3 — 지도 카드 내부 높이 분해 */
+/** v23.201 probe 3 — 지도 카드 내부 높이 분해 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

@@ -29,6 +29,11 @@ export interface ToastOptions {
    */
   hint?: boolean;
   /**
+   * v23.201 ② — 'top' 알약이라도 한 줄 말줄임(truncate) 대신 두 줄까지 줄바꿈해 보여 준다.
+   * 백업 성공처럼 문장이 길어 잘리면 뜻(숙소 비번·예약번호 주의)이 사라지는 알림 전용 — 기본 false(기존 한 줄 truncate 그대로).
+   */
+  wrap?: boolean;
+  /**
    * v23.123 ① — 하단 토스트를 기본 위치(--toast-bottom)보다 이만큼(px) 더 위로 올린다.
    * 일정 화면의 '상태만' 첫 안내가 하단 고정 액션 바('+ 장소 추가'·메모)를 덮던 것을 바 위 16px 로 피한다.
    */
@@ -44,12 +49,13 @@ interface ToastItem {
   duration: number;
   placement: 'top' | 'bottom';
   lift?: number;
+  wrap?: boolean;
 }
 
 interface ToastContextValue {
   show: (message: string, tone?: ToastTone, options?: ToastOptions) => void;
   /**
-   * v23.200 ② — 확인 모달(복원 미리보기 등)이 열릴 때 배경에 남아 있던 이전 토스트를 닫는다.
+   * v23.201 ② — 확인 모달(복원 미리보기 등)이 열릴 때 배경에 남아 있던 이전 토스트를 닫는다.
    * 모달(z-940)보다 토스트(z-1000)가 위라, 모달 아래에 이전 백업/일반 토스트가 겹쳐 보이던 문제(ev1·ev5).
    */
   dismissToast: () => void;
@@ -123,14 +129,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     remainingMs.current = duration;
     startedMs.current = Date.now();
     pressAt.current = 0;
-    setToast({ id: Date.now(), message, tone, action: options.action, duration, placement: options.placement ?? 'bottom', lift: options.lift });
+    setToast({ id: Date.now(), message, tone, action: options.action, duration, placement: options.placement ?? 'bottom', lift: options.lift, wrap: options.wrap });
     timer.current = window.setTimeout(() => setToast(null), duration);
   }, [clearSuppress]);
 
   /** v23.90 교차검증 — 탭·키보드(Enter/Space)로 닫을 때 타이머도 함께 정리한다(남은 타이머가 뒤 토스트를 지우지 않게).
       v23.92 ④ — 길게 누른 뒤 따라오는 **포인터** click 한 번은 닫기로 쓰지 않는다(읽는 동안 실수로 사라지지 않게).
       v23.92 교차검증 — 키보드로 생기는 click(detail=0)은 막지 않는다(터치 직후 Enter/Space 닫기가 한 번 무시되던 문제). */
-  /** v23.200 ② — 남아 있는 토스트를 바로 닫는다(모달 오픈 시 배경 토스트 정리). */
+  /** v23.201 ② — 남아 있는 토스트를 바로 닫는다(모달 오픈 시 배경 토스트 정리). */
   const dismissToast = useCallback(() => {
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = null;
@@ -265,7 +271,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             tabIndex={toastDismissible ? 0 : undefined}
             className={`animate-fade-up relative flex items-center gap-3 overflow-hidden backdrop-blur ${
               toast.placement === 'top'
-                ? 'max-w-full rounded-full px-3.5 py-2 text-[13px] font-bold shadow-md'
+                ? toast.wrap
+                  ? 'max-w-full rounded-2xl px-3.5 py-2 text-[13px] font-bold shadow-md'
+                  : 'max-w-full rounded-full px-3.5 py-2 text-[13px] font-bold shadow-md'
                 : 'rounded-xl px-4 py-3 text-[13.5px] font-semibold shadow-lg'
             } ${
               toast.tone === 'error'
@@ -282,10 +290,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             aria-describedby={toastDismissible ? 'toast-usage-hint' : undefined}
           >
             {/* v23.91 ① — 상단 알약은 360px·긴 장소 이름에서도 한 줄(높이 36px)로 유지해 헤더 자리 확보(40px) 안에 반드시 들어오게 한다. */}
-            {/* v23.200 — 하단 토스트 문구가 줄바꿈될 때 한 단어만 다음 줄에 외톨이로 남지 않게 균형 맞춤(break-keep + text-balance). */}
-            {/* v23.200 ① — 하단 토스트는 가운뎃점(`·`) 앞 공백을 줄바꿈 금지(nbsp)로 묶어 '·' 가 2행 맨 앞으로 넘어가지 않게 한다(줄바꿈은 '·' 뒤에서만). */}
-            <span className={toast.placement === 'top' ? 'min-w-0 truncate' : 'min-w-0 break-keep text-balance'}>
-              {toast.placement === 'top' ? toast.message : glueToastDots(toast.message)}
+            {/* v23.201 — 하단 토스트 문구가 줄바꿈될 때 한 단어만 다음 줄에 외톨이로 남지 않게 균형 맞춤(break-keep + text-balance). */}
+            {/* v23.201 ① — 하단 토스트는 가운뎃점(`·`) 앞 공백을 줄바꿈 금지(nbsp)로 묶어 '·' 가 2행 맨 앞으로 넘어가지 않게 한다(줄바꿈은 '·' 뒤에서만). */}
+            {/* v23.201 ② — wrap 상단 알약은 두 줄까지 줄바꿈(glueToastDots 로 '·' 행두도 막는다) · 일반 상단 알약은 한 줄 truncate 그대로. */}
+            <span className={toast.placement === 'top' && !toast.wrap ? 'min-w-0 truncate' : 'min-w-0 break-keep text-balance'}>
+              {toast.placement === 'top' && !toast.wrap ? toast.message : glueToastDots(toast.message)}
             </span>
             {/* v23.93 ③ — 길게 누르기는 숨은 제스처라, 정지 화면·보조기기에서도 닫을 길을 보이게 × 버튼을 둔다. */}
             {toastDismissible && (

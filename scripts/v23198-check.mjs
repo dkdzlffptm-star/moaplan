@@ -1,16 +1,16 @@
 /**
- * v23.200 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 65탄(v23.200).
- *   ① 마이 버전 0.8.200 (v23.200)
- *   ② v23.200 ① Q5 중복 파일 복원 CTA 통일 — 같은 파일 재선택 미리보기 [그래도 복원] (390·360) · 첫 복원은 [복원하기] 유지
- *   ③ v23.200 ② 모달 오픈 시 배경 토스트 자동 닫힘 — 백업 완료 토스트가 떠 있는 채로 restore-preview 를 열면 토스트 0 (이전 1)
- *   ④ v23.200 ② 보관함 실행 취소 토스트 — 탭바 위 안전 간격(≥8px) · 스크롤 여백(pb 164)으로 마지막 카드가 토스트 위에 온전히 · 카드 복귀
+ * v23.201 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 65탄(v23.201).
+ *   ① 마이 버전 0.8.201 (v23.201)
+ *   ② v23.201 ① Q5 중복 파일 복원 CTA 통일 — 같은 파일 재선택 미리보기 [그래도 복원] (390·360) · 첫 복원은 [복원하기] 유지
+ *   ③ v23.201 ② 모달 오픈 시 배경 토스트 자동 닫힘 — 백업 완료 토스트가 떠 있는 채로 restore-preview 를 열면 토스트 0 (이전 1)
+ *   ④ v23.201 ② 보관함 실행 취소 토스트 — 탭바 위 안전 간격(≥8px) · 스크롤 여백(pb 164)으로 마지막 카드가 토스트 위에 온전히 · 카드 복귀
  *   ⑤ 준비물 삭제 실행 취소 — pending 동안 스크롤 여유(pb 120) · 토스트 위로 마지막 항목 · 복귀
  *   ⑥ 내 저장 장소 실행 취소 · 복귀
  *   ⑦ 360px — 중복 미리보기 [그래도 복원] · 넘침 0 · 보관함 토스트 안전 간격
  *   ⑧ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23198
- *   ① 마이 버전 0.8.200 (v23.200)
+ *   ① 마이 버전 0.8.201 (v23.201)
  *   ② Q5 다른 계정 백업 → restore-preview 경유(restore-preview-other 노란 줄 · '그래도 복원' · 옛 restore-other-backup 0) · 넘침 0 · 캡처
  *   ③ Q5 같은 파일 2회 → restore-preview-duplicate 노란 줄('이 파일로 이미 N월 N일에 복원했어요 — 다시 복원하면 일정이 한 벌 더 생겨요') · 이력 기록 · 캡처
  *   ④ Q4 보관함 단건 X → '보관함에서 삭제했어요 · {이름}' + [실행 취소] → 복귀(같은 자리) · 캡처
@@ -177,7 +177,7 @@ try {
     }
     const ownRaw = ownPath && existsSync(ownPath) ? readFileSync(ownPath, 'utf8') : null;
     record('②-0 백업 파일 내려받기 — moaplan-backup-YYYY-MM-DD.json', Boolean(ownRaw) && ownRaw.includes('"app": "moaplan"') && ownRaw.includes('"data"'), `file=${dl?.suggestedFilename() ?? 'none'} · bytes=${ownRaw?.length ?? 0}`);
-    /* v23.200 ② — 백업 완료 토스트가 떠 있는 동안 복원 미리보기 모달을 연다 — 모달이 열리면 배경 토스트가 닫혀야 한다. */
+    /* v23.201 ② — 백업 완료 토스트가 떠 있는 동안 복원 미리보기 모달을 연다 — 모달이 열리면 배경 토스트가 닫혀야 한다. */
     const TBackup = await readToast(p, 2500);
     await shot(p, 'e0-backup-toast-390');
 
@@ -193,7 +193,7 @@ try {
       const toastWhileModal = await p.evaluate(() => document.querySelectorAll('[data-testid="toast"]').length);
       await shot(p, '02-restore-other-preview-390');
       await shot(p, 'e2-modal-open-clean-390');
-      record('②-b v23.200 ② 모달 오픈 시 배경 백업 토스트 자동 닫힘 — 이전 토스트 1 → 모달 연 뒤 토스트 0',
+      record('②-b v23.201 ② 모달 오픈 시 배경 백업 토스트 자동 닫힘 — 이전 토스트 1 → 모달 연 뒤 토스트 0',
         Boolean(TBackup) && toastWhileModal === 0,
         `backupToast=${Boolean(TBackup)}(${(TBackup?.msg ?? '').slice(0, 24)}) → modalOpenToast=${toastWhileModal}`);
       record("② Q5 다른 계정 파일 → restore-preview 경유 — 노란 줄 '{name}님이 만든 백업이에요 — 내 계정에 새 일정으로 추가돼요(기존 일정은 그대로)' + (@handle) · [그래도 복원] · 옛 restore-other-backup 0 · 넘침 0",
@@ -234,9 +234,9 @@ try {
       const toastOnDup = await p.evaluate(() => document.querySelectorAll('[data-testid="toast"]').length);
       await shot(p, '03-restore-duplicate-preview-390');
       await shot(p, 'e1-duplicate-preview-390');
-      record('③-3b v23.200 ① 중복 미리보기 — [그래도 복원] · 배경 토스트 0',
+      record('③-3b v23.201 ① 중복 미리보기 — [그래도 복원] · 배경 토스트 0',
         P3.confirm === '그래도 복원' && toastOnDup === 0, `confirm=${P3.confirm} · toast=${toastOnDup}`);
-      record('③-3 Q5 같은 파일 재선택 → restore-preview-duplicate 노란 줄(이미 N월 N일에 복원) · [그래도 복원] 통일(v23.200 ①) · 넘침 0',
+      record('③-3 Q5 같은 파일 재선택 → restore-preview-duplicate 노란 줄(이미 N월 N일에 복원) · [그래도 복원] 통일(v23.201 ①) · 넘침 0',
         P3.open && !P3.other && /^이 파일로 이미 \d{1,2}월 \d{1,2}일에 복원했어요 — 다시 복원하면 일정이 한 벌 더 생겨요$/.test(P3.duplicate ?? '') && P3.confirm === '그래도 복원' && P3.sw <= P3.vw,
         JSON.stringify(P3).slice(0, 500));
       await p.getByTestId('restore-preview-cancel').click().catch(() => undefined);
@@ -302,10 +302,10 @@ try {
       }));
     });
     await shot(p, 'e8-stash-slack-bottom-390');
-    record('④-0 v23.200 ② 보관함 실행 취소 토스트 위치 — 탭바 위 안전 간격 ≥8px (탭바와 교차 0)',
+    record('④-0 v23.201 ② 보관함 실행 취소 토스트 위치 — 탭바 위 안전 간격 ≥8px (탭바와 교차 0)',
       Boolean(G1) && G1.navTop !== null && G1.gap !== null && G1.gap >= 8 && G1.bottom <= G1.navTop,
       JSON.stringify(G1));
-    record('④-0b v23.200 ② 보관함 스크롤 여유(pb 164) — 맨 아래에서 마지막 카드가 토스트 위에 온전히(lastBottom ≤ toastTop)',
+    record('④-0b v23.201 ② 보관함 스크롤 여유(pb 164) — 맨 아래에서 마지막 카드가 토스트 위에 온전히(lastBottom ≤ toastTop)',
       Boolean(G1) && slack1.lastBottom !== null && slack1.toastTop !== null && slack1.lastBottom <= slack1.toastTop,
       JSON.stringify(slack1));
     await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
@@ -393,9 +393,9 @@ try {
       }));
     });
     await shot(p, 'e5-checklist-undo-390');
-    record('⑥-0 v23.200 ② 준비물 실행 취소 — 탭바 위 안전 간격 ≥8px',
+    record('⑥-0 v23.201 ② 준비물 실행 취소 — 탭바 위 안전 간격 ≥8px',
       Boolean(G3) && G3.navTop !== null && G3.gap !== null && G3.gap >= 8 && G3.bottom <= G3.navTop, JSON.stringify(G3));
-    record('⑥-0b v23.200 ② 준비물 스크롤 여유(pb 120, data-checklist-undo-slack=1) — 맨 아래에서 마지막 항목이 토스트 위에 온전히',
+    record('⑥-0b v23.201 ② 준비물 스크롤 여유(pb 120, data-checklist-undo-slack=1) — 맨 아래에서 마지막 항목이 토스트 위에 온전히',
       ckSlack.attr === '1' && ckSlack.lastBottom !== null && ckSlack.toastTop !== null && ckSlack.lastBottom <= ckSlack.toastTop,
       JSON.stringify(ckSlack));
     await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
@@ -410,7 +410,7 @@ try {
     const ckBack = await p.evaluate(() => ({ delBtn: document.querySelectorAll('[aria-label="여권 삭제"]').length, hasPassport: [...document.querySelectorAll('span')].some((s) => (s.innerText ?? '').trim() === '여권') }));
     record('⑥-b Q4 준비물 [실행 취소] → 여권 항목 복귀(삭제 버튼 재등장)', ckBack.delBtn === 1 && ckBack.hasPassport, JSON.stringify(ckBack));
     const slackAfterUndo = await p.evaluate(() => document.querySelector('[data-checklist-undo-slack]')?.getAttribute('data-checklist-undo-slack') ?? null);
-    record('⑥-c v23.200 ② 준비물 [실행 취소] 뒤 스크롤 여유 원복(slack=0)', slackAfterUndo === '0', `slack=${slackAfterUndo}`);
+    record('⑥-c v23.201 ② 준비물 [실행 취소] 뒤 스크롤 여유 원복(slack=0)', slackAfterUndo === '0', `slack=${slackAfterUndo}`);
 
     /* ⑦ Q4 내 저장 장소 삭제 → 실행 취소 복귀 (지도 선택 시트) */
     await p.getByTestId('plan-subtab-timeline').click().catch(() => undefined);
@@ -432,7 +432,7 @@ try {
     await shot(p, '07-saved-place-undo-toast-390');
     await shot(p, 'e6-saved-place-undo-390');
     const G4 = await toastGeo(p);
-    record('⑦-0 v23.200 ② 내 저장 장소 실행 취소 토스트 — 넘침 0 · 화면 안',
+    record('⑦-0 v23.201 ② 내 저장 장소 실행 취소 토스트 — 넘침 0 · 화면 안',
       Boolean(G4) && G4.bottom <= G4.vh && G4.top >= 0, JSON.stringify(G4));
     record(
       "⑦ Q4 내 저장 장소 삭제 — 목록에서 즉시 빠짐 · '내 장소에서 지웠어요' + [실행 취소] · 넘침 0",
@@ -476,7 +476,7 @@ try {
       record('⑧ 360 Q5 복원 미리보기 — [취소]·[복원하기] 화면 안 · 가로 넘침 0',
         P360.open && P360.cancelInView && P360.confirmInView && P360.sw <= 360 && P360.right <= 360,
         JSON.stringify(P360).slice(0, 400));
-      /* v23.200 ① — 360 중복 파일 미리보기 CTA [그래도 복원] */
+      /* v23.201 ① — 360 중복 파일 미리보기 CTA [그래도 복원] */
       await p.getByTestId('restore-preview-confirm').click().catch(() => undefined);
       await p.waitForTimeout(2600);
       await p.waitForLoadState('networkidle').catch(() => undefined);
@@ -489,7 +489,7 @@ try {
       await p.waitForTimeout(300);
       const P360D = await previewInfo(p);
       await shot(p, 'e7-duplicate-preview-360');
-      record('⑧-0 v23.200 360 중복 미리보기 — [그래도 복원] 통일 · [취소]·[그래도 복원] 화면 안 · 넘침 0',
+      record('⑧-0 v23.201 360 중복 미리보기 — [그래도 복원] 통일 · [취소]·[그래도 복원] 화면 안 · 넘침 0',
         P360D.open && Boolean(P360D.duplicate) && P360D.confirm === '그래도 복원' && P360D.cancelInView && P360D.confirmInView && P360D.sw <= 360 && P360D.right <= 360,
         JSON.stringify(P360D).slice(0, 420));
       await p.getByTestId('restore-preview-cancel').click().catch(() => undefined);
@@ -518,5 +518,5 @@ try {
   if (server) await server.close?.().catch?.().catch(() => undefined);
 }
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.200 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.201 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

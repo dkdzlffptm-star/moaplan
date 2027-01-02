@@ -1,5 +1,5 @@
 /**
- * v23.200 탐색 프로브 — ① 03-map 3곳 fixture(알약 행 ↔ attribution · 말풍선 · 도크 문구 한 줄 · CTA 화살표)
+ * v23.201 탐색 프로브 — ① 03-map 3곳 fixture(알약 행 ↔ attribution · 말풍선 · 도크 문구 한 줄 · CTA 화살표)
  * ② 05h 슬림 띠 '현재' ↔ 밤 달 간격. 데모 빌드(dist)를 vite preview(4173) 로 띄워 잰다.
  */
 import { preview } from 'vite';

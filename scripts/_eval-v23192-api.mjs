@@ -1,4 +1,4 @@
-/** v23.200 외부 평가 — Gemini API(무료 키 · 브라우저 사용량 크레딧 소진 대체) · 20장 JPEG + 증빙 4장 + 팩트시트 */
+/** v23.201 외부 평가 — Gemini API(무료 키 · 브라우저 사용량 크레딧 소진 대체) · 20장 JPEG + 증빙 4장 + 팩트시트 */
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 

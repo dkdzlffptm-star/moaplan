@@ -1,0 +1,366 @@
+/**
+ * v23.201 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 68탄(v23.201).
+ *   ① 마이 버전 0.8.201 (v23.201)
+ *   ② 준비물 탭 — 진입 직후: 일회성 live-hint 0 · 헤더 bottom ≤ 진행 카드 top(잘림 0) · scroll-mt 104px · 완료 줄 안 잘림
+ *   ③ 준비물 탭 — 살짝 스크롤(30px) 뒤에도 완료 줄 윗부분이 sticky 헤더에 안 걸린다 · 삭제 → 실행 취소 전/직후/복귀 캡처
+ *   ④ 타임라인에서 아래로 스크롤한 뒤 준비물 탭 전환 → scrollY 0 · 진행 카드 온전 · 타임라인에서는 live-hint 그대로(회귀)
+ *   ⑤ 06a 백업 성공 — 토스트가 상단 wrap 알약(placement=top · 2줄 · 카드/버튼과 겹침 0) · 배지 '최근 백업 방금 전' 유지
+ *   ⑥ 360px — 준비물 진행 카드 온전 · 06a 접힘/펼침 캡처 · 17 알약 두 줄·행말 '·' 0 · 백업 토스트 상단 wrap · 겹침 0 · 넘침 0
+ *   ⑦ pageerror 0
+ *
+ *   npm run build:demo && npm run verify:v23201
+ */
+import { preview } from 'vite';
+import { chromium } from 'playwright';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const OUT = path.join(ROOT, 'qa-results', 'v23201');
+mkdirSync(OUT, { recursive: true });
+{
+  const sysroot = '/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu';
+  const deps = ['/workspace/.tools/chromedeps/usr/lib/x86_64-linux-gnu', '/workspace/.tools/chromedeps/lib/x86_64-linux-gnu', '/workspace/.tools/libs/usr/lib/x86_64-linux-gnu', '/workspace/.tools/libs/lib_x86_64-linux-gnu'];
+  const extra = [sysroot, ...deps].filter((d) => existsSync(d));
+  const cur = String(process.env.LD_LIBRARY_PATH ?? '');
+  const add = extra.filter((d) => !cur.includes(d));
+  if (add.length) process.env.LD_LIBRARY_PATH = [...add, cur].filter(Boolean).join(':');
+}
+const PKG_VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const PKG_TAG = (readFileSync(path.join(ROOT, 'src/lib/version.ts'), 'utf8').match(/BUILD_TAG = '([^']+)'/) ?? [])[1];
+const LABEL = `${PKG_VERSION} (${PKG_TAG})`;
+const BASE = 'http://127.0.0.1:4173';
+const inUse = await fetch(BASE).then(() => true).catch(() => false);
+const server = inUse ? null : await preview({ root: ROOT, preview: { host: '127.0.0.1', port: 4173, strictPort: true }, logLevel: 'warn' });
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const results = [];
+const record = (name, ok, detail) => {
+  results.push({ name, ok, detail });
+  console.log(`${ok ? 'PASS' : 'FAIL'} · ${name} — ${detail}`);
+};
+const shot = async (p, name) => {
+  await p.evaluate(() => document.fonts.ready).catch(() => undefined);
+  await p.waitForTimeout(150);
+  await p.screenshot({ path: path.join(OUT, `${name}.png`) });
+};
+const errors = [];
+const initScript = () => {
+  try {
+    for (const [k, v] of Object.entries({
+      'moaplan.profile.skip': '1', 'moaplan.guide.v1': 'done', 'moaplan:tour:optout': '1', 'moaplan.storeNotice.v1': 'done',
+      'moaplan.lang.v1': 'ko', 'moaplan.guestSaveNudge.v1': 'done', 'moaplan.toastHint.v1': '2',
+    })) localStorage.setItem(k, v);
+  } catch { /* ignore */ }
+};
+async function enterGuest(p) {
+  await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await p.waitForTimeout(700);
+  const enter = p.getByRole('button', { name: /둘러보기|게스트로 시작|체험/ }).first();
+  if (await enter.count()) { await enter.click().catch(() => undefined); await p.waitForTimeout(1400); }
+  if (await p.getByTestId('profile-save').count()) { await p.getByTestId('profile-save').click().catch(() => undefined); await p.waitForTimeout(2000); }
+  for (let i = 0; i < 25; i += 1) { if (await p.getByTestId('plan-card').count()) break; await p.waitForTimeout(400); }
+  await p.waitForTimeout(500);
+}
+async function openPlan(p) {
+  await p.getByTestId('plan-card').first().click().catch(() => undefined);
+  await p.waitForTimeout(1600);
+  for (let i = 0; i < 20; i += 1) { if (await p.getByTestId('plan-subtab-checklist').count()) break; await p.waitForTimeout(300); }
+}
+/** 준비물 탭 상태 — 헤더 bottom · 진행 카드/완료 줄 위치 · live-hint 유무 · scroll-mt · slack */
+const checklistState = (p) => p.evaluate(() => {
+  const hdr = document.querySelector('[data-testid="plan-header"]');
+  const hint = document.querySelector('[data-testid="live-hint"]');
+  const prog = document.querySelector('[data-testid="checklist-progress"]');
+  const root = document.querySelector('[data-checklist-undo-slack]');
+  const hb = hdr ? Math.round(hdr.getBoundingClientRect().bottom) : null;
+  const pr = prog ? prog.getBoundingClientRect() : null;
+  let titleRect = null;
+  if (prog) {
+    const el = [...prog.querySelectorAll('p')].find((x) => /완료/.test(x.innerText ?? ''));
+    if (el) { const r = el.getBoundingClientRect(); titleRect = { top: Math.round(r.top), bottom: Math.round(r.bottom) }; }
+  }
+  return {
+    scrollY: Math.round(window.scrollY),
+    headerBottom: hb, headerH: hdr ? Math.round(hdr.getBoundingClientRect().height) : null,
+    hint: Boolean(hint),
+    progressTop: pr ? Math.round(pr.top) : null, progressBottom: pr ? Math.round(pr.bottom) : null,
+    titleRect,
+    titleClearPx: titleRect && hb !== null ? titleRect.top - hb : null,
+    cardClearPx: pr && hb !== null ? Math.round(pr.top) - hb : null,
+    slack: root?.getAttribute('data-checklist-undo-slack') ?? null,
+    scrollMarginTop: root ? getComputedStyle(root).scrollMarginTop : null,
+    progressText: prog ? (prog.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
+    sw: document.documentElement.scrollWidth, vw: window.innerWidth,
+  };
+});
+/** 06a 백업 카드 + 토스트 상태(상단 wrap 알약) */
+const backupState = (p) => p.evaluate(() => {
+  const t = document.querySelector('[data-testid="toast"]');
+  const card = document.querySelector('[data-testid="me-backup-card"]');
+  const badge = document.querySelector('[data-testid="me-last-backup"]');
+  const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0') ?? document.querySelector('nav.fixed');
+  const btns = [...(card?.querySelectorAll('button') ?? [])].map((b) => { const r = b.getBoundingClientRect(); return { t: (b.innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 24), top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
+  let lines = [];
+  let spanInfo = null;
+  if (t) {
+    const span = t.querySelector('span');
+    if (span) {
+      const lineList = [];
+      const walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const txt = node.textContent ?? '';
+        for (let i = 0; i < txt.length; i += 1) {
+          const rg = document.createRange(); rg.setStart(node, i); rg.setEnd(node, i + 1);
+          const rc = rg.getBoundingClientRect();
+          if (!rc.height) { rg.detach?.(); continue; }
+          const top = Math.round(rc.top);
+          let line = lineList.find((x) => Math.abs(x.top - top) <= 2);
+          if (!line) { line = { top, text: '' }; lineList.push(line); }
+          line.text += txt[i];
+          rg.detach?.();
+        }
+      }
+      lineList.sort((a, b) => a.top - b.top);
+      lines = lineList.map((x) => ({ top: x.top, text: x.text.replace(/\u00A0/g, ' ').trim() }));
+      const cs = getComputedStyle(span);
+      spanInfo = {
+        wordBreak: cs.wordBreak, textWrap: cs.textWrap,
+        raw: span.textContent ?? '',
+        nbspBeforeDot: /\u00A0· /.test(span.textContent ?? ''),
+        rawSpaceBeforeDot: / · /.test(span.textContent ?? ''),
+        radius: getComputedStyle(t).borderRadius,
+      };
+    }
+  }
+  const tr = t ? t.getBoundingClientRect() : null;
+  const cr = card ? card.getBoundingClientRect() : null;
+  const nr = nav ? nav.getBoundingClientRect() : null;
+  const br = badge ? badge.getBoundingClientRect() : null;
+  const overlap = (a, b) => (a && b ? Math.max(0, Math.round(Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))) : null);
+  return {
+    toast: t ? {
+      placement: t.getAttribute('data-placement'), top: Math.round(tr.top), bottom: Math.round(tr.bottom), h: Math.round(tr.height),
+      text: (t.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      dismissible: Boolean(t.querySelector('[data-testid="toast-close"]')), close: Boolean(document.querySelector('[data-testid="toast-close"]')),
+      hint: Boolean(document.querySelector('[data-testid="toast-first-hint"]')),
+    } : null,
+    lines, spanInfo,
+    toastVsCard: overlap(tr, cr), toastVsBtn: btns.length ? overlap(tr, { top: btns[0].top, bottom: btns[btns.length - 1].bottom }) : null,
+    card: cr ? { top: Math.round(cr.top), bottom: Math.round(cr.bottom) } : null,
+    navTop: nr ? Math.round(nr.top) : null,
+    badge: badge ? (badge.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
+    badgeLines: badge ? badge.getClientRects().length : null,
+    buttons: btns,
+    sw: document.documentElement.scrollWidth, vw: window.innerWidth,
+  };
+});
+/** 17 배너 펼침 알약 줄별 글자 */
+const pillState = (p) => p.evaluate(() => {
+  const el = document.querySelector('[data-testid="guest-warn-next"]');
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  const lines = [];
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const txt = node.textContent ?? '';
+    for (let i = 0; i < txt.length; i += 1) {
+      const rg = document.createRange(); rg.setStart(node, i); rg.setEnd(node, i + 1);
+      const rc = rg.getBoundingClientRect();
+      if (!rc.height) { rg.detach?.(); continue; }
+      const top = Math.round(rc.top);
+      let line = lines.find((x) => Math.abs(x.top - top) <= 2);
+      if (!line) { line = { top, text: '', l: rc.left, r: rc.right }; lines.push(line); }
+      line.text += txt[i];
+      line.l = Math.min(line.l, rc.left); line.r = Math.max(line.r, rc.right);
+      rg.detach?.();
+    }
+  }
+  lines.sort((a, b) => a.top - b.top);
+  return {
+    text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(),
+    lines: lines.map((x) => x.text.trim()),
+    lineWidths: lines.map((x) => Math.round(x.r - x.l)),
+    h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom),
+    sw: document.documentElement.scrollWidth, vw: window.innerWidth,
+    blocks: el.querySelectorAll('span.block, span > span.block').length,
+  };
+});
+
+try {
+  /* ════════ 390×844 ════════ */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul', acceptDownloads: true });
+  await ctx.addInitScript(initScript);
+  await ctx.route('**://maps.googleapis.com/**', (r) => r.abort()).catch(() => undefined);
+  await ctx.route('**://maps.gstatic.com/**', (r) => r.abort()).catch(() => undefined);
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
+  await enterGuest(p);
+
+  /* ① 마이 버전 */
+  await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1200);
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).catch(() => undefined);
+  await p.waitForTimeout(300);
+  let bodyText = await p.evaluate(() => document.body.innerText);
+  if (!bodyText.includes(LABEL)) {
+    const adv = p.getByTestId('me-advanced-toggle').first();
+    if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
+  }
+  await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
+  await p.waitForTimeout(250);
+  record(`① 마이 버전 — ${LABEL}`, bodyText.includes(LABEL), `has=${bodyText.includes(LABEL)}`);
+
+  /* ⑤ 06a 백업 성공 — 상단 wrap 알약 · 배지 */
+  const dlPromise = p.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+  await p.getByTestId('me-backup-export').first().scrollIntoViewIfNeeded().catch(() => undefined);
+  await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
+  await p.waitForTimeout(250);
+  await p.getByTestId('me-backup-export').first().click().catch(() => undefined);
+  await dlPromise;
+  await p.waitForTimeout(320);
+  const B = await backupState(p);
+  await shot(p, 'e1-me-backup-top-toast-390');
+  record('⑤-0 백업 성공 토스트 — 상단 알약(placement=top) · 2줄 · wrap(rounded 14px) · glue nbsp · 닫기 × · 안내 힌트 0',
+    Boolean(B.toast) && B.toast.placement === 'top' && B.lines.length === 2 && B.toast.close === true && B.toast.hint === false &&
+      B.spanInfo?.nbspBeforeDot === true && B.spanInfo?.rawSpaceBeforeDot === false && B.spanInfo?.radius === '16px' &&
+      /백업했어요 · 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요$/.test(B.toast.text) && !/\.\s*·/.test(B.toast.text),
+    JSON.stringify({ t: B.toast, lines: B.lines.map((l) => l.text), radius: B.spanInfo?.radius, nbsp: B.spanInfo?.nbspBeforeDot }).slice(0, 520));
+  record('⑤-1 백업 토스트가 06a 카드·버튼 줄을 덮지 않는다 — 토스트 bottom ≤ 카드 top(겹침 0) · 토스트 bottom ≤ 첫 버튼 top · 배지 최근 백업 방금 전 한 줄',
+    Boolean(B.toast && B.card) && B.toast.bottom <= B.card.top && B.toastVsCard === 0 && B.toastVsBtn === 0 && B.toast.top >= 100 && B.toast.top <= 110 &&
+      B.badge === '최근 백업 방금 전' && B.badgeLines === 1 && B.sw <= 390,
+    JSON.stringify({ toast: { top: B.toast?.top, bottom: B.toast?.bottom }, card: B.card, toastVsCard: B.toastVsCard, toastVsBtn: B.toastVsBtn, badge: B.badge }).slice(0, 420));
+  await shot(p, 'e2-me-backup-top-toast-badge-390');
+  await p.waitForTimeout(5400);
+
+  /* ④ 타임라인에서 스크롤 뒤 준비물 탭 전환 + 타임라인 live-hint 회귀 */
+  await p.goto(`${BASE}/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1200);
+  for (let i = 0; i < 20; i += 1) { if (await p.getByTestId('plan-card').count()) break; await p.waitForTimeout(400); }
+  await openPlan(p);
+  /* 게스트 백업 띠가 먼저 뜨면(이전 계약 유지) 띠를 접어 말풍선을 다시 보이게 한 뒤 측정한다. */
+  const stripClose = p.getByTestId('guest-first-save-strip-close');
+  if (await stripClose.count()) { await stripClose.first().click().catch(() => undefined); await p.waitForTimeout(500); }
+  const TL0 = await p.evaluate(() => {
+    const hint = document.querySelector('[data-testid="live-hint"]');
+    const hdr = document.querySelector('[data-testid="plan-header"]');
+    return { hint: Boolean(hint), hintText: hint ? (hint.innerText ?? '').replace(/\s+/g, ' ').trim() : null, headerBottom: hdr ? Math.round(hdr.getBoundingClientRect().bottom) : null };
+  });
+  record('④-0 타임라인 회귀 — 일정 탭에서는 live-hint 그대로(1회 안내 · 게스트 띠를 접으면 복귀) · 헤더 bottom 130(390)',
+    TL0.hint === true && /'위치 공유'를 켜면 일행 상태/.test(TL0.hintText ?? '') && TL0.headerBottom === 130, JSON.stringify(TL0));
+  await p.evaluate(() => window.scrollTo(0, 320));
+  await p.waitForTimeout(500);
+  await p.getByTestId('plan-subtab-checklist').click().catch(() => undefined);
+  await p.waitForTimeout(1000);
+  const SW = await checklistState(p);
+  await shot(p, 'e3-checklist-tab-switch-390');
+  record('④-1 타임라인 스크롤(320) → 준비물 탭 전환 — scrollY 0 · live-hint 0 · 헤더 bottom 101 ≤ 진행 카드 top · 완료 줄 잘림 0 · scroll-mt 104px',
+    SW.scrollY === 0 && SW.hint === false && SW.headerBottom === 101 && SW.progressTop !== null && SW.progressTop >= SW.headerBottom && (SW.titleClearPx ?? -1) >= 0 && SW.scrollMarginTop === '104px' && SW.sw <= 390,
+    JSON.stringify(SW).slice(0, 460));
+  record('④-2 준비물 탭 첫 화면 — 진행 카드 완료 줄 온전(윗부분 잘림 0) · progress text 에 \'완료\' · slack 0',
+    / \/ \d+ 완료/.test(SW.progressText ?? '') && SW.slack === '0' && (SW.cardClearPx ?? -1) >= 0,
+    JSON.stringify({ progressText: SW.progressText, cardClearPx: SW.cardClearPx, titleClearPx: SW.titleClearPx }));
+
+  /* ②③ 준비물 — 팩 담기 → 살짝 스크롤(30px) → 삭제 → 실행 취소 */
+  const packBtn = p.getByTestId('checklist-pack-overseas').first();
+  const packStay = (await packBtn.count()) ? packBtn : p.getByTestId('checklist-pack-stay').first();
+  await packStay.scrollIntoViewIfNeeded().catch(() => undefined);
+  await packStay.click().catch(() => undefined);
+  await p.waitForTimeout(1200);
+  const beforeDel = await checklistState(p);
+  await p.evaluate(() => window.scrollTo(0, 30));
+  await p.waitForTimeout(350);
+  const S30 = await checklistState(p);
+  await shot(p, 'e4-checklist-scrolled30-before-delete-390');
+  record('②-0 준비물 살짝 스크롤(30px) — 완료 줄 윗부분이 sticky 헤더(101) 아래로 안 걸린다(여유 ≥ 0) · live-hint 0',
+    S30.scrollY === 30 && S30.hint === false && (S30.titleClearPx ?? -1) >= 0 && (S30.titleRect?.top ?? 0) > S30.headerBottom,
+    JSON.stringify({ scrollY: S30.scrollY, headerBottom: S30.headerBottom, titleRect: S30.titleRect, titleClearPx: S30.titleClearPx, progressText: S30.progressText }));
+  const delLabel = await p.evaluate(() => {
+    const btns = [...document.querySelectorAll('button[aria-label$=" 삭제"]')];
+    const b = btns.find((x) => !x.getAttribute('data-testid'));
+    return b?.getAttribute('aria-label') ?? null;
+  });
+  const itemText = (delLabel ?? '').replace(/ 삭제$/, '');
+  const delBtn = p.locator(`button[aria-label="${delLabel}"]`).first();
+  await delBtn.click().catch(() => undefined);
+  await p.waitForTimeout(450);
+  const afterDel = await checklistState(p);
+  const toast1 = await p.evaluate(() => { const t = document.querySelector('[data-testid="toast"]'); return t ? { msg: (t.querySelector('span')?.innerText ?? '').replace(/\s+/g, ' ').trim(), action: (t.querySelector('[data-testid="toast-action"]')?.innerText ?? '').trim() } : null; });
+  await shot(p, 'e5-checklist-after-delete-390');
+  record('③-0 준비물 항목 삭제 직후 — 완료 줄 잘림 0(여유 ≥ 0) · 토스트 [실행 취소] · slack=1 · 완료 수 -1',
+    (afterDel.titleClearPx ?? -1) >= 0 && afterDel.hint === false && afterDel.slack === '1' && toast1?.action === '실행 취소' && toast1?.msg === `준비물에서 삭제했어요 · ${itemText}` &&
+      Number((/(\d+) \//.exec(beforeDel.progressText ?? '') ?? [])[1]) === Number((/(\d+) \//.exec(afterDel.progressText ?? '') ?? [])[1]) + 1,
+    JSON.stringify({ before: beforeDel.progressText, after: afterDel.progressText, titleClearPx: afterDel.titleClearPx, toast1 }));
+  await p.getByTestId('toast-action').click().catch(() => undefined);
+  await p.waitForTimeout(600);
+  const afterUndo = await checklistState(p);
+  const itemBack = await p.locator(`button[aria-label="${delLabel}"]`).count();
+  await shot(p, 'e6-checklist-after-undo-restored-390');
+  record('③-1 [실행 취소] 복귀 직후 — 항목 복귀 1 · 완료 수 원복 · 완료 줄 잘림 0(여유 ≥ 0) · slack 0 · live-hint 0',
+    itemBack === 1 && afterUndo.slack === '0' && (afterUndo.titleClearPx ?? -1) >= 0 && afterUndo.hint === false &&
+      afterUndo.progressText === beforeDel.progressText && afterUndo.sw <= 390,
+    JSON.stringify({ itemBack, before: beforeDel.progressText, afterUndo: afterUndo.progressText, titleClearPx: afterUndo.titleClearPx, slack: afterUndo.slack }));
+  await ctx.close();
+
+  /* ════════ 360×800 ════════ */
+  const ctx360 = await browser.newContext({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul', acceptDownloads: true });
+  await ctx360.addInitScript(initScript);
+  await ctx360.route('**://maps.googleapis.com/**', (r) => r.abort()).catch(() => undefined);
+  await ctx360.route('**://maps.gstatic.com/**', (r) => r.abort()).catch(() => undefined);
+  const p360 = await ctx360.newPage();
+  p360.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
+  await enterGuest(p360);
+  await p360.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p360.waitForTimeout(1200);
+  await shot(p360, 'e7-me-360-collapsed');
+  const tog = p360.getByTestId('guest-warning-toggle').first();
+  if (await tog.count()) { await tog.click().catch(() => undefined); await p360.waitForTimeout(500); }
+  const P360 = await pillState(p360);
+  await shot(p360, 'e8-me-360-expanded-pill');
+  record("⑥-0 360px 06a 펼침 알약 — 1~2줄 · 어느 줄도 '·' 로 끝나지 않는다 · 높이 ≥44 · 넘침 0(데모 1줄 / 라이브 2줄 문구)",
+    Boolean(P360) && P360.lines.length >= 1 && P360.lines.length <= 2 && P360.h >= 44 && P360.lines.every((l) => !l.endsWith('·')) && P360.sw <= 360,
+    JSON.stringify(P360).slice(0, 420));
+  const dl360 = p360.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+  await p360.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
+  await p360.waitForTimeout(200);
+  await p360.getByTestId('me-backup-export').first().click().catch(() => undefined);
+  await dl360;
+  await p360.waitForTimeout(320);
+  const B360 = await backupState(p360);
+  await shot(p360, 'e9-me-backup-top-toast-360');
+  record('⑥-1 360px 백업 성공 — 상단 wrap 알약(2~3줄 · 행두 \'·\' 0) · 카드·버튼 겹침 0 · 배지 최근 백업 방금 전 한 줄 · 넘침 0',
+    Boolean(B360.toast) && B360.toast.placement === 'top' && B360.lines.length >= 2 && B360.lines.length <= 3 && B360.lines.every((l) => !l.text.startsWith('·')) && B360.toastVsCard === 0 && B360.toastVsBtn === 0 &&
+      (B360.card ? B360.toast.bottom <= B360.card.top : false) && B360.badge === '최근 백업 방금 전' && B360.badgeLines === 1 && B360.sw <= 360,
+    JSON.stringify({ toast: B360.toast && { top: B360.toast.top, bottom: B360.toast.bottom, h: B360.toast.h }, lines: B360.lines.map((l) => l.text), toastVsCard: B360.toastVsCard, toastVsBtn: B360.toastVsBtn, badge: B360.badge }).slice(0, 440));
+  /* 360 준비물 */
+  await p360.goto(`${BASE}/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p360.waitForTimeout(1200);
+  for (let i = 0; i < 20; i += 1) { if (await p360.getByTestId('plan-card').count()) break; await p360.waitForTimeout(400); }
+  await openPlan(p360);
+  await p360.getByTestId('plan-subtab-checklist').click().catch(() => undefined);
+  await p360.waitForTimeout(1000);
+  const C360 = await checklistState(p360);
+  await shot(p360, 'e10-checklist-fresh-360');
+  await p360.evaluate(() => window.scrollTo(0, 30));
+  await p360.waitForTimeout(350);
+  const C360s = await checklistState(p360);
+  const scrollable360 = await p360.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 35);
+  await shot(p360, 'e11-checklist-scrolled30-360');
+  record('⑥-2 360px 준비물 — 탭 진입: scrollY 0 · hint 0 · 헤더 111 ≤ 진행 카드 top · 완료 줄 잘림 0 / 스크롤(30px)에도 잘림 0(데모 360 은 스크롤 불가면 생략) · 넘침 0',
+    C360.scrollY === 0 && C360.hint === false && C360.headerBottom === 111 && (C360.cardClearPx ?? -1) >= 0 && (C360.titleClearPx ?? -1) >= 0 && C360.scrollMarginTop === '104px' &&
+      (!scrollable360 || (C360s.scrollY === 30 && (C360s.titleClearPx ?? -1) >= 0)) && C360s.sw <= 360,
+    JSON.stringify({ fresh: { hb: C360.headerBottom, cardTop: C360.progressTop, titleClear: C360.titleClearPx }, scrollable360, scrolled: { titleClear: C360s.titleClearPx, titleRect: C360s.titleRect }, sw: C360.sw }));
+  await ctx360.close();
+
+  record('⑦ pageerror 0', errors.length === 0, errors.slice(0, 3).join(' | ') || '없음');
+} catch (error) {
+  record('실행 오류', false, String(error).slice(0, 300));
+} finally {
+  await browser.close().catch(() => undefined);
+  if (server) await server.close().catch(() => undefined);
+}
+const fail = results.filter((r) => !r.ok).length;
+console.log(`\n==== v23.201 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), version: LABEL, results }, null, 1));
+if (fail > 0) process.exitCode = 1;

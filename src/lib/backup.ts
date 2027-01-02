@@ -215,7 +215,7 @@ export function validateBackupFile(parsed: unknown): BackupValidation {
 }
 
 /**
- * v23.200 ② — 백업 **파일 지문**(토요 컨설팅 Q5).
+ * v23.201 ② — 백업 **파일 지문**(토요 컨설팅 Q5).
  * 같은 파일을 두 번 복원하면 일정이 한 벌 더 생기므로, 미리보기에서 "이 파일로 이미 N월 N일에 복원했어요"를
  * 보여 주기 위해 파일 원문의 지문을 만든다.
  *

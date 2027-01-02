@@ -1,10 +1,10 @@
 /**
- * v23.200 화면 검증 (데모 빌드 · 390×844) — 금요 컨설팅(협업·공유·N빵 정산·보관함·준비물) + 52탄 잔존 병목.
+ * v23.201 화면 검증 (데모 빌드 · 390×844) — 금요 컨설팅(협업·공유·N빵 정산·보관함·준비물) + 52탄 잔존 병목.
  *   ① 공유 링크 랜딩(#/s/<slug>) 순서 역전 — 장소 타임라인 카드가 지도(share-route-map)보다 먼저 보인다.
  *      (첫 화면에 '10:00 도톤보리' 같은 장소 카드가 지도 핀보다 위 → 받은 사람 중심) · 지도·참여 CTA 그대로 · 넘침 0
  *   ② 준비물 날씨 추천 정직성 — 예보 범위 밖(현재 날씨 기준)이면 사유가 '현재 4°'(현재 기온) · '최저 4°' 0 ·
  *      기준 줄 '현지 현재 날씨 기준 (예보 범위 밖)' 그대로 · 묶음 3개(+3) · 넘침 0
- *   ③ 마이 버전 0.8.200 (v23.200) · pageerror 0
+ *   ③ 마이 버전 0.8.201 (v23.201) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23185
  */
@@ -157,5 +157,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.200 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.201 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

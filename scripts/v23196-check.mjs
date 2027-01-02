@@ -1,5 +1,5 @@
 /**
- * v23.200 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 63탄(토요 컨설팅 Q1·Q3·Q2).
+ * v23.201 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 63탄(토요 컨설팅 Q1·Q3·Q2).
  *   ① Q3 마이 백업 토스트 꼬리 — '· 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요' · 넘침 0 · 캡처
  *   ② Q3 05 자세히 보기 — 접힌 시트 높이 실측 · 펼침에 '이 파일에는 숙소 비밀번호·예약번호도…' 문장 · 넘침 0
  *   ③ Q2 홈 오프라인 띠 — setOffline(true) → home-offline-strip · setOffline(false) → 자동 재로드 토스트 + 띠 사라짐
@@ -8,7 +8,7 @@
  *   ⑥ Q1 실패 — linkIntent + ?error=server_error → 실패 토스트
  *   ⑦ Q1 성공 — linkIntent + provider google 세션 → 'Google 계정과 연결 완료 — …' 토스트 · 표식 소거
  *   ⑧ Q1 표식만 있고 오류 없음(게스트 유지) → 조용히 표식만 지운다(Google 토스트 0)
- *   ⑨ 마이 버전 0.8.200 (v23.200) · ⑩ pageerror 0
+ *   ⑨ 마이 버전 0.8.201 (v23.201) · ⑩ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23196
  */
@@ -266,5 +266,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.200 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.201 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length > 0) process.exit(1);

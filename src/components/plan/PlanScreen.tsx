@@ -2309,7 +2309,7 @@ export function PlanScreen({
                 날짜 줄 폭 186px(360: 156px) 대비 본문 150px + 라벨 49px = 199px → 390·360 모두 잘림(sw 199 > cw 186/156).
                 토글 줄은 목적지 241/240(여유 1px), 여행 정보 띠는 336/336·306/306(여유 0)라 닮은 자리가 없다 → 기각.
                 (title·aria-label '여행 모드'·role=switch 는 그대로 유지) */}
-            {/* v23.200 ③ — Gemini 가설(360px 헤더 날짜 줄 '2박 3일' 말줄임) 원본 실측: 360×800 에서
+            {/* v23.201 ③ — Gemini 가설(360px 헤더 날짜 줄 '2박 3일' 말줄임) 원본 실측: 360×800 에서
                 '1.23 (토) ~ 1.25 (월) · 2박 3일' = 147px vs 자리 146px → 1px 초과로 끝이 말줄임됐다.
                 v23.193 에서 제목 여백을 위해 넓힌 pr-3(12px)은 그대로 두고, ≤380 에서만 자간을 살짝 좁혀(−0.02em ≈ −5px)
                 360 에서도 날짜 전체가 온전히 들어오게 한다(390 불변). */}
@@ -2550,7 +2550,12 @@ export function PlanScreen({
          * 우선순위를 둔다 — 게스트 백업 띠(지금 안 받으면 잃을 수 있음)를 먼저 보이고, 1회성 말풍선은
          * 띠를 닫거나 백업을 마치면 그때 다시 보인다(닫지 않음 — 상태는 liveHintOpen 그대로).
          */}
-        {liveHintOpen && !compactTop && !(landmarkFollowUp && dayItems.length > 0) && !(guestStripShown && subTab === 'timeline') && (
+        {/*
+         * v23.201 ① — Gemini 포착(ev7 준비물 상단 '0 / 7 완료' 잘림): 이 1회 말풍선은 **일정 탭의** 약속 라이브(일행 상태)를
+         * 설명하는데, 준비물·정산 탭에서도 sticky 헤더 안에 남아(25px) 조금만 스크롤해도 본문 맨 위 카드(진행 카드)를 덮었다.
+         * → 말풍선은 일정 탭(timeline)에서만 띄운다. 게스트 백업 띠 우선순위(!guestStripShown)는 타임라인 안에서 그대로다(닫지 않고 미룸).
+         */}
+        {liveHintOpen && subTab === 'timeline' && !compactTop && !(landmarkFollowUp && dayItems.length > 0) && !guestStripShown && (
           <div
             role="note"
             /* v23.83 ④ — 빈 일정 상단 밀도: 두 문장(공유한다 + 서로 보인다)이 같은 뜻을 되풀이하고 줄도 두 줄이었다.

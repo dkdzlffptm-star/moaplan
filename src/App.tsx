@@ -125,7 +125,7 @@ export default function App() {
       setKakaoError(kakaoFailure);
       setReady(true);
       /*
-       * v23.200 ① — Google 연결(linkIdentity) 복귀 피드백. 주소를 정리하기 전에 오류 파라미터를 먼저 분류한다.
+       * v23.201 ① — Google 연결(linkIdentity) 복귀 피드백. 주소를 정리하기 전에 오류 파라미터를 먼저 분류한다.
        * 충돌(이미 다른 계정에 쓰인 Google 이메일)·취소·실패를 조용히 지우지 않고 토스트로 알리고,
        * 표식(moaplan.linkIntent, 60초)이 있고 오류 없이 돌아왔는데 provider 가 google 이면 연결 완료를 알린다.
        */
