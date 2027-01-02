@@ -97,7 +97,7 @@ await check('②-1 SettingsScreen — 백업 성공 직후 lastBackupAt 상태 �
 
 await check('③ 06a Google 구분선 간격 +2px — 390 !mt-2.5(10) · 360 접힘 !mt-2(8) · 360 펼침 !mt-[22px](22)', () => {
   const src = read('src/components/SettingsScreen.tsx');
-  ok(src.includes("${guestWarnOpen ? \'!mt-[36px] max-[380px]:!mt-[48px]\' : \'!mt-2.5 max-[380px]:!mt-2\'} flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1"), '구분선 간격 클래스 불일치');
+  ok(src.includes("${guestWarnOpen ? \'!mt-[52px] max-[380px]:!mt-[48px]\' : \'!mt-2.5 max-[380px]:!mt-2\'} flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1"), '구분선 간격 클래스 불일치');
   ok(!src.includes("!mt-2 flex items-center justify-center gap-1.5 text-[11.5px]"), '옛 !mt-2 가 남아 있다');
   ok(!src.includes("max-[380px]:!mt-1.5"), '옛 360 접힘 !mt-1.5 가 남아 있다');
   ok(!src.includes("max-[380px]:!mt-5'"), '옛 360 펼침 !mt-5 가 남아 있다');

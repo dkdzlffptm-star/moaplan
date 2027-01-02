@@ -4,7 +4,7 @@
  *      시각 HH:MM:SS 스팬(me-backup-notice-time · 390 이상에서만 inline · 360 은 hidden) · 2줄 48px 유지.
  *   ② 06a 게스트 세로 여백 정돈 — main space-y-1.5 · 배너 py-2.5 · 보관 요약 leading-[17px] ·
  *      프로필 pt-2.5 pb-3 · 아바타 h-12 w-12 · 통계 gap-1.5 py-1.5/박스 py-2/노트 leading-[16px] ·
- *      카드 p-3 · 흐름 mt-1.5 space-y-[3px] · '또는 · Google' 여백(펼침 !mt-[36px] / ≤380 펼침 !mt-[48px] / 접힘 !mt-2.5 · ≤380 !mt-2).
+ *      카드 p-3 · 흐름 mt-1.5 space-y-[3px] · '또는 · Google' 여백(펼침 !mt-[52px] / ≤380 펼침 !mt-[48px] / 접힘 !mt-2.5 · ≤380 !mt-2).
  *   ③ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 등록 ·
  *      단위 20라운드 11차 완주(3,437 · 0x20ab · 1~10차 19,000 제외 → 누적 22,437/22,437) /
  *      A10 33라운드 5차 완주(284 · 0x33a5 · 1~4차 720 제외 → 누적 1,004/1,004).
@@ -78,7 +78,7 @@ await check('③ 06a 게스트 세로 여백 정돈 — main space-y-1.5 · 배�
   ok(ss.includes('col-span-2 px-1 text-[12px] font-semibold leading-[16px] text-ink-mute'), '통계 노트 leading-[16px] 아님');
   ok(ss.includes('card p-3 ${guestWarnOpen ? \'max-[380px]:px-2.5 max-[380px]:py-2\' : \'max-[380px]:p-2.5\'}'), '카드 p-3 아님');
   ok(ss.includes('mt-1.5 space-y-[3px] max-[380px]:space-y-0.5'), '흐름 mt-1.5/space-y-[3px] 아님');
-  ok(ss.includes("${guestWarnOpen ? '!mt-[36px] max-[380px]:!mt-[48px]' : '!mt-2.5 max-[380px]:!mt-2'} flex items-center justify-center gap-1.5"), "'또는 · Google' 여백(펼침 36/≤380 48 · 접힘 10/8) 아님");
+  ok(ss.includes("${guestWarnOpen ? '!mt-[52px] max-[380px]:!mt-[48px]' : '!mt-2.5 max-[380px]:!mt-2'} flex items-center justify-center gap-1.5"), "'또는 · Google' 여백(펼침 36/≤380 48 · 접힘 10/8) 아님");
   const ck = read('src/components/plan/ChecklistTab.tsx');
   ok(ck.includes('<p className="mt-1.5 text-[19px] font-extrabold text-ink">') && ck.includes('scroll-mt-[calc(env(safe-area-inset-top,0px)+104px)]'), '준비물 scroll-mt 104 유지 깨짐');
   return '390 여백 정돈 10종 · 준비물 scroll-mt 104 유지';

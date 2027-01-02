@@ -121,8 +121,8 @@ try {
   });
   await shot(p, '00-home');
   const homeOk = home.n >= 2 && home.info.every((c) => c.pins.length === 1 && c.pins[0].w === 11 && c.pins[0].color === 'rgb(23, 95, 214)' && c.pins[0].ariaHidden === true && c.calPlus === false && (!c.hero || c.subPins === 0));
-  const homePlaceOk = Boolean(home.info[0]?.hero) && home.info[0].subText === '1.2 (토)' && home.info[0].dest === '성수동' && /1\.2 \(토\) 성수동 · 장소 \d+곳 예시/.test(home.info[0]?.meta ?? '') && /오사카 · 장소 \d+곳 예시/.test(home.info[1]?.meta ?? '');
-  rec('② 00-home — 카드 모두 장소 수 = 파란 MapPin 1개(11px · aria-hidden) · CalendarPlus 0 · 히어로 날짜 줄 날짜만(1.2 (토)) · 메타 줄\'성수동 · 장소 3곳 예시\'\'오사카 · 장소 6곳 예시\' · 넘침 0', homeOk && homePlaceOk && home.scrollW <= 390, JSON.stringify(home).slice(0, 700));
+  const homePlaceOk = Boolean(home.info[0]?.hero) && home.info[0].subText === '1.9 (토)' && home.info[0].dest === '성수동' && /1\.9 \(토\) 성수동 · 장소 \d+곳 예시/.test(home.info[0]?.meta ?? '') && /오사카 · 장소 \d+곳 예시/.test(home.info[1]?.meta ?? '');
+  rec('② 00-home — 카드 모두 장소 수 = 파란 MapPin 1개(11px · aria-hidden) · CalendarPlus 0 · 히어로 날짜 줄 날짜만(1.9 (토)) · 메타 줄\'성수동 · 장소 3곳 예시\'\'오사카 · 장소 6곳 예시\' · 넘침 0', homeOk && homePlaceOk && home.scrollW <= 390, JSON.stringify(home).slice(0, 700));
 
   /* ③ 03d 새 오사카 일정 */
   let TOAST = null;

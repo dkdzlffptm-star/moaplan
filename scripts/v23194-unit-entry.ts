@@ -42,7 +42,7 @@ check('① 06a 360 배너 펼침 — 열림(guestWarnOpen) 상태에서만 ≤38
   ok(ss.includes('font-bold leading-snug max-[380px]:leading-[16px] text-[#7A5A12] ring-1 ring-[#F3D9A4]'), '알약 줄높이 16px 가 없다');
   ok(ss.includes("${guestWarnOpen ? 'max-[380px]:px-2.5 max-[380px]:py-2' : 'max-[380px]:p-2.5'}"), '백업 카드 열림 py 10→8px 가 없다');
   ok(ss.includes("${guestWarnOpen ? 'max-[380px]:mt-0.5' : 'max-[380px]:mt-1'}"), '흐름 mt 4→2px 가 없다');
-  ok(ss.includes("${guestWarnOpen ? \'!mt-[36px] max-[380px]:!mt-[48px]\' : \'!mt-2.5 max-[380px]:!mt-2\'}"), 'Google 구분선 열림 !mt-[36px]/!mt-[48px] 가 없다(v23.205 여백 정돈)');
+  ok(ss.includes("${guestWarnOpen ? \'!mt-[52px] max-[380px]:!mt-[48px]\' : \'!mt-2.5 max-[380px]:!mt-2\'}"), 'Google 구분선 열림 !mt-[52px]/!mt-[48px] 가 없다(v23.205 여백 정돈)');
   ok(!ss.includes('max-[380px]:p-2.5" data-testid="me-backup-card"'), '옛 카드 고정 p-2.5 가 남았다');
   return '열림 ≤380: 배너 py 8 · 본문 18px · 링크 mt 4 · 알약 mt 4 · 알약 16px · gap 4 · 카드 py 8 · 흐름 mt 2 = −22px · 구분선 !mt-5';
 });

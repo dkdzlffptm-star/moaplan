@@ -1263,7 +1263,7 @@ export function SettingsScreen({
                   {/* v23.205 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
                       위 여백을 20px(!mt-5)로 벌려 경계를 불릿 뒤 빈 줄(717~737)로 떨어뜨린다 — 경계에 걸친 글줄 0. */}
                   <p
-                    className={`${guestWarnOpen ? '!mt-[36px] max-[380px]:!mt-[48px]' : '!mt-2.5 max-[380px]:!mt-2'} flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1`}
+                    className={`${guestWarnOpen ? '!mt-[52px] max-[380px]:!mt-[48px]' : '!mt-2.5 max-[380px]:!mt-2'} flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1`}
                     data-testid="me-backup-google-alt"
                   >
                     <span className="h-px w-4 shrink-0 bg-[#D5DBE3] max-[380px]:w-3" aria-hidden="true" />

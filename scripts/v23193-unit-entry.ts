@@ -41,7 +41,7 @@ check("① 06a 360px Google 구분선 한 줄화 — '또는 · Google은 지금
   ok(!ss.includes("또는 · Google은 지금 일정 그대로 이어져요', 'or · Google"), '옛 279px 구분선 문구가 남았다');
   const altAt = ss.indexOf('data-testid="me-backup-google-alt"');
   const altBlock = ss.slice(altAt - 320, altAt + 900);
-  ok(altBlock.includes("${guestWarnOpen ? \'!mt-[36px] max-[380px]:!mt-[48px]\' : \'!mt-2.5 max-[380px]:!mt-2\'} flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1"), '구분선 클래스(≤380 gap-1 · 조건부 !mt-36/48 · !mt-2.5/2)가 다르다');
+  ok(altBlock.includes("${guestWarnOpen ? \'!mt-[52px] max-[380px]:!mt-[48px]\' : \'!mt-2.5 max-[380px]:!mt-2\'} flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1"), '구분선 클래스(≤380 gap-1 · 조건부 !mt-36/48 · !mt-2.5/2)가 다르다');
   ok((altBlock.match(/max-\[380px\]:w-3/g) ?? []).length === 2, '≤380 구분선 꼬리 w-3 2곳이 아니다');
   ok(ss.includes('className="me-backup-trial-hint mt-1.5 list-disc space-y-0 break-keep border-t border-[#EEF1F5] pt-0.5 pl-4 text-[12px] leading-[16px] text-ink-soft marker:text-ink-faint max-[380px]:pt-0"'), '복원 불릿 ≤380 pt-0 클래스가 없다');
   ok(ss.includes("className={`card p-3 ${guestWarnOpen ? 'max-[380px]:px-2.5 max-[380px]:py-2' : 'max-[380px]:p-2.5'}`} data-testid=\"me-backup-card\""), '백업 카드 ≤380 조건부 p-2.5/py-2 가 없다');

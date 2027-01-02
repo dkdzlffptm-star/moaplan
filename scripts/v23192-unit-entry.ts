@@ -64,7 +64,7 @@ check("② 06a 복원 불릿 ↔ Google 구분선 여백 — 불릿 leading-[16p
   const ss = code('src/components/SettingsScreen.tsx');
   ok(ss.includes('className="me-backup-trial-hint mt-1.5 list-disc space-y-0 break-keep border-t border-[#EEF1F5] pt-0.5 pl-4 text-[12px] leading-[16px] text-ink-soft marker:text-ink-faint max-[380px]:pt-0"'), '복원 불릿 클래스(leading-[16px] · space-y-0 · pt-0.5)가 다르다');
   /* v23.205 ③ — 구분선 간격 +2px: 접힘 390 !mt-2.5(10px) · 360 max-[380px]:!mt-2(8px) · 360 펼침 max-[380px]:!mt-[22px](22px) */
-  ok(ss.includes('className={`${guestWarnOpen ? \'!mt-[36px] max-[380px]:!mt-[48px]\' : \'!mt-2.5 max-[380px]:!mt-2\'} flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1`}'), "'또는 · Google은…' 구분선 위 여백(접힘 !mt-2.5 · 펼침 36/48)이 없다");
+  ok(ss.includes('className={`${guestWarnOpen ? \'!mt-[52px] max-[380px]:!mt-[48px]\' : \'!mt-2.5 max-[380px]:!mt-2\'} flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1`}'), "'또는 · Google은…' 구분선 위 여백(접힘 !mt-2.5 · 펼침 36/48)이 없다");
   ok((ss.match(/data-testid="me-backup-trial-hint"/g) ?? []).length === 1, '불릿 목록이 1개소가 아니다');
   const hintDef = ss.slice(ss.indexOf('const backupTrialHint = ('), ss.indexOf('const backupTrialHint = (') + 1100);
   ok((hintDef.match(/<li>/g) ?? []).length === 3, '복원 불릿 3개가 아니다');
