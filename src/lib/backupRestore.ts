@@ -1,7 +1,8 @@
-import type { Expense, Member, Plan, PlanItem, StashItem } from '../types';
+import type { Expense, Member, Plan, PlanItem, StashBoard, StashItem } from '../types';
 import { db } from '../services/db';
 import type { PlanPatch } from '../services/types';
 import type { BackupData, BackupPlanBundle } from './backup';
+import { findSameNameBoard, stashNameKey } from './stashBoards';
 
 /**
  * 백업 파일의 서버 데이터를 내 계정에 **새 일정으로** 다시 만든다(v23.20 ①-2).
@@ -14,8 +15,16 @@ export interface RestoreSummary {
   plans: number;
   items: number;
   expenses: number;
+  /** 새로 만든 보관함 수 */
   boards: number;
+  /** v23.199 ① — 이미 있던 같은 이름 보관함에 합친 수(새 보관함을 만들지 않았다) */
+  boardsMerged: number;
+  /** 새로 담은 보관함 장소 수(새 보관함 + 기존 보관함에 더한 것 모두) */
   stashes: number;
+  /** v23.199 ① — 기존 보관함에 새로 더한 장소 수 */
+  mergedStashes: number;
+  /** v23.199 ① — 이미 같은 보관함에 있어서 건너뛴 장소 수 */
+  stashesSkipped: number;
   places: number;
   /** 되살리지 못한 일정·보관함 이름 (사용자에게 그대로 알린다) */
   failed: string[];
@@ -174,7 +183,7 @@ async function restoreOnePlan(bundle: BackupPlanBundle): Promise<{ items: number
 }
 
 export async function restoreBackupData(data: BackupData): Promise<RestoreSummary> {
-  const summary: RestoreSummary = { plans: 0, items: 0, expenses: 0, boards: 0, stashes: 0, places: 0, failed: [] };
+  const summary: RestoreSummary = { plans: 0, items: 0, expenses: 0, boards: 0, boardsMerged: 0, stashes: 0, mergedStashes: 0, stashesSkipped: 0, places: 0, failed: [] };
 
   for (const bundle of data.plans ?? []) {
     try {
@@ -187,17 +196,48 @@ export async function restoreBackupData(data: BackupData): Promise<RestoreSummar
     }
   }
 
+  /**
+   * v23.199 ① — 보관함 복원은 **같은 이름의 보관함이 이미 있으면 새로 만들지 않고 그 보관함에 합친다**.
+   * v23.199 라이브에서 같은 백업 파일을 다시 복원하자 `[🔒 내 보관함]` 보드가 옆에 하나 더 생겨
+   * 보관함 화면에 같은 알약이 두 개 보였다(ev3). 일정은 '새 일정으로 추가'가 안내된 동작이지만
+   * 보관함은 이름이 같은 기본 보관함이 둘로 늘면 어느 쪽이 내 것인지 알 수 없고, 이미 있는 장소도 두 벌이 된다.
+   * 합칠 때는 같은 이름의 장소가 이미 보관함에 있으면 건너뛴다(되돌릴 수 없는 중복을 만들지 않는다).
+   */
+  let existingBoards: StashBoard[] = [];
+  try {
+    existingBoards = await db.listBoards();
+  } catch {
+    existingBoards = [];
+  }
   for (const bundle of data.boards ?? []) {
     try {
-      const board = await db.createBoard({
-        name: bundle.board.name,
-        members: (bundle.board.members ?? []).filter(Boolean),
-      });
-      summary.boards += 1;
+      const existing = findSameNameBoard(existingBoards, bundle.board);
+      let boardId: string;
+      let seen: Set<string>;
+      if (existing) {
+        boardId = existing.id;
+        summary.boardsMerged += 1;
+        const current = await db.listStashes(existing.id).catch(() => [] as StashItem[]);
+        seen = new Set(current.map((row) => stashNameKey(row.name)).filter(Boolean));
+      } else {
+        const board = await db.createBoard({
+          name: bundle.board.name,
+          members: (bundle.board.members ?? []).filter(Boolean),
+        });
+        existingBoards.push(board);
+        boardId = board.id;
+        seen = new Set<string>();
+        summary.boards += 1;
+      }
       for (const stash of bundle.items as StashItem[]) {
+        const key = stashNameKey(stash.name);
+        if (key && seen.has(key)) {
+          summary.stashesSkipped += 1;
+          continue;
+        }
         try {
           await db.addStash({
-            board_id: board.id,
+            board_id: boardId,
             region: stash.region ?? '기타',
             name: stash.name,
             category: stash.category ?? 'etc',
@@ -207,7 +247,9 @@ export async function restoreBackupData(data: BackupData): Promise<RestoreSummar
             lat: stash.lat ?? null,
             lng: stash.lng ?? null,
           });
+          if (key) seen.add(key);
           summary.stashes += 1;
+          if (existing) summary.mergedStashes += 1;
         } catch {
           /* 한 곳 실패는 나머지 장소 복원을 막지 않는다 */
         }

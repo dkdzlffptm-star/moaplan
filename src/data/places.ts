@@ -28,7 +28,7 @@ export const PLACES: PlaceResult[] = [
   { id: 'p5', name: '연무장길', category: 'food', address: '서울 성동구 연무장길', area: '성수', lat: 37.541, lng: 127.058, nameEn: 'Yeonmujang-gil', areaEn: 'Seongsu', addressEn: 'Yeonmujang-gil, Seongdong-gu, Seoul' },
   { id: 'p6', name: '성수동 돈카츠', category: 'food', address: '서울 성동구 성수이로7길', area: '성수', lat: 37.5445, lng: 127.0555, nameEn: 'Seongsu Donkatsu', areaEn: 'Seongsu', addressEn: 'Seongsui-ro 7-gil, Seongdong-gu, Seoul' },
   // 서울 기타
-  { id: 'p7', name: '광장시장', category: 'food', address: '서울 종로구 창경궁로 88', area: '서울', lat: 37.57, lng: 126.9997, nameEn: 'Gwangjang Market', areaEn: 'Seoul', addressEn: '88 Changgyeonggung-ro, Jongno-gu, Seoul' },
+  { id: 'p7', name: '광장시장', category: 'sight', address: '서울 종로구 창경궁로 88', area: '서울', lat: 37.57, lng: 126.9997, nameEn: 'Gwangjang Market', areaEn: 'Seoul', addressEn: '88 Changgyeonggung-ro, Jongno-gu, Seoul' },
   { id: 'p8', name: '익선동 한옥거리', category: 'sight', address: '서울 종로구 익선동', area: '서울', lat: 37.5745, lng: 126.9896, nameEn: 'Ikseon-dong Hanok Alley', areaEn: 'Seoul', addressEn: 'Ikseon-dong, Jongno-gu, Seoul' },
   { id: 'p9', name: '경복궁', category: 'sight', address: '서울 종로구 사직로 161', area: '서울', lat: 37.5796, lng: 126.977, nameEn: 'Gyeongbokgung Palace', areaEn: 'Seoul', addressEn: '161 Sajik-ro, Jongno-gu, Seoul' },
   { id: 'p10', name: '국립중앙박물관', category: 'sight', address: '서울 용산구 서빙고로 137', area: '서울', lat: 37.5239, lng: 126.9803, nameEn: 'National Museum of Korea', areaEn: 'Seoul', addressEn: '137 Seobinggo-ro, Yongsan-gu, Seoul' },
@@ -40,7 +40,7 @@ export const PLACES: PlaceResult[] = [
   { id: 'p16', name: '한남동 카페거리', category: 'cafe', address: '서울 용산구 한남동', area: '서울', lat: 37.534, lng: 127.0018, nameEn: 'Hannam-dong Cafe Street', areaEn: 'Seoul', addressEn: 'Hannam-dong, Yongsan-gu, Seoul' },
   // 오사카
   { id: 'p20', name: '도톤보리', category: 'sight', address: '일본 오사카시 주오구 도톤보리', area: '오사카', lat: 34.6687, lng: 135.5013, nameEn: 'Dotonbori', areaEn: 'Osaka', addressEn: 'Dotonbori, Chuo-ku, Osaka' },
-  { id: 'p21', name: '구로몬 시장', category: 'food', address: '일본 오사카시 주오구 니혼바시 2초메', area: '오사카', lat: 34.665, lng: 135.506, nameEn: 'Kuromon Market', areaEn: 'Osaka', addressEn: 'Nipponbashi 2-chome, Chuo-ku, Osaka' },
+  { id: 'p21', name: '구로몬 시장', category: 'sight', address: '일본 오사카시 주오구 니혼바시 2초메', area: '오사카', lat: 34.665, lng: 135.506, nameEn: 'Kuromon Market', areaEn: 'Osaka', addressEn: 'Nipponbashi 2-chome, Chuo-ku, Osaka' },
   { id: 'p22', name: '오코노미야키 미즈노', category: 'food', address: '일본 오사카시 주오구 도톤보리 1-4-15', area: '오사카', lat: 34.6685, lng: 135.5027, nameEn: 'Okonomiyaki Mizuno', areaEn: 'Osaka', addressEn: '1-4-15 Dotonbori, Chuo-ku, Osaka' },
   { id: 'p23', name: '유니버설 스튜디오 재팬', category: 'sight', address: '일본 오사카시 고노하나구 사쿠라지마 2-1-33', area: '오사카', lat: 34.6654, lng: 135.4323, nameEn: 'Universal Studios Japan', areaEn: 'Osaka', addressEn: '2-1-33 Sakurajima, Konohana-ku, Osaka' },
   { id: 'p24', name: '오사카성', category: 'sight', address: '일본 오사카시 주오구 오사카조 1-1', area: '오사카', lat: 34.6873, lng: 135.5259, nameEn: 'Osaka Castle', areaEn: 'Osaka', addressEn: '1-1 Osakajo, Chuo-ku, Osaka' },
@@ -60,7 +60,7 @@ export const PLACES: PlaceResult[] = [
   { id: 'p40', name: '해운대 해변', category: 'sight', address: '부산 해운대구 우동', area: '부산', lat: 35.1587, lng: 129.1604, nameEn: 'Haeundae Beach', areaEn: 'Busan', addressEn: 'U-dong, Haeundae-gu, Busan' },
   { id: 'p41', name: '감천문화마을', category: 'sight', address: '부산 사하구 감내2로 203', area: '부산', lat: 35.0975, lng: 129.0106, nameEn: 'Gamcheon Culture Village', areaEn: 'Busan', addressEn: '203 Gamnae 2-ro, Saha-gu, Busan' },
   { id: 'p42', name: '광안리 해변', category: 'sight', address: '부산 수영구 광안해변로', area: '부산', lat: 35.1532, lng: 129.1187, nameEn: 'Gwangalli Beach', areaEn: 'Busan', addressEn: 'Gwanganhaebyeon-ro, Suyeong-gu, Busan' },
-  { id: 'p43', name: '자갈치시장', category: 'food', address: '부산 중구 자갈치해안로 52', area: '부산', lat: 35.0966, lng: 129.0306, nameEn: 'Jagalchi Market', areaEn: 'Busan', addressEn: '52 Jagalchihaean-ro, Jung-gu, Busan' },
+  { id: 'p43', name: '자갈치시장', category: 'sight', address: '부산 중구 자갈치해안로 52', area: '부산', lat: 35.0966, lng: 129.0306, nameEn: 'Jagalchi Market', areaEn: 'Busan', addressEn: '52 Jagalchihaean-ro, Jung-gu, Busan' },
   { id: 'p44', name: '전포 카페거리', category: 'cafe', address: '부산 부산진구 전포동', area: '부산', lat: 35.1583, lng: 129.0635, nameEn: 'Jeonpo Cafe Street', areaEn: 'Busan', addressEn: 'Jeonpo-dong, Busanjin-gu, Busan' },
   // 도쿄 · 해외
   { id: 'p50', name: '시부야 스카이', category: 'sight', address: '일본 도쿄도 시부야구 시부야 2-24-12', area: '도쿄', lat: 35.6583, lng: 139.7016, nameEn: 'Shibuya Sky', areaEn: 'Tokyo', addressEn: '2-24-12 Shibuya, Shibuya-ku, Tokyo' },

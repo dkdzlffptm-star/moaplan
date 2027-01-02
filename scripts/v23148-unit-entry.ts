@@ -74,7 +74,7 @@ check('② 상세 화면 상단 여백 다이어트 — 헤더 101px 유지(토�
   const ps = code('src/components/plan/PlanScreen.tsx');
   ok(/<header className="safe-top sticky top-0 z-\[600\] border-b border-\[#EEF1F5\]\/70 bg-surface\/95 px-2 pb-2 backdrop-blur-md\"(?: data-testid=\"plan-header\")?>/.test(ps), '헤더 pb-2(기존 높이)가 아니다 — 상단 토스트 자리 계약');
   ok(/<div className="flex items-center gap-1 px-4 pb-0\.5 pt-1\.5">/.test(ps), 'Day 탭 줄 여백이 다르다');
-  ok(/<main className="flex-1 px-4 pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+64px\)\] pt-1">/.test(ps), '본문 pt-1·pb 64px(v23.198 ①) 이 아니다');
+  ok(/<main className="flex-1 px-4 pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+64px\)\] pt-1">/.test(ps), '본문 pt-1·pb 64px(v23.199 ①) 이 아니다');
   ok(/flex min-h-\[44px\] shrink-0 snap-start flex-col items-center justify-center rounded-box border px-2/.test(ps), 'Day 탭 44px 터치 높이가 바뀌었다');
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/<div className="rounded-box border border-hairline bg-white px-3 py-1\.5" data-testid="timeline-summary">/.test(tl), '요약 카드 py-1.5 가 아니다');
@@ -125,8 +125,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.148 (v23.148) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.198', BUILD_TAG);
-  ok(pkg.version === '0.8.198', pkg.version);
+  ok(BUILD_TAG === 'v23.199', BUILD_TAG);
+  ok(pkg.version === '0.8.199', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23148:unit') && scripts.includes('verify:v23148') && scripts.includes('v23148-live-shots'), 'v23148 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23148:unit'].includes('v23148-unit-entry.ts'), 'unit 엔트리가 다르다');

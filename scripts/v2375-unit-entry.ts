@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.198', BUILD_TAG);
-  ok(pkg.version === '0.8.198', pkg.version);
+  ok(BUILD_TAG === 'v23.199', BUILD_TAG);
+  ok(pkg.version === '0.8.199', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -86,7 +86,7 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
   ok(/className="sr-only"/.test(notice), '하단 고지가 sr-only 가 아니다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(notice), '폴백 이유 title 툴팁이 사라졌다');
   ok(/data-testid="map-route-fallback-why"/.test(notice), 'sr-only 이유가 사라졌다');
-  /* v23.198 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)는 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나(36px 브랜드 채움). */
+  /* v23.199 ① 계약 갱신 — 해외 풀폭 '구글맵 동선 보기'(map-google-route)는 걷고, 동선 전체 길찾기는 도크의 '외부 지도 길찾기' 알약 하나(36px 브랜드 채움). */
   ok(!/data-testid="map-google-route"/.test(rm) && !/mapGoogleRouteLink/.test(rm), 'v23.151 풀폭 동선 버튼이 남았다');
   const pillAt = rm.indexOf('data-testid="map-external-directions"');
   ok(pillAt > 0, '외부 지도 길찾기 알약이 없다');
@@ -134,7 +134,7 @@ check('⑤ 빈 일정 보조 칩 5개 — 알약 배경·테두리·이모지 �
   for (const id of ['memo-add-empty', 'map-add-place-empty', 'empty-course-fill', 'empty-invite-chip', 'empty-poll-chip']) {
     ok(row.includes(`data-testid="${id}"`), `${id} 가 보조 칩 줄에 없다`);
   }
-  /* v23.198 ④ — 협업 칩 2개는 한 묶음(inline-flex)으로 묶어 좁은 폭에서 같은 줄로 내려간다. */
+  /* v23.199 ④ — 협업 칩 2개는 한 묶음(inline-flex)으로 묶어 좁은 폭에서 같은 줄로 내려간다. */
   ok(/data-testid="empty-collab-chips"/.test(row) && /className="inline-flex items-center gap-x-0\.5"/.test(row.slice(row.indexOf('empty-collab-chips') - 160, row.indexOf('empty-collab-chips'))), '협업 칩이 한 묶음(inline-flex 래퍼)에 없다');
   ok(/data-testid="empty-quick-divider"/.test(row), '보조·협업 묶음 사이 구분점(empty-quick-divider)이 없다(v23.126 ①)');
   const chip = (id: string) => {
@@ -144,7 +144,7 @@ check('⑤ 빈 일정 보조 칩 5개 — 알약 배경·테두리·이모지 �
   for (const id of ['memo-add-empty', 'map-add-place-empty', 'empty-course-fill']) {
     const b = chip(id);
     ok(/text-\[12px\]/.test(b) && /text-ink-soft/.test(b), `${id} 가 12px ink-soft 가 아니다`);
-    /* v23.198 04 — 03d 하단 유틸리티 위계: 흰 바탕·연회색 테두리 알약(보조 버튼). 브랜드 채움·틴트는 유지 금지. */
+    /* v23.199 04 — 03d 하단 유틸리티 위계: 흰 바탕·연회색 테두리 알약(보조 버튼). 브랜드 채움·틴트는 유지 금지. */
     ok(!/border-hairline/.test(b) && /border border-\[#8A95A3\] bg-white/.test(b) && !/bg-brand/.test(b), `${id} 가 보조 흰 테두리 알약이 아니다`);
     ok(/after:absolute/.test(b) && /after:-top-\[6px\]/.test(b) && /after:-bottom-\[6px\]/.test(b), `${id} 에 44px 누르는 띠가 없다`);
     ok(!/\p{Extended_Pictographic}/u.test(b.replace(/data-testid="[^"]*"/, '')), `${id} 에 이모지가 남았다`);

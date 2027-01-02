@@ -1,5 +1,5 @@
 /**
- * v23.198 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 63탄(토요 컨설팅 Q1·Q3·Q2).
+ * v23.199 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 63탄(토요 컨설팅 Q1·Q3·Q2).
  *   ① Q3 마이 백업 토스트 꼬리 — '· 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요' · 넘침 0 · 캡처
  *   ② Q3 05 자세히 보기 — 접힌 시트 높이 실측 · 펼침에 '이 파일에는 숙소 비밀번호·예약번호도…' 문장 · 넘침 0
  *   ③ Q2 홈 오프라인 띠 — setOffline(true) → home-offline-strip · setOffline(false) → 자동 재로드 토스트 + 띠 사라짐
@@ -8,7 +8,7 @@
  *   ⑥ Q1 실패 — linkIntent + ?error=server_error → 실패 토스트
  *   ⑦ Q1 성공 — linkIntent + provider google 세션 → 'Google 계정과 연결 완료 — …' 토스트 · 표식 소거
  *   ⑧ Q1 표식만 있고 오류 없음(게스트 유지) → 조용히 표식만 지운다(Google 토스트 0)
- *   ⑨ 마이 버전 0.8.198 (v23.198) · ⑩ pageerror 0
+ *   ⑨ 마이 버전 0.8.199 (v23.199) · ⑩ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23196
  */
@@ -118,7 +118,7 @@ try {
       await shot(p, '01-me-backup-toast-390');
       const vw1 = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
       record('① Q3 마이 백업 토스트 — 본문 + 꼬리(숙소 비번·예약번호) · success · 넘침 0 · 390 캡처',
-        Boolean(T1) && T1.text.includes('보관함') && T1.text.includes('백업했어요.') && T1.text.endsWith(BACKUP_SUFFIX) && T1.bg === TOAST_OK_BG && vw1.sw <= vw1.iw,
+        Boolean(T1) && T1.text.includes('보관함') && T1.text.includes('백업했어요 · 숙소') && !/\.\s*·/.test(T1.text) && T1.text.endsWith(BACKUP_SUFFIX) && T1.bg === TOAST_OK_BG && vw1.sw <= vw1.iw,
         JSON.stringify(T1));
 
       /* ② Q3 05 자세히 보기 — 접힌 높이 · 펼침 문장 */
@@ -266,5 +266,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.198 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.199 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length > 0) process.exit(1);

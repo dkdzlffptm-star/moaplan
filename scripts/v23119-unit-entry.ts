@@ -68,7 +68,7 @@ check("② 05-paywall-boundary 상단 요약 다이어트 — 배지 py-0.5 · �
   /* v23.150 ① 계약 갱신 — 예시 2열은 접이식 상세 안 효용 예시(pro-pass-example) 하나로 줄었다. */
   ok(/<div data-testid="pro-pass-example">/.test(pro), '효용 예시 블록(pro-pass-example)이 없다(v23.150)');
   ok((pro.match(/leading-\[15px\] text-ink-soft/g) ?? []).length >= 1, '예시 본문 행간이 15px 이 아니다');
-  ok(/gap-x-2 gap-y-1\.5 text-\[12px\]/.test(pro), '격자 행 간격이 v23.198 gap-y-1.5 가 아니다');
+  ok(/gap-x-2 gap-y-1\.5 text-\[12px\]/.test(pro), '격자 행 간격이 v23.199 gap-y-1.5 가 아니다');
   ok(/<div className="rounded-\[12px\] bg-\[#F4F7FB\] px-2 py-\[3px\]" data-testid="pro-free-note">/.test(pro), 'pro-free-note 상자가 접이식 상세 안 한 줄 상자가 아니다(v23.150)');
   ok(/<details[\s\S]{0,160}?className="group mt-8 overflow-hidden rounded-\[16px\] border border-\[#E6ECF3\] bg-white px-1\.5 py-0\.5(?: max-\[340px\]:mt-8)?"/.test(pro), '약관 아코디언 여백이 v23.143 구분 카드 상자로 바뀌지 않았다');
   ok(/<div className=\{\`sticky -bottom-5 -mx-5 mt-2\.5 border-t/.test(pro) || /<div className="sticky -bottom-5 -mx-5 mt-2\.5 border-t/.test(pro), 'CTA 띠 위 여백이 mt-2.5 가 아니다');
@@ -103,12 +103,12 @@ check("③ 03c 배지·설명 간격 + 핵심 제약 굵게 — gap-1 px-1.5(≤
 });
 
 /* ④ */
-check('④ 게스트 수동 이관 단계별 안내 — 경로 두 줄 앞 번호 표식(1/2·2/2 — v23.198 ④ 계약 갱신) · guest-sheet-path-help · guest-restore-howto 2단계', () => {
+check('④ 게스트 수동 이관 단계별 안내 — 경로 두 줄 앞 번호 표식(1/2·2/2 — v23.199 ④ 계약 갱신) · guest-sheet-path-help · guest-restore-howto 2단계', () => {
   const gs = code('src/components/GuestSaveSheet.tsx');
-  ok(!gs.includes("before:content-['1']") && !gs.includes("before:content-['2']"), 'v23.198 ④ — 경로 줄 ::before 숫자(1·2)가 남았다');
+  ok(!gs.includes("before:content-['1']") && !gs.includes("before:content-['2']"), 'v23.199 ④ — 경로 줄 ::before 숫자(1·2)가 남았다');
   const pathAt = gs.indexOf('data-testid="guest-sheet-backup-path"');
   const pathBlock = gs.slice(pathAt, pathAt + 1800);
-  ok(pathAt > 0 && !pathBlock.includes('1/2') && !pathBlock.includes('2/2') && /<Download size=\{12\}/.test(pathBlock) && /<FolderOpen size=\{12\}/.test(pathBlock), '경로 줄이 번호 배지 0 · 아이콘 두 줄로 정리되지 않았다(v23.198 02)');
+  ok(pathAt > 0 && !pathBlock.includes('1/2') && !pathBlock.includes('2/2') && /<Download size=\{12\}/.test(pathBlock) && /<FolderOpen size=\{12\}/.test(pathBlock), '경로 줄이 번호 배지 0 · 아이콘 두 줄로 정리되지 않았다(v23.199 02)');
   ok(!gs.includes('data-testid="guest-sheet-path-help"'), 'v23.126 ① — 경로 도움 줄이 첫 화면에 남았다(자세히 보기로 이동)');
   ok(gs.includes('받은 파일은 폰 다운로드 폴더에 남고, 복원할 때 파일 선택 창에서 그 파일을 골라요.'), '도움 줄 문구가 자세히 보기에서 사라졌다');
   ok(!gs.includes('자동으로 옮') && !gs.includes('자동 이관'), '자동 이관을 약속하는 문구가 생겼다');
@@ -165,11 +165,11 @@ check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchF
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.198' && BUILD_TAG === 'v23.198', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.199' && BUILD_TAG === 'v23.199', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.198', pkg.version);
+  ok(pkg.version === '0.8.199', pkg.version);
   for (const name of ['verify:v23119:unit', 'verify:v23119', 'v23119-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

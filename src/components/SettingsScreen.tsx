@@ -119,7 +119,7 @@ export function SettingsScreen({
    * v23.91 ④ — 복원 전 미리보기. 파일을 고르면 바로 덮어쓰지 않고,
    * 그 파일에 든 양(일정 N건 · 장소 N곳 …)과 저장 날짜(exported_at)를 먼저 보여 주고 확인받는다.
    * "복원해도 지금 일정은 그대로 남아요"를 확인 버튼 옆에서 한 번 더 말한다.
-   * v23.198 ② — 다른 계정 파일도 이 미리보기를 거친다(other) · 같은 파일을 다시 고르면
+   * v23.199 ② — 다른 계정 파일도 이 미리보기를 거친다(other) · 같은 파일을 다시 고르면
    * 전에 복원한 날(duplicateAt)을 노란 줄로 알린다(토요 컨설팅 Q5).
    */
   const [restorePreview, setRestorePreview] = useState<{
@@ -245,7 +245,7 @@ export function SettingsScreen({
 
   const linkGoogle = async () => {
     setLinking(true);
-    /* v23.198 ① — 로그인해 돌아왔을 때 성공/취소/충돌을 토스트로 알릴 수 있게 60초 표식을 남긴다. */
+    /* v23.199 ① — 로그인해 돌아왔을 때 성공/취소/충돌을 토스트로 알릴 수 있게 60초 표식을 남긴다. */
     markLinkIntent('google');
     try {
       await db.linkGoogle?.();
@@ -379,8 +379,8 @@ export function SettingsScreen({
           : '';
       toast.show(
         tr(
-          `일정 ${result.plans}개 · 장소 ${result.items}곳 · 보관함 ${result.boards}개를 백업했어요.`,
-          `Backed up ${result.plans} plans, ${result.items} places and ${result.boards} boards.`,
+          `일정 ${result.plans}개 · 장소 ${result.items}곳 · 보관함 ${result.boards}개를 백업했어요`,
+          `Backed up ${result.plans} plans, ${result.items} places and ${result.boards} boards`,
         ) +
           thirdBackupNote +
           tr(' · 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요', " · contains door codes and booking numbers — don't share it"),
@@ -420,13 +420,39 @@ export function SettingsScreen({
           summary.items > 0 ? tr(`장소 ${summary.items}곳`, `${summary.items} places`) : '',
           summary.expenses > 0 ? tr(`지출 ${summary.expenses}건`, `${summary.expenses} expenses`) : '',
           summary.boards > 0 ? tr(`보관함 ${summary.boards}개`, `${summary.boards} boards`) : '',
+          summary.mergedStashes > 0
+            ? tr(
+                `보관함 ${summary.boardsMerged}개에 장소 ${summary.mergedStashes}곳 추가`,
+                `${summary.mergedStashes} place(s) added to ${summary.boardsMerged} existing board(s)`,
+              )
+            : '',
           summary.places > 0 ? tr(`내 장소 ${summary.places}곳`, `${summary.places} saved places`) : '',
         ].filter(Boolean);
+        /* v23.199 ① — 같은 이름 보관함에 합쳤을 때 이미 있던 장소를 건너뛴 수 있다 — 그 사실도 함께 알린다. */
+        const skippedNote =
+          summary.stashesSkipped > 0
+            ? tr(
+                `이미 있던 보관함 장소 ${summary.stashesSkipped}곳은 건너뜀`,
+                `skipped ${summary.stashesSkipped} place(s) already in the board`,
+              )
+            : '';
         if (parts.length === 0 && summary.failed.length === 0) {
+          if (summary.boardsMerged > 0 || summary.stashesSkipped > 0) {
+            /* v23.199 ① — 보관함만 있고 장소가 모두 이미 있던 경우: 새로 만든 것은 없지만 오류가 아니다. */
+            if (fingerprint) markRestoreHistory(fingerprint, 0);
+            toast.show(
+              tr(
+                `이미 있던 보관함은 그대로 뒀어요${skippedNote ? ' — ' + skippedNote : ''}.`,
+                `Kept existing boards as they are${skippedNote ? ' — ' + skippedNote : ''}.`,
+              ),
+              'success',
+            );
+            return;
+          }
           toast.show(tr('백업에 복원할 일정이 없어요.', 'This backup has nothing to restore.'), 'error');
           return;
         }
-        /* v23.198 ② — 이 파일(지문)로 복원했다는 사실을 기기에 남긴다 — 같은 파일을 다시 고르면 미리보기에서 경고. */
+        /* v23.199 ② — 이 파일(지문)로 복원했다는 사실을 기기에 남긴다 — 같은 파일을 다시 고르면 미리보기에서 경고. */
         if (parts.length > 0) markRestoreHistory(fingerprint, summary.plans);
         if (summary.failed.length > 0) {
           toast.show(
@@ -451,8 +477,8 @@ export function SettingsScreen({
           }
           toast.show(
             tr(
-              `${parts.join(' · ')}을(를) 새 일정으로 복원했어요${user.is_guest ? '' : ' — 이제 계정에 남아요'}.`,
-              `Restored ${parts.join(' · ')} as new plans${user.is_guest ? '' : ' — now saved in your account'}.`,
+              `${parts.join(' · ')}을(를) 새 일정으로 복원했어요${user.is_guest ? '' : ' — 이제 계정에 남아요'}.${skippedNote ? ' ' + skippedNote + '.' : ''}`,
+              `Restored ${parts.join(' · ')} as new plans${user.is_guest ? '' : ' — now saved in your account'}.${skippedNote ? ' ' + skippedNote + '.' : ''}`,
             ),
             'success',
             { duration: 5200 },
@@ -524,7 +550,7 @@ export function SettingsScreen({
     try {
       const rawText = await file.text();
       const parsed = JSON.parse(rawText) as unknown;
-      /* v23.198 ② — 같은 파일(지문)을 전에 복원했으면 미리보기에서 경고한다. */
+      /* v23.199 ② — 같은 파일(지문)을 전에 복원했으면 미리보기에서 경고한다. */
       fingerprint = await backupFileFingerprint(rawText);
       duplicateAt = findRestoreHistory(fingerprint)?.at ?? null;
       // 일정의 날짜·항목까지 검사한다 — 깨진 파일로 복원하면 화면이 죽을 수 있다(v23.7).
@@ -559,7 +585,7 @@ export function SettingsScreen({
       toast.show(t('me.restoreInvalid'), 'error');
       return;
     }
-    /* v23.198 ② — 토요 컨설팅 Q5: 다른 계정 파일도 같은 미리보기(restore-preview)를 거친다.
+    /* v23.199 ② — 토요 컨설팅 Q5: 다른 계정 파일도 같은 미리보기(restore-preview)를 거친다.
        예전에는 restore-other-backup 단독 모달에서 이름·@핸들만 보여 주고 양·저장 날짜·제목은 건너뛰었다. */
     if (fileUser?.id && fileUser.id !== user.id) {
       other = {
@@ -618,7 +644,7 @@ export function SettingsScreen({
         <h1 className="text-[16px] font-extrabold text-ink">{t('me.title')}</h1>
       </header>
 
-      {/* v23.198 ① — ≤380 배너 펼침 미세 압축: 펼친 상태에서만 카드 사이 간격을 6→4px 로 줄여 셋째 불릿이 탭바(360: 733) 위에 온전히 들어오게 한다(접힘 상태 계약 불변). */}
+      {/* v23.199 ① — ≤380 배너 펼침 미세 압축: 펼친 상태에서만 카드 사이 간격을 6→4px 로 줄여 셋째 불릿이 탭바(360: 733) 위에 온전히 들어오게 한다(접힘 상태 계약 불변). */}
       <main className={`flex-1 space-y-2 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2 max-[380px]:pt-1.5 ${guestWarnOpen ? 'max-[380px]:space-y-1' : 'max-[380px]:space-y-1.5'}`}>
         {/*
          * v23.69 ② — 백업 복원 완료 안내. 복원 성공 → 자동 새로 고침 뒤에도 이 배너가 이어져
@@ -698,7 +724,7 @@ export function SettingsScreen({
             </div>
           </section>
         )}
-        {/* v23.198 ① — 360 펼침: 배너 상하 패딩 10→8px(열림 상태만). 본문 줄높이 19→18px · 안내 링크 mt 6→4px · 알약 줄 mt 8→4px · 알약 줄높이 17.2→16px 로 함께 압축해 총 −22px. */}
+        {/* v23.199 ① — 360 펼침: 배너 상하 패딩 10→8px(열림 상태만). 본문 줄높이 19→18px · 안내 링크 mt 6→4px · 알약 줄 mt 8→4px · 알약 줄높이 17.2→16px 로 함께 압축해 총 −22px. */}
         {user.is_guest && (
           <section
             className={`rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] px-3.5 py-3 ${guestWarnOpen ? 'max-[380px]:py-2' : 'max-[380px]:py-2.5'}`}
@@ -908,7 +934,7 @@ export function SettingsScreen({
                   {tr('게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요', 'Guest plans — move to Kakao or a new account in the steps below')}
                 </p>
               )}
-              {/* v23.198 ① — Gemini: '그 이동에 쓰여요'가 번역투 · 인접 안내문과 달리 끝 마침표 혼용 → 자연스러운 한국어 한 문장으로
+              {/* v23.199 ① — Gemini: '그 이동에 쓰여요'가 번역투 · 인접 안내문과 달리 끝 마침표 혼용 → 자연스러운 한국어 한 문장으로
                   다듬고 카드 안 한 문장 안내는 끝 마침표를 쓰지 않는 기준으로 맞춘다(정보 유지: JSON · 기기 변경/데이터 삭제 뒤 복원). */}
               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft max-[380px]:leading-[15px]">
                 {tr(
@@ -1130,7 +1156,7 @@ export function SettingsScreen({
                   {/* v23.193 ① — Gemini(기존): 360px 에서 '또는 · Google은 지금 일정 그대로 이어져요 — 백업 없이 1탭'(279px)이
                       두 줄로 접혀 카드가 탭바 아래 26px 내려갔다. '지금 일정 그대로 — 백업 없이 1탭'(236px)로 줄이고
                       ≤380 구분선 꼬리 w-4→w-3 · 간격 6→4px 로 글자 자리(266px)를 넓혀 한 줄로 만든다. */}
-                  {/* v23.198 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
+                  {/* v23.199 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
                       위 여백을 20px(!mt-5)로 벌려 경계를 불릿 뒤 빈 줄(717~737)로 떨어뜨린다 — 경계에 걸친 글줄 0. */}
                   <p
                     className={`!mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1 ${guestWarnOpen ? 'max-[380px]:!mt-5' : 'max-[380px]:!mt-1.5'}`}
@@ -1802,7 +1828,7 @@ export function SettingsScreen({
                 'Restoring adds the items below as new plans. Your current plans stay as they are.',
               )}
             </p>
-            {/* v23.198 ② — 다른 계정이 만든 백업도 같은 미리보기로: 출처 계정을 노란 줄로 알린다. */}
+            {/* v23.199 ② — 다른 계정이 만든 백업도 같은 미리보기로: 출처 계정을 노란 줄로 알린다. */}
             {restorePreview.other && (
               <p
                 className="mt-2 rounded-xl bg-[#FFF9EC] px-2.5 py-2 text-[11.5px] font-semibold leading-relaxed text-[#7A5A12]"
@@ -1815,7 +1841,7 @@ export function SettingsScreen({
                 {restorePreview.other.handle ? ` (@${restorePreview.other.handle})` : ''}
               </p>
             )}
-            {/* v23.198 ② — 같은 파일(지문)을 전에 복원했으면 노란 줄로 경고한다 — 그래도 복원은 가능. */}
+            {/* v23.199 ② — 같은 파일(지문)을 전에 복원했으면 노란 줄로 경고한다 — 그래도 복원은 가능. */}
             {restorePreview.duplicateAt ? (
               <p
                 className="mt-2 rounded-xl bg-[#FFF9EC] px-2.5 py-2 text-[11.5px] font-semibold leading-relaxed text-[#7A5A12]"

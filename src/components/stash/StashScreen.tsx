@@ -21,6 +21,7 @@ import { categoryLabel, getLang, useTranslate } from '../../lib/i18n';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
 import { regionDisplayLabel } from '../../lib/region';
 import { OPTIMISTIC_DELETE_MS, createOptimisticDeleteQueue } from '../../lib/optimisticDelete';
+import { groupBoardsByName } from '../../lib/stashBoards';
 
 /** 저장 경로(데이터는 한국어로 저장됨)를 화면 언어로 보여 준다. */
 const STASH_SOURCE_EN: Record<string, string> = {
@@ -127,7 +128,7 @@ export function StashScreen({
     try {
       const [b, s] = await Promise.all([db.listBoards(), db.listStashes()]);
       setBoards(b);
-      /* v23.198 ③ — 8초 실행 취소 대기 중인 항목은 다시 불러오기에서도 숨긴다(지운 카드가 되살아나지 않게). */
+      /* v23.199 ③ — 8초 실행 취소 대기 중인 항목은 다시 불러오기에서도 숨긴다(지운 카드가 되살아나지 않게). */
       const pending = new Set(queueRef.current?.keys() ?? []);
       setStashes(pending.size > 0 ? s.filter((x) => !pending.has(x.id)) : s);
       setBoardId((prev) => prev ?? b.find((x) => x.is_shared)?.id ?? b[0]?.id ?? null);
@@ -250,24 +251,46 @@ export function StashScreen({
     }
   };
 
-  const activeBoard = boards.find((b) => b.id === boardId) ?? boards[0] ?? null;
+  /**
+   * v23.199 ② — 표시 목록 안전 가드: 같은 이름·같은 공유 여부의 보드가 중복으로 쌓였으면(예전 복원·동시 생성)
+   * 알약은 하나만 그리고, 그 묶음에 속한 보드들의 장소를 모두 이 보관함의 것으로 보여 준다.
+   */
+  const boardGroups = useMemo(() => groupBoardsByName(boards), [boards]);
+  const displayBoards = useMemo(() => boardGroups.map((g) => g.primary), [boardGroups]);
+  const activeGroup = boardGroups.find((g) => g.ids.includes(boardId ?? '')) ?? boardGroups[0] ?? null;
+  const activeBoard = activeGroup?.primary ?? null;
+  const activeBoardIds = useMemo(
+    () => new Set(activeGroup?.ids ?? (activeBoard ? [activeBoard.id] : [])),
+    [activeGroup, activeBoard],
+  );
+  /** v23.199 ① — 저장 버튼을 빠르게 두 번 눌러도 '내 보관함'이 두 개 만들어지지 않게 진행 중인 생성을 재사용한다. */
+  const ensureBoardRef = useRef<Promise<string> | null>(null);
   /**
    * 보드가 하나도 없는 신규 계정 — 저장 직전에 '내 보관함'을 만들어 그 id 를 돌려준다.
    * (v9.9 결함 L1: boardId="" 로 저장이 실패해 무반응처럼 보였다.)
    */
   const ensureBoardId = useCallback(async () => {
     if (activeBoard) return activeBoard.id;
+    if (ensureBoardRef.current) return ensureBoardRef.current;
     // 보드 이름·멤버 이름은 사용자에게 보이는 값 — EN 화면에서는 영문으로 만든다(v23.11).
-    const board = await db.createBoard({ name: tr('내 보관함', 'My stash'), members: [] });
-    setBoards((prev) => [...prev, board]);
-    setBoardId(board.id);
-    toast.show(tr("'내 보관함' 보드를 만들고 장소를 저장할게요.", "Created 'My stash' and saving there."), 'success');
-    return board.id;
+    const run = (async () => {
+      const board = await db.createBoard({ name: tr('내 보관함', 'My stash'), members: [] });
+      setBoards((prev) => [...prev, board]);
+      setBoardId(board.id);
+      toast.show(tr("'내 보관함' 보드를 만들고 장소를 저장할게요.", "Created 'My stash' and saving there."), 'success');
+      return board.id;
+    })();
+    ensureBoardRef.current = run;
+    try {
+      return await run;
+    } finally {
+      ensureBoardRef.current = null;
+    }
   }, [activeBoard, toast, tr]);
-  const boardStashes = useMemo(
-    () => stashes.filter((s) => (s.board_id || boards[0]?.id) === activeBoard?.id),
-    [stashes, activeBoard, boards],
-  );
+  const boardStashes = useMemo(() => {
+    const fallbackId = displayBoards[0]?.id;
+    return stashes.filter((s) => activeBoardIds.has(s.board_id || fallbackId || ''));
+  }, [stashes, activeBoardIds, displayBoards]);
   /**
    * 이 보드의 여행지 힌트 — 보드 이름('오사카 맛집')이나 이미 담은 장소들로 찾는다.
    * '오사카 맛집' 보드에서 '이치란 라멘'을 찾았는데 창원 지점만 나오던 문제를 막는다.
@@ -308,7 +331,7 @@ export function StashScreen({
   const toggle = (id: string) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   /**
-   * v23.198 ③ — 삭제 실행 취소 큐(토요 컨설팅 Q4). 8초 지연 커밋 · 연속 N · pagehide 확정 · 실패 시 재불러오기.
+   * v23.199 ③ — 삭제 실행 취소 큐(토요 컨설팅 Q4). 8초 지연 커밋 · 연속 N · pagehide 확정 · 실패 시 재불러오기.
    * 단건 X 와 선택 삭제가 같은 큐를 쓴다 — 실행 취소 한 번에 둘 다 되살아난다.
    */
   const removedRankRef = useRef<Map<string, number>>(new Map());
@@ -383,7 +406,7 @@ export function StashScreen({
     }
   };
 
-  /** 선택한 장소를 한 번에 정리한다 — 8초 지연 후 일괄 삭제, 그 사이 [실행 취소]로 한 번에 되살리기(v23.198 ③). */
+  /** 선택한 장소를 한 번에 정리한다 — 8초 지연 후 일괄 삭제, 그 사이 [실행 취소]로 한 번에 되살리기(v23.199 ③). */
   const bulkDelete = (targets?: string[]) => {
     const ids = targets ?? selected;
     if (ids.length === 0) return;
@@ -607,10 +630,11 @@ export function StashScreen({
         </div>
 
         <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-1">
-          {boards.map((b) => (
+          {displayBoards.map((b) => (
             <button
               key={b.id}
               type="button"
+              data-testid="stash-board-pill"
               onClick={() => {
                 setBoardId(b.id);
                 setRegion('전체');
@@ -679,7 +703,7 @@ export function StashScreen({
         )}
       </header>
 
-      {/* v23.198 ② — 하단 '실행 취소' 토스트(88px + 높이 ~66px)가 마지막 카드 하단을 덮지 않게 스크롤 여유를 92→164px 로 늘린다(토스트 위끝 ≈154px). */}
+      {/* v23.199 ② — 하단 '실행 취소' 토스트(88px + 높이 ~66px)가 마지막 카드 하단을 덮지 않게 스크롤 여유를 92→164px 로 늘린다(토스트 위끝 ≈154px). */}
       <main className={`flex-1 space-y-2.5 px-4 pt-3 ${selected.length > 0 ? 'pb-[calc(env(safe-area-inset-bottom,0px)+240px)]' : 'pb-[calc(env(safe-area-inset-bottom,0px)+164px)]'}`}>
         {/* v23.193 ① — 일괄 저장 결과 인라인 알림 띠(흐름 안 · 헤더 버튼·카드 교차 0). */}
         {saveNotice && (
@@ -789,7 +813,7 @@ export function StashScreen({
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              {boards.length > 1 && (
+              {displayBoards.length > 1 && (
                 <>
                   <select
                     className="input flex-1 min-h-[34px] py-2 text-[11.5px]"
@@ -799,7 +823,7 @@ export function StashScreen({
                     data-testid="stash-move-target"
                   >
                     <option value="">{tr('옮길 보드 선택', 'Choose a board')}</option>
-                    {boards
+                    {displayBoards
                       .filter((b) => b.id !== activeBoard?.id)
                       .map((b) => (
                         <option key={b.id} value={b.id}>

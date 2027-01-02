@@ -1,5 +1,5 @@
 /**
- * v23.198 화면 검증 (데모, 390×844 · 360×800 · 320×568 + Q1 12곳 fixture · 야간 픽스처) — 디자인·UI 개편 44탄(무료·웹).
+ * v23.199 화면 검증 (데모, 390×844 · 360×800 · 320×568 + Q1 12곳 fixture · 야간 픽스처) — 디자인·UI 개편 44탄(무료·웹).
  *   ① 03d(390/360) — 첫 줄 시차 상시 노출('현지 HH:MM · 한국과 같은 시간') · 예보 범위 안내 한 줄(‘여행일 예보는 출발 16일 전부터 열려요 · 지금은 현재 날씨만 보여요’) · 넘침 0
  *   ② 03d 첫 일정 토스트 — '백업 파일 저장은 마이 · 새 기기에서 백업 파일 복원'(상단 알약 · 보조 칩 안 가림)
  *   ③ 05h 슬림 띠(390/360/320) — 시차 없음 · 한 줄(h34) · '현재 … 이슬비 [예보 밖]' · 시각 aria '현지 HH:MM'
@@ -8,7 +8,7 @@
  *   ⑥ 03-map 다구간(390/360) — 해외 알약 '하루 전체 구글맵' · aria/title Day 전체 · 구간 칩 '이 구간' · 누락 안내 없음(6곳) · 알약 넘침 0
  *   ⑦ Q1 12곳 fixture — '좌표 있는 12곳 중 11곳만 구글맵에 연결 — 11번 빠짐 · 그 구간은 구간 칩으로' · 구간 칩 11 · waypoints 9 · 포함 11곳
  *   ⑧ 야간 픽스처(is_day=0) — 03d 밤 알약·'밤'·시차 · 05h 밤 알약·한 줄
- *   ⑨ 마이 버전 0.8.198 (v23.198) · pageerror 0
+ *   ⑨ 마이 버전 0.8.199 (v23.199) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23176
  */
@@ -451,5 +451,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.198 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.199 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

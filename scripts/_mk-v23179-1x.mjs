@@ -3,12 +3,12 @@ import { mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-/* v23.198 — RAW 입력 경로: v23179-live/raw (20장 = 라이브 19 + 야간 날씨 픽스처 데모 보조 03d-night-fixture 1). 대표 1x 20장. */
+/* v23.199 — RAW 입력 경로: v23179-live/raw (20장 = 라이브 19 + 야간 날씨 픽스처 데모 보조 03d-night-fixture 1). 대표 1x 20장. */
 const RAW = path.join(ROOT, 'qa-results/v23179-live/raw');
 const ONE = path.join(ROOT, 'qa-results/v23179-live-1x');
 const JPG = path.join(ROOT, 'qa-results/v23179-live-1x-jpg');
 mkdirSync(ONE, { recursive: true }); mkdirSync(JPG, { recursive: true });
-/* v23.198 평가 세트 20장 — 06-me-version 재포함(라이브 0.8.198 버전 대조) · Q2 핀 선택/구간 강조 라이브 컷 2장 추가 · 야간 픽스처·04b-home-density 제외. */
+/* v23.199 평가 세트 20장 — 06-me-version 재포함(라이브 0.8.199 버전 대조) · Q2 핀 선택/구간 강조 라이브 컷 2장 추가 · 야간 픽스처·04b-home-density 제외. */
 const S390 = [
   '00-home', '03d-multi-title-390', '05h-landmark-followup', '03-map-basic', '03-map-multi-390',
   '03-map-12places-390', '03-map-pin-selected-390', '03-map-leg-selected-390', '05-paywall-boundary', '05b-paywall-example',

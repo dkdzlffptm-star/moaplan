@@ -3,12 +3,12 @@ import { mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-/* v23.198 — RAW 입력: v23182-live/raw(라이브 17장) + 데모 보조 3장(밤 '흐림' 390 · 낮 '흐림' 390 · '강한 비' 360 → 합 20장). 대표 1x 20장. */
+/* v23.199 — RAW 입력: v23182-live/raw(라이브 17장) + 데모 보조 3장(밤 '흐림' 390 · 낮 '흐림' 390 · '강한 비' 360 → 합 20장). 대표 1x 20장. */
 const RAW = path.join(ROOT, 'qa-results/v23182-live/raw');
 const ONE = path.join(ROOT, 'qa-results/v23182-live-1x');
 const JPG = path.join(ROOT, 'qa-results/v23182-live-1x-jpg');
 mkdirSync(ONE, { recursive: true }); mkdirSync(JPG, { recursive: true });
-/* 평가 세트 20장 — 라이브 17장(0.8.198) + 데모 보조 3장(01-05h-night-cloudy-390 · 01-05h-day-cloudy-390 · 01-05h-heavy-rain-360). */
+/* 평가 세트 20장 — 라이브 17장(0.8.199) + 데모 보조 3장(01-05h-night-cloudy-390 · 01-05h-day-cloudy-390 · 01-05h-heavy-rain-360). */
 const S390 = [
   '00-home', '03d-multi-title-390', '05h-landmark-followup', '01-05h-night-cloudy-390', '01-05h-day-cloudy-390',
   '03-map-multi-390', '03-map-pin-selected-390', '03-map-leg-selected-390', '05b-paywall-example',

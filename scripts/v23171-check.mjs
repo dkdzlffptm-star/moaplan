@@ -1,11 +1,11 @@
-/** v23.198 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 39탄(무료·웹).
+/** v23.199 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 39탄(무료·웹).
  *   ① 00-home 지역명 배치 통일 — 히어로 날짜 줄은 날짜만('1.2 (토)') · 모든 카드 메타 줄 '목적지 · 📍 장소 N곳 [예시]' ·
  *      목적지 글자에 핀 0 · 390/360 한 줄(h18) · 320 넘침 0
  *   ② 05b 앞점(●) — 390·360·320 모두 점 2개 표시 · 한 줄(390·360 h18) · 320 두 줄(h38, 기존 flex-wrap 그대로) · 넘침 0 · 대화상자 538/538/544
  *   ③ 05b-320 힌트 — h 22(py 3px) · 위쪽 히트 확장(after -top-3) 실측 · CTA 와 2px 간격 · 한 번 누름 → 자동 펼침·헤더 아래 summary·초점·힌트 사라짐
  *   ④ 05b 4번 불릿 — 플랫폼 3개 굵은 강조(안드로이드·아이폰 앱·웹) · '결제로 결제하고' 0 · 12불릿(5/5/2) · 390/360/320 넘침 0
  *   ⑤ 05h 슬림 띠 — '5° · 예보 밖'(가운뎃점 390·360 노출 · ≤340 숨김) · 계산기 아이콘 13px rgb(22,85,186) stroke-width 2.25 · 한 줄 · 넘침 0
- *   ⑥ 마이 버전 0.8.198 (v23.198) · pageerror 0
+ *   ⑥ 마이 버전 0.8.199 (v23.199) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23171
  */
@@ -159,7 +159,7 @@ try {
     await p.waitForTimeout(500);
     const G = await readGlance();
     record(
-      `②-${w} 05b 앞점(●) — 모든 폭 점 1개 표시(초록 rgb(58,123,100) · v23.198 불릿 중복 정리로 금색 점 제거) · 두 문구 한 줄(h18) · 넘침 0 · 대화상자 566 · 접힘`,
+      `②-${w} 05b 앞점(●) — 모든 폭 점 1개 표시(초록 rgb(58,123,100) · v23.199 불릿 중복 정리로 금색 점 제거) · 두 문구 한 줄(h18) · 넘침 0 · 대화상자 566 · 접힘`,
       Boolean(G) && G.dots.length === 1 && G.dots.every((d) => d.display !== 'none' && d.w === 6) && G.dots[0].bg === 'rgb(58, 123, 100)' && G.rowH === 18 && G.rowSW <= G.rowCW && G.nowSW <= G.nowCW && G.launchSW <= G.launchCW && G.dlgH === 566 && G.scrollW <= w &&
         G.text === '지금 베타 · 이 기기만 → 출시 후 1명 결제 · 최대 10명',
       JSON.stringify(G),
@@ -227,7 +227,7 @@ try {
   });
   await shot(p, '04-paywall-320-top');
   record(
-    "③-1 05b 320 접힘 — 앞점 1개 표시(초록 점 하나 · v23.198 불릿 중복 정리) · 두 문구 두 줄(h38) · 힌트 '견본·무료 비교·이용 안내 펼쳐 보기 ▾' h 22(py 3px · 18→22) · 위 5px 지점도 힌트 히트(hit=hint · 히트 29px = 푸터 경계까지) · CTA 와 간격 2px · 대화상자 544 · 비교표 5행 노출 · 넘침 0",
+    "③-1 05b 320 접힘 — 앞점 1개 표시(초록 점 하나 · v23.199 불릿 중복 정리) · 두 문구 두 줄(h38) · 힌트 '견본·무료 비교·이용 안내 펼쳐 보기 ▾' h 22(py 3px · 18→22) · 위 5px 지점도 힌트 히트(hit=hint · 히트 29px = 푸터 경계까지) · CTA 와 간격 2px · 대화상자 544 · 비교표 5행 노출 · 넘침 0",
     Boolean(P320) && P320.dots.length === 1 && P320.dots[0].display !== 'none' && P320.dots[0].w === 6 && P320.rowH === 38 && P320.rowSW <= P320.rowCW && P320.dlgH === 544 && P320rows === 5 &&
       P320.hint?.h === 22 && P320.hint?.text === '견본·무료 비교·이용 안내 펼쳐 보기 ▾' && P320.hit === 'hint' && P320.ctaTop - P320.hint.bottom === 2 && P320.scrollW <= 320,
     `rows=${P320rows} ${JSON.stringify(P320)}`,
@@ -339,13 +339,13 @@ try {
   await p.waitForTimeout(1500);
   const adv = p.getByTestId('me-advanced-toggle').first();
   if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
-  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.198 (v23.198)'));
-  record(`⑥ 마이 버전 0.8.198 (v23.198) · pageerror 0`, VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
+  const VER = await p.evaluate(() => document.body.innerText.includes('0.8.199 (v23.199)'));
+  record(`⑥ 마이 버전 0.8.199 (v23.199) · pageerror 0`, VER && errors.length === 0, `version=${VER} · pageerror=${errors.length} ${errors.slice(0, 2).join(' | ')}`);
 
   const pass = results.filter((r) => r.ok).length;
   const fail = results.length - pass;
   writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ version: LABEL, at: new Date().toISOString(), results, errors, shots }, null, 1));
-  console.log(`\n==== v23.198 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+  console.log(`\n==== v23.199 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
   if (errors.length) console.log('pageerrors:', errors.slice(0, 5));
   process.exitCode = fail ? 1 : 0;
 } catch (error) {
