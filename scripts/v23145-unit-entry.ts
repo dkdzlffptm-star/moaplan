@@ -51,7 +51,7 @@ check('①-b 날짜 줄을 쓰는 화면 전부가 planDateLine — 홈 카드·
 
   const ps = code('src/components/plan/PlanScreen.tsx');
   ok(/import \{ addDays, dayCount, formatShort, isISODate, planDateLine \} from '\.\.\/\.\.\/lib\/date';/.test(ps), 'PlanScreen import 가 다르다');
-  ok(/<p className="tnum truncate text-\[11px\] text-ink-mute" data-testid="plan-header-date">\s*\{planDateLine\(plan\)\}/.test(ps), '상세 헤더가 planDateLine(plan) 을 쓰지 않는다');
+  ok(/<p className="tnum truncate text-\[11px\] text-ink-mute max-\[380px\]:tracking-\[-0\.02em\]" data-testid="plan-header-date">\s*\{planDateLine\(plan\)\}/.test(ps), '상세 헤더가 planDateLine(plan) 을 쓰지 않는다');
   ok(!/formatRange\(plan\.start_date, plan\.end_date\)/.test(ps), 'PlanScreen 에 formatRange 잔존');
 
   const sh = code('src/components/ShareScreen.tsx');

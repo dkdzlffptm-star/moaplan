@@ -261,7 +261,7 @@ try {
         Boolean(F.emoji) && (F.emoji.night === '0' ? (['🌧️', '🌦️', '🌨️', '❄️'].includes(F.emoji.glyph) ? (F.emoji.cloudChip === '0' && F.emoji.bg === 'rgb(61, 110, 168)') : (F.emoji.glyph === '☁️' || F.emoji.glyph === '🌫️') ? (F.emoji.cloudChip === '1' && F.emoji.bg === 'rgb(100, 116, 139)') : (F.emoji.cloudChip === '0' && F.emoji.bg === 'rgba(0, 0, 0, 0)')) && F.emoji.nightLabel === null : (F.emoji.night === '1' && /^(🌙|🌧️|☁️|⛈️|🌫️|🌨️|❄️)$/.test(F.emoji.glyph) && F.emoji.nightLabel === '밤' && F.emoji.title === '현지 밤' && /drop-shadow/.test(F.emoji.filter) && F.emoji.bg === 'rgb(38, 54, 77)')),
       JSON.stringify(F));
     rec(`④-${w} v23.195 ①② 상세 헤더 제목 우측 여백 · 밤 알약 좌우 여백 — 제목↔PDF 버튼 ${F?.titleGap?.gap}px(${w === 390 ? '≥20' : '≥25'}) · 제목 ${F?.titleGap?.lines}줄 · 밤 알약 좌 ${F?.pillPad?.padL}px · 우 ${F?.pillPad?.padR}px(≥4 · 390·360)`,
-      Boolean(F && F.titleGap) && F.titleGap.lines >= 1 && F.titleGap.gap >= (w === 390 ? 20 : 25) && F.titleGap.fs === (w === 390 ? '16px' : '15px') && Boolean(F.pillPad) && F.pillPad.padL >= 4 && (F.emoji?.night === '1' ? F.pillPad.padR >= 4 : true), JSON.stringify({ titleGap: F?.titleGap, pillPad: F?.pillPad, night: F?.emoji?.night }));
+      Boolean(F && F.titleGap) && F.titleGap.lines >= 1 && F.titleGap.gap >= (w === 390 ? 20 : 25) && F.titleGap.fs === (w === 390 ? '16px' : '15px') && Boolean(F.pillPad) && (F.emoji?.night === '1' ? F.pillPad.padL >= 4 && F.pillPad.padR >= 4 : F.pillPad.padL === 0), JSON.stringify({ titleGap: F?.titleGap, pillPad: F?.pillPad, night: F?.emoji?.night }));
   }
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(400);
