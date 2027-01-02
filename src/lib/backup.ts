@@ -213,3 +213,40 @@ export function validateBackupFile(parsed: unknown): BackupValidation {
   }
   return { ok: true, entries, data };
 }
+
+/**
+ * v23.197 ② — 백업 **파일 지문**(토요 컨설팅 Q5).
+ * 같은 파일을 두 번 복원하면 일정이 한 벌 더 생기므로, 미리보기에서 "이 파일로 이미 N월 N일에 복원했어요"를
+ * 보여 주기 위해 파일 원문의 지문을 만든다.
+ *
+ *   · 보안 컨텍스트(https·localhost)에서는 `crypto.subtle` SHA-256 — 파일이 한 글자만 달라도 다르다.
+ *   · 비보안 컨텍스트(http LAN 등)에서는 길이 + 앞뒤 128자 FNV-1a 지문으로 대체한다.
+ */
+export function fallbackBackupFingerprint(text: string): string {
+  const fnv = (part: string) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < part.length; i += 1) {
+      h ^= part.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  };
+  const head = text.slice(0, 128);
+  const tail = text.length > 128 ? text.slice(-128) : '';
+  return `len${text.length}-${fnv(head)}-${fnv(tail)}`;
+}
+
+export async function backupFileFingerprint(text: string): Promise<string> {
+  try {
+    const subtle = typeof globalThis !== 'undefined' ? globalThis.crypto?.subtle : undefined;
+    if (subtle && typeof subtle.digest === 'function' && typeof TextEncoder !== 'undefined') {
+      const digest = await subtle.digest('SHA-256', new TextEncoder().encode(text));
+      const bytes = new Uint8Array(digest);
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      return `sha256:${hex}`;
+    }
+  } catch {
+    /* 비보안 컨텍스트·구형 브라우저 — 대체 지문으로 내려간다. */
+  }
+  return fallbackBackupFingerprint(text);
+}

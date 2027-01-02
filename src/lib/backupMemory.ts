@@ -177,3 +177,88 @@ export function clearRestoreComplete() {
     /* ignore */
   }
 }
+
+/*
+ * v23.197 ② — 복원한 **백업 파일 지문** 기억(토요 컨설팅 Q5).
+ * 복원은 '새 일정으로 추가' 정책이라, 같은 파일을 두 번 고르면 일정이 한 벌 더 생긴다.
+ * 파일 원문 지문(backup.ts `backupFileFingerprint`)을 기기에 최대 10건까지 남겨,
+ * 같은 지문의 파일을 다시 고르면 미리보기에서 "이 파일로 이미 N월 N일에 복원했어요 — 다시 복원하면
+ * 일정이 한 벌 더 생겨요"를 보여 준다(그래도 복원은 가능).
+ *
+ * 저장 위치: localStorage `moaplan.restore.history.v1` (JSON 배열, 최신이 앞)
+ */
+const RESTORE_HISTORY_KEY = 'moaplan.restore.history.v1';
+/** 기억하는 복원 지문 최대 개수. */
+export const RESTORE_HISTORY_LIMIT = 10;
+
+export interface RestoreHistoryEntry {
+  fingerprint: string;
+  /** 복원한 시각(ms) */
+  at: number;
+  /** 그때 복원한 일정 수 */
+  plans: number;
+}
+
+function normalizeHistory(raw: unknown): RestoreHistoryEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const out: RestoreHistoryEntry[] = [];
+  for (const row of raw) {
+    if (!row || typeof row !== 'object') continue;
+    const r = row as Partial<RestoreHistoryEntry>;
+    if (typeof r.fingerprint !== 'string' || !r.fingerprint) continue;
+    const at = typeof r.at === 'number' && Number.isFinite(r.at) ? r.at : 0;
+    const plans = typeof r.plans === 'number' && Number.isFinite(r.plans) ? r.plans : 0;
+    if (out.some((e) => e.fingerprint === r.fingerprint)) continue;
+    out.push({ fingerprint: r.fingerprint, at, plans });
+  }
+  return out.slice(0, RESTORE_HISTORY_LIMIT);
+}
+
+/** 기기에 남긴 복원 지문 목록(최신이 앞, 최대 10건). */
+export function readRestoreHistory(): RestoreHistoryEntry[] {
+  try {
+    const raw = localStorage.getItem(RESTORE_HISTORY_KEY);
+    if (!raw) return [];
+    return normalizeHistory(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+/** 같은 파일(지문)을 전에 복원한 적이 있으면 그 기록. */
+export function findRestoreHistory(fingerprint: string | null | undefined): RestoreHistoryEntry | null {
+  if (!fingerprint) return null;
+  return readRestoreHistory().find((e) => e.fingerprint === fingerprint) ?? null;
+}
+
+/** 복원을 마친 파일의 지문을 남긴다 — 같은 지문은 맨 앞으로 올리고 새 기록은 최대 10건까지만 둔다. */
+export function markRestoreHistory(fingerprint: string | null | undefined, plans = 0, at: Date = new Date()) {
+  if (!fingerprint) return;
+  try {
+    const prev = readRestoreHistory().filter((e) => e.fingerprint !== fingerprint);
+    const next: RestoreHistoryEntry[] = [
+      { fingerprint, at: at.getTime(), plans: Number.isFinite(plans) ? plans : 0 },
+      ...prev,
+    ].slice(0, RESTORE_HISTORY_LIMIT);
+    localStorage.setItem(RESTORE_HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    /* 저장소를 못 쓰면 중복 경고만 못 띄운다 — 복원 자체는 이미 끝났다. */
+  }
+}
+
+/** 복원 지문 기억을 비운다(검사·초기화용). */
+export function clearRestoreHistory() {
+  try {
+    localStorage.removeItem(RESTORE_HISTORY_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** '2월 3일' — 중복 복원 경고 문장에 쓰는 짧은 날짜. */
+export function formatRestoreDay(at: number): string {
+  const d = new Date(at);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+

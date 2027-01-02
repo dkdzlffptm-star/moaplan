@@ -20,6 +20,7 @@ import type { CreatePlanInput } from '../../services/types';
 import { categoryLabel, getLang, useTranslate } from '../../lib/i18n';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
 import { regionDisplayLabel } from '../../lib/region';
+import { OPTIMISTIC_DELETE_MS, createOptimisticDeleteQueue } from '../../lib/optimisticDelete';
 
 /** 저장 경로(데이터는 한국어로 저장됨)를 화면 언어로 보여 준다. */
 const STASH_SOURCE_EN: Record<string, string> = {
@@ -126,7 +127,9 @@ export function StashScreen({
     try {
       const [b, s] = await Promise.all([db.listBoards(), db.listStashes()]);
       setBoards(b);
-      setStashes(s);
+      /* v23.197 ③ — 8초 실행 취소 대기 중인 항목은 다시 불러오기에서도 숨긴다(지운 카드가 되살아나지 않게). */
+      const pending = new Set(queueRef.current?.keys() ?? []);
+      setStashes(pending.size > 0 ? s.filter((x) => !pending.has(x.id)) : s);
       setBoardId((prev) => prev ?? b.find((x) => x.is_shared)?.id ?? b[0]?.id ?? null);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('보관함을 불러오지 못했어요.', "Couldn't load the stash."), 'error');
@@ -304,6 +307,67 @@ export function StashScreen({
 
   const toggle = (id: string) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
+  /**
+   * v23.197 ③ — 삭제 실행 취소 큐(토요 컨설팅 Q4). 8초 지연 커밋 · 연속 N · pagehide 확정 · 실패 시 재불러오기.
+   * 단건 X 와 선택 삭제가 같은 큐를 쓴다 — 실행 취소 한 번에 둘 다 되살아난다.
+   */
+  const removedRankRef = useRef<Map<string, number>>(new Map());
+  const liveRef = useRef({ toast, tr, load });
+  liveRef.current = { toast, tr, load };
+  const queueRef = useRef<ReturnType<typeof createOptimisticDeleteQueue<StashItem>> | null>(null);
+  if (!queueRef.current) {
+    queueRef.current = createOptimisticDeleteQueue<StashItem>({
+      commit: (item) => db.deleteStash(item.id),
+      onError: (item, error) => {
+        const { toast: tst, tr: tt, load: reload } = liveRef.current;
+        tst.show(
+          error instanceof Error ? `${error.message}${item?.name ? ` · ${item.name}` : ''}` : tt('삭제하지 못했어요.', "Couldn't delete."),
+          'error',
+        );
+        void reload();
+      },
+      onUndo: (items) => {
+        setStashes((prev) => {
+          const have = new Set(prev.map((x) => x.id));
+          const add = items
+            .filter((it) => !have.has(it.id))
+            .sort((a, b) => (removedRankRef.current.get(a.id) ?? 1e9) - (removedRankRef.current.get(b.id) ?? 1e9));
+          if (add.length === 0) return prev;
+          const next = [...prev];
+          add.forEach((it) => {
+            const pos = Math.min(removedRankRef.current.get(it.id) ?? next.length, next.length);
+            next.splice(pos, 0, it);
+          });
+          return next;
+        });
+      },
+    });
+  }
+  useEffect(
+    () => () => {
+      queueRef.current?.dispose();
+    },
+    [],
+  );
+  /** 대기 중인 삭제를 되살린다 — 토스트 [실행 취소] 버튼. */
+  const undoStashDeletes = useCallback(() => {
+    queueRef.current?.undo();
+  }, []);
+  const undoLabel = (n: number) => (n > 1 ? tr(`실행 취소 (${n})`, `Undo (${n})`) : tr('실행 취소', 'Undo'));
+  /** 보관함 단건 X — 화면에서 즉시 빼고 8초 뒤에 지운다(그 사이 실행 취소). */
+  const deleteStashWithUndo = (s: StashItem) => {
+    const idx = stashes.findIndex((x) => x.id === s.id);
+    if (idx >= 0) removedRankRef.current.set(s.id, idx);
+    setStashes((prev) => prev.filter((x) => x.id !== s.id));
+    setSelected((prev) => prev.filter((id) => id !== s.id));
+    const queued = queueRef.current?.enqueue(s) ?? 0;
+    toast.show(
+      tr(`보관함에서 삭제했어요 · ${s.name}`, `Deleted from the stash · ${s.name}`),
+      'success',
+      { duration: OPTIMISTIC_DELETE_MS, action: { label: undoLabel(queued), onClick: undoStashDeletes } },
+    );
+  };
+
   /** 선택한 장소를 다른 보드로 통째로 옮긴다. */
   const bulkMove = async () => {
     if (!moveTarget || selected.length === 0) return;
@@ -319,18 +383,28 @@ export function StashScreen({
     }
   };
 
-  /** 선택한 장소를 한 번에 정리한다. */
-  const bulkDelete = async () => {
-    if (selected.length === 0) return;
-    const count = selected.length;
-    try {
-      await Promise.all(selected.map((id) => db.deleteStash(id)));
-      setStashes((prev) => prev.filter((s) => !selected.includes(s.id)));
+  /** 선택한 장소를 한 번에 정리한다 — 8초 지연 후 일괄 삭제, 그 사이 [실행 취소]로 한 번에 되살리기(v23.197 ③). */
+  const bulkDelete = (targets?: string[]) => {
+    const ids = targets ?? selected;
+    if (ids.length === 0) return;
+    const chosen = stashes.filter((s) => ids.includes(s.id));
+    if (chosen.length === 0) {
       setSelected([]);
-      toast.show(tr(`${count}개 장소를 보관함에서 삭제했어요.`, `Deleted ${count} places from the stash.`));
-    } catch (error) {
-      toast.show(error instanceof Error ? error.message : tr('삭제하지 못했어요.', "Couldn't delete."), 'error');
+      return;
     }
+    chosen.forEach((s) => {
+      const idx = stashes.findIndex((x) => x.id === s.id);
+      if (idx >= 0) removedRankRef.current.set(s.id, idx);
+    });
+    setStashes((prev) => prev.filter((s) => !ids.includes(s.id)));
+    setSelected([]);
+    const count = chosen.length;
+    queueRef.current?.enqueueMany(chosen);
+    toast.show(
+      tr(`${count}개 장소를 보관함에서 삭제했어요`, `Deleted ${count} places from the stash`),
+      'success',
+      { duration: OPTIMISTIC_DELETE_MS, action: { label: tr('실행 취소', 'Undo'), onClick: undoStashDeletes } },
+    );
   };
 
   const buildCourse = async () => {
@@ -855,11 +929,7 @@ export function StashScreen({
                     </span>
                     <button
                       type="button"
-                      onClick={async () => {
-                        await db.deleteStash(s.id);
-                        setStashes((prev) => prev.filter((x) => x.id !== s.id));
-                        toast.show(tr('보관함에서 삭제했어요.', 'Deleted from the stash.'));
-                      }}
+                      onClick={() => deleteStashWithUndo(s)}
                       // 아이콘은 13px 그대로, 누를 수 있는 면적만 32×32로 넓힌다(v23.22).
                       className="-my-1 ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-faint active:bg-[#FFF1F2] active:text-[#B92F2F]"
                       aria-label={tr(`${s.name} 삭제`, `Delete ${s.name}`)}

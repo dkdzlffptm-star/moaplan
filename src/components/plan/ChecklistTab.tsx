@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Plus, RefreshCw, Trash2, UserRound } from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
@@ -10,6 +10,7 @@ import { packingCount, recommendPacking, type PackingGroup, type PackingItemDef 
 import { isOverseasPlan } from '../../lib/timezone';
 import { currencyForDestination } from '../../lib/planCurrency';
 import type { ChecklistEntry, Member, Plan } from '../../types';
+import { OPTIMISTIC_DELETE_MS, createOptimisticDeleteQueue } from '../../lib/optimisticDelete';
 
 /** 준비물 추천 묶음 — 한 번에 담아 타이핑을 줄인다. 담을 때 중복은 건너뛴다. */
 const CHECKLIST_PACKS: { id: string; emoji: string; ko: string; en: string; items: [string, string][] }[] = [
@@ -99,7 +100,13 @@ export function ChecklistTab({
     return tripDays <= 1;
   });
   const overseasPack = packs.find((pack) => pack.id === 'overseas') ?? null;
-  const list = plan.checklist ?? [];
+  const fullList = plan.checklist ?? [];
+  /**
+   * v23.197 ③ — 삭제 실행 취소(토요 컨설팅 Q4): 누른 즉시 목록에서 숨기고 8초 뒤에 저장한다.
+   * 그 사이 [실행 취소]하면 서버 쓰기 없이 목록에 그대로 남는다.
+   */
+  const [pendingIds, setPendingIds] = useState<string[]>([]);
+  const list = useMemo(() => fullList.filter((c) => !pendingIds.includes(c.id)), [fullList, pendingIds]);
   const done = list.filter((c) => c.done).length;
   const percent = list.length === 0 ? 0 : Math.round((done / list.length) * 100);
 
@@ -145,7 +152,7 @@ export function ChecklistTab({
 
   /** 날씨 추천 묶음 담기 — 이미 있는 준비물은 건너뛴다. */
   const addWeatherItems = async (items: PackingItemDef[]) => {
-    const existing = new Set(list.map((item) => item.text.trim().toLowerCase()));
+    const existing = new Set(fullList.map((item) => item.text.trim().toLowerCase()));
     const additions = items
       .filter((item) => !alreadyOn(existing, item.ko, item.en))
       .map((item) => tr(item.ko, item.en))
@@ -154,7 +161,7 @@ export function ChecklistTab({
       toast.show(tr('이미 다 담겨 있어요.', 'Everything is already on the list.'));
       return;
     }
-    await persist([...list, ...additions]);
+    await persist([...fullList, ...additions]);
     toast.show(
       tr(`날씨 맞춤 준비물 ${additions.length}개를 담았어요.`, `Added ${additions.length} weather items.`),
       'success',
@@ -185,11 +192,62 @@ export function ChecklistTab({
     }
   };
 
+  const planRef = useRef(plan);
+  planRef.current = plan;
+  const liveRef = useRef({ toast, tr, onChanged });
+  liveRef.current = { toast, tr, onChanged };
+  const deleteQueueRef = useRef<ReturnType<typeof createOptimisticDeleteQueue<ChecklistEntry>> | null>(null);
+  if (!deleteQueueRef.current) {
+    deleteQueueRef.current = createOptimisticDeleteQueue<ChecklistEntry>({
+      commit: async (entry) => {
+        const latest = planRef.current.checklist ?? [];
+        if (!latest.some((c) => c.id === entry.id)) return;
+        const updated = await db.updatePlan(planRef.current.id, { checklist: latest.filter((c) => c.id !== entry.id) });
+        planRef.current = updated;
+        liveRef.current.onChanged(updated);
+      },
+      onError: (entry, error) => {
+        const { toast: tst, tr: tt } = liveRef.current;
+        tst.show(error instanceof Error ? error.message : tt('준비물을 삭제하지 못했어요.', "Couldn't delete the item."), 'error');
+        setPendingIds((prev) => prev.filter((id) => id !== entry.id));
+      },
+      onUndo: (items) => {
+        const ids = new Set(items.map((i) => i.id));
+        setPendingIds((prev) => prev.filter((id) => !ids.has(id)));
+      },
+    });
+  }
+  useEffect(
+    () => () => {
+      deleteQueueRef.current?.dispose();
+    },
+    [],
+  );
+  const undoChecklistDeletes = useCallback(() => {
+    deleteQueueRef.current?.undo();
+  }, []);
+  /** 준비물 한 항목 삭제 — 즉시 숨기고 8초 뒤 저장, 그 사이 [실행 취소]. */
+  const deleteItemWithUndo = (item: ChecklistEntry) => {
+    setPendingIds((prev) => (prev.includes(item.id) ? prev : [...prev, item.id]));
+    const queued = deleteQueueRef.current?.enqueue(item) ?? 0;
+    toast.show(
+      tr(`준비물에서 삭제했어요 · ${item.text}`, `Deleted from the list · ${item.text}`),
+      'success',
+      {
+        duration: OPTIMISTIC_DELETE_MS,
+        action: {
+          label: queued > 1 ? tr(`실행 취소 (${queued})`, `Undo (${queued})`) : tr('실행 취소', 'Undo'),
+          onClick: undoChecklistDeletes,
+        },
+      },
+    );
+  };
+
   const add = async () => {
     const value = text.trim();
     if (!value) return;
     setText('');
-    await persist([...list, { id: uid('ck'), text: value, done: false, assignee }]);
+    await persist([...fullList, { id: uid('ck'), text: value, done: false, assignee }]);
   };
 
   const cycleAssignee = (item: ChecklistEntry) => {
@@ -197,13 +255,13 @@ export function ChecklistTab({
     const current = item.assignee ?? '공통';
     const idx = pool.indexOf(current);
     const next = pool[(idx + 1) % pool.length];
-    void persist(list.map((c) => (c.id === item.id ? { ...c, assignee: next } : c)));
+    void persist(fullList.map((c) => (c.id === item.id ? { ...c, assignee: next } : c)));
     toast.show(`담당자: ${next}`);
   };
 
   /** 추천 묶음 한 번에 담기 — 이미 있는 준비물은 건너뛰고, 담은 개수를 알려 준다. */
   const addPack = async (pack: (typeof CHECKLIST_PACKS)[number]) => {
-    const existing = new Set(list.map((c) => c.text.trim().toLowerCase()));
+    const existing = new Set(fullList.map((c) => c.text.trim().toLowerCase()));
     const additions = pack.items
       .filter(([ko, en]) => !alreadyOn(existing, ko, en))
       .map(([ko, en]) => ({ id: uid('ck'), text: tr(ko, en), done: false, assignee: '공통' }) as ChecklistEntry);
@@ -211,7 +269,7 @@ export function ChecklistTab({
       toast.show(tr('이미 다 담겨 있어요.', 'Everything is already on the list.'));
       return;
     }
-    await persist([...list, ...additions]);
+    await persist([...fullList, ...additions]);
     toast.show(
       tr(
         `${pack.ko} ${additions.length}개를 담았어요.`,
@@ -462,7 +520,7 @@ export function ChecklistTab({
           <div key={item.id} className="flex items-center gap-2 rounded-xl bg-white px-3 py-3 shadow-card">
             <button
               type="button"
-              onClick={() => persist(list.map((c) => (c.id === item.id ? { ...c, done: !c.done } : c)))}
+              onClick={() => persist(fullList.map((c) => (c.id === item.id ? { ...c, done: !c.done } : c)))}
               className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center"
               aria-label={item.done ? `${item.text} 완료 취소` : `${item.text} 완료`}
             >
@@ -489,7 +547,7 @@ export function ChecklistTab({
             </button>
             <button
               type="button"
-              onClick={() => persist(list.filter((c) => c.id !== item.id))}
+              onClick={() => deleteItemWithUndo(item)}
               className="-mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-faint active:bg-[#F2F4F6]"
               aria-label={`${item.text} 삭제`}
             >

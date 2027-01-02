@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.196', BUILD_TAG);
-  ok(pkg.version === '0.8.196', pkg.version);
+  ok(BUILD_TAG === 'v23.197', BUILD_TAG);
+  ok(pkg.version === '0.8.197', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -110,7 +110,7 @@ check("③ 홈 카드 통일 — 두 카드 같은 INVITE_PILL_CLASS('일행 초
 /* ④ */
 check('④ 중요 고지 13px 상향 + 게스트 시트 하단 밀도 — 로그인 고지·복원 안내·다음 할 일·데모 고지·지도 한계 줄·마이 경고 본문 13px · 1/2단계 구분선', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(/px-1 text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-google-track"/.test(g) && /px-1 text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-kakao-track"/.test(g), '버튼 인접 고지가 12px ink-soft 가 아니다(v23.196 ①)');
+  ok(/px-1 text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-google-track"/.test(g) && /px-1 text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-kakao-track"/.test(g), '버튼 인접 고지가 12px ink-soft 가 아니다(v23.197 ①)');
   ok(/text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g), '복원 안내(steps-note)가 13px 이 아니다(v23.126 ① 중립 회색)');
   ok(/data-testid="guest-sheet-steps"[\s\S]{0,200}role="status"/.test(g) && !/guest-sheet-next-step/.test(g), '단계 칩 한 줄 role=status(v23.144)가 아니다');
   ok(/rounded-box bg-\[#F4F5F7\] px-3 py-1\.5 text-\[13px\] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-demo-note"/.test(g), '데모 고지가 13px 이 아니다(v23.126 ① 중립 회색)');
@@ -123,7 +123,7 @@ check('④ 중요 고지 13px 상향 + 게스트 시트 하단 밀도 — 로그
   /* v23.126 ② 계약 갱신 — 하단 고지는 sr-only 로, 보이는 이유는 탭 직하단 13px 힌트. */
   ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(rm.slice(rm.indexOf('data-testid="map-switch-fallback-hint"') - 400, rm.indexOf('data-testid="map-switch-fallback-hint"') + 400)) && /className="sr-only"[\s\S]{0,200}data-testid="map-route-fallback-notice"/.test(rm), '지도 폴백 고지가 13px 이 아니다');
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(/text-\[13px\] leading-\[19px\] max-\[380px\]:leading-\[18px\] text-\[#7A5A12\]\/90/.test(ss), '마이 게스트 경고 본문이 13px 이 아니다(v23.167 배너 압축 후 leading-[19px] · v23.196 ≤380 18px)');
+  ok(/text-\[13px\] leading-\[19px\] max-\[380px\]:leading-\[18px\] text-\[#7A5A12\]\/90/.test(ss), '마이 게스트 경고 본문이 13px 이 아니다(v23.167 배너 압축 후 leading-[19px] · v23.197 ≤380 18px)');
   ok(/text-\[13px\] leading-snug text-ink" data-testid="me-storage-note"/.test(ss), '보관 기간 노트가 13px ink 가 아니다(v23.126 ③ 대비 상향 · v23.126 ① 13px)');
   const rp = code('src/components/GuestRestorePrompt.tsx');
   ok(/text-\[13px\] leading-relaxed text-ink-soft" data-testid="guest-restore-body"/.test(rp) && /text-\[13px\] font-semibold leading-snug text-\[#7A5A12\]" data-testid="guest-restore-note"/.test(rp), '복원 안내 시트 고지가 13px 이 아니다');

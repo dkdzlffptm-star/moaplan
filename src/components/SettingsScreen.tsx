@@ -42,7 +42,7 @@ import { GuestSaveSheet } from './GuestSaveSheet';
 import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
 import { getProInfo, setPro, usePro } from '../lib/pro';
-import { validateBackupFile, type BackupData } from '../lib/backup';
+import { backupFileFingerprint, validateBackupFile, type BackupData } from '../lib/backup';
 import { restoreBackupData } from '../lib/backupRestore';
 import { exportBackupFile } from '../lib/backupExport';
 import { clearLinkIntent, markLinkIntent } from '../lib/authErrors';
@@ -51,7 +51,10 @@ import { APP_VERSION_LABEL } from '../lib/version';
 import {
   BACKUP_RECOMMEND_AT,
   clearRestoreComplete,
+  findRestoreHistory,
+  formatRestoreDay,
   markRestoreComplete,
+  markRestoreHistory,
   readBackupCount,
   readLastBackupAt,
   readRestoreComplete,
@@ -112,17 +115,12 @@ export function SettingsScreen({
   const backupRef = useRef<HTMLInputElement | null>(null);
   /** 백업 만들기·복원 중 — 버튼을 다시 눌러 중복 실행하지 않게 */
   const [backupBusy, setBackupBusy] = useState<'export' | 'restore' | null>(null);
-  /** 다른 사람/다른 계정의 백업 — 바로 복원하지 않고 한 번 확인한다. */
-  const [otherBackup, setOtherBackup] = useState<{
-    entries: [string, string][];
-    data?: BackupData;
-    name: string;
-    handle: string;
-  } | null>(null);
   /**
    * v23.91 ④ — 복원 전 미리보기. 파일을 고르면 바로 덮어쓰지 않고,
    * 그 파일에 든 양(일정 N건 · 장소 N곳 …)과 저장 날짜(exported_at)를 먼저 보여 주고 확인받는다.
    * "복원해도 지금 일정은 그대로 남아요"를 확인 버튼 옆에서 한 번 더 말한다.
+   * v23.197 ② — 다른 계정 파일도 이 미리보기를 거친다(other) · 같은 파일을 다시 고르면
+   * 전에 복원한 날(duplicateAt)을 노란 줄로 알린다(토요 컨설팅 Q5).
    */
   const [restorePreview, setRestorePreview] = useState<{
     entries: [string, string][];
@@ -135,6 +133,12 @@ export function SettingsScreen({
     entryCount: number;
     /* v23.93 ⑧ — 복원될 일정 제목(최대 3개 + 초과 시 '+ N건')으로 올바른 백업인지 눈으로 확인한다. */
     planTitles: string[];
+    /** 파일 원문 지문 — 복원을 마치면 복원 이력(backupMemory)에 남긴다. */
+    fingerprint?: string;
+    /** 같은 지문으로 전에 복원한 시각(ms) — 있으면 중복 경고. */
+    duplicateAt?: number | null;
+    /** 다른 계정에서 만든 백업 — 출처 계정을 미리보기 안 노란 줄로 알린다. */
+    other?: { name: string; handle: string };
   } | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(getThemeMode);
   /**
@@ -241,7 +245,7 @@ export function SettingsScreen({
 
   const linkGoogle = async () => {
     setLinking(true);
-    /* v23.196 ① — 로그인해 돌아왔을 때 성공/취소/충돌을 토스트로 알릴 수 있게 60초 표식을 남긴다. */
+    /* v23.197 ① — 로그인해 돌아왔을 때 성공/취소/충돌을 토스트로 알릴 수 있게 60초 표식을 남긴다. */
     markLinkIntent('google');
     try {
       await db.linkGoogle?.();
@@ -401,7 +405,7 @@ export function SettingsScreen({
    * **쓰기 전에 전부 검사**하고 하나라도 이상하면 아무것도 바꾸지 않는다.
    */
   /** 검사를 마친 백업을 실제로 되살린다. 서버 데이터는 '새 일정'으로 만들고, 옛 백업은 저장소 값을 쓴다. */
-  const applyRestore = async (entries: [string, string][], data?: BackupData) => {
+  const applyRestore = async (entries: [string, string][], data?: BackupData, fingerprint?: string | null) => {
     if (backupBusy) return;
     setBackupBusy('restore');
     try {
@@ -422,6 +426,8 @@ export function SettingsScreen({
           toast.show(tr('백업에 복원할 일정이 없어요.', 'This backup has nothing to restore.'), 'error');
           return;
         }
+        /* v23.197 ② — 이 파일(지문)로 복원했다는 사실을 기기에 남긴다 — 같은 파일을 다시 고르면 미리보기에서 경고. */
+        if (parts.length > 0) markRestoreHistory(fingerprint, summary.plans);
         if (summary.failed.length > 0) {
           toast.show(
             tr(
@@ -477,6 +483,7 @@ export function SettingsScreen({
         entries.forEach(([key]) => previous.set(key, localStorage.getItem(key)));
         entries.forEach(([key, value]) => localStorage.setItem(key, value));
         markRestoreComplete(`${entries.length}개 항목`);
+        markRestoreHistory(fingerprint, 0);
         if (!user.is_guest) {
           clearGuestImportHint();
           clearRestorePromptSeen();
@@ -511,8 +518,15 @@ export function SettingsScreen({
     let data: BackupData | undefined;
     let fileUser: { id?: string; name?: string; handle?: string } | null = null;
     let exportedAt: string | null = null;
+    let fingerprint: string | null = null;
+    let duplicateAt: number | null = null;
+    let other: { name: string; handle: string } | undefined;
     try {
-      const parsed = JSON.parse(await file.text()) as unknown;
+      const rawText = await file.text();
+      const parsed = JSON.parse(rawText) as unknown;
+      /* v23.197 ② — 같은 파일(지문)을 전에 복원했으면 미리보기에서 경고한다. */
+      fingerprint = await backupFileFingerprint(rawText);
+      duplicateAt = findRestoreHistory(fingerprint)?.at ?? null;
       // 일정의 날짜·항목까지 검사한다 — 깨진 파일로 복원하면 화면이 죽을 수 있다(v23.7).
       const checked = validateBackupFile(parsed);
       if (!checked.ok) throw new Error(checked.error ?? 'invalid');
@@ -545,14 +559,13 @@ export function SettingsScreen({
       toast.show(t('me.restoreInvalid'), 'error');
       return;
     }
+    /* v23.197 ② — 토요 컨설팅 Q5: 다른 계정 파일도 같은 미리보기(restore-preview)를 거친다.
+       예전에는 restore-other-backup 단독 모달에서 이름·@핸들만 보여 주고 양·저장 날짜·제목은 건너뛰었다. */
     if (fileUser?.id && fileUser.id !== user.id) {
-      setOtherBackup({
-        entries,
-        data,
-        name: fileUser.name?.trim() || '다른 사용자',
+      other = {
+        name: fileUser.name?.trim() || tr('다른 사용자', 'Another user'),
         handle: fileUser.handle?.trim() || '',
-      });
-      return;
+      };
     }
     /* v23.91 ④ — 확인 전 미리보기. 저장 날짜·들어 있는 양을 먼저 보여 주고 '복원하기'를 눌러야 진행한다. */
     setRestorePreview({
@@ -567,6 +580,9 @@ export function SettingsScreen({
       planTitles: data
         ? data.plans.map((bundle) => (typeof bundle.plan?.title === 'string' ? bundle.plan.title.trim() : ''))
         : [],
+      ...(fingerprint ? { fingerprint } : {}),
+      ...(duplicateAt ? { duplicateAt } : {}),
+      ...(other ? { other } : {}),
     });
   };
 
@@ -602,7 +618,7 @@ export function SettingsScreen({
         <h1 className="text-[16px] font-extrabold text-ink">{t('me.title')}</h1>
       </header>
 
-      {/* v23.196 ① — ≤380 배너 펼침 미세 압축: 펼친 상태에서만 카드 사이 간격을 6→4px 로 줄여 셋째 불릿이 탭바(360: 733) 위에 온전히 들어오게 한다(접힘 상태 계약 불변). */}
+      {/* v23.197 ① — ≤380 배너 펼침 미세 압축: 펼친 상태에서만 카드 사이 간격을 6→4px 로 줄여 셋째 불릿이 탭바(360: 733) 위에 온전히 들어오게 한다(접힘 상태 계약 불변). */}
       <main className={`flex-1 space-y-2 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2 max-[380px]:pt-1.5 ${guestWarnOpen ? 'max-[380px]:space-y-1' : 'max-[380px]:space-y-1.5'}`}>
         {/*
          * v23.69 ② — 백업 복원 완료 안내. 복원 성공 → 자동 새로 고침 뒤에도 이 배너가 이어져
@@ -682,7 +698,7 @@ export function SettingsScreen({
             </div>
           </section>
         )}
-        {/* v23.196 ① — 360 펼침: 배너 상하 패딩 10→8px(열림 상태만). 본문 줄높이 19→18px · 안내 링크 mt 6→4px · 알약 줄 mt 8→4px · 알약 줄높이 17.2→16px 로 함께 압축해 총 −22px. */}
+        {/* v23.197 ① — 360 펼침: 배너 상하 패딩 10→8px(열림 상태만). 본문 줄높이 19→18px · 안내 링크 mt 6→4px · 알약 줄 mt 8→4px · 알약 줄높이 17.2→16px 로 함께 압축해 총 −22px. */}
         {user.is_guest && (
           <section
             className={`rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] px-3.5 py-3 ${guestWarnOpen ? 'max-[380px]:py-2' : 'max-[380px]:py-2.5'}`}
@@ -892,7 +908,7 @@ export function SettingsScreen({
                   {tr('게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요', 'Guest plans — move to Kakao or a new account in the steps below')}
                 </p>
               )}
-              {/* v23.196 ① — Gemini: '그 이동에 쓰여요'가 번역투 · 인접 안내문과 달리 끝 마침표 혼용 → 자연스러운 한국어 한 문장으로
+              {/* v23.197 ① — Gemini: '그 이동에 쓰여요'가 번역투 · 인접 안내문과 달리 끝 마침표 혼용 → 자연스러운 한국어 한 문장으로
                   다듬고 카드 안 한 문장 안내는 끝 마침표를 쓰지 않는 기준으로 맞춘다(정보 유지: JSON · 기기 변경/데이터 삭제 뒤 복원). */}
               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft max-[380px]:leading-[15px]">
                 {tr(
@@ -1114,7 +1130,7 @@ export function SettingsScreen({
                   {/* v23.193 ① — Gemini(기존): 360px 에서 '또는 · Google은 지금 일정 그대로 이어져요 — 백업 없이 1탭'(279px)이
                       두 줄로 접혀 카드가 탭바 아래 26px 내려갔다. '지금 일정 그대로 — 백업 없이 1탭'(236px)로 줄이고
                       ≤380 구분선 꼬리 w-4→w-3 · 간격 6→4px 로 글자 자리(266px)를 넓혀 한 줄로 만든다. */}
-                  {/* v23.196 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
+                  {/* v23.197 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
                       위 여백을 20px(!mt-5)로 벌려 경계를 불릿 뒤 빈 줄(717~737)로 떨어뜨린다 — 경계에 걸친 글줄 0. */}
                   <p
                     className={`!mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1 ${guestWarnOpen ? 'max-[380px]:!mt-5' : 'max-[380px]:!mt-1.5'}`}
@@ -1786,6 +1802,31 @@ export function SettingsScreen({
                 'Restoring adds the items below as new plans. Your current plans stay as they are.',
               )}
             </p>
+            {/* v23.197 ② — 다른 계정이 만든 백업도 같은 미리보기로: 출처 계정을 노란 줄로 알린다. */}
+            {restorePreview.other && (
+              <p
+                className="mt-2 rounded-xl bg-[#FFF9EC] px-2.5 py-2 text-[11.5px] font-semibold leading-relaxed text-[#7A5A12]"
+                data-testid="restore-preview-other"
+              >
+                {tr(
+                  `${restorePreview.other.name}님이 만든 백업이에요 — 내 계정에 새 일정으로 추가돼요(기존 일정은 그대로)`,
+                  `This backup was made by ${restorePreview.other.name} — added to my account as new plans (your existing plans stay)`,
+                )}
+                {restorePreview.other.handle ? ` (@${restorePreview.other.handle})` : ''}
+              </p>
+            )}
+            {/* v23.197 ② — 같은 파일(지문)을 전에 복원했으면 노란 줄로 경고한다 — 그래도 복원은 가능. */}
+            {restorePreview.duplicateAt ? (
+              <p
+                className="mt-2 rounded-xl bg-[#FFF9EC] px-2.5 py-2 text-[11.5px] font-semibold leading-relaxed text-[#7A5A12]"
+                data-testid="restore-preview-duplicate"
+              >
+                {tr(
+                  `이 파일로 이미 ${formatRestoreDay(restorePreview.duplicateAt)}에 복원했어요 — 다시 복원하면 일정이 한 벌 더 생겨요`,
+                  `You already restored this file on ${formatRestoreDay(restorePreview.duplicateAt)} — restoring again adds a second copy`,
+                )}
+              </p>
+            ) : null}
             <ul className="mt-2 space-y-1 rounded-xl bg-[#F7F8FA] p-3 text-[12px] leading-relaxed text-ink-soft" data-testid="restore-preview-summary">
               <li data-testid="restore-preview-date">
                 {tr(
@@ -1845,52 +1886,10 @@ export function SettingsScreen({
                 onClick={() => {
                   const pending = restorePreview;
                   setRestorePreview(null);
-                  void applyRestore(pending.entries, pending.data);
+                  void applyRestore(pending.entries, pending.data, pending.fingerprint);
                 }}
               >
-                {tr('복원하기', 'Restore')}
-              </button>
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      <Modal open={Boolean(otherBackup)} onClose={() => setOtherBackup(null)} label={tr('다른 사람의 백업', "Someone else's backup")}>
-        {otherBackup && (
-          <div data-testid="restore-other-backup">
-            <div className="flex items-center gap-2">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF3D6] text-[#7A5200]">
-                <AlertTriangle size={20} />
-              </span>
-              <h2 className="text-[17px] font-bold text-ink">{tr('다른 사람의 백업 파일이에요', "This backup belongs to someone else")}</h2>
-            </div>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">
-              {tr('이 파일은', 'This backup was made by')}{' '}
-              <strong className="text-ink">{otherBackup.name}</strong>
-              {otherBackup.handle ? `(@${otherBackup.handle})` : ''}
-              {tr(
-                ' 계정에서 만든 백업이에요. 이 파일의 일정·보관함을 내 계정에 새 일정으로 복원해요(기존 일정은 그대로 둡니다).',
-                '. Its plans and boards will be restored as new plans in my account; my existing plans stay as they are.',
-              )}
-            </p>
-            <p className="mt-1.5 rounded-xl bg-[#FFF9EC] p-2.5 text-[11.5px] leading-relaxed text-[#7A5A12]">
-              {tr('내 일정으로 받지 않으려면 취소를 눌러 주세요.', 'Press Cancel if you do not want these plans in your account.')}
-            </p>
-            <div className="mt-4 flex gap-2">
-              <button type="button" className="btn-ghost flex-1" onClick={() => setOtherBackup(null)} data-testid="restore-other-cancel">
-                {tr('취소', 'Cancel')}
-              </button>
-              <button
-                type="button"
-                className="btn-primary flex-1 py-3 text-[13px]"
-                data-testid="restore-other-confirm"
-                onClick={() => {
-                  const pending = otherBackup;
-                  setOtherBackup(null);
-                  void applyRestore(pending.entries, pending.data);
-                }}
-              >
-                {tr('그래도 복원', 'Restore anyway')}
+                {restorePreview.other ? tr('그래도 복원', 'Restore anyway') : tr('복원하기', 'Restore')}
               </button>
             </div>
           </div>

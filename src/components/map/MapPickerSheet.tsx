@@ -36,6 +36,7 @@ import { categoryLabel, useLang, useTranslate } from '../../lib/i18n';
 import { anyOverseas, dayCoords, destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { guessCategory } from '../../lib/placeCategory';
 import { regionFromAddress } from '../../lib/region';
+import { OPTIMISTIC_DELETE_MS, createOptimisticDeleteQueue } from '../../lib/optimisticDelete';
 
 type Suggestion =
   | (PlaceResult & { source: 'local' })
@@ -127,6 +128,48 @@ export function MapPickerSheet({
   const [pinMode, setPinMode] = useState<'place' | 'memo'>('place');
   /** 저장한 '내 장소' 목록 */
   const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([]);
+  /**
+   * v23.197 ③ — 내 저장 장소 삭제 실행 취소 큐(토요 컨설팅 Q4): 8초 지연 커밋·연속 N·pagehide 확정.
+   * 실패하면 내 장소 목록을 다시 불러와 화면을 맞춘다.
+   */
+  const savedRankRef = useRef<Map<string, number>>(new Map());
+  const savedQueueRef = useRef<ReturnType<typeof createOptimisticDeleteQueue<SavedPlace>> | null>(null);
+  if (!savedQueueRef.current) {
+    savedQueueRef.current = createOptimisticDeleteQueue<SavedPlace>({
+      commit: (place) => db.deleteSavedPlace(place.id),
+      onError: (_place, error) => {
+        toast.show(error instanceof Error ? error.message : tr('지우지 못했어요.', "Couldn't remove it."), 'error');
+        void db
+          .listSavedPlaces()
+          .then((rows) => {
+            const pending = new Set(savedQueueRef.current?.keys() ?? []);
+            setSavedPlaces(pending.size > 0 ? rows.filter((r) => !pending.has(r.id)) : rows);
+          })
+          .catch(() => undefined);
+      },
+      onUndo: (items) => {
+        setSavedPlaces((prev) => {
+          const have = new Set(prev.map((r) => r.id));
+          const add = items
+            .filter((it) => !have.has(it.id))
+            .sort((a, b) => (savedRankRef.current.get(a.id) ?? 1e9) - (savedRankRef.current.get(b.id) ?? 1e9));
+          if (add.length === 0) return prev;
+          const next = [...prev];
+          add.forEach((it) => {
+            const pos = Math.min(savedRankRef.current.get(it.id) ?? next.length, next.length);
+            next.splice(pos, 0, it);
+          });
+          return next;
+        });
+      },
+    });
+  }
+  useEffect(
+    () => () => {
+      savedQueueRef.current?.dispose();
+    },
+    [],
+  );
   /** 이번에 추가하면서 '내 장소'에도 저장할지 */
   const [saveToMine, setSaveToMine] = useState(false);
   const [quickBusyId, setQuickBusyId] = useState('');
@@ -213,7 +256,9 @@ export function MapPickerSheet({
     void db
       .listSavedPlaces()
       .then((rows) => {
-        if (alive) setSavedPlaces(rows);
+        if (!alive) return;
+        const pending = new Set(savedQueueRef.current?.keys() ?? []);
+        setSavedPlaces(pending.size > 0 ? rows.filter((r) => !pending.has(r.id)) : rows);
       })
       .catch(() => {
         if (alive) setSavedPlaces([]);
@@ -418,14 +463,23 @@ export function MapPickerSheet({
     }
   };
 
-  const removeSavedPlace = async (place: SavedPlace) => {
-    try {
-      await db.deleteSavedPlace(place.id);
-      setSavedPlaces((prev) => prev.filter((row) => row.id !== place.id));
-      toast.show(tr(`'${place.name}'${withEulReul(place.name)} 내 장소에서 지웠어요.`, `Removed “${place.name}” from your places.`));
-    } catch (error) {
-      toast.show(error instanceof Error ? error.message : tr('지우지 못했어요.', "Couldn't remove it."), 'error');
-    }
+  const removeSavedPlace = (place: SavedPlace) => {
+    /* v23.197 ③ — 내 저장 장소 삭제도 8초 실행 취소(토요 컨설팅 Q4). */
+    const idx = savedPlaces.findIndex((row) => row.id === place.id);
+    setSavedPlaces((prev) => prev.filter((row) => row.id !== place.id));
+    savedRankRef.current.set(place.id, idx >= 0 ? idx : savedPlaces.length);
+    const queued = savedQueueRef.current?.enqueue(place) ?? 0;
+    toast.show(
+      tr(`'${place.name}'${withEulReul(place.name)} 내 장소에서 지웠어요`, `Removed “${place.name}” from your places`),
+      'success',
+      {
+        duration: OPTIMISTIC_DELETE_MS,
+        action: {
+          label: queued > 1 ? tr(`실행 취소 (${queued})`, `Undo (${queued})`) : tr('실행 취소', 'Undo'),
+          onClick: () => savedQueueRef.current?.undo(),
+        },
+      },
+    );
   };
 
   const save = async () => {

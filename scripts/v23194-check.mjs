@@ -1,9 +1,9 @@
 /**
- * v23.196 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 61탄.
+ * v23.197 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 61탄.
  *   ① 06a 마이 첫 화면 — 복원 불릿 3개 직하 · 줄높이 16px · 불릿↔Google 구분선 간격 8px(390) · 카드 bottom ≤ 탭바 top(390·360) · 파란 부제 유지 · 회색 설명 새 문구(중복 0 · 2줄) · 넘침 0
  *   ② 06a 게스트 경고 배너 펼침 — 데모 알약 문구 유지 · 44px 이상 · ★360·390 불릿 3개 탭바 위 온전(경계 걸친 글줄 0) · 넘침 0
  *   ③ 05 게스트 저장 시트(데모) — 3단계 칩 유지 · 1→2→3 범위 한 줄('카카오·새 계정으로 옮길 때의 순서예요') · 시트 열림 · 로그인 묶음 없음 · 넘침 0
- *   ④ 마이 버전 0.8.196 (v23.196) · ⑤ pageerror 0
+ *   ④ 마이 버전 0.8.197 (v23.197) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23194
  */
@@ -99,7 +99,7 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    /* v23.196 ② — 구분선('또는 · Google은…')은 실서버(supabase) 모드에만 있다. 데모면 없는 것이 정상. */
+    /* v23.197 ② — 구분선('또는 · Google은…')은 실서버(supabase) 모드에만 있다. 데모면 없는 것이 정상. */
     const gap = (M.alt && M.ul) ? M.alt.t - M.ul.b : null;
     const narrow = vp.width <= 380;
     record(`① 06a 마이 상단 ${vp.width} — 복원 불릿 3개(줄높이 16px)가 복원 버튼 직하(0~8px) · border-top 1px · list-disc · 불릿↔Google 구분선 8px(실서버 모드) · 카드 bottom ≤ 탭바 top(390·360) · ≤380 압축(p-2.5·mt-1·pt-0) · 파란 부제 유지 · 회색 설명 새 문구(카카오·새 계정 1회 · 2줄) · 넘침 0`,
@@ -107,7 +107,7 @@ try {
         (M.alt ? gap === 8 : true) && (M.card.b ?? 9999) <= (M.nav.t ?? 0) && M.subHasScope === true &&
         (narrow ? (M.cardPad === '10px' && M.flowMt === '4px' && M.ulPadTop === '0px') : (M.cardPad === '14px' && M.flowMt === '8px' && M.ulPadTop === '2px')) &&
         M.guestLineText === '게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요' && M.guestLineLines === 1 &&
-        /* v23.196 ② — 회색 설명이 파란 부제의 '카카오·새 계정'을 되풀이하지 않는다(카드 안 그 표현은 파란 부제 1회뿐) · 새 문구 · 2줄(390 33px · 360 30px) */
+        /* v23.197 ② — 회색 설명이 파란 부제의 '카카오·새 계정'을 되풀이하지 않는다(카드 안 그 표현은 파란 부제 1회뿐) · 새 문구 · 2줄(390 33px · 360 30px) */
         M.subText === '백업 파일(JSON)은 이럴 때 필요해요 — 기기를 바꾸거나 데이터를 지워도 일정을 되살릴 수 있어요' && M.scopeCount === 1 && (M.sub?.h ?? 0) === (narrow ? 30 : 33) && M.scrollW <= vp.width,
       JSON.stringify({ ...M, gap }));
 
@@ -194,5 +194,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.196 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.197 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length > 0) process.exit(1);

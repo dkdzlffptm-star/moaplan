@@ -1,4 +1,4 @@
-/** v23.196 탐침 3 — 06a 새 문구 줄 수·높이(390/360) + 360 헤더 날짜 줄 말줄임 해소 실측. */
+/** v23.197 탐침 3 — 06a 새 문구 줄 수·높이(390/360) + 360 헤더 날짜 줄 말줄임 해소 실측. */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

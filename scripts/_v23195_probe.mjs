@@ -1,4 +1,4 @@
-/** v23.196 탐침 — 360px 상세 헤더 날짜 줄 실측 + 실증 캡처 동선(오프라인 팩·정산 리포트·AI 코스) 확인. */
+/** v23.197 탐침 — 360px 상세 헤더 날짜 줄 실측 + 실증 캡처 동선(오프라인 팩·정산 리포트·AI 코스) 확인. */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';
