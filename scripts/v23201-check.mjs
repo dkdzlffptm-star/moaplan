@@ -1,6 +1,6 @@
 /**
- * v23.201 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 68탄(v23.201).
- *   ① 마이 버전 0.8.201 (v23.201)
+ * v23.202 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 68탄(v23.202).
+ *   ① 마이 버전 0.8.202 (v23.202)
  *   ② 준비물 탭 — 진입 직후: 일회성 live-hint 0 · 헤더 bottom ≤ 진행 카드 top(잘림 0) · scroll-mt 104px · 완료 줄 안 잘림
  *   ③ 준비물 탭 — 살짝 스크롤(30px) 뒤에도 완료 줄 윗부분이 sticky 헤더에 안 걸린다 · 삭제 → 실행 취소 전/직후/복귀 캡처
  *   ④ 타임라인에서 아래로 스크롤한 뒤 준비물 탭 전환 → scrollY 0 · 진행 카드 온전 · 타임라인에서는 live-hint 그대로(회귀)
@@ -228,7 +228,7 @@ try {
       /백업했어요 · 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요$/.test(B.toast.text) && !/\.\s*·/.test(B.toast.text),
     JSON.stringify({ t: B.toast, lines: B.lines.map((l) => l.text), radius: B.spanInfo?.radius, nbsp: B.spanInfo?.nbspBeforeDot }).slice(0, 520));
   record('⑤-1 백업 토스트가 06a 카드·버튼 줄을 덮지 않는다 — 토스트 bottom ≤ 카드 top(겹침 0) · 토스트 bottom ≤ 첫 버튼 top · 배지 최근 백업 방금 전 한 줄',
-    Boolean(B.toast && B.card) && B.toast.bottom <= B.card.top && B.toastVsCard === 0 && B.toastVsBtn === 0 && B.toast.top >= 100 && B.toast.top <= 110 &&
+    Boolean(B.toast && B.card) && B.toast.bottom <= B.card.top && B.toastVsCard === 0 && B.toastVsBtn === 0 && B.toast.top >= 4 && B.toast.top <= 20 /* v23.202 계약 갱신 — 상단 wrap 알약이 화면 맨 위(topOffset 8)로 이동 */ &&
       B.badge === '최근 백업 방금 전' && B.badgeLines === 1 && B.sw <= 390,
     JSON.stringify({ toast: { top: B.toast?.top, bottom: B.toast?.bottom }, card: B.card, toastVsCard: B.toastVsCard, toastVsBtn: B.toastVsBtn, badge: B.badge }).slice(0, 420));
   await shot(p, 'e2-me-backup-top-toast-badge-390');
@@ -361,6 +361,6 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.201 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.202 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), version: LABEL, results }, null, 1));
 if (fail > 0) process.exitCode = 1;

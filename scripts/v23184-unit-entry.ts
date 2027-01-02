@@ -1,5 +1,5 @@
 /**
- * v23.201 단위 검증 — 디자인·UI 개편 52탄 (무료·웹 범위).
+ * v23.202 단위 검증 — 디자인·UI 개편 52탄 (무료·웹 범위).
  *   ① 05 게스트 저장 시트 — 접힌 로그인 아코디언(fold) 제거 · 로그인(2단계)을 항상 보이는 보조 묶음으로
  *      (백업 전 Google 44px 흰 테두리 secondary · 백업 확인 뒤 48px primary) · 안내 문구·testid 유지.
  *   ② 05b 320 페이월 — 공정 사용 고지 어미 묶음('자동화·대량 사용은' / '제한될 수 있어요') · 문구 그대로 ·
@@ -7,7 +7,7 @@
  *   ③ 05h 슬림 띠 — 낮 비·눈 칩 #3D6EA8(data-wet-chip) · 밤 구름·비 그림 밝기 필터(brightness 1.8) ·
  *      ≤380 '현재'↔달 5px(mr-1) · 밤 알약 좌우 3px · 카드 좌우 px-1.
  *   ④ OSM 폴백 해외 선택 핀 — 구글맵 딥링크 위 맥락 한 줄(map-selected-google-context).
- *   ⑤ 버전 0.8.201 (v23.201) · SW moaplan-v23.201 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ⑤ 버전 0.8.202 (v23.202) · SW moaplan-v23.202 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23184:unit
  */
@@ -98,14 +98,14 @@ check('④ OSM 폴백 해외 장소 카드 — 구글맵 링크가 확인할 것
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.201 (v23.201) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.202 (v23.202) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.201' && pkg.version === '0.8.201', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.202' && pkg.version === '0.8.202', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23184:unit'] === 'string', 'verify:v23184:unit 미등록');
   ok(typeof scripts['verify:v23184'] === 'string', 'verify:v23184 미등록');
@@ -116,5 +116,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.201 (v23.201) · 검사 3종 등록 �
 
 console.log('');
 const passed = results.filter((r) => r.ok).length;
-console.log(`==== v23.201 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
+console.log(`==== v23.202 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
 if (passed !== results.length) process.exit(1);

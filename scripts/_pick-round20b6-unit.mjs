@@ -87,7 +87,7 @@ writeFileSync(
   JSON.stringify(
     {
       size: ids.length,
-      batch: 'v23.201-r20b6',
+      batch: 'v23.202-r20b6',
       at: new Date().toISOString(),
       pool_total: total,
       excluded: `20라운드 6차 — round20b1~b5 9,500건 제외 · 잔여 풀 ${totalPool} · 새 seed 0x20a6`,

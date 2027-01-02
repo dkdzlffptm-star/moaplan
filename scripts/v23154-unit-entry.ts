@@ -1,12 +1,12 @@
 /**
- * v23.201 단위 검증 — 디자인·UI 개편 22탄 (무료·웹 범위).
+ * v23.202 단위 검증 — 디자인·UI 개편 22탄 (무료·웹 범위).
  *   ① 06a 마이 백업·복원 카드 2단계 '로그인' 보완 — 게스트에게만 Google 로그인 버튼(me-backup-login · 44px · 링크 linkGoogle)
  *      또는 데모 안내(me-backup-login-demo-note) · 주 버튼 위계(backupSavePrimary = user.is_guest) 그대로.
  *   ② 05h 여행 모드 비행기 토글 시각 분리(헤더 폭 예산 유지 · 글자 라벨 대신 상태 틴트 + 비행기 대비) ·
  *      지도 알약 외부 열기 아이콘 ArrowUpRight(↗).
  *   ③ 05 페이월 CTA 칩 '실결제·자동 전환 없음' + 약관 불릿 12건 마침표 통일 + 360px 상태 띠 점 숨김(좌우 여백).
  *   ④ 05-guest-save-sheet 반복 압축(확인 상태에서 마지막 백업 줄·다시 저장 링크 겹침 0) · 04b 홈 하단 용어 '백업 파일 저장' 통일.
- *   ⑤ 버전·서비스 워커 표기 일치(0.8.201 / v23.201) · 검사 3종 등록(verify:v23154:unit · verify:v23154 · v23154-live-shots)
+ *   ⑤ 버전·서비스 워커 표기 일치(0.8.202 / v23.202) · 검사 3종 등록(verify:v23154:unit · verify:v23154 · v23154-live-shots)
  *
  *   npm run verify:v23154:unit
  */
@@ -41,16 +41,16 @@ check("① 06a 마이 백업·복원 카드 2단계 '로그인' — 게스트에
   ok(/data-testid="me-backup-login"/.test(card), 'me-backup-login 버튼이 없다');
   ok(/onClick=\{\(\) => void linkGoogle\(\)\}/.test(card), '로그인 버튼이 linkGoogle 을 부르지 않는다');
   ok(/data-step="2"/.test(card), '2단계 표시(data-step=2)가 없다');
-  /* v23.201 ⑤ — 06a Google 버튼을 시트(guest-sheet-link-google)와 같은 ring-brand-200 · text-ink 로 맞췄다(외형 일치). */
+  /* v23.202 ⑤ — 06a Google 버튼을 시트(guest-sheet-link-google)와 같은 ring-brand-200 · text-ink 로 맞췄다(외형 일치). */
   ok(/className="flex min-h-\[44px\] w-full items-center justify-center gap-1\.5 rounded-xl bg-white px-2 text-\[13px\] font-bold text-ink ring-1 ring-brand-200 active:bg-\[#F7F8FA\] disabled:cursor-not-allowed disabled:opacity-60"[\s\S]{0,200}?data-testid="me-backup-login"/.test(card) || /data-testid="me-backup-login"[\s\S]{0,400}?className="flex min-h-\[44px\] w-full items-center justify-center gap-1\.5 rounded-xl bg-white px-2 text-\[13px\] font-bold text-ink ring-1 ring-brand-200/.test(card), '로그인 버튼 44px · 보조 톤(흰 바탕·테두리)이 아니다');
   ok(/tr\('Google로 로그인', 'Sign in with Google'\)/.test(card), '로그인 버튼 라벨이 Google로 로그인이 아니다');
-  ok(/data-testid="me-backup-login-demo-note"/.test(card) && /로그인은 데모에서 꺼져 있어요/.test(card) && !/2단계 로그인은 데모/.test(card), '데모 안내(me-backup-login-demo-note · v23.201 ① 중복 숫자 제거)가 없다');
+  ok(/data-testid="me-backup-login-demo-note"/.test(card) && /로그인은 데모에서 꺼져 있어요/.test(card) && !/2단계 로그인은 데모/.test(card), '데모 안내(me-backup-login-demo-note · v23.202 ① 중복 숫자 제거)가 없다');
   ok(/const backupSavePrimary = user\.is_guest;/.test(ss), '주 버튼 위계(backupSavePrimary = user.is_guest)가 바뀌었다');
-  /* v23.201 ① 계약 갱신 — 게스트 흐름은 위에서 아래로 ① 저장 → ② 로그인 → ③ 복원 */
+  /* v23.202 ① 계약 갱신 — 게스트 흐름은 위에서 아래로 ① 저장 → ② 로그인 → ③ 복원 */
   const saveAt = card.indexOf('data-testid="me-backup-export"');
   const loginAt = card.indexOf('data-testid="me-backup-login"');
   const restoreAt = card.indexOf('data-testid="me-restore-file"');
-  /* v23.201 ② 계약 갱신 — 불릿은 [3 복원] 직하 · Google [1탭]은 그 아래 '또는' 칸. */
+  /* v23.202 ② 계약 갱신 — 불릿은 [3 복원] 직하 · Google [1탭]은 그 아래 '또는' 칸. */
   const hintRefAt = card.indexOf('{backupTrialHint}');
   const altAt = card.indexOf('data-testid="me-backup-google-alt"');
   ok(saveAt > 0 && restoreAt > saveAt && loginAt > restoreAt && hintRefAt > restoreAt && altAt > hintRefAt, '저장 → 복원 → 불릿 → Google 1탭 순서가 아니다');
@@ -72,8 +72,8 @@ check("② 05h 여행 모드 토글 시각 분리(상태 틴트 · label[data-te
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(block), '여행 모드 스위치 계약이 바뀌었다');
   ok(/title=\{tr\('여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요'/.test(block), '여행 모드 툴팁이 없다');
   ok(/<span className="sr-only">\{t\('plan\.travelMode'\)\}<\/span>/.test(block), 'sr-only 여행 모드 라벨이 없다');
-  ok(/rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\] font-semibold text-ink-soft ring-1/.test(block), '여행 모드 토글 규격(둥근 사각 11px · 70px)이 다르다(v23.201 04)');
-  ok(/data-testid="plan-controls-divider"/.test(ps.slice(at - 900, at)), '위치 공유와 여행 토글 사이 구분선이 없다(v23.201 04)');
+  ok(/rounded-\[11px\] pl-0\.5 pr-0\.5 text-\[10px\] font-semibold text-ink-soft ring-1/.test(block), '여행 모드 토글 규격(둥근 사각 11px · 70px)이 다르다(v23.202 04)');
+  ok(/data-testid="plan-controls-divider"/.test(ps.slice(at - 900, at)), '위치 공유와 여행 토글 사이 구분선이 없다(v23.202 04)');
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/import \{[^}]*\bArrowUpRight\b[^}]*\} from 'lucide-react'/.test(rm), 'RouteMap 에 ArrowUpRight import 가 없다');
   const extAt = rm.indexOf('data-testid="map-external-directions"');
@@ -119,11 +119,11 @@ check("③ 05 페이월 CTA 칩 '실결제·자동 전환 없음' + 약관 불�
   for (const fact of ['실결제 없이 이 기기에서만 30일 체험해요.', '30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.', '은 App Store에서 결제와 환불을 처리해요. ']) {
     ok(groups.includes(fact), `마침표 보완 불릿 누락: ${fact}`);
   }
-  /* v23.201 ③ 계약 갱신 — 390 에만 보이던 앞점(●)을 360·320 에도 보인다(불일치 해소) */
+  /* v23.202 ③ 계약 갱신 — 390 에만 보이던 앞점(●)을 360·320 에도 보인다(불일치 해소) */
   ok(!/bg-\[#3A7B64\][^>]*max-\[380px\]:hidden/.test(pro) && !/bg-\[#B08A3E\][^>]*max-\[380px\]:hidden/.test(pro), '앞점이 360·320 에서도 보여야 한다(max-[380px]:hidden 제거)');
   ok(!pro.includes('max-[380px]:hidden'), 'max-[380px]:hidden 이 남았다');
   const chk = read('scripts/v23154-check.mjs');
-  return '칩 실결제·자동 전환 없음 · 불릿 12건 모두 마침표(3건 보완) · 앞점 390·360·320 모두 표시(v23.201 ③)';
+  return '칩 실결제·자동 전환 없음 · 불릿 12건 모두 마침표(3건 보완) · 앞점 390·360·320 모두 표시(v23.202 ③)';
 });
 
 /* ④ */
@@ -144,14 +144,14 @@ check("④ 05-guest-save-sheet 반복 압축(확인 상태에서 마지막 백�
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.201 (v23.201) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.202 (v23.202) · 검사 3종 등록 · 이전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.201' && pkg.version === '0.8.201', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.202' && pkg.version === '0.8.202', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23154:unit'] === 'string', 'verify:v23154:unit 미등록');
   ok(typeof scripts['verify:v23154'] === 'string', 'verify:v23154 미등록');
@@ -162,5 +162,5 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.201 (v23.201) · 검사
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.201 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.202 단위 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 process.exit(fail ? 1 : 0);
