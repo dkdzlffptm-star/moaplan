@@ -1,5 +1,5 @@
 /**
- * v23.203 실증 캡처 — 3모델 공통 병목('핵심 결과물 실제 화면 부재') 돌파용.
+ * v23.204 실증 캡처 — 3모델 공통 병목('핵심 결과물 실제 화면 부재') 돌파용.
  *   데모 빌드(무료·웹)에서 **실제 데이터로 생성·표시되는 결과물 화면 4컷**을 원본 그대로 찍는다(390×844 · 2x).
  *   ① ev5-report-multicurrency-390 — 예시 오사카 2박 3일(지출 4건 · 2통화)의 **다통화 정산 리포트** 실제 결과
  *      (통화별 합계 ₩788,000 · ¥8,000=75,200원 · 최소 이체 3건 · 참여자별 잔액 · 지출 상세)
@@ -181,5 +181,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.203 실증 캡처 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.204 실증 캡처 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exit(1);

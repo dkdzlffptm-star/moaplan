@@ -234,7 +234,7 @@ try {
     /* flex 로 늘어난 상자 높이가 아니라 **글자 줄 수**를 센다(Range 사각형). */
     let noteLines = null;
     if (note) {
-      /* v23.203 — 아이콘(Info)이 함께 있는 줄은 요소 전체 Range 가 아이콘 상자까지 세어 줄 수가 2가 된다 — 글자 노드만 센다. */
+      /* v23.204 — 아이콘(Info)이 함께 있는 줄은 요소 전체 Range 가 아이콘 상자까지 세어 줄 수가 2가 된다 — 글자 노드만 센다. */
       const tops = new Set(); const walker = document.createTreeWalker(note, NodeFilter.SHOW_TEXT); let nn;
       while ((nn = walker.nextNode())) { const r2 = document.createRange(); r2.selectNodeContents(nn); for (const rr of r2.getClientRects()) tops.add(Math.round(rr.top)); }
       noteLines = tops.size;

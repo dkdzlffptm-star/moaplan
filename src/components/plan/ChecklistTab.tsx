@@ -102,7 +102,7 @@ export function ChecklistTab({
   const overseasPack = packs.find((pack) => pack.id === 'overseas') ?? null;
   const fullList = plan.checklist ?? [];
   /**
-   * v23.203 ③ — 삭제 실행 취소(토요 컨설팅 Q4): 누른 즉시 목록에서 숨기고 8초 뒤에 저장한다.
+   * v23.204 ③ — 삭제 실행 취소(토요 컨설팅 Q4): 누른 즉시 목록에서 숨기고 8초 뒤에 저장한다.
    * 그 사이 [실행 취소]하면 서버 쓰기 없이 목록에 그대로 남는다.
    */
   const [pendingIds, setPendingIds] = useState<string[]>([]);
@@ -281,14 +281,14 @@ export function ChecklistTab({
   };
 
   return (
-    /* v23.203 ② — 삭제 실행 취소 토스트가 떠 있는 동안은 목록 아래 스크롤 여유를 늘려 마지막 준비물 카드가 토스트 위로 올라올 수 있게 한다. */
-    /* v23.203 ① — sticky 헤더(약 101px · safe-top 포함) 아래로 앵커·scrollIntoView 가 카드를 숨기지 않도록 scroll-mt 를 둔다. */
+    /* v23.204 ② — 삭제 실행 취소 토스트가 떠 있는 동안은 목록 아래 스크롤 여유를 늘려 마지막 준비물 카드가 토스트 위로 올라올 수 있게 한다. */
+    /* v23.204 ① — sticky 헤더(약 101px · safe-top 포함) 아래로 앵커·scrollIntoView 가 카드를 숨기지 않도록 scroll-mt 를 둔다. */
     <div className={`scroll-mt-[calc(env(safe-area-inset-top,0px)+104px)] space-y-3 ${pendingIds.length > 0 ? 'pb-[calc(env(safe-area-inset-bottom,0px)+120px)]' : 'pb-4'}`} data-checklist-undo-slack={pendingIds.length > 0 ? '1' : '0'}>
       <div className="card p-4" data-testid="checklist-progress">
         <div className="flex items-end justify-between">
           <div>
             <p className="text-[12px] font-semibold text-ink-mute">공용 준비물 체크</p>
-            <p className="mt-0.5 text-[19px] font-extrabold text-ink">
+            <p className="mt-1.5 text-[19px] font-extrabold text-ink">
               {done}
               <span className="text-[13px] font-bold text-ink-faint"> / {list.length} 완료</span>
             </p>

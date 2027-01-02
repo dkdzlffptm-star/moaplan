@@ -75,7 +75,7 @@ for (const family of families) {
 
 const meta = {
   size: ids.length,
-  batch: 'v23.203-a10-r28b6',
+  batch: 'v23.204-a10-r28b6',
   at: new Date().toISOString(),
   pool_total: total,
   round: 28,

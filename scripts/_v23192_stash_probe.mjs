@@ -1,4 +1,4 @@
-/** v23.203 ① 인라인 저장 알림 띠 로컬 프로브(데모 빌드 · 390×844) — 겹침 0 실측 */
+/** v23.204 ① 인라인 저장 알림 띠 로컬 프로브(데모 빌드 · 390×844) — 겹침 0 실측 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import path from 'node:path';

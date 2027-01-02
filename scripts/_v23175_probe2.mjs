@@ -1,4 +1,4 @@
-/** v23.203 probe 2 — 세부 측정 */
+/** v23.204 probe 2 — 세부 측정 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

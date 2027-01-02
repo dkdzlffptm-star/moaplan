@@ -170,10 +170,10 @@ check('⑨ 무료 한도 숫자 공개 — 홈 AI 배지·영수증 버튼·한�
 });
 
 /* ⑩ */
-check('⑩ 정산 빈 상태에 예시가 있다 — DB 시드 없이 화면 안내만 (v23.203: 예시 하나 66,000원 · 정적 45,000원 카드·중복 CTA 제거)', () => {
+check('⑩ 정산 빈 상태에 예시가 있다 — DB 시드 없이 화면 안내만 (v23.204: 예시 하나 66,000원 · 정적 45,000원 카드·중복 CTA 제거)', () => {
   const st = strip('src/components/plan/SplitTab.tsx');
   ok(/data-testid="split-empty"/.test(st), '빈 상태 상자가 없다');
-  ok(/예시 · 3명이 66,000원/.test(st), '예시 숫자가 없다(v23.203 통일: 66,000원)');
+  ok(/예시 · 3명이 66,000원/.test(st), '예시 숫자가 없다(v23.204 통일: 66,000원)');
   ok(/amount: 45000/.test(st) && /amount: 12000/.test(st) && /amount: 9000/.test(st), '예시 3건(45,000 + 12,000 + 9,000 = 66,000) 구성이 아니다');
   ok(/data-testid="split-demo-transfer"/.test(st) && /settleExpenses\(rows, people\)/.test(st), '예시 결과(송금 줄)·정산 함수가 없다');
   ok(!/예시 · 3명이 저녁 45,000원/.test(st), '옛 45,000원 정적 예시가 남았다');

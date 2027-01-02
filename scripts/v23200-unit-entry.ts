@@ -1,12 +1,12 @@
 /**
- * v23.203 단위 검증 — 모아플랜 디자인·UI 개편 67탄(v23.203 · 무료·웹 · 목표 9.5).
+ * v23.204 단위 검증 — 모아플랜 디자인·UI 개편 67탄(v23.204 · 무료·웹 · 목표 9.5).
  *   ① 하단 토스트 '·' 행두 줄바꿈 편차 해소 — glueToastDots 가 `" · "` 앞 공백만 nbsp(U+00A0)로 묶어
  *      줄바꿈이 '·' 뒤에서만 일어나게 한다(문장은 그대로 · `카카오·새 계정` 같은 공백 없는 '·' 는 무변).
  *      Toast.tsx 는 하단 토스트에만 glueToastDots 를 적용하고 상단 알약(한 줄 말줄임)에는 쓰지 않는다.
  *   ② 백업 성공 가시성 — formatLastBackupBadge(방금 전/오늘 HH:MM 백업됨/어제/날짜) ·
  *      SettingsScreen 이 백업 성공 직후 lastBackupAt 상태를 갱신해 06a 백업 카드 제목 줄 배지(me-last-backup)를 남긴다.
  *   ③ 06a 3번째 불릿~Google 구분선 +2px (390 8→10 · 360 접힘 6→8 · 360 펼침 20→22).
- *   ④ 버전 0.8.203 (v23.203) · SW moaplan-v23.203 · 스크립트 등록 · 단위 20라운드 6차(1,900 · 0x20a6 · 1~5차 제외) /
+ *   ④ 버전 0.8.204 (v23.204) · SW moaplan-v23.204 · 스크립트 등록 · 단위 20라운드 6차(1,900 · 0x20a6 · 1~5차 제외) /
  *      A10 32라운드 6차(잔여 104 전수 · 0x32a6 · 1~5차 900 제외 → 1,004/1,004 완주).
  *
  *   npm run verify:v23200:unit
@@ -58,8 +58,8 @@ await check('① glueToastDots — " · " 앞 공백만 nbsp 로 묶는다(줄�
 await check('①-1 Toast.tsx — 하단 토스트만 glueToastDots 적용(상단 알약은 truncate 원문 유지) · break-keep+text-balance 유지', () => {
   const src = code('src/components/ui/Toast.tsx');
   ok(src.includes("import { glueToastDots } from '../../lib/toastText';") || src.includes('glueToastDots'), 'glueToastDots import 없음');
-  /* v23.203 ② 계약 갱신 — wrap 상단 알약도 glueToastDots 를 거친다(한 줄 상단 알약만 원문 truncate). */
-  /* v23.203 ① 계약 갱신 — wrap 상단 알약은 glueToastDots 뒤 glueToastWords('숙소 비번' nbsp)까지 거친다. */
+  /* v23.204 ② 계약 갱신 — wrap 상단 알약도 glueToastDots 를 거친다(한 줄 상단 알약만 원문 truncate). */
+  /* v23.204 ① 계약 갱신 — wrap 상단 알약은 glueToastDots 뒤 glueToastWords('숙소 비번' nbsp)까지 거친다. */
   ok(/toast\.placement === 'top' && !toast\.wrap \? toast\.message : glueToastWords\(glueToastDots\(toast\.message\)\)/.test(src), '하단 토스트·wrap 상단 알약 glueToastDots+glueToastWords 적용 없음');
   ok(src.includes('min-w-0 break-keep text-balance'), 'break-keep+text-balance 유지 누락');
   ok(src.includes('min-w-0 truncate'), '상단 알약 truncate 누락');
@@ -89,7 +89,7 @@ await check('②-1 SettingsScreen — 백업 성공 직후 lastBackupAt 상태 �
   ok(src.includes('setLastBackupAt(readLastBackupAt());'), '백업 성공 뒤 상태 갱신 없음');
   ok(src.includes('data-testid="me-last-backup"'), '배지 testid 없음');
   ok(src.includes('formatLastBackupBadge(lastBackupAt'), '배지 포맷터 사용 없음');
-  ok(/const result = await exportBackupFile\(user\);\s*\n\s*\/\* v23\.203 ②[\s\S]{0,120}setLastBackupAt\(readLastBackupAt\(\)\);/.test(src), 'exportBackupFile 직후 갱신 아님');
+  ok(/const result = await exportBackupFile\(user\);\s*\n\s*\/\* v23\.204 ②[\s\S]{0,120}setLastBackupAt\(readLastBackupAt\(\)\);/.test(src), 'exportBackupFile 직후 갱신 아님');
   ok(src.includes('data-testid="me-last-backup"') && /flex items-center justify-between gap-2[\s\S]{0,400}me-last-backup/.test(src), '제목 줄(h2) 안 배지 아님');
   ok(src.includes('title={tr(\'이 기기에서 마지막으로 백업한 때\''), '배지 title 없음');
   return '상태 갱신 · 배지 me-last-backup · h2 줄';
@@ -104,13 +104,13 @@ await check('③ 06a Google 구분선 간격 +2px — 390 !mt-2.5(10) · 360 접
   return '390 10 · 360 접힘 8 · 360 펼침 22';
 });
 
-await check('④ 버전 0.8.203 (v23.203) · SW moaplan-v23.203 · 스크립트 등록 · 20r6 / 32r6 표본(잔여 104 전수)', () => {
-  ok(APP_VERSION === '0.8.203' && BUILD_TAG === 'v23.203' && APP_VERSION_LABEL === '0.8.203 (v23.203)' && SW_CACHE_VERSION === 'moaplan-v23.203', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+await check('④ 버전 0.8.204 (v23.204) · SW moaplan-v23.204 · 스크립트 등록 · 20r6 / 32r6 표본(잔여 104 전수)', () => {
+  ok(APP_VERSION === '0.8.204' && BUILD_TAG === 'v23.204' && APP_VERSION_LABEL === '0.8.204 (v23.204)' && SW_CACHE_VERSION === 'moaplan-v23.204', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.203', 'package.json 버전');
+  ok(pkg.version === '0.8.204', 'package.json 버전');
   ok(pkg.scripts['verify:v23200:unit'] && pkg.scripts['verify:v23200'] && pkg.scripts['v23200-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("const VERSION = 'moaplan-v23.203'"), 'SW 캐시 버전');
+  ok(sw.includes("const VERSION = 'moaplan-v23.204'"), 'SW 캐시 버전');
   const r20 = JSON.parse(read('qa-results/round20b6-ids.json'));
   ok(r20.size === 1900 && r20.round === 20 && r20.batch_no === 6 && r20.seed === 0x20a6 && new Set(r20.ids).size === 1900, `round20b6 표본 이상 ${r20.size}/${r20.round}/${r20.seed}`);
   const prev = new Set([
@@ -134,9 +134,9 @@ await check('④ 버전 0.8.203 (v23.203) · SW moaplan-v23.203 · 스크립트 
   const union = new Set([...p32, ...r32.ids]);
   ok(union.size === 1004, `32라운드 누적 합집합 ${union.size} ≠ 1004`);
   ok(r32.halves?.chunk1 === 52 && r32.halves?.chunk2 === 52, '32r6 청크 반반 아님');
-  return '0.8.203 (v23.203) · SW moaplan-v23.203 · round20b6 1,900(0x20a6) · a10-r32b6 104(0x32a6 · 합집합 1,004)';
+  return '0.8.204 (v23.204) · SW moaplan-v23.204 · round20b6 1,900(0x20a6) · a10-r32b6 104(0x32a6 · 합집합 1,004)';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.203 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.204 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

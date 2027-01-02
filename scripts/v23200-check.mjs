@@ -1,6 +1,6 @@
 /**
- * v23.203 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 67탄(v23.203).
- *   ① 마이 버전 0.8.203 (v23.203)
+ * v23.204 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 67탄(v23.204).
+ *   ① 마이 버전 0.8.204 (v23.204)
  *   ② 하단 토스트 '·' 행두 0 — 보관함 삭제 토스트 2줄: 1행이 '·' 로 끝나고 2행은 '·' 로 시작하지 않는다(390)
  *   ③ 백업 성공 → 06a 백업 카드 배지 '최근 백업 방금 전' + 백업 토스트(마침표 없음)
  *   ④ 복원 미리보기 모달이 토스트를 닫아도 배지 유지 · 모달 닫힘 뒤 배지 그대로 · 새로고침 뒤 '오늘 HH:MM 백업됨'
@@ -295,6 +295,6 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.203 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.204 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), version: LABEL, results }, null, 1));
 if (fail > 0) process.exitCode = 1;

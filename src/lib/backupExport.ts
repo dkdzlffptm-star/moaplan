@@ -21,7 +21,7 @@ import type { AppUser } from '../types';
 
 export interface BackupExportResult {
   plans: number;
-  /** v23.203 ② — 백업에 포함된 예시(시드) 일정 수 — 알림 문구에 '(예시 포함)'을 사실대로 붙이기 위해 센다. */
+  /** v23.204 ② — 백업에 포함된 예시(시드) 일정 수 — 알림 문구에 '(예시 포함)'을 사실대로 붙이기 위해 센다. */
   samples: number;
   items: number;
   boards: number;

@@ -129,7 +129,7 @@ export function MapPickerSheet({
   /** 저장한 '내 장소' 목록 */
   const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([]);
   /**
-   * v23.203 ③ — 내 저장 장소 삭제 실행 취소 큐(토요 컨설팅 Q4): 8초 지연 커밋·연속 N·pagehide 확정.
+   * v23.204 ③ — 내 저장 장소 삭제 실행 취소 큐(토요 컨설팅 Q4): 8초 지연 커밋·연속 N·pagehide 확정.
    * 실패하면 내 장소 목록을 다시 불러와 화면을 맞춘다.
    */
   const savedRankRef = useRef<Map<string, number>>(new Map());
@@ -464,7 +464,7 @@ export function MapPickerSheet({
   };
 
   const removeSavedPlace = (place: SavedPlace) => {
-    /* v23.203 ③ — 내 저장 장소 삭제도 8초 실행 취소(토요 컨설팅 Q4). */
+    /* v23.204 ③ — 내 저장 장소 삭제도 8초 실행 취소(토요 컨설팅 Q4). */
     const idx = savedPlaces.findIndex((row) => row.id === place.id);
     setSavedPlaces((prev) => prev.filter((row) => row.id !== place.id));
     savedRankRef.current.set(place.id, idx >= 0 ? idx : savedPlaces.length);

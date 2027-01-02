@@ -1,6 +1,6 @@
 /**
- * v23.203 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 70탄(v23.203).
- *   ① 마이 버전 0.8.203 (v23.203)
+ * v23.204 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 70탄(v23.204).
+ *   ① 마이 버전 0.8.204 (v23.204)
  *   ② 준비물 탭 회귀 — 진입 직후 live-hint 0 · scroll-mt 104px · 완료 줄 안 잘림 · 삭제 → 실행 취소 복귀
  *   ③ 타임라인 스크롤 뒤 준비물 탭 전환 → scrollY 0 · 진행 카드 온전 · 타임라인 live-hint 그대로(회귀)
  *   ④ 06a 백업 성공 — 헤더·배너·'지우기:' 줄을 덮던 상단 토스트 0 · 백업·복원 카드 직상단 인라인 알림 띠
@@ -379,7 +379,7 @@ try {
   record("⑥-0 360px 06a 펼침 알약 — 1~2줄 · 어느 줄도 '·' 로 끝나지 않는다 · 높이 ≥44 · 넘침 0(데모 1줄 / 라이브 2줄 문구)",
     Boolean(P360) && P360.lines.length >= 1 && P360.lines.length <= 2 && P360.h >= 44 && P360.lines.every((l) => !l.endsWith('·')) && P360.sw <= 360,
     JSON.stringify(P360).slice(0, 420));
-  /* v23.203 ① — 백업 알림 띠 측정 전 배너를 다시 접어 접힘 상태(배너·보관/지우기 요약 두 줄)로 되돌린다. */
+  /* v23.204 ① — 백업 알림 띠 측정 전 배너를 다시 접어 접힘 상태(배너·보관/지우기 요약 두 줄)로 되돌린다. */
   if (await tog.count()) { await tog.click().catch(() => undefined); await p360.waitForTimeout(500); }
   const dl360 = p360.waitForEvent('download', { timeout: 15000 }).catch(() => null);
   await p360.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
@@ -413,7 +413,7 @@ try {
   await p360.waitForTimeout(1000);
   const C360 = await checklistState(p360);
   await shot(p360, 'e10-checklist-fresh-360');
-  /* v23.203 ③ — 360px 실제 스크롤 증빙(scrollY > 0): 추천팩을 담아 목록을 늘린 뒤 120px 스크롤해 완료 줄 잘림 0 확인 */
+  /* v23.204 ③ — 360px 실제 스크롤 증빙(scrollY > 0): 추천팩을 담아 목록을 늘린 뒤 120px 스크롤해 완료 줄 잘림 0 확인 */
   const pack360 = p360.getByTestId('checklist-pack-overseas').first();
   const pack360stay = (await pack360.count()) ? pack360 : p360.getByTestId('checklist-pack-stay').first();
   if (await pack360stay.count()) { await pack360stay.scrollIntoViewIfNeeded().catch(() => undefined); await pack360stay.click().catch(() => undefined); await p360.waitForTimeout(1300); }
@@ -438,6 +438,6 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.203 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.204 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), version: LABEL, results }, null, 1));
 if (fail > 0) process.exitCode = 1;

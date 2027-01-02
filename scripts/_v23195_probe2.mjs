@@ -1,4 +1,4 @@
-/** v23.203 탐침 2 — 오사카 2박 3일 일정의 헤더 날짜 줄(360·390) · 정산 리포트 · 오프라인 팩(무료 체험) · AI 코스 결과. */
+/** v23.204 탐침 2 — 오사카 2박 3일 일정의 헤더 날짜 줄(360·390) · 정산 리포트 · 오프라인 팩(무료 체험) · AI 코스 결과. */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';
