@@ -16,7 +16,7 @@ export function isGuestRateLimitError(error: unknown): boolean {
 }
 
 /**
- * v23.202 ① — Google 연결(linkIdentity) 복귀 피드백.
+ * v23.203 ① — Google 연결(linkIdentity) 복귀 피드백.
  *
  * 게스트가 마이·05 시트에서 'Google로 로그인'(linkIdentity)을 누르면 페이지가 Google 동의 화면으로
  * 떠났다가 주소 `?error=…&error_description=…` 와 함께 돌아온다. 예전에는 App.tsx 가 그 파라미터를

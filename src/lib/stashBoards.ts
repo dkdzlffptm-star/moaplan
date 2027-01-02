@@ -1,20 +1,20 @@
 import type { StashBoard } from '../types';
 
 /**
- * v23.202 — 보관함(보드) 이름 비교용 정규화: 공백 정리 + 소문자.
+ * v23.203 — 보관함(보드) 이름 비교용 정규화: 공백 정리 + 소문자.
  * 같은 이름의 보드가 두 번 생기는 문제(백업 같은 파일 복원 등)를 막는 기준으로 쓴다.
  */
 export function normalizeBoardName(name: string | null | undefined): string {
   return (name ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
-/** v23.202 — 같은 보관함에 이미 있는 장소인지 비교할 때 쓰는 이름 키. */
+/** v23.203 — 같은 보관함에 이미 있는 장소인지 비교할 때 쓰는 이름 키. */
 export function stashNameKey(name: string | null | undefined): string {
   return normalizeBoardName(name);
 }
 
 /**
- * v23.202 ① — 백업 복원이 같은 이름의 보관함을 새로 하나 더 만들지 않도록,
+ * v23.203 ① — 백업 복원이 같은 이름의 보관함을 새로 하나 더 만들지 않도록,
  * 이미 내 목록에 있는 같은 이름 보관함을 찾는다(공유 여부가 같으면 그쪽을 우선).
  */
 export function findSameNameBoard(
@@ -34,7 +34,7 @@ export interface BoardGroup {
 }
 
 /**
- * v23.202 ② — 표시 목록 안전 가드: 같은 이름·같은 공유 여부의 보드가 중복으로 쌓인 경우
+ * v23.203 ② — 표시 목록 안전 가드: 같은 이름·같은 공유 여부의 보드가 중복으로 쌓인 경우
  * (예전 버전 복원·동시 생성 흔적 등) 알약은 하나만 그리고, 그 보드에 담긴 장소는 모두 보여 주도록
  * 원본 보드 id 묶음을 함께 돌려준다.
  */

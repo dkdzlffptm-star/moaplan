@@ -16,10 +16,13 @@ import { todayISO } from './date';
 import { sortItemsForBackup } from './backupRestore';
 import type { BackupData, BackupBoardBundle, BackupPlanBundle } from './backup';
 import { markBackupSaved } from './backupMemory';
+import { isStarterPlan } from './starter';
 import type { AppUser } from '../types';
 
 export interface BackupExportResult {
   plans: number;
+  /** v23.203 ② — 백업에 포함된 예시(시드) 일정 수 — 알림 문구에 '(예시 포함)'을 사실대로 붙이기 위해 센다. */
+  samples: number;
   items: number;
   boards: number;
   savedPlaces: number;
@@ -81,6 +84,7 @@ export async function exportBackupFile(user: Pick<AppUser, 'id' | 'name' | 'hand
   link.remove();
   URL.revokeObjectURL(url);
   const itemCount = planBundles.reduce((sum, bundle) => sum + bundle.items.length, 0);
+  const sampleCount = planBundles.filter((bundle) => isStarterPlan(bundle.plan)).length;
   markBackupSaved();
-  return { plans: planBundles.length, items: itemCount, boards: boardBundles.length, savedPlaces: savedPlaces.length, fileName };
+  return { plans: planBundles.length, samples: sampleCount, items: itemCount, boards: boardBundles.length, savedPlaces: savedPlaces.length, fileName };
 }

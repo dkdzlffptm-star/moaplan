@@ -1,12 +1,12 @@
 /**
- * v23.202 단위 검증 — 모아플랜 디자인·UI 개편 69탄(v23.202 · 무료·웹 · 목표 9.5).
+ * v23.203 단위 검증 — 모아플랜 디자인·UI 개편 69탄(v23.203 · 무료·웹 · 목표 9.5).
  *   ① 토스트 위치 규칙 — 'top' 알약에 topOffset 옵션(생략 시 LAYOUT.toastTopOffset 104 · 마이 백업 알약은
  *      LAYOUT.toastTopOffsetAboveBanner 8 로 화면 맨 위 → 접힌 경고 배너·'지우기:' 줄을 덮지 않는다) ·
  *      data-top-offset 노출 · wrap 알약 압축(py-1.5 · leading-[18px]).
  *   ② '숙소 비번' 복합어 줄바꿈 분리 해소 — glueToastWords 가 '숙소 비번' 공백을 nbsp 로 묶고,
  *      Toast wrap 알약은 glueToastWords(glueToastDots(message)) 순서로 적용한다.
  *   ③ SettingsScreen 백업 성공 토스트 옵션에 topOffset: LAYOUT.toastTopOffsetAboveBanner · 배지 유지.
- *   ④ 버전 0.8.202 (v23.202) · SW moaplan-v23.202 · 스크립트 등록 · 단위 20라운드 8차(1,900 · 0x20a8 · 1~7차 13,300 제외 → 누적 15,200) /
+ *   ④ 버전 0.8.203 (v23.203) · SW moaplan-v23.203 · 스크립트 등록 · 단위 20라운드 8차(1,900 · 0x20a8 · 1~7차 13,300 제외 → 누적 15,200) /
  *      A10 33라운드 2차(180 · 0x33a2 · 1차 180 제외 → 누적 360).
  *
  *   npm run verify:v23202:unit
@@ -76,25 +76,24 @@ await check('②-1 Toast.tsx wrap 알약 — glueToastWords(glueToastDots(messag
   return 'wrap = glueToastWords(glueToastDots(message)) · truncate 알약 원문';
 });
 
-await check('③ SettingsScreen — 백업 성공 토스트 topOffset LAYOUT.toastTopOffsetAboveBanner · 배지 me-last-backup · 문구 유지', () => {
+await check('③ SettingsScreen — v23.203 ① 계약 갱신: 백업 성공은 인라인 알림 띠(me-backup-notice) · 배지 me-last-backup · 배너/지우기 줄 유지', () => {
   const ss = read('src/components/SettingsScreen.tsx');
-  ok(ss.includes("import { LAYOUT } from '../lib/layout';"), 'LAYOUT import 없음');
-  ok(ss.includes("{ duration: 5200, placement: 'top', wrap: true, hint: false, topOffset: LAYOUT.toastTopOffsetAboveBanner },"), '백업 토스트 topOffset 옵션 없음');
-  ok((ss.match(/placement: 'top', wrap: true/g) ?? []).length === 1, '상단 wrap 토스트가 백업 성공 외에도 붙었다');
+  ok(ss.includes('data-testid="me-backup-notice"') && ss.includes('data-testid="me-backup-notice-close"'), '인라인 알림 띠/닫기 버튼 없음');
+  ok(!ss.includes("placement: 'top', wrap: true"), '옛 상단 wrap 토스트가 남아 있다');
   ok(ss.includes('보관함 ${result.boards}개를 백업했어요`') && ss.includes('숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요'), '백업 문구가 바뀌었다');
   ok(ss.includes('setLastBackupAt(readLastBackupAt());') && ss.includes('data-testid="me-last-backup"'), '배지 갱신/표시가 사라졌다');
   ok(ss.includes("data-testid=\"me-storage-note\"") && ss.includes("지우기: 브라우저 설정 › 사이트 데이터 삭제"), '지우기 요약 줄이 사라졌다');
   ok(ss.includes('data-testid="guest-save-warning"'), '접힌 경고 배너가 사라졌다');
-  return 'topOffset aboveBanner 8 · 5200ms · 배지·문구·배너·지우기 줄 유지 · 1곳만';
+  return '인라인 띠(me-backup-notice) · 배지·문구·배너·지우기 줄 유지 · top wrap 토스트 0';
 });
 
-await check('④ 버전 0.8.202 (v23.202) · SW moaplan-v23.202 · 스크립트 등록 · 20r8 1,900(0x20a8 · 누적 15,200) / 33r2 180(0x33a2 · 누적 360)', () => {
-  ok(APP_VERSION === '0.8.202' && BUILD_TAG === 'v23.202' && APP_VERSION_LABEL === '0.8.202 (v23.202)' && SW_CACHE_VERSION === 'moaplan-v23.202', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+await check('④ 버전 0.8.203 (v23.203) · SW moaplan-v23.203 · 스크립트 등록 · 20r8 1,900(0x20a8 · 누적 15,200) / 33r2 180(0x33a2 · 누적 360)', () => {
+  ok(APP_VERSION === '0.8.203' && BUILD_TAG === 'v23.203' && APP_VERSION_LABEL === '0.8.203 (v23.203)' && SW_CACHE_VERSION === 'moaplan-v23.203', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.202', 'package.json 버전');
+  ok(pkg.version === '0.8.203', 'package.json 버전');
   ok(pkg.scripts['verify:v23202:unit'] && pkg.scripts['verify:v23202'] && pkg.scripts['v23202-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("const VERSION = 'moaplan-v23.202'"), 'SW 캐시 버전');
+  ok(sw.includes("const VERSION = 'moaplan-v23.203'"), 'SW 캐시 버전');
   const r20 = JSON.parse(read('qa-results/round20b8-ids.json'));
   ok(r20.size === 1900 && r20.round === 20 && r20.batch_no === 8 && r20.seed === 0x20a8 && new Set(r20.ids).size === 1900, `round20b8 표본 이상 ${r20.size}/${r20.round}/${r20.seed}`);
   const prev = new Set([
@@ -117,9 +116,9 @@ await check('④ 버전 0.8.202 (v23.202) · SW moaplan-v23.202 · 스크립트 
   const all10 = readFileSync('qa-matrix/axes/A10-live-server.jsonl', 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   ok(r33.ids.every((id: string) => all10.some((c: { id: string }) => c.id === id)), 'a10-r33b2 에 풀 밖 id 가 있다');
   ok(r33.halves?.chunk1 === 91 && r33.halves?.chunk2 === 89, '33r2 청크 91+89 아님');
-  return '0.8.202 (v23.202) · round20b8 1,900(0x20a8 · 누적 15,200) · a10-r33b2 180(0x33a2 · 91+89 · 누적 360)';
+  return '0.8.203 (v23.203) · round20b8 1,900(0x20a8 · 누적 15,200) · a10-r33b2 180(0x33a2 · 91+89 · 누적 360)';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.202 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.203 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

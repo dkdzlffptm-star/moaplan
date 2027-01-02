@@ -33,7 +33,7 @@ for (const [name, nums, cols] of [
   ['S3-cuts-9-12.jpg', [9, 10, 11, 12], 2],
   ['S45-cuts-13-20.jpg', [13, 14, 15, 16, 17, 18, 19, 20], 4],
 ]) await sheet(name, byNum(nums), cols);
-/* v23.202 69탄 변경 증빙 — 고해상도 2×2 시트 3장(칸당 390/360px 원본 크기 = 글씨 선명) */
+/* v23.203 69탄 변경 증빙 — 고해상도 2×2 시트 3장(칸당 390/360px 원본 크기 = 글씨 선명) */
 const evFile = (id, ext = 'jpg') => `${id}.${ext}`;
 await sheet('E_new-2x2.jpg', [
   { file: evFile('ev1-me-backup-top-toast-live-390'), w: 390 },

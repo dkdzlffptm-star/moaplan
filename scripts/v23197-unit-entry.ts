@@ -1,5 +1,5 @@
 /**
- * v23.202 단위 검증 — 모아플랜 디자인·UI 개편 64탄(토요 컨설팅 Q5·Q4 + D-20/D-21 원인 규명 · 무료·웹 · 목표 9.5).
+ * v23.203 단위 검증 — 모아플랜 디자인·UI 개편 64탄(토요 컨설팅 Q5·Q4 + D-20/D-21 원인 규명 · 무료·웹 · 목표 9.5).
  *   ① D-20 vs D-21 불일치 — 원인: 서버 RPC seed_starter_plans 의 current_date(UTC) vs 앱 dday(기기 로컬 오늘).
  *      starterDates: upcomingSaturdayISO · intendedStarterDates · starterDateCorrection(±1일 보정 · 2일 이상 무시) ·
  *      HomeScreen 이 시드 직후 보정한다 · SQL 초안에 v_today(KST·p_today) 반영.
@@ -8,7 +8,7 @@
  *      같은 지문이면 restore-preview-duplicate 노란 줄 · 복원 성공 시 지문 기록 · 옛 restore-other-backup 모달 제거.
  *   ③ Q4 삭제 실행 취소 통일 — optimisticDelete 큐(8초 지연 · undo · 연속 N · flush(pagehide) · 실패 onError) ·
  *      StashScreen 단건/선택 삭제 · ChecklistTab 준비물 · MapPickerSheet 내 저장 장소.
- *   ④ 버전 0.8.202 (v23.202) · SW moaplan-v23.202 · 스크립트 등록 · 단위 20라운드 3차(1,900 · 0x20a3) / A10 32라운드 3차(180 · 0x32a3).
+ *   ④ 버전 0.8.203 (v23.203) · SW moaplan-v23.203 · 스크립트 등록 · 단위 20라운드 3차(1,900 · 0x20a3) / A10 32라운드 3차(180 · 0x32a3).
  *
  *   npm run verify:v23197:unit
  */
@@ -117,7 +117,7 @@ await check('① D-20 vs D-21 — starterDates 계산(다음 토요일 · +21일
     ok(ss.includes('data-testid="restore-preview-other"'), 'restore-preview-other 없음');
     ok(/님이 만든 백업이에요 — 내 계정에 새 일정으로 추가돼요\(기존 일정은 그대로\)/.test(ss), '다른 계정 노란 줄 문구가 없다');
     ok(/이 파일로 이미 \$\{formatRestoreDay\(restorePreview\.duplicateAt\)\}에 복원했어요 — 다시 복원하면 일정이 한 벌 더 생겨요/.test(ss), '중복 복원 경고 문구가 없다');
-    /* v23.202 ① — 중복 파일(duplicateAt)도 [그래도 복원]으로 통일했다. */
+    /* v23.203 ① — 중복 파일(duplicateAt)도 [그래도 복원]으로 통일했다. */
     ok(ss.includes("restorePreview.other || restorePreview.duplicateAt ? tr('그래도 복원', 'Restore anyway')"), "'그래도 복원' 라벨 통일이 없다");
     ok(!ss.includes('data-testid="restore-other-backup"'), '옛 restore-other-backup 모달이 남았다');
     ok(/backupFileFingerprint\(rawText\)/.test(ss) && /applyRestore\(pending\.entries, pending\.data, pending\.fingerprint\)/.test(ss), '지문 계산·전달이 없다');
@@ -197,13 +197,13 @@ await check('③ Q4 화면 부착 — 보관함 단건/선택 삭제 · 준비�
 });
 
 /* ④ */
-await check('④ 버전 0.8.202 (v23.202) · SW moaplan-v23.202 · 스크립트 등록 · 새 라운드 표본', () => {
-  ok(APP_VERSION === '0.8.202' && BUILD_TAG === 'v23.202' && APP_VERSION_LABEL === '0.8.202 (v23.202)' && SW_CACHE_VERSION === 'moaplan-v23.202', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+await check('④ 버전 0.8.203 (v23.203) · SW moaplan-v23.203 · 스크립트 등록 · 새 라운드 표본', () => {
+  ok(APP_VERSION === '0.8.203' && BUILD_TAG === 'v23.203' && APP_VERSION_LABEL === '0.8.203 (v23.203)' && SW_CACHE_VERSION === 'moaplan-v23.203', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.202', 'package.json 버전');
+  ok(pkg.version === '0.8.203', 'package.json 버전');
   ok(pkg.scripts['verify:v23197:unit'] && pkg.scripts['verify:v23197'] && pkg.scripts['v23197-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("const VERSION = 'moaplan-v23.202'"), 'SW 캐시 버전');
+  ok(sw.includes("const VERSION = 'moaplan-v23.203'"), 'SW 캐시 버전');
   const r20 = JSON.parse(read('qa-results/round20b3-ids.json'));
   ok(r20.size === 1900 && r20.round === 20 && r20.seed === 0x20a3 && new Set(r20.ids).size === 1900, `round20b3 표본 이상 ${r20.size}/${r20.round}/${r20.seed}`);
   const prev1 = new Set(JSON.parse(read('qa-results/round20b1-ids.json')).ids);
@@ -214,11 +214,11 @@ await check('④ 버전 0.8.202 (v23.202) · SW moaplan-v23.202 · 스크립트 
   const p32a = new Set(JSON.parse(read('qa-results/a10-r32b1-ids.json')).ids);
   const p32b = new Set(JSON.parse(read('qa-results/a10-r32b2-ids.json')).ids);
   ok(r32.ids.every((id: string) => !p32a.has(id) && !p32b.has(id)), 'a10-r32b3 가 1·2차 표본과 겹친다');
-  return '0.8.202 (v23.202) · SW moaplan-v23.202 · round20b3 1,900(0x20a3) · a10-r32b3 180(0x32a3)';
+  return '0.8.203 (v23.203) · SW moaplan-v23.203 · round20b3 1,900(0x20a3) · a10-r32b3 180(0x32a3)';
 });
 
 };
 await runChecks();
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.202 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.203 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

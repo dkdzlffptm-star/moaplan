@@ -1,6 +1,6 @@
 /**
- * v23.202 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 69탄(v23.202).
- *   ① 마이 버전 0.8.202 (v23.202)
+ * v23.203 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 69탄(v23.203).
+ *   ① 마이 버전 0.8.203 (v23.203)
  *   ② 준비물 탭 회귀 — 진입 직후 live-hint 0 · scroll-mt 104px · 완료 줄 안 잘림 · 삭제 → 실행 취소 복귀
  *   ③ 타임라인 스크롤 뒤 준비물 탭 전환 → scrollY 0 · 진행 카드 온전 · 타임라인 live-hint 그대로(회귀)
  *   ④ 06a 백업 성공 — 상단 wrap 알약이 화면 맨 위(top 8 · topOffset 8)에서 2줄(390)/3줄(360) ·
@@ -137,7 +137,7 @@ const backupState = (p) => p.evaluate(() => {
   const cr = card ? card.getBoundingClientRect() : null;
   const nr = nav ? nav.getBoundingClientRect() : null;
   const br = badge ? badge.getBoundingClientRect() : null;
-  /* v23.202 ① — 접힌 경고 배너 · 제목 줄 · '보관/지우기' 요약 두 줄과의 겹침 실측 */
+  /* v23.203 ① — 접힌 경고 배너 · 제목 줄 · '보관/지우기' 요약 두 줄과의 겹침 실측 */
   const banner = document.querySelector('[data-testid="guest-save-warning"]');
   const bannerToggle = document.querySelector('[data-testid="guest-warning-toggle"]');
   const note = document.querySelector('[data-testid="me-storage-note"]');
@@ -342,7 +342,7 @@ try {
   record("⑥-0 360px 06a 펼침 알약 — 1~2줄 · 어느 줄도 '·' 로 끝나지 않는다 · 높이 ≥44 · 넘침 0(데모 1줄 / 라이브 2줄 문구)",
     Boolean(P360) && P360.lines.length >= 1 && P360.lines.length <= 2 && P360.h >= 44 && P360.lines.every((l) => !l.endsWith('·')) && P360.sw <= 360,
     JSON.stringify(P360).slice(0, 420));
-  /* v23.202 ① — 백업 토스트 측정 전 배너를 다시 접어 접힘 상태(배너·보관/지우기 요약 두 줄)로 되돌린다. */
+  /* v23.203 ① — 백업 토스트 측정 전 배너를 다시 접어 접힘 상태(배너·보관/지우기 요약 두 줄)로 되돌린다. */
   if (await tog.count()) { await tog.click().catch(() => undefined); await p360.waitForTimeout(500); }
   const dl360 = p360.waitForEvent('download', { timeout: 15000 }).catch(() => null);
   await p360.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
@@ -389,6 +389,6 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.202 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.203 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), version: LABEL, results }, null, 1));
 if (fail > 0) process.exitCode = 1;

@@ -1,5 +1,5 @@
 /**
- * v23.202 단위 검증 — 모아플랜 디자인·UI 개편 55탄(무료·웹 · 목표 9.5).
+ * v23.203 단위 검증 — 모아플랜 디자인·UI 개편 55탄(무료·웹 · 목표 9.5).
  *   ① 일괄 저장 자동 지역·좌표 보완 — pickBatchMatch(이름 매칭·힌트 가까운 순) · batchNameTokens ·
  *      regionForBatchPlace(한글 주소→기존 · 영문 주소 도시 · 좌표 가까운 도시) · nearestDestinationCity.
  *   ② StashAddSheet 저장 경로 — resolveBatchPlace 사용 · 붙여넣은 이름 유지 · 히트 지역·좌표·카테고리 저장 ·
@@ -7,7 +7,7 @@
  *   ③ 공동보관함 자잘한 정리 — 멤버 '게스트, 나' 중복 제거(cleanMemberNames · createBoard members: []) ·
  *      '{who}님이 담음' · 빈 화면 주 버튼 1개(상단 장소 담기 secondary) · 검색 placeholder 짧게.
  *   ④ 공유 랜딩 Google 버튼 문구 — '베타 테스터 전용' 제거 → 'Google로 계속하기'.
- *   ⑤ 버전 0.8.202 (v23.202) · SW moaplan-v23.202 · 검사 등록.
+ *   ⑤ 버전 0.8.203 (v23.203) · SW moaplan-v23.203 · 검사 등록.
  *
  *   npm run verify:v23188:unit
  */
@@ -73,7 +73,7 @@ check('① 일괄 저장 이름 매칭 — pickBatchMatch(정확·부분·흔한
   ok(pickBatchMatch('없는곳', rows, null) === null, '안 맞는 이름이 선택됐다');
   const noCoords = pickBatchMatch('도톤보리', [{ name: '도톤보리', address: '서울' }], null);
   ok(noCoords === null, '좌표 없는 행은 고르면 안 된다');
-  /* v23.202 보정 — 번역을 기다리지 않는 영문 지명 일치('도톤보리 & 글리코상' → Dotonbori) */
+  /* v23.203 보정 — 번역을 기다리지 않는 영문 지명 일치('도톤보리 & 글리코상' → Dotonbori) */
   const latinMacron = pickBatchLatinMatch('도톤보리 & 글리코상', [{ name: 'Dōtonbori', address: 'Chuo, Osaka', lat: 34.6686, lng: 135.4989 }], null);
   ok(latinMacron?.name === 'Dōtonbori', `장음 기호 영문 일치 ${latinMacron?.name}`);
   const latin = pickBatchLatinMatch('도톤보리 & 글리코상', rows, null);
@@ -113,7 +113,7 @@ check("③ StashAddSheet 저장 경로 — resolveBatchPlace 로 지역·좌표 
   ok(sa.includes("import { resolveBatchPlace, type ResolvedBatchPlace } from '../../lib/batchPlaceResolve';"), 'resolveBatchPlace import 없음');
   ok(/await resolveBatchPlace\(nameItems\[idx\]\.name, hint \?\? null/.test(sa), '이름 줄이 resolveBatchPlace 를 쓰지 않는다');
   ok(sa.includes('const resolved = new Array<ResolvedBatchPlace | null>(nameItems.length).fill(null);'), '이름 줄 자동 보완 배열이 없다');
-  ok(sa.includes('const deadline = Date.now() + 34000;') && sa.includes('Math.min(4, nameItems.length)'), '배치 자동 보완 예산·동시 실행이 없다(v23.202: 34초·동시4)');
+  ok(sa.includes('const deadline = Date.now() + 34000;') && sa.includes('Math.min(4, nameItems.length)'), '배치 자동 보완 예산·동시 실행이 없다(v23.203: 34초·동시4)');
   ok(sa.includes('name: item.name,') && sa.includes('region: hit.region || hint?.label || \'기타\','), '히트 저장이 원래 이름·지역을 유지하지 않는다');
   ok(sa.includes('lat: hit.lat,') && sa.includes('lng: hit.lng,'), '히트 좌표 저장 없음');
   ok(sa.includes('missed += 1;') && sa.includes('region: hint?.label || \'기타\',') && sa.includes('lat: null,'), "못 찾은 줄의 '기타'·핀 없음 저장이 없다");
@@ -147,14 +147,14 @@ check("④ 공동보관함 자잘한 정리 — 멤버 중복 제거 · '담음'
 });
 
 /* ⑤ */
-check('⑤ 버전·SW 표기 일치 · 0.8.202 (v23.202) · 검사 3종 등록', () => {
+check('⑤ 버전·SW 표기 일치 · 0.8.203 (v23.203) · 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.202' && pkg.version === '0.8.202', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.203' && pkg.version === '0.8.203', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23188:unit'] === 'string', 'verify:v23188:unit 미등록');
   ok(typeof scripts['verify:v23188'] === 'string', 'verify:v23188 미등록');
@@ -165,5 +165,5 @@ check('⑤ 버전·SW 표기 일치 · 0.8.202 (v23.202) · 검사 3종 등록',
 
 console.log('');
 const passed = results.filter((r) => r.ok).length;
-console.log(`==== v23.202 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
+console.log(`==== v23.203 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
 if (passed !== results.length) process.exit(1);
