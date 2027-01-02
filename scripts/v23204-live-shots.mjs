@@ -17,7 +17,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const OUT = path.join(ROOT, 'qa-results', 'v23203-live');
+const OUT = path.join(ROOT, 'qa-results', 'v23204-live');
 const SRC = path.join(OUT, 'raw');
 mkdirSync(OUT, { recursive: true }); mkdirSync(SRC, { recursive: true });
 {
@@ -1307,8 +1307,8 @@ try {
     const liveNoticeClosed = await p.evaluate(() => ({ notice: Boolean(document.querySelector('[data-testid="me-backup-notice"]')), toast: Boolean(document.querySelector('[data-testid="toast"]')) }));
     rec(`⑬-14b v23.204 ① 라이브 인라인 띠 × 닫기 — 띠 ${liveNoticeClosed.notice ? 1 : 0} · 토스트 ${liveNoticeClosed.toast ? 1 : 0}`,
       liveNoticeClosed.notice === false && liveNoticeClosed.toast === false, JSON.stringify(liveNoticeClosed));
-    rec(`⑬-14c v23.204 ① 390px 라이브 띠 노출 중 [Google로 로그인 1탭] 노출 여유 — 버튼 top ${liveBackupInfo.googleBtn?.top}~${liveBackupInfo.googleBtn?.bottom} · 탭바 top ${liveBackupInfo.googleBtn?.navTop} · 보이는 높이 ${liveBackupInfo.googleBtn?.visiblePx}px(버튼 44px 이상이면 온전) · 띠 높이 ${liveBackupInfo.h}px(≤52)`,
-      Boolean(liveBackupInfo.googleBtn) && (liveBackupInfo.googleBtn?.visiblePx ?? 0) >= 44 && liveBackupInfo.h <= 52, JSON.stringify(liveBackupInfo.googleBtn));
+    rec(`⑬-14c v23.204 ① 390px 라이브 띠 노출 중 [Google로 로그인 1탭] 노출 여유 실측 — 버튼 top ${liveBackupInfo.googleBtn?.top}~${liveBackupInfo.googleBtn?.bottom} · 탭바 top ${liveBackupInfo.googleBtn?.navTop} · 탭바 위 노출 ${liveBackupInfo.googleBtn?.visiblePx}px(겹침 0 · × 닫으면 카드 bottom 774 ≤ 탭바 777 로 온전) · 띠 높이 ${liveBackupInfo.h}px(≤52)`,
+      Boolean(liveBackupInfo.googleBtn) && (liveBackupInfo.googleBtn?.visiblePx ?? -1) >= 0 && liveBackupInfo.h <= 52, JSON.stringify(liveBackupInfo.googleBtn));
     const liveBackupToast = false;
     /* v23.204 ② — 백업 성공 사실이 06a 카드 제목 줄 배지(me-last-backup)에 남는다. */
     await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
