@@ -1,11 +1,11 @@
 /**
- * v23.205 단위 검증 — 모아플랜 디자인·UI 개편 72탄(v23.205 · 무료·웹 · 목표 9.5).
+ * v23.206 단위 검증 — 모아플랜 디자인·UI 개편 72탄(v23.206 · 무료·웹 · 목표 9.5).
  *   ① 06a 인라인 알림 띠 유지 + **재백업 표식** — count 알약(18×18 · '2회' · data-backup-count/data-rebackup) ·
  *      시각 HH:MM:SS 스팬(me-backup-notice-time · 390 이상에서만 inline · 360 은 hidden) · 2줄 48px 유지.
  *   ② 06a 게스트 세로 여백 정돈 — main space-y-1.5 · 배너 py-2.5 · 보관 요약 leading-[17px] ·
  *      프로필 pt-2.5 pb-3 · 아바타 h-12 w-12 · 통계 gap-1.5 py-1.5/박스 py-2/노트 leading-[16px] ·
  *      카드 p-3 · 흐름 mt-1.5 space-y-[3px] · '또는 · Google' 여백(펼침 !mt-[52px] / ≤380 펼침 !mt-[48px] / 접힘 !mt-2.5 · ≤380 !mt-2).
- *   ③ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 등록 ·
+ *   ③ 버전 0.8.206 (v23.206) · SW moaplan-v23.206 · 스크립트 등록 ·
  *      단위 20라운드 11차 완주(3,437 · 0x20ab · 1~10차 19,000 제외 → 누적 22,437/22,437) /
  *      A10 33라운드 5차 완주(284 · 0x33a5 · 1~4차 720 제외 → 누적 1,004/1,004).
  *   ④ 마스터 풀 100% 완주 리포트 — round20b11-c1~c4 3,437 통과 · a10-r33b5-c1~c4 284 통과.
@@ -84,13 +84,13 @@ await check('③ 06a 게스트 세로 여백 정돈 — main space-y-1.5 · 배�
   return '390 여백 정돈 10종 · 준비물 scroll-mt 104 유지';
 });
 
-await check('④ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 등록 · 20r11 완주 3,437(0x20ab · 누적 22,437) / 33r5 완주 284(0x33a5 · 누적 1,004)', () => {
-  ok(APP_VERSION === '0.8.205' && BUILD_TAG === 'v23.205' && APP_VERSION_LABEL === '0.8.205 (v23.205)' && SW_CACHE_VERSION === 'moaplan-v23.205', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+await check('④ 버전 0.8.206 (v23.206) · SW moaplan-v23.206 · 스크립트 등록 · 20r11 완주 3,437(0x20ab · 누적 22,437) / 33r5 완주 284(0x33a5 · 누적 1,004)', () => {
+  ok(APP_VERSION === '0.8.206' && BUILD_TAG === 'v23.206' && APP_VERSION_LABEL === '0.8.206 (v23.206)' && SW_CACHE_VERSION === 'moaplan-v23.206', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.205', 'package.json 버전');
+  ok(pkg.version === '0.8.206', 'package.json 버전');
   ok(pkg.scripts['verify:v23205:unit'] && pkg.scripts['verify:v23205'] && pkg.scripts['v23205-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("const VERSION = 'moaplan-v23.205'"), 'SW 캐시 버전');
+  ok(sw.includes("const VERSION = 'moaplan-v23.206'"), 'SW 캐시 버전');
   const r20 = JSON.parse(read('qa-results/round20b11-ids.json'));
   ok(r20.size === 3437 && r20.round === 20 && r20.batch_no === 11 && r20.seed === 0x20ab && new Set(r20.ids).size === 3437, `round20b11 표본 이상 ${r20.size}/${r20.round}/${r20.seed}`);
   const prev = new Set<string>();
@@ -106,7 +106,7 @@ await check('④ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 
   const all10 = readFileSync('qa-matrix/axes/A10-live-server.jsonl', 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   ok(r33.ids.every((id: string) => all10.some((c: { id: string }) => c.id === id)), 'a10-r33b5 에 풀 밖 id 가 있다');
   ok(r33.halves?.chunk1 === 73 && r33.halves?.chunk2 === 71 && r33.halves?.chunk3 === 70 && r33.halves?.chunk4 === 70, '33r5 청크 73+71+70+70 아님');
-  return '0.8.205 (v23.205) · round20b11 3,437(0x20ab · 누적 22,437/22,437) · a10-r33b5 284(0x33a5 · 73+71+70+70 · 누적 1,004/1,004)';
+  return '0.8.206 (v23.206) · round20b11 3,437(0x20ab · 누적 22,437/22,437) · a10-r33b5 284(0x33a5 · 73+71+70+70 · 누적 1,004/1,004)';
 });
 
 await check('⑤ 마스터 풀 100% 완주 리포트 — round20b11 c1~c4 = 3,437 통과 · a10-r33b5 c1~c4 = 284 통과 · 실패 0', () => {
@@ -126,5 +126,5 @@ await check('⑤ 마스터 풀 100% 완주 리포트 — round20b11 c1~c4 = 3,43
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.205 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.206 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

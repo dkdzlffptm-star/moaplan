@@ -48,7 +48,7 @@ check('① 06a 마이 백업·복원 카드 1→2→3 동선 — 게스트 세�
   ok(/data-testid="me-backup-login"[\s\S]{0,120}?data-step="2"|data-step="2"[\s\S]{0,500}?data-testid="me-backup-login"/.test(card), '2단계 Google 버튼에 data-step=2 가 없다');
   ok(/data-testid="me-restore-file"[\s\S]{0,120}?data-step="3"|data-step="3"[\s\S]{0,500}?data-testid="me-restore-file"/.test(card), '3단계 복원 버튼에 data-step=3 이 없다');
   ok(/data-testid="me-backup-export"[\s\S]{0,900}?aria-hidden="true"\s*>\s*1\s*<\/span>/.test(card), '저장 버튼 번호 배지 1 이 없다');
-  /* v23.205 ② — Google 은 1→2→3 백업 순서 밖의 1탭 길: 번호 배지 '2' 대신 '1탭' 알약. */
+  /* v23.206 ② — Google 은 1→2→3 백업 순서 밖의 1탭 길: 번호 배지 '2' 대신 '1탭' 알약. */
   ok(/data-testid="me-backup-login"[\s\S]{0,700}?data-testid="me-backup-google-1tap"[\s\S]{0,200}?1탭[\s\S]{0,80}?<\/span>/.test(card), 'Google 버튼 1탭 알약이 없다');
   ok(/data-testid="me-restore-file"[\s\S]{0,900}?aria-hidden="true"\s*>\s*3\s*<\/span>/.test(card), '복원 버튼 번호 배지 3 이 없다');
   ok(/<GoogleGIcon size=\{15\} \/>/.test(card), '2단계 Google 버튼에 GoogleGIcon 이 없다');

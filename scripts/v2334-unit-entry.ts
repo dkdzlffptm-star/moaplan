@@ -98,7 +98,7 @@ function main() {
     setLang('ko');
     ok(HANGUL.test(koFail) && HANGUL.test(koRate), 'KO 문구 없음');
     ok(!HANGUL.test(enFail) && !HANGUL.test(enRate), 'EN 에 한글');
-    /* v23.205 ② — 배너 본문은 경고 한 문장만 남기고, 카카오 새 계정 안내는 카드의 구분선 한 줄이 맡는다. */
+    /* v23.206 ② — 배너 본문은 경고 한 문장만 남기고, 카카오 새 계정 안내는 카드의 구분선 한 줄이 맡는다. */
     const ssG = read('src/components/SettingsScreen.tsx');
     ok(ssG.includes("{tr('또는 · Google은 지금 일정 그대로', 'or · Google keeps the plans as they are')}") && ssG.includes("{tr('또는 · 카카오는 새 계정이에요', 'or · Kakao starts a new account')}"), `KO 게스트 안내(카드): ${koGuest}`);
     ok(HANGUL.test(koGuest) && !HANGUL.test(enGuest), `KO/EN 배너 본문: ${koGuest} / ${enGuest}`);

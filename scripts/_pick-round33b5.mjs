@@ -55,7 +55,7 @@ if (ids.length !== SIZE || new Set(ids).size !== SIZE) throw new Error(`표본 �
 
 const meta = {
   size: ids.length,
-  batch: 'v23.205-a10-r33b5',
+  batch: 'v23.206-a10-r33b5',
   at: new Date().toISOString(),
   pool_total: ALL.length,
   round: 33,

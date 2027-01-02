@@ -1,4 +1,4 @@
-/** v23.205 빠른 실측 프로브 — 데모 빌드에서 인라인 알림 띠 높이·줄·넘침 + 준비물 360 스크롤 여유. */
+/** v23.206 빠른 실측 프로브 — 데모 빌드에서 인라인 알림 띠 높이·줄·넘침 + 준비물 360 스크롤 여유. */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

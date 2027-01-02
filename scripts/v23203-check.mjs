@@ -1,6 +1,6 @@
 /**
- * v23.205 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 70탄(v23.205).
- *   ① 마이 버전 0.8.205 (v23.205)
+ * v23.206 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 70탄(v23.206).
+ *   ① 마이 버전 0.8.206 (v23.206)
  *   ② 준비물 탭 회귀 — 진입 직후 live-hint 0 · scroll-mt 104px · 완료 줄 안 잘림 · 삭제 → 실행 취소 복귀
  *   ③ 타임라인 스크롤 뒤 준비물 탭 전환 → scrollY 0 · 진행 카드 온전 · 타임라인 live-hint 그대로(회귀)
  *   ④ 06a 백업 성공 — 헤더·배너·'지우기:' 줄을 덮던 상단 토스트 0 · 백업·복원 카드 직상단 인라인 알림 띠
@@ -253,13 +253,13 @@ try {
   await p.waitForTimeout(320);
   const B = await backupState(p);
   await shot(p, 'e1-me-backup-inline-notice-390');
-  record('⑤-0 390 백업 성공 — 상단 토스트 0 · 백업 카드 직상단 인라인 알림 띠(role=status · inline · rounded 16px · × 닫기) · 3줄(행두 \'·\' 0 · \'숙소 비번\' 한 줄) · \'(예시 포함)\' 문구 · 숙소 비번 nbsp · 수+단위 nbsp',
+  record('⑤-0 390 백업 성공 — 상단 토스트 0 · 백업 카드 직상단 인라인 알림 띠(role=status · inline · rounded 16px · × 닫기) · 2줄(행두 \'·\' 0 · \'숙소 비번\' 한 줄 · 시각 HH:MM:SS) · \'(예시 포함)\' 문구 · 숙소 비번 nbsp · 수+단위 nbsp',
     Boolean(B.notice) && B.toast === null && B.notice.placement === 'inline' && B.notice.role === 'status' && B.notice.close === true && B.notice.fixedOrAbs === false &&
-      B.spanInfo?.radius === '16px' && B.lines.length === 3 && B.lines.every((l) => !l.text.startsWith('·')) &&
+      B.spanInfo?.radius === '16px' && B.lines.length === 2 && B.lines.every((l) => !l.text.startsWith('·')) && B.lines[1].text.startsWith('숙소 비번·예약번호') &&
       !B.lines.some((l, i) => l.text.endsWith('숙소') || (i > 0 && l.text.startsWith('비번'))) &&
       B.spanInfo?.nbspBeforeDot === true && B.spanInfo?.rawSpaceBeforeDot === false && B.nbspWord === true &&
-      /일정\u00A0\d+개\(예시 포함\)/.test(B.spanInfo?.raw ?? '') && B.spanInfo?.raw.includes('보관함\u00A03개를') &&
-      /일정 3개\(예시 포함\) · 장소 29곳 · 보관함 3개를 백업했어요 · 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요/.test(B.notice.text),
+      /일정\u00A0\d+개\(예시 포함\)/.test(B.spanInfo?.raw ?? '') && B.spanInfo?.raw.includes('보관함\u00A03개') &&
+      /^일정 3개\(예시 포함\) · 장소 29곳 · 보관함 3개 백업됨 숙소 비번·예약번호 포함 — 남에게 보내지 마세요 · \d\d:\d\d:\d\d$/.test(B.notice.text),
     JSON.stringify({ notice: B.notice, lines: B.lines.map((l) => l.text), radius: B.spanInfo?.radius, raw: B.spanInfo?.raw }).slice(0, 620));
   record('⑤-1 390 인라인 알림 띠 — 헤더(0~59) 안 겹침 · 배너/제목 줄/\'보관/지우기\' 요약/프로필/06a 카드/버튼 겹침 0 · 카드 직상단(띠 bottom ≤ 카드 top) · 배지 최근 백업 방금 전 한 줄 · 넘침 0',
     Boolean(B.notice && B.card && B.banner && B.bannerToggle && B.note && B.profile && B.header) &&
@@ -379,7 +379,7 @@ try {
   record("⑥-0 360px 06a 펼침 알약 — 1~2줄 · 어느 줄도 '·' 로 끝나지 않는다 · 높이 ≥44 · 넘침 0(데모 1줄 / 라이브 2줄 문구)",
     Boolean(P360) && P360.lines.length >= 1 && P360.lines.length <= 2 && P360.h >= 44 && P360.lines.every((l) => !l.endsWith('·')) && P360.sw <= 360,
     JSON.stringify(P360).slice(0, 420));
-  /* v23.205 ① — 백업 알림 띠 측정 전 배너를 다시 접어 접힘 상태(배너·보관/지우기 요약 두 줄)로 되돌린다. */
+  /* v23.206 ① — 백업 알림 띠 측정 전 배너를 다시 접어 접힘 상태(배너·보관/지우기 요약 두 줄)로 되돌린다. */
   if (await tog.count()) { await tog.click().catch(() => undefined); await p360.waitForTimeout(500); }
   const dl360 = p360.waitForEvent('download', { timeout: 15000 }).catch(() => null);
   await p360.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
@@ -389,12 +389,12 @@ try {
   await p360.waitForTimeout(320);
   const B360 = await backupState(p360);
   await shot(p360, 'e9-me-backup-inline-notice-360');
-  record('⑤-5 360px 백업 성공 — 상단 토스트 0 · 인라인 알림 띠 3줄(행두 \'·\' 0 · \'숙소 비번\' 한 줄 · \'보관함 / 3개\' 분리 0) · \'(예시 포함)\' · 헤더/배너/제목 줄/요약/프로필/카드/버튼 겹침 0 · 카드 직상단 · 배지 한 줄 · 넘침 0',
+  record('⑤-5 360px 백업 성공 — 상단 토스트 0 · 인라인 알림 띠 2줄(행두 \'·\' 0 · \'숙소 비번\' 한 줄 · \'보관함 / 3개\' 분리 0 · 시각 숨김) · \'(예시 포함)\' · 헤더/배너/제목 줄/요약/프로필/카드/버튼 겹침 0 · 카드 직상단 · 배지 한 줄 · 넘침 0',
     Boolean(B360.notice && B360.card && B360.banner && B360.bannerToggle && B360.note && B360.profile && B360.header) && B360.toast === null &&
       B360.notice.placement === 'inline' && B360.notice.close === true && B360.notice.top >= B360.header.bottom && B360.noticeVsHeader === 0 &&
-      B360.lines.length === 3 && B360.lines.every((l) => !l.text.startsWith('·')) &&
-      !B360.lines.some((l, i) => l.text.endsWith('숙소') || (i > 0 && l.text.startsWith('비번')) || l.text.endsWith('보관함') || (i > 0 && l.text.startsWith('3개를'))) &&
-      /일정\u00A0\d+개\(예시 포함\)/.test(B360.spanInfo?.raw ?? '') && B360.spanInfo?.raw.includes('보관함\u00A03개를') && B360.nbspWord === true &&
+      B360.lines.length === 2 && B360.lines.every((l) => !l.text.startsWith('·')) && B360.lines[1].text.startsWith('숙소 비번·예약번호') &&
+      !B360.lines.some((l, i) => l.text.endsWith('숙소') || (i > 0 && l.text.startsWith('비번')) || l.text.endsWith('보관함') || (i > 0 && l.text.startsWith('3개'))) &&
+      /일정\u00A0\d+개\(예시 포함\)/.test(B360.spanInfo?.raw ?? '') && B360.spanInfo?.raw.includes('보관함\u00A03개') && B360.nbspWord === true &&
       B360.noticeVsBanner === 0 && B360.noticeVsBannerToggle === 0 && B360.noticeVsNote === 0 && B360.noticeVsProfile === 0 && B360.noticeVsCard === 0 && B360.noticeVsBtn === 0 &&
       B360.noticeAboveCard === true && B360.notice.top >= B360.noteSpans[1].bottom &&
       B360.badge === '최근 백업 방금 전' && B360.badgeLines === 1 && B360.sw <= 360,
@@ -413,7 +413,7 @@ try {
   await p360.waitForTimeout(1000);
   const C360 = await checklistState(p360);
   await shot(p360, 'e10-checklist-fresh-360');
-  /* v23.205 ③ — 360px 실제 스크롤 증빙(scrollY > 0): 추천팩을 담아 목록을 늘린 뒤 120px 스크롤해 완료 줄 잘림 0 확인 */
+  /* v23.206 ③ — 360px 실제 스크롤 증빙(scrollY > 0): 추천팩을 담아 목록을 늘린 뒤 120px 스크롤해 완료 줄 잘림 0 확인 */
   const pack360 = p360.getByTestId('checklist-pack-overseas').first();
   const pack360stay = (await pack360.count()) ? pack360 : p360.getByTestId('checklist-pack-stay').first();
   if (await pack360stay.count()) { await pack360stay.scrollIntoViewIfNeeded().catch(() => undefined); await pack360stay.click().catch(() => undefined); await p360.waitForTimeout(1300); }
@@ -438,6 +438,6 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.205 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.206 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), version: LABEL, results }, null, 1));
 if (fail > 0) process.exitCode = 1;

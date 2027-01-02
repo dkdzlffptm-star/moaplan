@@ -1,5 +1,5 @@
 /**
- * v23.205 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 47탄(무료·웹).
+ * v23.206 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 47탄(무료·웹).
  *   ① 핀 말풍선 자동 자리 완성 — 라이브 예시와 같은 3곳(구로몬 → 난바 호텔 → 도톤보리) fixture:
  *      핀 2 선택 → 말풍선 자리 above · 다른 핀 교차 0 · 3번 핀 여유 ≥4px · 선택 알약 행 교차 0 · 지도 안 ·
  *      구간 칩 첫 탭(강조) 상태에서도 같음 · 390/360 캡처
@@ -7,7 +7,7 @@
  *      한 줄 · 지도 안 · 넘침 0 · 390/360
  *   ③ 12곳 fixture(390/360) — 빠짐 안내가 뜻 단위 두 줄: '좌표 있는 12곳 중 11곳만 구글맵에 연결 —' /
  *      '11번 빠짐 · 그 구간은 구간 칩으로' · 각 한 줄 · 고아 단어 0 · innerText(정규화) 동일 · 캡처
- *   ④ 마이 버전 0.8.205 (v23.205) · pageerror 0
+ *   ④ 마이 버전 0.8.206 (v23.206) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23179
  */
@@ -241,7 +241,7 @@ try {
   }
 
   const pass = results.filter((r) => r.ok).length;
-  console.log(`\n==== v23.205 화면 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
+  console.log(`\n==== v23.206 화면 ${results.length}건 · 통과 ${pass} · 실패 ${results.length - pass} ====`);
   process.exitCode = results.length === pass ? 0 : 1;
 } finally {
   await browser.close();

@@ -55,7 +55,7 @@ const half2 = ordered.filter((_, k) => k % 2 === 1);
 
 const meta = {
   size: ordered.length,
-  batch: 'v23.205-a10-r32b6',
+  batch: 'v23.206-a10-r32b6',
   at: new Date().toISOString(),
   pool_total: ALL.length,
   excluded: `32라운드 6차 — a10-r32b1~b5 900건 제외 · 잔여 ${ordered.length}건 전수(시드 0x32a6) → 1,004/1,004 완주`,

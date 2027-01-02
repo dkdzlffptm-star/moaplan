@@ -1,9 +1,9 @@
 /**
- * v23.205 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 62탄.
+ * v23.206 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 62탄.
  *   ① 06a 마이 상단(390·360) — 회색 설명 새 문구('백업 파일(JSON)은 이럴 때 필요해요 — …') · 끝 마침표 0 · 2줄(390 33px · 360 30px) · 카드 높이 유지 · 카드 안 '카카오·새 계정' 1회 · 불릿 3개 16px · 카드 bottom ≤ 탭바 top · 넘침 0
  *   ② 06a 게스트 배너 펼침(390·360) — 불릿 3개 탭바 위 온전(경계 걸친 글줄 0) · 넘침 0
  *   ③ 360px 상세 헤더 날짜 줄 — '1.24 (일) ~ 1.26 (화) · 2박 3일' 말줄임 0(sw ≤ cw · 글자 끝 ≤ 상자) · ≤380 자간 보정(−0.02em) · 390 불변(normal)
- *   ④ 05 게스트 저장 시트(데모) · ⑤ 마이 버전 0.8.205 (v23.205) · ⑥ pageerror 0
+ *   ④ 05 게스트 저장 시트(데모) · ⑤ 마이 버전 0.8.206 (v23.206) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23195
  */
@@ -205,5 +205,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.205 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.206 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length > 0) process.exit(1);

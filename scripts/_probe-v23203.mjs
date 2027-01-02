@@ -1,4 +1,4 @@
-/** v23.205 인라인 백업 알림 배치·겹침 실측 프로브 (데모 빌드 · 390/360) */
+/** v23.206 인라인 백업 알림 배치·겹침 실측 프로브 (데모 빌드 · 390/360) */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';

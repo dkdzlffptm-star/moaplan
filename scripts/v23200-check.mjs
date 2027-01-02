@@ -1,6 +1,6 @@
 /**
- * v23.205 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 67탄(v23.205).
- *   ① 마이 버전 0.8.205 (v23.205)
+ * v23.206 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 67탄(v23.206).
+ *   ① 마이 버전 0.8.206 (v23.206)
  *   ② 하단 토스트 '·' 행두 0 — 보관함 삭제 토스트 2줄: 1행이 '·' 로 끝나고 2행은 '·' 로 시작하지 않는다(390)
  *   ③ 백업 성공 → 06a 백업 카드 배지 '최근 백업 방금 전' + 백업 토스트(마침표 없음)
  *   ④ 복원 미리보기 모달이 토스트를 닫아도 배지 유지 · 모달 닫힘 뒤 배지 그대로 · 새로고침 뒤 '오늘 HH:MM 백업됨'
@@ -181,12 +181,23 @@ try {
   const dl = await dlPromise;
   let ownPath = null;
   if (dl) { ownPath = path.join(OUT, 'backup-own-390.json'); await dl.saveAs(ownPath).catch(() => undefined); }
-  const TBackup = await readToast(p, 2500);
+  /* v23.206 — 백업 성공 알림은 카드 직상단 인라인 띠(me-backup-notice)다(구 상단 토스트 폐지). */
+  const TBackup = await (async () => {
+    const found = await p.waitForSelector('[data-testid="me-backup-notice"]', { timeout: 2500 }).then(() => true).catch(() => false);
+    if (!found) return null;
+    await p.waitForTimeout(120);
+    return p.evaluate(() => {
+      const n = document.querySelector('[data-testid="me-backup-notice"]');
+      if (!n) return null;
+      const raw = n.querySelector('span.flex-1')?.textContent ?? '';
+      return { text: (n.innerText ?? '').replace(/\s+/g, ' ').trim(), nbspBeforeDot: /\u00A0· /.test(raw) };
+    });
+  })();
   await shot(p, 'e1-backup-toast-390');
   const LB = await meLayout(p);
-  record('③-0 백업 성공 — 토스트 …백업했어요 · 숙소…(마침표 없음 · nbsp 앞묶음) · 배지 최근 백업 방금 전 · 카드 bottom ≤ 탭바 top',
-    Boolean(TBackup) && /백업했어요 · 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요$/.test(TBackup.text) && !/\.\s*·/.test(TBackup.text) && TBackup.nbspBeforeDot === true && LB.badge === '최근 백업 방금 전' && LB.cardBottomOk === true,
-    JSON.stringify({ toast: TBackup?.text, badge: LB.badge, cardB: LB.cardB, navTop: LB.navTop }).slice(0, 380));
+  record('③-0 백업 성공 — 알림 띠 …백업됨 숙소…(마침표 없음 · nbsp 앞묶음) · 배지 최근 백업 방금 전 · 카드 bottom ≤ 탭바 top',
+    Boolean(TBackup) && /일정 \d+개\(예시 포함\) · 장소 \d+곳 · 보관함 3개 백업됨 숙소 비번·예약번호 포함 — 남에게 보내지 마세요 · \d\d:\d\d:\d\d$/.test(TBackup.text) && !/\.\s*·/.test(TBackup.text) && TBackup.nbspBeforeDot === true && LB.badge === '최근 백업 방금 전' && LB.cardBottomOk === true,
+    JSON.stringify({ notice: TBackup?.text, badge: LB.badge, cardB: LB.cardB, navTop: LB.navTop }).slice(0, 380));
   await shot(p, 'e2-me-last-backup-badge-390');
 
   /* ② 보관함 토스트 '·' 행두 0 */
@@ -295,6 +306,6 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.205 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.206 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), version: LABEL, results }, null, 1));
 if (fail > 0) process.exitCode = 1;

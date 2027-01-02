@@ -605,9 +605,13 @@ try {
   await writeFile(invalidPath, JSON.stringify({ app: 'other', items: { hello: 'world' } }), 'utf8');
   await page.locator('input[type="file"][accept*="json"]').setInputFiles(invalidPath);
   await page.waitForTimeout(700);
-  const invalidToast = await page.getByText(/not a valid MoaPlan backup/).count();
+  /* v23.206 ③ — 깨진 파일 안내는 토스트가 아니라 백업 카드 직상단 인라인 경고(me-restore-error · data-error-code)다. */
+  const invalidNotice = await page.evaluate(() => {
+    const a = document.querySelector('[data-testid="me-restore-error"]');
+    return a ? { code: a.getAttribute('data-error-code'), title: (a.querySelector('[data-testid="me-restore-error-title"]')?.textContent ?? '').trim(), safe: Boolean(a.querySelector('[data-testid="me-restore-error-safe"]')) } : null;
+  });
   const stillLoggedIn = (await page.getByText('My page').count()) > 0;
-  record('v8 백업 복원 스키마 검증', invalidToast > 0 && stillLoggedIn, `토스트 ${invalidToast}`);
+  record('v8 백업 복원 스키마 검증', Boolean(invalidNotice) && invalidNotice.code === 'foreign' && /not a MoaPlan backup/.test(invalidNotice.title) && invalidNotice.safe && stillLoggedIn, `안내 ${invalidNotice ? invalidNotice.code + ' · ' + invalidNotice.title : '없음'}`);
   await shot('settings_restore_invalid');
   await unlink(invalidPath).catch(() => undefined);
 

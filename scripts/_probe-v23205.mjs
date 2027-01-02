@@ -1,4 +1,4 @@
-/** v23.205 390·360 마이(게스트) 세로 치수 프로브 — 임시 측정용 */
+/** v23.206 390·360 마이(게스트) 세로 치수 프로브 — 임시 측정용 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import path from 'node:path';

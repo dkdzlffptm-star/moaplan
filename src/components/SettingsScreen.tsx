@@ -44,6 +44,7 @@ import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
 import { getProInfo, setPro, usePro } from '../lib/pro';
 import { backupFileFingerprint, validateBackupFile, type BackupData } from '../lib/backup';
+import { classifyRestoreFailure, type RestoreFailureCode } from '../lib/backupRestoreError';
 import { restoreBackupData } from '../lib/backupRestore';
 import { exportBackupFile } from '../lib/backupExport';
 import { clearLinkIntent, markLinkIntent } from '../lib/authErrors';
@@ -122,7 +123,7 @@ export function SettingsScreen({
    * v23.91 ④ — 복원 전 미리보기. 파일을 고르면 바로 덮어쓰지 않고,
    * 그 파일에 든 양(일정 N건 · 장소 N곳 …)과 저장 날짜(exported_at)를 먼저 보여 주고 확인받는다.
    * "복원해도 지금 일정은 그대로 남아요"를 확인 버튼 옆에서 한 번 더 말한다.
-   * v23.205 ② — 다른 계정 파일도 이 미리보기를 거친다(other) · 같은 파일을 다시 고르면
+   * v23.206 ② — 다른 계정 파일도 이 미리보기를 거친다(other) · 같은 파일을 다시 고르면
    * 전에 복원한 날(duplicateAt)을 노란 줄로 알린다(토요 컨설팅 Q5).
    */
   const [restorePreview, setRestorePreview] = useState<{
@@ -143,6 +144,17 @@ export function SettingsScreen({
     /** 다른 계정에서 만든 백업 — 출처 계정을 미리보기 안 노란 줄로 알린다. */
     other?: { name: string; handle: string };
   } | null>(null);
+  /**
+   * v23.206 ③ — 백업 파일 복원이 멈춘 **원인**을 담아 백업 카드 직상단 인라인 경고(me-restore-error)로 보여 준다.
+   * 예전에는 어떤 실패든 `me.restoreInvalid` 한 문장 토스트여서 "내 파일이 깨진 건지 · 다른 파일인지 · 앱이 오래된 건지"를
+   * 알 수 없었다. 이제는 원인별 제목·안내 + "아무것도 바뀌지 않았어요" 안전 복귀 문장을 함께 보여 준다.
+   */
+  const [restoreError, setRestoreError] = useState<{ code: RestoreFailureCode; fileName: string; at: number } | null>(null);
+  const restoreErrorRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!restoreError) return;
+    restoreErrorRef.current?.scrollIntoView({ block: 'center' });
+  }, [restoreError]);
   const [theme, setTheme] = useState<ThemeMode>(getThemeMode);
   /**
    * v23.47 ① — 게스트 배너는 **기본 1줄**(제목 + '자세히')로 접어 두고, 누르면 본문·버튼이 펼쳐진다.
@@ -175,16 +187,16 @@ export function SettingsScreen({
    * 전환 사실이 없는 일반 계정에는 두 안내 모두 보이지 않는다(전에는 백업만 있으면 '게스트 때…' 줄이 늘 떠 있었다).
    */
   const guestTransition = loginRestoreHint || readRestorePromptSeen();
-  /* v23.205 ② — 마지막 백업 시각을 상태로 들고, 백업 성공 직후 그 자리에서 다시 읽어 카드 제목 옆 배지를 갱신한다
+  /* v23.206 ② — 마지막 백업 시각을 상태로 들고, 백업 성공 직후 그 자리에서 다시 읽어 카드 제목 옆 배지를 갱신한다
      (모달이 배경 토스트를 닫아도 성공 사실이 카드에 남는다 — `me-last-backup`). */
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(() => readLastBackupAt());
   const lastBackupBadge = formatLastBackupBadge(lastBackupAt, new Date(), getLang() === 'en' ? 'en' : 'ko');
   /**
-   * v23.205 ① — 06a 백업 성공 알림을 헤더·경고 배너·'보관/지우기' 요약·카드/버튼을 모두 덮지 않는
+   * v23.206 ① — 06a 백업 성공 알림을 헤더·경고 배너·'보관/지우기' 요약·카드/버튼을 모두 덮지 않는
    * **인라인 알림 띠(me-backup-notice)** 로 보여 준다(백업·복원 카드 직상단 · 흐름 안 · 겹침 0).
    * 보관함의 인라인 저장 알림(stash-save-notice)과 같은 방식 — × 닫기 · 5200ms 자동 숨김 · 새 백업이면 문구 갱신.
    */
-  /* v23.205 ① — 띠에 백업 시각(HH:MM:SS)과 재백업 횟수(count ≥ 2 → '2회' 알약)를 함께 담아
+  /* v23.206 ① — 띠에 백업 시각(HH:MM:SS)과 재백업 횟수(count ≥ 2 → '2회' 알약)를 함께 담아
      정지 캡처에서도 첫 백업(ev3)과 다시 백업(ev4)이 구분되게 한다(2줄 48px 유지). */
   const [backupNotice, setBackupNotice] = useState<{ id: number; text: string; count: number; at: string } | null>(null);
   const backupSeqRef = useRef(0);
@@ -276,7 +288,7 @@ export function SettingsScreen({
 
   const linkGoogle = async () => {
     setLinking(true);
-    /* v23.205 ① — 로그인해 돌아왔을 때 성공/취소/충돌을 토스트로 알릴 수 있게 60초 표식을 남긴다. */
+    /* v23.206 ① — 로그인해 돌아왔을 때 성공/취소/충돌을 토스트로 알릴 수 있게 60초 표식을 남긴다. */
     markLinkIntent('google');
     try {
       await db.linkGoogle?.();
@@ -399,23 +411,19 @@ export function SettingsScreen({
     try {
       /* v23.77 ③ — 파일을 만드는 일은 lib/backupExport 한 곳이 한다(게스트 저장 시트의 1단계 버튼과 같은 함수). */
       const result = await exportBackupFile(user);
-      /* v23.205 ② — 백업 성공 사실을 카드 배지에 즉시 반영(모달이 토스트를 닫아도 남는다). */
+      /* v23.206 ② — 백업 성공 사실을 카드 배지에 즉시 반영(모달이 토스트를 닫아도 남는다). */
       setLastBackupAt(readLastBackupAt());
-      /* v23.64 ⑤ — 세 번째 백업을 받은 게스트에게만 '계정으로 옮겨 두기'를 토스트 한 줄로 권한다. */
+      /* v23.64 ⑤ — 세 번째 백업을 받은 게스트에게만 '계정으로 옮겨 두기'를 권한다. */
       const backupCount = readBackupCount();
-      const thirdBackupNote =
-        backupCount === BACKUP_RECOMMEND_AT && user.is_guest
-          ? tr(
-              ' 백업 3번째예요 — 계정으로 연결하면 기기를 바꿔도 집에 두고 이어서 쓸 수 있어요.',
-              ' That is backup 3 — linking an account keeps it when you change devices.',
-            )
-          : '';
+      /* v23.206 ① — 권유를 긴 문장으로 덧붙이면 띠가 4줄(72→89px)로 불어났다. 3회째 게스트는 둘째 줄 경고 자리에
+         **짧은 한 줄 권유**를 넣어 띠를 2줄(48px) 그대로 유지한다(숙소 비번 경고는 1·2회 백업에서 이미 보여 줬다). */
+      const isThirdGuestBackup = backupCount === BACKUP_RECOMMEND_AT && user.is_guest;
       /*
-       * v23.205 ① — 상단 토스트(화면 맨 위 5.2초)는 헤더를 덮었고 하단 토스트는 카드·버튼을 덮었다.
+       * v23.206 ① — 상단 토스트(화면 맨 위 5.2초)는 헤더를 덮었고 하단 토스트는 카드·버튼을 덮었다.
        * 백업 완료 알림은 인라인 띠(me-backup-notice · 06a 카드 직상단)로 바꿔 흐름 안에서 보여 준다.
-       * v23.205 ② — 카드 숫자(내 일정만)와 대조되도록 백업에 예시 일정이 들어 있으면 '(예시 포함)'을 붙인다.
+       * v23.206 ② — 카드 숫자(내 일정만)와 대조되도록 백업에 예시 일정이 들어 있으면 '(예시 포함)'을 붙인다.
        */
-      /* v23.205 ① — 3줄(72px) 띠를 2줄(≤52px)로 압축한다. 1줄: 백업 수 요약(간결형) · 2줄: 민감정보 경고.
+      /* v23.206 ① — 3줄(72px) 띠를 2줄(≤52px)로 압축한다. 1줄: 백업 수 요약(간결형) · 2줄: 민감정보 경고.
          '
 ' 로 나눈 두 줄을 각각 block span 으로 그려 390·360 모두 정확히 2줄이 되게 한다. */
       const summaryLine = tr(
@@ -423,7 +431,9 @@ export function SettingsScreen({
         `Backed up ${result.plans} plans${result.samples > 0 ? ' (incl. samples)' : ''} · ${result.items} places · ${result.boards} boards`,
       );
       const warnLine = tr('숙소 비번·예약번호 포함 — 남에게 보내지 마세요', "Contains door codes and booking numbers — don't share");
-      showBackupNotice(`${summaryLine}\n${warnLine}${thirdBackupNote ? `\n${thirdBackupNote.trim()}` : ''}`);
+      const thirdLine = tr('3회째 백업 — 계정 연결하면 어디서든 이어져요', 'Backup #3 — link an account and keep going anywhere');
+      setRestoreError(null);
+      showBackupNotice(`${summaryLine}\n${isThirdGuestBackup ? thirdLine : warnLine}`);
     } catch (error) {
       toast.show(
         error instanceof Error
@@ -465,7 +475,7 @@ export function SettingsScreen({
             : '',
           summary.places > 0 ? tr(`내 장소 ${summary.places}곳`, `${summary.places} saved places`) : '',
         ].filter(Boolean);
-        /* v23.205 ① — 같은 이름 보관함에 합쳤을 때 이미 있던 장소를 건너뛴 수 있다 — 그 사실도 함께 알린다. */
+        /* v23.206 ① — 같은 이름 보관함에 합쳤을 때 이미 있던 장소를 건너뛴 수 있다 — 그 사실도 함께 알린다. */
         const skippedNote =
           summary.stashesSkipped > 0
             ? tr(
@@ -475,7 +485,7 @@ export function SettingsScreen({
             : '';
         if (parts.length === 0 && summary.failed.length === 0) {
           if (summary.boardsMerged > 0 || summary.stashesSkipped > 0) {
-            /* v23.205 ① — 보관함만 있고 장소가 모두 이미 있던 경우: 새로 만든 것은 없지만 오류가 아니다. */
+            /* v23.206 ① — 보관함만 있고 장소가 모두 이미 있던 경우: 새로 만든 것은 없지만 오류가 아니다. */
             if (fingerprint) markRestoreHistory(fingerprint, 0);
             toast.show(
               tr(
@@ -489,7 +499,7 @@ export function SettingsScreen({
           toast.show(tr('백업에 복원할 일정이 없어요.', 'This backup has nothing to restore.'), 'error');
           return;
         }
-        /* v23.205 ② — 이 파일(지문)로 복원했다는 사실을 기기에 남긴다 — 같은 파일을 다시 고르면 미리보기에서 경고. */
+        /* v23.206 ② — 이 파일(지문)로 복원했다는 사실을 기기에 남긴다 — 같은 파일을 다시 고르면 미리보기에서 경고. */
         if (parts.length > 0) markRestoreHistory(fingerprint, summary.plans);
         if (summary.failed.length > 0) {
           toast.show(
@@ -584,10 +594,13 @@ export function SettingsScreen({
     let fingerprint: string | null = null;
     let duplicateAt: number | null = null;
     let other: { name: string; handle: string } | undefined;
+    let parsedJson: unknown;
+    setRestoreError(null);
     try {
       const rawText = await file.text();
       const parsed = JSON.parse(rawText) as unknown;
-      /* v23.205 ② — 같은 파일(지문)을 전에 복원했으면 미리보기에서 경고한다. */
+      parsedJson = parsed;
+      /* v23.206 ② — 같은 파일(지문)을 전에 복원했으면 미리보기에서 경고한다. */
       fingerprint = await backupFileFingerprint(rawText);
       duplicateAt = findRestoreHistory(fingerprint)?.at ?? null;
       // 일정의 날짜·항목까지 검사한다 — 깨진 파일로 복원하면 화면이 죽을 수 있다(v23.7).
@@ -618,11 +631,13 @@ export function SettingsScreen({
         const raw = entries.find(([key]) => key === 'moaplan.demo.session.v1')?.[1];
         fileUser = raw ? (JSON.parse(raw) as { id?: string; name?: string; handle?: string }) : null;
       }
-    } catch {
-      toast.show(t('me.restoreInvalid'), 'error');
+    } catch (error) {
+      /* v23.206 ③ — 원인별 안내(깨진 JSON · 다른 앱 파일 · 새 버전 백업 · 손상 · 빈 파일 · 읽기 실패).
+         파일을 읽지 못했어도 기존 일정·백업 기록은 하나도 바뀌지 않는다. */
+      setRestoreError({ code: classifyRestoreFailure(error, parsedJson), fileName: file.name || '', at: Date.now() });
       return;
     }
-    /* v23.205 ② — 토요 컨설팅 Q5: 다른 계정 파일도 같은 미리보기(restore-preview)를 거친다.
+    /* v23.206 ② — 토요 컨설팅 Q5: 다른 계정 파일도 같은 미리보기(restore-preview)를 거친다.
        예전에는 restore-other-backup 단독 모달에서 이름·@핸들만 보여 주고 양·저장 날짜·제목은 건너뛰었다. */
     if (fileUser?.id && fileUser.id !== user.id) {
       other = {
@@ -681,8 +696,8 @@ export function SettingsScreen({
         <h1 className="text-[16px] font-extrabold text-ink">{t('me.title')}</h1>
       </header>
 
-      {/* v23.205 ① — ≤380 배너 펼침 미세 압축: 펼친 상태에서만 카드 사이 간격을 6→4px 로 줄여 셋째 불릿이 탭바(360: 733) 위에 온전히 들어오게 한다(접힘 상태 계약 불변). */}
-      {/* v23.205 ① — 06a 세로 여백 정돈(390 기준 카드 간 8→6px): 인라인 띠 노출 중에도 [Google로 로그인 1탭] 이 탭바 위에 온전히 들어오게 한다. */}
+      {/* v23.206 ① — ≤380 배너 펼침 미세 압축: 펼친 상태에서만 카드 사이 간격을 6→4px 로 줄여 셋째 불릿이 탭바(360: 733) 위에 온전히 들어오게 한다(접힘 상태 계약 불변). */}
+      {/* v23.206 ① — 06a 세로 여백 정돈(390 기준 카드 간 8→6px): 인라인 띠 노출 중에도 [Google로 로그인 1탭] 이 탭바 위에 온전히 들어오게 한다. */}
       <main className={`flex-1 space-y-1.5 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2 max-[380px]:pt-1.5 ${guestWarnOpen ? 'max-[380px]:space-y-1' : 'max-[380px]:space-y-1.5'}`}>
         {/*
          * v23.69 ② — 백업 복원 완료 안내. 복원 성공 → 자동 새로 고침 뒤에도 이 배너가 이어져
@@ -762,7 +777,7 @@ export function SettingsScreen({
             </div>
           </section>
         )}
-        {/* v23.205 ① — 360 펼침: 배너 상하 패딩 10→8px(열림 상태만). 본문 줄높이 19→18px · 안내 링크 mt 6→4px · 알약 줄 mt 8→4px · 알약 줄높이 17.2→16px 로 함께 압축해 총 −22px. */}
+        {/* v23.206 ① — 360 펼침: 배너 상하 패딩 10→8px(열림 상태만). 본문 줄높이 19→18px · 안내 링크 mt 6→4px · 알약 줄 mt 8→4px · 알약 줄높이 17.2→16px 로 함께 압축해 총 −22px. */}
         {user.is_guest && (
           <section
             className={`rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] px-3.5 py-2.5 ${guestWarnOpen ? 'max-[380px]:py-2' : 'max-[380px]:py-2.5'}`}
@@ -957,7 +972,96 @@ export function SettingsScreen({
          * '백업 파일에서 복원'을 마이 상단 '백업·복원' 카드로 꺼내 노출한다. 게스트 저장 시트·
          * 로그인 직후 1회성 복원 안내가 가리키는 곳도 이 카드다(자동 이관은 계속 보류).
          */}
-        {/* v23.205 ① — 06a 백업 성공 인라인 알림 띠(백업 카드 직상단 · 헤더·배너·요약·카드·버튼 겹침 0 · × 닫기 · 5.2초 자동 숨김). */}
+        {/* v23.206 ③ — 복원 실패 원인별 인라인 경고(me-restore-error · role=alert · × 닫기) — 아무것도 바뀌지 않았다는 안전 문장 포함. */}
+        {restoreError && (
+          <div
+            ref={restoreErrorRef}
+            role="alert"
+            data-testid="me-restore-error"
+            data-error-code={restoreError.code}
+            className="flex items-start gap-1.5 rounded-2xl border border-[#F3C7C7] bg-[#FEF3F2] px-2.5 py-2 text-[12px] leading-[17px] text-[#9B2C2C]"
+          >
+            <AlertTriangle size={14} className="mt-[2px] shrink-0" aria-hidden="true" />
+            <div className="min-w-0 flex-1 break-keep">
+              <p className="font-extrabold" data-testid="me-restore-error-title">
+                {restoreError.code === 'parse'
+                  ? tr('파일이 깨져 열 수 없어요', 'This file is broken and cannot be opened')
+                  : restoreError.code === 'foreign'
+                    ? tr('모아플랜 백업 파일이 아니에요', 'This is not a MoaPlan backup')
+                    : restoreError.code === 'newer-version'
+                      ? tr('더 새 버전에서 만든 백업이에요', 'This backup was made by a newer version')
+                      : restoreError.code === 'bad-data'
+                        ? tr('백업 내용이 손상됐어요', 'The backup content is damaged')
+                        : restoreError.code === 'bad-state'
+                          ? tr('기기 설정 항목이 손상됐어요', 'The device settings in this backup are damaged')
+                          : restoreError.code === 'empty'
+                            ? tr('복원할 내용이 없어요', 'Nothing to restore')
+                            : restoreError.code === 'invalid'
+                              ? tr('백업 파일 모양이 맞지 않아요', 'This backup is missing what MoaPlan needs')
+                              : tr('파일을 읽지 못했어요', 'Could not read this file')}
+              </p>
+              <p className="mt-0.5 font-semibold text-[#9B2C2C]/90" data-testid="me-restore-error-body">
+                {restoreError.code === 'parse'
+                  ? tr(
+                      'JSON 형식이 맞지 않아요 — 백업 파일이 잘렸거나 다른 파일이에요. 모아플랜에서 저장한 .json 파일을 다시 골라 주세요',
+                      'The JSON is not valid — the backup may be cut off or is another file. Pick the .json file saved from MoaPlan',
+                    )
+                  : restoreError.code === 'foreign'
+                    ? tr(
+                        '다른 앱에서 만든 파일이에요. 이름이 moaplan-backup-…json 인 백업 파일을 골라 주세요',
+                        'This file was made by another app. Pick a file named moaplan-backup-….json',
+                      )
+                    : restoreError.code === 'newer-version'
+                      ? tr(
+                          '지금 앱보다 새 버전의 백업 형식이에요. 앱을 새로 고친 뒤 다시 시도해 주세요',
+                          'The backup format is newer than this app. Reload the app and try again',
+                        )
+                      : restoreError.code === 'bad-data'
+                        ? tr(
+                            '일정·장소의 형식이 맞지 않아 복원을 멈췄어요. 파일을 고치지 않은 원본으로 다시 시도해 주세요',
+                            'The plans or places have the wrong shape, so restore stopped. Try the original file again',
+                          )
+                        : restoreError.code === 'bad-state'
+                          ? tr(
+                              '백업에 담긴 기기 설정 값이 깨져 있어요. 새 백업 파일로 다시 시도해 주세요',
+                              'The saved device settings cannot be read. Try a fresh backup file',
+                            )
+                          : restoreError.code === 'empty'
+                            ? tr(
+                                '이 백업 파일은 비어 있어요. 일정이 들어 있는 백업 파일을 골라 주세요',
+                                'This backup file is empty. Pick a backup file that has plans in it',
+                              )
+                            : restoreError.code === 'invalid'
+                              ? tr(
+                                  '모아플랜 백업에 필요한 항목(일정·장소)이 없어요. 새로 저장한 백업 파일을 골라 주세요',
+                                  'It has no plans or places MoaPlan can read. Pick a fresh backup file',
+                                )
+                              : tr(
+                                  '파일을 여는 중 문제가 생겼어요. 같은 파일을 다시 한 번 골라 주세요',
+                                  'Something went wrong while opening it. Pick the same file again',
+                                )}
+              </p>
+              <p className="mt-0.5 text-[11px] font-bold leading-[15px] text-[#0B6B4F]" data-testid="me-restore-error-safe">
+                {tr('아무것도 바뀌지 않았어요 — 지금 일정은 그대로예요', 'Nothing was changed — your plans stay as they are')}
+              </p>
+              {restoreError.fileName ? (
+                <p className="mt-0.5 truncate text-[10.5px] font-semibold text-[#9B2C2C]/70" data-testid="me-restore-error-file">
+                  {restoreError.fileName}
+                </p>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={() => setRestoreError(null)}
+              aria-label={tr('안내 닫기', 'Dismiss message')}
+              data-testid="me-restore-error-close"
+              className="-mr-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#9B2C2C]/80 active:bg-[#FBE3E1]"
+            >
+              <X size={12} strokeWidth={2.6} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        {/* v23.206 ① — 06a 백업 성공 인라인 알림 띠(백업 카드 직상단 · 헤더·배너·요약·카드·버튼 겹침 0 · × 닫기 · 5.2초 자동 숨김). */}
         {backupNotice && (
           <div
             role="status"
@@ -968,7 +1072,7 @@ export function SettingsScreen({
             className="flex items-start gap-1.5 rounded-2xl border border-[#BFE3D2] bg-[#F2F8F4] px-2.5 py-1.5 text-[12px] font-bold leading-[17px] text-[#0B6B4F]"
           >
             {backupNotice.count >= 2 ? (
-              /* v23.205 ① — 재백업 표식: 아이콘 자리에 '2회' 알약(25~28px · 아이콘 20px 대비 +8px 이내라 360 두 줄 유지). */
+              /* v23.206 ① — 재백업 표식: 아이콘 자리에 '2회' 알약(25~28px · 아이콘 20px 대비 +8px 이내라 360 두 줄 유지). */
               <span
                 data-testid="me-backup-notice-count"
                 className="mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-brand px-0 text-[10px] font-extrabold leading-none text-white"
@@ -989,7 +1093,7 @@ export function SettingsScreen({
                   ),
                 )}
                 {i === 1 && (
-                  /* v23.205 ① — 백업 시각 HH:MM:SS 표식(390 이상에서만 · 360 은 꼬리 여유가 없어 '2회' 알약만) */
+                  /* v23.206 ① — 백업 시각 HH:MM:SS 표식(390 이상에서만 · 360 은 꼬리 여유가 없어 '2회' 알약만) */
                   <span
                     data-testid="me-backup-notice-time"
                     className="hidden whitespace-nowrap text-[10.5px] font-bold tabular-nums text-[#0B6B4F]/80 min-[390px]:inline"
@@ -1017,7 +1121,7 @@ export function SettingsScreen({
               <Database size={17} />
             </span>
             <div className="min-w-0 flex-1">
-              {/* v23.205 ② — 제목 줄 안 작은 배지(높이 0 추가) — 백업 성공 뒤에도 '최근 백업 방금 전' / '오늘 HH:MM 백업됨'이 보인다. */}
+              {/* v23.206 ② — 제목 줄 안 작은 배지(높이 0 추가) — 백업 성공 뒤에도 '최근 백업 방금 전' / '오늘 HH:MM 백업됨'이 보인다. */}
               <div className="flex items-center justify-between gap-2">
                 <h2 className="shrink-0 text-[13.5px] font-extrabold text-ink">{tr('백업·복원', 'Backup & restore')}</h2>
                 {lastBackupBadge && (
@@ -1038,7 +1142,7 @@ export function SettingsScreen({
                   {tr('게스트 일정은 카카오·새 계정으로 아래 순서대로 옮겨요', 'Guest plans — move to Kakao or a new account in the steps below')}
                 </p>
               )}
-              {/* v23.205 ① — Gemini: '그 이동에 쓰여요'가 번역투 · 인접 안내문과 달리 끝 마침표 혼용 → 자연스러운 한국어 한 문장으로
+              {/* v23.206 ① — Gemini: '그 이동에 쓰여요'가 번역투 · 인접 안내문과 달리 끝 마침표 혼용 → 자연스러운 한국어 한 문장으로
                   다듬고 카드 안 한 문장 안내는 끝 마침표를 쓰지 않는 기준으로 맞춘다(정보 유지: JSON · 기기 변경/데이터 삭제 뒤 복원). */}
               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft max-[380px]:leading-[15px]">
                 {tr(
@@ -1260,7 +1364,7 @@ export function SettingsScreen({
                   {/* v23.193 ① — Gemini(기존): 360px 에서 '또는 · Google은 지금 일정 그대로 이어져요 — 백업 없이 1탭'(279px)이
                       두 줄로 접혀 카드가 탭바 아래 26px 내려갔다. '지금 일정 그대로 — 백업 없이 1탭'(236px)로 줄이고
                       ≤380 구분선 꼬리 w-4→w-3 · 간격 6→4px 로 글자 자리(266px)를 넓혀 한 줄로 만든다. */}
-                  {/* v23.205 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
+                  {/* v23.206 ① — 360 펼침 압축(−22px)으로 이 구분선이 탭바 경계(733)에 걸리게 됐다. 펼친 ≤380 에서만
                       위 여백을 20px(!mt-5)로 벌려 경계를 불릿 뒤 빈 줄(717~737)로 떨어뜨린다 — 경계에 걸친 글줄 0. */}
                   <p
                     className={`${guestWarnOpen ? '!mt-[52px] max-[380px]:!mt-[48px]' : '!mt-2.5 max-[380px]:!mt-2'} flex items-center justify-center gap-1.5 text-[11.5px] font-semibold leading-none text-ink-soft max-[380px]:gap-1`}
@@ -1932,7 +2036,7 @@ export function SettingsScreen({
                 'Restoring adds the items below as new plans. Your current plans stay as they are.',
               )}
             </p>
-            {/* v23.205 ② — 다른 계정이 만든 백업도 같은 미리보기로: 출처 계정을 노란 줄로 알린다. */}
+            {/* v23.206 ② — 다른 계정이 만든 백업도 같은 미리보기로: 출처 계정을 노란 줄로 알린다. */}
             {restorePreview.other && (
               <p
                 className="mt-2 rounded-xl bg-[#FFF9EC] px-2.5 py-2 text-[11.5px] font-semibold leading-relaxed text-[#7A5A12]"
@@ -1945,7 +2049,7 @@ export function SettingsScreen({
                 {restorePreview.other.handle ? ` (@${restorePreview.other.handle})` : ''}
               </p>
             )}
-            {/* v23.205 ② — 같은 파일(지문)을 전에 복원했으면 노란 줄로 경고한다 — 그래도 복원은 가능. */}
+            {/* v23.206 ② — 같은 파일(지문)을 전에 복원했으면 노란 줄로 경고한다 — 그래도 복원은 가능. */}
             {restorePreview.duplicateAt ? (
               <p
                 className="mt-2 rounded-xl bg-[#FFF9EC] px-2.5 py-2 text-[11.5px] font-semibold leading-relaxed text-[#7A5A12]"

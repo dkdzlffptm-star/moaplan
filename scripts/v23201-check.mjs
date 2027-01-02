@@ -1,6 +1,6 @@
 /**
- * v23.205 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 68탄(v23.205).
- *   ① 마이 버전 0.8.205 (v23.205)
+ * v23.206 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 68탄(v23.206).
+ *   ① 마이 버전 0.8.206 (v23.206)
  *   ② 준비물 탭 — 진입 직후: 일회성 live-hint 0 · 헤더 bottom ≤ 진행 카드 top(잘림 0) · scroll-mt 104px · 완료 줄 안 잘림
  *   ③ 준비물 탭 — 살짝 스크롤(30px) 뒤에도 완료 줄 윗부분이 sticky 헤더에 안 걸린다 · 삭제 → 실행 취소 전/직후/복귀 캡처
  *   ④ 타임라인에서 아래로 스크롤한 뒤 준비물 탭 전환 → scrollY 0 · 진행 카드 온전 · 타임라인에서는 live-hint 그대로(회귀)
@@ -95,7 +95,8 @@ const checklistState = (p) => p.evaluate(() => {
 });
 /** 06a 백업 카드 + 토스트 상태(상단 wrap 알약) */
 const backupState = (p) => p.evaluate(() => {
-  const t = document.querySelector('[data-testid="toast"]');
+  /* v23.206 — 백업 성공 알림은 카드 직상단 인라인 띠(me-backup-notice)다(구 상단 토스트 폐지). */
+  const t = document.querySelector('[data-testid="me-backup-notice"]') ?? document.querySelector('[data-testid="toast"]');
   const card = document.querySelector('[data-testid="me-backup-card"]');
   const badge = document.querySelector('[data-testid="me-last-backup"]');
   const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0') ?? document.querySelector('nav.fixed');
@@ -103,7 +104,7 @@ const backupState = (p) => p.evaluate(() => {
   let lines = [];
   let spanInfo = null;
   if (t) {
-    const span = t.querySelector('span');
+    const span = t.querySelector('span.flex-1') ?? t.querySelector('span');
     if (span) {
       const lineList = [];
       const walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
@@ -142,7 +143,7 @@ const backupState = (p) => p.evaluate(() => {
     toast: t ? {
       placement: t.getAttribute('data-placement'), top: Math.round(tr.top), bottom: Math.round(tr.bottom), h: Math.round(tr.height),
       text: (t.innerText ?? '').replace(/\s+/g, ' ').trim(),
-      dismissible: Boolean(t.querySelector('[data-testid="toast-close"]')), close: Boolean(document.querySelector('[data-testid="toast-close"]')),
+      dismissible: Boolean(t.querySelector('[data-testid="toast-close"]') || t.querySelector('[data-testid="me-backup-notice-close"]')), close: Boolean(document.querySelector('[data-testid="toast-close"]') || document.querySelector('[data-testid="me-backup-notice-close"]')),
       hint: Boolean(document.querySelector('[data-testid="toast-first-hint"]')),
     } : null,
     lines, spanInfo,
@@ -222,13 +223,13 @@ try {
   await p.waitForTimeout(320);
   const B = await backupState(p);
   await shot(p, 'e1-me-backup-top-toast-390');
-  record('⑤-0 백업 성공 토스트 — 상단 알약(placement=top) · 2줄 · wrap(rounded 14px) · glue nbsp · 닫기 × · 안내 힌트 0',
-    Boolean(B.toast) && B.toast.placement === 'top' && B.lines.length === 2 && B.toast.close === true && B.toast.hint === false &&
+  record('⑤-0 백업 성공 알림 띠 — 인라인(placement=inline · 카드 직상단) · 2줄(≤52px · 행두 \'·\' 0) · rounded 16px · glue nbsp · 닫기 × · 안내 힌트 0 · 시각 HH:MM:SS',
+    Boolean(B.toast) && B.toast.placement === 'inline' && B.lines.length === 2 && B.toast.close === true && B.toast.hint === false &&
       B.spanInfo?.nbspBeforeDot === true && B.spanInfo?.rawSpaceBeforeDot === false && B.spanInfo?.radius === '16px' &&
-      /백업했어요 · 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요$/.test(B.toast.text) && !/\.\s*·/.test(B.toast.text),
+      /일정 \d+개\(예시 포함\) · 장소 \d+곳 · 보관함 \d+개 백업됨 숙소 비번·예약번호 포함 — 남에게 보내지 마세요 · \d\d:\d\d:\d\d$/.test(B.toast.text) && !/\.\s*·/.test(B.toast.text),
     JSON.stringify({ t: B.toast, lines: B.lines.map((l) => l.text), radius: B.spanInfo?.radius, nbsp: B.spanInfo?.nbspBeforeDot }).slice(0, 520));
-  record('⑤-1 백업 토스트가 06a 카드·버튼 줄을 덮지 않는다 — 토스트 bottom ≤ 카드 top(겹침 0) · 토스트 bottom ≤ 첫 버튼 top · 배지 최근 백업 방금 전 한 줄',
-    Boolean(B.toast && B.card) && B.toast.bottom <= B.card.top && B.toastVsCard === 0 && B.toastVsBtn === 0 && B.toast.top >= 4 && B.toast.top <= 20 /* v23.205 계약 갱신 — 상단 wrap 알약이 화면 맨 위(topOffset 8)로 이동 */ &&
+  record('⑤-1 백업 알림 띠가 06a 카드·버튼 줄을 덮지 않는다 — 띠 bottom ≤ 카드 top(겹침 0) · 띠 bottom ≤ 첫 버튼 top · 배지 최근 백업 방금 전 한 줄',
+    Boolean(B.toast && B.card) && B.toast.bottom <= B.card.top && B.toastVsCard === 0 && B.toastVsBtn === 0 && B.toast.top >= 300 &&
       B.badge === '최근 백업 방금 전' && B.badgeLines === 1 && B.sw <= 390,
     JSON.stringify({ toast: { top: B.toast?.top, bottom: B.toast?.bottom }, card: B.card, toastVsCard: B.toastVsCard, toastVsBtn: B.toastVsBtn, badge: B.badge }).slice(0, 420));
   await shot(p, 'e2-me-backup-top-toast-badge-390');
@@ -329,8 +330,8 @@ try {
   await p360.waitForTimeout(320);
   const B360 = await backupState(p360);
   await shot(p360, 'e9-me-backup-top-toast-360');
-  record('⑥-1 360px 백업 성공 — 상단 wrap 알약(2~3줄 · 행두 \'·\' 0) · 카드·버튼 겹침 0 · 배지 최근 백업 방금 전 한 줄 · 넘침 0',
-    Boolean(B360.toast) && B360.toast.placement === 'top' && B360.lines.length >= 2 && B360.lines.length <= 3 && B360.lines.every((l) => !l.text.startsWith('·')) && B360.toastVsCard === 0 && B360.toastVsBtn === 0 &&
+  record('⑥-1 360px 백업 성공 — 인라인 알림 띠 2줄(≤52px · 행두 \'·\' 0 · 시각 숨김) · 카드·버튼 겹침 0 · 배지 최근 백업 방금 전 한 줄 · 넘침 0',
+    Boolean(B360.toast) && B360.toast.placement === 'inline' && B360.lines.length === 2 && B360.lines.every((l) => !l.text.startsWith('·')) && B360.toast.h <= 52 && B360.toastVsCard === 0 && B360.toastVsBtn === 0 &&
       (B360.card ? B360.toast.bottom <= B360.card.top : false) && B360.badge === '최근 백업 방금 전' && B360.badgeLines === 1 && B360.sw <= 360,
     JSON.stringify({ toast: B360.toast && { top: B360.toast.top, bottom: B360.toast.bottom, h: B360.toast.h }, lines: B360.lines.map((l) => l.text), toastVsCard: B360.toastVsCard, toastVsBtn: B360.toastVsBtn, badge: B360.badge }).slice(0, 440));
   /* 360 준비물 */
@@ -361,6 +362,6 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.205 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.206 화면 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), version: LABEL, results }, null, 1));
 if (fail > 0) process.exitCode = 1;

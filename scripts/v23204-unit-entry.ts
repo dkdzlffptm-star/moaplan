@@ -1,12 +1,12 @@
 /**
- * v23.205 단위 검증 — 모아플랜 디자인·UI 개편 71탄(v23.205 · 무료·웹 · 목표 9.5).
+ * v23.206 단위 검증 — 모아플랜 디자인·UI 개편 71탄(v23.206 · 무료·웹 · 목표 9.5).
  *   ① 06a 인라인 알림 띠 3줄(72px) → 2줄(≤52px) 압축 — text-[12px] leading-[17px] py-1.5 · 요약/경고 두 block span ·
  *      summary+warn 문구(간결형 '… 보관함 N개 백업됨' + '숙소 비번·예약번호 포함 — 남에게 보내지 마세요') ·
  *      × 닫기(me-backup-notice-close) · 5200ms 자동 숨김 · 새 백업 시 갱신 · role=status · data-placement=inline 유지.
  *   ② glueToastWords — '숙소 비번·예약번호' 복합어를 nbsp + WORD JOINER(U+2060)로 한 덩어리(줄 갈라짐 0).
  *   ③ ChecklistTab 준비물 스크롤 헤더 경계 여유 — 완료 줄 mt-1.5(2→6px) 로 360 scrollY 40 에서 여유 1px→5px(≥4) ·
  *      scroll-mt 104px 유지.
- *   ④ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 등록 · 단위 20라운드 10차(1,900 · 0x20aa · 1~9차 17,100 제외 → 누적 19,000) /
+ *   ④ 버전 0.8.206 (v23.206) · SW moaplan-v23.206 · 스크립트 등록 · 단위 20라운드 10차(1,900 · 0x20aa · 1~9차 17,100 제외 → 누적 19,000) /
  *      A10 33라운드 4차(180 · 0x33a4 · 1~3차 540 제외 → 누적 720).
  *
  *   npm run verify:v23204:unit
@@ -51,7 +51,7 @@ await check("② 문구 계약 — 1줄 '일정 N개(예시 포함) · 장소 N�
   ok(ss.includes('`일정 ${result.plans}개${result.samples > 0 ? \'(예시 포함)\' : \'\'} · 장소 ${result.items}곳 · 보관함 ${result.boards}개 백업됨`'), '1줄 요약 문구 형태가 다르다');
   ok(ss.includes("`Backed up ${result.plans} plans${result.samples > 0 ? ' (incl. samples)' : ''} · ${result.items} places · ${result.boards} boards`"), 'EN 요약 문구가 다르다');
   ok(ss.includes("tr('숙소 비번·예약번호 포함 — 남에게 보내지 마세요', \"Contains door codes and booking numbers — don't share\")"), '2줄 경고 문구가 다르다');
-  ok(ss.includes('showBackupNotice(`${summaryLine}\\n${warnLine}${thirdBackupNote ? `\\n${thirdBackupNote.trim()}` : \'\'}`)'), '두 줄 연결(\\n) 방식이 다르다');
+  ok(ss.includes('showBackupNotice(`${summaryLine}\\n${isThirdGuestBackup ? thirdLine : warnLine}`)'), '두 줄 연결(\\n) 방식이 다르다');
   ok(ss.includes("text.replace(/(일정|장소|보관함) (\\d+)/g, '$1\\u00A0$2')"), '수+단위 nbsp 묶음 없음');
   const glued = '일정 3개(예시 포함) · 장소 10곳 · 보관함 1개 백업됨'.replace(/(일정|장소|보관함) (\d+)/g, `$1${NBSP}$2`);
   ok(glued.includes(`일정${NBSP}3개(예시 포함)`) && glued.includes(`장소${NBSP}10곳`) && glued.includes(`보관함${NBSP}1개`), 'nbsp 묶음 결과 이상');
@@ -78,13 +78,13 @@ await check('④ ChecklistTab — 완료 줄 mt-1.5(헤더 경계 여유 +4px) �
   return '완료 줄 mt-1.5(+4px) · scroll-mt 104 유지';
 });
 
-await check('⑤ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 등록 · 20r10 1,900(0x20aa · 누적 19,000) / 33r4 180(0x33a4 · 누적 720)', () => {
-  ok(APP_VERSION === '0.8.205' && BUILD_TAG === 'v23.205' && APP_VERSION_LABEL === '0.8.205 (v23.205)' && SW_CACHE_VERSION === 'moaplan-v23.205', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+await check('⑤ 버전 0.8.206 (v23.206) · SW moaplan-v23.206 · 스크립트 등록 · 20r10 1,900(0x20aa · 누적 19,000) / 33r4 180(0x33a4 · 누적 720)', () => {
+  ok(APP_VERSION === '0.8.206' && BUILD_TAG === 'v23.206' && APP_VERSION_LABEL === '0.8.206 (v23.206)' && SW_CACHE_VERSION === 'moaplan-v23.206', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.205', 'package.json 버전');
+  ok(pkg.version === '0.8.206', 'package.json 버전');
   ok(pkg.scripts['verify:v23204:unit'] && pkg.scripts['verify:v23204'] && pkg.scripts['v23204-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("const VERSION = 'moaplan-v23.205'"), 'SW 캐시 버전');
+  ok(sw.includes("const VERSION = 'moaplan-v23.206'"), 'SW 캐시 버전');
   const r20 = JSON.parse(read('qa-results/round20b10-ids.json'));
   ok(r20.size === 1900 && r20.round === 20 && r20.batch_no === 10 && r20.seed === 0x20aa && new Set(r20.ids).size === 1900, `round20b10 표본 이상 ${r20.size}/${r20.round}/${r20.seed}`);
   const prev = new Set([
@@ -112,9 +112,9 @@ await check('⑤ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 
   const all10 = readFileSync('qa-matrix/axes/A10-live-server.jsonl', 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   ok(r33.ids.every((id: string) => all10.some((c: { id: string }) => c.id === id)), 'a10-r33b4 에 풀 밖 id 가 있다');
   ok(r33.halves?.chunk1 === 91 && r33.halves?.chunk2 === 89, '33r4 청크 91+89 아님');
-  return '0.8.205 (v23.205) · round20b10 1,900(0x20aa · 누적 19,000) · a10-r33b4 180(0x33a4 · 91+89 · 누적 720)';
+  return '0.8.206 (v23.206) · round20b10 1,900(0x20aa · 누적 19,000) · a10-r33b4 180(0x33a4 · 91+89 · 누적 720)';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.205 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.206 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

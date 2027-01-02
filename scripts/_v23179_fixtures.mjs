@@ -1,5 +1,5 @@
 /**
- * v23.205(46탄) 데모 보조 컷 (데모 빌드 · 외부 호출 0)
+ * v23.206(46탄) 데모 보조 컷 (데모 빌드 · 외부 호출 0)
  *   ① 03d-night-fixture — Open-Meteo 목(is_day=0 · code 51 · 4.2°, 오늘 하루치=예보 밖) 03d 야간 알약·'밤'
  *   ② 05h-night-fixture — 같은 응답에서 랜드마크 1탭 직후 슬림 띠(05h) 야간
  *   ③ 03-map-12places-390 — Q1: 좌표 12곳 fixture(데모 state 에 plan_twelve 주입) → 지도 탭
@@ -122,7 +122,7 @@ try {
       const wp = new URL(href).searchParams.get('waypoints');
       const dock = q('map-note-detail');
       const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), h: Math.round(b.height), w: Math.round(b.width), l: Math.round(b.left), r: Math.round(b.right) }; };
-      /* v23.205 ② — 두 줄(뜻 단위)로 나눈 빠짐 안내: 줄마다 한 줄인지(rects 1) · 말줄임 0 · 높이 */
+      /* v23.206 ② — 두 줄(뜻 단위)로 나눈 빠짐 안내: 줄마다 한 줄인지(rects 1) · 말줄임 0 · 높이 */
       const lines = omitted ? [...omitted.querySelectorAll('span[data-omitted-line]')].map((s) => ({ line: s.getAttribute('data-omitted-line'), text: (s.innerText ?? '').trim(), rects: s.getClientRects().length, h: Math.round(s.getBoundingClientRect().height), sw: s.scrollWidth, cw: s.clientWidth })) : [];
       return {
         omitted: omitted ? (omitted.innerText ?? '').replace(/\s+/g, ' ').trim() : null,

@@ -1,12 +1,12 @@
 /**
- * v23.205 라이브 검사 (모아플랜 디자인·UI 개편 70탄 — 무료·웹 · 목표 9.5).
- *   v23.205 71탄 신규 — ① 06a 인라인 백업 알림 띠 3줄(72px) → 2줄(≤52px) 압축(12px/17px · py-1.5 · 요약/경고 두 줄)
+ * v23.206 라이브 검사 (모아플랜 디자인·UI 개편 70탄 — 무료·웹 · 목표 9.5).
+ *   v23.206 71탄 신규 — ① 06a 인라인 백업 알림 띠 3줄(72px) → 2줄(≤52px) 압축(12px/17px · py-1.5 · 요약/경고 두 줄)
  *      인라인 알림 띠(me-backup-notice · role=status · data-placement=inline · × 닫기 · 5.2초 자동 숨김) —
  *      헤더/경고 배너/제목 줄/'보관/지우기' 요약/프로필/카드/버튼 겹침 0 · 390 [Google로 로그인 1탭] 노출 여유.
  *      ② '숙소 비번·예약번호' 복합어 한 덩어리(nbsp + U+2060) · 수+단위 nbsp · '·' 행두 0.
  *      ③ 360px 라이브 준비물 실제 스크롤(scrollY 40) — 완료 줄 헤더 경계 여유 ≥4px(mt-1.5).
  *   기존 v23.201~v23.200 — 준비물 탭 상단 잘림 해소 · 17 알약 행말 '·' 0 · 360px 06a 접힘/펼침 · 하단 토스트 '·' 행두 0 · 06a 배지 · 구글 구분선 · 구로몬 '명소' · 보관함 보드 알약 1개 · 끝 스크롤 여유 · 복귀 컷.
- *   ① 번들·SW 버전(Vercel · Pages) — 0.8.205 / v23.205 / moaplan-v23.205
+ *   ① 번들·SW 버전(Vercel · Pages) — 0.8.206 / v23.206 / moaplan-v23.206
  *   ②~⑦ · ⑩ · ⑪ · ⑬ 기존 화면 회귀 전부 유지
  *   ⑧ pageerror 0 · ⑨ 게스트 정리 delete_my_account 204
  *
@@ -66,7 +66,7 @@ const readTitle = () => {
   return { text: h1.innerText, cw: h1.clientWidth, sw: h1.scrollWidth, h: Math.round(h1.getBoundingClientRect().height), ws: getComputedStyle(h1).textWrap };
 };
 
-/* v23.205 라이브 2부 — 1부가 저장한 게스트 세션(storageState·token·PLAN_URL)으로 ⑫·⑬ 만 이어 달린다. */
+/* v23.206 라이브 2부 — 1부가 저장한 게스트 세션(storageState·token·PLAN_URL)으로 ⑫·⑬ 만 이어 달린다. */
 const STATE = JSON.parse(readFileSync(path.join(OUT, 'state2.json'), 'utf8'));
 const PLAN_URL = STATE.planUrl;
 
@@ -80,7 +80,7 @@ try {
   token = STATE.token;
   await p.goto(`${BASE}/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1800);
-  /* ⑬ v23.205 토요 컨설팅 Q5·Q4 라이브 검증 (게스트 세션 유지 중) */
+  /* ⑬ v23.206 토요 컨설팅 Q5·Q4 라이브 검증 (게스트 세션 유지 중) */
   try {
     const readT = async (ms = 4000) => {
       const ok = await p.waitForSelector('[data-testid="toast"]', { timeout: ms }).then(() => true).catch(() => false);
@@ -99,7 +99,7 @@ try {
           const range = document.createRange();
           range.selectNodeContents(span);
           for (const rc of Array.from(range.getClientRects())) if (rc.height > 0) lines.push({ l: Math.round(rc.left), r: Math.round(rc.right) });
-          /* v23.205 ① — 글자별 사각형으로 시각적 줄별 글자를 복원한다('·' 행두 0 판정). */
+          /* v23.206 ① — 글자별 사각형으로 시각적 줄별 글자를 복원한다('·' 행두 0 판정). */
           const walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
           let node;
           while ((node = walker.nextNode())) {
@@ -166,7 +166,7 @@ try {
     const ownText = ownPath && existsSync(ownPath) ? readFileSync(ownPath, 'utf8') : null;
     rec(`⑬-1 Q5 라이브 백업 내려받기 — ${dl?.suggestedFilename() ?? 'none'} · ${ownText?.length ?? 0} bytes · data 포함`,
       Boolean(ownText) && ownText.includes('"app": "moaplan"') && ownText.includes('"data"'), `file=${dl?.suggestedFilename() ?? 'none'}`);
-    /* v23.205 ① — 백업 성공 인라인 알림 띠(me-backup-notice) 라이브 실측 — 헤더·배너·요약·카드·버튼 겹침 0. */
+    /* v23.206 ① — 백업 성공 인라인 알림 띠(me-backup-notice) 라이브 실측 — 헤더·배너·요약·카드·버튼 겹침 0. */
     const liveBackupInfo = await p.evaluate(() => {
       const n = document.querySelector('[data-testid="me-backup-notice"]');
       const t = document.querySelector('[data-testid="toast"]');
@@ -240,7 +240,7 @@ try {
       };
     });
     await shot(p, '39-me-backup-inline-notice-live');
-    rec(`⑬-14 v23.205 ① 라이브 백업 성공 인라인 띠 — 토스트 ${liveBackupInfo.toast ? 1 : 0} · placement ${liveBackupInfo.placement} · role ${liveBackupInfo.role} · top ${liveBackupInfo.top}~${liveBackupInfo.bottom}(h ${liveBackupInfo.h}) · ${liveBackupInfo.lines?.length ?? 0}줄 ${JSON.stringify(liveBackupInfo.lines ?? [])} · 겹침(헤더/배너/제목/요약/프로필/카드/버튼) ${liveBackupInfo.noticeVsHeader}/${liveBackupInfo.noticeVsBanner}/${liveBackupInfo.noticeVsBannerToggle}/${liveBackupInfo.noticeVsNote}/${liveBackupInfo.noticeVsProfile}/${liveBackupInfo.noticeVsCard}/${liveBackupInfo.noticeVsBtn} · '(예시 포함)' ${/일정 \d+개\(예시 포함\)/.test(liveBackupInfo.text ?? '')} · 숙소 비번 nbsp ${liveBackupInfo.nbspWord} · × ${liveBackupInfo.close}`,
+    rec(`⑬-14 v23.206 ① 라이브 백업 성공 인라인 띠 — 토스트 ${liveBackupInfo.toast ? 1 : 0} · placement ${liveBackupInfo.placement} · role ${liveBackupInfo.role} · top ${liveBackupInfo.top}~${liveBackupInfo.bottom}(h ${liveBackupInfo.h}) · ${liveBackupInfo.lines?.length ?? 0}줄 ${JSON.stringify(liveBackupInfo.lines ?? [])} · 겹침(헤더/배너/제목/요약/프로필/카드/버튼) ${liveBackupInfo.noticeVsHeader}/${liveBackupInfo.noticeVsBanner}/${liveBackupInfo.noticeVsBannerToggle}/${liveBackupInfo.noticeVsNote}/${liveBackupInfo.noticeVsProfile}/${liveBackupInfo.noticeVsCard}/${liveBackupInfo.noticeVsBtn} · '(예시 포함)' ${/일정 \d+개\(예시 포함\)/.test(liveBackupInfo.text ?? '')} · 숙소 비번 nbsp ${liveBackupInfo.nbspWord} · × ${liveBackupInfo.close}`,
       liveBackupInfo.placement === 'inline' && liveBackupInfo.role === 'status' && liveBackupInfo.toast === false && liveBackupInfo.close === true && liveBackupInfo.position !== 'fixed' && liveBackupInfo.position !== 'absolute' &&
       liveBackupInfo.top >= liveBackupInfo.headerBottom && liveBackupInfo.noticeVsHeader === 0 && liveBackupInfo.noticeVsBanner === 0 && liveBackupInfo.noticeVsBannerToggle === 0 && liveBackupInfo.noticeVsNote === 0 && liveBackupInfo.noticeVsProfile === 0 && liveBackupInfo.noticeVsCard === 0 && liveBackupInfo.noticeVsBtn === 0 &&
       liveBackupInfo.top >= (liveBackupInfo.profileBottom ?? 0) && liveBackupInfo.bottom <= liveBackupInfo.cardTop && liveBackupInfo.h <= 52 && liveBackupInfo.lines?.length === 2 && liveBackupInfo.lines.every((l) => !l.startsWith('·')) &&
@@ -251,12 +251,12 @@ try {
     await p.getByTestId('me-backup-notice-close').click().catch(() => undefined);
     await p.waitForTimeout(250);
     const liveNoticeClosed = await p.evaluate(() => ({ notice: Boolean(document.querySelector('[data-testid="me-backup-notice"]')), toast: Boolean(document.querySelector('[data-testid="toast"]')) }));
-    rec(`⑬-14b v23.205 ① 라이브 인라인 띠 × 닫기 — 띠 ${liveNoticeClosed.notice ? 1 : 0} · 토스트 ${liveNoticeClosed.toast ? 1 : 0}`,
+    rec(`⑬-14b v23.206 ① 라이브 인라인 띠 × 닫기 — 띠 ${liveNoticeClosed.notice ? 1 : 0} · 토스트 ${liveNoticeClosed.toast ? 1 : 0}`,
       liveNoticeClosed.notice === false && liveNoticeClosed.toast === false, JSON.stringify(liveNoticeClosed));
-    rec(`⑬-14c v23.205 ① 390px 라이브 띠 노출 중 [Google로 로그인 1탭] **온전 노출** — 버튼 top ${liveBackupInfo.googleBtn?.top}~${liveBackupInfo.googleBtn?.bottom} ≤ 탭바 top ${liveBackupInfo.googleBtn?.navTop} · 탭바 위 노출 ${liveBackupInfo.googleBtn?.visiblePx}px(44 이상) · 겹침 0 · 띠 높이 ${liveBackupInfo.h}px(≤52)`,
+    rec(`⑬-14c v23.206 ① 390px 라이브 띠 노출 중 [Google로 로그인 1탭] **온전 노출** — 버튼 top ${liveBackupInfo.googleBtn?.top}~${liveBackupInfo.googleBtn?.bottom} ≤ 탭바 top ${liveBackupInfo.googleBtn?.navTop} · 탭바 위 노출 ${liveBackupInfo.googleBtn?.visiblePx}px(44 이상) · 겹침 0 · 띠 높이 ${liveBackupInfo.h}px(≤52)`,
       Boolean(liveBackupInfo.googleBtn) && liveBackupInfo.googleBtn.bottom <= liveBackupInfo.googleBtn.navTop && (liveBackupInfo.googleBtn.visiblePx ?? -1) >= 44 && liveBackupInfo.h <= 52, JSON.stringify(liveBackupInfo.googleBtn));
     const liveBackupToast = false;
-    /* v23.205 ② — 백업 성공 사실이 06a 카드 제목 줄 배지(me-last-backup)에 남는다. */
+    /* v23.206 ② — 백업 성공 사실이 06a 카드 제목 줄 배지(me-last-backup)에 남는다. */
     await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
     await p.waitForTimeout(300);
     const liveBadge0 = await p.evaluate(() => {
@@ -267,7 +267,7 @@ try {
       return { badge: b ? (b.innerText ?? '').replace(/\s+/g, ' ').trim() : null, cardB: cr ? Math.round(cr.bottom) : null, navTop: nr ? Math.round(nr.top) : null };
     });
     await shot(p, '34-me-last-backup-badge-live');
-    rec(`⑬-1c v23.205 ② 라이브 백업 성공 → 06a 카드 제목 줄 배지 — '${liveBadge0.badge ?? ''}' · 카드 bottom ${liveBadge0.cardB} ≤ 탭바 ${liveBadge0.navTop}`,
+    rec(`⑬-1c v23.206 ② 라이브 백업 성공 → 06a 카드 제목 줄 배지 — '${liveBadge0.badge ?? ''}' · 카드 bottom ${liveBadge0.cardB} ≤ 탭바 ${liveBadge0.navTop}`,
       liveBadge0.badge === '최근 백업 방금 전' && liveBadge0.cardB !== null && liveBadge0.cardB <= liveBadge0.navTop, JSON.stringify(liveBadge0));
     if (ownText) {
       const otherPayload = JSON.parse(ownText);
@@ -280,9 +280,9 @@ try {
       const L1 = await previewNow();
       const toastOnModal = await p.evaluate(() => document.querySelectorAll('[data-testid="toast"]').length);
       const badgeOnModal = await p.evaluate(() => { const b = document.querySelector('[data-testid="me-last-backup"]'); return b ? (b.innerText ?? '').replace(/\s+/g, ' ').trim() : null; });
-      rec(`⑬-1d v23.205 ② 모달이 배경 토스트를 닫아도 배지 유지(모달 밖) — '${badgeOnModal ?? ''}' · 토스트 0`, badgeOnModal === '최근 백업 방금 전', String(badgeOnModal));
+      rec(`⑬-1d v23.206 ② 모달이 배경 토스트를 닫아도 배지 유지(모달 밖) — '${badgeOnModal ?? ''}' · 토스트 0`, badgeOnModal === '최근 백업 방금 전', String(badgeOnModal));
       await shot(p, '26-q5-other-preview-live');
-      rec(`⑬-1b v23.205 ② 모달 오픈 시 배경 백업 토스트 닫힘(라이브) — 백업 토스트 ${liveBackupToast ? 1 : 0} → 모달 연 뒤 ${toastOnModal}`,
+      rec(`⑬-1b v23.206 ② 모달 오픈 시 배경 백업 토스트 닫힘(라이브) — 백업 토스트 ${liveBackupToast ? 1 : 0} → 모달 연 뒤 ${toastOnModal}`,
         toastOnModal === 0, `before=${liveBackupToast} → after=${toastOnModal}`);
       rec(`⑬-2 Q5 다른 계정 파일 통합 미리보기(라이브) — 노란 줄 '${L1.other ?? ''}' · [${L1.confirm ?? ''}] · 옛 restore-other-backup ${L1.oldOther} · 넘침 ${L1.sw}`,
         L1.open && L1.other === '박지민님이 만든 백업이에요 — 내 계정에 새 일정으로 추가돼요(기존 일정은 그대로) (@jimin)' && L1.confirm === '그래도 복원' && !L1.oldOther && L1.sw <= 390 && L1.right <= 390,
@@ -310,7 +310,7 @@ try {
         L2.open && !L2.duplicate && L2.confirm === '복원하기' && Array.isArray(hist) && hist.length >= 1 && typeof hist[0]?.fingerprint === 'string',
         JSON.stringify({ L2, hist: Array.isArray(hist) ? hist.map((h) => ({ fp: String(h.fingerprint).slice(0, 18), plans: h.plans, at: h.at })) : hist }).slice(0, 420));
 
-      /* v23.205 ① — 같은 파일 복원 뒤 보관함 보드가 하나만 남는지(중복 보드 0) 확인 */
+      /* v23.206 ① — 같은 파일 복원 뒤 보관함 보드가 하나만 남는지(중복 보드 0) 확인 */
       await p.goto(`${BASE}/#/stash`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
       await p.waitForTimeout(2400);
       const SREST = await p.evaluate(() => {
@@ -319,7 +319,7 @@ try {
         return { pills, n: pills.length, uniq: new Set(pills).size, cards, board: (document.querySelector('[data-testid="stash-active-board"]')?.innerText ?? '').trim(), sw: document.documentElement.scrollWidth };
       });
       await shot(p, '31-stash-after-restore-live');
-      rec(`⑬-3b v23.205 ① 같은 파일 복원 뒤 보관함 — 보드 알약 ${SREST.n}개(중복 0) · 장소 카드 ${SREST.cards}곳(그대로) · 넘침 ${SREST.sw}`,
+      rec(`⑬-3b v23.206 ① 같은 파일 복원 뒤 보관함 — 보드 알약 ${SREST.n}개(중복 0) · 장소 카드 ${SREST.cards}곳(그대로) · 넘침 ${SREST.sw}`,
         SREST.n === 1 && SREST.uniq === 1 && SREST.cards === 3 && SREST.sw <= 390, JSON.stringify(SREST));
 
       await p.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
@@ -340,10 +340,10 @@ try {
       await p.waitForTimeout(300);
       const badgeAfterRestore = await p.evaluate(() => { const b = document.querySelector('[data-testid="me-last-backup"]'); return b ? (b.innerText ?? '').replace(/\s+/g, ' ').trim() : null; });
       await shot(p, '35-me-last-backup-after-restore-live');
-      rec(`⑬-4b v23.205 ② 복원 뒤에도 마이 카드 배지 유지 — '${badgeAfterRestore ?? ''}'`, /^(최근 백업 방금 전|오늘 \d{2}:\d{2} 백업됨)$/.test(badgeAfterRestore ?? ''), String(badgeAfterRestore));
+      rec(`⑬-4b v23.206 ② 복원 뒤에도 마이 카드 배지 유지 — '${badgeAfterRestore ?? ''}'`, /^(최근 백업 방금 전|오늘 \d{2}:\d{2} 백업됨)$/.test(badgeAfterRestore ?? ''), String(badgeAfterRestore));
     }
 
-    /* Q4-① 준비물 항목 실행 취소(라이브) + v23.205 ① 준비물 상단 진행 카드 잘림 해소 실측 */
+    /* Q4-① 준비물 항목 실행 취소(라이브) + v23.206 ① 준비물 상단 진행 카드 잘림 해소 실측 */
     if (PLAN_URL) {
       const ckLive = () => p.evaluate(() => {
         const hdr = document.querySelector('[data-testid="plan-header"]');
@@ -375,7 +375,7 @@ try {
       const CKF = await ckLive();
       await shot(p, '27b-checklist-fresh-live');
       /* 라이브 헤더 높이는 제목 줄 수에 따라 101(1줄)~114(2줄) — 말풍선이 없으면 헤더 추가분(25px)이 없다. */
-      rec(`⑬-13 v23.205 ① 준비물 탭 진입(라이브) — live-hint ${CKF.hint ? 1 : 0} · 헤더 ${CKF.headerH}px(bottom ${CKF.headerBottom}) ≤ 진행 카드 top ${CKF.progressTop} · 완료 줄 여유 ${CKF.titleClearPx}px≥0 · scroll-mt ${CKF.scrollMarginTop} · '${CKF.progressText ?? ''}'`,
+      rec(`⑬-13 v23.206 ① 준비물 탭 진입(라이브) — live-hint ${CKF.hint ? 1 : 0} · 헤더 ${CKF.headerH}px(bottom ${CKF.headerBottom}) ≤ 진행 카드 top ${CKF.progressTop} · 완료 줄 여유 ${CKF.titleClearPx}px≥0 · scroll-mt ${CKF.scrollMarginTop} · '${CKF.progressText ?? ''}'`,
         CKF.hint === false && (CKF.headerH ?? 999) <= 120 && CKF.progressTop !== null && CKF.progressTop >= CKF.headerBottom && (CKF.titleClearPx ?? -1) >= 0 && CKF.scrollMarginTop === '104px' && / \/ \d+ 완료/.test(CKF.progressText ?? '') && CKF.sw <= 390, JSON.stringify(CKF).slice(0, 460));
       const packBtn = p.getByTestId('checklist-pack-overseas').first();
       const packStay = (await packBtn.count()) ? packBtn : p.getByTestId('checklist-pack-stay').first();
@@ -393,7 +393,7 @@ try {
       await p.waitForTimeout(250);
       const CKB = await ckLive();
       await shot(p, '28a-q4-checklist-before-delete-live');
-      rec(`⑬-13b v23.205 ① 삭제 전(살짝 스크롤 ${CKB.scrollY}px) — 완료 줄 여유 ${CKB.titleClearPx}px≥0(잘림 0) · 헤더 bottom ${CKB.headerBottom} · 진행 카드 top ${CKB.progressTop} · live-hint ${CKB.hint ? 1 : 0} · '${CKB.progressText ?? ''}'`,
+      rec(`⑬-13b v23.206 ① 삭제 전(살짝 스크롤 ${CKB.scrollY}px) — 완료 줄 여유 ${CKB.titleClearPx}px≥0(잘림 0) · 헤더 bottom ${CKB.headerBottom} · 진행 카드 top ${CKB.progressTop} · live-hint ${CKB.hint ? 1 : 0} · '${CKB.progressText ?? ''}'`,
         (CKB.titleClearPx ?? -1) >= 0 && CKB.hint === false && CKB.sw <= 390, JSON.stringify({ scrollY: CKB.scrollY, headerBottom: CKB.headerBottom, titleRect: CKB.titleRect, titleClearPx: CKB.titleClearPx, progressText: CKB.progressText }));
       await delCk.click().catch(() => undefined);
       const TC = await readT(3500);
@@ -409,9 +409,9 @@ try {
         const r = t.getBoundingClientRect(); const nr = nav ? nav.getBoundingClientRect() : null;
         return { gap: nr ? Math.round(nr.top - r.bottom) : null, navTop: nr ? Math.round(nr.top) : null, bottom: Math.round(r.bottom), slack: root?.getAttribute('data-checklist-undo-slack') ?? null };
       });
-      rec(`⑬-13c v23.205 ① 삭제 직후(라이브) — 완료 줄 여유 ${CKA.titleClearPx}px≥0(잘림 0) · 헤더 bottom ${CKA.headerBottom} · slack ${CKA.slack} · '${CKA.progressText ?? ''}'`,
+      rec(`⑬-13c v23.206 ① 삭제 직후(라이브) — 완료 줄 여유 ${CKA.titleClearPx}px≥0(잘림 0) · 헤더 bottom ${CKA.headerBottom} · slack ${CKA.slack} · '${CKA.progressText ?? ''}'`,
         (CKA.titleClearPx ?? -1) >= 0 && CKA.hint === false && CKA.slack === '1' && CKA.sw <= 390, JSON.stringify({ scrollY: CKA.scrollY, headerBottom: CKA.headerBottom, titleRect: CKA.titleRect, titleClearPx: CKA.titleClearPx, progressText: CKA.progressText }));
-      rec(`⑬-5b v23.205 ② 준비물 실행 취소 토스트(라이브) — 탭바 위 간격 ${Gck?.gap ?? 'null'}px≥8 · 스크롤 여유 slack=${Gck?.slack}`,
+      rec(`⑬-5b v23.206 ② 준비물 실행 취소 토스트(라이브) — 탭바 위 간격 ${Gck?.gap ?? 'null'}px≥8 · 스크롤 여유 slack=${Gck?.slack}`,
         Boolean(Gck) && Gck.gap !== null && Gck.gap >= 8 && Gck.bottom <= Gck.navTop && Gck.slack === '1', JSON.stringify(Gck));
       rec(`⑬-5 Q4 준비물 항목 실행 취소(라이브) — 항목 '${itemText}' 삭제 → '${TC?.msg ?? ''}' + [${TC?.action ?? ''}] → 숨김(${ckGone})`,
         ck0.del > 0 && Boolean(itemText) && ckGone === 0 && Boolean(TC) && TC.msg === `준비물에서 삭제했어요 · ${itemText}` && TC.action === '실행 취소' && TC.actionVisible && TC.sw <= 390,
@@ -421,7 +421,7 @@ try {
       const ckBack = await p.locator(`button[aria-label="${itemText} 삭제"]`).count();
       const CKR = await ckLive();
       await shot(p, '28b-q4-checklist-undo-restored-live');
-      rec(`⑬-13d v23.205 ① [실행 취소] 복귀 직후(라이브) — 완료 줄 여유 ${CKR.titleClearPx}px≥0(잘림 0) · 헤더 bottom ${CKR.headerBottom} · slack ${CKR.slack} · '${CKR.progressText ?? ''}'`,
+      rec(`⑬-13d v23.206 ① [실행 취소] 복귀 직후(라이브) — 완료 줄 여유 ${CKR.titleClearPx}px≥0(잘림 0) · 헤더 bottom ${CKR.headerBottom} · slack ${CKR.slack} · '${CKR.progressText ?? ''}'`,
         (CKR.titleClearPx ?? -1) >= 0 && CKR.hint === false && CKR.slack === '0' && CKR.sw <= 390 && CKR.progressText === CKB.progressText, JSON.stringify({ scrollY: CKR.scrollY, headerBottom: CKR.headerBottom, titleRect: CKR.titleRect, titleClearPx: CKR.titleClearPx, progressText: CKR.progressText }));
       rec(`⑬-6 Q4 준비물 [실행 취소] 복귀(라이브) — '${itemText}' 다시 ${ckBack}개`, ckBack === 1, `back=${ckBack}`);
     }
@@ -449,18 +449,18 @@ try {
         const r = t.getBoundingClientRect(); const nr = nav ? nav.getBoundingClientRect() : null;
         return { gap: nr ? Math.round(nr.top - r.bottom) : null, navTop: nr ? Math.round(nr.top) : null, bottom: Math.round(r.bottom) };
       });
-      rec(`⑬-7b v23.205 ② 보관함 실행 취소 토스트(라이브) — 탭바 위 간격 ${Gst?.gap ?? 'null'}px≥8`,
+      rec(`⑬-7b v23.206 ② 보관함 실행 취소 토스트(라이브) — 탭바 위 간격 ${Gst?.gap ?? 'null'}px≥8`,
         Boolean(Gst) && Gst.gap !== null && Gst.gap >= 8 && Gst.bottom <= Gst.navTop, JSON.stringify(Gst));
       const lineMin = TS?.lines?.length ? Math.min(...TS.lines.map((l) => l.r - l.l)) : null;
       const lineMax = TS?.lines?.length ? Math.max(...TS.lines.map((l) => l.r - l.l)) : null;
-      rec(`⑬-7c v23.205 하단 토스트 문구(라이브) — 2줄 ${JSON.stringify(TS?.lineTexts ?? [])} · 1행 '·' 끝 · 2행 '·' 시작 0 · nbsp ${TS?.nbspBeforeDot} · break-keep(${TS?.wordBreak}) + text-balance(${TS?.textWrap}) · 줄 ${TS?.lines?.length ?? 0}개 균형 · 알약 ${st0.pills?.length ?? 0}개`,
+      rec(`⑬-7c v23.206 하단 토스트 문구(라이브) — 2줄 ${JSON.stringify(TS?.lineTexts ?? [])} · 1행 '·' 끝 · 2행 '·' 시작 0 · nbsp ${TS?.nbspBeforeDot} · break-keep(${TS?.wordBreak}) + text-balance(${TS?.textWrap}) · 줄 ${TS?.lines?.length ?? 0}개 균형 · 알약 ${st0.pills?.length ?? 0}개`,
         Boolean(TS) && TS.wordBreak === 'keep-all' && TS.textWrap === 'balance' && (TS.lines?.length ?? 0) >= 1 && (TS.lines.length < 2 || lineMin >= lineMax * 0.45) && (st0.pills?.length ?? 0) === 1 &&
           Array.isArray(TS.lineTexts) && TS.lineTexts.length === 2 && TS.lineTexts[0].endsWith('·') && !TS.lineTexts[1].startsWith('·') && TS.nbspBeforeDot === true && TS.rawSpaceBeforeDot === false,
         JSON.stringify({ msg: TS?.msg, lineTexts: TS?.lineTexts, nbsp: TS?.nbspBeforeDot, rawSpace: TS?.rawSpaceBeforeDot, wb: TS?.wordBreak, tw: TS?.textWrap, lines: TS?.lines, pills: st0.pills }));
       rec(`⑬-7 Q4 보관함 단건 실행 취소(라이브) — '${TS?.msg ?? ''}' + [${TS?.action ?? ''}] · ${st0.del}→${st1} · 넘침 ${TS?.sw}`,
         Boolean(st0.first) && st1 === st0.del - 1 && Boolean(TS) && TS.msg === `보관함에서 삭제했어요 · ${st0.first}` && TS.action === '실행 취소' && TS.actionVisible && TS.sw <= 390,
         JSON.stringify({ st0, st1, TS }));
-      /* v23.205 ③ — 보관함 끝 스크롤 하단 여유(토스트가 떠 있는 동안) 실측 + 캡처 */
+      /* v23.206 ③ — 보관함 끝 스크롤 하단 여유(토스트가 떠 있는 동안) 실측 + 캡처 */
       const SLACK = await p.evaluate(() => new Promise((res) => {
         window.scrollTo(0, document.documentElement.scrollHeight);
         requestAnimationFrame(() => {
@@ -471,7 +471,7 @@ try {
         });
       }));
       await shot(p, '32-stash-slack-bottom-live');
-      rec(`⑬-9 v23.205 ③ 보관함 끝 스크롤 하단 여유(라이브) — 마지막 카드 ${SLACK.lastBottom} ≤ 토스트 윗변 ${SLACK.toastTop}`,
+      rec(`⑬-9 v23.206 ③ 보관함 끝 스크롤 하단 여유(라이브) — 마지막 카드 ${SLACK.lastBottom} ≤ 토스트 윗변 ${SLACK.toastTop}`,
         SLACK.lastBottom !== null && SLACK.toastTop !== null && SLACK.lastBottom <= SLACK.toastTop, JSON.stringify(SLACK));
       await p.getByTestId('toast-action').click().catch(() => undefined);
       await p.waitForTimeout(600);
@@ -479,7 +479,7 @@ try {
       await shot(p, '33-stash-undo-restored-live');
       rec(`⑬-8 Q4 보관함 [실행 취소] 복귀(라이브) — ${st1}→${st2} (기대 ${st0.del}) · 복귀 캡처`, st2 === st0.del, `count=${st2}`);
 
-      /* v23.205 ①③④ — 360px 라이브: 보관함 토스트 2줄('·' 행두 0) · 끝 스크롤 하단 여유 · [실행 취소] 복귀 */
+      /* v23.206 ①③④ — 360px 라이브: 보관함 토스트 2줄('·' 행두 0) · 끝 스크롤 하단 여유 · [실행 취소] 복귀 */
       await p.setViewportSize({ width: 360, height: 800 });
       await p.waitForTimeout(600);
       await p.goto(`${BASE}/#/stash`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
@@ -502,18 +502,18 @@ try {
         });
       }));
       await shot(p, '37-stash-slack-bottom-360-live');
-      rec(`⑬-10 v23.205 ① 360px 라이브 보관함 토스트 — 2줄 ${JSON.stringify(TW?.lineTexts ?? [])} · 1행 '·' 끝 · 2행 '·' 시작 0 · nbsp ${TW?.nbspBeforeDot} · [${TW?.action ?? ''}] · 넘침 ${TW?.sw}`,
+      rec(`⑬-10 v23.206 ① 360px 라이브 보관함 토스트 — 2줄 ${JSON.stringify(TW?.lineTexts ?? [])} · 1행 '·' 끝 · 2행 '·' 시작 0 · nbsp ${TW?.nbspBeforeDot} · [${TW?.action ?? ''}] · 넘침 ${TW?.sw}`,
         Boolean(TW) && TW.lineTexts.length === 2 && TW.lineTexts[0].endsWith('·') && !TW.lineTexts[1].startsWith('·') && TW.nbspBeforeDot === true && TW.rawSpaceBeforeDot === false && TW.msg === `보관함에서 삭제했어요 · ${w360.first}` && TW.action === '실행 취소' && TW.actionVisible && TW.sw <= 360,
         JSON.stringify({ msg: TW?.msg, lineTexts: TW?.lineTexts, first: w360.first, sw: TW?.sw }));
-      rec(`⑬-11 v23.205 ③ 360px 라이브 보관함 끝 스크롤 하단 여유 — 마지막 카드 ${CS360.lastBottom} ≤ 토스트 윗변 ${CS360.toastTop} · scrollY ${CS360.scrollY} · 넘침 ${CS360.sw}`,
+      rec(`⑬-11 v23.206 ③ 360px 라이브 보관함 끝 스크롤 하단 여유 — 마지막 카드 ${CS360.lastBottom} ≤ 토스트 윗변 ${CS360.toastTop} · scrollY ${CS360.scrollY} · 넘침 ${CS360.sw}`,
         w360.pills.length === 1 && w360.sw <= 360 && CS360.lastBottom !== null && CS360.toastTop !== null && CS360.lastBottom <= CS360.toastTop && CS360.sw <= 360, JSON.stringify({ w360, CS360 }));
       await p.getByTestId('toast-action').click().catch(() => undefined);
       await p.waitForTimeout(600);
       const w360Back = await p.evaluate(() => document.querySelectorAll('[data-testid="stash-delete"]').length);
       await shot(p, '38-stash-undo-restored-360-live');
-      rec(`⑬-12 v23.205 ④ 360px 라이브 [실행 취소] 복귀 — ${w360After}→${w360Back} (기대 ${w360.del})`, w360Back === w360.del && w360After === w360.del - 1, `count=${w360Back}`);
+      rec(`⑬-12 v23.206 ④ 360px 라이브 [실행 취소] 복귀 — ${w360After}→${w360Back} (기대 ${w360.del})`, w360Back === w360.del && w360After === w360.del - 1, `count=${w360Back}`);
 
-      /* v23.205 ① — 360px 라이브: 06a 백업 성공 상단 wrap 알약(화면 맨 위 topOffset 8 · 배너 제목 줄 위에서 끝) */
+      /* v23.206 ① — 360px 라이브: 06a 백업 성공 상단 wrap 알약(화면 맨 위 topOffset 8 · 배너 제목 줄 위에서 끝) */
       await p.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
       await p.waitForTimeout(2200);
       for (let i = 0; i < 14; i += 1) { if (await p.getByTestId('me-backup-export').count()) break; await p.waitForTimeout(500); }
@@ -592,20 +592,20 @@ try {
         };
       });
       await shot(p, '40-me-backup-inline-notice-360-live');
-      rec(`⑬-15 v23.205 ① 360px 라이브 백업 성공 인라인 띠 — 토스트 ${live360.toast ? 1 : 0} · top ${live360.top}~${live360.bottom}(h ${live360.h}) · ${live360.lines?.length ?? 0}줄 ${JSON.stringify(live360.lines ?? [])} · 헤더 bottom ${live360.headerBottom} · 배너 top ${live360.banner?.top} · 제목 줄 top ${live360.bannerToggle?.top} · 요약 top ${live360.note?.top} · 겹침(헤더/배너/제목/요약/프로필/카드/버튼) ${live360.noticeVsHeader}/${live360.noticeVsBanner}/${live360.noticeVsBannerToggle}/${live360.noticeVsNote}/${live360.noticeVsProfile}/${live360.noticeVsCard}/${live360.noticeVsBtn} · 배지 '${live360.badge ?? ''}'`,
+      rec(`⑬-15 v23.206 ① 360px 라이브 백업 성공 인라인 띠 — 토스트 ${live360.toast ? 1 : 0} · top ${live360.top}~${live360.bottom}(h ${live360.h}) · ${live360.lines?.length ?? 0}줄 ${JSON.stringify(live360.lines ?? [])} · 헤더 bottom ${live360.headerBottom} · 배너 top ${live360.banner?.top} · 제목 줄 top ${live360.bannerToggle?.top} · 요약 top ${live360.note?.top} · 겹침(헤더/배너/제목/요약/프로필/카드/버튼) ${live360.noticeVsHeader}/${live360.noticeVsBanner}/${live360.noticeVsBannerToggle}/${live360.noticeVsNote}/${live360.noticeVsProfile}/${live360.noticeVsCard}/${live360.noticeVsBtn} · 배지 '${live360.badge ?? ''}'`,
         live360.placement === 'inline' && live360.role === 'status' && live360.toast === false && live360.close === true && live360.top >= live360.headerBottom && live360.top >= (live360.profileBottom ?? 0) &&
         live360.h <= 52 && live360.lines?.length === 2 && live360.lines.every((l) => !l.startsWith('·')) && !live360.lines.some((l, i) => l.endsWith('숙소') || (i > 0 && l.startsWith('비번')) || l.endsWith('보관함') || l.endsWith('·')) && live360.lines[1]?.includes('숙소 비번·예약번호') && live360.nbspWord === true &&
         /일정\u00A0\d+개\(예시 포함\)/.test(live360.raw ?? '') && live360.noticeVsHeader === 0 && live360.noticeVsBanner === 0 && live360.noticeVsBannerToggle === 0 && live360.noticeVsNote === 0 && live360.noticeVsProfile === 0 && live360.noticeVsCard === 0 && live360.noticeVsBtn === 0 &&
         live360.bottom <= live360.cardTop && /일정 \d+개\(예시 포함\) · 장소 \d+곳 · 보관함 \d+개 백업됨 숙소 비번·예약번호 포함 — 남에게 보내지 마세요$/.test(live360.text ?? ''),
         JSON.stringify(live360).slice(0, 620));
-      rec(`⑬-15b v23.205 ① 360px 라이브 백업 띠 겹침 0 — 띠 top ${live360.top} ≥ 배너 bottom ${live360.banner?.bottom} · ≥ 요약 bottom ${live360.note?.bottom} · ≥ 지우기 줄 bottom ${live360.noteSpans?.[1]?.bottom} · 띠 bottom ${live360.bottom} ≤ 카드 top ${live360.cardTop} · 배지 '${live360.badge ?? ''}' 한 줄 · 넘침 ${live360.sw}`,
+      rec(`⑬-15b v23.206 ① 360px 라이브 백업 띠 겹침 0 — 띠 top ${live360.top} ≥ 배너 bottom ${live360.banner?.bottom} · ≥ 요약 bottom ${live360.note?.bottom} · ≥ 지우기 줄 bottom ${live360.noteSpans?.[1]?.bottom} · 띠 bottom ${live360.bottom} ≤ 카드 top ${live360.cardTop} · 배지 '${live360.badge ?? ''}' 한 줄 · 넘침 ${live360.sw}`,
         Boolean(live360.bannerToggle && live360.note && live360.noteSpans?.[1]) && live360.bottom <= live360.cardTop && live360.top >= live360.banner.bottom && live360.top >= live360.note.bottom && live360.top >= live360.noteSpans[1].bottom &&
         live360.noticeVsBannerToggle === 0 && live360.noticeVsNote === 0 && live360.noticeVsCard === 0 && live360.noticeVsBtn === 0 && live360.badge === '최근 백업 방금 전' && live360.badgeLines === 1 && live360.scrollY === 0 && live360.sw <= 360,
         JSON.stringify({ bottom: live360.bottom, cardTop: live360.cardTop, bannerToggle: live360.bannerToggle, note: live360.note, noteSpans: live360.noteSpans, badge: live360.badge, sw: live360.sw }).slice(0, 460));
       await p.getByTestId('me-backup-notice-close').click().catch(() => undefined);
       await p.waitForTimeout(250);
 
-      /* v23.205 ③ — 360px 라이브 준비물 **실제 스크롤**(scrollY > 0) 증빙: 항목을 추가해 목록을 늘린 뒤 40px 스크롤 · 완료 줄 잘림 0 */
+      /* v23.206 ③ — 360px 라이브 준비물 **실제 스크롤**(scrollY > 0) 증빙: 항목을 추가해 목록을 늘린 뒤 40px 스크롤 · 완료 줄 잘림 0 */
       await p.goto(PLAN_URL, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
       await p.waitForTimeout(2600);
       await p.getByTestId('plan-subtab-checklist').click().catch(() => undefined);
@@ -649,7 +649,7 @@ try {
         };
       });
       await shot(p, '41-checklist-scrolled-360-live');
-      rec(`⑬-16 v23.205 ③ 360px 라이브 준비물 실제 스크롤(scrollY > 0) — scrollY ${CK360.scrollY} (목표 ${ckTarget360} · max ${CK360.maxScroll}) · 헤더 bottom ${CK360.headerBottom} · 진행 카드 top ${CK360.progressTop} · 완료 줄 여유 ${CK360.titleClearPx}px≥4(mt-1.5) · live-hint ${CK360.hint ? 1 : 0} · '${CK360.progressText ?? ''}' · 넘침 ${CK360.sw}`,
+      rec(`⑬-16 v23.206 ③ 360px 라이브 준비물 실제 스크롤(scrollY > 0) — scrollY ${CK360.scrollY} (목표 ${ckTarget360} · max ${CK360.maxScroll}) · 헤더 bottom ${CK360.headerBottom} · 진행 카드 top ${CK360.progressTop} · 완료 줄 여유 ${CK360.titleClearPx}px≥4(mt-1.5) · live-hint ${CK360.hint ? 1 : 0} · '${CK360.progressText ?? ''}' · 넘침 ${CK360.sw}`,
         ckTarget360 > 0 && CK360.scrollY > 0 && CK360.scrollY === ckTarget360 && CK360.hint === false && (CK360.titleClearPx ?? -1) >= 4 && CK360.sw <= 360 && / \/ \d+ 완료/.test(CK360.progressText ?? ''),
         JSON.stringify({ ckTarget360, ...CK360 }).slice(0, 480));
 
@@ -659,7 +659,7 @@ try {
       rec('⑬-7 Q4 보관함 실행 취소(라이브)', false, `보관함 카드 0 · sw=${st0.sw}`);
     }
   } catch (e) {
-    rec('⑬ v23.205 라이브 검사', false, String(e).slice(0, 200));
+    rec('⑬ v23.206 라이브 검사', false, String(e).slice(0, 200));
   }
 
 
@@ -679,5 +679,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.205 라이브 2부-2(⑬) ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.206 라이브 2부-2(⑬) ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

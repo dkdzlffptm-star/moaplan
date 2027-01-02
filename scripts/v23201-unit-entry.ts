@@ -1,11 +1,11 @@
 /**
- * v23.205 단위 검증 — 모아플랜 디자인·UI 개편 68탄(v23.205 · 무료·웹 · 목표 9.5).
+ * v23.206 단위 검증 — 모아플랜 디자인·UI 개편 68탄(v23.206 · 무료·웹 · 목표 9.5).
  *   ① 준비물 탭 상단 '0 / 7 완료' 잘림 해소 — 일회성 '위치 공유' 말풍선(live-hint)은 일정 탭(timeline) 전용으로 좁히고,
  *      ChecklistTab 컨테이너에 sticky 헤더(약 104px)만큼 scroll-mt 를 둔다(진행 카드 data-testid="checklist-progress").
  *   ② 06a 백업 성공 토스트를 상단 알약(placement:'top' · wrap 2줄 · hint false)으로 올려 06a 카드 버튼 줄을 덮지 않는다 —
  *      Toast.tsx 에 wrap 옵션(기본 false: 기존 상단 알약 한 줄 truncate 그대로 · wrap 도 glueToastDots 적용 · rounded-2xl).
  *   ③ 17 배너 펼침 알약 — 1행은 '카카오는 1→2→3' 으로 끝나고 행말 '·' 가 없다(두 줄 block span 유지).
- *   ④ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 등록 · 단위 20라운드 7차(1,900 · 0x20a7 · 1~6차 11,400 제외) /
+ *   ④ 버전 0.8.206 (v23.206) · SW moaplan-v23.206 · 스크립트 등록 · 단위 20라운드 7차(1,900 · 0x20a7 · 1~6차 11,400 제외) /
  *      A10 33라운드 1차(180 · 0x33a1 · 새 순환 전체 1,004 에서 180).
  *
  *   npm run verify:v23201:unit
@@ -57,7 +57,7 @@ await check("② Toast.tsx — wrap 옵션(기본 false: top truncate 유지) ·
   const src = code('src/components/ui/Toast.tsx');
   ok(/wrap\?: boolean;/.test(src), 'wrap 옵션 없음');
   ok(src.includes('wrap: options.wrap') && src.includes('wrap?: boolean;'), 'show 가 wrap 을 싣지 않는다');
-  /* v23.205 ① 계약 갱신 — wrap 알약은 py-1.5·leading-[18px](360 3줄도 배너 제목 위에서 끝나게 압축). */
+  /* v23.206 ① 계약 갱신 — wrap 알약은 py-1.5·leading-[18px](360 3줄도 배너 제목 위에서 끝나게 압축). */
   ok(src.includes("toast.wrap\n                  ? 'max-w-full rounded-2xl px-3.5 py-1.5 text-[13px] font-bold leading-[18px] shadow-md'\n                  : 'max-w-full rounded-full px-3.5 py-2 text-[13px] font-bold shadow-md'"), 'wrap 상단 알약 모서리 클래스 없음');
   ok(src.includes("toast.placement === 'top' && !toast.wrap ? 'min-w-0 truncate' : 'min-w-0 break-keep text-balance'"), 'wrap span 클래스 없음');
   ok(src.includes("toast.placement === 'top' && !toast.wrap ? toast.message : glueToastWords(glueToastDots(toast.message))"), 'wrap 메시지 glue 없음');
@@ -67,10 +67,10 @@ await check("② Toast.tsx — wrap 옵션(기본 false: top truncate 유지) ·
   return 'wrap 옵션 · rounded-2xl 2줄 · glue 적용 · 일반 top truncate 유지';
 });
 
-await check("②-1 SettingsScreen — v23.205 ① 계약 갱신: 백업 성공 알림은 상단 wrap 토스트 대신 인라인 알림 띠(me-backup-notice · inline · × 닫기) · 배지 me-last-backup 유지", () => {
+await check("②-1 SettingsScreen — v23.206 ① 계약 갱신: 백업 성공 알림은 상단 wrap 토스트 대신 인라인 알림 띠(me-backup-notice · inline · × 닫기) · 배지 me-last-backup 유지", () => {
   const ss = read('src/components/SettingsScreen.tsx');
   ok(ss.includes('data-testid="me-backup-notice"') && ss.includes('data-placement="inline"'), '인라인 백업 알림 띠 없음');
-  /* v23.205 ① 계약 갱신 — 2줄 압축 띠 문구(요약 + 경고 줄). */
+  /* v23.206 ① 계약 갱신 — 2줄 압축 띠 문구(요약 + 경고 줄). */
   ok(ss.includes('개 백업됨`'), '백업 성공 문구가 바뀌었다');
   ok(ss.includes('숙소 비번·예약번호 포함 — 남에게 보내지 마세요'), '민감정보 경고 줄이 없다');
   ok(ss.includes('setLastBackupAt(readLastBackupAt());') && ss.includes('data-testid="me-last-backup"'), '배지 갱신/표시가 사라졌다');
@@ -89,13 +89,13 @@ await check("③ 17 배너 펼침 알약 — 1행 '아래 '백업·복원'에서
   return "카카오는 1→2→3 / Google은 백업 없이 1탭 (행말 '·' 0 · block 2줄)";
 });
 
-await check('④ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 등록 · 20r7 1,900(0x20a7) / 33r1 180(0x33a1)', () => {
-  ok(APP_VERSION === '0.8.205' && BUILD_TAG === 'v23.205' && APP_VERSION_LABEL === '0.8.205 (v23.205)' && SW_CACHE_VERSION === 'moaplan-v23.205', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+await check('④ 버전 0.8.206 (v23.206) · SW moaplan-v23.206 · 스크립트 등록 · 20r7 1,900(0x20a7) / 33r1 180(0x33a1)', () => {
+  ok(APP_VERSION === '0.8.206' && BUILD_TAG === 'v23.206' && APP_VERSION_LABEL === '0.8.206 (v23.206)' && SW_CACHE_VERSION === 'moaplan-v23.206', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.205', 'package.json 버전');
+  ok(pkg.version === '0.8.206', 'package.json 버전');
   ok(pkg.scripts['verify:v23201:unit'] && pkg.scripts['verify:v23201'] && pkg.scripts['v23201-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("const VERSION = 'moaplan-v23.205'"), 'SW 캐시 버전');
+  ok(sw.includes("const VERSION = 'moaplan-v23.206'"), 'SW 캐시 버전');
   const r20 = JSON.parse(read('qa-results/round20b7-ids.json'));
   ok(r20.size === 1900 && r20.round === 20 && r20.batch_no === 7 && r20.seed === 0x20a7 && new Set(r20.ids).size === 1900, `round20b7 표본 이상 ${r20.size}/${r20.round}/${r20.seed}`);
   const prev = new Set([
@@ -114,9 +114,9 @@ await check('④ 버전 0.8.205 (v23.205) · SW moaplan-v23.205 · 스크립트 
   const all10 = readFileSync('qa-matrix/axes/A10-live-server.jsonl', 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   ok(r33.ids.every((id: string) => all10.some((c: { id: string }) => c.id === id)), 'a10-r33b1 에 풀 밖 id 가 있다');
   ok(r33.halves?.chunk1 === 91 && r33.halves?.chunk2 === 89, '33r1 청크 91+89 아님');
-  return '0.8.205 (v23.205) · round20b7 1,900(0x20a7 · 누적 13,300) · a10-r33b1 180(0x33a1 · 91+89)';
+  return '0.8.206 (v23.206) · round20b7 1,900(0x20a7 · 누적 13,300) · a10-r33b1 180(0x33a1 · 91+89)';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.205 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.206 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

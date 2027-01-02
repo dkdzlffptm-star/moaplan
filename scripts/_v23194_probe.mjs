@@ -1,4 +1,4 @@
-/* v23.205 06a 360 배너 펼침 레이아웃 상세 계측 — 로컬 preview(4173) 또는 PROBE_BASE 라이브.
+/* v23.206 06a 360 배너 펼침 레이아웃 상세 계측 — 로컬 preview(4173) 또는 PROBE_BASE 라이브.
  * 360·390 에서 접힘/펼침 상태의 모든 박스 높이·간격을 덤프한다. */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
