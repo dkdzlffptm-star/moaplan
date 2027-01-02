@@ -2,8 +2,8 @@ import sharp from 'sharp';
 import { readdirSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 const ROOT = process.cwd();
-const JPG = path.join(ROOT, 'qa-results/v23204-live-1x-jpg');
-const OUT = path.join(ROOT, 'qa-results/v23204-eval-sheets');
+const JPG = path.join(ROOT, 'qa-results/v23205-live-1x-jpg');
+const OUT = path.join(ROOT, 'qa-results/v23205-eval-sheets');
 mkdirSync(OUT, { recursive: true });
 const files = readdirSync(JPG).filter((f) => f.endsWith('.jpg')).sort();
 const pick = (n) => files.find((f) => f.startsWith(String(n).padStart(2, '0') + '-'));
@@ -38,8 +38,8 @@ const evFile = (id, ext = 'jpg') => `${id}.${ext}`;
 await sheet('E_new-2x2.jpg', [
   { file: evFile('ev1-me-backup-notice-live-390'), w: 390 },
   { file: evFile('ev2-me-backup-notice-live-360'), w: 360 },
-  { file: evFile('ev9-checklist-scrolled-360-live'), w: 360 },
   { file: evFile('ev7-me-collapsed-360-live'), w: 360 },
+  { file: evFile('ev8-me-expanded-360-live'), w: 360 },
 ], 2);
 await sheet('E_new2-2x2.jpg', [
   { file: evFile('ev3-me-backup-notice-demo-390'), w: 390 },
@@ -48,8 +48,8 @@ await sheet('E_new2-2x2.jpg', [
   { file: evFile('ev6-me-backup-notice-demo-360'), w: 360 },
 ], 2);
 await sheet('E_new3-2x2.jpg', [
+  { file: evFile('ev14-me-backup-again-demo-360'), w: 360 },
+  { file: evFile('ev13-me-badge-live-390'), w: 390 },
   { file: evFile('ev12-checklist-scrolled-demo-360'), w: 360 },
   { file: evFile('ev10-checklist-after-delete-demo-390'), w: 390 },
-  { file: evFile('ev11-checklist-undo-restored-demo-390'), w: 390 },
-  { file: evFile('ev13-me-badge-live-390'), w: 390 },
 ], 2);

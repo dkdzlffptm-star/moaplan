@@ -3,10 +3,10 @@ import { mkdirSync, existsSync, writeFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const RAW = path.join(ROOT, 'qa-results/v23204-live/raw');
+const RAW = path.join(ROOT, 'qa-results/v23205-live/raw');
 const DEMO = path.join(ROOT, 'qa-results/v23184');
-const OUT = path.join(ROOT, 'qa-results/v23204-live-1x');
-const JPG = path.join(ROOT, 'qa-results/v23204-live-1x-jpg');
+const OUT = path.join(ROOT, 'qa-results/v23205-live-1x');
+const JPG = path.join(ROOT, 'qa-results/v23205-live-1x-jpg');
 rmSync(OUT, { recursive: true, force: true }); rmSync(JPG, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true }); mkdirSync(JPG, { recursive: true });
 
@@ -67,17 +67,18 @@ for (const o of out) console.log(o.n, o.base, o.width + 'x' + o.height, o.src);
 const EV = [
   { id: 'ev1-me-backup-notice-live-390', src: path.join(RAW, '39-me-backup-inline-notice-live.png'), w: 390 },
   { id: 'ev2-me-backup-notice-live-360', src: path.join(RAW, '40-me-backup-inline-notice-360-live.png'), w: 360 },
-  { id: 'ev3-me-backup-notice-demo-390', src: path.join(ROOT, 'qa-results/v23204/e1-me-backup-inline-notice-390.png'), w: 390 },
-  { id: 'ev4-me-backup-again-demo-390', src: path.join(ROOT, 'qa-results/v23204/e2b-me-backup-notice-again-390.png'), w: 390 },
-  { id: 'ev5-me-backup-autohide-demo-390', src: path.join(ROOT, 'qa-results/v23204/e2c-me-backup-autohide-390.png'), w: 390 },
-  { id: 'ev6-me-backup-notice-demo-360', src: path.join(ROOT, 'qa-results/v23204/e9-me-backup-inline-notice-360.png'), w: 360 },
+  { id: 'ev3-me-backup-notice-demo-390', src: path.join(ROOT, 'qa-results/v23205/e1-me-backup-inline-notice-390.png'), w: 390 },
+  { id: 'ev4-me-backup-again-demo-390', src: path.join(ROOT, 'qa-results/v23205/e2b-me-backup-notice-again-390.png'), w: 390 },
+  { id: 'ev5-me-backup-autohide-demo-390', src: path.join(ROOT, 'qa-results/v23205/e2c-me-backup-autohide-390.png'), w: 390 },
+  { id: 'ev6-me-backup-notice-demo-360', src: path.join(ROOT, 'qa-results/v23205/e9-me-backup-inline-notice-360.png'), w: 360 },
   { id: 'ev7-me-collapsed-360-live', src: path.join(RAW, '06a-me-top-360.png'), w: 360 },
   { id: 'ev8-me-expanded-360-live', src: path.join(RAW, '06a-me-guest-banner-open-360.png'), w: 360 },
   { id: 'ev9-checklist-scrolled-360-live', src: path.join(RAW, '41-checklist-scrolled-360-live.png'), w: 360 },
-  { id: 'ev10-checklist-after-delete-demo-390', src: path.join(ROOT, 'qa-results/v23204/e5-checklist-after-delete-390.png'), w: 390 },
-  { id: 'ev11-checklist-undo-restored-demo-390', src: path.join(ROOT, 'qa-results/v23204/e6-checklist-after-undo-restored-390.png'), w: 390 },
-  { id: 'ev12-checklist-scrolled-demo-360', src: path.join(ROOT, 'qa-results/v23204/e11-checklist-scrolled-360.png'), w: 360 },
+  { id: 'ev10-checklist-after-delete-demo-390', src: path.join(ROOT, 'qa-results/v23205/e5-checklist-after-delete-390.png'), w: 390 },
+  { id: 'ev11-checklist-undo-restored-demo-390', src: path.join(ROOT, 'qa-results/v23205/e6-checklist-after-undo-restored-390.png'), w: 390 },
+  { id: 'ev12-checklist-scrolled-demo-360', src: path.join(ROOT, 'qa-results/v23205/e11-checklist-scrolled-360.png'), w: 360 },
   { id: 'ev13-me-badge-live-390', src: path.join(RAW, '34-me-last-backup-badge-live.png'), w: 390 },
+  { id: 'ev14-me-backup-again-demo-360', src: path.join(ROOT, 'qa-results/v23205/e9b-me-backup-again-360.png'), w: 360 },
 ];
 for (const e of EV) {
   if (!existsSync(e.src)) throw new Error('MISSING EV ' + e.id + ' ' + e.src);
