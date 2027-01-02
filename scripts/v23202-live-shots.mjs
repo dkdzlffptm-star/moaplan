@@ -1551,10 +1551,14 @@ try {
       for (let i = 0; i < 14; i += 1) { if (await p.getByTestId('me-backup-export').count()) break; await p.waitForTimeout(500); }
       await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
       await p.waitForTimeout(300);
+      /* 백업 횟수 픽스처를 0으로 되돌려 표준 문구(3번째 백업 권유 꼬리 없음)로 360px 컷을 찍는다. */
+      await p.evaluate(() => { try { localStorage.setItem('moaplan.backup.count', '0'); } catch { /* ignore */ } });
       const dl360L = p.waitForEvent('download', { timeout: 15000 }).catch(() => null);
       await p.getByTestId('me-backup-export').first().click().catch(() => undefined);
       await dl360L;
-      await p.waitForTimeout(320);
+      await p.waitForTimeout(150);
+      await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
+      await p.waitForTimeout(250);
       const live360 = await p.evaluate(() => {
         const t = document.querySelector('[data-testid="toast"]');
         if (!t) return { none: true };
@@ -1628,7 +1632,28 @@ try {
       await p.waitForTimeout(1500);
       await p.evaluate(() => window.scrollTo(0, 12)).catch(() => undefined);
       await p.waitForTimeout(400);
-      const CK360 = await ckLive();
+      const CK360 = await p.evaluate(() => {
+        const hdr = document.querySelector('[data-testid="plan-header"]');
+        const hint = document.querySelector('[data-testid="live-hint"]');
+        const prog = document.querySelector('[data-testid="checklist-progress"]');
+        const root = document.querySelector('[data-checklist-undo-slack]');
+        const hb = hdr ? Math.round(hdr.getBoundingClientRect().bottom) : null;
+        const pr = prog ? prog.getBoundingClientRect() : null;
+        let titleRect = null;
+        if (prog) {
+          const el = [...prog.querySelectorAll('p')].find((x) => /완료/.test(x.innerText ?? ''));
+          if (el) { const r = el.getBoundingClientRect(); titleRect = { top: Math.round(r.top), bottom: Math.round(r.bottom) }; }
+        }
+        return {
+          scrollY: Math.round(window.scrollY), headerBottom: hb, headerH: hdr ? Math.round(hdr.getBoundingClientRect().height) : null,
+          hint: Boolean(hint), progressTop: pr ? Math.round(pr.top) : null,
+          titleRect, titleClearPx: titleRect && hb !== null ? titleRect.top - hb : null,
+          cardClearPx: pr && hb !== null ? Math.round(pr.top) - hb : null,
+          scrollMarginTop: root ? getComputedStyle(root).scrollMarginTop : null,
+          progressText: prog ? (prog.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
+          sw: document.documentElement.scrollWidth,
+        };
+      });
       await shot(p, '41-checklist-scrolled-360-live');
       rec(`⑬-16 v23.202 360px 라이브 준비물 살짝 스크롤 — scrollY ${CK360.scrollY} · 헤더 bottom ${CK360.headerBottom} · 진행 카드 top ${CK360.progressTop} · 완료 줄 여유 ${CK360.titleClearPx}px≥0 · live-hint ${CK360.hint ? 1 : 0} · '${CK360.progressText ?? ''}' · 넘침 ${CK360.sw}`,
         CK360.hint === false && (CK360.titleClearPx ?? -1) >= 0 && CK360.sw <= 360 && / \/ \d+ 완료/.test(CK360.progressText ?? '') && (CK360.scrollY === 0 || CK360.scrollY === 12),
