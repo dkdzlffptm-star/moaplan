@@ -1,4 +1,4 @@
-/** v23.197 probe — 03d TravelBar 시차·예보 안내 · 06a-me-top 저장 안내 줄바꿈/불릿 · 05b-320-expanded 하드 컷 */
+/** v23.198 probe — 03d TravelBar 시차·예보 안내 · 06a-me-top 저장 안내 줄바꿈/불릿 · 05b-320-expanded 하드 컷 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

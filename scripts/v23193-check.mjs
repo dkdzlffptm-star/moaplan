@@ -1,9 +1,9 @@
 /**
- * v23.197 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 59탄.
+ * v23.198 화면 검증 (데모 빌드 · 390×844 · 360×800) — 모아플랜 디자인·UI 개편 59탄.
  *   ① 06a 마이 첫 화면 — 복원 불릿 3개 직하 · 줄높이 16px · 불릿↔Google 구분선 간격 8px(390) · 카드 bottom ≤ 탭바 top(390) · 파란 부제 카카오·새 계정 범위 · 넘침 0
  *   ② 06a 게스트 경고 배너 펼침 — 데모 알약 문구 유지 · 44px 이상 · 넘침 0
  *   ③ 05 게스트 저장 시트(데모) — 3단계 칩 유지 · 1→2→3 범위 한 줄('카카오·새 계정으로 옮길 때의 순서예요') · 시트 열림 · 로그인 묶음 없음 · 넘침 0
- *   ④ 마이 버전 0.8.197 (v23.197) · ⑤ pageerror 0
+ *   ④ 마이 버전 0.8.198 (v23.198) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23193
  */
@@ -96,7 +96,7 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    /* v23.197 ② — 구분선('또는 · Google은…')은 실서버(supabase) 모드에만 있다. 데모면 없는 것이 정상. */
+    /* v23.198 ② — 구분선('또는 · Google은…')은 실서버(supabase) 모드에만 있다. 데모면 없는 것이 정상. */
     const gap = (M.alt && M.ul) ? M.alt.t - M.ul.b : null;
     const narrow = vp.width <= 380;
     record(`① 06a 마이 상단 ${vp.width} — 복원 불릿 3개(줄높이 16px)가 복원 버튼 직하(0~8px) · border-top 1px · list-disc · 불릿↔Google 구분선 8px(실서버 모드) · 카드 bottom ≤ 탭바 top(390·360) · ≤380 압축(p-2.5·mt-1·pt-0) · 파란 부제 카카오·새 계정 · 한 줄 · 넘침 0`,
@@ -189,5 +189,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.197 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.198 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length > 0) process.exit(1);

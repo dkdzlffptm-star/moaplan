@@ -127,7 +127,7 @@ export function StashScreen({
     try {
       const [b, s] = await Promise.all([db.listBoards(), db.listStashes()]);
       setBoards(b);
-      /* v23.197 ③ — 8초 실행 취소 대기 중인 항목은 다시 불러오기에서도 숨긴다(지운 카드가 되살아나지 않게). */
+      /* v23.198 ③ — 8초 실행 취소 대기 중인 항목은 다시 불러오기에서도 숨긴다(지운 카드가 되살아나지 않게). */
       const pending = new Set(queueRef.current?.keys() ?? []);
       setStashes(pending.size > 0 ? s.filter((x) => !pending.has(x.id)) : s);
       setBoardId((prev) => prev ?? b.find((x) => x.is_shared)?.id ?? b[0]?.id ?? null);
@@ -308,7 +308,7 @@ export function StashScreen({
   const toggle = (id: string) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   /**
-   * v23.197 ③ — 삭제 실행 취소 큐(토요 컨설팅 Q4). 8초 지연 커밋 · 연속 N · pagehide 확정 · 실패 시 재불러오기.
+   * v23.198 ③ — 삭제 실행 취소 큐(토요 컨설팅 Q4). 8초 지연 커밋 · 연속 N · pagehide 확정 · 실패 시 재불러오기.
    * 단건 X 와 선택 삭제가 같은 큐를 쓴다 — 실행 취소 한 번에 둘 다 되살아난다.
    */
   const removedRankRef = useRef<Map<string, number>>(new Map());
@@ -383,7 +383,7 @@ export function StashScreen({
     }
   };
 
-  /** 선택한 장소를 한 번에 정리한다 — 8초 지연 후 일괄 삭제, 그 사이 [실행 취소]로 한 번에 되살리기(v23.197 ③). */
+  /** 선택한 장소를 한 번에 정리한다 — 8초 지연 후 일괄 삭제, 그 사이 [실행 취소]로 한 번에 되살리기(v23.198 ③). */
   const bulkDelete = (targets?: string[]) => {
     const ids = targets ?? selected;
     if (ids.length === 0) return;
@@ -679,7 +679,8 @@ export function StashScreen({
         )}
       </header>
 
-      <main className={`flex-1 space-y-2.5 px-4 pt-3 ${selected.length > 0 ? 'pb-[calc(env(safe-area-inset-bottom,0px)+240px)]' : 'pb-[calc(env(safe-area-inset-bottom,0px)+92px)]'}`}>
+      {/* v23.198 ② — 하단 '실행 취소' 토스트(88px + 높이 ~66px)가 마지막 카드 하단을 덮지 않게 스크롤 여유를 92→164px 로 늘린다(토스트 위끝 ≈154px). */}
+      <main className={`flex-1 space-y-2.5 px-4 pt-3 ${selected.length > 0 ? 'pb-[calc(env(safe-area-inset-bottom,0px)+240px)]' : 'pb-[calc(env(safe-area-inset-bottom,0px)+164px)]'}`}>
         {/* v23.193 ① — 일괄 저장 결과 인라인 알림 띠(흐름 안 · 헤더 버튼·카드 교차 0). */}
         {saveNotice && (
           <div

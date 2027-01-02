@@ -47,11 +47,16 @@ interface ToastItem {
 
 interface ToastContextValue {
   show: (message: string, tone?: ToastTone, options?: ToastOptions) => void;
+  /**
+   * v23.198 ② — 확인 모달(복원 미리보기 등)이 열릴 때 배경에 남아 있던 이전 토스트를 닫는다.
+   * 모달(z-940)보다 토스트(z-1000)가 위라, 모달 아래에 이전 백업/일반 토스트가 겹쳐 보이던 문제(ev1·ev5).
+   */
+  dismissToast: () => void;
   /** v23.98 ④ — 상단 알약(placement='top')이 지금 떠 있는지. 일정 화면이 랜드마크 후속 안내 배너를 잠시 미루는 데 쓴다. */
   topActive: boolean;
 }
 
-const ToastContext = createContext<ToastContextValue>({ show: () => undefined, topActive: false });
+const ToastContext = createContext<ToastContextValue>({ show: () => undefined, dismissToast: () => undefined, topActive: false });
 
 /**
  * v23.94 ④ — 상단 알약의 조작법(누르면 닫기 · 길게 누르면 유지)을 **처음 1~2회**만 알약 아래
@@ -124,6 +129,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   /** v23.90 교차검증 — 탭·키보드(Enter/Space)로 닫을 때 타이머도 함께 정리한다(남은 타이머가 뒤 토스트를 지우지 않게).
       v23.92 ④ — 길게 누른 뒤 따라오는 **포인터** click 한 번은 닫기로 쓰지 않는다(읽는 동안 실수로 사라지지 않게).
       v23.92 교차검증 — 키보드로 생기는 click(detail=0)은 막지 않는다(터치 직후 Enter/Space 닫기가 한 번 무시되던 문제). */
+  /** v23.198 ② — 남아 있는 토스트를 바로 닫는다(모달 오픈 시 배경 토스트 정리). */
+  const dismissToast = useCallback(() => {
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = null;
+    pressAt.current = 0;
+    clearSuppress();
+    setFirstHint(false);
+    setToast(null);
+  }, [clearSuppress]);
+
   const dismiss = useCallback((event?: { detail?: number }) => {
     const fromPointer = typeof event?.detail === 'number' && event.detail > 0;
     if (fromPointer && suppressClick.current) {
@@ -192,7 +207,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   /* v23.98 교차검증 [하] — boolean 을 먼저 계산해 의존성에 넣는다(하단 토스트·연속 상단 토스트 때 불필요한 하위 리렌더 방지). */
   const topActive = Boolean(toast && toast.placement === 'top');
-  const value = useMemo(() => ({ show, topActive }), [show, topActive]);
+  const value = useMemo(() => ({ show, dismissToast, topActive }), [show, dismissToast, topActive]);
 
   return (
     <ToastContext.Provider value={value}>

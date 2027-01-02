@@ -32,9 +32,9 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 마이 백업 카드 주 강조 상태별 정리 — v23.197 계약 갱신: 게스트(백업 파일 저장 전·후 모두) backupSavePrimary = user.is_guest · 로그인 계정만 복원 주 버튼 · data-backup-primary=save|restore · 저장/복원 44px', () => {
+check('① 마이 백업 카드 주 강조 상태별 정리 — v23.198 계약 갱신: 게스트(백업 파일 저장 전·후 모두) backupSavePrimary = user.is_guest · 로그인 계정만 복원 주 버튼 · data-backup-primary=save|restore · 저장/복원 44px', () => {
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(/const backupSavePrimary = user\.is_guest;/.test(ss), 'v23.197 backupSavePrimary 판정식(user.is_guest)이 없다');
+  ok(/const backupSavePrimary = user\.is_guest;/.test(ss), 'v23.198 backupSavePrimary 판정식(user.is_guest)이 없다');
   ok(ss.includes("data-backup-primary={backupSavePrimary ? 'save' : 'restore'}"), '그리드의 data-backup-primary 가 없다');
   const expAt = ss.lastIndexOf('data-testid="me-backup-export"');
   ok(expAt > 0, 'me-backup-export 가 없다');
@@ -102,8 +102,8 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.148 (v23.148) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.197', BUILD_TAG);
-  ok(pkg.version === '0.8.197', pkg.version);
+  ok(BUILD_TAG === 'v23.198', BUILD_TAG);
+  ok(pkg.version === '0.8.198', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23147:unit') && scripts.includes('verify:v23147') && scripts.includes('v23147-live-shots'), 'v23147 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23147:unit'].includes('v23147-unit-entry.ts'), 'unit 엔트리가 다르다');

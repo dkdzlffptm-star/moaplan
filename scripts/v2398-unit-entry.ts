@@ -47,8 +47,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.197', BUILD_TAG);
-  ok(pkg.version === '0.8.197', pkg.version);
+  ok(BUILD_TAG === 'v23.198', BUILD_TAG);
+  ok(pkg.version === '0.8.198', pkg.version);
   for (const name of ['verify:v2398:unit', 'verify:v2398', 'v2398-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -110,7 +110,7 @@ check("④ 페이월 '베타' 표시 한 곳 — 기준 줄만 · CTA '결제 �
 check('⑤ 05h 랜드마크 후속 배너 지연 — 토스트(topActive) 동안 배너를 미루고 토스트가 사라지면 표시(4.2초 안전 타이머) · 라이브가 토스트 동안/뒤 각각 실측', () => {
   const toast = code('src/components/ui/Toast.tsx');
   ok(/topActive: boolean;/.test(toast), 'ToastContext 에 topActive 가 없다');
-  ok(/const topActive = Boolean\(toast && toast\.placement === 'top'\);/.test(toast) && /useMemo\(\(\) => \(\{ show, topActive \}\), \[show, topActive\]\)/.test(toast), 'topActive 가 상단 알약 상태를 따르지 않는다');
+  ok(/const topActive = Boolean\(toast && toast\.placement === 'top'\);/.test(toast) && /useMemo\(\(\) => \(\{ show, dismissToast, topActive \}\), \[show, dismissToast, topActive\]\)/.test(toast), 'topActive 가 상단 알약 상태를 따르지 않는다');
   const ps = code('src/components/plan/PlanScreen.tsx');
   ok(/const \[landmarkFollowUpReady, setLandmarkFollowUpReady\] = useState\(false\);/.test(ps), 'landmarkFollowUpReady 상태가 없다');
   ok(/!landmarkFollowUpReady && !toast\.topActive/.test(ps), '토스트가 사라진 뒤 배너를 깨우는 효과가 없다');

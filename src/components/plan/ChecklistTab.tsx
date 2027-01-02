@@ -102,7 +102,7 @@ export function ChecklistTab({
   const overseasPack = packs.find((pack) => pack.id === 'overseas') ?? null;
   const fullList = plan.checklist ?? [];
   /**
-   * v23.197 ③ — 삭제 실행 취소(토요 컨설팅 Q4): 누른 즉시 목록에서 숨기고 8초 뒤에 저장한다.
+   * v23.198 ③ — 삭제 실행 취소(토요 컨설팅 Q4): 누른 즉시 목록에서 숨기고 8초 뒤에 저장한다.
    * 그 사이 [실행 취소]하면 서버 쓰기 없이 목록에 그대로 남는다.
    */
   const [pendingIds, setPendingIds] = useState<string[]>([]);
@@ -205,6 +205,7 @@ export function ChecklistTab({
         const updated = await db.updatePlan(planRef.current.id, { checklist: latest.filter((c) => c.id !== entry.id) });
         planRef.current = updated;
         liveRef.current.onChanged(updated);
+        setPendingIds((prev) => prev.filter((id) => id !== entry.id));
       },
       onError: (entry, error) => {
         const { toast: tst, tr: tt } = liveRef.current;
@@ -280,7 +281,8 @@ export function ChecklistTab({
   };
 
   return (
-    <div className="space-y-3 pb-4">
+    /* v23.198 ② — 삭제 실행 취소 토스트가 떠 있는 동안은 목록 아래 스크롤 여유를 늘려 마지막 준비물 카드가 토스트 위로 올라올 수 있게 한다. */
+    <div className={`space-y-3 ${pendingIds.length > 0 ? 'pb-[calc(env(safe-area-inset-bottom,0px)+120px)]' : 'pb-4'}`} data-checklist-undo-slack={pendingIds.length > 0 ? '1' : '0'}>
       <div className="card p-4">
         <div className="flex items-end justify-between">
           <div>

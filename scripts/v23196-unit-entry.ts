@@ -1,5 +1,5 @@
 /**
- * v23.197 단위 검증 — 모아플랜 디자인·UI 개편 63탄(토요 컨설팅 Q1·Q3·Q2 · 무료·웹 · 목표 9.5).
+ * v23.198 단위 검증 — 모아플랜 디자인·UI 개편 63탄(토요 컨설팅 Q1·Q3·Q2 · 무료·웹 · 목표 9.5).
  *   ① Q1 Google linkIdentity 복귀 피드백 — classifyOAuthReturn 8케이스(충돌/취소/실패/없음 · 대소문자·공백) ·
  *      markLinkIntent/readLinkIntent/clearLinkIntent(60초 만료) · App.tsx 가 주소 정리 전에 분류·토스트 ·
  *      SettingsScreen·GuestSaveSheet 가 linkGoogle 직전 표식을 남기고 catch 에서 지운다.
@@ -8,7 +8,7 @@
  *   ③ Q2 홈 로드 오류 상태 — loadError · home-load-error/home-load-retry/home-offline-strip ·
  *      catch 가 setPlans([]) 만 하지 않고 loadError 를 켠다 · online/offline 구독 · home-empty 게이트.
  *   ④ 보너스 정산 리포트 '전' → '송금 전'(잘림 아님·축약 정리 · SplitTab 과 통일).
- *   ⑤ 버전 0.8.197 (v23.197) · SW moaplan-v23.197 · 스크립트 등록 · 단위 20라운드 2차(1,900 · 0x20a2) / A10 32라운드 2차(180 · 0x32a2).
+ *   ⑤ 버전 0.8.198 (v23.198) · SW moaplan-v23.198 · 스크립트 등록 · 단위 20라운드 2차(1,900 · 0x20a2) / A10 32라운드 2차(180 · 0x32a2).
  *
  *   npm run verify:v23196:unit
  */
@@ -167,13 +167,13 @@ check("④ 보너스 정산 리포트 — '전' 축약 → '송금 전'(SplitTab
 });
 
 /* ⑤ */
-check('⑤ 버전 0.8.197 (v23.197) · SW moaplan-v23.197 · 스크립트 등록 · 새 라운드 표본', () => {
-  ok(APP_VERSION === '0.8.197' && BUILD_TAG === 'v23.197' && APP_VERSION_LABEL === '0.8.197 (v23.197)' && SW_CACHE_VERSION === 'moaplan-v23.197', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+check('⑤ 버전 0.8.198 (v23.198) · SW moaplan-v23.198 · 스크립트 등록 · 새 라운드 표본', () => {
+  ok(APP_VERSION === '0.8.198' && BUILD_TAG === 'v23.198' && APP_VERSION_LABEL === '0.8.198 (v23.198)' && SW_CACHE_VERSION === 'moaplan-v23.198', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.197', 'package.json 버전');
+  ok(pkg.version === '0.8.198', 'package.json 버전');
   ok(pkg.scripts['verify:v23196:unit'] && pkg.scripts['verify:v23196'] && pkg.scripts['v23196-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes("const VERSION = 'moaplan-v23.197'"), 'SW 캐시 버전');
+  ok(sw.includes("const VERSION = 'moaplan-v23.198'"), 'SW 캐시 버전');
   const r20 = JSON.parse(read('qa-results/round20b2-ids.json'));
   ok(r20.size === 1900 && r20.round === 20 && r20.seed === 0x20a2 && new Set(r20.ids).size === 1900, `round20b2 표본 이상 ${r20.size}/${r20.round}/${r20.seed}`);
   const prev = new Set(JSON.parse(read('qa-results/round20b1-ids.json')).ids);
@@ -182,9 +182,9 @@ check('⑤ 버전 0.8.197 (v23.197) · SW moaplan-v23.197 · 스크립트 등록
   ok(r32.size === 180 && r32.round === 32 && r32.seed === 0x32a2 && new Set(r32.ids).size === 180, `a10-r32b2 표본 이상 ${r32.size}/${r32.round}/${r32.seed}`);
   const prev32 = new Set(JSON.parse(read('qa-results/a10-r32b1-ids.json')).ids);
   ok(r32.ids.every((id: string) => !prev32.has(id)), 'a10-r32b2 가 1차 표본과 겹친다');
-  return '0.8.197 (v23.197) · SW moaplan-v23.197 · round20b2 1,900(0x20a2) · a10-r32b2 180(0x32a2)';
+  return '0.8.198 (v23.198) · SW moaplan-v23.198 · round20b2 1,900(0x20a2) · a10-r32b2 180(0x32a2)';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.197 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.198 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

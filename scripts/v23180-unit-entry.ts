@@ -1,11 +1,11 @@
 /**
- * v23.197 단위 검증 — 디자인·UI 개편 48탄 (무료·웹 범위 · 정기 회차).
+ * v23.198 단위 검증 — 디자인·UI 개편 48탄 (무료·웹 범위 · 정기 회차).
  *   ① 05h 슬림 띠 긴 날씨 축약 규칙(slimWeatherText) — '구름 조금'→'구름' · '대체로 맑음'→'맑음' ·
  *      '대체로 흐림'→'흐림' · '강한 비'→'비' · '많은 눈'→'눈' · '강한 소나기'→'소나기' · '천둥번개'→'천둥' ·
  *      3자 이하('이슬비'·'맑음'·'흐림'·'소나기')는 그대로 · 영문 대응.
  *   ② TravelBar 슬림 띠는 축약 문구 + title·aria-label 에 전체 문구 · 비압축 띠(03d)는 전체 문구 그대로.
  *   ③ 03-map 핀 말풍선 번호 배지 — mp-popup-head · mp-popup-num(번호 핀만) · CSS · 부제 span 직접 자식 유지.
- *   ④ 버전 0.8.197 (v23.197) · SW moaplan-v23.197 · 검사 3종 등록 · 직전 회차 스크립트 유지.
+ *   ④ 버전 0.8.198 (v23.198) · SW moaplan-v23.198 · 검사 3종 등록 · 직전 회차 스크립트 유지.
  *
  *   npm run verify:v23180:unit
  */
@@ -39,7 +39,7 @@ check('① 05h 슬림 띠 긴 날씨 축약 — 구름 조금→구름 · 대체
     ['구름 조금', '구름'],
     ['대체로 맑음', '맑음'],
     ['대체로 흐림', '흐림'],
-    /* v23.197 ③ — 강도 정보 보존 + 띄어쓰기 복원: '강한 비'·'많은 눈' 그대로(공백 제외 3자 이하 · 전체 문구는 title). */
+    /* v23.198 ③ — 강도 정보 보존 + 띄어쓰기 복원: '강한 비'·'많은 눈' 그대로(공백 제외 3자 이하 · 전체 문구는 title). */
     ['강한 비', '강한 비'],
     ['많은 눈', '많은 눈'],
     ['강한 소나기', '소나기'],
@@ -104,14 +104,14 @@ check('③ 03-map 핀 말풍선 번호 배지 — mp-popup-head · mp-popup-num(
 });
 
 /* ④ */
-check('④ 버전·SW 표기 일치 · 0.8.197 (v23.197) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
+check('④ 버전·SW 표기 일치 · 0.8.198 (v23.198) · 검사 3종 등록 · 직전 회차 스크립트 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.197' && pkg.version === '0.8.197', `${pkg.version} / ${BUILD_TAG}`);
+  ok(BUILD_TAG === 'v23.198' && pkg.version === '0.8.198', `${pkg.version} / ${BUILD_TAG}`);
   const scripts = pkg.scripts as Record<string, string>;
   ok(typeof scripts['verify:v23180:unit'] === 'string', 'verify:v23180:unit 미등록');
   ok(typeof scripts['verify:v23180'] === 'string', 'verify:v23180 미등록');
@@ -122,5 +122,5 @@ check('④ 버전·SW 표기 일치 · 0.8.197 (v23.197) · 검사 3종 등록 �
 
 console.log('');
 const passed = results.filter((r) => r.ok).length;
-console.log(`==== v23.197 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
+console.log(`==== v23.198 단위 ${results.length}건 · 통과 ${passed} · 실패 ${results.length - passed} ====`);
 if (passed !== results.length) process.exit(1);

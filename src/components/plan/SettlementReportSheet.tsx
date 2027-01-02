@@ -223,7 +223,7 @@ export function SettlementReportSheet({
                   <span className="font-semibold text-ink">{nm(t.to_id, t.to_name)}</span>
                   <span className="ml-auto font-extrabold text-brand">{formatMoney(t.amount)}</span>
                   <span className={`ml-1 rounded px-1 py-0.5 text-[9px] font-bold ${t.done ? 'bg-[#E8F7EF] text-[#0B6E3B]' : 'bg-[#FFF1F2] text-[#B92F2F]'}`}>
-                    {/* v23.197 ④ — 축약 '전'(송금 전?)은 잘린 글자처럼 읽힌다 → SplitTab 과 같은 '송금 전'. */}
+                    {/* v23.198 ④ — 축약 '전'(송금 전?)은 잘린 글자처럼 읽힌다 → SplitTab 과 같은 '송금 전'. */}
                     {t.done ? tr('완료', 'Sent') : tr('송금 전', 'Due')}
                   </span>
                 </div>

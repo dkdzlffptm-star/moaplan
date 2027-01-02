@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { registerOverlay } from '../../lib/overlay';
+import { useToast } from './Toast';
 
 interface ModalProps {
   open: boolean;
@@ -21,6 +22,11 @@ export function Modal({ open, onClose, children, label, dismissable = true, dial
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  /* v23.198 ② — 확인 모달이 열릴 때 배경의 이전 토스트(백업 완료 등)를 닫는다 — 토스트(z-1000)가 모달(z-940) 위로 겹쳐 보이던 문제. */
+  const { dismissToast } = useToast();
+  useEffect(() => {
+    if (open) dismissToast();
+  }, [open, dismissToast]);
 
   /*
    * v23.141 ③ — 접근성 감사에서 드러난 모달 포커스 결함 수정:

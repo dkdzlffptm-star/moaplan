@@ -1,9 +1,9 @@
--- v23.197 ① — D-20 vs D-21 하루 불일치 서버 쪽 근본 수정 (초안 · 아직 적용하지 않음)
+-- v23.198 ① — D-20 vs D-21 하루 불일치 서버 쪽 근본 수정 (초안 · 아직 적용하지 않음)
 --
 -- 원인: seed_starter_plans 가 Postgres current_date(서버 UTC 날짜) 기준으로 시작 일정 날짜를 박아,
 --       기기 로컬 날짜(KST 등)와 UTC 날짜가 다른 시간대(예: KST 00:00~09:00)에서 시드하면
 --       오사카 예시(+21일)·성수동 예시(다음 토요일)가 기기 오늘 기준 하루 어긋났다.
---       앱은 v23.197 ① 에서 시드 직후 기기 오늘 기준으로 날짜를 바로잡는다(클라이언트 보정).
+--       앱은 v23.198 ① 에서 시드 직후 기기 오늘 기준으로 날짜를 바로잡는다(클라이언트 보정).
 -- 수정: p_today(기기 오늘)를 받고, 없으면 KST 날짜로 떨어뜨린다. 기존 1인자 호출(p_lang)도 default 로 동작.
 -- 적용: Supabase 대시보드 SQL Editor 에서 이 파일을 실행해야 반영된다(이번 회차는 DB DDL 권한이 없어 미적용).
 --       적용 전에도 앱의 클라이언트 보정으로 화면의 D-day 는 일관된다.
@@ -22,7 +22,7 @@ set search_path = public
 as $$
 declare
   v_uid uuid := auth.uid();
-  -- v23.197 ①: 날짜 기준을 기기 오늘(클라이언트가 넘긴 p_today)로 쓴다.
+  -- v23.198 ①: 날짜 기준을 기기 오늘(클라이언트가 넘긴 p_today)로 쓴다.
   -- 없으면 서버 UTC 대신 KST 날짜로 떨어뜨린다(예전에는 current_date=UTC 라 KST 00:00~09:00 에 하루 밀렸다).
   v_today date := coalesce(p_today, (now() at time zone 'Asia/Seoul')::date);
   v_name text;

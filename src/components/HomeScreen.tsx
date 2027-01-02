@@ -304,7 +304,7 @@ export function HomeScreen({
   onSharePlan: (plan: Plan) => void;
 }) {
   const [plans, setPlans] = useState<Plan[] | null>(null);
-  /* v23.197 ② — 일시 오류를 빈 화면(첫 일정 만들기)처럼 그리지 않기 위한 오류 상태·온라인 상태. */
+  /* v23.198 ② — 일시 오류를 빈 화면(첫 일정 만들기)처럼 그리지 않기 위한 오류 상태·온라인 상태. */
   const [loadError, setLoadError] = useState(false);
   const [online, setOnline] = useState<boolean>(() => (typeof navigator !== 'undefined' ? navigator.onLine !== false : true));
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -543,7 +543,7 @@ export function HomeScreen({
   }, [user.id]);
 
   /*
-   * v23.197 ② — 홈 로드 상태. 예전에는 db.listPlans() 예외가 setPlans([]) → '첫 일정 만들기'(home-empty)로 그려져
+   * v23.198 ② — 홈 로드 상태. 예전에는 db.listPlans() 예외가 setPlans([]) → '첫 일정 만들기'(home-empty)로 그려져
    * 일시 장애를 데이터 없음처럼 보여 줬고 재시도 버튼도 없었다. 이제 실패는 loadError 로 분리해
    * 오류 카드(home-load-error)와 [다시 불러오기]를 보여 주고, 오프라인이면 슬림 띠(home-offline-strip)를 켠다.
    */
@@ -565,7 +565,7 @@ export function HomeScreen({
           list = await db.listPlans();
           if (!aliveRef.current) return;
           /*
-           * v23.197 ① — D-20 vs D-21 불일치 해소: 서버 RPC 는 Postgres current_date(UTC) 기준으로 날짜를 박아
+           * v23.198 ① — D-20 vs D-21 불일치 해소: 서버 RPC 는 Postgres current_date(UTC) 기준으로 날짜를 박아
            * KST 00:00~09:00 등 기기 로컬 날짜와 UTC 가 다른 시간에 시드한 일정이 하루 어긋난다.
            * 막 만든 시작 일정에 한해 기기 오늘 기준 날짜(오사카 +21일 · 성수동 다음 토요일)로 바로잡는다.
            */
@@ -612,7 +612,7 @@ export function HomeScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // v23.197 ② — 온라인/오프라인 변화 구독: 오프라인이면 슬림 띠를 켜고, 연결이 돌아오면 자동으로 다시 불러온다.
+  // v23.198 ② — 온라인/오프라인 변화 구독: 오프라인이면 슬림 띠를 켜고, 연결이 돌아오면 자동으로 다시 불러온다.
   useEffect(() => {
     const onOnline = () => {
       setOnline(true);
@@ -826,7 +826,7 @@ export function HomeScreen({
           하단 여유를 190 → 150px(-40px)로 되돌려 스크롤 끝 간격을 30px(≥24 유지)로 단단하게 잡는다. 390px 에서는
           남던 42px 스크롤 여유도 사라져 첫 화면과 끝 화면이 같아진다(링크 줄·FAB 위치 불변). */}
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+150px)]">
-        {/* v23.197 ② — 오프라인 슬림 띠: 저장된 사본만 열 수 있다는 사실을 상단에 한 줄로 알린다. */}
+        {/* v23.198 ② — 오프라인 슬림 띠: 저장된 사본만 열 수 있다는 사실을 상단에 한 줄로 알린다. */}
         {!online && (
           <div
             className="mt-1.5 flex items-center gap-1.5 rounded-xl border border-[#FFE2B8] bg-[#FFF8EC] px-3 py-1.5 text-[12px] font-bold text-[#7A5200]"
