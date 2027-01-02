@@ -118,7 +118,7 @@ check('⑤ 마이 복원 미리보기 — 저장 날짜·일정 N건 미리보�
   }
   ok(/저장 날짜 \$\{restorePreview\.exportedAt \?\? '알 수 없음'\}/.test(me), '저장 날짜 줄이 없다');
   ok(/복원하면 아래 내용이 새 일정으로 추가돼요\. 지금 일정은 그대로 남아요\./.test(me), '미리보기 안내 문구가 없다');
-  ok(/void applyRestore\(pending\.entries, pending\.data\)/.test(me), '복원하기 버튼이 applyRestore 를 부르지 않는다');
+  ok(/void applyRestore\(pending\.entries, pending\.data(, pending\.fingerprint)?\)/.test(me), '복원하기 버튼이 applyRestore 를 부르지 않는다');
   ok(/파일을 고르면 담긴 일정 수와 저장 날짜를 먼저 보여 줘요/.test(me), '시험 안내 문구에 미리보기 설명이 없다');
   return 'restore-preview 모달(날짜·개수·취소·복원하기) · exported_at · 시험 안내 확장';
 });
