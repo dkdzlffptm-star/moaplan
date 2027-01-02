@@ -1,12 +1,12 @@
 /**
- * v23.195 단위 검증 — 모아플랜 디자인·UI 개편 60탄(무료·웹 · 목표 9.5).
+ * v23.196 단위 검증 — 모아플랜 디자인·UI 개편 60탄(무료·웹 · 목표 9.5).
  *   ① 06a 360px '또는 · Google은 지금 일정 그대로 — 백업 없이 1탭'(279→236px) 한 줄화 — ≤380 구분선 꼬리 w-4→w-3 · 간격 6→4px ·
  *      카드 ≤380 압축(p-3.5→p-2.5 · flow mt-1·space-y-0.5 · ul pt-0 · 구분선 !mt-1.5)으로 카드 bottom ≤ 탭바 top.
  *   ② 06a 게스트 배너 펼침 — 보관·삭제 요약(me-storage-note)은 접힌 상태에만(guestWarnOpen 이면 숨김) → 복원 불릿 3개가 탭바 위 온전.
  *   ③ 05h 슬림 띠 밤 알약 — 기본(390) 좌우 3→4px(≤380 4px 유지).
  *   ④ 05b 기준 문단 — '무료 한도는 이 기기 기준 · 항목별 한도는 위 표'(명사 어미) → '무료는 이 기기 기준 · 항목별 한도는 위 표 참고'(동사 어미 · 28자 · 210px 한 줄).
  *   ⑤ 상세 헤더 제목 오른쪽 여백 — pr-1.5(6px) → 기본 pr-2(8px) · ≤380 pr-3(12px).
- *   ⑥ 버전 0.8.195 (v23.195) · SW moaplan-v23.195 · 스크립트 등록.
+ *   ⑥ 버전 0.8.196 (v23.196) · SW moaplan-v23.196 · 스크립트 등록.
  *
  *   npm run verify:v23193:unit
  */
@@ -90,16 +90,16 @@ check('⑤ 상세 헤더 제목 오른쪽 여백 — pr-1.5(6px) → 기본 pr-2
 });
 
 /* ⑥ */
-check('⑥ 버전 0.8.195 (v23.195) · SW moaplan-v23.195 · 스크립트 등록', () => {
-  ok(APP_VERSION === '0.8.195' && BUILD_TAG === 'v23.195' && APP_VERSION_LABEL === '0.8.195 (v23.195)' && SW_CACHE_VERSION === 'moaplan-v23.195', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
+check('⑥ 버전 0.8.196 (v23.196) · SW moaplan-v23.196 · 스크립트 등록', () => {
+  ok(APP_VERSION === '0.8.196' && BUILD_TAG === 'v23.196' && APP_VERSION_LABEL === '0.8.196 (v23.196)' && SW_CACHE_VERSION === 'moaplan-v23.196', `버전 리터럴 ${APP_VERSION} ${APP_VERSION_LABEL} ${SW_CACHE_VERSION}`);
   const pkg = JSON.parse(read('package.json'));
-  ok(pkg.version === '0.8.195', 'package.json 버전');
+  ok(pkg.version === '0.8.196', 'package.json 버전');
   ok(pkg.scripts['verify:v23193:unit'] && pkg.scripts['verify:v23193'] && pkg.scripts['v23193-live-shots'], '검사 스크립트 등록이 없다');
   const sw = read('public/sw.js');
-  ok(sw.includes('moaplan-v23.195'), 'SW 캐시 버전');
-  return '0.8.195 (v23.195) · SW moaplan-v23.195 · 스크립트 등록';
+  ok(sw.includes('moaplan-v23.196'), 'SW 캐시 버전');
+  return '0.8.196 (v23.196) · SW moaplan-v23.196 · 스크립트 등록';
 });
 
 const fail = results.filter((r) => !r.ok).length;
-console.log(`\n==== v23.195 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
+console.log(`\n==== v23.196 단위 ${results.length}건 · 통과 ${results.length - fail} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

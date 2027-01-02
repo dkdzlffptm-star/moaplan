@@ -90,7 +90,7 @@ check("④ 홈 첫 진입 핵심 흐름 한 줄 — home-flow-guide '일정 만�
   const close = h.indexOf('</p>', at);
   const block = h.slice(open, close + 4);
   const scope = h.slice(at - 500, open);
-  ok(/\{!hasOwnPlan && \(/.test(scope), '내 일정이 없을 때만 보이는 조건이 아니다');
+  ok(/\{(!loadError && )?!hasOwnPlan && \(/.test(scope), '내 일정이 없을 때만 보이는 조건이 아니다');
   ok(/tr\('일정 만들기', 'Make a plan'\)/.test(block) && /tr\('링크 공유', 'Share a link'\)/.test(block) && /tr\('일행 참여', 'Friends join'\)/.test(block), '흐름 3단계 문구가 다르다');
   ok(/text-\[13px\] font-semibold leading-\[17px\]/.test(block), '흐름 줄이 13px 한 줄이 아니다(v23.126 ②)');
   ok(!/bg-\[|rounded-|border-/.test(block), '흐름 줄에 상자 배경·테두리가 생겼다');
@@ -139,11 +139,11 @@ check('⑥ 무료 한도 도달 다음 행동 — ReceiptScanSheet receipt-limit
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.195' && BUILD_TAG === 'v23.195', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.196' && BUILD_TAG === 'v23.196', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.195', pkg.version);
+  ok(pkg.version === '0.8.196', pkg.version);
   for (const name of ['verify:v23116:unit', 'verify:v23116', 'v23116-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

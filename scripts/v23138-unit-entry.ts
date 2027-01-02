@@ -84,9 +84,9 @@ check("③ 03c 배지 근거 줄바꿈 — '·' 로 이어진 어절을 whitespa
 check('④ 05b 390px 하단 메타 간격 — 구분 점 -mx-1 음수 여백 제거(힌트↔점↔알약 4px씩) · gap-x-1 유지 · 360 점 숨김 유지', () => {
   const pro = code('src/components/ProModal.tsx');
   ok(!/className="-mx-1 text-\[12px\] leading-4 text-ink-faint/.test(pro), '구분 점에 -mx-1 음수 여백이 남아 있다');
-  ok(!/text-\[12px\] leading-4 text-ink-faint/.test(pro) && !/text-ink-faint max-\[380px\]:hidden/.test(pro), 'v23.195 ② — 구분 점(힌트와 함께)이 접힘 화면에서 걷혔다');
-  ok(!/data-testid="pro-iphone-webapp-hint"/.test(pro), 'v23.195 ② — 아이폰 힌트가 접힘 화면에서 걷혔다');
-  ok(/mt-0\.5 flex items-center justify-center gap-1\.5(?: max-\[340px\]:mt-0)?" data-testid="pro-footer-meta"/.test(pro), '메타 행이 한 덩어리 가운데 정렬(gap-1.5)이 아니다(v23.195 ③)');
+  ok(!/text-\[12px\] leading-4 text-ink-faint/.test(pro) && !/text-ink-faint max-\[380px\]:hidden/.test(pro), 'v23.196 ② — 구분 점(힌트와 함께)이 접힘 화면에서 걷혔다');
+  ok(!/data-testid="pro-iphone-webapp-hint"/.test(pro), 'v23.196 ② — 아이폰 힌트가 접힘 화면에서 걷혔다');
+  ok(/mt-0\.5 flex items-center justify-center gap-1\.5(?: max-\[340px\]:mt-0)?" data-testid="pro-footer-meta"/.test(pro), '메타 행이 한 덩어리 가운데 정렬(gap-1.5)이 아니다(v23.196 ③)');
   ok(/min-h-\[32px\][^"]*rounded-full bg-\[#EEF4FF\][^"]*after:-inset-y-1\.5/.test(pro), '복원 알약 32px/44px 누름 띠가 바뀌었다');
   return '점 -mx-1 제거 · gap-x-1(4px) → 힌트↔점↔알약 4px · 32px 알약 · 360 max-[380px]:hidden 유지';
 });
@@ -99,8 +99,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.143 (v23.143) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.195$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.195', pkg.version);
+  ok(/^v23\.196$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.196', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23138"/.test(scripts) && /"verify:v23138:unit"/.test(scripts) && /"v23138-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23138-live-shots.mjs'), 'v23138-live-shots 스크립트 파일이 없다');

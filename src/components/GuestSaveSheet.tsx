@@ -11,6 +11,7 @@ import { markGuestNudgeSeen, type GuestNudgeReason } from '../lib/guestNudge';
 import { backupAgeLabel, formatBackupDay, isBackupConfirmed, markBackupConfirmed, readBackupConfirmedAt, readBackupCount, readLastBackupAt, BACKUP_RECOMMEND_AT } from '../lib/backupMemory';
 import { kakaoLoginAvailable, startKakaoLogin } from '../lib/kakaoLogin';
 import { exportBackupFile } from '../lib/backupExport';
+import { clearLinkIntent, markLinkIntent } from '../lib/authErrors';
 import type { AppUser } from '../types';
 
 /**
@@ -96,8 +97,10 @@ export function GuestSaveSheet({
         tr(
           `일정 ${result.plans}개 · 장소 ${result.items}곳을 백업했어요. 이제 2단계 — Google로 로그인한 뒤 복원해 주세요.`,
           `Backed up ${result.plans} plans and ${result.items} places. Next, step 2 — sign in with Google, then restore.`,
-        ),
+        ) +
+          tr(' · 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요', " · contains door codes and booking numbers — don't share it"),
         'success',
+        { duration: 5200 },
       );
     } catch (error) {
       toast.show(
@@ -127,10 +130,13 @@ export function GuestSaveSheet({
 
   const linkGoogle = async () => {
     setLinking(true);
+    /* v23.196 ① — 로그인해 돌아왔을 때 성공/취소/충돌을 토스트로 알릴 수 있게 60초 표식을 남긴다. */
+    markLinkIntent('google');
     try {
       await db.linkGoogle?.();
       toast.show(tr('Google 계정으로 이동해 연결을 마쳐 주세요.', 'Continue on Google to finish linking.'), 'success');
     } catch (error) {
+      clearLinkIntent();
       toast.show(
         error instanceof Error && /manual linking|disabled/i.test(error.message)
           ? tr(
@@ -649,6 +655,11 @@ export function GuestSaveSheet({
                     {tr(
                       "백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요. 받은 파일은 폰 다운로드 폴더에 남고, 복원할 때 파일 선택 창에서 그 파일을 골라요.",
                       "Save a backup file once, sign in, then restore from My › 'Restore from backup' to keep it on other devices. The file stays in your phone’s Downloads folder — pick it in the file picker when restoring.",
+                    )}{' '}
+                    {/* v23.196 ③ — 백업 JSON 에는 숙소 비번·예약번호가 평문으로 들어 있다(카드에는 새 줄 금지 — 자세히 안에만). */}
+                    {tr(
+                      '이 파일에는 숙소 비밀번호·예약번호도 들어 있으니 다른 사람에게 보내지 마세요.',
+                      "It also contains door codes and booking numbers, so don't send it to anyone else.",
                     )}
                   </p>
                 </div>

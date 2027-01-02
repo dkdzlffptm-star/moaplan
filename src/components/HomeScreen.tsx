@@ -7,7 +7,9 @@ import {
   ChevronDown,
   ChevronRight,
   CloudDownload,
+  CloudOff,
   Crown,
+  WifiOff,
   Eye,
   Info,
   Layers,
@@ -301,6 +303,9 @@ export function HomeScreen({
   onSharePlan: (plan: Plan) => void;
 }) {
   const [plans, setPlans] = useState<Plan[] | null>(null);
+  /* v23.196 ② — 일시 오류를 빈 화면(첫 일정 만들기)처럼 그리지 않기 위한 오류 상태·온라인 상태. */
+  const [loadError, setLoadError] = useState(false);
+  const [online, setOnline] = useState<boolean>(() => (typeof navigator !== 'undefined' ? navigator.onLine !== false : true));
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [filter, setFilter] = useState<Filter>('all');
   const [proOpen, setProOpen] = useState(false);
@@ -536,39 +541,73 @@ export function HomeScreen({
     };
   }, [user.id]);
 
+  /*
+   * v23.196 ② — 홈 로드 상태. 예전에는 db.listPlans() 예외가 setPlans([]) → '첫 일정 만들기'(home-empty)로 그려져
+   * 일시 장애를 데이터 없음처럼 보여 줬고 재시도 버튼도 없었다. 이제 실패는 loadError 로 분리해
+   * 오류 카드(home-load-error)와 [다시 불러오기]를 보여 주고, 오프라인이면 슬림 띠(home-offline-strip)를 켠다.
+   */
+  const aliveRef = useRef(true);
   useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        let list = await db.listPlans();
-        if (!alive) return;
-        // 실서버 신규 사용자: 첫 화면이 비어 있지 않도록 기본 샘플 일정을 한 번만 만든다.
-        if (list.length === 0 && dataMode === 'supabase') {
-          const created = await db.seedStarterPlans().catch(() => 0);
-          if (created > 0) {
-            list = await db.listPlans();
-            if (!alive) return;
-          }
-        }
-        setPlans(list);
-        const pairs = await Promise.all(
-          list.map(async (plan) => [plan.id, (await db.listItems(plan.id)).length] as const),
-        );
-        if (!alive) return;
-        setCounts(Object.fromEntries(pairs));
-      } catch (error) {
-        if (!alive) return;
-        setPlans([]);
-        // 오프라인이면 오류 토스트 대신 아래 '오프라인 저장한 일정' 카드로 안내한다.
-        if (!(typeof navigator !== 'undefined' && !navigator.onLine)) {
-          toast.show(error instanceof Error ? error.message : t('home.loadFail'), 'error');
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
+  const loadPlans = useCallback(async (announce = false) => {
+    try {
+      let list = await db.listPlans();
+      if (!aliveRef.current) return;
+      // 실서버 신규 사용자: 첫 화면이 비어 있지 않도록 기본 샘플 일정을 한 번만 만든다.
+      if (list.length === 0 && dataMode === 'supabase') {
+        const created = await db.seedStarterPlans().catch(() => 0);
+        if (created > 0) {
+          list = await db.listPlans();
+          if (!aliveRef.current) return;
         }
       }
-    })();
-    return () => {
-      alive = false;
+      setPlans(list);
+      setLoadError(false);
+      const pairs = await Promise.all(
+        list.map(async (plan) => [plan.id, (await db.listItems(plan.id)).length] as const),
+      );
+      if (!aliveRef.current) return;
+      setCounts(Object.fromEntries(pairs));
+      if (announce) {
+        toast.show(tr('인터넷이 연결돼 최신으로 다시 불러왔어요', 'Back online — reloaded the latest'), 'success');
+      }
+    } catch {
+      if (!aliveRef.current) return;
+      /* 불러오기 실패를 빈 화면으로 그리지 않는다(홈 오류 카드 + 다시 불러오기). */
+      setPlans([]);
+      setLoadError(true);
+    }
+  }, [toast, tr]);
+
+  useEffect(() => {
+    void loadPlans();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // v23.196 ② — 온라인/오프라인 변화 구독: 오프라인이면 슬림 띠를 켜고, 연결이 돌아오면 자동으로 다시 불러온다.
+  useEffect(() => {
+    const onOnline = () => {
+      setOnline(true);
+      void loadPlans(true);
     };
-  }, [toast]);
+    const onOffline = () => setOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, [loadPlans]);
+
+  const retryLoad = () => {
+    setLoadError(false);
+    setPlans(null);
+    void loadPlans();
+  };
 
   // @아이디로 받은 초대 — 홈에 바로 보여 주고 수락/거절할 수 있다.
   // v10: Supabase Realtime 으로 내 초대(plan_invites.invitee_id)를 즉시 수신한다.
@@ -763,6 +802,17 @@ export function HomeScreen({
           하단 여유를 190 → 150px(-40px)로 되돌려 스크롤 끝 간격을 30px(≥24 유지)로 단단하게 잡는다. 390px 에서는
           남던 42px 스크롤 여유도 사라져 첫 화면과 끝 화면이 같아진다(링크 줄·FAB 위치 불변). */}
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+150px)]">
+        {/* v23.196 ② — 오프라인 슬림 띠: 저장된 사본만 열 수 있다는 사실을 상단에 한 줄로 알린다. */}
+        {!online && (
+          <div
+            className="mt-1.5 flex items-center gap-1.5 rounded-xl border border-[#FFE2B8] bg-[#FFF8EC] px-3 py-1.5 text-[12px] font-bold text-[#7A5200]"
+            data-testid="home-offline-strip"
+            role="status"
+          >
+            <WifiOff size={13} aria-hidden="true" />
+            <span>{tr('오프라인 · 저장된 사본만 볼 수 있어요', 'Offline · only saved copies are available')}</span>
+          </div>
+        )}
         <section className="pt-1.5" data-testid="home-head">
           {/*
             v23.104 ③ — 00-home 상단 헤더 다이어트(Gemini·GPT·Claude 공통 지적: 6단 밀도).
@@ -773,7 +823,9 @@ export function HomeScreen({
           <div className="flex items-center justify-between gap-2 text-[12.5px] leading-4 text-ink-mute" data-testid="home-date-row">
             <p className="shrink-0 font-medium">{formatDay(todayISO())}</p>
             <p className="min-w-0 truncate text-right" data-testid="home-stats" data-mode={statsMode} data-dedup={statsDedup ? '1' : '0'}>
-              {statsMode === 'sample' ? (
+              {loadError ? (
+                tr('일정을 불러오지 못했어요', "Couldn't load plans")
+              ) : statsMode === 'sample' ? (
                 tr('예시 일정 {n}개', '{n} sample plans', { n: samplePlanCount })
               ) : (
                 <>
@@ -812,7 +864,7 @@ export function HomeScreen({
            * 아래 게스트 안내 줄·필터 바와 겹치지 않고 390·360 모두 한 줄이다. 내 일정이 생기면 사라진다.
            * v23.117 ② — Claude Haiku 5.5: 새로 넣은 12px 이 직전 회차의 13px 기준과 모순 → 13px 로 올린다.
            */}
-          {!hasOwnPlan && (
+          {!loadError && !hasOwnPlan && (
             <p
               className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[13px] font-semibold leading-[17px] text-ink-soft"
               data-testid="home-flow-guide"
@@ -1222,7 +1274,7 @@ export function HomeScreen({
          * 먼저 보여 '무엇부터 할까'의 답이 AI로 기울었다. 새 일정을 주 행동 버튼으로 올리고,
          * AI 코스는 아래의 보조 한 줄로 내렸다(일행 초대는 일정을 만든 뒤 카드의 초대 버튼).
          */}
-        {!hasAnyPlan && (
+        {!loadError && !hasAnyPlan && (
           <section
             className="mt-3 rounded-2xl border border-brand/20 bg-gradient-to-br from-[#EEF5FF] to-[#F7F2FF] p-3.5"
             data-testid="home-start-primary"
@@ -1243,7 +1295,7 @@ export function HomeScreen({
             </p>
           </section>
         )}
-        {!hasAnyPlan && aiCard}
+        {!loadError && !hasAnyPlan && aiCard}
 
         {/* v23.88 ① — 필터 바도 불투명 배경으로(스크롤 카드가 비쳐 보이지 않게).
             헤더 실제 높이(safe-top 10 + 행 32 + pb 10 + 선) 53px 에 맞춰 붙인다 — 56px 로는 3px 틈이 생겨 그 틈으로 내용이 보였다. */}
@@ -1456,7 +1508,33 @@ export function HomeScreen({
             </div>
           )}
 
-          {plans !== null && visible.length === 0 && (
+          {loadError && (
+            <div className="card p-4 text-center" data-testid="home-load-error" role="alert">
+              <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF4DC] text-[#7A5200]">
+                <CloudOff size={18} aria-hidden="true" />
+              </span>
+              <p className="mt-2 text-[14px] font-extrabold text-ink">{tr('일정을 불러오지 못했어요', "Couldn't load your plans")}</p>
+              <p className="mt-1 break-keep text-[12px] leading-relaxed text-ink-mute">
+                {tr(
+                  '일정이 지워진 게 아니에요 — 잠시 연결이 끊겼거나 서버가 느린 걸 수 있어요',
+                  "Your plans aren't gone — the connection may have dropped or the server is slow",
+                )}
+              </p>
+              {!online && (
+                <p className="mt-1 break-keep text-[12px] font-semibold text-[#7A5200]">
+                  {tr(
+                    '지금은 오프라인 — 저장해 둔 오프라인 팩은 아래에서 열 수 있어요',
+                    'You are offline — saved offline packs can still be opened below',
+                  )}
+                </p>
+              )}
+              <button type="button" onClick={retryLoad} className="btn-primary mt-3 h-11 px-5 text-[13px]" data-testid="home-load-retry">
+                {tr('다시 불러오기', 'Try again')}
+              </button>
+            </div>
+          )}
+
+          {!loadError && plans !== null && visible.length === 0 && (
             <div className="empty-art" data-testid="home-empty">
               <span className="empty-art-icon">
                 <CalendarPlus size={24} />

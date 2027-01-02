@@ -137,7 +137,7 @@ try {
 
   await expandWarn(p);
   const open = await readBanner();
-  /* v23.195 ② — 본문은 경고 한 문장, 1→2→3 문장은 배너 버튼(데모 2단계) 한 곳. */
+  /* v23.196 ② — 본문은 경고 한 문장, 1→2→3 문장은 배너 버튼(데모 2단계) 한 곳. */
   record('① 펼치면 본문·버튼이 나온다', open.body === true && /이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요\./.test(open.bodyText ?? '') && /1 백업 파일 저장 → 2 (로그인\(Google·카카오\) → 3 )?복원/.test(open.bodyText ?? ''), (open.bodyText ?? '없음').slice(0, 60));
   record('① 펼친 본문이 경고 한 문장(절차 반복 0)', !/1 백업 파일 저장 → 2 로그인/.test((open.bodyText ?? '').split('아래')[0] ?? ''), (open.bodyText ?? '').slice(0, 40));
   record('① 펼친 데모 안내 한 줄', /데모에서는 계정 연결이 꺼져 있어요/.test(open.demoNote ?? ''), open.demoNote ?? '없음');

@@ -1,5 +1,5 @@
 /**
- * v23.195 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 49탄(무료·웹 · 새벽 집중 회차).
+ * v23.196 화면 검증 (데모, 390×844 · 360×800 · 320×568) — 디자인·UI 개편 49탄(무료·웹 · 새벽 집중 회차).
  *   ① [최우선·신규 회귀] 03-map 3곳 fixture — 핀 2 선택: 알약 행(map-selected-actions)이 지도 밖 도크 상단
  *      (actions.top ≥ map.bottom) · 알약 컨테이너 h 42(알약 34) · `.leaflet-control-attribution`(16px)과 교차 0 ·
  *      말풍선 자리 above · 다른 핀(흐린 3번 핀 포함) 교차 0 · 흐린 3번 핀 여유 실측 ≥4px · 말풍선 지도 안 · 넘침 0
@@ -8,7 +8,7 @@
  *      CTA 화살표 lucide-arrow-up(↑ · 타임라인 카드는 지도 위 · chevron-down 0) · 05h 슬림 띠 '현재'↔밤 달 간격 ≥3px(390 4 · 360 3) ·
  *      날씨→환율 여백 ≥8px(390 27 · 360 23) · 말줄임 0 · '구름 조금' title · 한 줄(h 34) · 넘침 0 (390/360/320)
  *   ③ 명칭 정합 — 홈 카드 'AI 10초 코스' · 빈 일정 버튼 보이는 라벨 'AI 코스' + title/aria 'AI 10초 코스로 빈 날 채우기'
- *   ④ 마이 버전 0.8.195 (v23.195) · pageerror 0
+ *   ④ 마이 버전 0.8.196 (v23.196) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23181
  */
@@ -110,7 +110,7 @@ try {
     const pinCount = await p.locator('.mp-pin').count();
     if (pinCount >= 2) await p.locator('.mp-pin').nth(1).click({ force: true }).catch(() => undefined);
     await p.waitForTimeout(700);
-    /* v23.195 — 선택 알약 줄(42px)이 나타나며 아래 내용이 내려가므로 맨 아래까지 스크롤해 캡처한다(하단 액션 바가 탭바 위 온전히). */
+    /* v23.196 — 선택 알약 줄(42px)이 나타나며 아래 내용이 내려가므로 맨 아래까지 스크롤해 캡처한다(하단 액션 바가 탭바 위 온전히). */
     await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await p.waitForTimeout(300);
     const read = () => p.evaluate(() => {
@@ -310,5 +310,5 @@ try {
 
 const pass = results.filter((r) => r.ok).length;
 const fail = results.length - pass;
-console.log(`\n==== v23.195 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
+console.log(`\n==== v23.196 화면 ${results.length}건 · 통과 ${pass} · 실패 ${fail} ====`);
 if (fail > 0) process.exit(1);

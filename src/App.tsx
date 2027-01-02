@@ -16,7 +16,9 @@ import { Logo } from './components/Logo';
 import { db } from './services/db';
 import { clearKakaoLoginState, completeKakaoLogin, isKakaoCallback } from './lib/kakaoLogin';
 import { navigate, parseLocation, type Route } from './lib/router';
-import { t, useLang } from './lib/i18n';
+import { t, tr, useLang } from './lib/i18n';
+import { useToast } from './components/ui/Toast';
+import { classifyOAuthReturn, clearLinkIntent, readLinkIntent } from './lib/authErrors';
 import { restoreEntitlement } from './lib/pro';
 import { rememberGuestSession } from './lib/guestImport';
 import { LAYOUT } from './lib/layout';
@@ -24,6 +26,7 @@ import type { AppUser } from './types';
 
 export default function App() {
   const lang = useLang();
+  const toast = useToast();
   const [route, setRoute] = useState<Route>(() => parseLocation());
   const [user, setUser] = useState<AppUser | null>(null);
   const [ready, setReady] = useState(false);
@@ -121,6 +124,53 @@ export default function App() {
       setUser(found);
       setKakaoError(kakaoFailure);
       setReady(true);
+      /*
+       * v23.196 ① — Google 연결(linkIdentity) 복귀 피드백. 주소를 정리하기 전에 오류 파라미터를 먼저 분류한다.
+       * 충돌(이미 다른 계정에 쓰인 Google 이메일)·취소·실패를 조용히 지우지 않고 토스트로 알리고,
+       * 표식(moaplan.linkIntent, 60초)이 있고 오류 없이 돌아왔는데 provider 가 google 이면 연결 완료를 알린다.
+       */
+      const oauthParams = new URLSearchParams(window.location.search);
+      const oauthKind = classifyOAuthReturn({
+        error: oauthParams.get('error'),
+        error_code: oauthParams.get('error_code'),
+        error_description: oauthParams.get('error_description'),
+      });
+      const linkIntent = readLinkIntent();
+      if (oauthKind === 'conflict') {
+        toast.show(
+          tr(
+            '이미 다른 계정에 연결된 Google 계정이에요 — 이 일정은 이 기기에 그대로 남아 있어요. 그 Google 계정으로 로그인하거나, 백업 파일로 옮겨 주세요',
+            'This Google account is already linked to another MoaPlan account — these plans stay on this device. Sign in with that Google account, or move them with a backup file',
+          ),
+          'error',
+          { duration: 7000 },
+        );
+        clearLinkIntent();
+      } else if (oauthKind === 'cancelled') {
+        toast.show(
+          linkIntent === 'google'
+            ? tr('Google 연결을 취소했어요 — 지금 일정은 이 기기에 그대로 있어요', 'Google linking was cancelled — your plans stay on this device')
+            : tr('Google 로그인을 취소했어요', 'Google sign-in was cancelled'),
+        );
+        clearLinkIntent();
+      } else if (oauthKind === 'failed') {
+        toast.show(
+          linkIntent === 'google'
+            ? tr('Google 연결을 마치지 못했어요 — 잠시 후 다시 시도해 주세요', "Couldn't finish linking Google — please try again in a moment")
+            : tr('Google 로그인을 마치지 못했어요 — 잠시 후 다시 시도해 주세요', "Couldn't finish signing in with Google — please try again in a moment"),
+          'error',
+        );
+        clearLinkIntent();
+      } else if (linkIntent === 'google') {
+        if (found && found.provider === 'google' && !found.is_guest) {
+          toast.show(
+            tr('Google 계정과 연결 완료 — 지금 일정 그대로 이어져요', 'Google account linked — your plans carry on as they are'),
+            'success',
+            { duration: 4000 },
+          );
+        }
+        clearLinkIntent();
+      }
       // OAuth 콜백(?code=...)으로 돌아온 뒤에는 주소창을 깔끔하게 되돌린다.
       if (/(^|[?&])(code|state|error|error_description)=/.test(window.location.search)) {
         const pending = sessionStorage.getItem('moaplan.pendingShare');
