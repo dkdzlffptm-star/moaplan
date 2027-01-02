@@ -40,6 +40,7 @@ await check('① 세 번째(이상) 게스트 백업 권유 — 한 줄 요약(t
   ok(ss.includes('const isThirdGuestBackup = backupCount === BACKUP_RECOMMEND_AT && user.is_guest;'), '3회째 게스트 판정 없음');
   ok(ss.includes("const thirdLine = tr('3회째 백업 — 계정 연결하면 어디서든 이어져요', 'Backup #3 — link an account and keep going anywhere');"), '한 줄 권유 문구 없음');
   ok(ss.includes('showBackupNotice(`${summaryLine}\\n${isThirdGuestBackup ? thirdLine : warnLine}`);'), '2줄 조립이 아니다');
+  ok(ss.includes('const stored = readBackupCount();') && ss.includes('const count = stored > 0 ? stored : (backupSeqRef.current += 1);'), "'N회' 알약이 기기 백업 총 횟수 기준이 아니다(3회째 권유와 어긋남)");
   ok(!ss.includes('thirdBackupNote'), '옛 3번째 줄(thirdBackupNote)이 남아 있다');
   ok(ss.includes("tr('숙소 비번·예약번호 포함 — 남에게 보내지 마세요', \"Contains door codes and booking numbers — don't share\")"), '1·2회 경고 문구가 바뀌었다');
   ok(ss.includes("`일정 ${result.plans}개${result.samples > 0 ? '(예시 포함)' : ''} · 장소 ${result.items}곳 · 보관함 ${result.boards}개 백업됨`"), '1줄 요약 문구가 바뀌었다');

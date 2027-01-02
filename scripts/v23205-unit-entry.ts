@@ -42,7 +42,8 @@ await check('① SettingsScreen — 인라인 알림 띠 2줄 유지 + 재백업
   ok(ss.includes('data-testid="me-backup-notice-count"') && ss.includes('h-[18px] w-[18px]') && ss.includes('bg-brand') && ss.includes('text-[10px]'), '재백업 count 알약(18×18) 없음');
   ok(ss.includes('{tr(`${backupNotice.count}회`, `#${backupNotice.count}`)}'), '카운트 문구(2회) 없음');
   ok(ss.includes('data-testid="me-backup-notice-time"') && ss.includes('hidden whitespace-nowrap') && ss.includes('min-[390px]:inline') && ss.includes('tabular-nums'), '시각 HH:MM:SS 스팬(390 이상) 없음');
-  ok(ss.includes("const count = (backupSeqRef.current += 1);") && ss.includes("const at = new Date().toTimeString().slice(0, 8);") && ss.includes('setBackupNotice({ id: Date.now(), text: glued, count, at });'), '재백업 카운트/시각 상태 갱신 없음');
+  /* v23.206 ① — 'N회' 알약은 이 기기 백업 총 횟수(readBackupCount) 기준(세션 번호는 저장소 불가 시 대체) */
+  ok(ss.includes('const stored = readBackupCount();') && ss.includes('const count = stored > 0 ? stored : (backupSeqRef.current += 1);') && ss.includes("const at = new Date().toTimeString().slice(0, 8);") && ss.includes('setBackupNotice({ id: Date.now(), text: glued, count, at });'), '재백업 카운트/시각 상태 갱신 없음');
   ok(ss.includes('const [backupNotice, setBackupNotice] = useState<{ id: number; text: string; count: number; at: string } | null>(null);') && ss.includes('const backupSeqRef = useRef(0);'), 'backupNotice 상태 타입/ref 없음');
   ok(ss.includes('data-testid="me-backup-notice-close"') && ss.includes('onClick={dismissBackupNotice}'), '× 닫기 버튼 없음');
   ok(ss.includes('window.setTimeout(() => setBackupNotice(null), 5200)'), '5200ms 자동 숨김 없음');

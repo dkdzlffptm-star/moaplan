@@ -210,7 +210,11 @@ export function SettingsScreen({
     if (backupNoticeTimer.current) window.clearTimeout(backupNoticeTimer.current);
     /* '일정 3개'·'장소 10곳'·'보관함 1개' 의 수와 단위가 다른 줄로 갈라지지 않게 nbsp 로 묶는다(360 '보관함 / 3개를' 방지). */
     const glued = text.replace(/(일정|장소|보관함) (\d+)/g, '$1\u00A0$2');
-    const count = (backupSeqRef.current += 1);
+    /* v23.206 ① — 'N회' 알약은 **이 기기에서 백업한 총 횟수**(readBackupCount · 백업 직후라 이미 +1)를 쓴다.
+       세션 번호만 쓰면 '2회' 알약 옆에 '3회째 백업' 권유가 붙는 어긋남이 생긴다(라이브 실측).
+       저장소를 못 쓰는 환경(readBackupCount 0)에서는 세션 번호로 대체한다. */
+    const stored = readBackupCount();
+    const count = stored > 0 ? stored : (backupSeqRef.current += 1);
     const at = new Date().toTimeString().slice(0, 8);
     setBackupNotice({ id: Date.now(), text: glued, count, at });
     backupNoticeTimer.current = window.setTimeout(() => setBackupNotice(null), 5200);

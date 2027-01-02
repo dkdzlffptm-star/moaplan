@@ -280,6 +280,12 @@ try {
   /* ⑤-0 04b 홈(내 일정 생긴 게스트) — 2줄 제목 히어로 · 부제 목적지 핀 0 · 장소 수 파란 핀 1개 */
   /* v23.206 — 일정 불러오기(비동기)가 끝나기 전에 재면 hero 가 없다(타이밍 플레이크) → hero 나올 때까지 최대 12초 기다린다. */
   for (let i = 0; i < 40; i += 1) { if (await p.getByTestId('home-hero').count()) break; await p.waitForTimeout(300); }
+  /* v23.206 — 장소 수 메타 줄은 일정 항목을 비동기로 불러온 뒤 채워진다 → '장소 1곳' 이 보일 때까지 최대 8초 더 기다린다(플레이크 예방). */
+  for (let i = 0; i < 26; i += 1) {
+    const meta = await p.evaluate(() => (document.querySelector('[data-testid="home-hero"]')?.innerText ?? '').replace(/\s+/g, ' ').trim());
+    if (/오사카 · 장소 1곳/.test(meta)) break;
+    await p.waitForTimeout(300);
+  }
   await p.waitForTimeout(500);
   const H4B = await p.evaluate(() => {
     const hero = document.querySelector('[data-testid="home-hero"]');
