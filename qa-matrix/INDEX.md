@@ -1899,3 +1899,33 @@
 | 배포 | 소스 `e71e288` → main Vercel `assets/index-CBMV6hG8.js` · gh-pages `assets/index-KdS1vxbv.js` · 둘 다 **0.8.194 (v23.194)** · SW `moaplan-v23.194` |
 | 다음 후보 | v23.195: ① ev1·ev4 360px 캡처 낱개 재전송으로 Gemini ①판정 확정 ② 06a '그 이동에 쓰여요' 표현 다듬기(번역투 지적) · 끝 마침표 통일 ③ 360px 헤더 날짜 줄 원본 확인 ④ 실증 캡처(오프라인 팩·AI 코스·영수증) |
 | 산출물 | `qa-results/external_ai_evaluation_v23194.md` · `v23194-live-1x/`·`v23194-live-1x-jpg/`(20장+ev1~ev4) · `v23194-eval-sheets/`(Gemini 묶음 시트 S1·S2·S3·S45·E1) · `.v23194_eval_prompt_text.md/.pdf` · `.v23194_eval_gemini_chat.md`·`_gpt6luna.md`·`_haiku55.md` · `round19b12-c1~4.json` · `a10-r31b6-c1~2.json` |
+
+
+## v23.195 (0.8.195) — 디자인·UI 개편 62탄 · 06a 회색 설명 번역투 정리 · 360px 헤더 날짜 줄 실측 보정 · 실증 캡처 4컷(평가 미완) · 2027-01-02 08:11
+
+| 항목 | 내용 |
+|---|---|
+| 회차 | 2027-01-02 08:11 KST 정기 회차(디자인·UI 개편 62탄 v23.195 · 무료·웹 · 목표 9.5) |
+| 변경 | ① **06a 회색 설명 번역투 제거·끝 마침표 통일** — '백업 파일(JSON)이 그 이동에 쓰여요 — …' → **'백업 파일(JSON)은 이럴 때 필요해요 — 기기를 바꾸거나 데이터를 지워도 일정을 되살릴 수 있어요'**(390 33px/360 30px 2줄 유지 · 카드 안 무마침표 통일) ② **360px 상세 헤더 날짜 줄** 원본 실측 147px > 자리 146px 1px 넘침 → ≤380 자간 −0.02em 보정(360 말줄임 0 · 글자 끝 197 ≤ 상자 202 · 390 불변) ③ **실증 캡처 4컷** — 다통화 정산 리포트 · 오프라인 팩 저장 완료 · 오프라인 팩 열람 · AI 10초 코스 결과 |
+| 검증 | typecheck 0 · 단위 회귀 **160/160** · v23195 단위 **3/3** · 화면 **8/8** · 화면 회귀(v23171~174·179~195) **21/21** · verify:ui **42/0** · verify:qa **49/0** · verify:pages **44/0** · verify:directions **26/26** · directions:live **17/17** · verify:invite **47/47** · 라이브 **56/56** |
+| 마스터 풀 | 단위 19라운드 12차 1,537/1,537(0x19ac → 명목 22,437/22,437 완주) · A10 31라운드 6차 104/104(0x31a6 → 1,004/1,004 완주) · 새 순환 20r1 1,900(0x20a1) · A10 32r1 180(0x32a1) 착수 |
+| 3자 평가 | **미실시 — 평가 단계 진입 전 세션 한도(512스텝)로 중단 · 직전 유효 공식 가중 v23.194 7.14 유지** |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** |
+| 배포 | 소스 `e8469e7`·`87d91f6` → main Vercel `assets/index-9Q9N4s3g.js` · gh-pages `assets/index-CS4WN6bC.js` · 둘 다 **0.8.195 (v23.195)** · SW `moaplan-v23.195` |
+| 다음 후보 | v23.196: 토요 컨설팅 Q1 → Q3 → Q2 (+ v23.195 실증 4컷을 포함한 3자 평가 완결) |
+| 산출물 | `qa-results/v23195-live-1x-jpg/`(20장+ev1~ev8) · `v23195-evidence/` · `v23195-live/raw/` · `_v23195_*.log` |
+
+## v23.196 (0.8.196) — 디자인·UI 개편 63탄 · 토요 컨설팅 Q1 Google linkIdentity 복귀 피드백 · Q3 백업 JSON 민감정보 경고 · Q2 홈 로드 오류 상태 · 배지 '송금 전' · 2027-01-02 12:11
+
+| 항목 | 내용 |
+|---|---|
+| 회차 | 2027-01-02 08:11 KST 정기 회차 이어서(디자인·UI 개편 63탄 v23.196 · 무료·웹 · 목표 9.5 · 토요 컨설팅 `consulting_2027-01-02_sat_account_safety.md` 우선 큐 Q1→Q3→Q2) |
+| 변경 | ① **Q1 Google 연결(linkIdentity) 복귀 피드백 마감** — 60초 `sessionStorage` 표식(`moaplan.linkIntent`) + `classifyOAuthReturn({error,error_code,error_description})`(충돌 identity_already_exists·email_exists·user_already_exists·already … / 취소 access_denied·cancelled·denied / 실패 그 외) → App.tsx 가 **주소 정리 전에** 토스트(충돌 7초 "이미 다른 계정에 연결된 Google 계정이에요 — 이 일정은 이 기기에 그대로 남아 있어요. 그 Google 계정으로 로그인하거나, 백업 파일로 옮겨 주세요" · 취소 "Google 연결을 취소했어요 — 지금 일정은 이 기기에 그대로 있어요" · 실패 "Google 연결을 마치지 못했어요 — 잠시 후 다시 시도해 주세요" · 성공 provider=google && !is_guest 4초 "Google 계정과 연결 완료 — 지금 일정 그대로 이어져요" · 표식만 있고 게스트 그대로면 조용히 표식 소거). 마이·05 `linkGoogle` 모두 표식·catch 소거. 라이브 `?error=identity_already_exists…`·`?error=access_denied`·`?error=server_error` 실측 · 데모 provider=google 픽스처 성공 경로 ② **Q3 백업 JSON 평문 민감정보 경고** — 마이 exportBackup · 05 runBackup(·로그아웃 가드) 성공 토스트 꼬리 ` · 숙소 비번·예약번호가 들어 있으니 남에게 보내지 마세요`(5200ms · EN 동일 · 카드 새 줄 0) + 05 '자세히 보기' 안 '지금 해 두면 안전해요' 한 문장 `이 파일에는 숙소 비밀번호·예약번호도 들어 있으니 다른 사람에게 보내지 마세요.`(접힘 시트 467px 불변) ③ **Q2 홈 로드 오류 상태 + 오프라인 띠·재시도** — catch `setPlans([])` 빈 화면(home-empty) → `loadError` 상태 + `home-load-error`(role=alert: "일정을 불러오지 못했어요" / "일정이 지워진 게 아니에요 — 잠시 연결이 끊겼거나 서버가 느린 걸 수 있어요" / 오프라인일 때 "지금은 오프라인 — 저장해 둔 오프라인 팩은 아래에서 열 수 있어요" / `home-load-retry` [다시 불러오기]) · `home-offline-strip` "오프라인 · 저장된 사본만 볼 수 있어요" · online/offline 구독 → 복귀 시 자동 재로드 + "인터넷이 연결돼 최신으로 다시 불러왔어요" · 오류 중 첫 일정 카드·AI 카드·home-empty 0(정상 빈 화면 유지) ④ **정산 리포트 배지 '전'→'송금 전'** — 잘림 아닌 축약 라벨을 SplitTab 과 통일(390 배지 3개 말줄임 0 · 행 넘침 0) ⑤ **실증 캡처 재촬영**(정산 리포트·오프라인 팩 저장/열람·AI 코스) |
+| 검증 | typecheck 0 · 단위 회귀 **161/161** · v23196 단위 **8/8** · v23196 화면 **16/16**(390·360) · 화면 회귀(v23171~174·179~196) **21/21** · verify:ui **42/0** · verify:qa **49/0** · verify:pages **44/0** · verify:directions **26/26** · directions:live **17/17**(게스트 204) · verify:invite **47/47** · 라이브 **63/63**(게스트 정리 204) · verify:accounts --sweep **7/7 · 보호 7/7 · 보호 외 0** · 실증 **5/5** |
+| 마스터 풀 | 단위 **20라운드 2차 1,900/1,900**(seed 0x20a2 · 1차 1,900 제외 · 475×4 · 실패 0 → 누적 3,800/22,437 · 1차와 겹침 0) · A10 **32라운드 2차 180/180**(seed 0x32a2 · 1차 180 제외 · 91+89 · 192s+137s · 실패 0 → 누적 360/1,004) |
+| 3자 평가 | **공식 가중 정식 산출 불가(정직) · 직전 유효 v23.194 7.14 유지 · 목표까지 −2.36** — Gemini Pro 전용 채팅 `2980c711818b722b`(신규 0) **1차 잠정 8.2**(8.4/8.3/8.6/8.0/7.6 · 1~10컷)만 확보, 2차·최종 미수령 · **GPT-6 Luna 7.4**(7.5/8.0/7.8/7.5/6.2 · duck.ai 텍스트 PDF) · **Claude Haiku 5.5 6.8**(7.0/7.5/7.0/6.8/5.5 · 텍스트 PDF) · 대체 API `gemini-3.5-flash-lite` **7.5**(3.8-flash 503) · 참고 가중(1차 8.2 대입) 7.32 · 변경 판정 Q1 상(3/3) · Q3 중상 · Q2 상~중상 · 배지 중 |
+| 잔존 지적 | Gemini 1차 8.2: 00-home 예시 오사카 D-20 vs 04b·03d D-21 하루 불일치(가설) · 게스트 시트 밀도 · 해외 OSM 폴백 정보 공백 · 실결제·서버 자동 백업 부재 · 실서버 Google 이메일 충돌 실동의 미실증 · 06a 세로 간격 |
+| DB | `auth.users` **7(보호 7/7 · 보호 외 0)** |
+| 배포 | 소스 `a8db4a4` → main Vercel `assets/index-TC61DkJe.js` · gh-pages `assets/index-DFW1UlpA.js` · 둘 다 **0.8.196 (v23.196)** · SW `moaplan-v23.196` |
+| 다음 후보 | ① D-20/D-21 표시 불일치 원인 규명 ② 토요 컨설팅 Q4(삭제 실행 취소 통일)·Q5(복원 미리보기·중복 복원 경고) ③ 구조 병목(OSM 해외 정보·OAuth 실동의·실결제·서버 자동 백업) |
+| 산출물 | `qa-results/external_ai_evaluation_v23196.md` · `v23196-live-1x/`·`v23196-live-1x-jpg/`(20장+ev1~ev11) · `v23196-eval-sheets/`(S1·S2·S3·S45·E1·E2·E3) · `v23196-evidence/` · `v23196/`(데모 16컷) · `.v23196_eval_prompt_text.md/.pdf` · `.v23196_eval_gemini_lite.md` · `.v23196_eval_haiku55.md` · `.v23196_eval_gpt6luna.md` · `round20b2-c1~4.json` · `a10-r32b2-c1~2.json` |
